@@ -1,0 +1,23 @@
+tools/world/package.json
+  s_92ffe1b6ef2284::t_22f4f7c672f4eb 1-21
+tools/world/src/optimise.ts
+  s_92ffe1b6ef2284::t_de7104607b1329 1-106
+tools/world/tsconfig.json
+  s_92ffe1b6ef2284::t_b0664a485a731e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "854036e6ecd36a05125af5a7b314ddde8a3f9af0",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
