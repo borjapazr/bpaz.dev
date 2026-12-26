@@ -1,0 +1,28 @@
+# Fast checks on what changed; the whole suite runs before pushing and in CI
+pre-commit:
+  parallel: true
+  jobs:
+    - name: private data
+      run: node tools/guard/private-data.ts {staged_files}
+    - name: format
+      glob: '*.{ts,tsx,js,mjs,json,jsonc,css,md,yml,yaml,html}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{ts,tsx,js,mjs}'
+      run: pnpm exec oxlint --type-aware --no-error-on-unmatched-pattern {staged_files}
+
+commit-msg:
+  jobs:
+    - name: conventional commit
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: types
+      run: pnpm typecheck
+    - name: tests
+      run: pnpm test
+    - name: boundaries
+      run: pnpm boundaries
