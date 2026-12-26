@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".output/**", "generated/**"]
+    },
+    "dev": { "cache": false, "persistent": true, "dependsOn": ["^build"] },
+    "typecheck": { "dependsOn": ["^build"] },
+    "test:e2e": { "dependsOn": ["build"], "outputs": ["playwright-report/**"], "cache": false }
+  }
+}

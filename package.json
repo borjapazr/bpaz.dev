@@ -1,0 +1,56 @@
+{
+  "name": "bpaz.dev",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Personal site of Borja Paz: a website that turns into a 3D model of Galicia, with an assistant",
+  "homepage": "https://bpaz.dev",
+  "license": "MIT",
+  "author": "Borja Paz (https://bpaz.dev)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/borjapazr/bpaz.dev.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "pnpm --filter @bpaz/web start",
+    "check": "pnpm content && pnpm format:check && pnpm lint && pnpm typecheck && pnpm boundaries && vitest run && pnpm guard",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "typecheck": "turbo run typecheck",
+    "content": "pnpm --filter @bpaz/content build",
+    "test": "pnpm content && vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "turbo run test:e2e",
+    "boundaries": "depcruise apps packages --config .dependency-cruiser.mjs",
+    "unused": "knip",
+    "guard": "node tools/guard/private-data.ts --all",
+    "skills": "pnpm dlx skills install",
+    "pictures": "node tools/pictures/take-pictures.ts",
+    "prepare": "lefthook install && pnpm content"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "dependency-cruiser": "18.9.1",
+    "knip": "6.57.0",
+    "lefthook": "2.3.3",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "turbo": "2.11.17",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+
+# Exact versions only: an update is always a visible change in Git
+savePrefix: ''
+
+# A new release waits seven days before it can be installed. In May 2026, 42 TanStack
+# packages were published with malicious code and removed within hours: waiting avoids that
+minimumReleaseAge: 10080
+
+# Packages of this repository are always linked, never downloaded
+linkWorkspacePackages: true
+
+# Install scripts do not run unless they are listed here with `true`
+allowBuilds:
+  lefthook: false
