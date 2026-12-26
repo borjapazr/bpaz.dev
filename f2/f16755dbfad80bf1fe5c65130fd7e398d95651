@@ -1,0 +1,37 @@
+packages/contracts/package.json
+  s_92ffe1b6ef2284::t_5e6ff32737c9de 1-19
+packages/contracts/src/action.test.ts
+  s_92ffe1b6ef2284::t_4b7fb75a5cb813 1-21
+packages/contracts/src/action.ts
+  s_92ffe1b6ef2284::t_52b1bbcacb9e38 1-35
+packages/contracts/src/conversation.ts
+  s_92ffe1b6ef2284::t_91cc15aaaba756 1-32
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_7e99af56871834 1-5
+packages/contracts/src/locale.ts
+  s_92ffe1b6ef2284::t_4a5581b1be54f6 1-14
+packages/contracts/src/place-id.ts
+  s_92ffe1b6ef2284::t_f5202e65385438 1-33
+packages/contracts/src/site-path.test.ts
+  s_92ffe1b6ef2284::t_fc05001b446d60 1-21
+packages/contracts/src/site-path.ts
+  s_92ffe1b6ef2284::t_36b61f2e83da8c 1-42
+packages/contracts/tsconfig.json
+  s_92ffe1b6ef2284::t_79393c4633a8d1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f2f16755dbfad80bf1fe5c65130fd7e398d95651",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
