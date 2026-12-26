@@ -184,9 +184,15 @@ export function createHelm({ canvas, start, calm, onPress, onLeave }: Options): 
         azimuth: follow(view.azimuth, goal.azimuth),
         elevation: follow(view.elevation, goal.elevation),
       };
-      const moving = Math.abs(next.x - view.x) + Math.abs(next.distance - view.distance) > 1e-4;
+      const difference =
+        Math.abs(next.x - view.x) +
+        Math.abs(next.y - view.y) +
+        Math.abs(next.z - view.z) +
+        Math.abs(next.distance - view.distance) +
+        Math.abs(next.azimuth - view.azimuth) +
+        Math.abs(next.elevation - view.elevation);
       view = next;
-      return moving;
+      return difference > 1e-5;
     },
     stop() {
       abort.abort();

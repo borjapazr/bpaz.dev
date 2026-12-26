@@ -15,6 +15,7 @@ import {
 
 import { cameraPosition } from '../domain/camera.ts';
 import { nearestPlace } from '../domain/nearest-place.ts';
+import { createPace } from '../domain/pace.ts';
 import { type Layer, layers, layersToStart } from '../layers.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
 import { moods } from './moods.ts';
@@ -101,7 +102,11 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     return hit ? nearestPlace(hit.point.x, hit.point.z) : null;
   }
 
+  const pace = createPace(Math.min(2, devicePixelRatio || 1));
+  let changed = true;
+
   function paint(): void {
+    changed = true;
     const mood = moods[document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light'];
     sun.color.set(mood.sunColour);
     sun.intensity = mood.sunPower;
@@ -119,7 +124,8 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
   function resize(): void {
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
-    renderer.setPixelRatio(sharpness);
+    renderer.setPixelRatio(pace.sharpness);
+    changed = true;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     // The card covers part of the screen: what matters goes in the middle of what is left
@@ -128,25 +134,6 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
       : [Math.min(230, clientWidth * 0.16), 0];
     camera.setViewOffset(clientWidth, clientHeight, shiftX, shiftY, clientWidth, clientHeight);
     camera.updateProjectionMatrix();
-  }
-
-  /** Sharpness is what gives way when a machine struggles. What is on the map never does. */
-  let sharpness = Math.min(2, devicePixelRatio || 1);
-  let slowFrames = 0;
-  let quickFrames = 0;
-  function govern(elapsed: number): void {
-    // A very late frame counts as several, or the slowest machines would wait the longest
-    slowFrames = elapsed > 0.024 ? slowFrames + elapsed / 0.024 : Math.max(0, slowFrames - 2);
-    quickFrames = elapsed < 0.0175 ? quickFrames + 1 : 0;
-    if (slowFrames > 30 && sharpness > 0.75) {
-      sharpness = Math.max(0.75, sharpness * 0.8);
-      slowFrames = 0;
-      resize();
-    } else if (quickFrames > 600 && sharpness < Math.min(2, devicePixelRatio || 1)) {
-      sharpness = Math.min(2, devicePixelRatio || 1, sharpness * 1.15);
-      quickFrames = 0;
-      resize();
-    }
   }
 
   const landing: { group: Group; seconds: number }[] = [];
@@ -164,38 +151,28 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     if (landing.length !== before) renderer.shadowMap.needsUpdate = true;
   }
 
-  /**
-   * On a machine that cannot keep up, drawing and loading fight for it and both lose. While
-   * layers arrive it draws twice a second, and the world is complete much sooner.
-   */
-  let lateFrames = 0;
-  let lastDrawn = 0;
-  function givesWay(now: number, gap: number): boolean {
-    if (complete) return false;
-    if (gap > 120) lateFrames++;
-    if (lateFrames < 5 || now - lastDrawn > 500) {
-      lastDrawn = now;
-      return false;
-    }
-    return true;
-  }
-
   let stopped = false;
   let before = performance.now();
   renderer.setAnimationLoop((now) => {
-    if (givesWay(now, now - before)) return;
-    const elapsed = Math.min(0.1, (now - before) / 1000);
+    const passed = (now - before) / 1000;
     before = now;
-    helm.update(elapsed);
+    // After a pause things go on from where they were. A machine that cannot keep up jumps instead
+    const elapsed = Math.min(pace.overwhelmed ? 2 : 0.1, passed);
+    if (helm.update(elapsed)) changed = true;
+    if (landing.length > 0) {
+      land(elapsed);
+      changed = true;
+    }
+    if (!pace.shouldDraw(passed, { loading: !complete, changed })) return;
+    changed = false;
+    if (renderer.getPixelRatio() !== pace.sharpness) resize();
     const { view } = helm;
     const { x, y, z } = cameraPosition(view);
     camera.position.set(x, y, z);
     camera.lookAt(view.x, view.y, view.z);
     sky.mesh.position.copy(camera.position);
     if (!calm) sea.move(now / 1000);
-    if (landing.length > 0) land(elapsed);
     renderer.render(scene, camera);
-    if (complete) govern(elapsed);
   });
 
   function settle(group: Group, { arrives }: Layer): void {

@@ -45,8 +45,8 @@ The last two only exist on the page of the world. Order, weight and the way each
 4. **Night is not more lights.** Windows glow by themselves.
 5. **Everything that does not move is merged** by layer and material. Trees and grass are instances.
 6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn.
-7. **Loading wins over drawing.** If the machine cannot keep up while layers arrive, it draws twice a second until the world is complete.
-8. **Sharpness gives way, never the map.** The scene measures its own frames and lowers its resolution fast and raises it slowly.
+7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
+8. **An overwhelmed machine draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. The page always answers. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
 
 ## How pieces get light
 

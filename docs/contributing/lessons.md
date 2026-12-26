@@ -25,7 +25,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **When you add lines after an `#include` of a shader, start with a line break.** Without it they become part of a comment, with no error at all.
 - **What was hidden in the sketch gets exported as visible**: umbrellas, Christmas lights, the saucer. Filter by name before exporting and look at the result.
 - **AVIF for big pictures.** Half of WebP with the same look. Browsers with WebGL 2 read it.
-- **Loading and drawing fight for the same machine.** With no graphics card, the world took 48 seconds to be complete because it was drawing all the time. Drawing less while loading brought it to 25. The same happens, less, on any modest laptop.
+- **Loading and drawing fight for the same machine.** With no graphics card the world was complete, but the page did not answer to a finger: CI found it on its first day. Now, when a machine cannot keep up, it draws only what changes and arrives without the journey. The rules are in `world/domain/pace.ts`, with tests, because nobody here has a slow computer to notice.
 - **One layer that fails must not stop the rest.** The first version stopped at the first error and called it finished.
 
 ## Tools and the computer
