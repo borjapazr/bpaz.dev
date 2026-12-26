@@ -1,0 +1,29 @@
+apps/web/src/world/domain/pace.test.ts
+  s_92ffe1b6ef2284::t_12debfdf82a3a0 1-54
+apps/web/src/world/domain/pace.ts
+  s_92ffe1b6ef2284::t_aee3009ae10708 1-76
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_1ba6fb55da6208 18,105-107,109,127-128,157,159-168
+apps/web/src/world/scene/steer.ts
+  s_92ffe1b6ef2284::t_f17ba6160c7cbf 187-193,195
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_d25fc6437f3dd5 48-49
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_2524e44e75f094 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c3c4c521c5595d90df7d23b29b7083ca19569188",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
