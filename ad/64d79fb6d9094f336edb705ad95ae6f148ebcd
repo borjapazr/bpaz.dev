@@ -1,0 +1,49 @@
+apps/web/src/routes/$locale.world.{-$place}.tsx
+  s_92ffe1b6ef2284::t_0065262a4584c7 1-34
+apps/web/src/world/domain/camera.test.ts
+  s_92ffe1b6ef2284::t_af1432a89fe405 1-50
+apps/web/src/world/domain/camera.ts
+  s_92ffe1b6ef2284::t_67574f0f248c79 1-71
+apps/web/src/world/domain/nearest-place.test.ts
+  s_92ffe1b6ef2284::t_e5b4c652de7fb8 1-18
+apps/web/src/world/domain/nearest-place.ts
+  s_92ffe1b6ef2284::t_c914f1b94318aa 1-18
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_30645b6edf42c4 1-40
+apps/web/src/world/layers.ts
+  s_92ffe1b6ef2284::t_30302e90147fc7 1-35
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_40af479cf3ddcc 1-103
+apps/web/src/world/scene/moods.ts
+  s_92ffe1b6ef2284::t_17854fa0c56cc7 1-43
+apps/web/src/world/scene/road-material.ts
+  s_92ffe1b6ef2284::t_55ca3cef8814d2 1-126
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_8868ff323d3350 1-265
+apps/web/src/world/scene/sea.ts
+  s_92ffe1b6ef2284::t_78a934e547cb61 1-74
+apps/web/src/world/scene/sky.ts
+  s_92ffe1b6ef2284::t_6e74da8a9f3430 1-32
+apps/web/src/world/scene/steer.ts
+  s_92ffe1b6ef2284::t_bace0d08bf2045 1-195
+apps/web/src/world/ui/WorldPage.module.css
+  s_92ffe1b6ef2284::t_d50836e0c0cd56 1-110
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_aaa7c9926e447d 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ad64d79fb6d9094f336edb705ad95ae6f148ebcd",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
