@@ -1,0 +1,23 @@
+version: 2
+
+# One pull request a week for each world, so updates get read. pnpm also waits seven days
+# before accepting a new release: see `minimumReleaseAge` in pnpm-workspace.yaml
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: 'build(deps)' }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: 'ci(deps)' }
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: docker
+    directories: [/infra]
+    schedule: { interval: monthly }
+    commit-message: { prefix: 'build(deps)' }
