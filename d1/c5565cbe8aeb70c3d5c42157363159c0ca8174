@@ -1,0 +1,63 @@
+packages/content/articles/abliterated-models/es.md
+  s_92ffe1b6ef2284::t_3d3b095a772183 1-51
+packages/content/build/build-articles.ts
+  s_92ffe1b6ef2284::t_689908ded58996 1-44
+packages/content/build/compile-article.test.ts
+  s_92ffe1b6ef2284::t_e02c6304aa1fde 1-44
+packages/content/build/compile-article.ts
+  s_92ffe1b6ef2284::t_500a647cbbd253 1-108
+packages/content/package.json
+  s_92ffe1b6ef2284::t_2d05e6b7a25d17 1-36
+packages/content/src/articles/article.ts
+  s_92ffe1b6ef2284::t_508777ab3a6a66 1-30
+packages/content/src/articles/library.ts
+  s_92ffe1b6ef2284::t_5a3297249a78d5 1-48
+packages/content/src/index.ts
+  s_92ffe1b6ef2284::t_84e61e419acabf 1-13
+packages/content/src/places/en.ts
+  s_92ffe1b6ef2284::t_f7a69dab80b2b8 1-181
+packages/content/src/places/es.ts
+  s_92ffe1b6ef2284::t_8f7731d8ed1383 1-181
+packages/content/src/places/gl.ts
+  s_92ffe1b6ef2284::t_cf6a70c9f125a8 1-181
+packages/content/src/places/index.ts
+  s_92ffe1b6ef2284::t_33d4ce3aee912b 1-9
+packages/content/src/places/place-text.ts
+  s_92ffe1b6ef2284::t_9970df74a37858 1-15
+packages/content/src/profile/profile.ts
+  s_92ffe1b6ef2284::t_aac644242eeda3 1-41
+packages/content/src/search/library.ts
+  s_92ffe1b6ef2284::t_55d577d29e281f 1-30
+packages/content/src/search/search.test.ts
+  s_92ffe1b6ef2284::t_f307d86d373b10 1-40
+packages/content/src/search/search.ts
+  s_92ffe1b6ef2284::t_b6dc860f28b458 1-72
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_47ec1cdc12cd1f 1-200
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_c3ab31721e901e 1-201
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_ea1f9c8f4715dd 1-200
+packages/content/src/site/index.ts
+  s_92ffe1b6ef2284::t_a9ccab11f5bcfa 1-9
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_5e16950c205cf5 1-104
+packages/content/tsconfig.json
+  s_92ffe1b6ef2284::t_9b5e76d8250a2b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d1c5565cbe8aeb70c3d5c42157363159c0ca8174",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
