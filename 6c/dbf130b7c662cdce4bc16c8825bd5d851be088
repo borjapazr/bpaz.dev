@@ -1,0 +1,33 @@
+.dependency-cruiser.mjs
+  s_92ffe1b6ef2284::t_ecbb2d18fb683b 1-63
+.oxfmtrc.json
+  s_92ffe1b6ef2284::t_0a7fe95865b507 1-18
+.oxlintrc.json
+  s_92ffe1b6ef2284::t_49ba4f46e20f83 1-66
+commitlint.config.mjs
+  s_92ffe1b6ef2284::t_856eb547292479 1-7
+knip.json
+  s_92ffe1b6ef2284::t_2147931bea2b1d 1-20
+lefthook.yml
+  s_92ffe1b6ef2284::t_3bc38a0fe55479 1-28
+tools/guard/private-data.ts
+  s_92ffe1b6ef2284::t_e51e9559914405 1-76
+vitest.config.ts
+  s_92ffe1b6ef2284::t_c51d80da59d636 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6cdbf130b7c662cdce4bc16c8825bd5d851be088",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
