@@ -1,0 +1,19 @@
+{
+  "name": "@bpaz/map-data",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Positions, heights and roads: one source for web, tools and Blender",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@bpaz/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@bpaz/config": "workspace:*"
+  }
+}
