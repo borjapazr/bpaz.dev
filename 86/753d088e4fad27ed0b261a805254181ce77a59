@@ -1,0 +1,101 @@
+docs/README.md
+  s_92ffe1b6ef2284::t_e2541d71049e6b 1-60
+docs/architecture/README.md
+  s_92ffe1b6ef2284::t_bce4529842eb25 1-98
+docs/architecture/decisions/0002-tanstack-start-for-the-website.md
+  s_92ffe1b6ef2284::t_b5fc69ba329863 1-35
+docs/architecture/decisions/0005-one-definition-per-action.md
+  s_92ffe1b6ef2284::t_cc6c540c987074 1-21
+docs/architecture/decisions/0006-sqlite-with-one-file.md
+  s_92ffe1b6ef2284::t_e68fa2bff80d46 1-20
+docs/architecture/decisions/0007-content-as-files.md
+  s_92ffe1b6ef2284::t_1b28ce3294f105 1-21
+docs/architecture/decisions/0011-own-article-compiler.md
+  s_92ffe1b6ef2284::t_e7d22a97d896f8 1-22
+docs/architecture/decisions/0012-three-without-react-three-fiber.md
+  s_92ffe1b6ef2284::t_326a507a5cd51c 1-22
+docs/architecture/decisions/0013-oxc-and-lefthook.md
+  s_92ffe1b6ef2284::t_4c8128204df661 1-22
+docs/architecture/decisions/0014-node-sqlite-without-an-orm.md
+  s_92ffe1b6ef2284::t_07001c4f9726b8 1-21
+docs/architecture/decisions/0015-exact-versions-that-wait-a-week.md
+  s_92ffe1b6ef2284::t_e474ad8d6636f3 1-21
+docs/architecture/decisions/0016-private-material-outside-the-repository.md
+  s_92ffe1b6ef2284::t_f0a4b75ef011b1 1-22
+docs/architecture/stack.md
+  s_92ffe1b6ef2284::t_8b7627dd78a8b1 1-75
+docs/contributing/deployment.md
+  s_92ffe1b6ef2284::t_32d8e86e4b0c9f 1-58
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_335bf78fa093e7 1-77
+docs/design/blender.md
+  s_92ffe1b6ef2284::t_878d525c15e0e9 1-72
+docs/design/content-and-voice.md
+  s_92ffe1b6ef2284::t_2fb94e59568251 1-86
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_392a8ce6efa359 1-164
+docs/design/references.md
+  s_92ffe1b6ef2284::t_93ca989e1d70f3 1-48
+docs/design/trailer.md
+  s_92ffe1b6ef2284::t_9cc95aa94d9910 1-61
+docs/design/world.md
+  s_92ffe1b6ef2284::t_2bb043c70ef557 1-90
+docs/product/open-questions.md
+  s_92ffe1b6ef2284::t_3ce51c39925f31 1-38
+docs/product/requirements/README.md
+  s_92ffe1b6ef2284::t_a3dc3ada5199ea 1-28
+docs/product/requirements/assistant.md
+  s_92ffe1b6ef2284::t_e1c122309488f1 1-20
+docs/product/requirements/quality.md
+  s_92ffe1b6ef2284::t_782de7c2250411 1-48
+docs/product/requirements/website.md
+  s_92ffe1b6ef2284::t_a6cd7e617e21b3 1-51
+docs/product/requirements/world.md
+  s_92ffe1b6ef2284::t_e656c463b57674 1-61
+docs/product/vision.md
+  s_92ffe1b6ef2284::t_438ed87bb00270 1-71
+docs/story/how-it-was-made.md
+  s_92ffe1b6ef2284::t_7f100aaffdf919 1-52
+docs/architecture/assistant.md
+  s_92ffe1b6ef2284::t_d33607f20bfa92 1-80
+docs/architecture/decisions/0001-monorepo-with-vertical-slices.md
+  s_92ffe1b6ef2284::t_7aa7126c6f3444 1-21
+docs/architecture/decisions/0003-webgl2-without-post-processing.md
+  s_92ffe1b6ef2284::t_fe8fda9d1747c2 1-21
+docs/architecture/decisions/0004-progressive-loading.md
+  s_92ffe1b6ef2284::t_cab95d0330d070 1-21
+docs/architecture/decisions/0008-small-model-behind-a-port.md
+  s_92ffe1b6ef2284::t_9ebc0a1b9a45fa 1-20
+docs/architecture/decisions/0009-real-data-map.md
+  s_92ffe1b6ef2284::t_7bf512a19396a1 1-21
+docs/architecture/decisions/0010-english-code-three-language-site.md
+  s_92ffe1b6ef2284::t_db837e380a975b 1-20
+docs/architecture/decisions/README.md
+  s_92ffe1b6ef2284::t_8dcbeb4cbe4d08 1-40
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_b598d87e8858e3 1-73
+docs/architecture/testing.md
+  s_92ffe1b6ef2284::t_e7a717539218ff 1-64
+docs/contributing/agent-tooling.md
+  s_92ffe1b6ef2284::t_9ab4f329d16015 1-100
+docs/contributing/getting-started.md
+  s_92ffe1b6ef2284::t_b3b7a93254c172 1-58
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_fdd95392e1721f 1-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "86753d088e4fad27ed0b261a805254181ce77a59",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
