@@ -1,0 +1,23 @@
+.github/dependabot.yml
+  s_92ffe1b6ef2284::t_3727968e592845 1-23
+.github/pull_request_template.md
+  s_92ffe1b6ef2284::t_0d0ef0cf1c3840 1-11
+.github/workflows/ci.yml
+  s_92ffe1b6ef2284::t_a0804761ed6871 1-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6cce1cdba84779f6bcb1755b5defb7a20ba977c7",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
