@@ -1,0 +1,45 @@
+.editorconfig
+  s_92ffe1b6ef2284::t_172befaeed39c4 1-9
+.gitattributes
+  s_92ffe1b6ef2284::t_80baa0b85c2360 1-8
+.node-version
+  s_92ffe1b6ef2284::t_8a76c4e2ab1c13 1
+.npmrc
+  s_92ffe1b6ef2284::t_99aa07d9c0371f 1
+packages/config/package.json
+  s_92ffe1b6ef2284::t_0b7ef542a7f572 1-10
+pnpm-lock.yaml
+  s_92ffe1b6ef2284::t_f9eb4f9331fe10 1-6695
+pnpm-workspace.yaml
+  s_92ffe1b6ef2284::t_f29284365962c2 1-18
+turbo.json
+  s_92ffe1b6ef2284::t_99f19448ffdbd2 1-13
+.gitignore
+  s_92ffe1b6ef2284::t_67e3854a108991 1-31
+LICENSE
+  s_92ffe1b6ef2284::t_13ae2ab5d19b53 1-21
+package.json
+  s_92ffe1b6ef2284::t_6d1ff44c2166aa 1-56
+packages/config/typescript/base.json
+  s_92ffe1b6ef2284::t_40ae745a916b2d 1-25
+packages/config/typescript/node.json
+  s_92ffe1b6ef2284::t_3d5dd66981d38e 1-7
+packages/config/typescript/web.json
+  s_92ffe1b6ef2284::t_ccc247c6f7b0db 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dd7ea26db103ca012d5b4f8c840ede5b29c5e8fc",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
