@@ -1,0 +1,589 @@
+.agents/skills/mastra/SKILL.md
+  s_92ffe1b6ef2284::t_2c68c87bddd297 1-190
+.agents/skills/mastra/references/common-errors.md
+  s_92ffe1b6ef2284::t_0f1c215c28bf69 1-557
+.agents/skills/mastra/references/core-concepts.md
+  s_92ffe1b6ef2284::t_aacd180dc121b7 1-21
+.agents/skills/mastra/references/create-mastra.md
+  s_92ffe1b6ef2284::t_214a90da547f8d 1-233
+.agents/skills/mastra/references/embedded-docs.md
+  s_92ffe1b6ef2284::t_35161ddba55083 1-103
+.agents/skills/mastra/references/feedback.md
+  s_92ffe1b6ef2284::t_60bd24e44f364c 1-71
+.agents/skills/mastra/references/gateway.md
+  s_92ffe1b6ef2284::t_2f117d610bb457 1-66
+.agents/skills/mastra/references/mastra-api.md
+  s_92ffe1b6ef2284::t_d4584a4d09dfc0 1-291
+.agents/skills/mastra/references/migration-guide.md
+  s_92ffe1b6ef2284::t_b1d89995300948 1-185
+.agents/skills/mastra/references/model-selection.md
+  s_92ffe1b6ef2284::t_c7428af6a5b1a3 1-41
+.agents/skills/mastra/references/platform.md
+  s_92ffe1b6ef2284::t_322d46520c0d9e 1-164
+.agents/skills/mastra/references/remote-docs.md
+  s_92ffe1b6ef2284::t_55018c11aa0088 1-193
+.agents/skills/mastra/references/trace-query.md
+  s_92ffe1b6ef2284::t_aaa79589532cca 1-173
+.agents/skills/mastra/scripts/provider-registry.mjs
+  s_92ffe1b6ef2284::t_01ae66f6b25e1b 1-297
+.agents/skills/mastra/scripts/provider-registry.test.mjs
+  s_92ffe1b6ef2284::t_2e375fdc4f28a5 1-205
+.agents/skills/typescript-advanced-types/SKILL.md
+  s_92ffe1b6ef2284::t_e0828b6b523339 1-275
+.agents/skills/typescript-advanced-types/references/details.md
+  s_92ffe1b6ef2284::t_c610be1263f6e3 1-488
+.claude/hooks/after-edit.sh
+  s_92ffe1b6ef2284::t_b57374c5853e79 1-13
+.claude/hooks/before-secrets.sh
+  s_92ffe1b6ef2284::t_8fa28cef46a11f 1-10
+.claude/rules/architecture.md
+  s_92ffe1b6ef2284::t_833d73ffb5b521 1-10
+.claude/rules/content.md
+  s_92ffe1b6ef2284::t_b38badb90587c3 1-9
+.claude/rules/privacy.md
+  s_92ffe1b6ef2284::t_f82f107bc66388 1-8
+.claude/rules/world.md
+  s_92ffe1b6ef2284::t_e1886862e24d08 1-13
+.claude/settings.json
+  s_92ffe1b6ef2284::t_09694cbb01736d 1-45
+.claude/skills/mastra
+  s_92ffe1b6ef2284::t_1bf8c184c5a5ab 1
+.claude/skills/typescript-advanced-types
+  s_92ffe1b6ef2284::t_2462e9bce35f2a 1
+.mcp.json
+  s_92ffe1b6ef2284::t_75810a3ff1781c 1-17
+CLAUDE.md
+  s_92ffe1b6ef2284::t_a89cf70f49418b 1
+.agents/skills/a2ui/SKILL.md
+  s_92ffe1b6ef2284::t_5e1d393eea7bdf 1-88
+.agents/skills/accessibility/SKILL.md
+  s_92ffe1b6ef2284::t_42bcedba85b0d9 1-464
+.agents/skills/accessibility/references/A11Y-PATTERNS.md
+  s_92ffe1b6ef2284::t_6238f83a9c9f1a 1-233
+.agents/skills/accessibility/references/WCAG.md
+  s_92ffe1b6ef2284::t_74f431550766fc 1-191
+.agents/skills/build-webmcp-tools/SKILL.md
+  s_92ffe1b6ef2284::t_c87c0261922edc 1-128
+.agents/skills/build-webmcp-tools/evals/evals.json
+  s_92ffe1b6ef2284::t_a64a91e7d9f219 1-860
+.agents/skills/build-webmcp-tools/evals/fixtures/hotel-app/schema.json
+  s_92ffe1b6ef2284::t_a3f6e89c13535d 1-29
+.agents/skills/build-webmcp-tools/evals/fixtures/project-app/roleplay-triage.md
+  s_92ffe1b6ef2284::t_93be4cb6e012db 1-29
+.agents/skills/build-webmcp-tools/evals/fixtures/project-app/src/tools/project-tools.ts
+  s_92ffe1b6ef2284::t_c045cf92ddfbf0 1-80
+.agents/skills/build-webmcp-tools/evals/fixtures/recipe-app/package.json
+  s_92ffe1b6ef2284::t_0e5d2c1c1561b8 1-21
+.agents/skills/build-webmcp-tools/evals/fixtures/recipe-app/src/App.tsx
+  s_92ffe1b6ef2284::t_38272ad497dfc8 1-27
+.agents/skills/build-webmcp-tools/evals/fixtures/recipe-app/src/store.ts
+  s_92ffe1b6ef2284::t_13594842ac303a 1-30
+.agents/skills/build-webmcp-tools/evals/suites/auditing-readiness.json
+  s_92ffe1b6ef2284::t_7ff3d7be9505cc 1-100
+.agents/skills/build-webmcp-tools/evals/suites/core-principles.json
+  s_92ffe1b6ef2284::t_d00a025f5ed0ee 1-203
+.agents/skills/build-webmcp-tools/evals/suites/stage-0-router.json
+  s_92ffe1b6ef2284::t_f3ca7681897476 1-169
+.agents/skills/build-webmcp-tools/evals/suites/stage-1-ideation.json
+  s_92ffe1b6ef2284::t_a3e14a23832df9 1-27
+.agents/skills/build-webmcp-tools/evals/suites/stage-2-context.json
+  s_92ffe1b6ef2284::t_8b71ef1c2061c5 1-16
+.agents/skills/build-webmcp-tools/evals/suites/stage-3-roleplay.json
+  s_92ffe1b6ef2284::t_cad80f0e16afa1 1-15
+.agents/skills/build-webmcp-tools/evals/suites/stage-4-boundaries.json
+  s_92ffe1b6ef2284::t_cebead17ff6dfc 1-53
+.agents/skills/build-webmcp-tools/evals/suites/stage-5-specs.json
+  s_92ffe1b6ef2284::t_9fb9fab467377f 1-107
+.agents/skills/build-webmcp-tools/evals/suites/stage-6-frameworks.json
+  s_92ffe1b6ef2284::t_8ddeb944d23efa 1-228
+.agents/skills/build-webmcp-tools/evals/trigger-queries.json
+  s_92ffe1b6ef2284::t_0d9dfa32b54405 1-116
+.agents/skills/build-webmcp-tools/references/agent-security.md
+  s_92ffe1b6ef2284::t_81aaa0e652e386 1-164
+.agents/skills/build-webmcp-tools/references/angular-patterns.md
+  s_92ffe1b6ef2284::t_043981deea482c 1-193
+.agents/skills/build-webmcp-tools/references/annotations.md
+  s_92ffe1b6ef2284::t_71c69c11e520b7 1-98
+.agents/skills/build-webmcp-tools/references/audit-checklist.md
+  s_92ffe1b6ef2284::t_e55c6eed783b42 1-58
+.agents/skills/build-webmcp-tools/references/conversational-design.md
+  s_92ffe1b6ef2284::t_6654eba3cf0efa 1-139
+.agents/skills/build-webmcp-tools/references/declarative-patterns.md
+  s_92ffe1b6ef2284::t_0b7fd9f446a24f 1-254
+.agents/skills/build-webmcp-tools/references/error-handling.md
+  s_92ffe1b6ef2284::t_37a8fa0554f13a 1-79
+.agents/skills/build-webmcp-tools/references/evals-format.md
+  s_92ffe1b6ef2284::t_67017f0a290657 1-331
+.agents/skills/build-webmcp-tools/references/live-site-discovery.md
+  s_92ffe1b6ef2284::t_aa4e97a7bc774e 1-36
+.agents/skills/build-webmcp-tools/references/react-patterns.md
+  s_92ffe1b6ef2284::t_e539e35ee6f649 1-447
+.agents/skills/build-webmcp-tools/references/sources.md
+  s_92ffe1b6ef2284::t_f3c3812a3f31ee 1-58
+.agents/skills/build-webmcp-tools/references/testing-and-debugging.md
+  s_92ffe1b6ef2284::t_cbe92697a16d85 1-101
+.agents/skills/build-webmcp-tools/references/tool-design.md
+  s_92ffe1b6ef2284::t_c6a90ae1339a6d 1-150
+.agents/skills/build-webmcp-tools/references/use-case-template.md
+  s_92ffe1b6ef2284::t_a6a1d3348a5e93 1-148
+.agents/skills/build-webmcp-tools/references/vanilla-patterns.md
+  s_92ffe1b6ef2284::t_7d184637baf0bd 1-280
+.agents/skills/core-web-vitals/SKILL.md
+  s_92ffe1b6ef2284::t_82c2ba1ab0db6a 1-228
+.agents/skills/core-web-vitals/references/CLS.md
+  s_92ffe1b6ef2284::t_baf40e61ad29bd 1-126
+.agents/skills/core-web-vitals/references/INP.md
+  s_92ffe1b6ef2284::t_8faddfb9f88366 1-122
+.agents/skills/core-web-vitals/references/LCP.md
+  s_92ffe1b6ef2284::t_5551e2d11c7aa7 1-210
+.agents/skills/documentation-and-adrs/SKILL.md
+  s_92ffe1b6ef2284::t_5fff01bcd824d9 1-324
+.agents/skills/github-actions-hardening/SKILL.md
+  s_92ffe1b6ef2284::t_fd607222c97ac9 1-160
+.agents/skills/github-actions-hardening/references/injection.md
+  s_92ffe1b6ef2284::t_05307a0a93dcb6 1-86
+.agents/skills/github-actions-hardening/references/permissions-and-tokens.md
+  s_92ffe1b6ef2284::t_e38bae645c22cf 1-76
+.agents/skills/github-actions-hardening/references/report-format.md
+  s_92ffe1b6ef2284::t_69a86a12c99889 1-65
+.agents/skills/github-actions-hardening/references/supply-chain.md
+  s_92ffe1b6ef2284::t_32b26cdeec6ac9 1-71
+.agents/skills/github-actions-hardening/references/triggers-and-privilege.md
+  s_92ffe1b6ef2284::t_6eab0570e1708c 1-89
+.agents/skills/playwright-best-practices/SKILL.md
+  s_92ffe1b6ef2284::t_b618b92d42f64a 1-303
+.agents/skills/playwright-best-practices/advanced/authentication-flows.md
+  s_92ffe1b6ef2284::t_3345139623d79e 1-360
+.agents/skills/playwright-best-practices/advanced/authentication.md
+  s_92ffe1b6ef2284::t_2ed2357d7e0a96 1-871
+.agents/skills/playwright-best-practices/advanced/clock-mocking.md
+  s_92ffe1b6ef2284::t_69666f2cdca7d3 1-364
+.agents/skills/playwright-best-practices/advanced/mobile-testing.md
+  s_92ffe1b6ef2284::t_40a9f306d46a2c 1-394
+.agents/skills/playwright-best-practices/advanced/multi-context.md
+  s_92ffe1b6ef2284::t_31ebffc08c5576 1-288
+.agents/skills/playwright-best-practices/advanced/multi-user.md
+  s_92ffe1b6ef2284::t_4d49a6a8c4ff57 1-393
+.agents/skills/playwright-best-practices/advanced/network-advanced.md
+  s_92ffe1b6ef2284::t_dd937cc1cfbd4b 1-452
+.agents/skills/playwright-best-practices/advanced/third-party.md
+  s_92ffe1b6ef2284::t_6d255a9feb20dc 1-464
+.agents/skills/playwright-best-practices/architecture/pom-vs-fixtures.md
+  s_92ffe1b6ef2284::t_385b32da85ca64 1-363
+.agents/skills/playwright-best-practices/architecture/test-architecture.md
+  s_92ffe1b6ef2284::t_160523a34f37d3 1-369
+.agents/skills/playwright-best-practices/architecture/when-to-mock.md
+  s_92ffe1b6ef2284::t_5d80a9d2c46332 1-383
+.agents/skills/playwright-best-practices/browser-apis/browser-apis.md
+  s_92ffe1b6ef2284::t_04f74c9e92783a 1-391
+.agents/skills/playwright-best-practices/browser-apis/iframes.md
+  s_92ffe1b6ef2284::t_c03ae8b358ce73 1-403
+.agents/skills/playwright-best-practices/browser-apis/service-workers.md
+  s_92ffe1b6ef2284::t_1e4436c20794f3 1-498
+.agents/skills/playwright-best-practices/browser-apis/websockets.md
+  s_92ffe1b6ef2284::t_894913f9612287 1-375
+.agents/skills/playwright-best-practices/core/annotations.md
+  s_92ffe1b6ef2284::t_f656f529c175ef 1-424
+.agents/skills/playwright-best-practices/core/assertions-waiting.md
+  s_92ffe1b6ef2284::t_c8dabeebf027cd 1-361
+.agents/skills/playwright-best-practices/core/configuration.md
+  s_92ffe1b6ef2284::t_bb815ea85e33a0 1-452
+.agents/skills/playwright-best-practices/core/fixtures-hooks.md
+  s_92ffe1b6ef2284::t_67cb4fcec4d115 1-417
+.agents/skills/playwright-best-practices/core/global-setup.md
+  s_92ffe1b6ef2284::t_8b93a63977b81c 1-434
+.agents/skills/playwright-best-practices/core/locators.md
+  s_92ffe1b6ef2284::t_f89ce990c49089 1-242
+.agents/skills/playwright-best-practices/core/page-object-model.md
+  s_92ffe1b6ef2284::t_1addb41cb5ed6a 1-315
+.agents/skills/playwright-best-practices/core/projects-dependencies.md
+  s_92ffe1b6ef2284::t_216d40de10073f 1-453
+.agents/skills/playwright-best-practices/core/test-data.md
+  s_92ffe1b6ef2284::t_eeceace4bb88dc 1-490
+.agents/skills/playwright-best-practices/core/test-suite-structure.md
+  s_92ffe1b6ef2284::t_f41614e7ada868 1-361
+.agents/skills/playwright-best-practices/core/test-tags.md
+  s_92ffe1b6ef2284::t_11e48a492d4a7c 1-298
+.agents/skills/playwright-best-practices/debugging/console-errors.md
+  s_92ffe1b6ef2284::t_a3ac6b8f1d8343 1-420
+.agents/skills/playwright-best-practices/debugging/debugging.md
+  s_92ffe1b6ef2284::t_cbb76789bbceb7 1-518
+.agents/skills/playwright-best-practices/debugging/error-testing.md
+  s_92ffe1b6ef2284::t_a7bd6f10151dd5 1-360
+.agents/skills/playwright-best-practices/debugging/flaky-tests.md
+  s_92ffe1b6ef2284::t_2a20f5a53a4b9a 1-496
+.agents/skills/playwright-best-practices/frameworks/angular.md
+  s_92ffe1b6ef2284::t_1e0ba15f9d07c1 1-530
+.agents/skills/playwright-best-practices/frameworks/nextjs.md
+  s_92ffe1b6ef2284::t_8a352a3f6660d2 1-469
+.agents/skills/playwright-best-practices/frameworks/react.md
+  s_92ffe1b6ef2284::t_7028804acbd151 1-531
+.agents/skills/playwright-best-practices/frameworks/vue.md
+  s_92ffe1b6ef2284::t_f0e875d9ce8995 1-574
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/ci-cd.md
+  s_92ffe1b6ef2284::t_f83f9dec980866 1-468
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/docker.md
+  s_92ffe1b6ef2284::t_55eaaafeb7927e 1-283
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/github-actions.md
+  s_92ffe1b6ef2284::t_71fd9d7192accc 1-546
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/gitlab.md
+  s_92ffe1b6ef2284::t_5e877dc426c070 1-397
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/other-providers.md
+  s_92ffe1b6ef2284::t_e9fd4487831f39 1-530
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/parallel-sharding.md
+  s_92ffe1b6ef2284::t_51b850c7900c88 1-371
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/performance.md
+  s_92ffe1b6ef2284::t_c99f1efd75f063 1-453
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/reporting.md
+  s_92ffe1b6ef2284::t_3fa35cbb4962f1 1-424
+.agents/skills/playwright-best-practices/infrastructure-ci-cd/test-coverage.md
+  s_92ffe1b6ef2284::t_ff8bdc71e82ee5 1-230
+.agents/skills/playwright-best-practices/testing-patterns/accessibility.md
+  s_92ffe1b6ef2284::t_d02ee23d907377 1-390
+.agents/skills/playwright-best-practices/testing-patterns/api-testing.md
+  s_92ffe1b6ef2284::t_781791f8380f92 1-719
+.agents/skills/playwright-best-practices/testing-patterns/browser-extensions.md
+  s_92ffe1b6ef2284::t_56482d1e7ae6c1 1-497
+.agents/skills/playwright-best-practices/testing-patterns/canvas-webgl.md
+  s_92ffe1b6ef2284::t_a86a681e6e93b1 1-493
+.agents/skills/playwright-best-practices/testing-patterns/component-testing.md
+  s_92ffe1b6ef2284::t_e0636718e406cd 1-510
+.agents/skills/playwright-best-practices/testing-patterns/drag-drop.md
+  s_92ffe1b6ef2284::t_40a70650e50540 1-579
+.agents/skills/playwright-best-practices/testing-patterns/electron.md
+  s_92ffe1b6ef2284::t_d60b5a23dad2ff 1-509
+.agents/skills/playwright-best-practices/testing-patterns/file-operations.md
+  s_92ffe1b6ef2284::t_e4a148dc313dcf 1-377
+.agents/skills/playwright-best-practices/testing-patterns/file-upload-download.md
+  s_92ffe1b6ef2284::t_63a6dd26a8df92 1-565
+.agents/skills/playwright-best-practices/testing-patterns/forms-validation.md
+  s_92ffe1b6ef2284::t_26829e023d45ad 1-557
+.agents/skills/playwright-best-practices/testing-patterns/graphql-testing.md
+  s_92ffe1b6ef2284::t_0d61bbc51db4a2 1-332
+.agents/skills/playwright-best-practices/testing-patterns/i18n.md
+  s_92ffe1b6ef2284::t_3d3973ebb24eb9 1-508
+.agents/skills/playwright-best-practices/testing-patterns/performance-testing.md
+  s_92ffe1b6ef2284::t_0c69588f0684d8 1-476
+.agents/skills/playwright-best-practices/testing-patterns/security-testing.md
+  s_92ffe1b6ef2284::t_11c5b8839691fb 1-430
+.agents/skills/playwright-best-practices/testing-patterns/visual-regression.md
+  s_92ffe1b6ef2284::t_b26a30a1c25ba4 1-634
+.agents/skills/pnpm/GENERATION.md
+  s_92ffe1b6ef2284::t_b3eb9ab63537d1 1-5
+.agents/skills/pnpm/SKILL.md
+  s_92ffe1b6ef2284::t_b50b8eb2aa5ec6 1-50
+.agents/skills/pnpm/references/best-practices-ci.md
+  s_92ffe1b6ef2284::t_9cf681d7f2a7bc 1-323
+.agents/skills/pnpm/references/best-practices-migration.md
+  s_92ffe1b6ef2284::t_d6ace1a80c1545 1-341
+.agents/skills/pnpm/references/best-practices-performance.md
+  s_92ffe1b6ef2284::t_79bfea256f14da 1-270
+.agents/skills/pnpm/references/core-cli.md
+  s_92ffe1b6ef2284::t_5d3c69fa9d3094 1-288
+.agents/skills/pnpm/references/core-config.md
+  s_92ffe1b6ef2284::t_e27ab2c6ccf4ac 1-235
+.agents/skills/pnpm/references/core-store.md
+  s_92ffe1b6ef2284::t_6c262deebca02e 1-238
+.agents/skills/pnpm/references/core-workspaces.md
+  s_92ffe1b6ef2284::t_09fd19aa3626c9 1-252
+.agents/skills/pnpm/references/features-aliases.md
+  s_92ffe1b6ef2284::t_024522ca30c2d1 1-192
+.agents/skills/pnpm/references/features-catalogs.md
+  s_92ffe1b6ef2284::t_d713b3c2f73cab 1-205
+.agents/skills/pnpm/references/features-config-dependencies.md
+  s_92ffe1b6ef2284::t_8f8049192a9ca9 1-101
+.agents/skills/pnpm/references/features-global-virtual-store.md
+  s_92ffe1b6ef2284::t_25cb563962648d 1-151
+.agents/skills/pnpm/references/features-hooks.md
+  s_92ffe1b6ef2284::t_ced4e48de6c6c8 1-216
+.agents/skills/pnpm/references/features-multi-ecosystem.md
+  s_92ffe1b6ef2284::t_36a2a6ddabc1f6 1-90
+.agents/skills/pnpm/references/features-overrides.md
+  s_92ffe1b6ef2284::t_b4ce06e5c35f9e 1-224
+.agents/skills/pnpm/references/features-patches.md
+  s_92ffe1b6ef2284::t_fbffe7ace4dd79 1-191
+.agents/skills/pnpm/references/features-peer-deps.md
+  s_92ffe1b6ef2284::t_0d459b0bd10e03 1-219
+.agents/skills/pnpm/references/features-supply-chain-security.md
+  s_92ffe1b6ef2284::t_8ba105fd9f1890 1-143
+.agents/skills/pnpm/references/features-task-orchestration.md
+  s_92ffe1b6ef2284::t_781fa2b76b97ed 1-141
+.agents/skills/pnpm/references/features-versioning.md
+  s_92ffe1b6ef2284::t_116823449db9c7 1-100
+.agents/skills/sound-effects/SKILL.md
+  s_92ffe1b6ef2284::t_be25b8485ada5f 1-124
+.agents/skills/sound-effects/references/installation.md
+  s_92ffe1b6ef2284::t_f561ca71d5c4d8 1-93
+.agents/skills/threejs-asset-pipeline/SKILL.md
+  s_92ffe1b6ef2284::t_195ed0aff4200b 1-176
+.agents/skills/threejs-fundamentals/SKILL.md
+  s_92ffe1b6ef2284::t_e6d1e84b8dd594 1-175
+.agents/skills/threejs-performance/SKILL.md
+  s_92ffe1b6ef2284::t_c6de68df4f26c1 1-173
+.agents/skills/threejs-shaders/SKILL.md
+  s_92ffe1b6ef2284::t_243abfa7718373 1-219
+.agents/skills/turborepo/SKILL.md
+  s_92ffe1b6ef2284::t_a955f84565117f 1-26
+.agents/skills/vercel-react-best-practices/README.md
+  s_92ffe1b6ef2284::t_b9cc54d4201aab 1-123
+.agents/skills/vercel-react-best-practices/REFERENCE.md
+  s_92ffe1b6ef2284::t_56a411df4cfe26 1-3810
+.agents/skills/vercel-react-best-practices/SKILL.md
+  s_92ffe1b6ef2284::t_98c2413050d552 1-149
+.agents/skills/vercel-react-best-practices/rules/_sections.md
+  s_92ffe1b6ef2284::t_9e7cd6f96d489a 1-46
+.agents/skills/vercel-react-best-practices/rules/_template.md
+  s_92ffe1b6ef2284::t_27a24330888a99 1-28
+.agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md
+  s_92ffe1b6ef2284::t_c4849fde1e083c 1-56
+.agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md
+  s_92ffe1b6ef2284::t_8f0a777a9f615d 1-55
+.agents/skills/vercel-react-best-practices/rules/advanced-init-once.md
+  s_92ffe1b6ef2284::t_bfa145351a55f0 1-42
+.agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md
+  s_92ffe1b6ef2284::t_5cea2c0721ccde 1-39
+.agents/skills/vercel-react-best-practices/rules/async-api-routes.md
+  s_92ffe1b6ef2284::t_bf170c33d5ad57 1-38
+.agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md
+  s_92ffe1b6ef2284::t_947f9d16ec42ba 1-37
+.agents/skills/vercel-react-best-practices/rules/async-defer-await.md
+  s_92ffe1b6ef2284::t_43fede6c9e53e8 1-82
+.agents/skills/vercel-react-best-practices/rules/async-dependencies.md
+  s_92ffe1b6ef2284::t_cfc868eab585a7 1-51
+.agents/skills/vercel-react-best-practices/rules/async-parallel.md
+  s_92ffe1b6ef2284::t_8719b9f61bd967 1-28
+.agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md
+  s_92ffe1b6ef2284::t_b723e21360a64f 1-99
+.agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md
+  s_92ffe1b6ef2284::t_01cba2df27d3da 1-63
+.agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md
+  s_92ffe1b6ef2284::t_c9c3b06f30e9f4 1-60
+.agents/skills/vercel-react-best-practices/rules/bundle-conditional.md
+  s_92ffe1b6ef2284::t_3b2c482ad7afdc 1-31
+.agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md
+  s_92ffe1b6ef2284::t_a9610b9b9949ce 1-49
+.agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md
+  s_92ffe1b6ef2284::t_ad1cfb7c92a857 1-35
+.agents/skills/vercel-react-best-practices/rules/bundle-preload.md
+  s_92ffe1b6ef2284::t_c4a19211fdff9a 1-50
+.agents/skills/vercel-react-best-practices/rules/client-event-listeners.md
+  s_92ffe1b6ef2284::t_67cb284b76f7a4 1-74
+.agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md
+  s_92ffe1b6ef2284::t_b4fd02396e0216 1-71
+.agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md
+  s_92ffe1b6ef2284::t_83e3744ba6a172 1-48
+.agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md
+  s_92ffe1b6ef2284::t_b8a2eeaa99295d 1-56
+.agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md
+  s_92ffe1b6ef2284::t_5b45dc13ce24dd 1-107
+.agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md
+  s_92ffe1b6ef2284::t_4370efc15b6336 1-80
+.agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md
+  s_92ffe1b6ef2284::t_57d85517f06d06 1-28
+.agents/skills/vercel-react-best-practices/rules/js-cache-storage.md
+  s_92ffe1b6ef2284::t_319ded9d82cd23 1-70
+.agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md
+  s_92ffe1b6ef2284::t_f83148d5dfa6cd 1-32
+.agents/skills/vercel-react-best-practices/rules/js-early-exit.md
+  s_92ffe1b6ef2284::t_3835c9f8e100df 1-50
+.agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md
+  s_92ffe1b6ef2284::t_ce09c80c6ea3e2 1-60
+.agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md
+  s_92ffe1b6ef2284::t_a629ce290ca4ed 1-45
+.agents/skills/vercel-react-best-practices/rules/js-index-maps.md
+  s_92ffe1b6ef2284::t_36705aa29da2ca 1-37
+.agents/skills/vercel-react-best-practices/rules/js-length-check-first.md
+  s_92ffe1b6ef2284::t_db5602eeae586d 1-49
+.agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md
+  s_92ffe1b6ef2284::t_ca917cefb8b2ed 1-82
+.agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md
+  s_92ffe1b6ef2284::t_dd534f1673e353 1-105
+.agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md
+  s_92ffe1b6ef2284::t_ace3a34c528ef3 1-24
+.agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md
+  s_92ffe1b6ef2284::t_6fa4bce8c7f9e8 1-57
+.agents/skills/vercel-react-best-practices/rules/rendering-activity.md
+  s_92ffe1b6ef2284::t_400aeaa2d59c58 1-26
+.agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md
+  s_92ffe1b6ef2284::t_0f6db1e9c2a371 1-47
+.agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md
+  s_92ffe1b6ef2284::t_695c24a6541c0b 1-40
+.agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md
+  s_92ffe1b6ef2284::t_dfd47e4af8a342 1-38
+.agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md
+  s_92ffe1b6ef2284::t_be7e83e207c01a 1-46
+.agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md
+  s_92ffe1b6ef2284::t_ad4bca1ddfa178 1-82
+.agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md
+  s_92ffe1b6ef2284::t_b1e5db4dfe4056 1-30
+.agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md
+  s_92ffe1b6ef2284::t_2f6ccc6fc9b4b8 1-85
+.agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md
+  s_92ffe1b6ef2284::t_94792513698393 1-68
+.agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md
+  s_92ffe1b6ef2284::t_2b16dfaee93fab 1-28
+.agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md
+  s_92ffe1b6ef2284::t_2bd9495e55988e 1-75
+.agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md
+  s_92ffe1b6ef2284::t_460b5abeb0bf60 1-39
+.agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md
+  s_92ffe1b6ef2284::t_c3b89035c91d98 1-45
+.agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md
+  s_92ffe1b6ef2284::t_9152a453f83988 1-40
+.agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md
+  s_92ffe1b6ef2284::t_80cd8612755d79 1-29
+.agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md
+  s_92ffe1b6ef2284::t_f9cbd34cbb0c1d 1-74
+.agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md
+  s_92ffe1b6ef2284::t_466d5c1e0bf754 1-58
+.agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md
+  s_92ffe1b6ef2284::t_58a8b084b066b2 1-38
+.agents/skills/vercel-react-best-practices/rules/rerender-memo.md
+  s_92ffe1b6ef2284::t_28b0c68a39dfc3 1-44
+.agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md
+  s_92ffe1b6ef2284::t_bd613cd5f008d8 1-45
+.agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md
+  s_92ffe1b6ef2284::t_c5147757d46d93 1-82
+.agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md
+  s_92ffe1b6ef2284::t_c96f4982ee77fc 1-35
+.agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md
+  s_92ffe1b6ef2284::t_62bd5832833ef2 1-64
+.agents/skills/vercel-react-best-practices/rules/rerender-transitions.md
+  s_92ffe1b6ef2284::t_775cdce54feeb3 1-40
+.agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md
+  s_92ffe1b6ef2284::t_31ceb62346a67b 1-59
+.agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md
+  s_92ffe1b6ef2284::t_d3da18d590b452 1-73
+.agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md
+  s_92ffe1b6ef2284::t_4039ff2b75d2b7 1-73
+.agents/skills/vercel-react-best-practices/rules/server-auth-actions.md
+  s_92ffe1b6ef2284::t_c688ce35f98561 1-96
+.agents/skills/vercel-react-best-practices/rules/server-cache-lru.md
+  s_92ffe1b6ef2284::t_2a07ad757748ea 1-41
+.agents/skills/vercel-react-best-practices/rules/server-cache-react.md
+  s_92ffe1b6ef2284::t_d8ee8528aaf2da 1-76
+.agents/skills/vercel-react-best-practices/rules/server-dedup-props.md
+  s_92ffe1b6ef2284::t_496236ce0c2e7b 1-65
+.agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md
+  s_92ffe1b6ef2284::t_6e0a6aa8cc3f31 1-149
+.agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md
+  s_92ffe1b6ef2284::t_f27da0ea21e5dc 1-50
+.agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md
+  s_92ffe1b6ef2284::t_8dc873c2a6eba3 1-83
+.agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md
+  s_92ffe1b6ef2284::t_c9c04a18d08a21 1-34
+.agents/skills/vercel-react-best-practices/rules/server-serialization.md
+  s_92ffe1b6ef2284::t_3b86ccf07897ba 1-38
+.agents/skills/vite/GENERATION.md
+  s_92ffe1b6ef2284::t_4398a4226731aa 1-5
+.agents/skills/vite/SKILL.md
+  s_92ffe1b6ef2284::t_29f8d231a8c356 1-72
+.agents/skills/vite/references/build-and-ssr.md
+  s_92ffe1b6ef2284::t_8eaaa9eb0ff483 1-175
+.agents/skills/vite/references/core-config.md
+  s_92ffe1b6ef2284::t_b3f8661a14e134 1-193
+.agents/skills/vite/references/core-features.md
+  s_92ffe1b6ef2284::t_af05fcf8b4019f 1-239
+.agents/skills/vite/references/core-plugin-api.md
+  s_92ffe1b6ef2284::t_d8cebf0a787e8a 1-303
+.agents/skills/vite/references/environment-api.md
+  s_92ffe1b6ef2284::t_cae5ffdefa37ce 1-150
+.agents/skills/vite/references/rolldown-migration.md
+  s_92ffe1b6ef2284::t_8e8e62477c66f8 1-172
+.agents/skills/vitest/GENERATION.md
+  s_92ffe1b6ef2284::t_95ffdd696a4ed5 1-5
+.agents/skills/vitest/SKILL.md
+  s_92ffe1b6ef2284::t_7da995921843ef 1-55
+.agents/skills/vitest/references/advanced-environments.md
+  s_92ffe1b6ef2284::t_974c234071da3c 1-272
+.agents/skills/vitest/references/advanced-projects.md
+  s_92ffe1b6ef2284::t_e98ef79afdd4a2 1-341
+.agents/skills/vitest/references/advanced-type-testing.md
+  s_92ffe1b6ef2284::t_b99e1c74d69ca9 1-239
+.agents/skills/vitest/references/advanced-vi.md
+  s_92ffe1b6ef2284::t_9fbf6a669db284 1-290
+.agents/skills/vitest/references/core-cli.md
+  s_92ffe1b6ef2284::t_a9f58d2de28c5d 1-191
+.agents/skills/vitest/references/core-config.md
+  s_92ffe1b6ef2284::t_d8570802054a09 1-226
+.agents/skills/vitest/references/core-describe.md
+  s_92ffe1b6ef2284::t_c6c3180fdc401f 1-195
+.agents/skills/vitest/references/core-expect.md
+  s_92ffe1b6ef2284::t_89bc7e1038a7d0 1-326
+.agents/skills/vitest/references/core-hooks.md
+  s_92ffe1b6ef2284::t_68b002563722a2 1-244
+.agents/skills/vitest/references/core-test-api.md
+  s_92ffe1b6ef2284::t_2bc0488bf131d3 1-267
+.agents/skills/vitest/references/features-benchmarking.md
+  s_92ffe1b6ef2284::t_0bdd30b824ab33 1-100
+.agents/skills/vitest/references/features-concurrency.md
+  s_92ffe1b6ef2284::t_6793af4d312dc0 1-223
+.agents/skills/vitest/references/features-context.md
+  s_92ffe1b6ef2284::t_be0cb130b5d012 1-163
+.agents/skills/vitest/references/features-coverage.md
+  s_92ffe1b6ef2284::t_c7523e204be404 1-226
+.agents/skills/vitest/references/features-filtering.md
+  s_92ffe1b6ef2284::t_498903cfc0226d 1-226
+.agents/skills/vitest/references/features-mocking.md
+  s_92ffe1b6ef2284::t_50c0d970e0e4b6 1-356
+.agents/skills/vitest/references/features-reporters.md
+  s_92ffe1b6ef2284::t_8b2797e542eea8 1-110
+.agents/skills/vitest/references/features-snapshots.md
+  s_92ffe1b6ef2284::t_7eaf371f7e375a 1-253
+.agents/skills/vitest/references/features-test-tags.md
+  s_92ffe1b6ef2284::t_8726a03c536ff7 1-123
+.claude/skills/a2ui
+  s_92ffe1b6ef2284::t_12020b152164ff 1
+.claude/skills/accessibility
+  s_92ffe1b6ef2284::t_1ceedb29c60c92 1
+.claude/skills/build-webmcp-tools
+  s_92ffe1b6ef2284::t_24fe8bac77f4d8 1
+.claude/skills/core-web-vitals
+  s_92ffe1b6ef2284::t_c6b81c8de55a04 1
+.claude/skills/documentation-and-adrs
+  s_92ffe1b6ef2284::t_94edc6a91ba91e 1
+.claude/skills/github-actions-hardening
+  s_92ffe1b6ef2284::t_e8b6c88c76e97d 1
+.claude/skills/playwright-best-practices
+  s_92ffe1b6ef2284::t_d62c98da6249ad 1
+.claude/skills/pnpm
+  s_92ffe1b6ef2284::t_950fdfbe937cb8 1
+.claude/skills/sound-effects
+  s_92ffe1b6ef2284::t_f7134b6d829a5a 1
+.claude/skills/threejs-asset-pipeline
+  s_92ffe1b6ef2284::t_22540d8520d5a0 1
+.claude/skills/threejs-fundamentals
+  s_92ffe1b6ef2284::t_865c0af2be23e0 1
+.claude/skills/threejs-performance
+  s_92ffe1b6ef2284::t_548b085a2d1a16 1
+.claude/skills/threejs-shaders
+  s_92ffe1b6ef2284::t_fa49950ac75e34 1
+.claude/skills/turborepo
+  s_92ffe1b6ef2284::t_6eb2ba36cda8fb 1
+.claude/skills/vercel-react-best-practices
+  s_92ffe1b6ef2284::t_fe52c46c6deaa5 1
+.claude/skills/vite
+  s_92ffe1b6ef2284::t_03dcd266174160 1
+.claude/skills/vitest
+  s_92ffe1b6ef2284::t_4854fc3425c9b8 1
+AGENTS.md
+  s_92ffe1b6ef2284::t_cf538736c257f8 1-61
+skills-lock.json
+  s_92ffe1b6ef2284::t_44827c57b0cc6c 1-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "42a7616b21f2ac083f609b99feee103a364e8a22",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
