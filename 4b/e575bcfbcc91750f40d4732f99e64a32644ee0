@@ -1,0 +1,23 @@
+packages/map-data/package.json
+  s_92ffe1b6ef2284::t_94ff62a595d541 1-19
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_0f95ad9d2a574c 1-144
+packages/map-data/tsconfig.json
+  s_92ffe1b6ef2284::t_23cef20d4e25c6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4be575bcfbcc91750f40d4732f99e64a32644ee0",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
