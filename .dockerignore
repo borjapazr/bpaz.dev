@@ -1,0 +1,21 @@
+# Only what the images need. Everything private stays out of the build
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!turbo.json
+!apps/
+!packages/
+!tools/*/package.json
+**/node_modules
+**/.output
+**/.turbo
+**/.env
+**/.env.*
+**/*.sqlite*
+**/test-results
+**/playwright-report
+apps/web/e2e
+apps/web/public/world/private
+packages/content/generated
