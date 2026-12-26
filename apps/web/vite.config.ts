@@ -25,11 +25,11 @@ export default defineConfig({
     nitro({
       preset: 'node-server',
       routeRules: cacheAndSecurity,
+      devProxy: { '/api/**': 'http://localhost:3001' },
       compressPublicAssets: { brotli: true, gzip: true },
       hooks: { 'vite:compile:before': ({ options }) => compressWorld(options.output.publicDir) },
     }),
     react(),
   ],
-  server: { proxy: { '/api': 'http://localhost:3001' } },
   build: { target: 'es2024' },
 });

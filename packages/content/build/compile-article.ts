@@ -86,7 +86,8 @@ export async function compileArticle(
     .use(rehypeSlug)
     .use(scrollableTables)
     .use(externalLinks)
-    .use(rehypeShiki, { theme: 'night-owl', defaultLanguage: 'text' })
+    // No languages beforehand: it would read the grammar of every one it knows
+    .use(rehypeShiki, { theme: 'night-owl', defaultLanguage: 'text', langs: [], lazy: true })
     .use(rehypeStringify);
 
   const markdown = processor.parse(source);
