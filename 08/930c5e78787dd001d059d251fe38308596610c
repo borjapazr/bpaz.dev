@@ -1,0 +1,175 @@
+apps/web/build/compress-world.ts
+  s_92ffe1b6ef2284::t_73ad67041aae8e 1-23
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_e6700f23cb1e82 1-108
+apps/web/e2e/pages.spec.ts
+  s_92ffe1b6ef2284::t_bfc98bc86c3cd8 1-50
+apps/web/package.json
+  s_92ffe1b6ef2284::t_f3c60e1761d9d8 1-35
+apps/web/playwright.config.ts
+  s_92ffe1b6ef2284::t_adf8a06e895bad 1-25
+apps/web/public/favicon.svg
+  s_92ffe1b6ef2284::t_6a92dc253a9bd3 1
+apps/web/public/robots.txt
+  s_92ffe1b6ef2284::t_ceb4561d888d13 1-4
+apps/web/src/about/ui/AboutPage.module.css
+  s_92ffe1b6ef2284::t_5b59477cdaa5d4 1-117
+apps/web/src/about/ui/AboutPage.tsx
+  s_92ffe1b6ef2284::t_aa9f4541371737 1-69
+apps/web/src/assistant/address-of-action.test.ts
+  s_92ffe1b6ef2284::t_5942f660446173 1-21
+apps/web/src/assistant/address-of-action.ts
+  s_92ffe1b6ef2284::t_b4beb6e0d49cc4 1-19
+apps/web/src/assistant/ask-jen.ts
+  s_92ffe1b6ef2284::t_cbb832e7714dd3 1-26
+apps/web/src/assistant/ui/AssistantBar.module.css
+  s_92ffe1b6ef2284::t_c5463d0f1b1b8b 1-331
+apps/web/src/assistant/ui/AssistantBar.tsx
+  s_92ffe1b6ef2284::t_a7bb2994e4aa7d 1-125
+apps/web/src/assistant/ui/Magpie.tsx
+  s_92ffe1b6ef2284::t_331b1c34626a35 1-51
+apps/web/src/blueprint/domain/light.test.ts
+  s_92ffe1b6ef2284::t_5cf45ee683eda1 1-26
+apps/web/src/blueprint/domain/light.ts
+  s_92ffe1b6ef2284::t_83b95987caa360 1-42
+apps/web/src/blueprint/domain/pen.test.ts
+  s_92ffe1b6ef2284::t_6c07892a6c7195 1-17
+apps/web/src/blueprint/domain/pen.ts
+  s_92ffe1b6ef2284::t_7375fdf5d35c53 1-22
+apps/web/src/blueprint/domain/sheet.ts
+  s_92ffe1b6ef2284::t_b31094bbc15a32 1-10
+apps/web/src/blueprint/domain/strokes.test.ts
+  s_92ffe1b6ef2284::t_75b63a9f8ed117 1-32
+apps/web/src/blueprint/domain/strokes.ts
+  s_92ffe1b6ef2284::t_207d13baf86edc 1-66
+apps/web/src/blueprint/domain/view.test.ts
+  s_92ffe1b6ef2284::t_c6db7e01585edd 1-33
+apps/web/src/blueprint/domain/view.ts
+  s_92ffe1b6ef2284::t_ef56304910e5dc 1-87
+apps/web/src/blueprint/draw-light.ts
+  s_92ffe1b6ef2284::t_1a7be32a6a7d87 1-104
+apps/web/src/blueprint/draw-lines.ts
+  s_92ffe1b6ef2284::t_03ff0678e7e0b3 1-110
+apps/web/src/blueprint/load-sheet.ts
+  s_92ffe1b6ef2284::t_f9b17385f83345 1-16
+apps/web/src/blueprint/run-blueprint.ts
+  s_92ffe1b6ef2284::t_cca4e2cbd67fe8 1-241
+apps/web/src/blueprint/ui/BlueprintStage.module.css
+  s_92ffe1b6ef2284::t_ea3e3da110ad5a 1-28
+apps/web/src/blueprint/ui/BlueprintStage.tsx
+  s_92ffe1b6ef2284::t_ef9cab4aa7db97 1-23
+apps/web/src/home/ui/HomePage.module.css
+  s_92ffe1b6ef2284::t_208a5c917f373f 1-177
+apps/web/src/home/ui/HomePage.tsx
+  s_92ffe1b6ef2284::t_feedf46a710257 1-90
+apps/web/src/home/ui/SiteFooter.module.css
+  s_92ffe1b6ef2284::t_2293600124e744 1-13
+apps/web/src/home/ui/SiteFooter.tsx
+  s_92ffe1b6ef2284::t_cbd6f3c2e737bf 1-23
+apps/web/src/home/ui/TracedName.module.css
+  s_92ffe1b6ef2284::t_b37c2eaf3617b8 1-45
+apps/web/src/home/ui/TracedName.tsx
+  s_92ffe1b6ef2284::t_571870fb73f664 1-49
+apps/web/src/home/ui/name-outlines.ts
+  s_92ffe1b6ef2284::t_6e53c7fa0d150b 1-57
+apps/web/src/routeTree.gen.ts
+  s_92ffe1b6ef2284::t_f1f77d0a82d39d 1-206
+apps/web/src/router.tsx
+  s_92ffe1b6ef2284::t_ac5dbef9a57623 1-30
+apps/web/src/routes/$locale.about.tsx
+  s_92ffe1b6ef2284::t_e033983feb5fd4 1-13
+apps/web/src/routes/$locale.index.tsx
+  s_92ffe1b6ef2284::t_a3225ac64ee6ca 1-16
+apps/web/src/routes/$locale.tsx
+  s_92ffe1b6ef2284::t_51f1317b67b851 1-36
+apps/web/src/routes/$locale.writing.$slug.tsx
+  s_92ffe1b6ef2284::t_42fd50170d941b 1-29
+apps/web/src/routes/$locale.writing.index.tsx
+  s_92ffe1b6ef2284::t_5995c8f4f57e26 1-19
+apps/web/src/routes/__root.tsx
+  s_92ffe1b6ef2284::t_c1964c5893a244 1-46
+apps/web/src/routes/index.tsx
+  s_92ffe1b6ef2284::t_b01c5d82215ce0 1-27
+apps/web/src/shared/headers.ts
+  s_92ffe1b6ef2284::t_3c33a383c1e12a 1-42
+apps/web/src/shared/i18n/LanguageMenu.module.css
+  s_92ffe1b6ef2284::t_83c581f7c21eb0 1-9
+apps/web/src/shared/i18n/LanguageMenu.tsx
+  s_92ffe1b6ef2284::t_1ed57df704c03e 1-31
+apps/web/src/shared/i18n/page-head.ts
+  s_92ffe1b6ef2284::t_d46db7d22bb0e7 1-44
+apps/web/src/shared/i18n/preferred-locale.test.ts
+  s_92ffe1b6ef2284::t_47472608ef68bf 1-15
+apps/web/src/shared/i18n/preferred-locale.ts
+  s_92ffe1b6ef2284::t_55c7a8cb6ac990 1-15
+apps/web/src/shared/i18n/prerendered-pages.ts
+  s_92ffe1b6ef2284::t_afc64814f24166 1-8
+apps/web/src/shared/i18n/use-locale.ts
+  s_92ffe1b6ef2284::t_ec7665430d6fb5 1-12
+apps/web/src/shared/show-drafts.ts
+  s_92ffe1b6ef2284::t_3025e2e481264f 1-3
+apps/web/src/shared/stage/stage-cover.ts
+  s_92ffe1b6ef2284::t_670ac8d3300af1 1-21
+apps/web/src/shared/styles/global.css
+  s_92ffe1b6ef2284::t_a979a1823fde83 1-153
+apps/web/src/shared/theme/ThemeButton.module.css
+  s_92ffe1b6ef2284::t_a54551093ba7ac 1-8
+apps/web/src/shared/theme/ThemeButton.tsx
+  s_92ffe1b6ef2284::t_2bb3909b00c4b8 1-33
+apps/web/src/shared/theme/theme.ts
+  s_92ffe1b6ef2284::t_eecd5b8b87ca9f 1-19
+apps/web/src/shared/ui/BrushLink.module.css
+  s_92ffe1b6ef2284::t_b41a10c794a189 1-101
+apps/web/src/shared/ui/BrushLink.tsx
+  s_92ffe1b6ef2284::t_da9a48da9ff989 1-36
+apps/web/src/shared/ui/Emblem.tsx
+  s_92ffe1b6ef2284::t_66aa7c0e340d27 1-21
+apps/web/src/shared/ui/ExternalLink.tsx
+  s_92ffe1b6ef2284::t_dc9addb6186651 1-13
+apps/web/src/shared/ui/NotFound.tsx
+  s_92ffe1b6ef2284::t_843b2dd9ff8330 1-20
+apps/web/src/shared/ui/Sheet.module.css
+  s_92ffe1b6ef2284::t_a6f28462c49e8a 1-31
+apps/web/src/shared/ui/Sheet.tsx
+  s_92ffe1b6ef2284::t_408393024efddd 1-13
+apps/web/src/shared/ui/pottery-border.svg
+  s_92ffe1b6ef2284::t_240973259914bd 1
+apps/web/src/terminal/greet-terminal.test.ts
+  s_92ffe1b6ef2284::t_af2205118105e8 1-19
+apps/web/src/terminal/greet-terminal.ts
+  s_92ffe1b6ef2284::t_327459d68c63e0 1-15
+apps/web/src/writing/ui/ArticleList.module.css
+  s_92ffe1b6ef2284::t_89ecc8ca2dea62 1-72
+apps/web/src/writing/ui/ArticleList.tsx
+  s_92ffe1b6ef2284::t_276a11da3ef5c7 1-37
+apps/web/src/writing/ui/ArticlePage.module.css
+  s_92ffe1b6ef2284::t_0c6136bf5cbb07 1-173
+apps/web/src/writing/ui/ArticlePage.tsx
+  s_92ffe1b6ef2284::t_4cffa6c58eda7d 1-53
+apps/web/src/writing/ui/WritingPage.tsx
+  s_92ffe1b6ef2284::t_582f915b8a921b 1-18
+apps/web/tsconfig.json
+  s_92ffe1b6ef2284::t_b207eee6e29d06 1-5
+apps/web/vite.config.ts
+  s_92ffe1b6ef2284::t_71481477fec722 1-35
+tools/pictures/take-pictures.ts
+  s_92ffe1b6ef2284::t_8c16a484c196f1 1-86
+apps/web/src/server.ts
+  s_92ffe1b6ef2284::t_4ba32da3c46afa 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "08930c5e78787dd001d059d251fe38308596610c",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
