@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test';
+
+test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
+  const heavy: string[] = [];
+  page.on('request', (request) => {
+    if (/\/world\/.*\.(glb|avif)|run-world/.test(request.url())) heavy.push(request.url());
+  });
+  await page.goto('/es/escritos');
+  await page.waitForLoadState('networkidle');
+  expect(heavy).toEqual([]);
+});
+
+test('the drawing stays alive from one page to another', async ({ page }) => {
+  await page.goto('/es');
+  const drawing = page.locator('canvas').first();
+  await drawing.evaluate((canvas) => {
+    canvas.dataset['mark'] = 'same';
+  });
+  await page.getByRole('link', { name: 'Quién soy', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola, soy Borja');
+  await expect(drawing).toHaveAttribute('data-mark', 'same');
+});
+
+test('Jen finds things without any server behind (AST-08)', async ({ page }) => {
+  await page.goto('/es');
+  await page.getByRole('textbox', { name: 'Pregúntale a Jen' }).fill('¿qué es un hórreo?');
+  await page.keyboard.press('Enter');
+  await page.getByRole('link', { name: 'El hórreo' }).first().click();
+  await expect(page).toHaveURL(/\/es\/mundo\/horreo$/);
+});
+
+test('the theme is remembered', async ({ page }) => {
+  await page.goto('/en');
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('the world opens, and each place has its address (NAV-08)', async ({ page, browserName }) => {
+  test.slow();
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  await page.goto('/es/mundo');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  await page
+    .getByRole('navigation', { name: 'Los sitios del mapa' })
+    .getByRole('link', { name: 'Vigo' })
+    .click();
+  await expect(page).toHaveURL(/\/es\/mundo\/vigo$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vigo');
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
+  expect(problems, browserName).toEqual([]);
+});
+
+test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
+  const terminal = await request.get('/', { headers: { 'user-agent': 'curl/8.7.1' } });
+  expect(await terminal.json()).toMatchObject({ url: 'https://bpaz.dev' });
+  const browser = await request.get('/', { headers: { 'accept-language': 'gl-ES,es;q=0.8' } });
+  expect(browser.url()).toMatch(/\/gl$/);
+});
+
+test('nobody else can run code here or put the site in a frame', async ({ request }) => {
+  const policy = (await request.get('/es')).headers()['content-security-policy'];
+  expect(policy).toContain("default-src 'self'");
+  expect(policy).toContain("frame-ancestors 'none'");
+});
+
+test('the server sends the pages written when building, it does not draw them again', async ({
+  request,
+}) => {
+  // A page drawn on the spot goes out in pieces, so nobody knows its length beforehand
+  const page = await request.get('/es/quien-soy');
+  expect(Number(page.headers()['content-length'])).toBeGreaterThan(5000);
+});
+
+test('the pieces of the world travel compressed', async ({ request }) => {
+  const piece = await request.get('/world/ground.glb', { headers: { 'accept-encoding': 'br' } });
+  expect(piece.headers()['content-encoding']).toBe('br');
+});
+
+test('a piece that does not arrive leaves a gap, not a broken world', async ({ page }) => {
+  test.slow();
+  await page.route('**/world/vigo.glb', (route) => route.abort());
+  await page.goto('/es/mundo');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+});
+
+test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
+  // What the guardian answers when a model takes part
+  await page.route('**/api/ask', (route) =>
+    route.fulfill({
+      json: {
+        text: 'Vamos.',
+        citations: [],
+        source: 'model',
+        action: { type: 'open-page', page: 'about' },
+      },
+    }),
+  );
+  await page.goto('/es');
+  await page.getByRole('textbox', { name: 'Pregúntale a Jen' }).fill('llévame a quién es Borja');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/es\/quien-soy$/);
+  await expect(page.getByText('Vamos.')).toBeVisible();
+});

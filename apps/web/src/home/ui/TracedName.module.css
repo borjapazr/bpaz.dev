@@ -1,0 +1,45 @@
+.name {
+  margin: 0 0 26px;
+}
+
+.name svg {
+  display: block;
+  width: clamp(230px, min(36vw, 64svh), 640px);
+  height: auto;
+  margin-inline-start: -0.5%;
+  overflow: visible;
+}
+
+.name path {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 2.4px;
+  stroke-dasharray: 1;
+  stroke-linejoin: round;
+  animation:
+    trace 1.05s cubic-bezier(0.5, 0, 0.3, 1) both,
+    fill 0.55s ease-out both;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes fill {
+  from {
+    fill-opacity: 0;
+  }
+
+  to {
+    stroke-width: 0;
+  }
+}
+
+@media (width <= 760px) {
+  .name svg {
+    width: min(66vw, 44svh);
+  }
+}

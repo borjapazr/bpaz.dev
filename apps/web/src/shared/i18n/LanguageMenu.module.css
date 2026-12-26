@@ -1,0 +1,9 @@
+.menu {
+  display: flex;
+  gap: 14px;
+}
+
+.menu a[aria-current='true'] {
+  font-weight: 700;
+  text-decoration: none;
+}

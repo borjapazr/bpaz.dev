@@ -1,0 +1,90 @@
+import type { ArticleSummary } from '@bpaz/content';
+import { Link } from '@tanstack/react-router';
+
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { BrushLink } from '../../shared/ui/BrushLink.tsx';
+import { ArticleList } from '../../writing/ui/ArticleList.tsx';
+import { SiteFooter } from './SiteFooter.tsx';
+import { TracedName } from './TracedName.tsx';
+
+import styles from './HomePage.module.css';
+
+/** `data-view` tells the drawing behind which part of the map each section is about. */
+export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[] }>) {
+  const locale = useLocale();
+  const { home } = useSiteText();
+  return (
+    <>
+      <section className={styles['hero']} data-view="overview">
+        <TracedName />
+        <p className={`lead ${styles['lead']}`}>{home.lead}</p>
+        <p className={styles['trade']}>{home.trade}</p>
+        <div className={styles['ways']}>
+          <BrushLink to="/$locale/world/{-$place}" params={{ locale }}>
+            {home.enter}
+          </BrushLink>
+          <Link to="/$locale/writing" params={{ locale }} className={styles['read']}>
+            {home.read}
+          </Link>
+        </div>
+      </section>
+
+      <section className={styles['section']} data-view="sea">
+        <h2>{home.latest}</h2>
+        <ArticleList articles={latest} />
+        <p>
+          <Link to="/$locale/writing" params={{ locale }}>
+            {home.allArticles}
+          </Link>
+        </p>
+      </section>
+
+      <section className={styles['section']} data-side="end" data-view="hillfort">
+        <h2>{home.curiosity}</h2>
+        <ul className={styles['facts']}>
+          {home.facts.map((fact) => (
+            <li key={fact.year}>
+              <Link to="/$locale/world/{-$place}" params={{ locale, place: fact.place }}>
+                <span className={styles['year']}>{fact.year}</span>
+                <strong>{fact.title}</strong>
+                <span className={styles['detail']}>{fact.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles['section']} data-view="arteixo">
+        <h2>{home.problem}</h2>
+        <p>{home.problemText}</p>
+        <dl className={styles['principles']}>
+          {home.principles.map((principle) => (
+            <div key={principle.title}>
+              <dt>{principle.title}</dt>
+              <dd>{principle.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>
+          <Link to="/$locale/about" params={{ locale }}>
+            {home.myWay}
+          </Link>
+        </p>
+      </section>
+
+      <section className={styles['section']} data-view="lighthouse">
+        <h2>{home.askJen}</h2>
+        {home.askJenText.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        <div className={styles['ways']}>
+          <BrushLink to="/$locale/world/{-$place}" params={{ locale, place: 'lighthouse' }}>
+            {home.climb}
+          </BrushLink>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </>
+  );
+}

@@ -1,0 +1,13 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: center;
+  padding-block: 26px;
+  border-block-start: 2px solid var(--line);
+}
+
+.footer p {
+  flex-basis: 100%;
+  margin: 0;
+}

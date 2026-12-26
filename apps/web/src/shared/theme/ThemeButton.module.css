@@ -1,0 +1,8 @@
+.button {
+  padding: 0;
+  color: var(--ink);
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+  background: none;
+  border: 0;
+}
