@@ -1,0 +1,47 @@
+apps/guardian/.env.example
+  s_92ffe1b6ef2284::t_e879b1bfa01907 1-10
+apps/guardian/package.json
+  s_92ffe1b6ef2284::t_4e4827d42ddc95 1-23
+apps/guardian/src/answer-question/adapters/content-library.ts
+  s_92ffe1b6ef2284::t_375aeda9ea5ab5 1-10
+apps/guardian/src/answer-question/adapters/mastra-model.ts
+  s_92ffe1b6ef2284::t_d6f1fd560b10c0 1-44
+apps/guardian/src/answer-question/application/answer-question.test.ts
+  s_92ffe1b6ef2284::t_7452202a1c8326 1-56
+apps/guardian/src/answer-question/application/answer-question.ts
+  s_92ffe1b6ef2284::t_c5910331d5faac 1-37
+apps/guardian/src/answer-question/application/ports.ts
+  s_92ffe1b6ef2284::t_0b98d96b86894b 1-23
+apps/guardian/src/answer-question/domain/grounding.test.ts
+  s_92ffe1b6ef2284::t_401a43a6d89b28 1-39
+apps/guardian/src/answer-question/domain/grounding.ts
+  s_92ffe1b6ef2284::t_e11bc1b78c6dc5 1-31
+apps/guardian/src/limit-usage/adapters/sqlite-allowance.test.ts
+  s_92ffe1b6ef2284::t_d3951b585e79ba 1-47
+apps/guardian/src/limit-usage/adapters/sqlite-allowance.ts
+  s_92ffe1b6ef2284::t_8a6f1138acfb0e 1-78
+apps/guardian/src/limit-usage/domain/limits.ts
+  s_92ffe1b6ef2284::t_2a8a87576027f1 1-32
+apps/guardian/src/server.ts
+  s_92ffe1b6ef2284::t_6ef9ca91294bb2 1-48
+apps/guardian/src/shared/config.ts
+  s_92ffe1b6ef2284::t_6cfdeb9b688ba8 1-21
+apps/guardian/tsconfig.json
+  s_92ffe1b6ef2284::t_ed44fa960a98d6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "aebce2c531613633e916773ad82c43cf929a64be",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
