@@ -1,0 +1,40 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
+
+import { describe, expect, it } from 'vitest';
+
+import { layers, layersToStart } from './layers.ts';
+
+const folder = path.join(import.meta.dirname, '../../public/world');
+
+/** What the browser downloads: the piece as `build/compress-world.ts` packs it, and its picture. */
+function kilobytes(file: string): number {
+  const piece = brotliCompressSync(readFileSync(path.join(folder, `${file}.glb`)), {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 9 },
+  });
+  const picture = path.join(folder, `${file}.avif`);
+  return (piece.length + (existsSync(picture) ? statSync(picture).size : 0)) / 1024;
+}
+
+const total = (from: number, to?: number) =>
+  layers.slice(from, to).reduce((sum, { weight }) => sum + weight, 0);
+
+describe('the layers of the world', () => {
+  it('are exactly the files that are published', () => {
+    const published = readdirSync(folder).filter((name) => name.endsWith('.glb'));
+    expect(layers.map(({ file }) => `${file}.glb`).toSorted()).toEqual(published.toSorted());
+  });
+
+  it('declare their real weight', () => {
+    for (const { file, weight } of layers) {
+      expect(Math.abs(kilobytes(file) - weight)).toBeLessThan(Math.max(4, weight * 0.05));
+    }
+  });
+
+  it('let the visitor start with a light download, and stay within budget', () => {
+    expect(total(0, layersToStart)).toBeLessThan(1500);
+    // The pieces of the sketch. With the ones from Blender this has to come down to 5,000
+    expect(total(0)).toBeLessThan(6500);
+  });
+});
