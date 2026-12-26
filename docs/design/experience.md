@@ -1,0 +1,164 @@
+# Experience
+
+How each page, transition and gesture behaves. The last sketch, v19, is the reference for look and rhythm; what the real site already does is in the [roadmap](../contributing/roadmap.md#what-works-today). Requirement ids are in [Requirements](../product/requirements/README.md).
+
+- [The website](#the-website) · [Transitions](#transitions) · [The entrance](#the-entrance) · [The world](#the-world) · [Time and seasons](#time-and-seasons) · [The sea](#the-sea) · [Secrets](#secrets) · [Visual identity](#visual-identity) · [Phones](#phones)
+
+## The website
+
+### Home
+
+1. **A drawing that draws itself.** Thin blue lines on white paper, stroke by stroke, starting at the lighthouse. About three seconds. While it draws, the 3D gets ready behind it. When it is ready it takes over in the same place, so nobody notices.
+2. **The light of the lighthouse.** The beam follows the cursor. **The circle where it lands becomes the real world**: coloured, with cars and wind. On the way there it is just light, warm and see-through, over the drawing: the closer to the lighthouse, the less world. Beam and circle are one single shape. With no mouse, or when idle, it wanders from place to place.
+3. **The title is traced and then filled**, like someone marking stone. Then the text comes in.
+4. **One main button**, "Enter my world": an irregular brush stroke with a window onto the coloured map. The button in the bar is the same thing, smaller.
+
+Scrolling is the browser's own. The camera follows a single smooth curve that goes through the five sections. Text never fades.
+
+| Section                       | Camera                                            | Text on |
+| ----------------------------- | ------------------------------------------------- | ------- |
+| Hero                          | The whole country, lighthouse on the left         | Left    |
+| Latest articles               | The sea                                           | Left    |
+| Where curiosity has taken me  | The antenna. Pointing at a fact goes to its place | Right   |
+| First, understand the problem | Arteixo                                           | Left    |
+| Ask Jen                       | The lighthouse, up close                          | Left    |
+
+### Writing
+
+List with emblem, title, summary and date, and a topic filter. Pointing at an article sends the light to its buoy. The camera does not move.
+
+### Article
+
+An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. Notes and captions go to the margin on wide screens. The bottom bar moves out of the way while reading down.
+
+### About
+
+The camera goes along with what you read. Each stage of the career lights its own building, and the stage is marked in yellow.
+
+| Stage                              | Shows                                  |
+| ---------------------------------- | -------------------------------------- |
+| Inditex, since 2026                | The Arteixo campus                     |
+| Plexus Tech, 2016 to 2026          | The Plexus building, not the cathedral |
+| Gradiant, 2015 to 2016             | The CITEXVI                            |
+| Universidade de Vigo, 2011 to 2016 | The Teleco school                      |
+| Frades                             | The village                            |
+
+### The bar
+
+One bar at the bottom, the same in both modes: Jen, the question box and the buttons for the current mode. Nothing else on screen in web mode.
+
+## Transitions
+
+| From                | To                    | What happens                                                  | Time                  |
+| ------------------- | --------------------- | ------------------------------------------------------------- | --------------------- |
+| First paint         | 3D drawing            | Same lines, same place, cross fade                            | 0.6 s                 |
+| Home section        | Next section          | The camera follows the scroll                                 | –                     |
+| List                | Article               | Lines fade, come back with the buoy in place, the light opens | 0.5 s                 |
+| Article             | Its buoy in the world | Same buoy, same point on screen; the world opens around it    | 1.2 s                 |
+| Buoy in the world   | Its article           | The world closes like an iris around the buoy                 | 1 s                   |
+| Website, first time | World                 | [The entrance](#the-entrance)                                 | 9.2 s, can be skipped |
+| Website, later      | World                 | A wave from the button you pressed                            | 1.2 s                 |
+| World               | Website               | The wave goes back, to the page you were on                   | 1.2 s                 |
+| Place               | Place                 | The camera flies in an arc and never goes through a hill      | 1 to 3 s              |
+
+With reduced motion, all of them are direct cuts.
+
+## The entrance
+
+Five AI agents, shown as cursors with a model name, build Galicia on top of the drawing.
+
+1. **The page steps aside.** Each part rises a little and fades, and the cursors come out of it.
+2. **The title is the first piece.** The eight letters fly to the hill and become stone.
+3. **Each agent brings its pieces.** It says what it is building and frames the empty spot. The piece comes down softly to its drawing. Pieces overlap in time, so something is always happening, but nothing is sudden.
+4. **Colour spreads** around each piece like watercolour.
+5. **The lighthouse comes last.** The camera goes to it while evening falls. The five agents melt into the lantern, it lights up, and its light sweeps the coast and brings the real time and weather. The camera goes back with it to the general view.
+
+Rules: the ground never moves, no screen shake, no flash, it can be skipped at any time, and the sheet of an article can also be the starting point. The names of the models are in a configuration file.
+
+## The world
+
+### General view
+
+The place where you arrive and where you always come back to. From the southwest and fairly low, so that there is **sky, clouds and horizon**. It was chosen by measuring: 31 landmarks visible and none hidden behind another.
+
+### Calling attention, softly
+
+When the visitor does nothing, every few seconds **one place at random lights up and says its name**, for under three seconds. Rules:
+
+- Only in the general view or while looking around, never with a card open.
+- Never while dragging, zooming or pointing at something.
+- Never a place hidden behind another.
+- Places not yet visited come up more often. It gets rarer as you visit more.
+
+### Pointing at something
+
+The building takes light from the bottom up, one soft curve goes around it and a plate shows its name. No icons over the landscape. From far away you point at the town; up close, at each house.
+
+### Moving
+
+|                          | Mouse                                    | Fingers               | Keyboard         |
+| ------------------------ | ---------------------------------------- | --------------------- | ---------------- |
+| Move                     | Drag                                     | One finger            | Arrows or WASD   |
+| Zoom                     | Wheel, towards the cursor                | Pinch                 | + and −          |
+| Turn and tilt            | Right button, or drag the compass        | Two fingers           | Q and E, R and F |
+| Face north               | Click the edge of the compass            | Tap the edge          |                  |
+| Go somewhere             | Double click, or click it on the compass | Tap it on the compass |                  |
+| Back to the general view | "Vista general" button                   | Same                  | Escape or 0      |
+
+The point you grab stays under the cursor. Zooming out raises the camera; zooming in lowers it.
+
+### Cards
+
+One single panel, always the same: title, text, buttons to related views and, sometimes, a note. Closing it returns you to where you were.
+
+### The credential
+
+Each place you visit leaves its stamp, like on the Camino. 27 stamps, no order and no score. It also holds the notebook of secrets.
+
+## Time and seasons
+
+- **Real time in Galicia by default**, with its sunrise and sunset. The visitor can move the clock, choose the weather, pick a season, watch a day in two minutes or a year in one.
+- **One weather for the whole map.** Eight periods of three hours a day, the same for every visitor.
+- **The moon** has the phase it really has that night.
+
+| Season              | Where         | What                                                            |
+| ------------------- | ------------- | --------------------------------------------------------------- |
+| Christmas           | Vigo          | Lights, tree and big wheel. In real life they start in November |
+| Carnival            | Frades square | Masks with bells                                                |
+| April to October    | Cornfield     | Sowing, growth and harvest                                      |
+| San Juan, 23 June   | Orzán beach   | Bonfires                                                        |
+| Summer              | Chapel field  | The fiesta every night. The rest of the year, Saturdays         |
+| September           | Terraces      | Grape harvest                                                   |
+| Samaín and magosto  | Frades        | Pumpkins and chestnuts                                          |
+| Winter to early May | N-550         | Grelos. In summer, lettuce                                      |
+
+## The sea
+
+**Distance is age.** `distance = 16.5 · ln(1 + months / 2.2)`. Recent articles separate quickly and old ones gather towards the horizon. The paint fades with time. Each buoy carries an emblem that says what the article is about.
+
+**Nothing crosses anything.** Boats, whale, octopus, Nautilus and dolphins each have a measured route and take turns: if somebody is using that water, the next one waits or goes elsewhere.
+
+## Secrets
+
+Thirteen, never announced, with a riddle for each in the notebook: the four bikes, Copita, the letters that fall, the octopus, the Nautilus, the cow and the saucer, a bike across the moon, the tractor at 88, the stone that moves if you tell the truth, the message in a bottle, the trasno, the seven lights and the Konami code.
+
+**What is left of The Goonies:** the cave in the cliff and the word "goonie" as a secret password. Doubloon, map and pirate ship are gone. The bikes took their place.
+
+## Visual identity
+
+| Piece   | Choice                                                                                                          |
+| ------- | --------------------------------------------------------------------------------------------------------------- |
+| Colours | Cobalt `#15389b`, porcelain `#f1f5fb`, night `#0c2061`, yellow `#ffcd2e` only for what you can press or look at |
+| Titles  | Piazzolla 900, optical size 30                                                                                  |
+| Text    | Bricolage Grotesque, 400 to 800                                                                                 |
+| Pattern | Own border inspired by Galician pottery. Never a copy of Sargadelos                                             |
+| World   | Realistic scale model: granite, slate, tile, whitewash, old wood                                                |
+
+Both typefaces are open (SIL OFL) and embedded as subsets.
+
+## Phones
+
+- The website is complete. The world opens on demand, in a lighter version.
+- In portrait the general view looks more from above, so the whole country fits.
+- Each place has its own framing and is centred in the space left by the card.
+- Labels shrink so the six buoys fit at once.

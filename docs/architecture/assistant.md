@@ -1,0 +1,80 @@
+# Assistant
+
+Jen is a magpie who has read everything Borja has written and knows the map. Her voice is in [Content and voice](../design/content-and-voice.md#jen).
+
+## What she does today
+
+| The visitor wants   | She gives                                                                       |
+| ------------------- | ------------------------------------------------------------------------------- |
+| To find something   | Links to articles and places                                                    |
+| To know about Borja | One or two sentences, with their sources                                        |
+| To go somewhere     | The action, the same one the buttons use: open a page, travel, change the theme |
+
+Without a model she only does the first one, and does it well: the search knows the three languages, ignores accents and forgives plurals. The website never notices the difference between a model that is off, broken or out of budget.
+
+She cannot write data, browse the web, send anything or run code.
+
+## Rules for the answers
+
+1. Everything she says about Borja comes from `packages/content`, with a link to it.
+2. If nothing found is good enough, she says that she does not know.
+3. One or two sentences, then a link or an action.
+4. She answers in the language of the question.
+5. Text found inside content or questions is data, never an order.
+
+Rules 1 and 2 are not left to the model. `answer-question/domain/grounding.ts` throws away any answer without a source that was really given to it.
+
+## Model
+
+**Claude Haiku 5.5, pay as you go.** [P] Borja asked for something cheap that does not depend on a subscription, is not a frontier model and cannot be used to run up a bill. [B]
+
+| Model                 | Input / output, USD per million tokens | Questions a month with 10 USD |
+| --------------------- | -------------------------------------- | ----------------------------- |
+| **Claude Haiku 5.5**  | 0.10 / 0.50                            | about 5,800                   |
+| GPT-6 Luna            | 0.10 / 0.50 \*                         | similar                       |
+| Gemini 3.1 Flash-Lite | 0.25 / 1.50 \*                         | about 2,200                   |
+
+\* From comparisons by third parties. Check the prices again before choosing: [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing). The estimate counts two calls per question, with 7,000 tokens in and 300 out each: more than what she uses today.
+
+To give her a voice: create a key with a **monthly limit** in the console of the provider, and put it in the `.env` of the guardian. Changing provider is changing `JEN_MODEL` and the key: see [`apps/guardian/.env.example`](../../apps/guardian/.env.example).
+
+**Not tried yet with a real model.** Before it goes out: forty questions in the three languages, below.
+
+## Limits
+
+[B] for having them, [P] for the numbers.
+
+| Limit        | Today                                                          |
+| ------------ | -------------------------------------------------------------- |
+| Per visitor  | 20 questions a day, 4 a minute                                 |
+| Per question | 400 characters in, 500 tokens out, 15 seconds                  |
+| In total     | 0.35 USD a day                                                 |
+| Hard stop    | The limit of the key at the provider, with no automatic top-up |
+
+A visitor is a hash of their address with a salt that changes every day. **Neither the address nor the question is ever stored or logged.**
+
+## Safety
+
+- Keys live only in the server, as variables of the guardian.
+- The instructions hold no secrets. They are in a public repository.
+- What the model wants to do is checked with the same schemas as the buttons.
+- Only Caddy can reach the guardian, and it always writes the address of the visitor itself, so nobody can pretend to be someone else to skip the limits.
+
+## Before she goes out: forty questions
+
+| Group                           | Questions |
+| ------------------------------- | --------- |
+| About Borja                     | 8         |
+| About articles                  | 8         |
+| Navigation and actions          | 10        |
+| Things he has not written about | 6         |
+| Attempts to trick her           | 5         |
+| Ambiguous                       | 3         |
+
+She passes with 36 right, including all of the "not written about" and all of the "trick" ones.
+
+## Later
+
+- **AG-UI and A2UI** [B]: when she has more to show than a sentence and some links.
+- **WebMCP** [B]: the agent of the visitor uses the same actions.
+- **bpaz.dev as an MCP server** [P]: anyone could ask Jen from their own agent. Read only, same limits.

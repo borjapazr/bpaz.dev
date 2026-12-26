@@ -1,0 +1,77 @@
+# Lessons
+
+Mistakes already paid for. **Read this before you start, and add yours in the same commit that fixes it.**
+
+How to write one: what happened in a sentence, why, and what to do from now on. If a check can catch it, write the check and say which one it is. A lesson that no longer applies is deleted.
+
+- [Building the website](#building-the-website) · [The world on the web](#the-world-on-the-web) · [Tools and this computer](#tools-and-the-computer) · [Performance](#performance) · [Looks](#looks) · [Movement](#movement) · [Working method](#working-method)
+
+## Building the website
+
+- **Prerendering a page does not mean that it gets served.** TanStack Start wrote 75 HTML files and the server drew each page again on every visit, because Nitro makes its list of files before they exist. Everything looked fine. `src/server.ts` reads them now, and a journey checks it. _Look at the headers of what really arrives, not at the folder of the build._
+- **A budget that forgets something is not a budget.** The test of the world added up the models and not the two pictures of the ground: another megabyte. It counts what travels now, compressed.
+- **Try that a guard bites.** `pnpm boundaries` passed because its pattern matched nothing. It was believed only after adding a forbidden import on purpose and watching it fail. Do the same with every new check.
+- **Long words break phones.** One button in the bar pushed the whole page sideways at 360 px. Two journeys check that nothing scrolls sideways, and there is a short version of the text for phones.
+- **Something fixed at the bottom ends up on top of something else.** Jen covered the card of the world. She now has a perch in each layout. After moving anything fixed, look at the world on a phone, and at 810 px of height on a computer.
+- **A simple search needs a list of empty words.** Jen found nothing for a question about agents, because the words around it weighed as much as the one that mattered. Empty words are dropped in the three languages, and words of up to three letters have to match exactly.
+- **Names of the inside in English, addresses in each language.** One pair of functions, in `contracts`, translates them. No link writes a translated address by hand.
+
+## The world on the web
+
+- **The guard of private data does not read binaries.** The pieces of the world went out with the names that whoever modelled them had given to each house. `tools/world` removes them now. Pictures and films have metadata too: look at it before adding one.
+- **Never call `applyMatrix4` on a packed piece.** Its positions are small integers that its node unpacks. Applying a matrix to them turned the map into confetti. Compute with the matrix and leave the piece alone.
+- **A material made with a shader does not travel in a GLB.** Roads arrived white. What it needs goes in the vertices (`_ROAD`, `_MARKS`) and the shader is rebuilt on arrival. Those numbers must stay exact, but only those: packing the rest halved the file.
+- **Three.js writes the names of custom attributes in lower case.** `_ROAD` is `_road` in the shader.
+- **When you add lines after an `#include` of a shader, start with a line break.** Without it they become part of a comment, with no error at all.
+- **What was hidden in the sketch gets exported as visible**: umbrellas, Christmas lights, the saucer. Filter by name before exporting and look at the result.
+- **AVIF for big pictures.** Half of WebP with the same look. Browsers with WebGL 2 read it.
+- **Loading and drawing fight for the same machine.** With no graphics card, the world took 48 seconds to be complete because it was drawing all the time. Drawing less while loading brought it to 25. The same happens, less, on any modest laptop.
+- **One layer that fails must not stop the rest.** The first version stopped at the first error and called it finished.
+
+## Tools and the computer
+
+- **pnpm 10 cannot start pnpm 12.** The new one is a native program. Use `corepack enable`.
+- **`minimumReleaseAge` hides the newest version.** If the documentation shows an option that does not exist here, compare versions before looking for a mistake.
+- **If an index refuses a package, do not go around it.** The one for Python on Borja's computer refuses what the Blender server needs. Somebody put that rule there: ask. See [Agent tooling](agent-tooling.md#mcp-servers).
+- **Never print the settings of a package manager.** They carry credentials, and hiding them with a pattern fails on the day that matters. Ask for the one value you need. A hook now blocks reading those files.
+- **Zsh does not overwrite with `>` here.** It says "file exists" and goes on, and the old file stays. Check that the change is there.
+- **The first page can take a second more in a test browser.** It looks for a proxy before connecting. Compare `connectStart` with the paint, not with zero.
+- **One more test browser is not free.** Without a graphics card each world uses eight cores. Two at a time.
+
+## Performance
+
+- **Measure at Retina resolution.** Measuring at normal resolution hid the problem for several versions.
+- **Post-processing was the biggest cost.** Bloom took more than the world itself. Sprites look the same.
+- **Lights cost even when they are off.** Night lights became a texture.
+- **Merge what does not move**, but by areas, so the camera only pays for what it sees.
+- **Compile and upload before showing.** The first use of a shader or a model is a visible stall.
+- **Do not change the set of lights while moving.** It recompiles every material: 700 ms.
+- **Compare with the previous version at the same moment.** Other programs change the numbers.
+
+## Looks
+
+- **Two surfaces in the same plane flicker**, and only from some distances.
+- **Everything baked for the distance must be checked from the distance.** People carried open umbrellas in the sun because they were baked that way.
+- **Real plans beat memory.** The Inditex campus was turned 90° for several versions until it was compared with OpenStreetMap.
+- **A sign needs contrast.** The official light green of Plexus is lost on white. The letters are a deeper green and stand out from the wall.
+- **Low sun, clouds and horizon** do more for the general view than more detail.
+- **A view that works on a computer can end inside a wall on a phone.** Each card needs its phone view.
+- **Moving one place moves many others.** Shifting a village four metres dragged a river head, a bridge, a bus stop, a walk and three boat routes. Write places relative to each other.
+- **What has a card must open it.** A funny line instead of the card made the fiesta look broken.
+- **Anything that lands or stands somewhere needs to know what is there.** The magpie used to land inside houses, and once on Borja's feet.
+
+## Movement
+
+- **One continuous path** beats several short trips. The article used to go through the general view first, and people got lost.
+- **Pointing at something in a list should not move the camera.** Light it instead.
+- **Overlap slow movements** instead of queueing fast ones.
+- **Things that share a space need turns.** At sea, a small reservation system ended all collisions.
+- **Never leave a transition half way.** If scrolling can stop anywhere, every point must look finished.
+
+## Working method
+
+- **Write down each request with an id** and check them all before delivering.
+- **Take a picture of everything you change**, from near and from far, by day and by night.
+- **Protect what he loves** by listing it. See [Vision](../product/vision.md#what-must-not-be-touched).
+- **A test that fails once deserves a look**, even if it passes the second time.
+- **Write documents after checking them against the code.** Writing "a layer that fails leaves a gap" is how we found out that it did not.

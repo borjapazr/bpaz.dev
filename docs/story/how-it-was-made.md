@@ -1,0 +1,52 @@
+# How it was made
+
+bpaz.dev was designed by talking. Borja said what he wanted, often out loud; Claude drew it as a web page that could be opened and touched; Borja looked at it and said what was wrong. Nineteen times in three days, at the end of December 2026. After that, the real project started from what the last sketch had proved.
+
+This is what each round decided. The sketches themselves are not here: they show people and places that are not public. See [0016](../architecture/decisions/0016-private-material-outside-the-repository.md).
+
+## A lighthouse for a blog · v1 to v3
+
+It began with a blog that did not want to look like one: a lighthouse whose light picks out articles in the dark. Borja liked the lighthouse and asked for what was around it. By the third sketch there was land, sea and a rule that is still here: **the land is who he is, the sea is what he writes, and the lighthouse joins both**.
+
+## Galicia, but not the postcard · v4 to v8
+
+A road that told his life, rivers, a village orchestra, a radio telescope that listens. Every correction pushed the same way: less museum, more village. A hórreo with repositories inside. A furancho where the menu is what he knows how to do.
+
+In the sixth sketch came the decision that shaped everything: **two sites in one**. A normal, fast website, and a button that turns it into the world. For the seventh he recorded three voice notes and the camera was set free: no more road, go wherever you like. In the eighth, eight stone letters appeared on a hill. Nobody has been allowed to touch them since.
+
+## The magpie · v9 to v11
+
+The assistant stopped being a chat and became a magpie, because magpies keep what shines. She was called Jen some versions later. Performance got its first serious review, the Moon got the phase it has that night, and the yellow highlights left for good.
+
+## Real places · v12 to v15
+
+The map took the real shape of Galicia, from open data. Then each building was drawn again next to photos and plans, and placed by its coordinates. The most repeated comment of those days was that something was not where it really is. And he was right: a whole campus had been turned 90° for several versions.
+
+## Taking things away · v16 and v17
+
+A chase from The Goonies went out and four bikes flying across the Moon came in, for the four friends of Skape Squad. The way into the world became shorter and calmer: five agents build Galicia over the drawing, piece by piece, and the ground never moves.
+
+## Starting the engine again · v18
+
+"Performance comes first." The way of drawing the world was rebuilt from nothing: no effects over the image, light per vertex, one shadow map, night as a texture. A night frame went from 27 milliseconds to 4.2. In exchange, the light of the lighthouse on the home page could show the real, coloured world inside the drawing. It is the thing he likes the most.
+
+## The last touches · v19
+
+Beam and circle became one shape, the stones moved back from the edge of the sea, the plants left the fountain. And with that he said yes.
+
+## The trailer
+
+Filmed in the sketch frame by frame, with music made by a script, and edited with [Bloodshot](../design/trailer.md), a film studio driven by code that was days old. Its check for flashes found a camera that moved too fast near the coast. That was fixed in the site, not only in the film.
+
+## The real project
+
+On 27 December the sketch was closed and its code left behind. What came over is what it had proved: the shape of the map, where everything is, how each place is looked at, the strokes of the drawing, the colours, the texts and the checks. The pieces were exported to be used until the ones from Blender arrive. The rest was written again, with the [architecture](../architecture/README.md) that Borja had asked for on the first day.
+
+The first evening of the real project left its own [lessons](../contributing/lessons.md). The best one: seventy-five pages carefully made beforehand, that the server never used.
+
+## What stays
+
+- **Show it, do not explain it.** Each decision was taken looking at something that moved.
+- **Write down every comment with a number.** There were 188. Many are now [requirements](../product/requirements/README.md).
+- **Write down also what he loves.** [That list](../product/vision.md#what-must-not-be-touched) has saved more than any test.
+- **No version may be worse than the one before.** Every sketch was compared with the last one, effect by effect.

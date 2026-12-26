@@ -1,0 +1,73 @@
+# Performance
+
+Performance is the first requirement. [B] The site has to run on almost any modern computer and be usable on a slow network.
+
+## Budgets
+
+| What                           | Limit                  | Today                                     | Checked by                       |
+| ------------------------------ | ---------------------- | ----------------------------------------- | -------------------------------- |
+| What it takes to read any page | 250 KB                 | 239 KB: HTML, styles, code and letters    | By hand                          |
+| World, to start moving         | 1.5 MB                 | 1.44 MB                                   | `world/layers.test.ts`           |
+| World, complete                | 5 MB                   | **6.2 MB. Over the limit**, see below     | `world/layers.test.ts`, at 6.5   |
+| Reading downloads any 3D       | Never                  | Never                                     | `e2e/journeys.spec.ts`           |
+| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5 | By hand: CI has no graphics card |
+| Frame in the world             | 33 ms, phone           | **Not measured on a real one**            | By hand                          |
+| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                               | By hand                          |
+
+Measured on 27 December 2026. **Still to be tried:** a laptop with integrated graphics, a real phone and a real Safari.
+
+The world is over its limit because its pieces come from the sketch, which draws every window as geometry. The ones from [Blender](../design/blender.md) have to bring it down to 5 MB. The test stops it from growing until then.
+
+## Loading by layers
+
+[B] Each stage is useful by itself and the next one never blocks it.
+
+| Stage             | What arrives                                             | Travels      | What you can do           |
+| ----------------- | -------------------------------------------------------- | ------------ | ------------------------- |
+| 1. Page           | HTML with all its text, styles                           | 12 KB        | Read                      |
+| 2. Identity       | Letters and code                                         | 230 KB       | Everything on the website |
+| 3. Drawing        | The strokes, and then the coloured picture for the light | 350 KB       | Play with the light       |
+| 4. World, base    | Ground, rivers, land around and roads. Three.js          | 1.44 MB      | Move around the map       |
+| 5. World, by area | Lighthouse, letters, trees and then town by town         | up to 6.2 MB | Look closely              |
+
+The last two only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
+
+- **A layer that fails is asked for again, and then leaves a gap in the map.** Never a broken page.
+- **While one layer goes to the graphics card, the next two are travelling.**
+- **Pieces come down softly from above; the ground never moves.** With reduced motion they just appear.
+- **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
+
+## How the world is drawn
+
+1. **Straight to the screen.** No intermediate buffers and no effects over the whole image. See [0003](decisions/0003-webgl2-without-post-processing.md).
+2. **Light per vertex.** With models like these it looks the same and costs a fraction.
+3. **One shadow map, drawn once.** The sun only moves when the theme changes.
+4. **Night is not more lights.** Windows glow by themselves.
+5. **Everything that does not move is merged** by layer and material. Trees and grass are instances.
+6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn.
+7. **Loading wins over drawing.** If the machine cannot keep up while layers arrive, it draws twice a second until the world is complete.
+8. **Sharpness gives way, never the map.** The scene measures its own frames and lowers its resolution fast and raises it slowly.
+
+## How pieces get light
+
+`tools/world` packs what comes out of Blender or of the sketch:
+
+| Step                               | Saves                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| Merge, weld, simplify              | Triangles nobody can see: under two millimetres of the model                         |
+| Positions in 16 bits, normals in 8 | Half of each piece. **The data of the road markings stays exact**, or they disappear |
+| Meshopt                            | Another half, and the browser unpacks it in milliseconds                             |
+| AVIF for the ground                | 391 KB instead of 815 in WebP, with the same look                                    |
+| Brotli, when building              | Almost half of what is left. `apps/web/build/compress-world.ts`                      |
+
+## Checklist for any change to the world
+
+- [ ] `pnpm test` agrees with the new weights
+- [ ] Nothing is created inside the loop
+- [ ] No new light, pass or effect over the whole screen
+- [ ] Measured at Retina resolution against the previous version, one after the other
+- [ ] By day and by night, on a computer and on a phone
+
+## What the sketch reached
+
+With people, traffic, weather and secrets, at 1080p on the same M5: 2 to 7 ms of graphics card per frame and 485 draw calls by day. It is the reference for when life arrives to the real map.
