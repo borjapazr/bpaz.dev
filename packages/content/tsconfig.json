@@ -1,0 +1,1 @@
+{ "extends": "@bpaz/config/typescript/node.json", "include": ["src", "build", "generated"] }
