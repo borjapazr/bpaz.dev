@@ -19,6 +19,8 @@ pnpm install          # also installs the Git hooks and prepares the articles
 pnpm dev              # website on http://localhost:3000, guardian on 3001
 ```
 
+If `pnpm --version` does not say 12, another tool such as asdf goes first in your `PATH`. Write `corepack pnpm` instead of `pnpm` and everything works the same, hooks included.
+
 Drafts are visible in `pnpm dev` and never in what gets published. Jen works without a key: she searches. To give her a model, copy `apps/guardian/.env.example` to `apps/guardian/.env` and fill it in.
 
 If you work with private material, create `.private-patterns` with one expression per line. The guard uses it to stop your own private data. It never goes into Git.

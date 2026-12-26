@@ -32,7 +32,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Tools and the computer
 
-- **pnpm 10 cannot start pnpm 12.** The new one is a native program. Use `corepack enable`.
+- **pnpm 10 cannot start pnpm 12.** The new one is a native program. Use `corepack enable`, or `corepack pnpm` when asdf puts its own first, as on Borja's computer. Hooks never call `pnpm` directly for that reason. _Try the instructions in a clean terminal, not in the one where you prepared everything._
 - **`minimumReleaseAge` hides the newest version.** If the documentation shows an option that does not exist here, compare versions before looking for a mistake.
 - **If an index refuses a package, do not go around it.** The one for Python on Borja's computer refuses what the Blender server needs. Somebody put that rule there: ask. See [Agent tooling](agent-tooling.md#mcp-servers).
 - **Never print the settings of a package manager.** They carry credentials, and hiding them with a pattern fails on the day that matters. Ask for the one value you need. A hook now blocks reading those files.
