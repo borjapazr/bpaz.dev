@@ -1,0 +1,35 @@
+import { z } from 'zod';
+
+import { localeSchema } from './locale.ts';
+import { placeIdSchema } from './place-id.ts';
+
+/**
+ * Everything that can be done on the site, defined once.
+ *
+ * Buttons, Jen, URLs and WebMCP all go through these definitions, and that is what makes
+ * "whatever Jen can do, you can do by hand" true. The descriptions are read by the model.
+ */
+export const pageSchema = z.enum(['home', 'writing', 'about', 'world']);
+export type Page = z.infer<typeof pageSchema>;
+
+export const actionSchema = z.discriminatedUnion('type', [
+  z
+    .object({ type: z.literal('open-page'), page: pageSchema })
+    .describe('Opens one of the main pages of the site'),
+  z
+    .object({ type: z.literal('open-article'), slug: z.string().regex(/^[\da-z-]+$/) })
+    .describe('Opens an article. Only slugs returned by the search are valid'),
+  z
+    .object({ type: z.literal('go-to-place'), place: placeIdSchema })
+    .describe('Takes the visitor to a place on the map and opens its card'),
+  z
+    .object({ type: z.literal('set-theme'), theme: z.enum(['light', 'dark']) })
+    .describe('Changes between the light and the dark theme'),
+  z
+    .object({ type: z.literal('set-language'), language: localeSchema })
+    .describe('Changes the language of the site'),
+]);
+
+export type Action = z.infer<typeof actionSchema>;
+export type ActionType = Action['type'];
+export type ActionOf<Type extends ActionType> = Extract<Action, { type: Type }>;
