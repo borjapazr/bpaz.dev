@@ -1,0 +1,37 @@
+.mcp.json
+  s_92ffe1b6ef2284::t_f894b79b1ebf2d 4-17,20,22-24
+apps/assistant/package.json
+  s_92ffe1b6ef2284::t_9e0e6500d51ef5 21
+knip.json
+  s_92ffe1b6ef2284::t_9a5a3d65011b80 6-7
+package.json
+  s_92ffe1b6ef2284::t_a4e7a16da3bc4b 35,42,46,55-56
+packages/content/package.json
+  s_92ffe1b6ef2284::t_37e8e96ad12b69 16
+packages/contracts/package.json
+  s_92ffe1b6ef2284::t_c9dd4046b0d93a 14
+pnpm-lock.yaml
+  s_92ffe1b6ef2284::t_61c5b575f13b8d 184-189,203-205,215-217,245-247,267,343,398,1062-1067,1318-1328,1434-1437,1442-1445,1450-1463,1482-1491,1498-1521,2979-2986,3212-3224,3278-3281,3569-3572,3577-3582,3877-3880,3996-3998,5561-5565,6303-6306,6611-6658,6827-6836,6847-6850,6855-6863,6875-6881,6888-6928,8019-8022,8239-8240,8285-8286,8588-8589,8592-8599,8951-8952,9031-9032,10928-10931
+pnpm-workspace.yaml
+  s_92ffe1b6ef2284::t_45bfa359f25d50 6-9
+tools/agents/check-mcp.ts
+  s_92ffe1b6ef2284::t_3bdbce5baa4bd6 1-80
+tools/agents/skills.test.ts
+  s_92ffe1b6ef2284::t_05675e00d0a3ab 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b3c3e72a0a9614e3e7c957e2c6df9a6e9e99c4f2",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
