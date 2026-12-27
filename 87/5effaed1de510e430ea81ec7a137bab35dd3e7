@@ -1,0 +1,29 @@
+art/README.md
+  s_92ffe1b6ef2284::t_fdd735d70b39fa 20,30,41-42
+art/lib/piece.py
+  s_92ffe1b6ef2284::t_462cf372fae5c9 6-9,45-85
+art/lib/solid.py
+  s_92ffe1b6ef2284::t_8cd3d5aac6e8a0 55-71
+art/pieces/copita.py
+  s_92ffe1b6ef2284::t_1525c12ab18bcd 1-200
+art/pieces/seller.py
+  s_92ffe1b6ef2284::t_775a9119b969e3 1-186
+mise.toml
+  s_92ffe1b6ef2284::t_ec2d6b26103191 45-54,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "875effaed1de510e430ea81ec7a137bab35dd3e7",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
