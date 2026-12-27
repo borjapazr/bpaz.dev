@@ -83,14 +83,14 @@ def together(name: str, pivot: Place, parts: list[bpy.types.Object]) -> bpy.type
     return thing
 
 
-def export(name: str, things: list[bpy.types.Object]) -> None:
+def export(name: str, things: list[bpy.types.Object], folder: Path = PIECES) -> None:
     bpy.ops.object.select_all(action="DESELECT")
     for thing in things:
         thing.select_set(True)
         thing.data.calc_loop_triangles()
         print(f"{thing.name}: {len(thing.data.loop_triangles)} triangles")
     bpy.ops.export_scene.gltf(
-        filepath=str(PIECES / f"{name}.glb"),
+        filepath=str(folder / f"{name}.glb"),
         use_selection=True,
         export_format="GLB",
         export_vertex_color="ACTIVE",

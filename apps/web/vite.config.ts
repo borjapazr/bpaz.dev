@@ -1,14 +1,18 @@
+import { resolve } from 'node:path';
+
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 
 import { compressWorld } from './build/compress-world.ts';
+import { serveOwnLayer } from './build/serve-own-layer.ts';
 import { cacheAndSecurity } from './src/shared/headers.ts';
 import { feeds, prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
 
 export default defineConfig({
   plugins: [
+    serveOwnLayer(resolve(import.meta.dirname, '../..')),
     tanstackStart({
       // Pages are plain HTML files, made once. Only `/` needs a server, to choose the language
       prerender: {

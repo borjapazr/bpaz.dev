@@ -158,13 +158,17 @@ class Works:
         high: float,
         colour: Colour,
         block: tuple[float, float] = (0.52, 0.29),
+        depth: float = 0.3,
     ) -> None:
-        """A wall seen from its right side: rows of stones, with the joints behind them."""
+        """A wall seen from its right side: rows of stones, and the joints behind them.
+
+        The less `depth`, the darker they are.
+        """
         (x1, z1), (x2, z2) = start, end
         length = math.hypot(x2 - x1, z2 - z1)
         along = ((x2 - x1) / length, (z2 - z1) / length)
         out = (-along[1], along[0])
-        joint, gap = tuple(value * 0.3 for value in colour), 0.012
+        joint, gap = tuple(value * depth for value in colour), 0.012
 
         def spot(far: float, level: float, forward: float) -> Point:
             return (
@@ -358,13 +362,12 @@ class Works:
         return thing
 
 
-def lamp_material() -> bpy.types.Material:
-    """What the website lights at night, and what lights the ground round it."""
-    name = "night"
+def lamp_material(name: str = "night", power: float = 1) -> bpy.types.Material:
+    """What the website lights at night. With less `power`, it is a wall next to a lamp."""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     material = paint_material(name)
     shader = material.node_tree.nodes["Principled BSDF"]
-    shader.inputs["Emission Color"].default_value = (1, 0.72, 0.36, 1)
+    shader.inputs["Emission Color"].default_value = (power, 0.72 * power, 0.36 * power, 1)
     shader.inputs["Emission Strength"].default_value = 1
     return material

@@ -41,6 +41,8 @@ export interface Painted {
 
 /** What was in the way. */
 export const takenAway: readonly TakenAway[] = [
+  // Cows made of boxes. The ones of `art/pieces/herd.py` come instead
+  { file: 'details', name: /^vacas$/ },
   // The old quay by the lighthouse. Its kerb was a wall between the lane, the ramp and the steps
   { file: 'lighthouse', name: /^puerto$/ },
   // The parapet of the footbridge went on into the roundabout

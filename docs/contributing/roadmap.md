@@ -73,6 +73,7 @@ By weight, each one within the budget:
 - [x] The letters of the name fall and stand up again, and the notebook of secrets (`LIF-06`)
 - [x] The secrets of the night, and an old code with fireworks (`LIF-06`)
 - [x] The credential, with a stamp for each place
+- [x] What the countryside is made of, for Blender: `homestead.py` and `living.py`. The cows of the meadows are the first ones made with it
 - [x] A guided visit with a beginning and an end (`NAV-13`), and a parchment with everything that hides (`LIF-07`)
 - [x] Every road, stair and pier leads somewhere, and rivers have a current (`WLD-24`, `25`)
 - [ ] What is left of the secrets: the flight of the four bikes, the tractor at 88 and the stone that moves
