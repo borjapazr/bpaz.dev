@@ -209,6 +209,31 @@ def bring_herd(cows: list[dict]) -> None:
         bpy.data.objects.remove(thing)
 
 
+def bring_neighbours(wheel: dict, mars: dict) -> None:
+    """Who is always in the same place, though the website moves their arms."""
+    folder = REPOSITORY / "art/pieces"
+    bpy.ops.import_scene.gltf(filepath=str(folder / "neighbours.glb"))
+    for thing in list(bpy.context.selected_objects):
+        if thing.name == "move_wheel":
+            thing.location = (wheel["x"], -wheel["z"], wheel["y"])
+        elif thing.name != "move_busy":
+            bpy.data.objects.remove(thing)
+    bpy.ops.import_scene.gltf(filepath=str(folder / "mr-mars.glb"))
+    him = bpy.data.objects.new("mr-mars", None)
+    bpy.context.collection.objects.link(him)
+    for thing in list(bpy.context.selected_objects):
+        # Its glass would be a white ball: only the website sees through it
+        if thing.name == "move_glass":
+            bpy.data.objects.remove(thing)
+        elif thing.parent is None:
+            thing.parent = him
+    him.matrix_world = (
+        Matrix.Translation((mars["x"], -mars["z"], mars["y"]))
+        @ Matrix.Rotation(mars["turn"], 4, "Z")
+        @ Matrix.Scale(mars["tall"], 4)
+    )
+
+
 def paint(night: bool) -> None:
     from_above = seen_from_above("from above", BUILD / "top.jpg", GROUND)
     terrain = from_above.copy()

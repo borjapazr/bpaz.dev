@@ -62,8 +62,8 @@ export const secrets: SecretTexts['en'] = {
   },
   granary: {
     name: 'The hórreo that walks',
-    riddle: 'In a clearing of the wood there is an hórreo that sleeps on its feet.',
-    how: 'In the clearing of the wood of Frades, behind the rest area. Press it once to wake it up, and again when it is on its feet.',
+    riddle: 'Between the wood and the road there is an hórreo that sleeps on its feet.',
+    how: 'In the meadow of Frades, between the wood and the road to the fiesta. Press it once to wake it up, and again when it is on its feet.',
     says: ['An hórreo has legs. It only needed somebody to tell it.', 'It is armed. With corn.'],
   },
   dinoseto: {
@@ -80,6 +80,15 @@ export const secrets: SecretTexts['en'] = {
     riddle: 'On the beach by the lighthouse there is somebody who only uses one leg.',
     how: 'On the beach, next to the lighthouse, on a post. Press him and do not blink.',
     says: ['Wax on, wax off. The rest is refactoring.', 'Balance. On the beach and in sprints.'],
+  },
+  speedboat: {
+    name: 'The speedboat',
+    riddle: 'Four engines, and an empanada that must not get cold.',
+    how: 'Moored next to the mussel rafts, in front of the stones. Press it, and hold on.',
+    says: [
+      'One empanada on its way. Keep clear.',
+      'Its name means "no hurry". Somebody has a sense of humour.',
+    ],
   },
   whale: {
     name: 'The whale',

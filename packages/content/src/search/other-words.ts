@@ -17,6 +17,21 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     gl: 'de onde Borja naceu orixe natural aldea',
     en: 'where from Borja born origin hometown village',
   },
+  'place:house': {
+    es: 'casa familia hogar palmera cuadra',
+    gl: 'casa familia fogar palmeira corte',
+    en: 'home family palm tree stable',
+  },
+  'place:hairdressers': {
+    es: 'madre peluquera pelo María Jesús',
+    gl: 'nai perruqueira pelo María Jesús',
+    en: 'mother hairdresser hair María Jesús',
+  },
+  'place:farm': {
+    es: 'padre ganadero soldador soldadura hierro escultura vacas silo',
+    gl: 'pai gandeiro soldador soldadura ferro escultura vacas silo',
+    en: 'father farmer welder welding iron sculpture cows silo',
+  },
   'stage:Inditex': {
     es: 'dónde trabaja trabajar trabajo ahora hoy actualmente empresa puesto',
     gl: 'onde traballa traballar traballo agora hoxe actualmente empresa posto',

@@ -38,8 +38,9 @@ The last two stages only exist on the page of the world. Order, weight and the w
 - **While one layer goes to the graphics card, the next two are travelling.**
 - **Pieces come down softly from above; the ground never moves.** With reduced motion they just appear.
 - **The buoys come right after the last layer**, 23 KB, because they are the articles. A map that stands still has them too.
+- **Who moves comes when the map is complete**, some 180 KB: cars, boats, cows, neighbours and Mr. Mars. The budget went from 140 to 180 when half of them were still missing.
 - **What the map hides comes last of all**, some 120 KB between the sea and the night, when there is nothing else on its way. Nothing of it is drawn until it comes.
-- **The sound weighs nothing until somebody wants it.** No file: the browser makes it. Its code, 4 KB, travels when the button is pressed.
+- **The sound weighs nothing until somebody wants it.** Its code travels when the button is pressed. If there are recordings, each one comes when its place is near enough to be heard, some 300 KB; if not, the browser makes it with no file.
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.
 - **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
 

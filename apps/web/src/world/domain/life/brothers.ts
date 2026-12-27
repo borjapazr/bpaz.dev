@@ -51,9 +51,9 @@ export function planFor(outside: Outside, chance: number, isBorjaHome = false): 
 }
 
 /** Where the hose is, and where he stands with it. */
-export const hosePlace = { x: 50.35, y: 4.66, z: -9.95 } as const;
+export const hosePlace = { x: 48.75, y: 4.65, z: -9.85 } as const;
 /** The other end of the hose, where `art/lib/frades/farm.py` left it. */
-export const hoseEnd = { x: 51.35, y: 4.68, z: -10.35 } as const;
+export const hoseEnd = { x: 50.35, y: 4.67, z: -9.48 } as const;
 /** Where Borja stands, in his square, and which way he looks. */
 export const borjaPlace = { x: 36.6, y: 4.61, z: 0.1, turn: -0.3 } as const;
 
@@ -66,15 +66,13 @@ export const placeOf: Readonly<Record<Plan, Point3 | null>> = {
   away: null,
 };
 
-/** From the court to the square, across the road: when somebody comes to see him, he runs. */
+/** From the court to his place in the square: when somebody comes to see him, he runs. */
 export const wayHome = smoothRoute(
   [
-    [37.6, borjaPlace.y, -11.1],
-    [37.5, borjaPlace.y, -9.6],
-    [37.2, borjaPlace.y, -7.6],
-    [36.9, borjaPlace.y, -5.6],
-    [35.75, borjaPlace.y, -3.6],
-    [35.6, borjaPlace.y, -1.6],
+    [32.5, court.y, -5.6],
+    [33.3, borjaPlace.y, -4.4],
+    [34.5, borjaPlace.y, -3.3],
+    [35.4, borjaPlace.y, -1.7],
     [borjaPlace.x, borjaPlace.y, borjaPlace.z],
   ],
   false,

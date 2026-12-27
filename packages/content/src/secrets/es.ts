@@ -61,8 +61,8 @@ export const secrets: SecretTexts['es'] = {
   },
   granary: {
     name: 'El hórreo que camina',
-    riddle: 'En un claro del bosque hay un hórreo que duerme de pie.',
-    how: 'En el claro del bosque de Frades, detrás del área de descanso. Púlsalo una vez para despertarlo y otra cuando esté de pie.',
+    riddle: 'Entre el bosque y la carretera hay un hórreo que duerme de pie.',
+    how: 'En el prado de Frades, entre el bosque y la carretera de la verbena. Púlsalo una vez para despertarlo y otra cuando esté de pie.',
     says: ['Un hórreo tiene patas. Solo faltaba que alguien se lo dijese.', 'Va armado. Con maíz.'],
   },
   dinoseto: {
@@ -81,6 +81,15 @@ export const secrets: SecretTexts['es'] = {
     says: [
       'Dar cera, pulir cera. Lo demás es refactorizar.',
       'Equilibrio. En la playa y en los sprints.',
+    ],
+  },
+  speedboat: {
+    name: 'La planeadora',
+    riddle: 'Cuatro motores y una empanada que no puede llegar fría.',
+    how: 'Amarrada junto a las bateas, delante de las piedras. Púlsala y agárrate.',
+    says: [
+      'Sale una empanada. Que nadie se cruce.',
+      'En el costado pone que no hay prisa. Alguien tiene sentido del humor.',
     ],
   },
   whale: {

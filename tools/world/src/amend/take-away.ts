@@ -121,7 +121,13 @@ export function takeAway(document: Document, file: string): number {
   return count;
 }
 
-const plants = /^(?:hierba|árboles|rocas)$/;
+/** Grass, trees, rocks and the hydrangeas of the village. */
+const plants = /^(?:hierba|árboles|rocas|vida da aldea)$/;
+/** Hedges, but also the houses that are far away: they only go when a digger comes. */
+const farAway = /^lejanía$/;
+
+const isLevelled = (x: number, z: number) =>
+  levelled.some(({ where }) => distanceTo(where, x, z) < 0.2);
 
 interface Works {
   /** What the ground has gone up there. Less than zero, if it has been dug. */
@@ -136,15 +142,17 @@ export function movePlants(node: Node, { raised, isWet }: Works): number {
   if (!instances || !places) return 0;
   const matrix = node.getWorldMatrix();
   const isPlant = plants.test(node.getName());
+  const isFarAway = farAway.test(node.getName());
   const isInTheWay = (x: number, z: number) =>
     isWet(x, z) ||
-    levelled.some(({ where }) => distanceTo(where, x, z) < 0.2) ||
+    isLevelled(x, z) ||
     painted.some(({ where, with: paint }) => paint !== 'grass' && distanceTo(where, x, z) < 0.25);
   const kept: number[] = [];
   for (let index = 0; index < places.getCount(); index++) {
     const [x = 0, y = 0, z = 0] = places.getElement(index, []);
     const [east, , south] = toMap(matrix, [x, y, z]);
     if (isPlant && isInTheWay(east, south)) continue;
+    if (isFarAway && isLevelled(east, south)) continue;
     kept.push(index);
     places.setElement(index, [x, y + raised(east, south), z]);
   }

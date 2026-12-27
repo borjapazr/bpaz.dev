@@ -1,0 +1,26 @@
+# 0023. Recordings, over the sound made on the spot
+
+**Status:** Accepted [B] · **Date:** 27 December 2026
+
+## Context
+
+[0022](0022-sound-made-on-the-spot.md) makes every sound in the browser, and says that it is a drawing of the sound and not a recording. Borja wants each view to be heard as what it is, and he wants models to make the sounds. There is no key yet, and what those models give has a licence with two sides: this site may play it, and nobody may hand out the files on their own. This repository is public.
+
+## Decision
+
+- **A recording wins, and its drawing waits behind.** For each sound the site asks a list, `/sounds/list.json`. If it is there, it is played; if not, or if it does not arrive, the browser makes it as before. Nothing in the code changes on the day that they come.
+- **What is asked for is in the repository, and what comes is not.** `tools/sound/orders.ts` has the words, the length and the loudness of each sound, and `tools/sound/record.ts` asks for them. The files stay in `.private/sounds`, and in production Caddy serves that folder.
+- **Whoever makes them is one file.** Everything that is particular to ElevenLabs is in `tools/sound/elevenlabs.ts`: two functions. Another one only has to offer the same two.
+- **The end of a recording is over its beginning.** The player starts each turn before the last one ends, so any file can go on for ever, also an MP3, that never joins its own end.
+- **The key is in `.env`**, only on the computer of who asks. The site never talks to those models.
+
+## Consequences
+
+- The whole list is 56 takes and 13 minutes: under two dollars, and one month of the cheapest plan
+- Nobody downloads a recording until they press the loudspeaker, and then only the ones of where they are
+- **Whoever clones the repository hears the drawings and not the recordings.** It is the price of the licence
+- Two ways of making each sound have to be looked after. If the recordings are good, the drawings can go
+
+## Alternatives
+
+**Free libraries**, such as Freesound with CC0: they can be in the repository. They are still a good way out for one sound that no model gets right: a file in the same folder is enough. **Stable Audio 3**, whose small models can be used on one's own computer: free, and it needs its own Python and several gigabytes. **To ask for them live:** slow, expensive and with a key on the server.

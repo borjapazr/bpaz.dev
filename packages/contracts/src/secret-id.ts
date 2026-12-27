@@ -12,6 +12,7 @@ export const secretIds = [
   'granary',
   'dinoseto',
   'crane',
+  'speedboat',
   'whale',
   'dolphins',
   'octopus',

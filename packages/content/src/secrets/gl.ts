@@ -60,8 +60,8 @@ export const secrets: SecretTexts['gl'] = {
   },
   granary: {
     name: 'O hórreo que camiña',
-    riddle: 'Nun claro da fraga hai un hórreo que dorme de pé.',
-    how: 'No claro da fraga de Frades, detrás da área de descanso. Prémeo unha vez para espertalo e outra cando estea de pé.',
+    riddle: 'Entre a fraga e a estrada hai un hórreo que dorme de pé.',
+    how: 'No prado de Frades, entre a fraga e a estrada da verbena. Prémeo unha vez para espertalo e outra cando estea de pé.',
     says: ['Un hórreo ten patas. Só faltaba que alguén llo dixese.', 'Vai armado. Con millo.'],
   },
   dinoseto: {
@@ -75,6 +75,15 @@ export const secrets: SecretTexts['gl'] = {
     riddle: 'Na praia do faro hai alguén que só usa unha perna.',
     how: 'Na praia, á beira do faro, enriba dun poste. Prémeo e non pestanexes.',
     says: ['Dar cera, puír cera. O demais é refactorizar.', 'Equilibrio. Na praia e nos sprints.'],
+  },
+  speedboat: {
+    name: 'A planeadora',
+    riddle: 'Catro motores e unha empanada que non pode chegar fría.',
+    how: 'Amarrada onda as bateas, diante das pedras. Prémea e agárrate.',
+    says: [
+      'Sae unha empanada. Que ninguén se cruce.',
+      'Chámase Sen Présa. Alguén ten sentido do humor.',
+    ],
   },
   whale: {
     name: 'A balea',

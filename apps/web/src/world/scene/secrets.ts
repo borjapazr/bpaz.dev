@@ -53,7 +53,7 @@ export interface Secrets extends Pick<Toys, 'find'> {
   /** What they do from now on, for whoever makes a film. */
   askBrothers(plan: Plan): void;
   /** What some films left on the map. */
-  bringWinks(isStill: boolean, onArrival: () => void): Moving;
+  bringWinks(isStill: boolean, onArrival: () => void, boatsIn: Life['boatsIn']): Moving;
   /** Who is on the road: cars wait for them. */
   onFoot(): readonly Point3[];
   /** What only happens when it is dark. */
@@ -196,12 +196,13 @@ export function createSecrets({
     askBrothers(plan) {
       brothers?.begin(plan);
     },
-    bringWinks(isStill, onArrival) {
+    bringWinks(isStill, onArrival, boatsIn) {
       winks = createWinks({
         toys,
         isStill,
         isSeen,
         eye,
+        boatsIn,
         onTouch: onSecret,
         onArrival,
         onSound: (what, at, strength) => hearing()?.once(what, at, strength),

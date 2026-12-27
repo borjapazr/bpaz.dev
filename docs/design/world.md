@@ -19,6 +19,9 @@ The map has the shape of Galicia. Coast, rivers, relief and borders come from re
 | Lighthouse               | Islet off Fisterra                | Jen and the articles              | A guardian is a daemon                                               |
 | Harbour                  | Fisterra                          | Contact                           | Fish and versioned packages                                          |
 | Frades: the square       | Ordes area                        | Where Borja is from               | Reusing components, before npm                                       |
+| The house                | Frades                            | His house                         | 1967 on the chimney: a good habit, versioning                        |
+| The hairdresser's        | Frades, behind the house          | His mother's                      | The first message broker of a village                                |
+| The farm                 | Frades, beside the house          | His father, who welds             | Welding is integration, and a silo is a cache                        |
 | The hórreo               | Frades                            | Open source                       | Access control, granite edition                                      |
 | The cornfield            | Frades                            | The passing of the year           | Grows with the calendar                                              |
 | The stones               | By the Ulla, next to the furancho | GitHub, LinkedIn and X            | They do not ask you to accept cookies                                |
@@ -79,7 +82,7 @@ Straight lines joined by constant radius curves, 23 % maximum slope, complete ro
 | The roundabout of the Inditex road | A boardwalk down to the beach                                                                   |
 | The bus stop of the campus         | The stairs to its square, which the hill had swallowed                                          |
 | The road of the fiesta             | A way in, and a field where to leave the car                                                    |
-| The lane of Frades                 | A rest area: tables, a grill, a fountain and swings                                             |
+| The lane of Frades                 | The hairdresser's, behind the barn, with room for the cars of two customers                     |
 | 34 houses                          | Their road                                                                                      |
 
 What was in the way is taken out by a list, [`amendments.ts`](../../tools/world/src/amend/amendments.ts), and what is there now is modelled in [`ways.py`](../../art/pieces/ways.py).
@@ -105,11 +108,13 @@ Tambre, Ulla and the others come from real data. They are born as a thread and g
 | Ordes                   | Photos of the town hall, the Alameda and the terraces                   | Murals are our own drawings                                                                                                               |
 | LP45                    | Venue descriptions and one interior photo                               | The outside is our own: no photo found                                                                                                    |
 
+The village is laid out as it is, and as the eighteenth sketch had it: the house with its palm tree and the stable against it; to its right, a red house with a wall of white lattice; to its left the barn, its two silos and the roof where iron is mended; and behind, at the end of the lane, the hairdresser's. Half a court for two brothers is next to the square, and that one is invented.
+
 **Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
 
 ## What moves
 
-It comes last, when the map is complete, and weighs some 110 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
+It comes last, when the map is complete, and weighs some 180 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
 
 - **43 cars, two trucks, a van and the line 1 bus.** Each one goes on the right, gives way to the shape of the roundabouts and keeps its distance with whoever is in front, from any route. The bus stops at Frades, Plexus, Vigo, Ordes and Arteixo, in the order of a career. At night they have lights.
 - **Six neighbours who walk**: two on the promenade of A Coruña, and one in the Obradoiro, in the Alameda of Ordes, in the square of Vigo and along the road of Frades. When it rains they open their umbrellas and walk faster.
@@ -118,10 +123,14 @@ It comes last, when the map is complete, and weighs some 110 KB. Without it the 
 - **At night**, now and then: a saucer over the meadow of Frades, a bike across the moon, seven lights on the footbridge of the lighthouse and a goblin with a red hat. See [Secrets](experience.md#secrets).
 - **Five wind turbines**, with the wind that there is: half a minute for a turn, and three times faster in a storm.
 - **Seagulls** over the lighthouse, Vigo and the Tower. At night they sleep, and in a storm too.
+- **Mr. Mars**, on his piece of Mars. He looks around until somebody comes, and then he waves, with the slow arms of who lives with less gravity.
+- **Who is busy**: four customers in the furancho, somebody who fishes from the jetty and a scarecrow in the orchard. The wheel of the mill turns with the river, a boat goes up and down the canyons of the Sil, three surfers wait for a wave in the Orzán and there is a match in Riazor. When it rains hard, neither match nor surf.
 - **Copita**, who was there from before.
 - **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat.
 - **Mauro**, his brother, some days. By day they play at the hoop, or he makes horns behind Borja's head, or he has found the hose of the stable. On clear nights they have a duel with two pipes from the workshop. If somebody opens the card of Borja while he plays, both of them run home.
+- **The speedboat**, next to the mussel rafts. If somebody presses it, it goes round the lighthouse and through the buoys at sixteen metres per second, jumps four waves and comes back. Before leaving it looks at where the other boats are going to be, and goes faster or slower, or waits. All that it carries is an empanada.
 - **What the films left**: each one waits for a press, does its thing and goes back to its place when nobody looks. They travel when somebody comes near, except the dinosaur, which is seen from the whole city.
+- **Who welds**, under his roof: a cow of iron that is never finished. He does a stretch, looks at it and goes on. The arc trembles, the sparks jump on the floor, and by night it is seen from the road.
 - **The fields**, slowly: corn from May to September, turnips in winter, and vines with leaves from April to November. It is what the day of the year says.
 - **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.
 
@@ -129,12 +138,23 @@ It comes last, when the map is complete, and weighs some 110 KB. Without it the 
 
 ## What is heard
 
-Nothing, until somebody presses the loudspeaker next to the moon. Then each place has its sound, and coming closer brings it closer.
+Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer.
 
 | Where                       | What                                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------------------- |
 | The coast                   | Waves that come, break and go back. Gulls by day, over the lighthouse, Vigo and the Orzán |
+| The farm                    | The arc of who welds. It is heard when it is seen, because both read the same clock       |
+| The hairdresser's           | The dryer, and scissors between one customer and the other. By day                        |
 | The square of Frades        | The fountain. Birds by day and crickets by night                                          |
+| The meadows and the stable  | Cows, now and then                                                                        |
+| The mill                    | The river, and each paddle when it enters the water                                       |
+| The harbours and the Sil    | Water against the stone, wood that complains, ropes against the masts                     |
+| The shipyard of Vigo        | Hammers, and their echo in the hull of a ship                                             |
+| The furancho                | Four people who talk, and bowls that meet                                                 |
+| The Obradoiro               | Steps, a murmur, and somebody who plays the bagpipe and also rests                        |
+| Ordes, A Coruña and Vigo    | Their streets and their people. In Riazor, the match                                      |
+| The workshop                | Somebody types, and somebody made of tin answers                                          |
+| The antenna                 | Its engines, and three notes that nobody has explained yet                                |
 | The fiesta, at night        | The band. From far away, only the drum and the bass                                       |
 | LP45, at night              | The same, through its walls, until one gets to the door                                   |
 | Anywhere, with that weather | Rain, wind, and with fog the horn of the lighthouse                                       |

@@ -44,9 +44,32 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     also: [
       [62, -14, 9],
       [42, -20, 7],
+      [32, -8, 5],
     ],
-    wide: { x: 49.6, y: 5.29, z: -8.4, distance: 35, azimuth: -0.3, elevation: 0.4 },
-    tall: { x: 49.6, y: 5.29, z: -8.4, distance: 50.75, azimuth: -0.3, elevation: 0.4 },
+    wide: { x: 45.9, y: 7.8, z: -7.5, distance: 39.5, azimuth: -0.31, elevation: 0.4 },
+    tall: { x: 44.4, y: 5.3, z: -16, distance: 76, azimuth: -0.36, elevation: 0.42 },
+  },
+  house: {
+    reach: 2.6,
+    also: [[45.4, -12.4, 2.5]],
+    wide: { x: 45, y: 5.75, z: -10.9, distance: 12.8, azimuth: 0.06, elevation: 0.24 },
+    tall: { x: 45, y: 5.75, z: -10.9, distance: 26, azimuth: 0.06, elevation: 0.24 },
+  },
+  hairdressers: {
+    reach: 2.8,
+    also: [[38.8, -25.6, 3]],
+    wide: { x: 38.8, y: 5.8, z: -24, distance: 11, azimuth: -0.3, elevation: 0.24 },
+    tall: { x: 38.8, y: 5.8, z: -24, distance: 23, azimuth: -0.26, elevation: 0.3 },
+  },
+  farm: {
+    reach: 2.2,
+    also: [
+      [40.4, -16.2, 2.6],
+      [36.3, -15.5, 2],
+      [50, -13.4, 2.9],
+    ],
+    wide: { x: 39, y: 5.5, z: -12.7, distance: 12, azimuth: -0.12, elevation: 0.3 },
+    tall: { x: 39, y: 5.7, z: -12.9, distance: 24, azimuth: -0.12, elevation: 0.34 },
   },
   horreo: {
     reach: 3,
@@ -192,11 +215,11 @@ export const copitaRun = {
   path: [
     [37.3, 0.95],
     [35.3, 0.35],
-    [34.5, -2.4],
-    [32.6, -4.1],
-    [32, -5.6],
-    [33.7, -6.1],
-    [36.5, -5.2],
+    [34.3, -2.1],
+    [33.4, -3.3],
+    [34.1, -4.4],
+    [35.3, -4.8],
+    [36.7, -5],
     [38.7, -4.9],
     [40.8, -3.7],
     [41, -1.7],
@@ -222,10 +245,10 @@ export const borjaWalk: readonly (readonly [x: number, z: number])[] = [
 
 /** The guided visit talks about more than one thing in some places, and all of them have to be seen. */
 export const visitViews: Partial<Readonly<Record<PlaceId, Views>>> = {
-  // The square with Borja and Copita, the cows and the hórreo
+  // The square with Borja and Copita, the house and the cows
   frades: {
-    wide: { x: 46.8, y: 4.4, z: -1.6, distance: 36, azimuth: -0.8, elevation: 0.34 },
-    tall: { x: 41.5, y: 5.2, z: -2.4, distance: 42, azimuth: -0.8, elevation: 0.36 },
+    wide: { x: 50.5, y: 5, z: -8.5, distance: 52, azimuth: -0.31, elevation: 0.42 },
+    tall: { x: 45, y: 5.2, z: -10.5, distance: 72, azimuth: -0.42, elevation: 0.42 },
   },
   // The cathedral and Plexus
   santiago: {
@@ -244,7 +267,7 @@ const both = (view: CameraView, farther: number): Views => ({
 export const secretViews: Readonly<Record<SecretId, Views>> = {
   letters: both({ x: -4, y: 11, z: -55, distance: 36, azimuth: -0.2, elevation: 0.16 }, 2.1),
   copita: both({ x: 37, y: 4.8, z: 0.4, distance: 8.5, azimuth: -0.3, elevation: 0.24 }, 1),
-  mauro: both({ x: 37.8, y: 5.7, z: -13.4, distance: 9.4, azimuth: -0.5, elevation: 0.25 }, 1.5),
+  mauro: both({ x: 32.1, y: 6, z: -7, distance: 11.4, azimuth: 0.35, elevation: 0.22 }, 1.45),
   bikes: both({ x: -22.4, y: 4.6, z: 20.8, distance: 10.5, azimuth: 0.35, elevation: 0.3 }, 1.5),
   // There is a street of Vigo in front of the stone: from farther, it is seen over the roofs
   stone: {
@@ -256,8 +279,9 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
     wide: { x: -27.4, y: 4.7, z: 18.9, distance: 13.5, azimuth: 1.7, elevation: 0.5 },
     tall: { x: -28, y: 4.9, z: 19, distance: 25, azimuth: 1.75, elevation: 0.62 },
   },
-  granary: both({ x: 38, y: 6, z: -27, distance: 14, azimuth: -0.45, elevation: 0.14 }, 1.5),
+  granary: both({ x: 68.2, y: 7.4, z: -26.6, distance: 14.5, azimuth: 0.32, elevation: 0.34 }, 1.5),
   dinoseto: both({ x: -13.2, y: 4, z: 56, distance: 7, azimuth: -0.74, elevation: 0.3 }, 1.35),
+  speedboat: both({ x: -32, y: 1, z: 39.6, distance: 15, azimuth: -2.05, elevation: 0.17 }, 1.6),
   crane: both({ x: -43.7, y: 2.3, z: -5.5, distance: 6.4, azimuth: 0.72, elevation: 0.07 }, 1.4),
   whale: {
     wide: { x: -80, y: 1, z: 17, distance: 47, azimuth: -1, elevation: 0.17 },
@@ -267,7 +291,7 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
   octopus: both({ x: -71, y: 2, z: 16, distance: 32, azimuth: -0.9, elevation: 0.2 }, 1.6),
   nautilus: both({ x: -63.5, y: 1, z: 20, distance: 36, azimuth: -0.42, elevation: 0.2 }, 1.7),
   bottle: both({ x: -45.5, y: 0.2, z: -5, distance: 7, azimuth: -0.9, elevation: 0.34 }, 1.5),
-  swords: both({ x: 37.7, y: 5.5, z: -13, distance: 7.6, azimuth: -0.42, elevation: 0.16 }, 1.6),
+  swords: both({ x: 32.1, y: 5.7, z: -6.8, distance: 8.4, azimuth: 0.3, elevation: 0.16 }, 1.5),
   saucer: both({ x: 64, y: 8, z: 1, distance: 25, azimuth: -0.4, elevation: 0.12 }, 1.7),
   // The moon is low, to the northeast, and the antenna is looking at it too
   moon: {

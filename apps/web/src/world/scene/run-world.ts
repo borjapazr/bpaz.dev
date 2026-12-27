@@ -28,7 +28,9 @@ import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
 import { createHeightMap } from '../domain/height-map.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
+import { arcAt } from '../domain/life/welder.ts';
 import { createPace } from '../domain/pace.ts';
+import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
 import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
 import { createBeam } from './beam.ts';
@@ -406,7 +408,7 @@ export function runWorld({
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
     bringToys: (isRoadFree, isStill) => secrets.bringToys(isRoadFree, isStill),
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
-    bringWinks: (isStill, onArrival) => secrets.bringWinks(isStill, onArrival),
+    bringWinks: (isStill, onArrival, boatsIn) => secrets.bringWinks(isStill, onArrival, boatsIn),
     bringNight: () => secrets.bringNight(),
     onFoot: () => secrets.onFoot(),
     prepare: (objects) =>
@@ -660,7 +662,7 @@ export function runWorld({
 
   /** Where the visitor is and what is happening there, for the ear. */
   function here() {
-    const { x, y, z } = camera.position;
+    const { x, y, z } = earOf(camera.position, helm.view);
     const [east, , south] = camera.matrixWorld.elements;
     const { mood } = hours;
     return {
@@ -671,6 +673,8 @@ export function runWorld({
         wind: mood.wind,
         mist: mood.mist,
         festival: inhabitants?.festival ?? null,
+        // The same clock as the light that is seen
+        arc: calm ? 0 : arcAt(performance.now() / 1000),
       },
     };
   }

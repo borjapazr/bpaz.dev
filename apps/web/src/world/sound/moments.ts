@@ -339,6 +339,35 @@ function kick(studio: Studio, loud: number): void {
   chain(burst(studio, 'white', { at, lasts: 0.22 }), air, sleeve, studio.out);
 }
 
+/** Four engines that never have the same speed. A stretch of them: the next one comes before it ends. */
+function outboards(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const exhaust = filterOf(studio, 'lowpass', 420 + loud * 900, 0.8);
+  const voice = gainOf(studio, 0);
+  shape(voice.gain, at, [
+    [0.12, loud * 0.34],
+    [0.55, loud * 0.3],
+    [0.95, 0.0001],
+  ]);
+  for (const detune of [-14, 5, 11]) {
+    const engine = new OscillatorNode(studio.context, {
+      type: 'sawtooth',
+      frequency: 62 + loud * 74 + between(-2, 2),
+      detune,
+    });
+    engine.start(at);
+    engine.stop(at + 1);
+    chain(engine, exhaust);
+  }
+  chain(
+    burst(studio, 'white', { at, lasts: 0.95 }),
+    filterOf(studio, 'bandpass', 1700, 0.6),
+    gainOf(studio, 0.35),
+    exhaust,
+  );
+  chain(exhaust, voice, studio.out);
+}
+
 /** What is heard once, when it happens. */
 export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
   stone: dropStone,
@@ -353,4 +382,5 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
   step: stepOn,
   shoot,
   kick,
+  outboards,
 };

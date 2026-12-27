@@ -1,4 +1,5 @@
 import type { Point3 } from '../../domain/camera.ts';
+import type { OnTheWater } from '../../domain/life/sea-creatures.ts';
 import type { Toy } from '../toys.ts';
 import type { Moving } from './moving.ts';
 
@@ -14,9 +15,11 @@ export interface WinkOptions {
   /** Whether a point is on the screen, with nothing of the page over it. */
   readonly isSeen: (at: Point3) => boolean;
   readonly eye: () => Point3;
+  /** Where the boats will be, so many seconds from now. */
+  readonly boatsIn: (seconds: number) => readonly OnTheWater[];
   readonly onTouch: (saying: number) => void;
   readonly onSound: (
-    what: 'stone' | 'roar' | 'step' | 'shoot' | 'kick',
+    what: 'stone' | 'roar' | 'step' | 'shoot' | 'kick' | 'outboards' | 'splash',
     at: Point3,
     strength: number,
   ) => void;

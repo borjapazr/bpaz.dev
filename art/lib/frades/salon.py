@@ -17,7 +17,7 @@ class Board:
     tall: float
 
 
-SIGN = Board(x=-0.42, y=1.555, wide=2.3, tall=0.34)
+SIGN = Board(x=-0.4, y=1.555, wide=2.5, tall=0.34)
 
 
 def scissors(w: Works, x: float, y: float, z: float) -> None:
@@ -46,10 +46,10 @@ def comb(w: Works, x: float, y: float, z: float) -> None:
         w.box((x + end, y - 0.005, z), (0.016, 0.115, 0.016), WINE)
 
 
-WIDE, DEEP, DADO, EAVES, RISE = 4.6, 3.1, 0.64, 1.78, 0.72
+WIDE, DEEP, DADO, EAVES, RISE = 5.0, 3.3, 0.64, 1.9, 0.74
 X, Z = WIDE / 2, DEEP / 2
 # The shop window, the door and a window: their middle, how high they start and their size
-HOLES = ((-1.08, 0.42, 1.95, 0.82), (0.7, 0.0, 0.62, 1.24), (1.68, 0.56, 0.56, 0.62))
+HOLES = ((-1.12, 0.42, 2.02, 0.82), (0.72, 0.0, 0.62, 1.24), (1.8, 0.56, 0.6, 0.62))
 BACK, CREAM = -0.62, ink("#f1e6d2")
 BOTTLES = (ink("#9b3355"), ink("#2f7f8f"), ink("#e9b44c"), ink("#f1efe9"), ink("#5a4a8a"))
 
@@ -111,7 +111,7 @@ def _front(w: Works) -> None:
 
 def _stone_and_roof(w: Works) -> None:
     quoins(w, WIDE, DEEP, 0.0, DADO)
-    for left, right in ((-X - 0.03, -2.12), (0.02, 0.34), (1.06, 1.36), (2.0, X + 0.03)):
+    for left, right in ((-X - 0.03, -2.24), (0.0, 0.3), (1.14, 1.39), (2.21, X + 0.03)):
         w.box(((left + right) / 2, DADO, Z + 0.015), (right - left, 0.065, 0.06), GRANITE)
     w.box((0, DADO, -Z - 0.01), (WIDE + 0.06, 0.065, 0.06), GRANITE)
     for side in (-1, 1):
@@ -141,7 +141,7 @@ def _frames(w: Works) -> None:
             w.box((at, low - 0.04, Z + 0.045), (size + 0.3, 0.08, 0.14), GRANITE)
         if size > 1:
             w.box((at, low + tall / 2, Z - 0.04), (0.045, tall, 0.045), WHITE)
-    w.box((0.93, 0.62, Z - 0.0), (0.03, 0.26, 0.04), ink("#c9a24a"))
+    w.box((0.95, 0.62, Z - 0.0), (0.03, 0.26, 0.04), ink("#c9a24a"))
 
 
 def _inside(w: Works, room: Works) -> None:
@@ -187,7 +187,7 @@ def _inside(w: Works, room: Works) -> None:
 
 def _mirrors(w: Works, glow: Works) -> None:
     """Two, with their lamps, their BOTTLES and their chairs."""
-    for at in (-1.62, -0.7):
+    for at in (-1.68, -0.7):
         w.box((at, 0.96, BACK + 0.03), (0.52, 0.66, 0.03), ink("#a9bcc4"))
         w.box((at - 0.08, 1.02, BACK + 0.047), (0.1, 0.5, 0.004), ink("#cfdde2"), roll=-0.25)
         for side in (-1, 1):
@@ -243,17 +243,17 @@ def _sign(w: Works, glow: Works) -> None:
             colour = (ink("#c23b2e"), WHITE, ink("#1b3fa8"), WHITE)[(turn + part // 2) % 4]
             glow.face(
                 [
-                    (1.2 + 0.05 * math.cos(a), low, Z + 0.12 - 0.05 * math.sin(a)),
-                    (1.2 + 0.05 * math.cos(b), low, Z + 0.12 - 0.05 * math.sin(b)),
-                    (1.2 + 0.05 * math.cos(b), low + 0.042, Z + 0.12 - 0.05 * math.sin(b)),
-                    (1.2 + 0.05 * math.cos(a), low + 0.042, Z + 0.12 - 0.05 * math.sin(a)),
+                    (1.27 + 0.05 * math.cos(a), low, Z + 0.12 - 0.05 * math.sin(a)),
+                    (1.27 + 0.05 * math.cos(b), low, Z + 0.12 - 0.05 * math.sin(b)),
+                    (1.27 + 0.05 * math.cos(b), low + 0.042, Z + 0.12 - 0.05 * math.sin(b)),
+                    (1.27 + 0.05 * math.cos(a), low + 0.042, Z + 0.12 - 0.05 * math.sin(a)),
                 ],
                 colour,
             )
     for up in (0.77, 1.2):
-        w.ball((1.2, up, Z + 0.12), (0.062, 0.05, 0.062), ink("#c9cdd0"), 5)
-        w.box((1.2, up, Z + 0.05), (0.03, 0.03, 0.13), ink("#c9cdd0"))
-    for at in (0.2, 2.1):
+        w.ball((1.27, up, Z + 0.12), (0.062, 0.05, 0.062), ink("#c9cdd0"), 5)
+        w.box((1.27, up, Z + 0.05), (0.03, 0.03, 0.13), ink("#c9cdd0"))
+    for at in (0.17, 2.32):
         lantern(w, glow, at, 1.2, Z + 0.17)
 
 
@@ -261,10 +261,10 @@ def _patio(w: Works) -> None:
     """With its bench and its pots."""
     w.paving((-X - 0.1, Z + 0.02), (WIDE + 0.2, 1.7), 0.02, ink("#b9b2a4"), (0.5, 0.4))
     for at, out, size, bloom in (
-        (-2.05, 0.34, 1.5, BLUE),
-        (0.12, 0.3, 1.2, PINK),
+        (-2.28, 0.34, 1.5, BLUE),
+        (0.1, 0.3, 1.2, PINK),
         (1.42, 0.3, 1.1, BLUE),
-        (2.1, 0.36, 1.45, PINK),
+        (2.32, 0.36, 1.45, PINK),
     ):
         pot(w, at, 0.03, Z + out, size, bloom)
     wood = ink("#9a7a56")

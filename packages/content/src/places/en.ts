@@ -36,6 +36,27 @@ export const places: PlaceTexts = {
       'Nothing gets thrown away here. An old bed spring closes the meadow and a bathtub waters the cows. Reusing components was invented in the countryside, many years before npm.',
     ],
   },
+  house: {
+    name: 'The house',
+    paragraphs: [
+      'This is my house. Stone below, salmon above, a palm tree in the garden and the date written on the chimney: 1967. A good habit, versioning.',
+      "The stable stands against it, and my mother's hairdresser's is behind. Here nobody ever needed a meeting to know how things were going.",
+    ],
+  },
+  hairdressers: {
+    name: "The hairdresser's",
+    paragraphs: [
+      "My mother's, behind the house. A shop window, two chairs and towels that are always out to dry.",
+      "In a village, the hairdresser's is the first message broker. Everything comes in, everything goes out, and not one message is lost.",
+    ],
+  },
+  farm: {
+    name: 'The farm',
+    paragraphs: [
+      'My father has a dairy farm, and welding is his passion. Under that roof he is at work on a cow made of iron. Welding is integration: joining two pieces that were not born together, and making it hold.',
+      'The black thing beside him is the silo. Pressed grass, a plastic sheet and old tyres on top to keep the air out: that is what cows eat in winter. It is a cache, but it smells more.',
+    ],
+  },
   horreo: {
     name: 'The hórreo',
     paragraphs: [

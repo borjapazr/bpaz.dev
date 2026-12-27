@@ -29,6 +29,14 @@ docker compose up --detach --build --wait
 
 Later, the same without the first two lines, after `git pull`.
 
+## The recordings of the map
+
+Their licence does not let anybody hand them out, so they are not in the repository nor in the images. They go to the server on their own, and Caddy serves them. Without them everything sounds too: the browser makes it.
+
+```sh
+rsync --archive --delete --exclude takes .private/sounds/ <server>:bpaz.dev/infra/sounds/
+```
+
 ## Go back
 
 ```sh
