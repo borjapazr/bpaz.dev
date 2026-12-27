@@ -1,12 +1,27 @@
 {
   "mcpServers": {
     "chrome-devtools": {
-      "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@1.17.0", "--isolated", "--no-usage-statistics"]
+      "command": "mise",
+      "args": [
+        "exec",
+        "--",
+        "pnpm",
+        "exec",
+        "chrome-devtools-mcp",
+        "--isolated",
+        "--no-usage-statistics"
+      ]
+    },
+    "mastra": {
+      "command": "mise",
+      "args": ["exec", "--", "pnpm", "exec", "mcp-docs-server"]
     },
     "blender": {
-      "command": "uvx",
+      "command": "mise",
       "args": [
+        "exec",
+        "--",
+        "uvx",
         "--from",
         "git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp",
         "blender-mcp"

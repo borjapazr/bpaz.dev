@@ -32,15 +32,18 @@
     "guard": "node tools/guard/private-data.ts --all",
     "pictures": "node tools/pictures/take-pictures.ts",
     "skills": "pnpm dlx skills install",
+    "agents:check": "node tools/agents/check-mcp.ts",
     "prepare": "lefthook install && turbo run build --filter=@bpaz/content"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@mastra/mcp-docs-server": "1.4.3",
     "@playwright/test": "1.66.1",
     "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "5.1.2",
+    "chrome-devtools-mcp": "1.17.0",
     "dependency-cruiser": "18.9.1",
     "knip": "6.57.0",
     "lefthook": "2.3.3",
@@ -49,7 +52,8 @@
     "oxlint-tsgolint": "7.1.2000",
     "turbo": "2.11.17",
     "typescript": "7.1.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "catalog:"
   },
   "packageManager": "pnpm@12.30.1",
   "engines": {

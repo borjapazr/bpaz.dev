@@ -3,7 +3,8 @@
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
-      "entry": ["tools/guard/*.ts"]
+      "entry": ["tools/{agents,guard,pictures}/*.ts"],
+      "ignoreDependencies": ["chrome-devtools-mcp", "@mastra/mcp-docs-server"]
     },
     "apps/web": {
       "entry": ["src/routes/**/*.tsx", "e2e/**/*.ts"],
