@@ -3,6 +3,7 @@ import {
   type Locale,
   locales,
   placeIds,
+  secretIds,
   placeIdSchema,
   toInternalPath,
   toPublicPath,
@@ -11,9 +12,11 @@ import {
 import { articleSources } from '../../generated/article-sources.ts';
 import { findArticle, type LibraryOptions, listArticles } from '../articles/library.ts';
 import { makingIds, makingTexts, repository } from '../making/index.ts';
+import { noteIds, parchmentTexts } from '../parchment/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyIds, privacyTexts } from '../privacy/index.ts';
 import { profile } from '../profile/profile.ts';
+import { secretTexts } from '../secrets/index.ts';
 import { siteTexts } from '../site/index.ts';
 
 const origin = 'https://bpaz.dev';
@@ -136,11 +139,16 @@ function article(locale: Locale, slug: string, options: LibraryOptions): string 
 
 function world(locale: Locale): string {
   const { title, lead, places } = siteTexts[locale].world;
+  const { title: hidden, notes } = parchmentTexts[locale];
+  const secrets = secretTexts[locale];
   return lines(
     `# ${title}`,
     lead,
     `## ${places}`,
     list(placeIds.map((id) => link(placeTexts[locale][id].name, page(locale, `/world/${id}`)))),
+    `## ${hidden}`,
+    list(secretIds.map((id) => `**${secrets[id].name}.** ${secrets[id].how}`)),
+    list(noteIds.map((id) => `**${notes[id].title}.** ${notes[id].text}`)),
   );
 }
 

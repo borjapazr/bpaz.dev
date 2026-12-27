@@ -112,15 +112,16 @@ export function octopusAt(seconds: number): { readonly y: number; readonly foam:
   };
 }
 
-/** From the gold of Rande to the open sea, as Verne told it. In centimetres. */
+/**
+ * With the gold of Rande on board, from the mouth of the ría to the open sea, as Verne told it. It
+ * keeps to the north of the way of the boats: on theirs it hardly ever found room. In centimetres.
+ */
 // prettier-ignore
 const nautilusWay = createRoute([
-  -2990, 0, 4700, -3058, 0, 4456, -3099, 0, 4206, -3150, 0, 3959, -3266, 0, 3736, -3475, 0, 3597,
-  -3719, 0, 3530, -3972, 0, 3515, -4225, 0, 3531, -4475, 0, 3571, -4723, 0, 3623, -4970, 0, 3678,
-  -5216, 0, 3739, -5461, 0, 3804, -5705, 0, 3873, -5948, 0, 3944, -6190, 0, 4018, -6431, 0, 4095,
-  -6672, 0, 4174, -7154, 0, 4330, -7636, 0, 4486, -8118, 0, 4643, -8600, 0, 4800,
+  -4300, 0, 2250, -4700, 0, 2100, -5200, 0, 2050, -5800, 0, 2050, -6500, 0, 2100, -7300, 0, 2200,
+  -8200, 0, 2350, -9000, 0, 2500,
 ], false);
-const nautilusSpeed = 2.1;
+const nautilusSpeed = 1.6;
 const nautilusTakes = nautilusWay.length / nautilusSpeed;
 
 export interface NautilusPose extends OnTheWater {
@@ -157,8 +158,16 @@ export const appearances: readonly Appearance[] = [
   { who: 'dolphins', x: -48, z: 44, heading: -1.571 },
   { who: 'octopus', x: -72, z: 17, heading: -0.45 },
   { who: 'octopus', x: -57, z: 64, heading: -0.45 },
-  { who: 'nautilus', x: -29.9, z: 47, heading: 0 },
+  { who: 'nautilus', x: -43, z: 22.5, heading: 0 },
 ];
+
+/** Where each one comes up when it is called: the place that is seen best from the coast. */
+export const whenCalled: Readonly<Record<CreatureId, Appearance>> = {
+  whale: { who: 'whale', x: -88, z: 6, heading: -0.9 },
+  dolphins: { who: 'dolphins', x: -60, z: 6, heading: -1.3 },
+  octopus: { who: 'octopus', x: -72, z: 17, heading: -0.45 },
+  nautilus: { who: 'nautilus', x: -43, z: 22.5, heading: 0 },
+};
 
 /** How much water each one takes, in metres round it, and for how many seconds. */
 export const needs: Readonly<

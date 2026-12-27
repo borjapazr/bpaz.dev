@@ -138,6 +138,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Movement
 
+- **A rule can be right and leave somebody out.** Nobody comes up at sea if a boat is going to pass near, and there were tests for each place. But the Nautilus went along the way of the trawler, and a simulation of fifteen minutes said that it found room four times in a hundred: hardly anybody would ever have seen it. Now it has its own water, and a test asks how often each one can come, not only that it never crosses anybody.
+
 - **A straight piece that will bend needs all of its joints.** The arms of the octopus are modelled straight and curl on the map. The tool that makes pieces lighter saw a cone, kept its two ends and threw the rest away: on the map there were eight shards of glass. What a piece will do has to be known by whoever packs it: `jointed`, in `optimise.ts`.
 - **A place that was free may be taken now.** Whale and octopus came with their places from the sketch, and two of them were where the buoys of future articles will be. Nobody would have seen it until the seventh article. Now each place has a test against all the buoys, also the ones that do not exist yet.
 

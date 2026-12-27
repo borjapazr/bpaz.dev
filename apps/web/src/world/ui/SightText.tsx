@@ -1,9 +1,10 @@
-import { festivalTexts, placeTexts } from '@bpaz/content';
+import { festivalTexts, parchmentTexts, placeTexts, secretTexts } from '@bpaz/content';
 import type { Locale, PlaceId } from '@bpaz/contracts';
 import { Link, useHydrated } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { galicianTime } from '../domain/hours.ts';
 import { fieldOn } from '../domain/season.ts';
@@ -19,6 +20,8 @@ export function titleOf(sight: Sight, locale: Locale): string {
       return sight.article.title;
     case 'festival':
       return festivalTexts[locale][sight.id].name;
+    case 'secret':
+      return secretTexts[locale][sight.id].name;
   }
 }
 
@@ -89,5 +92,21 @@ export function SightText({ sight }: Readonly<{ sight: Sight }>) {
       );
     case 'festival':
       return <p>{festivalTexts[locale][sight.id].text}</p>;
+    case 'secret':
+      return (
+        <>
+          <p>{secretTexts[locale][sight.id].how}</p>
+          <p>
+            <Link
+              to="/$locale/world/{-$place}"
+              params={wholeMap(locale)}
+              search={{ open: 'parchment' }}
+              resetScroll={false}
+            >
+              {parchmentTexts[locale].back}
+            </Link>
+          </p>
+        </>
+      );
   }
 }

@@ -41,7 +41,9 @@ import { roundToy, type Toy, toyWhile } from '../toys.ts';
 import { type Moving, shapeOf } from './moving.ts';
 
 /** Seconds until the first one comes, and between one and the next. */
-const patience = { first: 14, least: 30, most: 70 } as const;
+const patience = { first: 14, least: 30, most: 70, called: 1.5, again: 4 } as const;
+/** The corner where the trasno waits for who comes to see him: `secretViews` looks there. */
+const cornerWhenCalled = 3;
 /** How far the moon is drawn from whoever looks at it, and how big it is there. */
 const moonAway = 700;
 const moonRadius = 0.021 * moonAway;
@@ -57,6 +59,8 @@ interface Options {
 
 export interface Night extends Moving {
   readonly toys: readonly Toy[];
+  /** Somebody has come only to see this one. Null when they have gone. */
+  summon(who: NightGuestId | 'trasno' | null): void;
 }
 
 /** Somebody on a bike, with a basket and a hood, drawn against the light. */
@@ -224,6 +228,7 @@ export function createNight(parts: Group, { eye, isSeen, heightAt, onFound }: Op
 
   let sky: Mood | null = null;
   let here: NightGuestId | null = null;
+  let called: NightGuestId | null = null;
   let last: NightGuestId | null = null;
   let since = 0;
   let waiting: number = patience.first;
@@ -238,6 +243,13 @@ export function createNight(parts: Group, { eye, isSeen, heightAt, onFound }: Op
   };
 
   function choose(): void {
+    if (called) {
+      here = called;
+      since = 0;
+      wasSeen = false;
+      for (const one of guests[here]) one.visible = true;
+      return;
+    }
     const free = whoMayCome(sky ?? dark).filter(
       // What crosses the moon is only for who is looking at it
       (who) => who !== last && (who === 'moon' ? isSeen(moonNow()) : true),
@@ -263,7 +275,9 @@ export function createNight(parts: Group, { eye, isSeen, heightAt, onFound }: Op
     here = null;
     cow.visible = true;
     cow.position.y = meadow.y;
-    waiting = patience.least + Math.random() * (patience.most - patience.least);
+    waiting = called
+      ? patience.again
+      : patience.least + Math.random() * (patience.most - patience.least);
   }
 
   function showSaucer(seconds: number): void {
@@ -371,6 +385,18 @@ export function createNight(parts: Group, { eye, isSeen, heightAt, onFound }: Op
         ),
       ),
     ],
+    summon(who) {
+      if (who === 'trasno') {
+        hiding = cornerWhenCalled;
+        sinceHidden = 0;
+      }
+      const guest = who === 'trasno' ? null : who;
+      if (guest === called) return;
+      called = guest;
+      if (!guest || here === guest) return;
+      leave();
+      waiting = patience.called;
+    },
     paint(mood) {
       sky = mood;
     },
@@ -378,7 +404,8 @@ export function createNight(parts: Group, { eye, isSeen, heightAt, onFound }: Op
       clock.value = seconds;
       hide(elapsed);
       if (!here) {
-        waiting -= elapsed;
+        // Who has been called waits for the night too: it falls while the camera is on its way
+        if (!called || (sky?.night ?? 0) > 0.75) waiting -= elapsed;
         if (waiting < 0) choose();
         return;
       }

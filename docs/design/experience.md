@@ -225,7 +225,7 @@ There are five palettes: day, night, golden, pink and grey. A moment is a mix of
 
 ## Secrets
 
-Never announced. Pressing something that keeps one makes it answer, and Jen has something to say about it. **The notebook appears with the first one**, in the card of the whole map: the ones that have been found, by their name, and a riddle for each of the rest. The browser of the visitor remembers them, and nobody else.
+Nobody announces them on the map. Pressing something that keeps one makes it answer, and Jen has something to say about it. **The notebook appears with the first one**, in the card of the whole map: the ones that have been found, by their name, and a riddle for each of the rest. The browser of the visitor remembers them, and nobody else.
 
 The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and what each one says in [`secrets`](../../packages/content/src/secrets/es.ts), in the three languages. The notebook counts only what is on the map.
 
@@ -238,6 +238,14 @@ The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and w
 | Seven lights that cross the footbridge of the lighthouse on their own. Nobody knows who carries them, and it stays that way   | Some nights, if it is dry |
 | The trasno, the goblin of the houses of Galicia. He waits in a corner of Frades and changes places when nobody looks          | Every night               |
 | An old code from a game of 1986, typed on the map. There are fireworks                                                        | With a keyboard           |
+
+**The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/mundo?open=parchment`.
+
+- **Riddles in sight, and the answer on the back of each one**: where it is, when it comes out and what to do. Whoever only wants a clue does not find out more than that. One line turns them all over.
+- **It takes there, and what hides comes out.** Whoever goes to see the whale does not wait for its turn: `?secret=whale` calls it, with the hour and the sky that it needs, and if it leaves before anybody presses it, it comes back.
+- **The ones that have been found** have their name and a stamp.
+- **At the end, what changes on its own**: the night, the bad weather, the seven dates of the year, the sounds and the credential.
+- It is old paper, by day and by night, like the credential.
 
 Still to come from the sketch: the flight of the four bikes, the tractor at 88 and the stone that moves if you tell the truth.
 

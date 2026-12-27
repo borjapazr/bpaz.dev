@@ -12,6 +12,7 @@ import {
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
 import { festivalTexts } from '../festivals/index.ts';
 import { makingIds, makingTexts } from '../making/index.ts';
+import { noteIds, parchmentTexts } from '../parchment/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyIds, privacyTexts } from '../privacy/index.ts';
 import { siteTexts } from '../site/index.ts';
@@ -104,6 +105,17 @@ function festivalEntries(locale: Locale): Entry[] {
   }));
 }
 
+/** That there are secrets and where they are told. What they are, she does not say. */
+function guideEntry(locale: Locale): Entry {
+  const { title, lead, notes } = parchmentTexts[locale];
+  return {
+    id: 'guide:secrets',
+    title,
+    text: [lead, ...noteIds.map((id) => `${notes[id].title}: ${notes[id].text}`)].join(' '),
+    href: `${toPublicPath(`/${locale}/world`)}?open=parchment`,
+  };
+}
+
 function privacyEntries(locale: Locale): Entry[] {
   const { sections } = privacyTexts[locale];
   return privacyIds.map((id) => ({
@@ -128,6 +140,7 @@ export function libraryFor(locale: Locale, options: LibraryOptions): Findable[] 
     ...makingEntries(locale),
     ...privacyEntries(locale),
     ...festivalEntries(locale),
+    guideEntry(locale),
   ].map((entry) => withOtherWords(entry, locale));
 }
 

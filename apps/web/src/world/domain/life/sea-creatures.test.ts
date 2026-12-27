@@ -18,6 +18,7 @@ import {
   type OnTheWater,
   waterOf,
   whaleAt,
+  whenCalled,
 } from './sea-creatures.ts';
 import { sail } from './voyage.ts';
 
@@ -126,6 +127,17 @@ describe('how they come up', () => {
     expect(octopusAt(12)?.y).toBeCloseTo(-0.7);
     expect(octopusAt(23)?.y).toBe(-12);
     expect(octopusAt(26)).toBeNull();
+  });
+
+  it.each(appearances)('$who has room for itself most of the time, at $x, $z', (one) => {
+    const tries = every(900, 6);
+    const free = tries.filter((from) => isFree(one, (seconds) => boatsAt(from + seconds)));
+    // The Nautilus went along the way of the trawler, and it found room four times in a hundred
+    expect(free.length / tries.length).toBeGreaterThan(0.5);
+  });
+
+  it('whoever is called comes to one of its own places', () => {
+    for (const one of Object.values(whenCalled)) expect(appearances).toContainEqual(one);
   });
 
   it('the Nautilus comes out of the water, and goes under it at the end', () => {

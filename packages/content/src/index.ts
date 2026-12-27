@@ -11,6 +11,7 @@ export { feedOf } from './feed/feed-of.ts';
 export * from './festivals/index.ts';
 export * from './making/index.ts';
 export { indexForAgents, markdownOf } from './markdown/markdown-of.ts';
+export * from './parchment/index.ts';
 export * from './places/index.ts';
 export * from './privacy/index.ts';
 export { profile } from './profile/profile.ts';

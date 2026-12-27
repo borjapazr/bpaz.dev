@@ -450,6 +450,7 @@ export const site: SiteText = {
       making: 'Cómo está hecha',
       privacy: 'Privacidad',
       festival: 'Época del año',
+      guide: 'Pergamino',
     },
     searching: (words) => `Voy a mirar si hay algo de «${words}»…`,
     tour: { start: 'Empezar la ruta', stops: (count) => `${count} paradas` },

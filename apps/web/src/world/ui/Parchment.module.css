@@ -1,0 +1,404 @@
+.scroll {
+  --sepia: #4a3422;
+  --sepia-soft: #6d5438;
+
+  width: min(900px, calc(100vw - 28px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  color: var(--sepia);
+  background: none;
+  border: 0;
+}
+
+.scroll::backdrop {
+  background: rgb(12 25 74 / 52%);
+}
+
+/* Both ends stay rolled up, and what is written is between them */
+.roll {
+  position: relative;
+  z-index: 1;
+  height: 25px;
+  margin-inline: -7px;
+  background: linear-gradient(#a98452, #efdcae 32%, #d9bd85 64%, #8a6a3e);
+  border-radius: 13px;
+  box-shadow: 0 5px 14px rgb(40 24 8 / 38%);
+}
+
+.roll::before,
+.roll::after {
+  position: absolute;
+  inset-block: 3px;
+  width: 11px;
+  background: radial-gradient(circle, #6d4f2b 18%, #c9a76c 22% 44%, #7b5b33 48% 60%, #c9a76c 64%);
+  border-radius: 50%;
+  content: '';
+}
+
+.roll::before {
+  inset-inline-start: -3px;
+}
+
+.roll::after {
+  inset-inline-end: -3px;
+}
+
+/* As old as the map: stains, a darker rim and an edge that nobody has cut straight */
+.paper {
+  max-height: min(820px, calc(100svh - 96px));
+  margin-block: -9px;
+  padding: 38px clamp(22px, 6vw, 62px) 44px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(160 116 56 / 20%), transparent 34%),
+    radial-gradient(ellipse at 91% 34%, rgb(160 116 56 / 16%), transparent 28%),
+    radial-gradient(ellipse at 30% 96%, rgb(150 104 48 / 22%), transparent 36%),
+    linear-gradient(90deg, #dcc08a, #f3e5c1 7% 93%, #dcc08a);
+  scrollbar-color: #a98452 transparent;
+  scrollbar-width: thin;
+  clip-path: polygon(
+    2px 0%,
+    1.4px 2.2%,
+    1.9px 4.3%,
+    1.1px 6.5%,
+    1.2px 8.7%,
+    0.8px 10.9%,
+    1.7px 13%,
+    1.9px 15.2%,
+    0.5px 17.4%,
+    2.4px 19.6%,
+    4px 21.7%,
+    2.3px 23.9%,
+    0.9px 26.1%,
+    3px 28.3%,
+    1.4px 30.4%,
+    5.8px 32.6%,
+    1px 34.8%,
+    4.8px 37%,
+    0.3px 39.1%,
+    0.7px 41.3%,
+    1.8px 43.5%,
+    2.7px 45.7%,
+    4.3px 47.8%,
+    2.3px 50%,
+    6.1px 52.2%,
+    1.9px 54.3%,
+    2.3px 56.5%,
+    1.6px 58.7%,
+    1.8px 60.9%,
+    3.6px 63%,
+    7.3px 65.2%,
+    1.6px 67.4%,
+    0.5px 69.6%,
+    1.2px 71.7%,
+    4.6px 73.9%,
+    0.5px 76.1%,
+    1.6px 78.3%,
+    1px 80.4%,
+    2.2px 82.6%,
+    1.4px 84.8%,
+    2.6px 87%,
+    2.3px 89.1%,
+    1.6px 91.3%,
+    0.6px 93.5%,
+    2.7px 95.7%,
+    3px 97.8%,
+    1.2px 100%,
+    calc(100% - 4.7px) 100%,
+    calc(100% - 1px) 97.8%,
+    calc(100% - 2.7px) 95.7%,
+    calc(100% - 1.6px) 93.5%,
+    calc(100% - 0.9px) 91.3%,
+    calc(100% - 3.2px) 89.1%,
+    calc(100% - 7.1px) 87%,
+    calc(100% - 1.2px) 84.8%,
+    calc(100% - 2.7px) 82.6%,
+    calc(100% - 2.8px) 80.4%,
+    calc(100% - 1.2px) 78.3%,
+    calc(100% - 1.7px) 76.1%,
+    calc(100% - 4.6px) 73.9%,
+    calc(100% - 3.7px) 71.7%,
+    calc(100% - 2.8px) 69.6%,
+    calc(100% - 2.3px) 67.4%,
+    calc(100% - 2.1px) 65.2%,
+    calc(100% - 1.5px) 63%,
+    calc(100% - 2.2px) 60.9%,
+    calc(100% - 2.6px) 58.7%,
+    calc(100% - 4.7px) 56.5%,
+    calc(100% - 2.9px) 54.3%,
+    calc(100% - 3.2px) 52.2%,
+    calc(100% - 1.1px) 50%,
+    calc(100% - 1.4px) 47.8%,
+    calc(100% - 2.5px) 45.7%,
+    calc(100% - 3.6px) 43.5%,
+    calc(100% - 0.5px) 41.3%,
+    calc(100% - 5.2px) 39.1%,
+    calc(100% - 1.2px) 37%,
+    calc(100% - 1.6px) 34.8%,
+    calc(100% - 3.5px) 32.6%,
+    calc(100% - 2.1px) 30.4%,
+    calc(100% - 1.3px) 28.3%,
+    calc(100% - 0.5px) 26.1%,
+    calc(100% - 1.4px) 23.9%,
+    calc(100% - 0.8px) 21.7%,
+    calc(100% - 4.4px) 19.6%,
+    calc(100% - 1.3px) 17.4%,
+    calc(100% - 2.8px) 15.2%,
+    calc(100% - 2.2px) 13%,
+    calc(100% - 1.1px) 10.9%,
+    calc(100% - 1.4px) 8.7%,
+    calc(100% - 5.3px) 6.5%,
+    calc(100% - 6.1px) 4.3%,
+    calc(100% - 0.8px) 2.2%,
+    calc(100% - 0.6px) 0%
+  );
+  animation: unroll 0.75s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+
+@keyframes unroll {
+  from {
+    max-height: 0;
+    padding-block: 0;
+  }
+}
+
+.scroll header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 20px;
+  align-items: start;
+}
+
+.scroll h2 {
+  margin: 0;
+  color: var(--sepia);
+  font-size: clamp(30px, 4.4vw, 46px);
+  line-height: 1.06;
+}
+
+.scroll h3 {
+  margin: 34px 0 14px;
+  padding-block-start: 26px;
+  color: var(--sepia);
+  font-size: 25px;
+  border-block-start: 2px dashed #b8975f;
+}
+
+.lead {
+  max-width: 56ch;
+  margin: 8px 0 0;
+  font-size: 17.5px;
+}
+
+.still {
+  display: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: -4px -8px 0 0;
+  padding: 0;
+  color: var(--sepia);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.close:hover {
+  background: rgb(120 84 40 / 16%);
+}
+
+.rose {
+  float: inline-end;
+  width: 84px;
+  margin: 0 0 6px 14px;
+  color: #a4452f;
+  opacity: 0.85;
+}
+
+.scroll button.all {
+  margin-block-start: 14px;
+  padding: 0;
+  color: #8c3322;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+}
+
+.secrets {
+  columns: 2;
+  column-gap: 40px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: secret;
+}
+
+.secrets li {
+  position: relative;
+  min-height: 46px;
+  margin-block-end: 20px;
+  padding-inline-start: 52px;
+  break-inside: avoid;
+  counter-increment: secret;
+}
+
+.secrets li::before {
+  position: absolute;
+  inset: 1px auto auto 0;
+  width: 40px;
+  color: #a4452f;
+  font: 900 20px/1.2 var(--display);
+  text-align: end;
+  content: counter(secret, upper-roman);
+}
+
+.riddle {
+  display: block;
+  font-style: italic;
+}
+
+.secrets strong {
+  display: block;
+  color: var(--sepia);
+  font-size: 18px;
+}
+
+/* The ink of a stamp, by somebody in a hurry */
+.found {
+  display: inline-block;
+  margin-inline-start: 9px;
+  padding: 0 7px 1px;
+  color: #8c3322;
+  font: 800 11px/1.7 var(--sans, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+  border: 2px solid currentcolor;
+  border-radius: 4px;
+  rotate: -3deg;
+}
+
+.secrets summary {
+  width: fit-content;
+  color: #8c3322;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secrets details p {
+  margin: 5px 0 7px;
+}
+
+.go {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  padding: 3px 13px 4px;
+  color: #f8efd8;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  background: #6b3a22;
+  border: 0;
+  border-radius: 6px;
+}
+
+.go:hover {
+  background: #8c4a2c;
+}
+
+.go svg {
+  width: 18px;
+  height: 18px;
+}
+
+.notes {
+  columns: 2;
+  column-gap: 40px;
+  margin: 0;
+}
+
+.notes > div {
+  margin-block-end: 20px;
+  break-inside: avoid;
+}
+
+.notes dt {
+  color: var(--sepia);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.notes dd {
+  margin: 2px 0 0;
+}
+
+.notes a:not(.go) {
+  color: #8c3322;
+  font-weight: 700;
+}
+
+.notes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes .go {
+  display: flex;
+  width: fit-content;
+  margin-block-start: 8px;
+}
+
+@media (width <= 760px) {
+  .secrets,
+  .notes {
+    columns: 1;
+  }
+
+  .paper {
+    padding-block: 32px 38px;
+  }
+
+  .rose {
+    width: 58px;
+  }
+
+  .secrets li {
+    padding-inline-start: 46px;
+  }
+
+  .secrets li::before {
+    width: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper {
+    animation: none;
+  }
+
+  .still {
+    display: block;
+    margin: 16px 0 0;
+    padding: 8px 14px;
+    color: var(--sepia-soft);
+    border-inline-start: 3px solid #b8975f;
+  }
+}
