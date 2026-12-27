@@ -1,0 +1,25 @@
+README.md
+  s_92ffe1b6ef2284::t_8bf5498b7f1d0e 168
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_e4267450d6c094 73-74,100-104
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_35f6eb822802c7 11-18,54,78
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_43453dd55a387a 89-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7e7b19a2de231f5c16c1dc3a02e447d1c1612bd3",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
