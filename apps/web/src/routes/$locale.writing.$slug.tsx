@@ -1,4 +1,4 @@
-import { findArticle } from '@bpaz/content';
+import { articleData, findArticle } from '@bpaz/content';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
@@ -19,6 +19,7 @@ export const Route = createFileRoute('/$locale/writing/$slug')({
           title: loaderData.title,
           description: loaderData.summary,
           type: 'article',
+          data: articleData(loaderData, params.locale),
         })
       : {},
   component: Article,

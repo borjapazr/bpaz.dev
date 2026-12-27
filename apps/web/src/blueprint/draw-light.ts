@@ -1,41 +1,75 @@
 import { beamTouches, type Light, poolEdge } from './domain/light.ts';
-import { type Point, sheet } from './domain/sheet.ts';
+import type { Point } from './domain/sheet.ts';
 import type { Placement } from './domain/view.ts';
 import type { LinePaper } from './draw-lines.ts';
+
+/** A piece of the coloured world, with the place it takes on the sheet. */
+export interface Picture {
+  readonly image: ImageBitmap;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
 
 const beamWidths = [1, 0.9, 0.8, 0.68, 0.54] as const;
 
 /**
  * Paints the light on its own canvas. The circle where it lands shows the coloured world; on the
- * way there it is just light, warm and see-through, over the drawing.
+ * way there it is just light, warm and see-through, over the drawing. `from` is where the paper of the
+ * page ends: a beam that came out on its other side would be a stain on the margin.
  */
 export function drawLight(
   paper: LinePaper,
   light: Light,
   placement: Placement,
-  picture: CanvasImageSource | null,
+  pictures: readonly Picture[],
   strength: number,
   seconds: number,
+  from: number,
 ): void {
   const { context, width, height, density } = paper;
   context.setTransform(density, 0, 0, density, 0, 0);
   context.clearRect(0, 0, width, height);
   if (strength <= 0.01) return;
+  context.save();
+  context.beginPath();
+  context.rect(from, 0, width - from, height);
+  context.clip();
 
-  if (picture) paintPool(context, light, placement, picture, strength, seconds);
-  paintBeam(context, light, strength, picture !== null);
+  const showsWorld = pictures.length > 0;
+  if (showsWorld) paintPool(context, light, placement, pictures, strength, seconds);
+  paintBeam(context, light, strength, showsWorld);
+  context.restore();
 }
 
 function paintPool(
   context: CanvasRenderingContext2D,
   light: Light,
   placement: Placement,
-  picture: CanvasImageSource,
+  pictures: readonly Picture[],
   strength: number,
   seconds: number,
 ): void {
   const { pool, radius } = light;
-  // The mask first: solid in the middle, watercolour at the edge
+  // The world first, only around the pool
+  const reach = radius * 1.2;
+  context.save();
+  context.beginPath();
+  context.rect(pool.x - reach, pool.y - reach, reach * 2, reach * 2);
+  context.clip();
+  for (const { image, x, y, width, height } of pictures) {
+    context.drawImage(
+      image,
+      placement.x + x * placement.scale,
+      placement.y + y * placement.scale,
+      width * placement.scale,
+      height * placement.scale,
+    );
+  }
+  context.restore();
+
+  // Then the mask that leaves only the pool: solid in the middle, watercolour at the edge
   const mask = context.createRadialGradient(
     pool.x,
     pool.y,
@@ -47,6 +81,7 @@ function paintPool(
   mask.addColorStop(0, `rgb(0 0 0 / ${strength})`);
   mask.addColorStop(0.55, `rgb(0 0 0 / ${strength * 0.86})`);
   mask.addColorStop(1, 'rgb(0 0 0 / 0)');
+  context.globalCompositeOperation = 'destination-in';
   context.fillStyle = mask;
   context.beginPath();
   for (const [index, point] of poolEdge(light, seconds).entries()) {
@@ -55,16 +90,6 @@ function paintPool(
   }
   context.closePath();
   context.fill();
-
-  // Then the world, only where the mask is
-  context.globalCompositeOperation = 'source-in';
-  context.drawImage(
-    picture,
-    placement.x,
-    placement.y,
-    sheet.width * placement.scale,
-    sheet.height * placement.scale,
-  );
   context.globalCompositeOperation = 'source-over';
 }
 

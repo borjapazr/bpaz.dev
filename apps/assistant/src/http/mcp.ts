@@ -1,4 +1,12 @@
-import { listArticles, makingTexts, markdownOf, placeTexts, profile, tours } from '@bpaz/content';
+import {
+  listArticles,
+  makingTexts,
+  markdownOf,
+  placeTexts,
+  privacyTexts,
+  profile,
+  tours,
+} from '@bpaz/content';
 import {
   defaultLocale,
   type Locale,
@@ -31,10 +39,13 @@ const said = (text: string) => ({ content: [{ type: 'text' as const, text }] });
 
 /** Every page, with its address and its name. */
 const pages = (locale: Locale) => [
-  ...['', '/about', '/making', '/writing'].map((path) => ({
-    path: toPublicPath(`/${locale}${path}`),
-    title: path === '/making' ? makingTexts[locale].title : path.slice(1) || 'home',
-  })),
+  ...[
+    { path: '', title: 'home' },
+    { path: '/about', title: 'about' },
+    { path: '/writing', title: 'writing' },
+    { path: '/making', title: makingTexts[locale].title },
+    { path: '/privacy', title: privacyTexts[locale].title },
+  ].map(({ path, title }) => ({ path: toPublicPath(`/${locale}${path}`), title })),
   ...listArticles(locale, published).map(({ slug, title }) => ({
     path: toPublicPath(`/${locale}/writing/${slug}`),
     title,

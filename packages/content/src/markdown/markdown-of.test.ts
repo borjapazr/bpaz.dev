@@ -11,6 +11,7 @@ describe('every page as Markdown (AGT-01)', () => {
     '',
     '/about',
     '/making',
+    '/privacy',
     '/writing',
     '/world',
     ...placeIds.map((id) => `/world/${id}`),

@@ -9,6 +9,7 @@ import {
 
 import { makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
+import { privacyTexts } from '../privacy/index.ts';
 import { siteTexts } from '../site/index.ts';
 import { tours } from '../tours.ts';
 import { plain } from './plain.ts';
@@ -54,6 +55,7 @@ const languages: readonly (readonly [Locale, RegExp])[] = [
 const pages: readonly (readonly [Page, RegExp])[] = [
   ['home', /\b(?:inicio|portada|home|start)\b/],
   ['making', /\b(?:como esta hecha|como esta feita|how (?:it|this) is made)\b/],
+  ['privacy', /\b(?:privacidad|privacidade|privacy)\b/],
   ['writing', /\b(?:escritos|articulos|artigos|articles|writing|blog|posts)\b/],
   [
     'about',
@@ -127,6 +129,7 @@ export function answerToOrder(action: Action, locale: Locale): string {
     case 'open-page':
       if (action.page === 'world') return jen.going(world.title);
       if (action.page === 'making') return jen.going(makingTexts[locale].title);
+      if (action.page === 'privacy') return jen.going(privacyTexts[locale].title);
       return jen.going(navigation[action.page]);
     case 'open-article':
     case 'set-language':

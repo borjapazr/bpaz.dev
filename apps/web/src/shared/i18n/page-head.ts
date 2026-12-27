@@ -10,6 +10,8 @@ interface PageHead {
   readonly title?: string;
   readonly description?: string;
   readonly type?: 'website' | 'article';
+  /** What the page is about, for search engines: https://schema.org. */
+  readonly data?: object;
 }
 
 function addressOf(locale: Locale, path: string): string {
@@ -17,8 +19,8 @@ function addressOf(locale: Locale, path: string): string {
 }
 
 /** Title, description and the address of the same page in the other languages. */
-export function pageHead({ locale, path, title, description, type = 'website' }: PageHead) {
-  const { meta } = siteTexts[locale];
+export function pageHead({ locale, path, title, description, type = 'website', data }: PageHead) {
+  const { meta, writing } = siteTexts[locale];
   const fullTitle = title === undefined ? meta.title : `${title} · Borja Paz`;
   const summary = description ?? meta.description;
   return {
@@ -39,6 +41,13 @@ export function pageHead({ locale, path, title, description, type = 'website' }:
         href: addressOf(other, path),
       })),
       { rel: 'alternate', hrefLang: 'x-default', href: addressOf(defaultLocale, path) },
+      {
+        rel: 'alternate',
+        type: 'application/rss+xml',
+        title: `Borja Paz · ${writing.title}`,
+        href: `/${locale}/feed.xml`,
+      },
     ],
+    scripts: data ? [{ type: 'application/ld+json', children: JSON.stringify(data) }] : [],
   };
 }

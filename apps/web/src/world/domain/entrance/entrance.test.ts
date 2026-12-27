@@ -1,5 +1,5 @@
 import { builtIds } from '@bpaz/contracts';
-import { overview } from '@bpaz/map-data';
+import { overview, sheetView } from '@bpaz/map-data';
 import { describe, expect, it, test } from 'vitest';
 
 import { layers } from '../../layers.ts';
@@ -8,13 +8,7 @@ import { posesAt } from './builder-paths.ts';
 import { builders } from './builders.ts';
 import { lettersAt } from './flying-letters.ts';
 import { pieces } from './pieces.ts';
-import {
-  offTheSheet,
-  sheetView,
-  viewDuring,
-  windowOfCamera,
-  windowOfSheet,
-} from './sheet-camera.ts';
+import { offTheSheet, viewDuring, windowOfCamera, windowOfSheet } from './sheet-camera.ts';
 import { createTimeMap, landingAt } from './time-map.ts';
 import {
   createClock,

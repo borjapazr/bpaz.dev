@@ -62,4 +62,24 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     gl: 'quen programou escribiu código autor Claude Code',
     en: 'who wrote programmed code author Claude Code',
   },
+  'privacy:nothing': {
+    es: 'privacidad cookies rastreo seguimiento anuncios analítica usa web',
+    gl: 'privacidade cookies rastrexo seguimento anuncios analítica usa web',
+    en: 'privacy cookies tracking ads analytics use site',
+  },
+  'privacy:device': {
+    es: 'privacidad datos navegador almacenamiento preferencias',
+    gl: 'privacidade datos navegador almacenamento preferencias',
+    en: 'privacy data browser storage preferences',
+  },
+  'privacy:jen': {
+    es: 'privacidad datos guarda guardas escribo conversación preguntas quién lee',
+    gl: 'privacidade datos garda gardas escribo conversa preguntas quen le',
+    en: 'privacy data kept keep store write conversation questions who reads',
+  },
+  'privacy:limits': {
+    es: 'privacidad IP dirección límite cuántas preguntas',
+    gl: 'privacidade IP enderezo límite cantas preguntas',
+    en: 'privacy IP address limit how many questions',
+  },
 };

@@ -24,12 +24,12 @@ flowchart LR
   plain --> dress --> web[apps/web/public/world]
 ```
 
-| Command                | Does                                                                                        | Takes   |
-| ---------------------- | ------------------------------------------------------------------------------------------- | ------- |
-| `mise run world:model` | Models every piece again                                                                    | 10 s    |
-| `mise run world:pack`  | Makes them light enough for the web. `world:light` runs it first                            | 5 s     |
-| `mise run world:light` | Bakes the light of the whole map, dresses the pieces and writes their weight in `layers.ts` | 1 min   |
-| `mise run world:home`  | Renders the picture that the light of the lighthouse reveals on the home page               | Minutes |
+| Command                | Does                                                                                        | Takes |
+| ---------------------- | ------------------------------------------------------------------------------------------- | ----- |
+| `mise run world:model` | Models every piece again                                                                    | 10 s  |
+| `mise run world:pack`  | Makes them light enough for the web. `world:light` runs it first                            | 5 s   |
+| `mise run world:light` | Bakes the light of the whole map, dresses the pieces and writes their weight in `layers.ts` | 1 min |
+| `mise run world:home`  | Renders what the light of the lighthouse reveals on the website, from far and from near     | 6 min |
 
 It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Applications`, say where in the variable `BLENDER`.
 

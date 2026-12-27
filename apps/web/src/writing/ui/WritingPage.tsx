@@ -1,18 +1,43 @@
-import type { ArticleSummary } from '@bpaz/content';
+import { type ArticleSummary, type Topic, topicsOf } from '@bpaz/content';
+import { useState } from 'react';
 
-import { useSiteText } from '../../shared/i18n/use-locale.ts';
-import { Sheet } from '../../shared/ui/Sheet.tsx';
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { SheetPage } from '../../shared/ui/SheetPage.tsx';
 import { ArticleList } from './ArticleList.tsx';
 
+import styles from './WritingPage.module.css';
+
 export function WritingPage({ articles }: Readonly<{ articles: readonly ArticleSummary[] }>) {
+  const locale = useLocale();
   const { writing } = useSiteText();
+  const [chosen, choose] = useState<Topic | null>(null);
+  const topics = topicsOf(articles);
   return (
-    <div data-view="sea">
-      <Sheet>
-        <h1>{writing.title}</h1>
-        <p className="lead">{writing.lead}</p>
-        <ArticleList articles={articles} />
-      </Sheet>
-    </div>
+    <SheetPage view="offing">
+      <h1>{writing.title}</h1>
+      <p className="lead">{writing.lead}</p>
+      {/* With one topic there is nothing to choose */}
+      {topics.length > 1 ? (
+        <fieldset className={styles['topics']}>
+          <legend>{writing.topic}</legend>
+          {[null, ...topics].map((topic) => (
+            <button
+              key={topic}
+              type="button"
+              aria-pressed={topic === chosen}
+              onClick={() => {
+                choose(topic);
+              }}
+            >
+              {topic ? writing.topics[topic] : writing.allTopics}
+            </button>
+          ))}
+        </fieldset>
+      ) : null}
+      <ArticleList articles={articles.filter(({ topic }) => chosen === null || topic === chosen)} />
+      <p className="note">
+        <a href={`/${locale}/feed.xml`}>{writing.feed}</a>
+      </p>
+    </SheetPage>
   );
 }

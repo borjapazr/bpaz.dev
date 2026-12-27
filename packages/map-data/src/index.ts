@@ -1,18 +1,10 @@
-import type { PlaceId } from '@bpaz/contracts';
+import type { Emblem, LandmarkId, PlaceId } from '@bpaz/contracts';
+
+import type { CameraView, PointOnMap } from './view.ts';
 
 export { coastline } from './coastline.ts';
-
-/** A way of looking: the point in the centre, how far, and from where. Angles in radians. */
-export interface CameraView {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-  readonly distance: number;
-  /** 0 looks from the south. Grows to the east. */
-  readonly azimuth: number;
-  /** 0 is at ground level, π/2 straight from above. */
-  readonly elevation: number;
-}
+export { onSheet, sheetReach, sheetSize, sheetView } from './sheet.ts';
+export type { CameraView, PointOnMap } from './view.ts';
 
 export interface Views {
   readonly wide: CameraView;
@@ -172,6 +164,23 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     tall: { x: 79.5, y: 14.72, z: 48.3, distance: 20.3, azimuth: -0.86, elevation: 0.15 },
   },
 };
+
+/** Buildings with a story of their own, at the height where the eye goes. */
+export const landmarks: Readonly<Record<LandmarkId, PointOnMap>> = {
+  plexus: { x: 26.9, y: 5.8, z: 7.2 },
+  citexvi: { x: 15.4, y: 9.4, z: 77.4 },
+  teleco: { x: 3.1, y: 11.4, z: 68 },
+};
+
+/** Where the buoys float, from the newest to the oldest, with the emblem that the drawing gave them. */
+export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] = [
+  { emblem: 'lamp', x: -53.01, y: 2.2, z: -4.71 },
+  { emblem: 'graph', x: -62.82, y: 2.2, z: -14.72 },
+  { emblem: 'windows', x: -51.95, y: 2.2, z: -24.39 },
+  { emblem: 'hexagon', x: -62.66, y: 2.2, z: -33.67 },
+  { emblem: 'rack', x: -55.17, y: 2.2, z: -42.79 },
+  { emblem: 'cursor', x: -63.72, y: 2.2, z: -50.28 },
+];
 
 /** Corners of the picture of the ground, seen from above. */
 export const groundArea = { west: -62, east: 98, north: -112, south: 104 } as const;

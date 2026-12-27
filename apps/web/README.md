@@ -8,9 +8,12 @@ src/
 ├── home/        the front page
 ├── writing/     list and read articles
 ├── about/       career and way of working
-├── blueprint/   the drawing that draws itself, and the light that reveals the world
+├── making/      how the site is made
+├── privacy/     what happens with the data of a visitor
+├── blueprint/   the drawing that draws itself, and the light that goes to what is read
 ├── world/       the 3D map
 ├── assistant/   the bar and Jen
+├── agents/      the same pages, as Markdown
 ├── terminal/    what `curl bpaz.dev` gets
 └── shared/      languages, theme, styles, headers and small pieces
 ```

@@ -1,7 +1,17 @@
-import type { BuiltId, Page, PlaceId, WeatherId } from '@bpaz/contracts';
+import type { BuiltId, Page, PlaceId, SpotId, WeatherId } from '@bpaz/contracts';
+
+import type { Topic } from '../articles/article.ts';
 
 /** What a source can be. It is the first half of its id: `place:vigo`. */
-export type SourceKind = 'article' | 'place' | 'stage' | 'project' | 'tool' | 'fact' | 'making';
+export type SourceKind =
+  | 'article'
+  | 'place'
+  | 'stage'
+  | 'project'
+  | 'tool'
+  | 'fact'
+  | 'making'
+  | 'privacy';
 
 interface Titled {
   readonly title: string;
@@ -16,11 +26,14 @@ export interface CuriosityFact extends Titled {
 export interface CareerStage extends Titled {
   readonly when: string;
   readonly place: PlaceId;
+  /** Its own building, which the light looks for while this is read. */
+  readonly shows: SpotId;
   readonly current?: boolean;
 }
 
 export interface Project extends Titled {
   readonly href: string;
+  readonly shows: SpotId;
 }
 
 /** Every text of the site that is neither an article nor a place. */
@@ -67,6 +80,11 @@ export interface SiteText {
     readonly back: string;
     readonly minutes: (count: number) => string;
     readonly onlyIn: string;
+    /** Above the list, when there is more than one topic. */
+    readonly topics: Readonly<Record<Topic, string>>;
+    readonly topic: string;
+    readonly allTopics: string;
+    readonly feed: string;
   };
   readonly about: {
     readonly title: string;
@@ -165,8 +183,11 @@ export interface SiteText {
     readonly tour: { readonly start: string; readonly stops: (count: number) => string };
     readonly startOver: string;
     readonly close: string;
+    /** Before anything is written: what happens with it. */
+    readonly keepsNothing: string;
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
   readonly credits: string;
   readonly making: string;
+  readonly privacy: string;
 }

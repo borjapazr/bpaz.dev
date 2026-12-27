@@ -154,7 +154,10 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       description:
         'Opens a page of this site in front of the user. Use it when they want to see or to read something themselves.',
       input: z.object({
-        page: z.string().max(200).describe('home, writing, about, making, world or an address'),
+        page: z
+          .string()
+          .max(200)
+          .describe('home, writing, about, making, privacy, world or an address'),
       }),
       output: doneSchema,
       run: async ({ page }) => {

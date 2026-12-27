@@ -1,8 +1,8 @@
-import { localeSchema } from '@bpaz/contracts';
+import { emblems, localeSchema } from '@bpaz/contracts';
 import { z } from 'zod';
 
 export const topics = ['ai', 'architecture', 'systems', 'web'] as const;
-export const emblems = ['lamp', 'graph', 'windows', 'hexagon', 'rack', 'cursor'] as const;
+export type Topic = (typeof topics)[number];
 
 /** What an author writes at the top of an article. Anything wrong here stops the build. */
 export const frontMatterSchema = z.strictObject({

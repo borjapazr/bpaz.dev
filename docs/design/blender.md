@@ -55,6 +55,7 @@ Place, size, height and orientation of every piece. **In Blender, pieces are rep
 - **Baked:** contact shadows, and the light of windows and lamps at night. **Never the sun:** it moves.
 - **Two versions** of anything bigger than a person. **Nothing in the same plane as something else:** 5 mm apart at least, or it flickers.
 - **Clean edges.** The drawing on the home page comes from them.
+- **Good from near, from where the drawing looks.** The light stops on what the texts talk about, and there it shows a close-up: `mise run world:home` takes them again.
 - **Object names carry meaning:**
 
 | Prefix   | Means                                     |

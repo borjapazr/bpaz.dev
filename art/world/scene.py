@@ -282,14 +282,23 @@ def camera_from_matrices(matrix: list[float], projection: list[float]) -> bpy.ty
     data.sensor_fit = "HORIZONTAL"
     data.sensor_width = 36
     data.lens = projection[0] * data.sensor_width / 2
-    data.shift_x = -projection[8] / 2
-    data.shift_y = -projection[9] / 2 * projection[0] / projection[5]
+    # Both count as positive when the window moves right or up, like in the matrix
+    data.shift_x = projection[8] / 2
+    data.shift_y = projection[9] / 2 * projection[0] / projection[5]
     data.clip_end = 4000
     camera = bpy.data.objects.new("camera", data)
     bpy.context.collection.objects.link(camera)
     camera.matrix_world = TO_BLENDER @ Matrix([matrix[row::4] for row in range(4)])
     bpy.context.scene.camera = camera
     return camera
+
+
+def crop(left: float, right: float, top: float, bottom: float) -> None:
+    """Only a part of what the camera sees, each side from 0 to 1. The picture is that small."""
+    settings = bpy.context.scene.render
+    settings.use_border = settings.use_crop_to_border = True
+    settings.border_min_x, settings.border_max_x = left, right
+    settings.border_min_y, settings.border_max_y = 1 - bottom, 1 - top
 
 
 def render(output: Path, width: int, height: int, samples: int, look: str) -> None:

@@ -1,0 +1,22 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 704px) minmax(0, 1fr);
+}
+
+/* Nothing in it: it says where the drawing puts what the text talks about */
+.room {
+  position: sticky;
+  top: 0;
+  height: calc(100svh - var(--bar-room));
+  pointer-events: none;
+}
+
+@media (width <= 1080px) {
+  .page {
+    grid-template-columns: minmax(0, 704px);
+  }
+
+  .room {
+    display: none;
+  }
+}

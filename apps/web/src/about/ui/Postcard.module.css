@@ -1,0 +1,25 @@
+.postcard {
+  display: none;
+}
+
+@media (width <= 1080px) {
+  .postcard {
+    display: block;
+    width: 100%;
+    height: clamp(118px, 34vw, 220px);
+    margin-block-start: 14px;
+    object-fit: cover;
+    border-radius: 4px;
+    /* As in the drawing: blue ink on paper */
+    filter: grayscale(1) sepia(1) hue-rotate(186deg) saturate(2.2) contrast(0.9);
+    opacity: 0.42;
+    transition:
+      filter 0.7s,
+      opacity 0.7s;
+  }
+
+  [data-lit] > .postcard {
+    filter: none;
+    opacity: 1;
+  }
+}

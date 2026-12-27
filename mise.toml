@@ -63,8 +63,10 @@ run = [
 ]
 
 [tasks."world:home"]
-description = "Renders the picture that the light of the lighthouse reveals on the home page"
+description = "Renders what the light of the lighthouse reveals: the whole country, and close-ups of what the texts talk about"
 run = [
-  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- 3000 192',
+  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- 4800 160',
+  "node tools/pictures/list-close-ups.ts",
+  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- close-ups 1200 96',
   "node tools/pictures/publish-home.ts",
 ]

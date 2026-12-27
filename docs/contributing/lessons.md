@@ -8,6 +8,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Building the website
 
+- **What cleans before working can only be called once.** The function that painted the lines wiped the canvas first. With a second sheet it wiped the first one, and only when the last pencil stopped.
+- **The middle of the screen is not where people read.** With the line fixed there, the first text of a page and the last one never had their turn. It goes from a third to three quarters of the screen as the page goes up.
+- **Pieces talk through the page.** The drawing knows nothing about the career, nor the career about the drawing: the text says `data-spot="plexus"` and that is all. `blueprint/page.ts` has the list.
 - **Prerendering a page does not mean that it gets served.** TanStack Start wrote 75 HTML files and the server drew each page again on every visit, because Nitro makes its list of files before they exist. Everything looked fine. `src/server.ts` reads them now, and a journey checks it. _Look at the headers of what really arrives, not at the folder of the build._
 - **A budget that forgets something is not a budget.** The test of the world added up the models and not the two pictures of the ground: another megabyte. It counts what travels now, compressed.
 - **Try that a guard bites.** `pnpm boundaries` passed because its pattern matched nothing. It was believed only after adding a forbidden import on purpose and watching it fail. Do the same with every new check.
@@ -29,7 +32,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A material made with a shader does not travel in a GLB.** Roads arrived white. What it needs goes in the vertices (`_ROAD`, `_MARKS`) and the shader is rebuilt on arrival. Those numbers must stay exact, but only those: packing the rest halved the file.
 - **Three.js writes the names of custom attributes in lower case.** `_ROAD` is `_road` in the shader.
 - **When you add lines after an `#include` of a shader, start with a line break.** Without it they become part of a comment, with no error at all.
-- **What was hidden in the sketch gets exported as visible**: umbrellas, Christmas lights, the saucer. Filter by name before exporting and look at the result.
+- **What was hidden in the sketch gets exported as visible**: umbrellas, Christmas lights, the saucer, and a buoy inside another one, which nobody saw until the light stopped on it. Filter by name before exporting and look at the result.
 - **Colours brighter than white come back as another colour.** Grass was dark blue: a red of 1.17 does not fit in 8 bits and starts again from zero. `tools/world` cuts them at one.
 - **What is invisible in the sketch is a white ball in the export.** Areas that only exist to be pressed have to be left out by name.
 - **A picture taken in pieces has seams.** The sketch darkens the corners of the screen, and every tile brought its own. Take it in one go, with that effect off.
@@ -84,6 +87,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Compare with the previous version at the same moment.** Other programs change the numbers.
 
 ## Looks
+
+- **Lay the drawing over the picture before believing either.** The first render of the wide sheet grew to the wrong side: open sea where Vigo should be. The window of a camera moves with one sign here and the other one there. A small render with the lines on top takes ten seconds, and the good one takes minutes.
+- **A place with the wrong name is a wrong fact.** The light of Gradiant was going to stop on the square next door. The centre of each piece says where a building is; memory does not. A test keeps them apart.
 
 - **If nobody can see the sky, there is no sky.** The new clouds were there and the general view did not show them: it looked too much from above. Three degrees less and a bit higher, and the map has a horizon. _When something new is not seen, look at the camera before touching the thing._
 - **At dusk the light is warm because the shade is cold.** Painting everything orange gives brown.

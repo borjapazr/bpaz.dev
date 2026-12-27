@@ -105,7 +105,7 @@ mise exec -- pnpm dev     # website on :3000, assistant on :3001
 | --------------- | ------------------------------------------------------------------- |
 | `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds |
 | `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
-| `pnpm build`    | The 78 pages and the server                                         |
+| `pnpm build`    | The 81 pages, the feeds and the server                              |
 
 `pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 

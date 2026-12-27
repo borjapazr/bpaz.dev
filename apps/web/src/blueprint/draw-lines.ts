@@ -46,7 +46,6 @@ export function drawFinished(
   paths: readonly Path2D[],
   placement: Placement,
 ): void {
-  clearPaper(paper);
   prepare(paper, placement);
   for (const [level, path] of paths.entries()) {
     paper.context.globalAlpha = darknessAlpha[level] ?? 1;

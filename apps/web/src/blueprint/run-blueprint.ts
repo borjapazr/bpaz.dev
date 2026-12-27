@@ -1,13 +1,12 @@
+import type { SpotId } from '@bpaz/contracts';
+
 import { stageCover } from '../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../shared/stage/stage-drawing.ts';
-import type { Light } from './domain/light.ts';
-import { drawingSeconds } from './domain/pen.ts';
-import { lantern, type Point } from './domain/sheet.ts';
-import type { Strokes } from './domain/strokes.ts';
+import { type Attention, followAttention } from './attention.ts';
+import { createCamera } from './camera.ts';
+import { createCountry } from './country.ts';
 import {
-  isViewName,
-  type Milestone,
-  mixViews,
+  type Free,
   type Opening,
   type Placement,
   placeSheet,
@@ -15,21 +14,13 @@ import {
   viewAt,
 } from './domain/view.ts';
 import { drawLight } from './draw-light.ts';
-import { buildPaths, clearPaper, drawFinished, drawGrowth, type LinePaper } from './draw-lines.ts';
-import { loadStrokes, loadWorldPicture } from './load-sheet.ts';
+import type { LinePaper } from './draw-lines.ts';
+import { type Page, readPage } from './page.ts';
+import { createPool } from './pool.ts';
 
-/** Places that the light visits when nobody guides it, on the sheet. */
-const walk: readonly Point[] = [
-  { x: 1590, y: 360 },
-  { x: 960, y: 350 },
-  { x: 1310, y: 570 },
-  { x: 1240, y: 170 },
-  { x: 1420, y: 270 },
-  { x: 460, y: 470 },
-  { x: 1880, y: 530 },
-];
-const secondsPerPlace = 3.6;
 const secondsUntilItWanders = 6.5;
+/** From this moment the drawing says enough for the light to come in. */
+const lightComesIn = 1750;
 
 interface Canvases {
   readonly lines: HTMLCanvasElement;
@@ -39,109 +30,108 @@ interface Canvases {
 /** Runs the living drawing. Returns how to stop it. */
 export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => void {
   const abort = new AbortController();
+  const { signal } = abort;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const linePaper = paperOf(lines);
-  const lightPaper = paperOf(lightCanvas);
+  const linePaper = lines.getContext('2d');
+  const lightPaper = lightCanvas.getContext('2d');
   if (!linePaper || !lightPaper) return () => {};
 
+  const country = createCountry(calm, signal);
+  const camera = createCamera(calm);
+  const pool = createPool(calm);
+  const attention = followAttention(signal);
+  const cursor = { x: 0, y: 0, at: Number.NEGATIVE_INFINITY };
   let papers = resize(lines, lightCanvas, linePaper, lightPaper);
-  let strokes: Strokes | null = null;
-  let paths: Path2D[] = [];
-  let picture: ImageBitmap | null = null;
-  let growth = new Float32Array(0);
-  let startedAt = 0;
-  let finished = false;
-  let milestones = readMilestones();
-  let gap = readGap();
-  let view: View = viewAt(milestones, middleOfScreen());
-  let drawnView: View | null = null;
-  let drawnGap = Number.NaN;
+  let page = readPage();
+  let drawn: { view: View; free: Free } | null = null;
+  let prepared: SpotId | null = null;
+  let startedAt = Number.POSITIVE_INFINITY;
+  let isLightReady = false;
   let frame = 0;
   let before = 0;
 
-  const pointer = { x: 0, y: 0, at: Number.NEGATIVE_INFINITY };
-  const pool = { x: 0, y: 0, strength: 0, placed: false };
-
   const tick = (now: number): void => {
     frame = requestAnimationFrame(tick);
-    if (!strokes || stageCover.isCovered || document.hidden) {
+    if (stageCover.isCovered || document.hidden) {
       before = now;
       return;
     }
     const elapsed = Math.min(0.1, (now - before) / 1000);
     before = now;
-    const target = viewAt(milestones, middleOfScreen());
-    view = calm ? target : approach(view, target, elapsed);
-    const opening = gap && { ...gap, centre: gap.centre - scrollY };
-    const placement = placeSheet(papers.lines.width, papers.lines.height, view, opening);
+    const attended = attention.now(now, page);
+    const spot = attended?.moves ? attended.spot : null;
+    const view = camera.look(
+      now,
+      elapsed,
+      viewAt(page.milestones, scrollY + innerHeight / 2),
+      spot,
+    );
+    const free = freeNow(page, view);
+    const placement = placeSheet(papers.lines.width, papers.lines.height, view, free);
     stageDrawing.place(placement, lines.parentElement);
-    // The window moves with the page, so scrolling is enough to draw again
-    const moved = view !== drawnView || (view.window > 0 && opening?.centre !== drawnGap);
-
-    const seconds = (now - startedAt) / 1000;
-    if (moved) {
-      veil(lines, view, opening);
-      clearPaper(papers.lines);
-      growth.fill(0);
-    }
-    if (calm || seconds >= drawingSeconds) {
-      if (moved || !finished) drawFinished(papers.lines, paths, placement);
-      finished = true;
-    } else {
-      drawGrowth(papers.lines, strokes, placement, seconds, growth);
-    }
-    drawnView = view;
-    drawnGap = opening?.centre ?? Number.NaN;
-
-    if (seconds > 1.75 || calm) moveLight(now, elapsed, placement, opening);
+    country.bringInSight(placement, papers.lines.width);
+    const moved = view !== drawn?.view || !isSameRoom(free, drawn.free);
+    if (moved) veil(lines, view, free.opening);
+    country.draw(papers.lines, placement, now, moved);
+    drawn = { view, free };
+    if (now - startedAt > lightComesIn || calm)
+      shine(now, elapsed, placement, attended, free, view);
   };
 
-  const moveLight = (
+  const shine = (
     now: number,
     elapsed: number,
     placement: Placement,
-    opening: Opening | null,
+    attended: Attention | null,
+    { opening }: Free,
+    view: View,
   ): void => {
-    const guided = (now - pointer.at) / 1000 < secondsUntilItWanders;
     const { width, height } = papers.light;
-    const band =
-      opening && view.window > 0.5 ? opening : { centre: height * 0.45, height: height * 0.7 };
-    const goal = guided ? pointer : nextStop(now, placement, width, band);
-    if (!pool.placed) {
-      Object.assign(pool, { x: goal.x, y: goal.y, placed: true });
+    // On a phone the paper takes the whole width, and there is nobody to see the light
+    if (page.paper && page.paper.width > width * 0.86) return;
+    if (attended && isLightReady && attended.spot.id !== prepared) {
+      prepared = attended.spot.id;
+      country.prepare(attended.spot);
     }
-    const speed = calm ? 1 : 1 - Math.exp(-elapsed * (guided ? 8 : 1.9));
-    pool.x += (goal.x - pool.x) * speed;
-    pool.y += (goal.y - pool.y) * speed;
-    pool.strength += (1 - pool.strength) * (calm ? 1 : 1 - Math.exp(-elapsed * 2.4));
-    const radius = Math.min(236, Math.max(108, Math.min(width, height) * 0.215));
-    const light: Light = {
-      source: toScreen(lantern, placement),
-      pool,
-      radius: radius * (guided ? 1 : 0.8),
-    };
-    drawLight(papers.light, light, placement, picture, pool.strength, now / 1000);
+    const isGuided = !attended?.isPointed && (now - cursor.at) / 1000 < secondsUntilItWanders;
+    const light = pool.move(
+      now,
+      elapsed,
+      { cursor: isGuided ? cursor : null, spot: attended?.spot.at ?? null },
+      {
+        placement,
+        width,
+        height,
+        from: Math.max(width * 0.12, (page.paper?.right ?? 0) + 120),
+        band:
+          opening && view.window > 0.5 ? opening : { centre: height * 0.45, height: height * 0.7 },
+      },
+    );
+    const pictures = isLightReady ? country.picturesFor(attended?.spot ?? null) : [];
+    const paperEnds = page.paper?.right ?? 0;
+    drawLight(papers.light, light, placement, pictures, pool.strength, now / 1000, paperEnds);
   };
 
   const onPointer = (event: PointerEvent): void => {
     // A finger is also moving the page: only touching guides the light
     if (event.pointerType !== 'mouse' && event.type !== 'pointerdown') return;
-    Object.assign(pointer, { x: event.clientX, y: event.clientY, at: performance.now() });
+    const isOnPaper = event.target instanceof Element && event.target.closest('[data-sheet]');
+    const at = isOnPaper ? Number.NEGATIVE_INFINITY : performance.now();
+    Object.assign(cursor, { x: event.clientX, y: event.clientY, at });
   };
   const measure = (): void => {
     papers = resize(lines, lightCanvas, linePaper, lightPaper);
-    milestones = readMilestones();
-    gap = readGap();
-    drawnView = null;
+    page = readPage();
+    drawn = null;
   };
   const repaint = (): void => {
     papers = { lines: { ...papers.lines, ink: inkColour() }, light: papers.light };
-    drawnView = null;
+    drawn = null;
   };
 
-  addEventListener('pointermove', onPointer, { passive: true, signal: abort.signal });
-  addEventListener('pointerdown', onPointer, { passive: true, signal: abort.signal });
-  addEventListener('resize', measure, { signal: abort.signal });
+  addEventListener('pointermove', onPointer, { passive: true, signal });
+  addEventListener('pointerdown', onPointer, { passive: true, signal });
+  addEventListener('resize', measure, { signal });
   // A new page brings new sections and a new height
   const pages = new ResizeObserver(measure);
   pages.observe(document.body);
@@ -149,19 +139,13 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
   void (async () => {
-    try {
-      strokes = await loadStrokes(abort.signal);
-      paths = buildPaths(strokes);
-      growth = new Float32Array(strokes.count);
-      startedAt = performance.now();
-      before = startedAt;
-      frame = requestAnimationFrame(tick);
-      await whenIdle();
-      picture = await loadWorldPicture(abort.signal);
-    } catch (error) {
-      // Without the drawing the site is still complete: it is a background
-      if (!abort.signal.aborted) console.warn(error);
-    }
+    await country.bring('home');
+    if (signal.aborted) return;
+    startedAt = performance.now();
+    before = startedAt;
+    frame = requestAnimationFrame(tick);
+    await whenIdle();
+    isLightReady = true;
   })();
 
   return () => {
@@ -169,12 +153,8 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     cancelAnimationFrame(frame);
     pages.disconnect();
     theme.disconnect();
-    picture?.close();
+    country.drop();
   };
-}
-
-function paperOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
-  return canvas.getContext('2d');
 }
 
 function resize(
@@ -201,6 +181,24 @@ function inkColour(): string {
   return getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
 }
 
+/** What the page leaves free right now, on the screen. Both move while the visitor scrolls. */
+function freeNow({ gap, room }: Page, view: View): Free {
+  const box = view.room > 0 ? room?.getBoundingClientRect() : null;
+  return {
+    opening: view.window > 0 && gap ? { ...gap, centre: gap.centre - scrollY } : null,
+    room:
+      box && box.width > 0 ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null,
+  };
+}
+
+function isSameRoom(one: Free, other: Free): boolean {
+  return (
+    one.opening?.centre === other.opening?.centre &&
+    one.room?.x === other.room?.x &&
+    one.room?.y === other.room?.y
+  );
+}
+
 /** Paper comes back on the side where the text goes. The style sheet turns this into a mask. */
 function veil(canvas: HTMLCanvasElement, view: View, opening: Opening | null): void {
   const { style } = canvas.parentElement ?? canvas;
@@ -210,59 +208,6 @@ function veil(canvas: HTMLCanvasElement, view: View, opening: Opening | null): v
   style.setProperty('--window', opening ? view.window.toFixed(3) : '0');
   style.setProperty('--window-centre', `${opening?.centre.toFixed(1) ?? 0}px`);
   style.setProperty('--window-half', `${((opening?.height ?? 0) / 2).toFixed(1)}px`);
-}
-
-function middleOfScreen(): number {
-  return scrollY + innerHeight / 2;
-}
-
-function readMilestones(): Milestone[] {
-  return [...document.querySelectorAll<HTMLElement>('[data-view]')].flatMap((element) => {
-    const name = element.dataset['view'];
-    if (!isViewName(name)) return [];
-    const box = element.getBoundingClientRect();
-    return [{ view: name, centre: box.top + scrollY + box.height / 2 }];
-  });
-}
-
-/** Pages can leave a gap for the drawing. It only has a height on a phone. */
-function readGap(): Opening | null {
-  const box = document.querySelector('[data-window]')?.getBoundingClientRect();
-  return box && box.height > 0
-    ? { centre: box.top + scrollY + box.height / 2, height: box.height }
-    : null;
-}
-
-/** The light only visits what is on the screen, away from the text. */
-function nextStop(now: number, placement: Placement, width: number, band: Opening): Point {
-  const visible = walk
-    .map((point) => toScreen(point, placement))
-    .filter(
-      ({ x, y }) =>
-        x > width * 0.12 && x < width * 0.92 && Math.abs(y - band.centre) < band.height / 2,
-    );
-  const stop = visible[Math.floor(now / 1000 / secondsPerPlace) % Math.max(1, visible.length)];
-  return stop ?? toScreen(lantern, placement);
-}
-
-function toScreen(point: Point, { scale, x, y }: Placement): Point {
-  return { x: x + point.x * scale, y: y + point.y * scale };
-}
-
-/** Follows the scroll with a little delay, and really stops when it arrives. */
-function approach(from: View, to: View, elapsed: number): View {
-  const distance =
-    Math.abs(from.focus.x - to.focus.x) +
-    Math.abs(from.zoom - to.zoom) * 500 +
-    Math.abs(from.veilStart - to.veilStart) * 200 +
-    Math.abs(from.alone - to.alone) * 200;
-  if (distance < 0.2) return distance === 0 ? from : to;
-  return mixViews(from, to, inverseSmooth(1 - Math.exp(-elapsed * 9)));
-}
-
-/** `mixViews` eases its amount. This undoes it, so the approach has an even speed. */
-function inverseSmooth(value: number): number {
-  return 0.5 - Math.sin(Math.asin(1 - 2 * value) / 3);
 }
 
 function whenIdle(): Promise<void> {
