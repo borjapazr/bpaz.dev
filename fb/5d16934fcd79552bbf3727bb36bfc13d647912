@@ -1,0 +1,47 @@
+apps/assistant/evals/questions.ts
+  s_92ffe1b6ef2284::t_316cc05ae323a8 66-69
+apps/web/src/assistant/address-of-action.test.ts
+  s_92ffe1b6ef2284::t_3da74d458a6a7e 19-26
+apps/web/src/assistant/address-of-action.ts
+  s_92ffe1b6ef2284::t_e5ba23cb3a2f14 5,25-33
+apps/web/src/assistant/webmcp/browser-tools.ts
+  s_92ffe1b6ef2284::t_0630479d2cfd6e 9,13,200,202,206-207,210,213-217
+apps/web/src/routes/$locale.world.{-$place}.tsx
+  s_92ffe1b6ef2284::t_e0d2fba25cb488 2-9,15-20,31-41,57,60
+packages/content/src/search/orders.test.ts
+  s_92ffe1b6ef2284::t_cca3d9a13d9b81 26-28,42
+packages/content/src/search/orders.ts
+  s_92ffe1b6ef2284::t_f761fc8a9d2cfc 1-8,25-26,34-45,94-99,106-107,134
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_66d5844f1f09e4 196-212
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_c8a67eb9e68bfb 197-213
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_767415923ec210 196-212
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_5cdd7fe4ad91ae 1,104-114
+packages/contracts/src/action.ts
+  s_92ffe1b6ef2284::t_f653f1f2176917 5,34-41
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_7983a7f3262058 9
+packages/contracts/src/weather.ts
+  s_92ffe1b6ef2284::t_a867a3dc11422c 1-11
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_c995b8bd39e788 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fb5d16934fcd79552bbf3727bb36bfc13d647912",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
