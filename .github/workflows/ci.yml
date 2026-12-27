@@ -5,9 +5,10 @@ on:
   push:
     branches: [main]
 
-# A new push makes the previous run of the same branch useless
+# A new push makes the previous run of the same pull request useless. On main every commit has its own:
+# one that waits is cancelled when another comes, and the badge says that main is broken
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

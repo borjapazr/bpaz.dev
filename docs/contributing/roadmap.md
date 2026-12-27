@@ -2,11 +2,11 @@
 
 What works today, what comes next and in which order. Order matters more than dates: each step ends with something that can be used and with a decision by Borja.
 
-- [What works today](#what-works-today) · [What comes next](#what-comes-next) · [What is missing from the sketch](#what-is-missing-from-the-sketch) · [Risks](#risks)
+- [What works today](#what-works-today) · [What comes next](#what-comes-next) · [Risks](#risks)
 
 ## What works today
 
-27 December 2026, in a stack of pull requests that start at the first one. **Not deployed.**
+27 December 2026, all of it in `main`. The first version is ready. **Not deployed.**
 
 | Part        | Works                                                                                                                                                                                                                                                                                                                      | Requirements                                                                             |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -15,13 +15,13 @@ What works today, what comes next and in which order. Order matters more than da
 | **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Each article is a buoy. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines. The first time, five agents build it on top of the drawing | WLD-01 to 23 · NAV-01 to 08, 10 to 12 · SND-01 to 03 · TRN-01 to 08 · LIF-01, 02, 05, 06 |
 | **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model she talks, remembers, draws and guides, with checked sources and limits: 73 out of 73 in her exam. She turns down what is not about the site. Without it, search                                                                         | AST-01 to 06, 08 to 18 · SEC-03                                                          |
 | **Agents**  | Markdown, `llms.txt`, MCP, A2A, AG-UI, A2UI, WebMCP and the documents to find them                                                                                                                                                                                                                                         | AGT-01 to 07                                                                             |
-| **Project** | Checks, hooks, CI, images for the server, skills, rules and these documents                                                                                                                                                                                                                                                | PRJ-01, 02, 05 · SEC-01                                                                  |
+| **Project** | Checks, hooks, CI, images for the server, skills, rules, these documents and the film                                                                                                                                                                                                                                      | PRJ-01, 02, 03, 05, 06 · SEC-01                                                          |
 
 ## What comes next
 
 ### 1. Publish the website
 
-The world can wait for its pieces; the blog should not wait for the world.
+What is left is for Borja to do, or to decide.
 
 - [ ] Borja reviews texts, companies and dates, page by page
 - [x] Two articles written, about models with no brakes and about how this was made (`CNT-05`, `07`)
@@ -31,8 +31,7 @@ The world can wait for its pieces; the blog should not wait for the world.
 - [ ] Borja reads the privacy page: it speaks in his name
 - [ ] Real phone, real Safari, modest laptop (`DEV-02`, `PRF-01`)
 - [ ] Server, domain and [deployment](deployment.md) (`OPS-01`)
-
-**Decision:** does the world go out with it, or does its button wait?
+- [ ] The companies say yes to their logos, or their signs go in plain letters
 
 ### 2. Jen speaks
 
@@ -88,10 +87,6 @@ By weight, each one within the budget:
 ### Later
 
 A vertical [trailer](../design/trailer.md) for phones, and driving the tractor. For other agents: a card of the map inside the assistant of somebody else ([MCP Apps](https://modelcontextprotocol.io)), and A2A while she writes.
-
-## What is missing from the sketch
-
-Nobody should miss these without knowing: animals that move, and Borja's walk. All of them are above.
 
 ## Risks
 

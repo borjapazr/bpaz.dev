@@ -1,5 +1,6 @@
 /**
- * Takes the pictures of the README. The banners are made by `make-banner.ts`.
+ * Takes the pictures of the README. The banners are made by `make-banner.ts`, and what a visitor has to
+ * earn, like the secrets, comes from the film: `tools/film/publish.ts`.
  *
  * Usage: start the built website, then `pnpm pictures [address] [names…]`. Without names, all of them
  */
@@ -32,13 +33,6 @@ const pictures: readonly Picture[] = [
   { name: 'reading', path: '/en/about', theme: 'light', size: wide, prepare: readAboutPlexus },
   { name: 'world', path: `/en/world?${noon}`, theme: 'light', size: wide, prepare: enter },
   { name: 'square', path: `/en/world/borja?${noon}`, theme: 'light', size: wide, prepare: enter },
-  {
-    name: 'christmas',
-    path: '/en/world?festival=christmas',
-    theme: 'dark',
-    size: wide,
-    prepare: enter,
-  },
   { name: 'night', path: `/en/world/lp45?${night}`, theme: 'dark', size: wide, prepare: enter },
   // The third stop from the end, when the evening falls
   {
