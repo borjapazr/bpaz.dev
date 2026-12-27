@@ -1,0 +1,27 @@
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_fe9f2a8f2fdd9f 73
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_2d9d3650dd1542 216
+packages/content/src/secrets/en.ts
+  s_92ffe1b6ef2284::t_8c06b4b22bf65f 20-22
+packages/content/src/secrets/es.ts
+  s_92ffe1b6ef2284::t_364d035912ce3f 20-22
+packages/content/src/secrets/gl.ts
+  s_92ffe1b6ef2284::t_512da9deca6222 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6993427afaec0a455aa971fe8bff0ac92a0a7296",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
