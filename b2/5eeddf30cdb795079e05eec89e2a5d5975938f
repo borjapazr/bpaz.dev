@@ -1,0 +1,95 @@
+apps/web/public/world/christmas.json
+  s_92ffe1b6ef2284::t_8af645f54b175c 1
+apps/web/src/assistant/address-of-action.test.ts
+  s_92ffe1b6ef2284::t_11167da9047a10 27-30
+apps/web/src/assistant/address-of-action.ts
+  s_92ffe1b6ef2284::t_2f8adfd4b4e0aa 34-35
+apps/web/src/routes/$locale.world.{-$place}.tsx
+  s_92ffe1b6ef2284::t_dfd05f62e55ae8 3-4,13,17,23-24,40-47,54,76,79-88,91,93
+apps/web/src/world/domain/year.test.ts
+  s_92ffe1b6ef2284::t_84b9cc2e295e95 1-40
+apps/web/src/world/domain/year.ts
+  s_92ffe1b6ef2284::t_851b768a1f68f3 1-41
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_6f69816890f7de 5,30-32,40-43
+apps/web/src/world/scene/festivals/carnival.ts
+  s_92ffe1b6ef2284::t_659e52572624ee 1-49
+apps/web/src/world/scene/festivals/christmas.ts
+  s_92ffe1b6ef2284::t_5b47f09bb93f4c 1-157
+apps/web/src/world/scene/festivals/create-festival.ts
+  s_92ffe1b6ef2284::t_426cbea03fc620 1-37
+apps/web/src/world/scene/festivals/fires.ts
+  s_92ffe1b6ef2284::t_385070b707972e 1-96
+apps/web/src/world/scene/festivals/samain.ts
+  s_92ffe1b6ef2284::t_b33bb7e7494644 1-48
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_d70020f79e8e49 1,4,28,31,37,52-58,61-63,114-115,121-122,142-150,157,224,234-235,254-258,262,283,316-357,372-377,440,519,587,619,621-623,625,633
+apps/web/src/world/ui/SightText.tsx
+  s_92ffe1b6ef2284::t_51f2073e277f6f 1-58
+apps/web/src/world/ui/SkyClock.module.css
+  s_92ffe1b6ef2284::t_6a504154ba7285 43-44,143-170,182,188-189,223
+apps/web/src/world/ui/SkyClock.tsx
+  s_92ffe1b6ef2284::t_1173bbc79c62c1 1-4,6-7,9-10,17-18,20-21,39-41,43,45,70-76,112-132,134
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_6252cd7595211a 28-29,37,54,65-66,68-69,107-108,115,137-145,148,173,175,206-208,292-300,305,310-311
+apps/web/src/world/ui/sight.ts
+  s_92ffe1b6ef2284::t_7ae452fd2f3dc7 1-37
+packages/content/src/festivals/en.ts
+  s_92ffe1b6ef2284::t_a335b26a26ff0f 1-28
+packages/content/src/festivals/es.ts
+  s_92ffe1b6ef2284::t_4ad977c6017e84 1-28
+packages/content/src/festivals/festival-text.ts
+  s_92ffe1b6ef2284::t_8df905f25e5d03 1-8
+packages/content/src/festivals/gl.ts
+  s_92ffe1b6ef2284::t_1ae898cc785740 1-28
+packages/content/src/festivals/index.ts
+  s_92ffe1b6ef2284::t_cada6b740a4287 1-7
+packages/content/src/index.ts
+  s_92ffe1b6ef2284::t_7e023d30a8688f 11
+packages/content/src/one-language.test.ts
+  s_92ffe1b6ef2284::t_51127e11c5a617 4,13,52
+packages/content/src/search/library.ts
+  s_92ffe1b6ef2284::t_0567ce268923ba 2,13,79-87,111
+packages/content/src/search/orders.test.ts
+  s_92ffe1b6ef2284::t_2c87d67678b9cb 29-32,47
+packages/content/src/search/orders.ts
+  s_92ffe1b6ef2284::t_df6a882a63b089 4,11,49-57,124-125,142-143
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_d317cfe7f4fa4b 227-228,321
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_62ec7f12a04b9b 228-229,314
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_9812eccd753f01 226-227,312
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_b06acf9b8cc3ca 14-15,133-135
+packages/contracts/src/action.ts
+  s_92ffe1b6ef2284::t_88eed4ed1fc976 3,43-45
+packages/contracts/src/festival-id.ts
+  s_92ffe1b6ef2284::t_147c5d409ffa45 1-14
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_2f19e3db041eb0 4
+packages/map-data/src/festivals.ts
+  s_92ffe1b6ef2284::t_74505dbad0e82c 1-57
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_1d87ed2fa22769 3,6,8
+packages/map-data/src/view.ts
+  s_92ffe1b6ef2284::t_90999bb9374d08 15-20
+tools/world/src/optimise.ts
+  s_92ffe1b6ef2284::t_00aa7c501a2d82 48-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b25eeddf30cdb795079e05eec89e2a5d5975938f",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
