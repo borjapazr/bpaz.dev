@@ -18,7 +18,7 @@ const parts = new Intl.DateTimeFormat('en-GB', {
   minute: 'numeric',
   hourCycle: 'h23',
 });
-const dayInMs = 86_400_000;
+export const dayInMs = 86_400_000;
 
 export function galicianTime(now: Date): GalicianTime {
   const read = Object.fromEntries(

@@ -157,6 +157,11 @@
   font-weight: 600;
 }
 
+/* Seven do not make pairs: the last one, which has the longest name, takes the whole row */
+.year a:last-of-type:nth-of-type(odd) {
+  grid-column: 1 / -1;
+}
+
 /* The one of these days */
 .year a[data-today='true']::after {
   width: 7px;

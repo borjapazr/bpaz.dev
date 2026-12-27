@@ -28,7 +28,7 @@ import { createHeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { createPace } from '../domain/pace.ts';
-import { festivalOn } from '../domain/year.ts';
+import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
 import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
@@ -36,6 +36,7 @@ import { createBuoys } from './buoys.ts';
 import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { createFestival } from './festivals/create-festival.ts';
+import { createFields, type Fields } from './fields.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
 import { measure } from './heights.ts';
@@ -149,6 +150,7 @@ const roomForTheCountry = 1.34;
 const bestHour: Readonly<Record<FestivalId, number>> = {
   carnival: 12.5,
   'san-juan': 23.4,
+  corn: 19.5,
   'grape-harvest': 11,
   samain: 20.5,
   magosto: 19.5,
@@ -324,7 +326,8 @@ export function runWorld({
   }
 
   /** What the year brings: the festival of today, or the one that somebody has asked for. */
-  const today = festivalOn(galicianTime(new Date()).day);
+  const { day } = galicianTime(new Date());
+  const today = festivalOn(day);
   const festivals = new Map<FestivalId, Promise<Moving>>();
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
@@ -333,7 +336,7 @@ export function runWorld({
   async function celebrate(id: FestivalId | null): Promise<void> {
     if (id === celebrating) return;
     celebrating = id;
-    if (celebrated) scene.remove(...celebrated.objects);
+    for (const object of celebrated?.objects ?? []) scene.remove(object);
     celebrated = null;
     paint();
     if (!id) return;
@@ -345,7 +348,7 @@ export function runWorld({
       if (stopped || id !== celebrating) return;
       celebrated = next;
       next.paint(hours.mood);
-      scene.add(...next.objects);
+      for (const object of next.objects) scene.add(object);
       paint();
     } catch (error) {
       festivals.delete(id);
@@ -353,13 +356,32 @@ export function runWorld({
       console.warn(`Without ${id}`, error);
     }
   }
+  /** The corn and the vines, as they are on that day of the year. */
+  let fields: Fields | null = null;
+  let natureLayer: Group | null = null;
+  const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
+  async function bringFields(): Promise<void> {
+    try {
+      fields = await createFields(natureLayer, calm || pace.overwhelmed);
+      if (stopped) return;
+      fields.goTo(dayOnTheMap());
+      scene.add(...fields.objects);
+      paint();
+    } catch (error) {
+      console.warn('The fields stay as they were', error);
+    }
+  }
+
   /** Another day, at its best hour. With null, back to the one of today. */
   function goToDay(festival: FestivalId | null): void {
     if (festival === asked) return;
     asked = festival;
     hours.choose(
-      festival ? { hour: bestHour[festival], weather: 'clear' } : { hour: null, weather: null },
+      festival
+        ? { hour: bestHour[festival], weather: 'clear', day: dayFor(festival, day) }
+        : { hour: null, weather: null, day: null },
     );
+    fields?.goTo(dayOnTheMap());
     // Before that there is no ground to stand on
     if (complete) void celebrate(asked ?? today);
   }
@@ -382,6 +404,7 @@ export function runWorld({
   function bringTheRest(): void {
     void bringBuoys();
     void bringLife();
+    void bringFields();
     void celebrate(asked ?? today);
   }
 
@@ -528,6 +551,11 @@ export function runWorld({
       life?.move(Math.min(0.1, passed), seconds);
       afloat?.move(Math.min(0.1, passed), seconds);
       celebrated?.move(Math.min(0.1, passed), seconds);
+      if (fields?.isGrowing) {
+        fields.move(Math.min(0.1, passed), seconds);
+        changed = true;
+        if (!fields.isGrowing) shadowsAreOld = true;
+      }
       copita?.run(seconds);
       borja?.live(Math.min(0.1, passed), seconds, camera.position);
     }
@@ -571,6 +599,7 @@ export function runWorld({
     scene.add(group);
     if (file === 'ground') measure(group, ground);
     if (file === 'antenna') turbinesLayer = group;
+    if (file === 'nature') natureLayer = group;
     if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') measure(group, tops);
     paint();
   }

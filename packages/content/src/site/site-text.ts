@@ -1,4 +1,4 @@
-import type { BuiltId, Page, PlaceId, SpotId, WeatherId } from '@bpaz/contracts';
+import type { BuiltId, FieldState, Page, PlaceId, SpotId, WeatherId } from '@bpaz/contracts';
 
 import type { Topic } from '../articles/article.ts';
 
@@ -135,6 +135,8 @@ export interface SiteText {
       readonly today: (festival: string) => string;
       readonly now: string;
     };
+    /** What the cornfield is doing today, under what its card always says. */
+    readonly field: Readonly<Record<FieldState, string>>;
     readonly sound: { readonly on: string; readonly off: string };
     /** Each article is one, and the ones that nobody has written yet wait. */
     readonly buoys: { readonly title: string; readonly waiting: string; readonly read: string };

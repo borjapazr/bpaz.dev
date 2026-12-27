@@ -33,5 +33,8 @@ export function createFestival(id: FestivalId, ground: HeightMap): Promise<Movin
       return createFires(id);
     case 'grape-harvest':
       return createHarvest();
+    case 'corn':
+      // It is always on the map. What changes is the day, and `fields.ts` does the rest
+      return Promise.resolve({ objects: [], paint: nothing, move: nothing });
   }
 }

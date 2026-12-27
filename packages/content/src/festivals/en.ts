@@ -9,6 +9,10 @@ export const festivals: FestivalTexts['en'] = {
     name: 'Saint John’s Eve',
     text: 'On the night of 23 June the beaches of A Coruña fill with bonfires. People jump over them to leave the bad things behind, a very Galician way to close a quarter.',
   },
+  corn: {
+    name: 'Tall corn',
+    text: 'In August the corn is over two metres high and the village disappears behind it. It is the best hiding place around, until the harvester comes in September.',
+  },
   'grape-harvest': {
     name: 'Grape harvest',
     text: 'In the Ribeira Sacra the grapes are picked by hand, on terraces where no machine fits. Some vineyards can only be reached by boat.',

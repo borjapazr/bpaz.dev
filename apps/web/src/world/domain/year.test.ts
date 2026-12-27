@@ -1,7 +1,7 @@
 import { festivalIds } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { easterOf, festivalOn } from './year.ts';
+import { dayFor, dayOfTheYear, easterOf, festivalOn } from './year.ts';
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`).getTime() / 86_400_000;
 
@@ -33,8 +33,19 @@ describe('the year on the map (LIF-02)', () => {
     expect(festivalOn(day(date))).toBe(festival);
   });
 
+  it('has a day for each one, and on that day it is on', () => {
+    const today = day('2026-12-27');
+    const festivals = festivalIds.filter((id) => id !== 'corn');
+    expect(festivals.map((id) => festivalOn(dayFor(id, today)))).toEqual(festivals);
+    // The corn is there without being anybody's day
+    expect(festivalOn(dayFor('corn', today))).toBeNull();
+    expect(dayOfTheYear(dayFor('corn', today))).toBe(224);
+  });
+
   it('gives every festival its days', () => {
     const year = Array.from({ length: 365 }, (_, index) => festivalOn(day('2027-01-01') + index));
-    expect(new Set(year.filter((one) => one !== null))).toEqual(new Set(festivalIds));
+    expect(new Set(year.filter((one) => one !== null))).toEqual(
+      new Set(festivalIds.filter((id) => id !== 'corn')),
+    );
   });
 });
