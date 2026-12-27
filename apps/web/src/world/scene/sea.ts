@@ -1,4 +1,4 @@
-import { groundArea } from '@bpaz/map-data';
+import { shoreArea } from '@bpaz/map-data';
 import {
   Color,
   LinearFilter,
@@ -40,7 +40,7 @@ export function createSea(): {
   ]);
   // Added afterwards: `merge` makes copies, and a picture that is still travelling cannot be copied
   uniforms['shore'] = { value: shore };
-  const { west, east, north, south } = groundArea;
+  const { west, east, north, south } = shoreArea;
   const material = new ShaderMaterial({
     uniforms,
     defines: {

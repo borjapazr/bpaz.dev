@@ -5,6 +5,7 @@ packages:
 
 # One version for everybody who uses it. They write `catalog:`
 catalog:
+  sharp: 0.35.6
   zod: 4.6.7
 
 # Exact versions only: an update is always a visible change in Git

@@ -14,6 +14,7 @@ BUILD = REPOSITORY / "art/build"
 # The same areas as packages/map-data: west, east, north and south
 GROUND = (-62, 98, -112, 104)
 BEYOND = (-90, 620, -150, 620)
+SHORE = (-82, 98, -126, 112)
 
 ROCK = REPOSITORY / "art/textures/rock.png"
 ROCK_SIZE = 5.5
@@ -44,21 +45,26 @@ def new_material(name: str, roughness: float) -> tuple[bpy.types.Material, bpy.t
     return material, shader
 
 
-def seen_from_above(name: str, picture: Path, area: tuple[float, ...]) -> bpy.types.Material:
-    """A material painted with a picture of the map: its place is its coordinate."""
+def place_on_map(nodes, links, picture: Path, area: tuple[float, ...]) -> bpy.types.Node:
+    """A picture of the map, laid where it belongs: its place is its coordinate."""
     west, east, north, south = area
-    material, shader = new_material(name, 0.95)
-    nodes, links = material.node_tree.nodes, material.node_tree.links
     position = nodes.new("ShaderNodeNewGeometry")
     mapping = nodes.new("ShaderNodeMapping")
     mapping.vector_type = "POINT"
     mapping.inputs["Scale"].default_value = (1 / (east - west), 1 / (south - north), 0)
     mapping.inputs["Location"].default_value = (-west / (east - west), south / (south - north), 0)
     image = nodes.new("ShaderNodeTexImage")
-    image.image = bpy.data.images.load(str(picture))
+    image.image = bpy.data.images.load(str(picture), check_existing=True)
     image.extension = "EXTEND"
     links.new(position.outputs["Position"], mapping.inputs["Vector"])
     links.new(mapping.outputs["Vector"], image.inputs["Vector"])
+    return image
+
+
+def seen_from_above(name: str, picture: Path, area: tuple[float, ...]) -> bpy.types.Material:
+    material, shader = new_material(name, 0.95)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    image = place_on_map(nodes, links, picture, area)
     links.new(image.outputs["Color"], shader.inputs["Base Color"])
     return material
 
@@ -211,8 +217,35 @@ def paint(night: bool) -> None:
 
 
 def sea() -> None:
+    """Deep far away, turquoise over the sand and white where it breaks."""
     bpy.ops.mesh.primitive_plane_add(size=3000, location=(0, 0, 0))
-    bpy.context.object.data.materials.append(water("sea", (0.006, 0.07, 0.11), 0.35))
+    material = water("sea", (0.006, 0.07, 0.11), 0.35)
+    bpy.context.object.data.materials.append(material)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = nodes["Principled BSDF"]
+    shore = place_on_map(nodes, links, BUILD / "light/shore.png", SHORE)
+    shore.image.colorspace_settings.name = "Non-Color"
+    # The edge of the foam is broken by the same waves
+    ripple = nodes.new("ShaderNodeTexNoise")
+    ripple.inputs["Scale"].default_value = 1.6
+    ripple.inputs["Detail"].default_value = 5
+    links.new(nodes.new("ShaderNodeNewGeometry").outputs["Position"], ripple.inputs["Vector"])
+    edge = nodes.new("ShaderNodeMath")
+    edge.operation = "MULTIPLY_ADD"
+    edge.inputs[1].default_value = 0.16
+    edge.inputs[2].default_value = -0.08
+    links.new(ripple.outputs["Fac"], edge.inputs[0])
+    distance = nodes.new("ShaderNodeMath")
+    links.new(shore.outputs["Color"], distance.inputs[0])
+    links.new(edge.outputs[0], distance.inputs[1])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    foam, deep = ramp.color_ramp.elements
+    foam.position, foam.color = 0.025, (0.8, 0.88, 0.86, 1)
+    deep.position, deep.color = 0.85, (0.006, 0.07, 0.11, 1)
+    for position, colour in ((0.06, (0.1, 0.36, 0.36, 1)), (0.32, (0.02, 0.16, 0.2, 1))):
+        ramp.color_ramp.elements.new(position).color = colour
+    links.new(distance.outputs[0], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
 
 
 def light(towards: tuple[float, float, float], power: float, warmth: tuple[float, ...]) -> None:
