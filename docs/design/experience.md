@@ -149,7 +149,14 @@ On a phone it is a sheet that goes up and down with a finger. When somebody drag
 
 ### The credential
 
-Each place you visit leaves its stamp, like on the Camino. 27 stamps, no order and no score. It also holds the notebook of secrets.
+Each place leaves its stamp, like on the Camino: 24 of them, one for each place and three for secrets that nobody tells. No order, no hurry and no score.
+
+- **It lands on the card of the place**, at the right of the text, when somebody has been there for a moment. Who only passes by takes no stamp. Its box is there from the start, so nothing moves when it arrives.
+- **The credential is in the card of the whole map**: the ones that are there, and an empty circle with the name of each one that is not. Pressing it goes there.
+- **They are drawings of the sketch**, in one file that travels when the first one is seen, with a word of its own under each: _VISADO EN REGLA_ for Mr. Mars, _CÓDIGO HEREDADO_ for the hillfort. The ink is worn, and nobody stamps straight.
+- A credential is always paper, also with the dark theme.
+
+The browser remembers them, and nobody else.
 
 ## Time and seasons
 

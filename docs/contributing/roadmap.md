@@ -70,6 +70,7 @@ By weight, each one within the budget:
 - [ ] Borja takes a walk (`LIF-04`)
 - [x] The letters of the name fall and stand up again, and the notebook of secrets (`LIF-06`)
 - [x] The secrets of the night, and an old code with fireworks (`LIF-06`)
+- [x] The credential, with a stamp for each place
 - [ ] What is left of the secrets: the flight of the four bikes, the tractor at 88 and the stone that moves
 - [ ] The [sweeps](../architecture/testing.md#world-sweeps), before anything starts to move
 
@@ -85,7 +86,7 @@ The final trailer with the new pieces, and driving the tractor. For other agents
 
 ## What is missing from the sketch
 
-Nobody should miss these without knowing: people and animals that walk, and the stamps. All of them are above.
+Nobody should miss these without knowing: people and animals that walk. All of them are above.
 
 ## Risks
 
