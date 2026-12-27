@@ -18,6 +18,7 @@ import type { Layer } from '../layers.ts';
 import { bakedLight } from './baked-light.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
+import { buildsItself } from './lp45.ts';
 import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
 
@@ -121,6 +122,7 @@ async function loadLayer(
         ...(object.material.name === 'rock' ? [stonePiece] : []),
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
         ...(isBuilding ? [comesDown] : []),
+        ...(file === 'lp45' ? [buildsItself] : []),
       ];
       object.material = plainMaterial(object.material);
       extendMaterial(object.material, extensions);

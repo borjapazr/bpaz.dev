@@ -90,6 +90,8 @@ It comes last, when the map is complete, and weighs 65 KB. Without it the map is
 - **Five wind turbines**, with the wind that there is: half a minute for a turn, and three times faster in a storm.
 - **Seagulls** over the lighthouse, Vigo and the Tower. At night they sleep, and in a storm too.
 - **Copita**, who was there from before.
+- **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat.
+- **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.
 
 Roads and routes come from the same map, so if a road changes its route has to change too: [`routes.json`](../../apps/web/public/world/routes.json).
 

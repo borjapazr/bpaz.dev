@@ -31,6 +31,7 @@ import { createPace } from '../domain/pace.ts';
 import { festivalOn } from '../domain/year.ts';
 import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
 import { createBeam } from './beam.ts';
+import { type Borja, createBorja } from './borja.ts';
 import { createBuoys } from './buoys.ts';
 import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
@@ -41,6 +42,7 @@ import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createLife, type Life } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
+import { createLp45, type Lp45 } from './lp45.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
 import { createSea } from './sea.ts';
@@ -222,6 +224,7 @@ export function runWorld({
           life?.paint(mood);
           afloat?.paint(mood);
           celebrated?.paint(mood);
+          borja?.paint(mood);
         },
       },
     ],
@@ -295,9 +298,12 @@ export function runWorld({
     onPlate,
   });
 
+  const isNight = () => hours.mood.night > 0.5;
   /** What is only there by day, or by night. */
   const timed: { group: Group; only: Layer['only'] }[] = [];
   let copita: ReturnType<typeof createCopita> | null = null;
+  let borja: Borja | null = null;
+  let lp45: Lp45 | null = null;
 
   /** The articles are content: they are there also when nothing moves. */
   let afloat: Moving | null = null;
@@ -384,8 +390,7 @@ export function runWorld({
     changed = true;
     shadowsAreOld = true;
     hours.repaint();
-    const isNight = hours.mood.night > 0.5;
-    for (const { group, only } of timed) group.visible = (only === 'night') === isNight;
+    for (const { group, only } of timed) group.visible = (only === 'night') === isNight();
   }
 
   /** What matters goes in the middle of what nothing covers. */
@@ -433,7 +438,7 @@ export function runWorld({
     entrance?.finish();
     entrance = null;
     helm.flyTo(viewFor(undefined), true);
-    if (copita) copita.group.visible = true;
+    for (const one of [copita, borja]) if (one) one.group.visible = true;
     changed = true;
     tell();
     building?.onBuilt();
@@ -471,8 +476,7 @@ export function runWorld({
     const light = hours.update(elapsed);
     if (light.changed) {
       changed = true;
-      const isNight = hours.mood.night > 0.5;
-      for (const { group, only } of timed) group.visible = (only === 'night') === isNight;
+      for (const { group, only } of timed) group.visible = (only === 'night') === isNight();
     }
     if (light.shadows) shadowsAreOld = true;
     if (entrance) {
@@ -493,6 +497,9 @@ export function runWorld({
       land(elapsed);
       changed = true;
     }
+    const works = lp45?.build(calm ? 99 : elapsed, isNight());
+    if (works?.moved) changed = true;
+    if (works?.shadow) shadowsAreOld = true;
     if (!pace.shouldDraw(passed, { loading: !complete, changed })) return;
     changed = false;
     if (renderer.getPixelRatio() !== pace.sharpness) resize();
@@ -517,7 +524,8 @@ export function runWorld({
       life?.move(Math.min(0.1, passed), seconds);
       afloat?.move(Math.min(0.1, passed), seconds);
       celebrated?.move(Math.min(0.1, passed), seconds);
-      copita?.run(now / 1000);
+      copita?.run(seconds);
+      borja?.live(Math.min(0.1, passed), seconds, camera.position);
     }
     // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
     if (shadowsAreOld && (complete || !pace.overwhelmed)) {
@@ -534,7 +542,19 @@ export function runWorld({
       scene.add(copita.group);
       return;
     }
-    if (only) timed.push({ group, only });
+    if (file === 'borja') {
+      borja = createBorja(group);
+      borja.group.visible = !entrance;
+      borja.paint(hours.mood);
+      borja.group.updateMatrixWorld(true);
+      measure(borja.group, tops);
+      scene.add(borja.group);
+      paint();
+      return;
+    }
+    if (file === 'lp45') {
+      lp45 = createLp45(group, { isThere: calm || (entrance !== null && isNight()) });
+    } else if (only) timed.push({ group, only });
     group.traverse((object) => {
       object.matrixAutoUpdate = false;
     });

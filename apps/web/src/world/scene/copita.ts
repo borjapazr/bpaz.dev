@@ -6,24 +6,27 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  type Object3D,
   Vector3,
 } from 'three';
 
 import { runAndRest } from '../domain/run-and-rest.ts';
+import { hinge } from './life/hinge.ts';
 
 const size = 0.82;
 const speed = 2.5;
 const stride = 1.05;
 const wag = 13;
 
-/** How far ahead each leg goes, in parts of a stride. A gallop: the front ones and then the back ones. */
-const legs = {
-  'move_leg-front-left': 0,
-  'move_leg-front-right': 0.1,
-  'move_leg-back-left': 0.52,
-  'move_leg-back-right': 0.62,
-};
+/**
+ * How far ahead each leg goes, in parts of a stride: a gallop, the front ones and then the back ones.
+ * And its hip, as in `art/pieces/copita.py`.
+ */
+const legs = [
+  { name: 'move_leg-front-left', ahead: 0, hip: [-0.074, 0.33, 0.2] },
+  { name: 'move_leg-front-right', ahead: 0.1, hip: [0.074, 0.33, 0.2] },
+  { name: 'move_leg-back-left', ahead: 0.52, hip: [-0.074, 0.33, -0.22] },
+  { name: 'move_leg-back-right', ahead: 0.62, hip: [0.074, 0.33, -0.22] },
+] as const;
 
 /** The shadow of the map is not drawn again for her. She brings her own: a dark spot that fades. */
 function createShadow(): Mesh {
@@ -43,10 +46,10 @@ function createShadow(): Mesh {
 
 /** Copita: always running, except when she comes back to see if Borja is still there. */
 export function createCopita(parts: Group): { group: Group; run(seconds: number): void } {
-  const part = (name: string): Object3D => parts.getObjectByName(name) ?? new Group();
-  const head = part('move_head');
-  const tail = part('move_tail');
-  const limbs = Object.entries(legs).map(([name, ahead]) => ({ limb: part(name), ahead }));
+  // Round her own middle: from the neck, her collar comes out of her chest
+  const head = parts.getObjectByName('move_head') ?? new Group();
+  const tail = hinge(parts, [0, 0.47, -0.31], 'move_tail');
+  const limbs = legs.map(({ name, ahead, hip }) => ({ limb: hinge(parts, hip, name), ahead }));
   const group = new Group();
   group.scale.setScalar(size);
   group.add(createShadow(), parts);

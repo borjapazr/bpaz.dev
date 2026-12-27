@@ -26,7 +26,7 @@ function write(to: Uint16Array, index: number, { lands, fallsFrom, ground }: Lan
 }
 
 /** Which vertices hold together: a wall, a roof, a whole tower. Each one gets the name of one of them. */
-function findParts(corners: ArrayLike<number>, vertices: number): Uint32Array {
+export function findParts(corners: ArrayLike<number>, vertices: number): Uint32Array {
   const parts = Uint32Array.from({ length: vertices }, (_, index) => index);
   const nameOf = (vertex: number): number => {
     let at = vertex;
