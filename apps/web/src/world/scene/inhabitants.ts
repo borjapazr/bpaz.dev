@@ -16,7 +16,7 @@ import { createLife, type Life } from './life/create-life.ts';
 import { createHerd } from './life/herd.ts';
 import { cowAtTheDoor } from './life/milker.ts';
 import type { Moving } from './life/moving.ts';
-import { createMrMars } from './life/mr-mars.ts';
+import { mrMars } from './life/mr-mars.ts';
 import { createNeighbours } from './life/neighbours.ts';
 import { whoDoesSums } from './life/sitter.ts';
 import { loadModel } from './load-layer.ts';
@@ -115,7 +115,6 @@ export function createInhabitants({
   let toys: Moving | null = null;
   let brothers: Moving | null = null;
   let neighbours: Moving | null = null;
-  let mrMars: Moving | null = null;
   let atTheirDoor: readonly Moving[] = [];
   let winks: Moving | null = null;
   let night: Moving | null = null;
@@ -162,7 +161,6 @@ export function createInhabitants({
     toys,
     brothers,
     neighbours,
-    mrMars,
     ...atTheirDoor,
     winks,
     night,
@@ -236,6 +234,7 @@ export function createInhabitants({
       atTheirDoor = [
         createAtTheDoor(whoDoesSums, eye, isStill, onArrival),
         createAtTheDoor(cowAtTheDoor, eye, isStill, onArrival),
+        createAtTheDoor(mrMars, eye, isStill, onArrival),
       ];
       for (const one of atTheirDoor) settle(one);
       void bring('his brother', async () => {
@@ -247,10 +246,6 @@ export function createInhabitants({
           loadModel('neighbours').then((file) => createNeighbours(file, isStill)),
         );
         settle(neighbours);
-      });
-      void bring('Mr. Mars', async () => {
-        mrMars = await ready(loadModel('mr-mars').then((file) => createMrMars(file, eye, isStill)));
-        settle(mrMars);
       });
       void celebrate();
       if (isStill) return;
