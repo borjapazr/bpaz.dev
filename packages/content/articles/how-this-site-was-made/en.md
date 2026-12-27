@@ -4,6 +4,7 @@ summary: Nineteen sketches, a Galicia in 3D, a magpie that answers and an agent 
 published: 2026-12-27
 topic: web
 emblem: windows
+draft: true
 ---
 
 I wanted a blog. The first sketch was a lighthouse that lit up articles in the dark. I liked it, and asked what was around it. Everything else came out of that question: a sea, a coast, a cathedral, a woman selling grelos by the road and, while we were at it, the whole of Galicia.

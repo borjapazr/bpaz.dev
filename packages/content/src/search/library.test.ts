@@ -39,7 +39,7 @@ describe('what Jen draws', () => {
     { what: 'articles' },
   ])('$what is in the catalogue, in every language', (show) => {
     for (const locale of locales) {
-      const drawing = drawingOf(show, locale, published);
+      const drawing = drawingOf(show, locale, { drafts: true });
       const surface = drawing && surfaceWith('one', drawing);
       expect(surfaceSchema.safeParse(surface).success).toBe(true);
     }

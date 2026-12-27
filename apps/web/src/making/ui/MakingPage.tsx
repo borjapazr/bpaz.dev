@@ -18,8 +18,13 @@ const spots: Partial<Record<MakingId, SpotId>> = {
   agents: 'antenna',
 };
 
+interface Props {
+  /** The article with the whole story, once it is published. */
+  readonly article: string | null;
+}
+
 /** How the site is made, for whoever looks under the bonnet. */
-export function MakingPage() {
+export function MakingPage({ article: slug }: Props) {
   const locale = useLocale();
   const { title, lead, sections, article, code, story, lessons } = makingTexts[locale];
   return (
@@ -28,11 +33,13 @@ export function MakingPage() {
       <p className="lead">{lead}</p>
       <Chapters ids={makingIds} sections={sections} spots={spots} />
       <ul className={styles['more']}>
-        <li>
-          <Link to="/$locale/writing/$slug" params={{ locale, slug: 'how-this-site-was-made' }}>
-            {article}
-          </Link>
-        </li>
+        {slug === null ? null : (
+          <li>
+            <Link to="/$locale/writing/$slug" params={{ locale, slug }}>
+              {article}
+            </Link>
+          </li>
+        )}
         <li>
           <ExternalLink href={repository}>{code}</ExternalLink>
         </li>

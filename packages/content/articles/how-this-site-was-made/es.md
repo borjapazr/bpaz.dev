@@ -4,6 +4,7 @@ summary: Diecinueve bocetos, una Galicia en 3D, una urraca que contesta y un age
 published: 2026-12-27
 topic: web
 emblem: windows
+draft: true
 ---
 
 Yo quería un blog. El primer boceto era un faro que iba iluminando artículos en la oscuridad. Me gustó, y pregunté qué había alrededor. De esa pregunta salió todo lo demás: un mar, una costa, una catedral, una señora que vende grelos y, ya puestos, Galicia entera.

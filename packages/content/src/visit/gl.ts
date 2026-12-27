@@ -28,7 +28,7 @@ export const visit: VisitTexts['gl'] = {
     santiago:
       'De 2016 a 2026, Plexus, o edificio branco das letras verdes. Entrei de desenvolvedor e saín de arquitecto. A catedral non é miña, pero quedaba feo non poñela.',
     arteixo:
-      'E hoxe, Inditex. Deseño sistemas e levo a intelixencia artificial do experimento ao produto. O campus está enteiro, edificio a edificio, como se ve desde o aire.',
+      'E desde maio de 2026, Inditex: Software Architect e AI Builder. O campus está enteiro, edificio a edificio, como se ve desde o aire.',
     lighthouse:
       'O mar é o blog. Cada baliza é un artigo, e canto máis lonxe aboia, máis vello é. No faro vive Jen, unha pega que leu todo o que escribín: pregúntalle na barra de abaixo.',
     harbour:

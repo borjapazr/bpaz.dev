@@ -66,7 +66,7 @@ export const site: SiteText = {
     ],
     problem: 'First, understand the problem',
     problemText:
-      'Today I design systems at Inditex and take AI from experiment to product. Before that I spent almost ten years at Plexus Tech, from developer to architect, with a stop at big data and another at their R&D team.',
+      'I design and build systems end to end, and these days I focus on taking AI from experiment to product. Since May 2026 I am at Inditex. Before that I spent almost ten years at Plexus Tech, from developer to architect, with a stop at big data and another at their R&D team.',
     principles: [
       {
         title: 'Make it last',
@@ -111,14 +111,14 @@ export const site: SiteText = {
     lead: 'Telecommunications engineer by training, architect by trade and curious by default. I design and build systems end to end, and these days mostly products with AI.',
     drive:
       'What drives me is understanding the problem before choosing the solution. I like taking a business need, giving it the shape of an architecture, building it, putting it in production and improving it with what its use teaches.',
-    team: 'As a tech lead, my job is that the team moves forward with context and judgement: I share what I know, listen before deciding and take stones off the road. That way others build better, and so do I.',
+    team: 'When I was a tech lead, at Plexus, my job was that the team moved forward with context and judgement: sharing what I knew, listening before deciding and taking stones off the road. That way others built better, and so did I.',
     way: 'My path',
     walk: 'Walk it on the map',
     stages: [
       {
         title: 'Inditex',
         when: 'Since May 2026, Arteixo',
-        text: 'Software Architect and AI Builder. I design systems and see to it that AI leaves the experiment and gets to the product.',
+        text: 'Software Architect and AI Builder.',
         place: 'arteixo',
         shows: 'arteixo',
         current: true,
@@ -130,8 +130,8 @@ export const site: SiteText = {
         did: [
           {
             when: 'From 2019',
-            title: 'The finance area of Inditex',
-            text: 'Analyst, tech lead of a team of six and architect. I looked after applications with many years behind them, designed how they talk to a bank reconciliation tool and built solutions on the open platform of Inditex.',
+            title: 'Inditex, as a client of Plexus',
+            text: 'For its finance area I was an analyst, tech lead of a team of six at Plexus, and an architect. I looked after applications with many years behind them, designed how they talk to a bank reconciliation tool and built solutions on its open platform.',
           },
           {
             when: '2018',

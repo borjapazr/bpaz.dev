@@ -135,7 +135,7 @@ export const places: PlaceTexts = {
       rows: [
         {
           term: 'Desde 2019',
-          text: 'A área financeira de Inditex: analista, tech lead dun equipo de seis e arquitecto. Conciliación bancaria e solucións sobre a súa plataforma aberta.',
+          text: 'Inditex como cliente, na súa área financeira. Fun analista, tech lead dun equipo de seis en Plexus e arquitecto.',
         },
         {
           term: '2018',
@@ -148,8 +148,8 @@ export const places: PlaceTexts = {
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Inditex, desde maio de 2026. Software Architect e AI Builder: deseño sistemas e ocúpome de que a IA saia do experimento e chegue ao produto.',
-      'Cando cheguei xa coñecía a casa. Desde 2019 traballaba para a súa área financeira, con Plexus.',
+      'Inditex, desde maio de 2026. Software Architect e AI Builder.',
+      'Cando cheguei xa coñecía a casa. Desde 2019 traballaba para a súa área financeira, pero desde Plexus.',
       'Arteixo xa era famoso antes da roupa: ás súas augas quentes víñase curar desde o século XVIII. E na costa, un catalexo de aceiro de quince metros mira ao mar desde 2006. Chámase o Mirón, e ninguén se queixou a protección de datos.',
     ],
   },

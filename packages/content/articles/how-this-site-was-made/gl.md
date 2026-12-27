@@ -4,6 +4,7 @@ summary: Dezanove bosquexos, unha Galicia en 3D, unha pega que contesta e un axe
 published: 2026-12-27
 topic: web
 emblem: windows
+draft: true
 ---
 
 Eu quería un blog. O primeiro bosquexo era un faro que ía iluminando artigos na escuridade. Gustoume, e preguntei que había arredor. Desa pregunta saíu todo o demais: un mar, unha costa, unha catedral, unha señora que vende grelos e, xa postos, Galicia enteira.

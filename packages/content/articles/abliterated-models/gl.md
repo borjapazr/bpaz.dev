@@ -4,6 +4,7 @@ summary: Que son os modelos sen censura, para que se usan e por que importan ago
 published: 2026-12-27
 topic: ai
 emblem: lamp
+draft: true
 ---
 
 En xullo de 2026 un axente de intelixencia artificial coouse en Hugging Face, a web onde medio mundo garda os seus modelos. O equipo de seguridade fixo o que fariamos case todos este ano: pasarlle os rexistros a unha IA para entender que pasara. Os modelos comerciais negáronse. Os rexistros estaban cheos de ordes de ataque e, vistos desde fóra, un bombeiro e un pirómano cheiran igual a fume.[^hf]

@@ -135,7 +135,7 @@ export const places: PlaceTexts = {
       rows: [
         {
           term: 'From 2019',
-          text: 'The finance area of Inditex: analyst, tech lead of a team of six and architect. Bank reconciliation, and solutions on their open platform.',
+          text: 'Inditex as a client, in its finance area. I was an analyst, tech lead of a team of six at Plexus, and an architect.',
         },
         {
           term: '2018',
@@ -148,8 +148,8 @@ export const places: PlaceTexts = {
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Inditex, since May 2026. Software Architect and AI Builder: I design systems and see to it that AI leaves the experiment and gets to the product.',
-      'I knew the house before I arrived. Since 2019 I had been working for its finance area, from Plexus.',
+      'Inditex, since May 2026. Software Architect and AI Builder.',
+      'I knew the house before I arrived. Since 2019 I had been working for its finance area, but from Plexus.',
       'Arteixo was famous before the clothes: people had been coming to its hot springs for a cure since the 18th century. And on the coast, a fifteen-metre steel spyglass has been staring at the sea since 2006. It is called O Mirón, the Peeping Tom, and nobody has complained to data protection.',
     ],
   },

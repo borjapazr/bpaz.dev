@@ -4,6 +4,7 @@ summary: What uncensored models are, what they are used for and why they matter 
 published: 2026-12-27
 topic: ai
 emblem: lamp
+draft: true
 ---
 
 In July 2026 an artificial intelligence agent broke into Hugging Face, the site where half the world keeps its models. The security team did what almost any of us would do this year: hand the logs to an AI to understand what had happened. The commercial models refused. The logs were full of attack commands and, from the outside, a firefighter and an arsonist smell of the same smoke.[^hf]

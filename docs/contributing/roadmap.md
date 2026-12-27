@@ -24,8 +24,8 @@ What works today, what comes next and in which order. Order matters more than da
 The world can wait for its pieces; the blog should not wait for the world.
 
 - [ ] Borja reviews texts, companies and dates, page by page
-- [x] Two articles, about models with no brakes and about how this was made (`CNT-05`, `07`)
-- [ ] Borja reads both before they go out: they speak in his name
+- [x] Two articles written, about models with no brakes and about how this was made (`CNT-05`, `07`)
+- [ ] Borja reads both before they go out: they speak in his name. Until then they are drafts: take `draft: true` off to publish one
 - [x] Pointing at a fact, or reading a stage of the career, takes the light to its place (`WEB-07`, `08`)
 - [x] Feed and structured data for articles (`WEB-15`), privacy page (`SEC-04`), the check for mixed languages (`CNT-01`)
 - [ ] Borja reads the privacy page: it speaks in his name

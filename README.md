@@ -119,7 +119,7 @@ mise exec -- pnpm dev     # website on :3000, assistant on :3001
 | --------------- | ------------------------------------------------------------------- |
 | `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds |
 | `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
-| `pnpm build`    | The 105 pages, the feeds and the server                             |
+| `pnpm build`    | Every page, the feeds and the server                                |
 
 `pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 
@@ -181,8 +181,10 @@ art/                 pieces · textures · world                   (Blender, in 
 - [x] The way in: five agents that build Galicia over the drawing
 - [x] The hour and the weather, cars, boats, the festivals of the year and the sound
 - [x] The light that goes to what is read, and a buoy for each article
-- [ ] First article and first version on the air
-- [ ] People who walk, the colours of the seasons and a few secrets
+- [x] People who walk, the colours of the seasons and a few secrets
+- [x] A guided visit, and a parchment for who gives up on the secrets
+- [ ] The first two articles, written and waiting for Borja to read them
+- [ ] First version on the air
 
 The detail is in the [roadmap](docs/contributing/roadmap.md).
 
