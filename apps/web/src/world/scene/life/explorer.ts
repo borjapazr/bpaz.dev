@@ -18,6 +18,7 @@ import {
   chaseTakes,
   explorerAt,
   explorerTall,
+  isOnTheRoad,
   isRolling,
   plinth,
   sinkAt,
@@ -82,6 +83,7 @@ export function createExplorer(
     if (fingers) figure.hands[side].attach(fingers);
   }
   const him = new Group();
+  him.name = 'explorer';
   him.rotation.order = 'YXZ';
   him.scale.setScalar(explorerTall);
   him.add(body);
@@ -183,6 +185,7 @@ export function createExplorer(
       roundToy(() => ({ x: plinth.x, y: plinth.y + 0.8, z: plinth.z }), 0.6, begin),
       roundToy(middle, 0.6, begin),
     ],
+    onFoot: () => (!isOver && isOnTheRoad(since) ? [him.position] : []),
     paint() {
       // It takes the light of the map
     },

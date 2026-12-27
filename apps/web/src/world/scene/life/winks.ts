@@ -62,6 +62,7 @@ interface Options extends Omit<WinkOptions, 'onTouch'> {
 /** What the films left on the map. Each one comes when somebody is near enough to see it. */
 export function createWinks({ toys, onTouch, onArrival, ...options }: Options): Moving & {
   summon(wink: WinkId | null): void;
+  onFoot(): readonly Point3[];
 } {
   const all = new Group();
   const here: Wink[] = [];
@@ -99,6 +100,7 @@ export function createWinks({ toys, onTouch, onArrival, ...options }: Options): 
       called = wink;
       look();
     },
+    onFoot: () => here.flatMap((wink) => wink.onFoot?.() ?? []),
     paint(mood) {
       for (const wink of here) wink.paint(mood);
     },
