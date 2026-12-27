@@ -1,0 +1,25 @@
+apps/web/src/blueprint/run-blueprint.ts
+  s_92ffe1b6ef2284::t_b1b499f7011785 96-99,121
+apps/web/src/world/domain/loop.test.ts
+  s_92ffe1b6ef2284::t_8e81fc63b20355 1-32
+apps/web/src/world/domain/loop.ts
+  s_92ffe1b6ef2284::t_1035ee771061d1 1-33
+apps/web/src/world/scene/halo.ts
+  s_92ffe1b6ef2284::t_78a55e58b52f9a 13-14,41,108,110,113,116,118-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6d5b62b6cd49c3c3172bb389e2900e5b2b9de0e9",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
