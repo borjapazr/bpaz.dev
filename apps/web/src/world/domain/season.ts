@@ -16,6 +16,8 @@ export interface Season {
   readonly flowers: number;
   /** Leaves on the vines. */
   readonly vines: number;
+  /** How much of autumn there is in the woods. Oaks keep their dry leaves all winter. */
+  readonly woods: number;
 }
 
 const soft = (day: number, from: number, to: number) => {
@@ -36,6 +38,10 @@ export function seasonOn(day: number): Season {
     turnips: day >= 295 ? soft(day, 295, 335) : 1 - soft(day, 88, 104),
     flowers: soft(day, 38, 58) * (1 - soft(day, 92, 104)),
     vines: soft(day, 95, 135) * (1 - soft(day, 305, 335)),
+    woods: Math.max(
+      soft(day, 278, 318) * (1 - 0.45 * soft(day, 332, 362)),
+      0.55 * (1 - soft(day, 82, 112)),
+    ),
   };
 }
 

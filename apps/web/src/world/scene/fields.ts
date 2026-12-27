@@ -14,6 +14,7 @@ import { extendMaterial } from './extend-material.ts';
 import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
 import { streetLight } from './street-light.ts';
+import { autumnNow } from './woods.ts';
 
 /** Six numbers for each plant: where it is, in centimetres, its width, its height and its turn. */
 const plantsSchema = z.array(z.number());
@@ -50,6 +51,7 @@ const parts = [
   'turnips',
   'flowers',
   'vines',
+  'woods',
 ] as const satisfies readonly (keyof Season)[];
 
 /** From one season to another in a second and a half: who goes to another day sees it grow. */
@@ -132,7 +134,7 @@ export async function createFields(nature: Group | null, calm: boolean): Promise
   const one = new Object3D();
   const matrix: Matrix4 = one.matrix;
   const dressVines = createVines(nature);
-  let now: Season = { ...seasonOn(1), turnips: 0, vines: 0 };
+  let now: Season = { ...seasonOn(1), turnips: 0, vines: 0, woods: 0 };
   let goal: Season | null = null;
 
   function show(): void {
@@ -155,6 +157,7 @@ export async function createFields(nature: Group | null, calm: boolean): Promise
     }
     green.color.lerpColors(white, straw, now.dry * 0.85);
     dressVines(now.vines);
+    autumnNow.value = now.woods;
   }
 
   return {

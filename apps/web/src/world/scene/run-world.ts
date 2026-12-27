@@ -390,6 +390,7 @@ export function runWorld({
     hours,
     buoys,
     calm,
+    eye: () => camera.position,
     isOverwhelmed: () => pace.overwhelmed,
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
     bringNight: () => secrets.bringNight(),
@@ -545,8 +546,11 @@ export function runWorld({
       }
       if (dust.move(seconds)) changed = true;
       if (fireworks.move(Math.min(0.1, passed), seconds)) changed = true;
-      copita?.run(seconds);
-      borja?.live(Math.min(0.1, passed), seconds, camera.position);
+      // When he goes for a walk she goes with him
+      const step = Math.min(0.1, passed);
+      if (borja?.live(step, seconds, camera.position, copita?.isResting ?? true))
+        shadowsAreOld = true;
+      copita?.run(step, seconds, borja?.beside ?? null);
     }
     // Shadows draw the whole map again. A machine that cannot keep up waits for the last piece
     if (shadowsAreOld && (isAllHere || !pace.overwhelmed)) {

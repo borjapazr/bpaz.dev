@@ -1,5 +1,5 @@
 import type { FestivalId } from '@bpaz/contracts';
-import type { Group, Object3D, Scene } from 'three';
+import type { Group, Object3D, Scene, Vector3 } from 'three';
 
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
@@ -10,7 +10,9 @@ import { createFestival } from './festivals/create-festival.ts';
 import { createFields, type Fields } from './fields.ts';
 import type { Hours } from './hours.ts';
 import { createLife, type Life } from './life/create-life.ts';
+import { createHerd } from './life/herd.ts';
 import type { Moving } from './life/moving.ts';
+import { loadModel } from './load-layer.ts';
 import type { Mood } from './moods.ts';
 
 /** When each time of the year looks its best. */
@@ -30,6 +32,8 @@ interface Options {
   readonly hours: Hours;
   readonly buoys: readonly Buoy[];
   readonly calm: boolean;
+  /** From where the visitor looks. */
+  readonly eye: () => Vector3;
   /** Too slow to show anything that moves. */
   readonly isOverwhelmed: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
@@ -73,6 +77,7 @@ export function createInhabitants({
   hours,
   buoys,
   calm,
+  eye,
   isOverwhelmed,
   bringCreatures,
   bringNight,
@@ -84,6 +89,7 @@ export function createInhabitants({
   const festivals = new Map<FestivalId, Promise<Moving>>();
   let sea: Moving | null = null;
   let fields: Fields | null = null;
+  let cows: Moving | null = null;
   let life: Life | null = null;
   let creatures: Moving | null = null;
   let night: Moving | null = null;
@@ -117,7 +123,7 @@ export function createInhabitants({
     for (const object of one.objects) scene.add(object);
   }
 
-  const everybody = () => [sea, fields, life, creatures, night, celebrated];
+  const everybody = () => [sea, fields, cows, life, creatures, night, celebrated];
   const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
 
   async function celebrate(): Promise<void> {
@@ -167,6 +173,10 @@ export function createInhabitants({
         fields = await ready(createFields(vines, isStill));
         fields.goTo(dayOnTheMap());
         settle(fields);
+      });
+      void bring('its cows', async () => {
+        cows = await ready(loadModel('herd').then((file) => createHerd(file, eye, isStill)));
+        settle(cows);
       });
       void bring('what lives in the sea', async () => {
         creatures = await ready(bringCreatures((seconds) => life?.boatsIn(seconds) ?? [], isStill));

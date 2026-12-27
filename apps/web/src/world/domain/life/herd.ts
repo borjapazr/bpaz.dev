@@ -1,0 +1,65 @@
+import type { Point3 } from '../camera.ts';
+import { smoothstep } from '../entrance/timeline.ts';
+
+export type Coat = 'blonde' | 'patched';
+
+export interface Cow extends Point3 {
+  readonly coat: Coat;
+  /** Where it looks. 0 is to the south. */
+  readonly turn: number;
+}
+
+/** The meadow of Frades and the one by the river, below the castle of the roundabout. */
+export const herd: readonly Cow[] = [
+  { coat: 'blonde', x: 63.4, y: 4.58, z: -1.3, turn: 1.67 },
+  { coat: 'patched', x: 66, y: 4.56, z: -0.3, turn: 4.51 },
+  { coat: 'patched', x: 61.4, y: 4.56, z: -0.6, turn: 1.34 },
+  { coat: 'blonde', x: 66.6, y: 4.56, z: -2.6, turn: 5.3 },
+  { coat: 'patched', x: 63.9, y: 4.57, z: -3.3, turn: 3.28 },
+  { coat: 'blonde', x: 61.2, y: 4.56, z: 1.2, turn: 2.31 },
+  { coat: 'patched', x: -12.1, y: 3.44, z: 5.5, turn: 4.32 },
+  { coat: 'blonde', x: -11.3, y: 3.74, z: 4.1, turn: 1.97 },
+  { coat: 'patched', x: -10.9, y: 3.79, z: 6.6, turn: 5.21 },
+];
+
+export interface CowPose {
+  /** How low its head is: from 0, up, to 1, on the grass. */
+  readonly low: number;
+  /** How much it cares about whoever is there. */
+  readonly attention: number;
+  /** Its jaw, or its nose among the grass. */
+  readonly nod: number;
+  readonly tail: number;
+}
+
+/** Seconds of a meal, with its look around at the end. Each cow has its own. */
+const meal = (index: number) => 19 + ((index * 7) % 5) * 3.1;
+
+/** What a cow is doing: it eats, and now and then it lifts its head and chews while it looks. */
+export function cowAt(seconds: number, index: number): CowPose {
+  const lasts = meal(index);
+  const time = (seconds + index * 8.3) % lasts;
+  const looksFrom = lasts * 0.66;
+  const up =
+    smoothstep(looksFrom, looksFrom + 1.8, time) * (1 - smoothstep(lasts - 1.9, lasts, time));
+  const eating = Math.sin(seconds * 2.3 + index * 1.9) * 0.05;
+  const chewing = Math.sin(seconds * 5.2 + index) * 0.025;
+  // Flies come in turns: a couple of strokes, and then nothing
+  const flies = Math.max(0, Math.sin(seconds * 0.55 + index * 2.1)) ** 3;
+  return {
+    low: 1 - up,
+    attention: up,
+    nod: eating * (1 - up) + chewing * up,
+    tail: Math.sin(seconds * 4.4 + index) * (0.08 + 0.42 * flies),
+  };
+}
+
+/** The most that a neck turns to a side. */
+const mostNeck = 1;
+
+/** How much a cow has to turn its head to look at somebody. What is behind it does not exist. */
+export function neckTowards({ x, z, turn }: Cow, to: Pick<Point3, 'x' | 'z'>): number {
+  const wanted = Math.atan2(to.x - x, to.z - z) - turn;
+  const short = Math.atan2(Math.sin(wanted), Math.cos(wanted));
+  return Math.min(mostNeck, Math.max(-mostNeck, short));
+}

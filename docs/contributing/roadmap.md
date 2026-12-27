@@ -62,14 +62,14 @@ By weight, each one within the budget:
 - [x] Traffic, boats and seagulls
 - [x] Whale, dolphins, octopus and Nautilus, with turns at sea (`LIF-05`)
 - [x] Neighbours who walk, with their umbrellas (`LIF-04`)
-- [ ] Animals that move: cows, sheep and cats (`LIF-04`)
+- [x] The cows eat, chew, chase flies away and look at whoever comes (`LIF-04`)
 - [x] Real hour, weather and moon, that can be changed by hand (`LIF-01`)
 - [x] The festivals of the year, each on its days or on demand (`LIF-02`)
 - [x] The corn grows with the calendar, and the vines lose their leaves (`LIF-01`)
-- [ ] The colours of the woods in autumn
+- [x] The colours of the woods: oaks turn in October and keep their dry leaves all winter (`LIF-01`)
 - [x] LP45 builds itself piece by piece at nightfall, and goes with the day (`WLD-11`)
 - [x] Borja looks at whoever comes, says hello, and puts on his raincoat when it rains (`LIF-04`)
-- [ ] Borja takes a walk (`LIF-04`)
+- [x] Borja goes for a walk round the fountain with Copita, when nobody has come to see him (`LIF-04`)
 - [x] The letters of the name fall and stand up again, and the notebook of secrets (`LIF-06`)
 - [x] The secrets of the night, and an old code with fireworks (`LIF-06`)
 - [x] The credential, with a stamp for each place

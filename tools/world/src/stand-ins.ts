@@ -116,8 +116,12 @@ function repeatedShapes(document: Document) {
 export async function plantFoliage(document: Document, io: NodeIO): Promise<void> {
   const plants = await modelsOf(io, 'foliage.glb');
   for (const { node, instances, primitive } of repeatedShapes(document)) {
-    const plant = plants.get(plantFor(node, primitive, instances) ?? '');
-    if (plant) takeShapeOf(document, primitive, plant);
+    const name = plantFor(node, primitive, instances) ?? '';
+    const plant = plants.get(name);
+    if (!plant) continue;
+    takeShapeOf(document, primitive, plant);
+    // The website gives them their autumn. Eucalyptus and hedges are always green
+    if (name === 'crown' || name === 'grove') node.setName('season_woods');
   }
 }
 
