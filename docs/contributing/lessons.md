@@ -29,6 +29,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Three.js writes the names of custom attributes in lower case.** `_ROAD` is `_road` in the shader.
 - **When you add lines after an `#include` of a shader, start with a line break.** Without it they become part of a comment, with no error at all.
 - **What was hidden in the sketch gets exported as visible**: umbrellas, Christmas lights, the saucer. Filter by name before exporting and look at the result.
+- **Colours brighter than white come back as another colour.** Grass was dark blue: a red of 1.17 does not fit in 8 bits and starts again from zero. `tools/world` cuts them at one.
+- **What is invisible in the sketch is a white ball in the export.** Areas that only exist to be pressed have to be left out by name.
+- **A picture taken in pieces has seams.** The sketch darkens the corners of the screen, and every tile brought its own. Take it in one go, with that effect off.
+- **Bake once, not once for each thing.** Preparing the scene for each of 400 meshes took minutes. As one mesh, the whole map takes 40 seconds.
+- **Three equal channels weigh three times.** Baked light travelled as grey colour and added 1.2 MB. As one number per point, 400 KB and it looks the same.
 - **AVIF for big pictures.** Half of WebP with the same look. Browsers with WebGL 2 read it.
 - **Loading and drawing fight for the same machine.** With no graphics card the world was complete, but the page did not answer to a finger: CI found it on its first day. Now, when a machine cannot keep up, it draws only what changes and arrives without the journey. The rules are in `world/domain/pace.ts`, with tests, because nobody here has a slow computer to notice.
 - **One layer that fails must not stop the rest.** The first version stopped at the first error and called it finished.

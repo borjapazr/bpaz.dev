@@ -1,8 +1,18 @@
-# Blender handoff
+# Blender
 
-**Blender does not draw the website.** Pieces are modelled there, exported as GLB and drawn live by the browser. That is why time, weather and camera can change.
+**Blender does not draw the website.** It makes two things for it: models, that the browser draws live, and light, worked out once and carried by each point. That is why the hour and the camera can change.
 
-Blender 5.3.1 is already installed on Borja's Mac. The official MCP server needs 5.1 or later, so it is ready.
+Everything is done by script and can be repeated: [`art/README.md`](../../art/README.md) explains the way from a script to the website, and [0019](../architecture/decisions/0019-models-as-code-and-baked-light.md) why.
+
+## What is already made
+
+| Piece                            | How                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Trees, woods, eucalyptus, bushes | A dark heart and loose leaves that look outwards, so light falls softly. 4,900 plants, one tiny file |
+| The cave of As Furnas            | Sculpted as a volume: beds of stone, a tunnel and a well in the roof that lets light in              |
+| Boulders                         | Three stones cut by planes and worn by the sea, repeated along the coast                             |
+| Granite                          | A picture that repeats without a seam, with cracks and lichen. Covers stones and every steep slope   |
+| Light                            | How much sky each point sees. Houses, walls and trees touch the ground                               |
 
 ## What to model, in order
 

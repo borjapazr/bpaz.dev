@@ -7,8 +7,8 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 | What                           | Limit                  | Today                                     | Checked by                       |
 | ------------------------------ | ---------------------- | ----------------------------------------- | -------------------------------- |
 | What it takes to read any page | 250 KB                 | 239 KB: HTML, styles, code and letters    | By hand                          |
-| World, to start moving         | 1.5 MB                 | 1.44 MB                                   | `world/layers.test.ts`           |
-| World, complete                | 5 MB                   | **6.2 MB. Over the limit**, see below     | `world/layers.test.ts`, at 6.5   |
+| World, to start moving         | 1.5 MB                 | 1.49 MB                                   | `world/layers.test.ts`           |
+| World, complete                | 5 MB                   | **6.5 MB. Over the limit**, see below     | `world/layers.test.ts`, at 6.5   |
 | Reading downloads any 3D       | Never                  | Never                                     | `e2e/journeys.spec.ts`           |
 | Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5 | By hand: CI has no graphics card |
 | Frame in the world             | 33 ms, phone           | **Not measured on a real one**            | By hand                          |
@@ -27,7 +27,7 @@ The world is over its limit because its pieces come from the sketch, which draws
 | 1. Page           | HTML with all its text, styles                           | 12 KB        | Read                      |
 | 2. Identity       | Letters and code                                         | 230 KB       | Everything on the website |
 | 3. Drawing        | The strokes, and then the coloured picture for the light | 350 KB       | Play with the light       |
-| 4. World, base    | Ground, rivers, land around and roads. Three.js          | 1.44 MB      | Move around the map       |
+| 4. World, base    | Ground, rivers, land around and roads. Three.js          | 1.49 MB      | Move around the map       |
 | 5. World, by area | Lighthouse, letters, trees and then town by town         | up to 6.2 MB | Look closely              |
 
 The last two only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
@@ -48,7 +48,13 @@ The last two only exist on the page of the world. Order, weight and the way each
 7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
 8. **An overwhelmed machine draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. The page always answers. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
 
-## How pieces get light
+## Light that costs nothing
+
+Blender works out, once, how much sky each point of the map sees. The website only multiplies by that number: `scene/baked-light.ts`. It is what makes houses touch the ground, and a frame costs the same as before. See [0019](decisions/0019-models-as-code-and-baked-light.md).
+
+The same goes for the shore: a small picture says how far each spot of the sea is from land, and the water gets lighter and breaks in foam with one more reading.
+
+## How pieces lose weight
 
 `tools/world` packs what comes out of Blender or of the sketch:
 
