@@ -69,7 +69,7 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'milker.glb': { ratio: 0.62, error: 0.004 },
   // Seen from some metres, and there are several of them
   'grape-harvest.glb': { ratio: 0.18, error: 0.01 },
-  'mr-mars.glb': { ratio: 0.18, error: 0.01 },
+  'mr-mars.glb': { ratio: 0.2, error: 0.0095 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
   'neighbours.glb': { ratio: 0.2, error: 0.00006 },
@@ -81,6 +81,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
 const looksOfPart: Readonly<Record<string, typeof looks>> = {
   'mauro.glb move_jumper-one': { ratio: 0.5, error: 0.02 },
   'mauro.glb move_jumper-other': { ratio: 0.5, error: 0.02 },
+  // His face is the one of Borja, with a beard that is painted on its points
+  'mr-mars.glb move_head': { ratio: 0.47, error: 0.0026 },
   'neighbours.glb move_surfer': { ratio: 0.16, error: 0.012 },
 };
 
