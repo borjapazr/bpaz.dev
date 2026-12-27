@@ -165,7 +165,7 @@ art/                 pieces · textures · world                   (Blender, in 
 - [x] The doors for other agents: MCP, A2A, AG-UI and WebMCP
 - [x] The first pieces made in Blender, and the light of the whole map
 - [ ] First article and first version on the air
-- [ ] The way in: five agents that build Galicia over the drawing
+- [x] The way in: five agents that build Galicia over the drawing
 - [ ] People, boats, weather, seasons, sounds and a few secrets
 
 The detail is in the [roadmap](docs/contributing/roadmap.md).

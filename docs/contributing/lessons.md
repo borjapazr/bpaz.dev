@@ -70,6 +70,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Performance
 
+- **Ask first who can win.** The map of times asked thirty pieces for each spot, with their noise, and took 200 ms. Leaving out the ones that lose even with the best luck, 27.
+
 - **Measure at Retina resolution.** Measuring at normal resolution hid the problem for several versions.
 - **Post-processing was the biggest cost.** Bloom took more than the world itself. Sprites look the same.
 - **Lights cost even when they are off.** Night lights became a texture.
@@ -94,6 +96,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Anything that lands or stands somewhere needs to know what is there.** The magpie used to land inside houses, and once on Borja's feet.
 
 ## Movement
+
+- **Two pictures of the same thing need the same camera.** In the sketch the drawing was 3D too, so that the pieces could fall on it. Here it is flat, and it did not matter: with the exact camera that made it, the world falls on every line. The camera was saved next to the picture, and that is what made it possible.
+- **An entrance is the best loading screen.** Five seconds of something beautiful hide six megabytes. But the clock has to wait for the network, not the other way round.
+- **A clock that has to wait must slow down first.** Stopping dead looks like a fault. A third of a second of braking looks like somebody thinking.
+- **What leaves the page has to leave before the page does.** The letters of the title fly to the hill. Copied when the new page arrived, there were two tenths of a second without them, and it was all one could see.
 
 - **One continuous path** beats several short trips. The article used to go through the general view first, and people got lost.
 - **Pointing at something in a list should not move the camera.** Light it instead.

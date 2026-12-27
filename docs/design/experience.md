@@ -86,7 +86,15 @@ Five AI agents, shown as cursors with a model name, build Galicia on top of the 
 4. **Colour spreads** around each piece like watercolour.
 5. **The lighthouse comes last.** The camera goes to it while evening falls. The five agents melt into the lantern, it lights up, and its light sweeps the coast and brings the real time and weather. The camera goes back with it to the general view.
 
-Rules: the ground never moves, no screen shake, no flash, it can be skipped at any time, and the sheet of an article can also be the starting point. The names of the models are in a configuration file.
+Rules: the ground never moves, no screen shake, no flash, and it can be skipped at any time, with its button or with Escape. It is shown once, only to who goes to the general view, and never to who asks for less movement. On the card of the map there is a button to see it again.
+
+### How it is made
+
+- **The map falls exactly on its drawing.** The drawing of the home page was made from a camera, and that camera is known. The 3D starts from it, with the part of the sheet that is on the screen, so each building comes down on its own lines and nothing jumps when the page goes away.
+- **Two canvases.** The one of the world is transparent until it has something to show. What has no colour yet lets the drawing through.
+- **One map of times.** Every two metres of Galicia have an hour: when the colour arrives, and who brings it. Every wall, roof and tree has its own: when it lands. The graphics card does the rest, and the whole entrance is one number that grows.
+- **It loads while it is seen.** The clock never gets ahead of the network: if a piece has not arrived, time slows down just before it has to fall. That is why the layers arrive in the order in which they are built.
+- **The names, the colours and the times** are in [`domain/entrance`](../../apps/web/src/world/domain/entrance): `builders.ts` for the five of them, and `pieces.ts` for the choreography.
 
 ## The world
 
