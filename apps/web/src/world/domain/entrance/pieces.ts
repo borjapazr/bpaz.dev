@@ -315,14 +315,13 @@ export const pieces: readonly Piece[] = [
       [44.6, 2.9, 4, 2.9, -0.2],
       [66.2, -13, 5, 2.2, 0],
       [38.8, -25.6, 6.4, 5, -0.12],
-      // The house, the stable, the red one, the barn, the silos, where iron is mended and the hoop
+      // The house, the stable, the red one, the barn, the silos and where iron is mended
       [45.4, -12.2, 4.4, 3.2, 0],
       [50.05, -13.5, 5.1, 6.9, 0],
       [57.4, -12.1, 9.3, 3.4, 0],
       [40.4, -16.2, 4.8, 4.8, 0],
       [36.3, -15.4, 3, 4.6, 0],
       [39, -12.4, 3.2, 2.9, 0],
-      [32.05, -8.7, 1.5, 1.3, 0],
     ],
   },
   {

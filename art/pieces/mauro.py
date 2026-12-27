@@ -1,4 +1,4 @@
-"""Mauro, the brother, with a cap back to front and a shirt for playing. And his ball.
+"""Mauro, the brother, in a hoodie and jeans. And what they need to play: a ball and two goalposts.
 
 He has the joints of Borja, in the same places: the website moves both with the same code, see
 `apps/web/src/world/scene/figure.ts`. He is modelled standing, with his arms down.
@@ -6,183 +6,206 @@ He has the joints of Borja, in the same places: the website moves both with the 
 Usage: blender --background --python art/pieces/mauro.py
 """
 
+import itertools
 import math
 import sys
-from itertools import pairwise
 from pathlib import Path
 
 import bpy
 import numpy as np
 
 sys.path.append(str(Path(__file__).parents[1]))
-from lib.piece import bead, export, finish, new_scene, points_of, together
-from lib.solid import Points, capsule, ellipsoid, join, to_mesh
+from lib.piece import (
+    Colour,
+    Place,
+    colour_corners,
+    export,
+    finish,
+    new_scene,
+    paint_material,
+    points_of,
+    together,
+)
+from lib.solid import Noise, Points, capsule, ellipsoid, join, to_mesh
 from lib.somebody import (
-    DARK,
     NECK,
+    SHOULDER,
     SIDES,
     SKIN,
     WHITE,
     arm,
-    back_of_hair,
-    chest,
     eyes,
-    hem,
     mix,
-    neck,
-    on_front,
-    reach,
+    short_hair,
     skin_of_face,
     smile,
-    stripe,
     thread,
 )
+from lib.wardrobe import RUBBER, hoodie, jeans, sneakers
 from lib.works import Works, ink
 
-YELLOW, COBALT, COBALT_DARK = ink("#ffcd2e"), ink("#15389b"), ink("#0c2061")
+BRICK, BRICK_DARK = ink("#b8402f"), ink("#8f2f22")
+DENIM, DENIM_INSIDE = ink("#5f7fa3"), ink("#a9bdd0")
+GRASS, NAVY = ink("#5d7d36"), ink("#23395f")
 HAIR = ink("#3a2318")
-ORANGE = ink("#d9651f")
+# Where the ball touches the ground, from its middle. `domain/life/game.ts` has the same number
+BALL = 0.085
 
 
-def crown(points: Points) -> np.ndarray:
-    """Back to front: the strap crosses the forehead."""
-    solid = ellipsoid(points, (0, 0.006, 0.806), (0.1, 0.106, 0.112))
-    solid = np.maximum(solid, 0.832 - points[2] - points[1] * 0.12)
-    return np.maximum(solid, -ellipsoid(points, (0, -0.1, 0.838), (0.036, 0.05, 0.022)))
-
-
-def peak(points: Points) -> np.ndarray:
-    """It keeps the sun off his neck."""
-    lifted = (points[0], points[1], points[2] + (points[0] / 0.076) ** 2 * 0.012)
-    solid = ellipsoid(lifted, (0, 0.112, 0.828), (0.078, 0.092, 0.0075))
-    return np.maximum(solid, 0.075 - points[1])
+def tousled(points: Points) -> np.ndarray:
+    """Short, and nobody has combed it since the morning."""
+    solid = short_hair(points)
+    locks = (
+        ((-0.05, -0.05, 0.876), (-0.03, -0.098, 0.852)),
+        ((-0.012, -0.05, 0.89), (0.012, -0.108, 0.866)),
+        ((0.03, -0.045, 0.884), (0.056, -0.092, 0.852)),
+        ((-0.03, 0.01, 0.9), (-0.045, -0.02, 0.928)),
+        ((0.02, 0.02, 0.902), (0.034, -0.008, 0.932)),
+        ((0.0, 0.05, 0.895), (-0.01, 0.075, 0.918)),
+    )
+    for root, tip in locks:
+        solid = join(solid, capsule(points, root, tip, 0.02, 0.006), 0.012)
+    return solid
 
 
 def head() -> bpy.types.Object:
-    top = to_mesh("cap", crown, (-0.13, -0.13, 0.8), (0.13, 0.13, 0.94), 0.0055, 760)
-    behind = to_mesh("peak", peak, (-0.1, 0.05, 0.79), (0.1, 0.23, 0.86), 0.004, 260)
-
-    def seam(turn: float) -> bpy.types.Object:
-        spots = [
-            (
-                math.sin(turn) * 0.1008 * math.cos(up),
-                0.006 - math.cos(turn) * 0.1068 * math.cos(up),
-                0.806 + 0.1128 * math.sin(up),
-            )
-            for up in np.linspace(0.34, 1.5, 7)
-        ]
-        return thread("seam", spots, 0.0016, COBALT_DARK, 60)
-
+    low, high = (-0.13, -0.14, 0.68), (0.13, 0.14, 0.96)
     parts = [
         skin_of_face(),
-        back_of_hair(HAIR),
-        finish(top, COBALT),
-        finish(behind, YELLOW),
-        bead((0, 0.006, 0.919), (0.01, 0.01, 0.005), YELLOW, 6),
+        finish(to_mesh("hair", tousled, low, high, 0.0055, 1100), HAIR),
         smile(),
-        *(seam(math.pi / 6 + step * math.pi / 3) for step in range(6)),
         # One eyebrow up: he has just had an idea
         *eyes(HAIR, (0.824, 0.8315)),
     ]
     return together("move_head", NECK, parts)
 
 
-def cloth(points: Points) -> np.ndarray:
-    solid = np.maximum(chest(points), 0.352 - points[2])
-    return np.maximum(solid, -ellipsoid(points, (0, -0.028, 0.672), (0.05, 0.07, 0.05)))
-
-
-def shirt() -> bpy.types.Object:
-    body = to_mesh("body", cloth, (-0.18, -0.12, 0.33), (0.18, 0.12, 0.68), 0.0075, 1400)
-    letter = [(-0.032, 0.47), (-0.032, 0.545), (0, 0.5), (0.032, 0.545), (0.032, 0.47)]
-    fine = [
-        (one[0] + (other[0] - one[0]) * part / 3, one[1] + (other[1] - one[1]) * part / 3)
-        for one, other in pairwise(letter)
-        for part in range(3)
-    ] + [letter[-1]]
-    collar = []
-    for step in range(17):
-        a = step / 16 * math.tau
-        x, y = 0.044 * math.cos(a), -0.016 + 0.044 * math.sin(a)
-        collar.append(tuple(reach(cloth, (x, y, 0.8), (0, 0, -1))))
-    parts = [
-        finish(body, YELLOW),
-        finish(to_mesh("neck", neck, (-0.12, -0.07, 0.55), (0.12, 0.07, 0.68), 0.008, 260), SKIN),
-        thread("letter", on_front(cloth, fine), 0.0058, COBALT, 340),
-        thread("hem", hem(cloth, (0, 0), 0.36), 0.0055, COBALT, 260),
-        thread("collar", collar, 0.0055, COBALT, 220),
-    ]
-    return together("move_shirt", (0, 0, 0), parts)
-
-
-def shorts(points: Points) -> np.ndarray:
-    solid = ellipsoid(points, (0, 0.002, 0.395), (0.108, 0.08, 0.055))
+def sleeves() -> list[bpy.types.Object]:
+    """Long, with the cuffs of the hoodie at the wrists."""
+    parts = []
     for side in SIDES:
-        start, end = (side * 0.054, 0.002, 0.38), (side * 0.057, 0.002, 0.22)
-        solid = join(solid, capsule(points, start, end, 0.054, 0.056), 0.012)
-    return np.maximum(solid, 0.212 - points[2])
-
-
-def leg(side: int) -> list[bpy.types.Object]:
-    x = side * 0.057
-    middle = (side * 0.058, 0.002)
-
-    def one(points: Points) -> np.ndarray:
-        """His shorts, on this side only: from here on the other leg is not there."""
-        return capsule(points, (side * 0.054, 0.002, 0.38), (x, 0.002, 0.22), 0.054, 0.056)
-
-    def shin(points: Points) -> np.ndarray:
-        solid = capsule(points, (side * 0.056, 0, 0.25), (x, 0.004, 0.06), 0.033, 0.026)
-        return join(
-            solid, ellipsoid(points, (side * 0.056, 0.01, 0.15), (0.031, 0.034, 0.05)), 0.02
-        )
-
-    def shoe(points: Points) -> np.ndarray:
-        solid = ellipsoid(points, (*middle, 0.045), (0.036, 0.046, 0.04))
-        toe = ellipsoid(points, (middle[0], -0.038, 0.034), (0.04, 0.062, 0.029))
-        return np.maximum(join(solid, toe, 0.02), 0.012 - points[2])
-
-    def sole(points: Points) -> np.ndarray:
-        flat = ellipsoid(points, (middle[0], -0.022, 0.014), (0.043, 0.082, 0.03))
-        return np.maximum(np.maximum(flat, points[2] - 0.02), 0.004 - points[2])
-
-    low, high = (min(x, 0) - 0.06, -0.13, 0.0), (max(x, 0) + 0.06, 0.09, 0.3)
-    stripe = [
-        tuple(reach(one, (side * 0.3, 0.002, z), (-side, 0, 0))) for z in (0.4, 0.34, 0.28, 0.225)
-    ]
-    sock = [(x, 0.004, 0.06), (x, 0.005, 0.105)]
-    return [
-        finish(to_mesh("shin", shin, low, high, 0.007, 300), SKIN),
-        thread("sock", sock, 0.0315, WHITE, 160),
-        finish(to_mesh("shoe", shoe, low, high, 0.006, 360), WHITE),
-        finish(to_mesh("sole", sole, low, high, 0.004, 200), YELLOW),
-        thread("stripe", stripe, 0.0075, YELLOW, 120),
-        thread("hem", hem(one, middle, 0.222), 0.005, YELLOW, 200),
-    ]
-
-
-def legs() -> bpy.types.Object:
-    """Wide shorts, bare shins, socks and white shoes. They bend at 0.4 and at 0.2."""
-    cloths = to_mesh("shorts", shorts, (-0.14, -0.1, 0.18), (0.14, 0.1, 0.46), 0.0075, 1000)
-    return together("move_body", (0, 0, 0), [finish(cloths, COBALT), *leg(-1), *leg(1)])
+        upper, lower, hand = arm(side, BRICK, BRICK, 0.0085)
+        x = side * SHOULDER[0]
+        cuff = thread("cuff", [(x, 0, 0.308), (x, 0, 0.33)], 0.0325, BRICK_DARK, 180)
+        name, pivot = lower.name, tuple(lower.location)
+        parts += [upper, together(name, pivot, [lower, cuff]), hand]
+    return parts
 
 
 def ball() -> bpy.types.Object:
-    """Orange, with its black lines and a skin that has seen a lot of cement."""
-    radius = 0.085
-    solid = to_mesh(
-        "skin",
-        lambda p: ellipsoid(p, (0, 0, 0), (radius, radius, radius)),
-        (-0.1, -0.1, -0.1),
-        (0.1, 0.1, 0.1),
-        0.0052,
-        2200,
+    """Twelve black pentagons and twenty white hexagons, as the balls of every playground."""
+    golden = (1 + math.sqrt(5)) / 2
+    points = {
+        tuple(sign * axis for sign, axis in zip(signs, place, strict=True))
+        for whole in ((0, 1, 3 * golden), (1, 2 + golden, 2 * golden), (golden, 2, golden**3))
+        for place in (whole, whole[1:] + whole[:1], whole[2:] + whole[:2])
+        for signs in itertools.product((1, -1), repeat=3)
+    }
+    corners = np.array(sorted({tuple(round(axis, 6) + 0.0 for axis in one) for one in points}))
+    corners /= np.linalg.norm(corners[0])
+    fives = [
+        np.roll((0, one, other * golden), turn)
+        for turn in range(3)
+        for one in (1, -1)
+        for other in (1, -1)
+    ]
+    sixes = [
+        *(np.array(signs) for signs in itertools.product((1, -1), repeat=3)),
+        *(
+            np.roll((0, one * golden, other / golden), turn)
+            for turn in range(3)
+            for one in (1, -1)
+            for other in (1, -1)
+        ),
+    ]
+    places, colours, faces = [], [], []
+    seam, black, white = ink("#8d8c86"), ink("#1d1e22"), ink("#f4f3ee")
+
+    def add(spot: np.ndarray, colour) -> int:
+        places.append(tuple(spot / np.linalg.norm(spot) * BALL))
+        colours.append(colour)
+        return len(places) - 1
+
+    for middle, count, colour in (
+        *((one, 5, black) for one in fives),
+        *((one, 6, white) for one in sixes),
+    ):
+        way = middle / np.linalg.norm(middle)
+        near = corners[np.argsort(-(corners @ way))[:count]]
+        side = np.cross(way, near[0])
+        ring = sorted(near, key=lambda at: math.atan2(at @ side, at @ np.cross(side, way)))
+        centre = add(way, colour)
+        inner = [add(at + (way - at) * 0.13, colour) for at in ring]
+        rim = [add(at + (way - at) * 0.1, seam) for at in ring]
+        outer = [add(at, seam) for at in ring]
+        for index in range(count):
+            after = (index + 1) % count
+            for loop in (
+                (centre, inner[index], inner[after]),
+                (inner[index], rim[index], rim[after], inner[after]),
+                (rim[index], outer[index], outer[after], rim[after]),
+            ):
+                a, b, c = (np.array(places[at]) for at in loop[:3])
+                outwards = np.cross(b - a, c - a) @ a > 0
+                faces.append(loop if outwards else loop[::-1])
+    mesh = bpy.data.meshes.new("ball")
+    mesh.from_pydata(places, [], faces)
+    colour_corners(mesh, colours)
+    mesh.materials.append(paint_material())
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    thing = bpy.data.objects.new("ball", mesh)
+    bpy.context.scene.collection.objects.link(thing)
+    return together("move_ball", (0, 0, 0), [thing])
+
+
+def slab(points: Points, half: Place, soft: float) -> np.ndarray:
+    """A box with its edges worn off, round the origin."""
+    over = [np.abs(axis) - (size - soft) for axis, size in zip(points, half, strict=True)]
+    outside = np.sqrt(sum(np.maximum(axis, 0) ** 2 for axis in over))
+    return outside + np.minimum(np.maximum.reduce(over), 0) - soft
+
+
+def jumper(name: str, cloth: Colour, ribs: Colour, seed: int) -> bpy.types.Object:
+    """A goalpost: somebody was hot, and dropped it on the grass."""
+    noise = Noise(seed)
+    sleeves = (
+        ((0.1, -0.09, 0.05), (0.2, -0.05, 0.034), (0.225, 0.075, 0.026)),
+        ((-0.1, -0.09, 0.05), (-0.2, -0.12, 0.034), (-0.15, -0.225, 0.026)),
     )
-    x, y, z = (axis / radius for axis in points_of(solid))
-    lines = np.maximum.reduce([stripe(x, 0, 0.03, 0.02), stripe(y, 0, 0.03, 0.02)])
-    curve = np.abs(np.hypot(z, y * 0.55) - 0.62) * (np.abs(x) > 0.2)
-    lines = np.maximum(lines, stripe(np.where(np.abs(x) > 0.2, curve, 1), 0, 0.03, 0.02))
-    return together("move_ball", (0, 0, 0), [finish(solid, mix(ORANGE, DARK, lines))])
+
+    def dropped(points: Points) -> np.ndarray:
+        x, y, z = points
+        waves = noise((x, y, z * 0), 0.09, 2) * 0.02 + 0.007 * np.sin(x * 60 + y * 34)
+        solid = slab((x, y, z - 0.036 - waves), (0.125, 0.15, 0.03), 0.024)
+        # The bottom fell folded over the rest
+        turn, height = 0.42, z - 0.078 - waves
+        along, across = x * np.cos(turn) + y * np.sin(turn), y * np.cos(turn) - x * np.sin(turn)
+        solid = join(
+            solid, slab((along, across - 0.05, height), (0.115, 0.07, 0.026), 0.022), 0.012
+        )
+        for one, elbow, end in sleeves:
+            limb = np.minimum(
+                capsule(points, one, elbow, 0.042, 0.034), capsule(points, elbow, end, 0.034, 0.03)
+            )
+            solid = join(solid, limb + 0.004 * np.sin(x * 130 + y * 90), 0.02)
+        hole = ellipsoid(points, (0, -0.125, 0.07), (0.046, 0.034, 0.04))
+        return np.maximum(np.maximum(solid, -hole), 0.003 - z)
+
+    low, high = (-0.26, -0.28, -0.01), (0.28, 0.19, 0.16)
+    thing = to_mesh("dropped", dropped, low, high, 0.006, 1300)
+    x, y, z = points_of(thing)
+    ends = [
+        np.sqrt(sum((a - b) ** 2 for a, b in zip((x, y, z), way[2], strict=True)))
+        for way in sleeves
+    ]
+    cuffs = np.clip((0.042 - np.minimum(*ends)) / 0.006, 0, 1)
+    collar = [
+        (0.05 * math.cos(a), -0.125 + 0.038 * math.sin(a), 0.066 + 0.008 * math.sin(a * 2))
+        for a in np.linspace(0, math.tau, 15)
+    ]
+    parts = [finish(thing, mix(cloth, ribs, cuffs)), thread("collar", collar, 0.0095, ribs, 180)]
+    return together(name, (0, 0, 0), parts)
 
 
 def horns() -> bpy.types.Object:
@@ -212,5 +235,17 @@ def hilt() -> bpy.types.Object:
 
 if __name__ == "__main__":
     new_scene()
-    everything = [head(), shirt(), legs(), *arm(-1, band=WHITE), *arm(1), ball(), horns(), hilt()]
+    clothes = hoodie(BRICK, BRICK_DARK, WHITE, SKIN)
+    below = [*jeans(DENIM, DENIM_INSIDE, GRASS), *sneakers(RUBBER, NAVY, RUBBER)]
+    everything = [
+        head(),
+        together("move_shirt", (0, 0, 0), clothes),
+        together("move_body", (0, 0, 0), below),
+        *sleeves(),
+        ball(),
+        jumper("move_jumper-one", NAVY, ink("#152440"), 4),
+        jumper("move_jumper-other", ink("#dba93a"), ink("#b07f22"), 9),
+        horns(),
+        hilt(),
+    ]
     export("mauro", everything)

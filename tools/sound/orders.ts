@@ -211,8 +211,8 @@ export const effects: Readonly<Record<MomentId, Order>> = {
     close: 0.6,
     loudness: -18,
   },
-  bounce: {
-    text: 'One basketball bounce on an outdoor concrete court, close and dry.',
+  ball: {
+    text: 'One soft kick of a leather football with a sneaker, on the grass of a meadow, close and dry. No voices.',
     seconds: 0.6,
     close: 0.8,
     loudness: -18,

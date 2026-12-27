@@ -1,4 +1,4 @@
-import { DoubleSide, Group, Mesh, MeshLambertMaterial, Object3D, type Vector3 } from 'three';
+import { DoubleSide, Group, Mesh, MeshLambertMaterial, Object3D, Vector3 } from 'three';
 
 import { type Point3, turnTowards } from '../../domain/camera.ts';
 import {
@@ -19,7 +19,9 @@ import {
   ballAt,
   ballRadius,
   type Brother,
-  court,
+  goal,
+  knocks,
+  meadow,
   playerAt,
   roundTakes,
   tall,
@@ -53,7 +55,7 @@ interface Options {
   readonly isWanted: () => boolean;
   readonly isStill: boolean;
   readonly onFound: (who: BrotherSecret, saying: number) => void;
-  readonly onSound: (what: 'bounce' | 'clash', at: Point3, strength: number) => void;
+  readonly onSound: (what: 'ball' | 'clash', at: Point3, strength: number) => void;
   /** Something has left in a hurry. */
   readonly onHurry: (at: Point3) => void;
 }
@@ -82,7 +84,7 @@ function runningAt(stride: number): Pose {
   return { ...running, left: [0.2, -swing, 1.35, 0.25], right: [0.2, swing, 1.35, 0.25] };
 }
 
-/** Somebody who runs to the square, at so many metres from the court. */
+/** Somebody who runs to the square, at so many metres from the meadow. */
 function runner(far: number): Stance {
   const { x, y, z, turn } = wayHome.at(Math.max(0, far));
   const stride = (far / 1.5) * Math.PI * 2;
@@ -98,13 +100,13 @@ function runner(far: number): Stance {
   };
 }
 
-function onCourt(stance: Stance): Stance {
-  return { ...stance, x: court.x + stance.x, y: court.y, z: court.z + stance.z };
+function onMeadow(stance: Stance): Stance {
+  return { ...stance, x: meadow.x + stance.x, y: meadow.y, z: meadow.z + stance.z };
 }
-const pointOnCourt = (point: Point3): Point3 => add(court, point);
+const pointOnMeadow = (point: Point3): Point3 => add(meadow, point);
 
 /**
- * Mauro, who is not always there. Some days he plays with Borja, others he makes horns behind his head or
+ * Mauro, who is not always there. Some days he plays football with Borja, others he makes horns behind his head or
  * has found the hose, and on clear nights they both have a sword. Nobody sees them change of plans.
  */
 export function createBrothers(
@@ -115,6 +117,18 @@ export function createBrothers(
   extendMaterial(skin, [streetLight]);
   const ball = new Mesh(shapeOf(file, 'move_ball'), skin);
   const horns = new Mesh(shapeOf(file, 'move_horns'), skin);
+  // Two goalposts, and each one had somebody inside a while ago
+  const posts = new Group();
+  for (const [name, side, turn] of [
+    ['move_jumper-one', -1, 0.5],
+    ['move_jumper-other', 1, 2.4],
+  ] as const) {
+    const jumper = new Mesh(shapeOf(file, name), skin);
+    jumper.position.set(side * (goal.wide / 2 + 0.12), 0, goal.z);
+    jumper.rotation.y = turn;
+    posts.add(jumper);
+  }
+  posts.position.set(meadow.x, meadow.y, meadow.z);
   const swords = {
     mauro: createSword(file, swordColours.mauro),
     borja: createSword(file, swordColours.borja),
@@ -123,8 +137,8 @@ export function createBrothers(
     file.getObjectByName('move_fingers-left'),
     file.getObjectByName('move_fingers-right'),
   ];
-  for (const name of ['move_ball', 'move_horns', 'move_hilt'])
-    file.getObjectByName(name)?.removeFromParent();
+  for (const name of ['ball', 'jumper-one', 'jumper-other', 'horns', 'hilt'])
+    file.getObjectByName(`move_${name}`)?.removeFromParent();
   file.traverse((one) => {
     if (one instanceof Mesh) one.material = skin;
   });
@@ -159,6 +173,7 @@ export function createBrothers(
   let visits = 0;
   let aims = 0;
   let own: Stance | null = null;
+  const axle = new Vector3();
 
   const isNoticed = (at: Point3 | null): boolean => {
     if (!at) return false;
@@ -178,6 +193,7 @@ export function createBrothers(
     const isAway = plan === 'away';
     mauro.visible = !isAway;
     ball.visible = plan === 'game';
+    posts.visible = ball.visible;
     horns.visible = plan === 'horns';
     if (others) others.visible = !horns.visible;
     hose.visible = plan === 'hose';
@@ -210,34 +226,43 @@ export function createBrothers(
     shades.instanceMatrix.needsUpdate = true;
   }
 
-  function play(): void {
+  /** It turns as much as the grass makes it turn, round an axis across its way. */
+  function roll(to: Point3): void {
+    const { x, z } = ball.position;
+    const [east, south] = [to.x - x, to.z - z];
+    const far = Math.hypot(east, south);
+    if (far > 0.0001 && far < 1)
+      ball.rotateOnWorldAxis(axle.set(south / far, 0, -east / far), far / ballRadius);
+    ball.position.set(to.x, to.y, to.z);
+  }
+
+  function play(elapsed: number): void {
     const time = since % roundTakes;
-    put(onCourt(playerAt('mauro', time)));
-    borja()?.join(onCourt(playerAt('borja', time)));
-    const at = pointOnCourt(ballAt(time));
-    const before = ballAt(Math.max(0, time - 1 / 60)).y;
-    const [now, soon] = [ballAt(time).y, ballAt(time + 1 / 60).y];
-    ball.position.set(at.x, at.y, at.z);
-    ball.rotation.set(since * 5.2, since * 1.3, 0);
-    if (now <= before && soon > now && now < ballRadius + 0.05) onSound('bounce', at, 0.7);
+    put(onMeadow(playerAt('mauro', time)));
+    borja()?.join(onMeadow(playerAt('borja', time)));
+    const at = pointOnMeadow(ballAt(time));
+    roll(at);
+    for (const [when, strength] of knocks) {
+      if (time >= when && time - elapsed < when) onSound('ball', at, strength);
+    }
   }
 
   function fight(elapsed: number): void {
     const time = since % boutTakes;
     for (const who of ['mauro', 'borja'] as const) {
-      const stance = onCourt(fencerAt(who, time));
+      const stance = onMeadow(fencerAt(who, time));
       if (who === 'mauro') put(stance);
       else borja()?.join(stance);
       swords[who].group.rotation.x = Math.PI / 2 + wristAt(who, time);
       swords[who].power.value = 0.92 + Math.sin(since * 47 + (who === 'mauro' ? 0 : 2)) * 0.08;
       const pool = pools[who];
-      pool.mesh.position.set(stance.x, court.y + 0.02, stance.z);
+      pool.mesh.position.set(stance.x, meadow.y + 0.06, stance.z);
       pool.uniforms.power.value = 0.42 * swords[who].power.value;
     }
     const flash = flashAt(time);
     sparks.mesh.visible = flash > 0.01;
     sparks.uniforms.power.value = flash * (0.85 + Math.random() * 0.15);
-    const at = pointOnCourt(clashAt(time));
+    const at = pointOnMeadow(clashAt(time));
     sparks.mesh.position.set(at.x, at.y, at.z);
     sparks.mesh.rotation.z += elapsed * 9;
     if (clashes.some((clash) => time >= clash && time - elapsed < clash)) onSound('clash', at, 0.8);
@@ -340,6 +365,7 @@ export function createBrothers(
       }
       sparks.mesh.visible = false;
       ball.visible = false;
+      posts.visible = false;
       return;
     }
     if (since < left && !isFirst) return;
@@ -359,6 +385,7 @@ export function createBrothers(
   const everything: Object3D[] = [
     mauro,
     ball,
+    posts,
     shades,
     hose,
     water.mesh,
@@ -409,7 +436,7 @@ export function createBrothers(
       since += elapsed;
       think();
       if (isRunningHome) runHome();
-      else if (plan === 'game') play();
+      else if (plan === 'game') play(elapsed);
       else if (plan === 'duel') fight(elapsed);
       else if (plan === 'horns') tease(seconds);
       else if (plan === 'hose') spray(elapsed, seconds);

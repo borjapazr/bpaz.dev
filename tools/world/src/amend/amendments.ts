@@ -250,8 +250,8 @@ export const painted: readonly Painted[] = [
     ragged: 0.4,
     strength: 0.6,
   },
-  // Frades: where the brothers play, nobody has seen grass for years
-  { where: box(32.05, -7, 5.3, 4.8), with: 'earth', ragged: 0.4, strength: 0.7 },
+  // Frades: the brothers play on this meadow, and between their goalposts there is less grass
+  { where: box(32.3, -7, 4.4, 3.6), with: 'earth', ragged: 0.7, strength: 0.22 },
 ];
 
 export interface Parked {

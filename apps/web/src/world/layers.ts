@@ -50,9 +50,9 @@ export const layers: readonly Layer[] = [
   { file: 'letters', weight: 156, arrives: 'from-above', castsShadow: true },
   { file: 'santiago', weight: 554, arrives: 'from-above', castsShadow: true },
   { file: 'ordes', weight: 317, arrives: 'from-above', castsShadow: true },
-  { file: 'village', weight: 216, arrives: 'from-above', castsShadow: true },
+  { file: 'village', weight: 214, arrives: 'from-above', castsShadow: true },
   { file: 'stones', weight: 252, arrives: 'from-above', castsShadow: true },
-  { file: 'ways', weight: 55, arrives: 'from-above', castsShadow: true },
+  { file: 'ways', weight: 56, arrives: 'from-above', castsShadow: true },
   { file: 'nature', weight: 137, arrives: 'at-once', castsShadow: true },
   { file: 'arteixo', weight: 415, arrives: 'from-above', castsShadow: true },
   { file: 'cave', weight: 79, arrives: 'from-above', castsShadow: true },
@@ -62,13 +62,13 @@ export const layers: readonly Layer[] = [
   { file: 'coruna', weight: 264, arrives: 'from-above', castsShadow: true },
   { file: 'vigo', weight: 903, arrives: 'from-above', castsShadow: true },
   { file: 'fiesta', weight: 246, arrives: 'from-above', castsShadow: true },
-  { file: 'borja', weight: 111, arrives: 'at-once', castsShadow: true },
+  { file: 'borja', weight: 108, arrives: 'at-once', castsShadow: true },
   { file: 'copita', weight: 53, arrives: 'at-once', castsShadow: false },
   { file: 'grelos', weight: 109, arrives: 'from-above', castsShadow: true },
   { file: 'seller', weight: 48, arrives: 'from-above', castsShadow: true },
   { file: 'lp45', weight: 128, arrives: 'at-once', castsShadow: true, only: 'night' },
   { file: 'lp45-lot', weight: 37, arrives: 'at-once', castsShadow: true, only: 'day' },
-  { file: 'grass', weight: 106, arrives: 'at-once', castsShadow: false },
+  { file: 'grass', weight: 108, arrives: 'at-once', castsShadow: false },
 ];
 
 /** One that is only on the computer of who works on the map. See `build/serve-own-layer.ts`. */
