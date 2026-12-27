@@ -2,6 +2,7 @@ import { type Action, locales, pageSchema } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { siteTexts } from '../site/index.ts';
+import { tours } from '../tours.ts';
 import { libraryFor } from './library.ts';
 import { answerToOrder, orderIn } from './orders.ts';
 import { search } from './search.ts';
@@ -22,6 +23,9 @@ describe('orders Jen understands without a model (AST-04)', () => {
     ['Volve ao inicio', { type: 'open-page', page: 'home' }],
     ['Open the page about him', { type: 'open-page', page: 'about' }],
     ['Llévame al mapa', { type: 'open-page', page: 'world' }],
+    ['Dame una ruta', { type: 'start-tour', stops: [...tours.best] }],
+    ['Show me around', { type: 'start-tour', stops: [...tours.best] }],
+    ['Enséñame lo mejor del mapa', { type: 'start-tour', stops: [...tours.best] }],
   ])('%s', (question, action) => {
     expect(orderIn(question)).toEqual(action);
   });
@@ -32,6 +36,8 @@ describe('orders Jen understands without a model (AST-04)', () => {
     'Why is there a dinosaur in Vigo?',
     'Quiero saber qué estudió',
     'Llévame a la luna',
+    'Hazme una ruta por los sitios donde trabajó',
+    'Enséñame lo mejor que ha escrito',
   ])('%s is a question, not an order', (question) => {
     expect(orderIn(question)).toBeNull();
   });

@@ -1,0 +1,43 @@
+import type { MakingText } from './making-text.ts';
+
+export const making: MakingText = {
+  title: 'Cómo está hecha',
+  lead: 'Son dos sitios en uno: una web que se lee deprisa y una Galicia en miniatura que solo se descarga si entras. Está todo abierto, para quien quiera mirar.',
+  sections: {
+    website: {
+      title: 'La web',
+      text: 'TanStack Start, React 19 y TypeScript. Cada página se escribe una sola vez, al construirla, en español, gallego e inglés, y se lee también sin JavaScript. Mientras lees no se descarga ni un triángulo del mapa: hay una prueba que lo vigila.',
+    },
+    drawing: {
+      title: 'El dibujo',
+      text: 'El plano de la portada son once mil trazos sacados del propio mapa, en 76 KB. Se dibuja solo, empezando por el faro, y donde cae su luz asoma el mundo de verdad.',
+    },
+    world: {
+      title: 'El mapa',
+      text: 'La costa, los ríos, el relieve y las carreteras salen de datos abiertos: OpenStreetMap y Terrain Tiles. Las distancias hacen un poco de trampa; los rumbos, no. Lo mueve Three.js, y llega por capas: con 1,5 MB ya puedes pasearte mientras el resto va aterrizando.',
+    },
+    models: {
+      title: 'Las piezas',
+      text: 'La cueva, los acantilados, los árboles, Copita y la señora de los grelos son programas en Python que Blender ejecuta. También calcula la luz: cuánto cielo ve cada rincón, para toda Galicia, en un minuto.',
+    },
+    jen: {
+      title: 'Jen',
+      text: 'Es una agente hecha con Mastra. Antes de contestar busca en todo lo que hay escrito aquí, y si no nombra una fuente que de verdad le hayan dado, su respuesta no sale: lo comprueba el código, no una petición educada al modelo. Sin modelo también trabaja, con su buscador.',
+    },
+    agents: {
+      title: 'Para otros agentes',
+      text: 'Esta web también se deja usar por máquinas. Habla MCP, A2A, AG-UI y WebMCP, dibuja con A2UI, y cada página tiene su versión en Markdown. Si tienes un agente, puede venir a preguntarle a Jen.',
+    },
+    sketches: {
+      title: 'Diecinueve bocetos',
+      text: 'Antes de la primera línea hubo diecinueve versiones de prueba y 188 comentarios numerados. Empezó siendo un faro y acabó siendo un país.',
+    },
+    help: {
+      title: 'Con ayuda',
+      text: 'La idea y las decisiones son mías. El código lo escribe conmigo un agente, Claude Code, y lo que aprendemos por el camino queda apuntado en el repositorio.',
+    },
+  },
+  code: 'El código, en GitHub',
+  story: 'Cómo se hizo',
+  lessons: 'Lo que salió mal',
+};

@@ -1,0 +1,17 @@
+import { expect, it } from 'vitest';
+
+import { languageOf } from './language.ts';
+
+it.each([
+  ['hazme una ruta por los sitios donde ha trabajado', 'gl', 'es'],
+  ['¿Qué hizo en Vigo?', 'en', 'es'],
+  ['Que fixo en Vigo?', 'es', 'gl'],
+  ['Lévame ao faro', 'es', 'gl'],
+  ['Onde traballa agora?', 'en', 'gl'],
+  ['Where does he work?', 'es', 'en'],
+  ['And who models the dog?', 'gl', 'en'],
+  ['Vigo', 'gl', 'gl'],
+  ['Kubernetes?', 'en', 'en'],
+] as const)('%s, on a page in %s, is %s', (question, site, language) => {
+  expect(languageOf(question, site)).toBe(language);
+});

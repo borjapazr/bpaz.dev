@@ -1,33 +1,106 @@
-import { type Locale, placeIds, toPublicPath } from '@bpaz/contracts';
+import {
+  isLocale,
+  type Locale,
+  type PlaceId,
+  placeIds,
+  placeIdSchema,
+  toInternalPath,
+  toPublicPath,
+} from '@bpaz/contracts';
 
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
+import { makingIds, makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { siteTexts } from '../site/index.ts';
 import { otherWords } from './other-words.ts';
 import type { Findable } from './search.ts';
 
+type Entry = Omit<Findable, 'otherWords'>;
+
+function placeEntry(locale: Locale, id: PlaceId): Entry {
+  const { name, paragraphs } = placeTexts[locale][id];
+  return {
+    id: `place:${id}`,
+    title: name,
+    text: paragraphs.join(' '),
+    href: toPublicPath(`/${locale}/world/${id}`),
+  };
+}
+
+function articleEntries(locale: Locale, options: LibraryOptions): Entry[] {
+  return listArticles(locale, options).map(({ slug, title, summary }) => ({
+    id: `article:${slug}`,
+    title,
+    text: summary,
+    href: toPublicPath(`/${locale}/writing/${slug}`),
+  }));
+}
+
+function aboutEntries(locale: Locale): Entry[] {
+  const { about, home } = siteTexts[locale];
+  const href = toPublicPath(`/${locale}/about`);
+  return [
+    ...about.stages.map(({ title, when, text }) => ({
+      id: `stage:${title}`,
+      title,
+      text: `${when}. ${text}`,
+      href,
+    })),
+    ...about.projects.map(({ title, text }) => ({ id: `project:${title}`, title, text, href })),
+    // One thing, and not five: nobody asks about the database without asking about the rest
+    {
+      id: 'tool:all',
+      title: about.toolbox,
+      text: about.tools.map(({ title, text }) => `${title}: ${text}`).join(' '),
+      href,
+    },
+    ...home.facts.map(({ year, title, text }) => ({
+      id: `fact:${year}`,
+      title,
+      text: `${year}. ${text}`,
+      href: toPublicPath(`/${locale}`),
+    })),
+  ];
+}
+
+function makingEntries(locale: Locale): Entry[] {
+  const { sections } = makingTexts[locale];
+  return makingIds.map((id) => ({
+    id: `making:${id}`,
+    title: sections[id].title,
+    text: sections[id].text,
+    href: toPublicPath(`/${locale}/making`),
+  }));
+}
+
+const withOtherWords = (entry: Entry, locale: Locale): Findable => ({
+  ...entry,
+  otherWords: otherWords[entry.id]?.[locale] ?? '',
+});
+
 /** Everything Jen can bring, with its address in the language of the visitor. */
 export function libraryFor(locale: Locale, options: LibraryOptions): Findable[] {
-  const articles = listArticles(locale, options).map((article) => ({
-    id: `article:${article.slug}`,
-    title: article.title,
-    text: article.summary,
-    href: toPublicPath(`/${locale}/writing/${article.slug}`),
-  }));
-  const places = placeIds.map((id) => ({
-    id: `place:${id}`,
-    title: placeTexts[locale][id].name,
-    text: placeTexts[locale][id].paragraphs.join(' '),
-    href: toPublicPath(`/${locale}/world/${id}`),
-  }));
-  const { about } = siteTexts[locale];
-  const career = about.stages.map((stage) => ({
-    id: `stage:${stage.title}`,
-    title: stage.title,
-    text: `${stage.when}. ${stage.text}`,
-    href: toPublicPath(`/${locale}/about`),
-  }));
-  return [...articles, ...places, ...career].map((entry) =>
-    Object.assign(entry, { otherWords: otherWords[entry.id]?.[locale] ?? '' }),
-  );
+  return [
+    ...articleEntries(locale, options),
+    ...placeIds.map((id) => placeEntry(locale, id)),
+    ...aboutEntries(locale),
+    ...makingEntries(locale),
+  ].map((entry) => withOtherWords(entry, locale));
+}
+
+/** His path, stage by stage. Most questions are about it, however they are asked. */
+export function careerFor(locale: Locale, options: LibraryOptions): Findable[] {
+  return libraryFor(locale, options).filter(({ id }) => id.startsWith('stage:'));
+}
+
+/** What a page is about, if it is about one thing: so that "this" and "here" mean something. */
+export function entryAt(address: string, options: LibraryOptions): Findable | null {
+  const [, locale, section, name] = toInternalPath(address).split('/');
+  if (!isLocale(locale) || name === undefined) return null;
+  if (section === 'world') {
+    const place = placeIdSchema.safeParse(name);
+    return place.success ? withOtherWords(placeEntry(locale, place.data), locale) : null;
+  }
+  const article = articleEntries(locale, options).find(({ id }) => id === `article:${name}`);
+  return section === 'writing' && article ? withOtherWords(article, locale) : null;
 }
