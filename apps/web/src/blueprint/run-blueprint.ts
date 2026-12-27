@@ -105,7 +105,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
         placement,
         width,
         height,
-        from: Math.max(width * 0.12, (page.paper?.right ?? 0) + 120),
+        from: Math.max(width * 0.12, page.paper ? page.paper.right + 120 : 0),
         band:
           opening && view.window > 0.5 ? opening : { centre: height * 0.45, height: height * 0.7 },
       },

@@ -112,7 +112,9 @@ export interface Free {
 const nothingFree: Free = { opening: null, room: null };
 
 /** What has to fit in the opening, on the sheet: from the lighthouse to the cathedral. */
-const throughTheWindow = { focus: { x: 1090, y: 415 }, width: 760, height: 400 } as const;
+const throughTheWindow = { focus: { x: 1090, y: 415 }, width: 760 } as const;
+/** A phone with a long window shows more sky and more sea, and not the same from closer. */
+const tallestWindow = 800;
 
 /**
  * With no page on top: from the lighthouse to the antenna, the country from side to side. On a
@@ -165,7 +167,7 @@ function placeUnderPage(
     return { scale, x: anchorX - view.focus.x * scale, y: anchorY - view.focus.y * scale };
   }
   const { focus } = throughTheWindow;
-  const close = Math.max(width / throughTheWindow.width, opening.height / throughTheWindow.height);
+  const close = Math.max(width / throughTheWindow.width, opening.height / tallestWindow);
   const between = (from: number, to: number) => mix(from, to, view.window);
   const mixed = Math.exp(between(Math.log(scale), Math.log(close)));
   return {

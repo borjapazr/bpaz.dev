@@ -18,7 +18,7 @@ export interface PlaceOnMap extends Views {
 export const fieldOfView = 30;
 
 export const overview: Views = {
-  wide: { x: 0, y: 21, z: 10, distance: 201, azimuth: -0.54, elevation: 0.185 },
+  wide: { x: 0, y: 10, z: 10, distance: 201, azimuth: -0.54, elevation: 0.185 },
   tall: { x: 6, y: 0, z: -7.5, distance: 486.19, azimuth: -0.14, elevation: 1.02 },
 };
 

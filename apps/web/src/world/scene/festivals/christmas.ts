@@ -1,4 +1,5 @@
 import {
+  AddEquation,
   BufferGeometry,
   Color,
   CustomBlending,
@@ -7,6 +8,7 @@ import {
   Group,
   InstancedMesh,
   Matrix4,
+  MaxEquation,
   Mesh,
   MeshLambertMaterial,
   OneFactor,
@@ -59,15 +61,16 @@ const bulbMaterial = new ShaderMaterial({
     gl_PointSize = clamp(mix(wide * 1.3, wide * 4.2, night), 1.4, 150.0);
     bulb = clamp(wide / gl_PointSize, 0.16, 0.8);
     // The ones that are smaller than a dot weigh less, or a whole street would be one white stain
-    faint = clamp(wide * 0.3, 0.16, 1.0);
+    faint = mix(clamp(wide * 0.3, 0.16, 1.0), clamp(wide * 0.8, 0.6, 1.0), night);
   }`,
   fragmentShader: `uniform float night;
   varying vec3 colour; varying float bulb; varying float shine; varying float faint; void main() {
     float far_ = length(gl_PointCoord - 0.5) * 2.0;
-    float glass = smoothstep(bulb, bulb * 0.6, far_);
+    float size = bulb * mix(1.0, 0.7, night);
+    float glass = smoothstep(size, size * 0.6, far_);
     float glow = pow(max(0.0, 1.0 - far_), 2.4);
     vec3 lit = colour * mix(0.8, 0.3 + shine * 0.9, night) * glass;
-    gl_FragColor = vec4(lit * faint + colour * colour * glow * shine * faint * 0.22, glass * faint);
+    gl_FragColor = vec4(max(lit, colour * colour * glow * shine * 0.6) * faint, glass * faint);
     #include <colorspace_fragment>
   }`,
 });
@@ -148,6 +151,8 @@ export async function createChristmas(): Promise<Moving> {
     objects: [stands, whole, createBulbs(lights, colours)],
     paint({ night }) {
       uniforms.night.value = night;
+      // At night the brightest one wins. Added together, six hundred bulbs are a white cone
+      bulbMaterial.blendEquation = night > 0.5 ? MaxEquation : AddEquation;
     },
     move(_elapsed, seconds) {
       uniforms.seconds.value = seconds;
