@@ -1,0 +1,25 @@
+README.md
+  s_92ffe1b6ef2284::t_3e7eec0060638c 70,73-78,87,172-175
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_71894630b957bd 91-92,94
+docs/story/how-it-was-made.md
+  s_92ffe1b6ef2284::t_6e63da6809b529 55-64
+tools/pictures/take-pictures.ts
+  s_92ffe1b6ef2284::t_7699b70df5db19 12-15,32-42,45-51,63,66-80,105-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c6dfb2c1f3d7be5715c8a7b20c019c01b2367199",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
