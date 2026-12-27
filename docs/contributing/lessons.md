@@ -34,6 +34,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A picture taken in pieces has seams.** The sketch darkens the corners of the screen, and every tile brought its own. Take it in one go, with that effect off.
 - **Bake once, not once for each thing.** Preparing the scene for each of 400 meshes took minutes. As one mesh, the whole map takes 40 seconds.
 - **Three equal channels weigh three times.** Baked light travelled as grey colour and added 1.2 MB. As one number per point, 400 KB and it looks the same.
+- **Numbers with seven digits do not compress.** Where each blade of grass stands weighed more than any city. Rounded to what can be seen, and sorted so that neighbours are together, the plants went from 950 to 270 KB.
+- **The packer leaves things behind.** `quantize` moves the instances and keeps the old places in the file, where nobody reads them. Look inside a file that weighs too much before accepting its weight: `tools/world/src/instances.ts` throws them away.
+- **A few waves added together draw a grid.** From high up, four sines looked like a tablecloth. Dozens of them, added once into a small picture that repeats and read at three sizes and three angles, do not.
+- **Blurry letters are not always small pictures.** The signs had plenty of pixels, but stretched: the graphics card chose the small copy because of the short side. `anisotropy` fixes it for nothing.
+- **What only exists by night must not be in the light that is baked.** It would leave its shadow on the empty lot by day. LP45 and Copita go in without it.
 - **AVIF for big pictures.** Half of WebP with the same look. Browsers with WebGL 2 read it.
 - **Loading and drawing fight for the same machine.** With no graphics card the world was complete, but the page did not answer to a finger: CI found it on its first day. Now, when a machine cannot keep up, it draws only what changes and arrives without the journey. The rules are in `world/domain/pace.ts`, with tests, because nobody here has a slow computer to notice.
 - **The shadows are the hidden half of every drawing.** They draw the whole map again, and each piece that landed asked for them. With twice the triangles, CI never finished loading. A machine that cannot keep up now waits for the last piece and draws them once.
@@ -71,6 +76,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Moving one place moves many others.** Shifting a village four metres dragged a river head, a bridge, a bus stop, a walk and three boat routes. Write places relative to each other.
 - **What has a card must open it.** A funny line instead of the card made the fiesta look broken.
 - **A global focus ring looks at its worst on a text field.** The yellow rectangle was drawn round the input, not round the box people see. The box carries the ring now, in ink, and yellow outlines nothing.
+- **When one piece improves, look at its neighbours.** Next to Copita, the woman of the grelos looked broken, and she was the same as the day before.
 - **A phone is not a narrow computer.** The bar in two rows, with the question box always there, took a fifth of the screen. In one row, with the box inside the conversation, there is more map and it is easier to press.
 - **Anything that lands or stands somewhere needs to know what is there.** The magpie used to land inside houses, and once on Borja's feet.
 
