@@ -1,5 +1,5 @@
 import type { ArticleSummary } from '@bpaz/content';
-import type { FestivalId, PlaceId } from '@bpaz/contracts';
+import type { FestivalId, MomentOfDay, PlaceId, SecretId } from '@bpaz/contracts';
 
 import type { Buoy } from '../domain/life/buoys.ts';
 import type { Goal } from '../scene/run-world.ts';
@@ -8,16 +8,36 @@ import type { Goal } from '../scene/run-world.ts';
 export type Sight =
   | { readonly kind: 'place'; readonly id: PlaceId; readonly isGuided: boolean }
   | { readonly kind: 'article'; readonly id: string; readonly article: ArticleSummary }
-  | { readonly kind: 'festival'; readonly id: FestivalId };
+  | { readonly kind: 'festival'; readonly id: FestivalId }
+  | { readonly kind: 'secret'; readonly id: SecretId };
+
+/** What the address may ask for, besides a place. */
+interface Asked {
+  readonly article?: ArticleSummary | undefined;
+  readonly festival?: FestivalId | undefined;
+  readonly secret?: SecretId | undefined;
+}
+
+/** At what time each secret comes out, if it is not always there. */
+export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
+  whale: 'midday',
+  dolphins: 'midday',
+  octopus: 'midday',
+  nautilus: 'midday',
+  saucer: 'night',
+  moon: 'night',
+  lights: 'night',
+  trasno: 'night',
+};
 
 export function sightOf(
   place: PlaceId | undefined,
-  article: ArticleSummary | undefined,
-  festival: FestivalId | undefined,
+  { article, festival, secret }: Asked,
   isGuided = false,
 ): Sight | null {
   if (place) return { kind: 'place', id: place, isGuided };
   if (article) return { kind: 'article', id: article.slug, article };
+  if (secret) return { kind: 'secret', id: secret };
   return festival ? { kind: 'festival', id: festival } : null;
 }
 
@@ -28,6 +48,8 @@ export function goalOf(sight: Sight | null, buoys: readonly Buoy[]): Goal | unde
       return { place: sight.id, isGuided: sight.isGuided };
     case 'festival':
       return { festival: sight.id };
+    case 'secret':
+      return { secret: sight.id };
     case 'article': {
       const buoy = buoys.find(({ article }) => article === sight.id);
       return buoy && { buoy };

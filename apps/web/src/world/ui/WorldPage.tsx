@@ -1,6 +1,7 @@
 import {
   type ArticleSummary,
   firstStop,
+  parchmentTexts,
   placeTexts,
   type VisitStep,
   type VisitStop,
@@ -37,6 +38,7 @@ import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { visitMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
+import { Parchment } from './Parchment.tsx';
 import { SecretsNotebook } from './SecretsNotebook.tsx';
 import { goalOf, type Sight } from './sight.ts';
 import { SightText, titleOf } from './SightText.tsx';
@@ -59,6 +61,7 @@ interface WorldPageProps {
   /** The stop of the guided visit where they are. */
   readonly visit: VisitStep | null;
   readonly isVisitOver: boolean;
+  readonly isParchmentOpen: boolean;
   /** A sky that somebody has asked for in the address. */
   readonly moment: MomentOfDay | undefined;
   readonly weather: WeatherId | undefined;
@@ -77,6 +80,7 @@ export function WorldPage({
   tour,
   visit,
   isVisitOver,
+  isParchmentOpen,
   moment,
   weather,
 }: WorldPageProps) {
@@ -275,7 +279,7 @@ export function WorldPage({
       ) : null}
     </p>
   );
-  const isShort = isInvited || isVisitOver || visit !== null;
+  const isShort = isInvited || isVisitOver || visit !== null || sight?.kind === 'secret';
   const isHere = state === 'ready' || state === 'complete';
   useEffect(() => {
     if (!isHere || (!moment && !weather)) return;
@@ -285,13 +289,13 @@ export function WorldPage({
     });
   }, [isHere, moment, weather]);
 
-  const isGuided = visit !== null;
-  const wasGuided = useRef(false);
+  const isStaged = visit !== null || sight?.kind === 'secret';
+  const wasStaged = useRef(false);
   useEffect(() => {
-    // The visit chooses the hour of each stop. After it, the map goes back to the one that it is
-    if (wasGuided.current && !isGuided) world.current?.chooseSky({ hour: null, weather: null });
-    wasGuided.current = isGuided;
-  }, [isGuided]);
+    // The visit and the secrets choose their hour. After them, the map goes back to the one that it is
+    if (wasStaged.current && !isStaged) world.current?.chooseSky({ hour: null, weather: null });
+    wasStaged.current = isStaged;
+  }, [isStaged]);
 
   useEffect(() => {
     // Who asks for a dark page here is asking for the night, and the other way round
@@ -421,6 +425,15 @@ export function WorldPage({
                   {paused ? guided.resume : guided.again(visitStops.length)}
                   <LineIcon name="arrow" />
                 </Link>
+                <Link
+                  to="/$locale/world/{-$place}"
+                  params={wholeMap(locale)}
+                  search={{ open: 'parchment' }}
+                  resetScroll={false}
+                >
+                  {parchmentTexts[locale].open}
+                  <LineIcon name="scroll" />
+                </Link>
                 {state === 'complete' ? (
                   <button
                     type="button"
@@ -498,6 +511,15 @@ export function WorldPage({
           </nav>
         )}
       </WorldCard>
+      {isParchmentOpen ? (
+        <Parchment
+          found={found}
+          onClose={() => {
+            open(undefined);
+          }}
+          onOldCode={openOldCode}
+        />
+      ) : null}
     </div>
   );
 }

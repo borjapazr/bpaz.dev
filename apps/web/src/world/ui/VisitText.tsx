@@ -1,4 +1,4 @@
-import { firstStop, type VisitStop, visitTexts } from '@bpaz/content';
+import { firstStop, parchmentTexts, type VisitStop, visitTexts } from '@bpaz/content';
 import { guidedTour } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
 
@@ -68,6 +68,15 @@ export function EndOfVisit() {
         >
           {end.explore}
           <LineIcon name="arrow" />
+        </Link>
+        <Link
+          to="/$locale/world/{-$place}"
+          params={wholeMap(locale)}
+          search={{ open: 'parchment' }}
+          resetScroll={false}
+        >
+          {parchmentTexts[locale].open}
+          <LineIcon name="scroll" />
         </Link>
         <Link to="/$locale/writing" params={{ locale }}>
           {home.read}

@@ -320,6 +320,39 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   });
 });
 
+test('a parchment tells what the map hides, and takes there (LIF-07)', async ({ page }) => {
+  test.slow();
+  await comesBack(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/mundo');
+  await page.getByRole('link', { name: 'Lo que esconde el mapa' }).click();
+  const parchment = page.getByRole('dialog', { name: 'Lo que esconde el mapa' });
+  await expect(parchment.getByText('Si el mar hierve delante del faro')).toBeVisible();
+
+  await test.step('the answer is on the back of each riddle', async () => {
+    await expect(parchment.getByText(/^Delante del faro\./)).toBeHidden();
+    await parchment
+      .getByRole('listitem')
+      .filter({ hasText: 'hierve' })
+      .getByText('¿Dónde está?')
+      .click();
+    await expect(parchment.getByText(/^Delante del faro\./)).toBeVisible();
+  });
+  await test.step('it takes there, and one can come back', async () => {
+    await parchment.getByRole('link', { name: 'Llévame' }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/es\/mundo\?secret=octopus$/);
+    await expect(parchment).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('El pulpo');
+    await page.getByRole('link', { name: 'Volver al pergamino' }).click();
+    await expect(parchment).toBeVisible();
+  });
+  await test.step('Escape rolls it up', async () => {
+    await page.keyboard.press('Escape');
+    await expect(parchment).toBeHidden();
+    await expect(page).toHaveURL(/\/es\/mundo$/);
+  });
+});
+
 test('every page is also Markdown, for whoever asks (AGT-01)', async ({ request }) => {
   const page = await request.get('/es/quien-soy');
   expect(page.headers()['link']).toContain('</es/quien-soy.md>; rel="alternate"');

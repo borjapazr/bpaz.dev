@@ -26,6 +26,7 @@ import {
   type OnTheWater,
   waterOf,
   whaleAt,
+  whenCalled,
 } from '../../domain/life/sea-creatures.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
 import type { Mood } from '../moods.ts';
@@ -36,7 +37,7 @@ import { createFoam, createSpout, createWake } from './water.ts';
 /** In front of the beach of the lighthouse. */
 const bottlePlace = { x: -45.5, y: 0.05, z: -5 };
 /** Seconds until the first one comes, and between one and the next. */
-const patience = { first: 9, least: 24, most: 55, noRoom: 3 } as const;
+const patience = { first: 9, least: 24, most: 55, noRoom: 3, called: 1.2 } as const;
 const arms = 8;
 
 const clock = { value: 0 };
@@ -92,6 +93,8 @@ interface Options {
 
 export interface SeaCreatures extends Moving {
   readonly toys: readonly Toy[];
+  /** Somebody has come only to see this one. Null when they have gone. */
+  summon(who: CreatureId | null): void;
 }
 
 /**
@@ -180,6 +183,7 @@ export function createSeaCreatures(
   for (const one of everybody) one.visible = false;
 
   let up: Appearance | null = null;
+  let called: CreatureId | null = null;
   let last: CreatureId | null = null;
   let since = 0;
   let waiting: number = patience.first;
@@ -191,7 +195,10 @@ export function createSeaCreatures(
     for (const one of everybody) one.visible = false;
     if (up) last = up.who;
     up = null;
-    waiting = patience.least + Math.random() * (patience.most - patience.least);
+    // Somebody is there only to see it: it comes back soon
+    waiting = called
+      ? patience.noRoom
+      : patience.least + Math.random() * (patience.most - patience.least);
   }
 
   function showWhale({ x, z, heading }: Appearance): void {
@@ -290,6 +297,13 @@ export function createSeaCreatures(
         },
       ),
     ],
+    summon(who) {
+      if (who === called) return;
+      called = who;
+      if (!who || up?.who === who) return;
+      if (up) leave();
+      waiting = patience.called;
+    },
     paint({ night, seaFoam }: Mood) {
       foam.value.copy(seaFoam);
       lamp.color.set('#ffd890').multiplyScalar(0.35 + night * 0.65);
@@ -302,12 +316,14 @@ export function createSeaCreatures(
         seconds * 0.1,
         1.05 + Math.sin(seconds * 1.1) * 0.14,
       );
-      if (calm) return;
+      if (calm && !called) return;
       if (!up) {
         waiting -= elapsed;
         if (waiting > 0) return;
-        const free = appearances.filter((one) => isFree(one, boatsIn));
-        up = nextToCome(free, isSeen, last, Math.random());
+        const free = (called ? [whenCalled[called]] : appearances).filter((one) =>
+          isFree(one, boatsIn),
+        );
+        up = called ? (free[0] ?? null) : nextToCome(free, isSeen, last, Math.random());
         since = 0;
         if (up) groups[up.who].visible = true;
         else waiting = patience.noRoom;

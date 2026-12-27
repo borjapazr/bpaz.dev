@@ -1,12 +1,13 @@
 import type { FestivalId, PlaceId, SecretId } from '@bpaz/contracts';
 import {
-  type CameraView,
   festivalsOnMap,
   fieldOfView,
   groundArea,
   overview,
   placesOnMap,
+  secretViews,
   sheetView,
+  type CameraView,
   type Views,
   visitViews,
 } from '@bpaz/map-data';
@@ -58,7 +59,9 @@ export type Goal =
   | { readonly place: PlaceId; readonly isGuided?: boolean }
   | { readonly buoy: Buoy }
   /** On its own day and at its best hour, whatever day it is today. */
-  | { readonly festival: FestivalId };
+  | { readonly festival: FestivalId }
+  /** Something that hides. It comes out for who comes to see it. */
+  | { readonly secret: SecretId };
 
 interface Options {
   readonly canvas: HTMLCanvasElement;
@@ -273,6 +276,10 @@ export function runWorld({
     if ('place' in what) {
       const own = what.isGuided ? visitViews[what.place] : undefined;
       return viewOf(own ?? placesOnMap[what.place]);
+    }
+    if ('secret' in what) {
+      // The old code is typed anywhere
+      return what.secret === 'konami' ? wholeCountry() : viewOf(secretViews[what.secret]);
     }
     return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
   }
@@ -633,6 +640,7 @@ export function runWorld({
     };
   }
 
+  if (goal && 'secret' in goal) secrets.summon(goal.secret);
   const size = new ResizeObserver(resize);
   size.observe(canvas);
   paint();
@@ -666,6 +674,7 @@ export function runWorld({
       if (entrance) finishEntrance();
       isAtPlace = next !== undefined;
       inhabitants?.goToDay(dayOf(next));
+      secrets.summon(next && 'secret' in next ? next.secret : null);
       if (next) {
         before ??= helm.view;
         helm.flyTo(viewFor(next));
@@ -677,6 +686,7 @@ export function runWorld({
     goToOverview() {
       isAtPlace = false;
       inhabitants?.goToDay(null);
+      secrets.summon(null);
       before = null;
       helm.flyTo(viewFor(undefined));
     },

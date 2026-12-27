@@ -8,6 +8,8 @@ import {
   momentSchema,
   placeIdSchema,
   readTour,
+  type SecretId,
+  secretIdSchema,
   type WeatherId,
   weatherIdSchema,
 } from '@bpaz/contracts';
@@ -16,7 +18,7 @@ import { useMemo } from 'react';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { showDrafts } from '../shared/show-drafts.ts';
-import { sightOf } from '../world/ui/sight.ts';
+import { hourOfSecret, sightOf } from '../world/ui/sight.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
 
 interface WorldSearch {
@@ -24,6 +26,10 @@ interface WorldSearch {
   article?: string;
   /** A festival of the year, on its day. */
   festival?: FestivalId;
+  /** Something that hides: the map takes there, and it comes out. */
+  secret?: SecretId;
+  /** What tells where everything is. */
+  open?: 'parchment';
   /** `guided`, `finished`, or the stops of one that somebody has made. */
   tour?: string;
   moment?: MomentOfDay;
@@ -43,11 +49,14 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
   validateSearch: ({
     article,
     festival,
+    secret,
+    open,
     tour,
     moment,
     weather,
   }: Record<string, unknown>): WorldSearch => {
     const day = festivalIdSchema.safeParse(festival).data;
+    const hidden = secretIdSchema.safeParse(secret).data;
     const sky = {
       moment: momentSchema.safeParse(moment).data,
       weather: weatherIdSchema.safeParse(weather).data,
@@ -55,6 +64,8 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
     return {
       ...(typeof article === 'string' ? { article } : {}),
       ...(day ? { festival: day } : {}),
+      ...(hidden ? { secret: hidden } : {}),
+      ...(open === 'parchment' ? { open } : {}),
       ...(typeof tour === 'string' ? { tour } : {}),
       ...(sky.moment ? { moment: sky.moment } : {}),
       ...(sky.weather ? { weather: sky.weather } : {}),
@@ -79,18 +90,19 @@ function World() {
   const search = Route.useSearch();
   const articles = Route.useLoaderData();
   // The page was written without knowing what comes after the `?`: the first drawing has to agree
-  const { article, festival, tour, moment, weather } = useHydrated() ? search : {};
+  const { article, festival, secret, open, tour, moment, weather } = useHydrated() ? search : {};
   const visit = tour === guidedTour ? visitStepAt(place) : null;
   const isGuided = visit !== null;
+  // Some things are only there at their hour, and with a clear sky
+  const hour = visit?.moment ?? (secret && !place ? hourOfSecret[secret] : undefined);
   const sight = useMemo(
     () =>
       sightOf(
         place,
-        articles.find(({ slug }) => slug === article),
-        festival,
+        { article: articles.find(({ slug }) => slug === article), festival, secret },
         isGuided,
       ),
-    [place, articles, article, festival, isGuided],
+    [place, articles, article, festival, secret, isGuided],
   );
   return (
     <WorldPage
@@ -99,8 +111,9 @@ function World() {
       tour={readTour(tour)}
       visit={visit}
       isVisitOver={tour === finishedTour && !place}
-      moment={moment ?? visit?.moment}
-      weather={weather ?? (visit ? 'clear' : undefined)}
+      isParchmentOpen={open === 'parchment'}
+      moment={moment ?? hour}
+      weather={weather ?? (hour ? 'clear' : undefined)}
     />
   );
 }

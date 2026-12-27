@@ -3,14 +3,16 @@ import type { Group, Vector3 } from 'three';
 
 import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
+import type { NightGuestId } from '../domain/life/night.ts';
+import type { CreatureId } from '../domain/life/sea-creatures.ts';
 import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
 import type { Hearing } from './hearing.ts';
 import { createLetters, type Letters } from './letters.ts';
 import type { Life } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
-import { createNight } from './life/night.ts';
-import { createSeaCreatures } from './life/sea-creatures.ts';
+import { createNight, type Night } from './life/night.ts';
+import { createSeaCreatures, type SeaCreatures } from './life/sea-creatures.ts';
 import { loadModel } from './load-layer.ts';
 import { createToys, roundToy, type Toys } from './toys.ts';
 
@@ -39,8 +41,15 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringCreatures(boatsIn: Life['boatsIn'], isStill: boolean): Promise<Moving>;
   /** What only happens when it is dark. */
   bringNight(): Promise<Moving>;
+  /** Somebody comes only to see this one: it does not make them wait. Null when they have gone. */
+  summon(secret: SecretId | null): void;
   move(elapsed: number): ReturnType<Letters['move']>;
 }
+
+const inTheSea = new Set<SecretId>(['whale', 'dolphins', 'octopus', 'nautilus']);
+const isInTheSea = (secret: SecretId): secret is CreatureId => inTheSea.has(secret);
+const atNight = new Set<SecretId>(['saucer', 'moon', 'lights', 'trasno']);
+const isAtNight = (secret: SecretId): secret is NightGuestId | 'trasno' => atNight.has(secret);
 
 const still = { picture: false, shadows: false };
 
@@ -57,6 +66,14 @@ export function createSecrets({
 }: Options): Secrets {
   const toys = createToys(tops);
   let letters: Letters | null = null;
+  let creatures: SeaCreatures | null = null;
+  let night: Night | null = null;
+  let called: SecretId | null = null;
+  /** The ones that are still on their way will know when they arrive. */
+  function tellThem(): void {
+    creatures?.summon(called && isInTheSea(called) ? called : null);
+    night?.summon(called && isAtNight(called) ? called : null);
+  }
   toys.add(
     roundToy(
       () => bikes,
@@ -91,7 +108,7 @@ export function createSecrets({
       toys.add(roundToy(() => copita.group.position, 0.7, touch));
     },
     async bringCreatures(boatsIn, isStill) {
-      const creatures = createSeaCreatures(await loadModel('sea-life'), {
+      creatures = createSeaCreatures(await loadModel('sea-life'), {
         boatsIn,
         isSeen: ({ x, z }) => isSeen({ x, y: 1, z }),
         calm: isStill,
@@ -101,17 +118,23 @@ export function createSecrets({
         },
       });
       toys.add(...creatures.toys);
+      tellThem();
       return creatures;
     },
     async bringNight() {
-      const night = createNight(await loadModel('night'), {
+      night = createNight(await loadModel('night'), {
         eye,
         isSeen,
         heightAt: (x, z) => ground.smoothAt(x, z),
         onFound: onSecret,
       });
       toys.add(...night.toys);
+      tellThem();
       return night;
+    },
+    summon(secret) {
+      called = secret;
+      tellThem();
     },
     move: (elapsed) => letters?.move(elapsed) ?? still,
   };
