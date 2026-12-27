@@ -123,7 +123,7 @@ When the visitor does nothing, every few seconds **one place at random lights up
 
 A line goes round the place, drawn by a pen over the ground, a light comes up from it and a plate says its name, as the signs where a village starts. No icons over the landscape.
 
-A place is more than its centre: pointing at the Tower lights up A Coruña, and at the letters of the hill, Borja. Small places inside big ones win: the hórreo is the hórreo, not Frades.
+A place is more than its centre: pointing at the Tower lights up A Coruña. Small places inside big ones win: the hórreo is the hórreo, not Frades.
 
 ### Moving
 
@@ -196,7 +196,18 @@ There are five palettes: day, night, golden, pink and grey. A moment is a mix of
 
 ## Secrets
 
-Thirteen, never announced, with a riddle for each in the notebook: the four bikes, Copita, the letters that fall, the octopus, the Nautilus, the cow and the saucer, a bike across the moon, the tractor at 88, the stone that moves if you tell the truth, the message in a bottle, the trasno, the seven lights and the Konami code.
+Never announced. Pressing something that keeps one makes it answer, and Jen has something to say about it. **The notebook appears with the first one**, in the card of the whole map: the ones that have been found, by their name, and a riddle for each of the rest. The browser of the visitor remembers them, and nobody else.
+
+The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and what each one says in [`secrets`](../../packages/content/src/secrets/es.ts), in the three languages. The notebook counts only what is on the map.
+
+| Secret                                                                                                                                                                                                              | On the map |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| The letters of the hill, which fall                                                                                                                                                                                 | ✓          |
+| Copita, who jumps                                                                                                                                                                                                   | ✓          |
+| The four bikes                                                                                                                                                                                                      | ✓          |
+| The octopus, the Nautilus, the cow and the saucer, a bike across the moon, the tractor at 88, the stone that moves if you tell the truth, the message in a bottle, the trasno, the seven lights and the Konami code | To come    |
+
+**The name falls as stone does.** Each letter weighs twelve tons and falls with one finger, away from whoever pushes it. It hits the real ground, slides, raises dust and lies there; the others tremble. A while later it stands up on its own. For who asks for less movement it is up or down, and nobody sees it fall. At night the name is lit from below, as it was in the sketch.
 
 **What is left of The Goonies:** the cave in the cliff and the word "goonie" as a secret password. Doubloon, map and pirate ship are gone. The bikes took their place.
 

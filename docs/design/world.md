@@ -94,6 +94,8 @@ It comes last, when the map is complete, and weighs 65 KB. Without it the map is
 - **The fields**, slowly: corn from May to September, turnips in winter, and vines with leaves from April to November. It is what the day of the year says.
 - **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.
 
+- **The letters of the name**, when somebody pushes them: see [Secrets](experience.md#secrets).
+
 ## What is heard
 
 Nothing, until somebody presses the loudspeaker next to the moon. Then each place has its sound, and coming closer brings it closer.
@@ -106,6 +108,7 @@ Nothing, until somebody presses the loudspeaker next to the moon. Then each plac
 | LP45, at night              | The same, through its walls, until one gets to the door                                   |
 | Anywhere, with that weather | Rain, wind, and with fog the horn of the lighthouse                                       |
 | On its days                 | The bonfires of San Juan and the magosto, and the cowbells of carnival                    |
+| The hill of the name        | A letter that falls: a blow that is felt more than heard, and some pebbles                |
 
 Roads and routes come from the same map, so if a road changes its route has to change too: [`routes.json`](../../apps/web/public/world/routes.json).
 
