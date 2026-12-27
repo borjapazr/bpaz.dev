@@ -1,0 +1,55 @@
+AGENTS.md
+  s_92ffe1b6ef2284::t_07aaa3622380c9 19,31-40
+README.md
+  s_92ffe1b6ef2284::t_47034f74b6ffe0 46-54,108,110,118,129,145,164-165
+apps/assistant/README.md
+  s_92ffe1b6ef2284::t_5e613bd3239e22 5,9-15,21,25-26,29-37,47,54-58,65-71
+docs/README.md
+  s_92ffe1b6ef2284::t_23ad634cab2ff9 34
+docs/architecture/README.md
+  s_92ffe1b6ef2284::t_c8754513927f9d 9,92,94-96,99
+docs/architecture/agents.md
+  s_92ffe1b6ef2284::t_38ede3e945367b 1-73
+docs/architecture/assistant.md
+  s_92ffe1b6ef2284::t_dac84132c3130a 5,7-13,15-17,28-34,42,45,63-65,74-75,88,90,94,96-97,101,103
+docs/architecture/decisions/0020-open-protocols-one-question-behind.md
+  s_92ffe1b6ef2284::t_9dffaddfd89042 1-27
+docs/architecture/decisions/0021-claude-code-only-on-your-own-computer.md
+  s_92ffe1b6ef2284::t_4e9c6f84f85564 1-23
+docs/architecture/decisions/README.md
+  s_92ffe1b6ef2284::t_92770a0c21125d 7-29
+docs/architecture/stack.md
+  s_92ffe1b6ef2284::t_1a16ab6cc4f6b2 38,40-46,48
+docs/architecture/testing.md
+  s_92ffe1b6ef2284::t_05c6c8b89217fe 30-31
+docs/contributing/getting-started.md
+  s_92ffe1b6ef2284::t_f6ecbcad15c4a5 25,34,49
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_2c97f4bea84661 48-59
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_795bbe684ae784 16-17,37-38,78
+docs/product/requirements/README.md
+  s_92ffe1b6ef2284::t_da6d3aac67ec2a 9
+docs/product/requirements/assistant.md
+  s_92ffe1b6ef2284::t_59650ff46632b9 1,3,11-42
+docs/product/requirements/website.md
+  s_92ffe1b6ef2284::t_f1d20c718b909c 32
+docs/product/requirements/world.md
+  s_92ffe1b6ef2284::t_122e8f8cfd977c 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fe78ee05d06ff27be1d25a924db3571501fbb674",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
