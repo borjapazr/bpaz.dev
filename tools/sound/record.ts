@@ -1,0 +1,121 @@
+/**
+ * Asks for the sounds of the map and leaves them ready for the website.
+ *
+ * Usage: node tools/sound/record.ts [--plan] [--again] [ids…]
+ *
+ * `--plan` only says what would be asked for and what it would cost. `--again` asks for another take of
+ * something that is already there. To choose a take, delete the ones that are worse from
+ * `.private/sounds/takes` and run it once more: it only asks for what is missing.
+ */
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { parseArgs, promisify } from 'node:util';
+
+import { makeEffect, prices } from './elevenlabs.ts';
+import { ambiences, effects, type Order } from './orders.ts';
+
+const run = promisify(execFile);
+const root = path.join(import.meta.dirname, '../..');
+const shelf = path.join(root, '.private/sounds');
+const takes = path.join(shelf, 'takes');
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { plan: { type: 'boolean' }, again: { type: 'boolean' } },
+});
+
+interface Job {
+  readonly id: string;
+  readonly order: Order;
+  readonly isLoop: boolean;
+}
+const all: readonly Job[] = [
+  ...Object.entries(ambiences).map(([id, order]) => ({ id, order, isLoop: true })),
+  ...Object.entries(effects).map(([id, order]) => ({ id, order, isLoop: false })),
+];
+const unknown = positionals.filter((id) => !all.some((job) => job.id === id));
+if (unknown.length > 0) throw new Error(`Nobody has heard of ${unknown.join(', ')}`);
+const jobs = positionals.length > 0 ? all.filter(({ id }) => positionals.includes(id)) : all;
+
+const recorded = async (id: string) =>
+  existsSync(takes)
+    ? (await readdir(takes))
+        .filter((name) => new RegExp(`^${id}-\\d+\\.mp3$`).test(name))
+        .toSorted()
+    : [];
+
+/** How many are missing. The rest of the takes are not thrown away: they are another way of saying it. */
+async function missingOf({ id, order }: Job): Promise<number> {
+  const { length } = await recorded(id);
+  return Math.max(0, (order.takes ?? 1) - length) + (values.again ? 1 : 0);
+}
+
+const missing = await Promise.all(jobs.map(async (job) => ({ job, count: await missingOf(job) })));
+const minutes = missing.reduce((sum, { job, count }) => sum + (job.order.seconds * count) / 60, 0);
+const requests = missing.reduce((sum, { count }) => sum + count, 0);
+console.log(
+  `${requests} to ask for: ${minutes.toFixed(1)} minutes, some $${(minutes * prices.effect).toFixed(2)}`,
+);
+if (values.plan) {
+  for (const { job, count } of missing) {
+    if (count > 0)
+      console.log(`\n${job.id} ×${count}, ${job.order.seconds} s\n  ${job.order.text}`);
+  }
+  process.exit(0);
+}
+
+// `.env` is not read before: whoever only wants to see the plan does not need a key
+if (requests > 0 && existsSync(path.join(root, '.env'))) {
+  process.loadEnvFile(path.join(root, '.env'));
+}
+await mkdir(takes, { recursive: true });
+for (const { job, count } of missing) {
+  for (let take = 0; take < count; take++) {
+    // eslint-disable-next-line no-await-in-loop
+    const sound = await makeEffect({ ...job.order, isLoop: job.isLoop });
+    // eslint-disable-next-line no-await-in-loop
+    const last = (await recorded(job.id)).at(-1)?.match(/-(\d+)\.mp3$/)?.[1] ?? '0';
+    // eslint-disable-next-line no-await-in-loop
+    await writeFile(path.join(takes, `${job.id}-${Number(last) + 1}.mp3`), sound);
+    console.log(`${job.id}: take ${Number(last) + 1}`);
+  }
+}
+
+/** As loud as it has to be, with no silence before it, and as light as a picture. */
+async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
+  const trimmed = isLoop ? '' : 'silenceremove=start_periods=1:start_threshold=-50dB,';
+  const draft = path.join(shelf, 'draft.mp3');
+  const filters = `${trimmed}loudnorm=I=${order.loudness}:TP=-2:LRA=11`;
+  const [ears, weight] = isLoop ? ['2', '96k'] : ['1', '80k'];
+  await run(
+    'ffmpeg',
+    `-y -loglevel error -i ${file} -af ${filters} -ar 44100 -ac ${ears} -b:a ${weight} -map_metadata -1 ../draft.mp3`.split(
+      ' ',
+    ),
+    { cwd: takes },
+  );
+  const hash = createHash('sha256')
+    .update(await readFile(draft))
+    .digest('hex')
+    .slice(0, 8);
+  const name = `${file.replace('.mp3', '')}.${hash}.mp3`;
+  await rename(draft, path.join(shelf, name));
+  return name;
+}
+
+for (const name of await readdir(shelf)) {
+  // eslint-disable-next-line no-await-in-loop
+  if (name.endsWith('.mp3')) await rm(path.join(shelf, name));
+}
+const list: Record<string, { files: string[]; gain: number }> = {};
+for (const job of all) {
+  const files: string[] = [];
+  // eslint-disable-next-line no-await-in-loop
+  for (const take of await recorded(job.id)) files.push(await prepare(take, job));
+  if (files.length > 0) list[job.id] = { files, gain: 1 };
+}
+await writeFile(path.join(shelf, 'list.json'), `${JSON.stringify(list, null, 2)}\n`);
+console.log(`${Object.keys(list).length} of ${all.length} sounds are recorded`);

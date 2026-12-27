@@ -1,8 +1,18 @@
+import type { PlaceId } from '@bpaz/contracts';
+import { placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
-import { type Listener, listenFrom, soundIds, type SoundOfNow } from './soundscape.ts';
+import { cameraPosition } from './camera.ts';
+import {
+  earOf,
+  type Listener,
+  listenFrom,
+  type SoundId,
+  soundIds,
+  type SoundOfNow,
+} from './soundscape.ts';
 
-const calmDay: SoundOfNow = { night: 0, rain: 0, wind: 0.1, mist: 0, festival: null };
+const calmDay: SoundOfNow = { night: 0, rain: 0, wind: 0.1, mist: 0, festival: null, arc: 0 };
 const facingNorth = { right: { x: 1, z: 0 } };
 const lighthouse: Listener = { x: -50, y: 9, z: 20, ...facingNorth };
 const square: Listener = { x: 38, y: 7, z: 6, ...facingNorth };
@@ -56,10 +66,55 @@ describe('what is heard on the map (SND-01)', () => {
   });
 
   it('never goes over the top', () => {
-    const wild: SoundOfNow = { night: 1, rain: 1, wind: 1, mist: 1, festival: 'san-juan' };
+    const wild: SoundOfNow = { night: 1, rain: 1, wind: 1, mist: 1, festival: 'san-juan', arc: 1 };
     const volumes = [lighthouse, square].flatMap((who) =>
       Object.values(listenFrom(who, wild)).map(({ volume }) => volume),
     );
     expect(Math.max(...volumes)).toBeLessThanOrEqual(1);
+  });
+
+  describe('each place sounds like itself (SND-04)', () => {
+    /** The weather is everywhere: what is asked is which place it is. */
+    const everywhere = new Set<SoundId>(['wind', 'rain', 'sea', 'birds', 'crickets', 'gulls']);
+    const heardFrom = (place: PlaceId, now: SoundOfNow, isTall = false) => {
+      const view = placesOnMap[place][isTall ? 'tall' : 'wide'];
+      const listener = { ...earOf(cameraPosition(view), view), ...facingNorth };
+      const heard = listenFrom(listener, now);
+      const own = soundIds.filter((id) => !everywhere.has(id) && heard[id].volume > 0.05);
+      return own.toSorted((one, other) => heard[other].volume - heard[one].volume);
+    };
+    const works = { ...calmDay, arc: 1 };
+    const night = { ...calmDay, night: 1 };
+
+    it.each<[PlaceId, SoundId, SoundOfNow]>([
+      ['farm', 'welding', works],
+      ['hairdressers', 'salon', works],
+      ['borja', 'fountain', works],
+      ['cornfield', 'cows', works],
+      ['harbour', 'harbour', works],
+      ['workshop', 'workshop', works],
+      ['furancho', 'furancho', works],
+      ['antenna', 'antenna', works],
+      ['mr-mars', 'antenna', works],
+      ['fiesta', 'party', night],
+      ['lp45', 'club', night],
+    ])('%s is heard by its %s, also on a phone', (place, sound, now) => {
+      expect(heardFrom(place, now)[0]).toBe(sound);
+      // A phone looks from farther, over what is in front
+      expect(heardFrom(place, now, true).slice(0, 2)).toContain(sound);
+    });
+
+    it('and cities are heard by their people and their streets', () => {
+      expect(heardFrom('santiago', calmDay)).toContain('people');
+      expect(heardFrom('santiago', calmDay)).toContain('bagpipe');
+      expect(heardFrom('ordes', calmDay)).toContain('traffic');
+      expect(heardFrom('coruna', calmDay)).toContain('stadium');
+    });
+  });
+
+  it('is only welded while there is light in the arc', () => {
+    const roof: Listener = { x: 39, y: 7, z: -6, ...facingNorth };
+    expect(listenFrom(roof, calmDay).welding.volume).toBe(0);
+    expect(listenFrom(roof, { ...calmDay, arc: 1 }).welding.volume).toBeGreaterThan(0.5);
   });
 });

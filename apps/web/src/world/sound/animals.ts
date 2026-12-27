@@ -34,6 +34,47 @@ export const createGulls: CreateVoice = (studio) => {
   };
 };
 
+/** Somebody in the meadow who has just remembered something. */
+export const createCows: CreateVoice = (studio) => {
+  const { context } = studio;
+  let next = -1;
+  return {
+    turn(now) {
+      if (next < 0) next = now + between(1, 4);
+      if (now < next) return;
+      next = now + between(8, 21);
+      const [pitch, lasts] = [between(104, 150), between(1.3, 2.3)];
+      const side = new StereoPannerNode(context, { pan: between(-0.6, 0.6) });
+      const throat = gainOf(studio, 0);
+      shape(throat.gain, now, [
+        [0.16, 0.3],
+        [lasts * 0.6, 0.42],
+        [lasts, 0.0001],
+      ]);
+      chain(throat, side, studio.out);
+      const cord = new OscillatorNode(context, { type: 'sawtooth', frequency: pitch });
+      cord.frequency.setValueAtTime(pitch * 0.82, now);
+      cord.frequency.linearRampToValueAtTime(pitch * 1.08, now + lasts * 0.35);
+      cord.frequency.linearRampToValueAtTime(pitch * 1.02, now + lasts * 0.7);
+      cord.frequency.linearRampToValueAtTime(pitch * 0.7, now + lasts);
+      // The mouth starts closed, "m", and opens, "u"
+      for (const [closed, open, loud] of [
+        [240, 430, 1],
+        [620, 940, 0.42],
+        [1900, 2300, 0.08],
+      ] as const) {
+        const mouth = filterOf(studio, 'bandpass', closed, 3.4);
+        mouth.frequency.setValueAtTime(closed, now);
+        mouth.frequency.linearRampToValueAtTime(open, now + lasts * 0.4);
+        mouth.frequency.linearRampToValueAtTime(closed, now + lasts);
+        chain(cord, mouth, gainOf(studio, loud), throat);
+      }
+      cord.start(now);
+      cord.stop(now + lasts);
+    },
+  };
+};
+
 /** Small birds in the trees: phrases of a few notes, and somebody who answers from another branch. */
 export const createBirds: CreateVoice = (studio) => {
   const { context } = studio;

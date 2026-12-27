@@ -7,10 +7,24 @@ import {
   soundIds,
   type SoundOfNow,
 } from '../domain/soundscape.ts';
-import { createBirds, createCrickets, createGulls } from './animals.ts';
+import { createBirds, createCows, createCrickets, createGulls } from './animals.ts';
 import { moments } from './moments.ts';
 import { createNoises } from './noise.ts';
-import { createClub, createCowbells, createParty } from './people.ts';
+import { createBagpipe, createClub, createCowbells, createParty } from './people.ts';
+import {
+  createAntenna,
+  createFurancho,
+  createHarbour,
+  createMill,
+  createPeople,
+  createSalon,
+  createShipyard,
+  createStadium,
+  createTraffic,
+  createWelding,
+  createWorkshop,
+} from './places.ts';
+import { openRecordings, type Recordings } from './recordings.ts';
 import type { CreateVoice, Voice } from './tools.ts';
 import {
   createFire,
@@ -35,10 +49,33 @@ const voices: Readonly<Record<SoundId, readonly [create: CreateVoice, loud: numb
   fire: [createFire, 0.9],
   cowbells: [createCowbells, 2.4],
   foghorn: [createFoghorn, 1.1],
+  welding: [createWelding, 1.4],
+  cows: [createCows, 1.7],
+  harbour: [createHarbour, 4.6],
+  shipyard: [createShipyard, 0.8],
+  traffic: [createTraffic, 1],
+  people: [createPeople, 2.3],
+  furancho: [createFurancho, 2.2],
+  bagpipe: [createBagpipe, 0.6],
+  stadium: [createStadium, 0.9],
+  mill: [createMill, 0.9],
+  antenna: [createAntenna, 0.36],
+  salon: [createSalon, 1.7],
+  workshop: [createWorkshop, 5],
 };
 const master = 0.7;
+/** What goes on and off at once needs a hand as fast as itself, in seconds. */
+const hands: Partial<Readonly<Record<SoundId, number>>> = { welding: 0.03 };
+const usualHand = 0.35;
 /** Below this nobody hears it: it is not worth working for. */
 const silence = 0.004;
+
+interface Speaking {
+  voice: Voice;
+  loud: number;
+  readonly gain: GainNode;
+  readonly side: StereoPannerNode;
+}
 
 export interface Sound {
   /** Where the visitor is, and what is happening there. A few times a second is enough. */
@@ -50,8 +87,8 @@ export interface Sound {
 }
 
 /**
- * The sound of the map, made on the spot: no file travels, and there is no licence to ask for. Every
- * voice is noise and pitches carved until they sound like the sea, the rain or a band far away.
+ * The sound of the map. What has been recorded is played; everything else is made on the spot, with noise
+ * and pitches carved until they sound like the sea, the rain or a band far away.
  */
 export function createSound(context: AudioContext): Sound {
   const out = new GainNode(context, { gain: 0 });
@@ -60,7 +97,11 @@ export function createSound(context: AudioContext): Sound {
   out.connect(roof).connect(context.destination);
   out.gain.setTargetAtTime(master, context.currentTime, 0.7);
   const noises = createNoises(context);
-  const speaking = new Map<SoundId, { voice: Voice; gain: GainNode; side: StereoPannerNode }>();
+  const speaking = new Map<SoundId, Speaking>();
+  let recordings: Recordings | null = null;
+  void (async () => {
+    recordings = await openRecordings(context);
+  })();
 
   /** A voice is made the first time that somebody can hear it. */
   function speak(id: SoundId) {
@@ -69,22 +110,39 @@ export function createSound(context: AudioContext): Sound {
     const gain = new GainNode(context, { gain: 0 });
     const side = new StereoPannerNode(context);
     gain.connect(side).connect(out);
-    const [create] = voices[id];
-    const one = { voice: create({ context, noises, out: gain }), gain, side };
+    const [create, loud] = voices[id];
+    const make = () => create({ context, noises, out: gain });
+    const isRecorded = recordings?.has(id) ?? false;
+    // Recordings come as loud as they have to be
+    const one: Speaking = isRecorded
+      ? { voice: {}, loud: 1, gain, side }
+      : { voice: make(), loud, gain, side };
     speaking.set(id, one);
+    if (isRecorded) {
+      void (async () => {
+        const recorded = await recordings?.loop(id, gain);
+        if (!recorded) one.loud = loud;
+        one.voice = recorded ?? make();
+      })();
+    }
     return one;
   }
 
   return {
     listen(listener, now) {
+      // A moment, to know what has been recorded
+      if (!recordings) return;
       const heard = listenFrom(listener, now);
       const { currentTime } = context;
       for (const id of soundIds) {
         const { volume, side } = heard[id];
         if (volume < silence && !speaking.has(id)) continue;
         const one = speak(id);
-        const [, loud] = voices[id];
-        one.gain.gain.setTargetAtTime(volume < silence ? 0 : volume * loud, currentTime, 0.35);
+        one.gain.gain.setTargetAtTime(
+          volume < silence ? 0 : volume * one.loud,
+          currentTime,
+          hands[id] ?? usualHand,
+        );
         one.side.pan.setTargetAtTime(side, currentTime, 0.35);
         if (volume >= silence) one.voice.turn?.(currentTime, volume);
       }
@@ -93,7 +151,9 @@ export function createSound(context: AudioContext): Sound {
       if (volume < silence) return;
       const place = new StereoPannerNode(context, { pan: side });
       place.connect(out);
-      moments[moment]({ context, noises, out: place }, Math.min(1, volume * strength * 1.4));
+      const loud = Math.min(1, volume * strength * 1.4);
+      if (recordings?.play(moment, place, loud)) return;
+      moments[moment]({ context, noises, out: place }, loud);
     },
     stop() {
       out.gain.setTargetAtTime(0, context.currentTime, 0.18);

@@ -85,6 +85,8 @@ By weight, each one within the budget:
 
 ### Sound
 
+- [x] Each view sounds like itself, and everything is ready for the recordings (`SND-04`): [why](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md)
+- [ ] The recordings: a key, `node tools/sound/record.ts`, and somebody who listens to them
 - [x] An ambience for each area, made by the browser and always off at first (`SND-01` to `03`): [why](../architecture/decisions/0022-sound-made-on-the-spot.md)
 - [ ] Borja listens to it with headphones, place by place, and says what does not convince him
 - [ ] Recordings for what has a throat: gulls, Copita, people. One month of the smallest plan of ElevenLabs that allows commercial use should be enough: about 6 USD for some 150 effects. The skill is installed. Every file keeps its prompt, date and licence next to it

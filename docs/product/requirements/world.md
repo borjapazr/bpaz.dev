@@ -72,8 +72,9 @@ The full list of places is in [World](../../design/world.md).
 
 ## Sound
 
-| Id     | Requirement                                           | Accepted when | Priority | From | Sketch |
-| ------ | ----------------------------------------------------- | ------------- | -------- | ---- | ------ |
-| SND-01 | Each area has its own sound and zoom brings it closer |               | Should   | [B]  | –      |
-| SND-02 | Starts muted, with a visible switch                   |               | Must     | [B]  | –      |
-| SND-03 | Own or CC0 audio, with its licence recorded           |               | Must     | [P]  | –      |
+| Id     | Requirement                                                                                                                   | Accepted when                                                                                                                                 | Priority | From | Sketch |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---- | ------ |
+| SND-04 | In each view one hears what is typical of it: who welds in the farm, the ropes in the harbour, the dryer in the hairdresser's | The loudest thing of each place is its own, on a computer, and among the first two on a phone. What is seen working is heard at the same time | Should   | [B]  | –      |
+| SND-01 | Each area has its own sound and zoom brings it closer                                                                         |                                                                                                                                               | Should   | [B]  | –      |
+| SND-02 | Starts muted, with a visible switch                                                                                           |                                                                                                                                               | Must     | [B]  | –      |
+| SND-03 | Own or CC0 audio, with its licence recorded                                                                                   |                                                                                                                                               | Must     | [P]  | –      |

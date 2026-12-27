@@ -39,4 +39,6 @@ export const cacheAndSecurity = {
   // These keep their name when they change
   '/world/**': cachedForADay,
   '/blueprint/**': cachedForADay,
+  // The recordings have a hash in their name, and their list does not
+  '/sounds/list.json': { headers: { 'cache-control': 'no-cache' } },
 } as const;
