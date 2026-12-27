@@ -1,0 +1,39 @@
+apps/web/src/world/scene/extend-material.ts
+  s_92ffe1b6ef2284::t_669b05ddf13b61 16-17,43-51
+apps/web/src/world/scene/fields.ts
+  s_92ffe1b6ef2284::t_92dc32fea756af 13,16,98
+apps/web/src/world/scene/life/traffic.ts
+  s_92ffe1b6ef2284::t_56d332c96bad66 16,18,68
+apps/web/src/world/scene/road-material.ts
+  s_92ffe1b6ef2284::t_7d1fbfdeeb1345 5,61
+apps/web/src/world/scene/street-light.ts
+  s_92ffe1b6ef2284::t_0f573fb2f534fb 1-64
+mise.toml
+  s_92ffe1b6ef2284::t_e80901de0ee955 62
+pnpm-lock.yaml
+  s_92ffe1b6ef2284::t_ad83c2c86f1018 432-434
+tools/world/package.json
+  s_92ffe1b6ef2284::t_a01f7a56d11ab6 12-13,16
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_0411aeedb71033 24,114,125-126
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_56841070ac2e31 53,231,271-281
+tools/world/src/light-streets.ts
+  s_92ffe1b6ef2284::t_0ad544b5fbd4f8 1-347
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "80a39b3be33bc56e8029d547f8f8448f1d621bae",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
