@@ -1,4 +1,4 @@
-/** Reads every article, checks it and writes one module that the website and the guardian share. */
+/** Reads every article, checks it and writes one module that the website and the assistant share. */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 

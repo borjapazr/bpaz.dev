@@ -1,15 +1,22 @@
 import type { Findable } from '@bpaz/content';
 import type { AskRequest, Locale } from '@bpaz/contracts';
 
-import type { Draft } from '../domain/grounding.ts';
+import type { Draft } from '../domain/draft.ts';
 
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
 }
 
-export interface LanguageModel {
-  write(request: AskRequest, sources: readonly Findable[]): Promise<{ draft: Draft; usage: Usage }>;
+export interface Written {
+  readonly draft: Draft;
+  /** What the writer looked up by itself, on top of what it was given. */
+  readonly found: readonly Findable[];
+  readonly usage: Usage;
+}
+
+export interface Writer {
+  write(request: AskRequest, sources: readonly Findable[]): Promise<Written>;
 }
 
 export interface Library {

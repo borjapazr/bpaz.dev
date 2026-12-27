@@ -8,7 +8,7 @@ One author, two applications and shared content. Borja asked for a monorepo, hex
 
 ## Decision
 
-pnpm and Turborepo. Folders are named after what the product does. Slices never import each other. Hexagonal inside the guardian only.
+pnpm and Turborepo. Folders are named after what the product does. Slices never import each other. Hexagonal inside the assistant only.
 
 ## Consequences
 

@@ -4,7 +4,7 @@ const numberFrom = (fallback: number) => z.coerce.number().positive().default(fa
 
 const schema = z.object({
   PORT: numberFrom(3001),
-  DATABASE_FILE: z.string().default('guardian.sqlite'),
+  DATABASE_FILE: z.string().default('assistant.sqlite'),
   /** `provider/model`. Without it, or without the key of its provider, Jen only searches. */
   JEN_MODEL: z.string().includes('/').optional(),
   JEN_INPUT_PRICE: numberFrom(0.1),

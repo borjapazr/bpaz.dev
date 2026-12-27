@@ -1,12 +1,7 @@
 import type { Findable } from '@bpaz/content';
 import type { Action, Answer } from '@bpaz/contracts';
 
-/** What a model gives back. It names its sources by id: it never writes an address. */
-export interface Draft {
-  readonly text: string;
-  readonly sourceIds: readonly string[];
-  readonly action?: Action | undefined;
-}
+import type { Draft } from './draft.ts';
 
 /**
  * Turns a draft into an answer only if it stands on something. A model can be wrong or be

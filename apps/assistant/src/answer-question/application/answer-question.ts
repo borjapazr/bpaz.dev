@@ -2,13 +2,13 @@ import { answerFromSearch, siteTexts } from '@bpaz/content';
 import type { Answer, AskRequest } from '@bpaz/contracts';
 
 import { groundedAnswer } from '../domain/grounding.ts';
-import type { Allowance, LanguageModel, Library } from './ports.ts';
+import type { Allowance, Writer, Library } from './ports.ts';
 
 interface Dependencies {
   readonly library: Library;
   readonly allowance: Allowance;
   /** Null when there is no key: Jen still works, with her search. */
-  readonly model: LanguageModel | null;
+  readonly writer: Writer | null;
   readonly onFailure: (error: unknown) => void;
 }
 
@@ -18,17 +18,17 @@ export type AnswerQuestion = (request: AskRequest, visitor: string) => Promise<A
 export function createAnswerQuestion({
   library,
   allowance,
-  model,
+  writer,
   onFailure,
 }: Dependencies): AnswerQuestion {
   return async (request, visitor) => {
     const sources = library.find(request.question, request.locale);
     const plain = answerFromSearch(request.question, sources, siteTexts[request.locale].jen);
-    if (!model || !allowance.canAsk(visitor)) return plain;
+    if (!writer || !allowance.canAsk(visitor)) return plain;
     try {
-      const { draft, usage } = await model.write(request, sources);
+      const { draft, found, usage } = await writer.write(request, sources);
       allowance.record(visitor, usage);
-      return groundedAnswer(draft, sources) ?? plain;
+      return groundedAnswer(draft, [...sources, ...found]) ?? plain;
     } catch (error) {
       onFailure(error);
       return plain;

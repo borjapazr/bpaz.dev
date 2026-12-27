@@ -36,7 +36,7 @@ Rules 1 and 2 are not left to the model. `answer-question/domain/grounding.ts` t
 
 \* From comparisons by third parties. Check the prices again before choosing: [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing). The estimate counts two calls per question, with 7,000 tokens in and 300 out each: more than what she uses today.
 
-To give her a voice: create a key with a **monthly limit** in the console of the provider, and put it in the `.env` of the guardian. Changing provider is changing `JEN_MODEL` and the key: see [`apps/guardian/.env.example`](../../apps/guardian/.env.example).
+To give her a voice: create a key with a **monthly limit** in the console of the provider, and put it in the `.env` of the assistant. Changing provider is changing `JEN_MODEL` and the key: see [`apps/assistant/.env.example`](../../apps/assistant/.env.example).
 
 **Not tried yet with a real model.** Before it goes out: forty questions in the three languages, below.
 
@@ -55,10 +55,10 @@ A visitor is a hash of their address with a salt that changes every day. **Neith
 
 ## Safety
 
-- Keys live only in the server, as variables of the guardian.
+- Keys live only in the server, as variables of the assistant.
 - The instructions hold no secrets. They are in a public repository.
 - What the model wants to do is checked with the same schemas as the buttons.
-- Only Caddy can reach the guardian, and it always writes the address of the visitor itself, so nobody can pretend to be someone else to skip the limits.
+- Only Caddy can reach the assistant, and it always writes the address of the visitor itself, so nobody can pretend to be someone else to skip the limits.
 
 ## Before she goes out: forty questions
 

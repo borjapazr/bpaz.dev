@@ -2,7 +2,7 @@
   "name": "@bpaz/contracts",
   "version": "0.0.0",
   "private": true,
-  "description": "Actions and types shared by the website and the guardian",
+  "description": "Actions and types shared by the website and the assistant",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
