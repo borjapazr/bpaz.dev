@@ -8,7 +8,6 @@ import {
   type MeshStandardMaterial,
   SRGBColorSpace,
   type Texture,
-  TextureLoader,
   Vector3,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -21,13 +20,13 @@ import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
 import { floodlit, litFromBelow } from './letters.ts';
 import { buildsItself } from './lp45.ts';
 import { oldPaving, oldStone, pavedTown } from './old-stone.ts';
+import { loadPicture } from './picture.ts';
 import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
 import { streetLight } from './street-light.ts';
 import { autumn, isWood } from './woods.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const pictures = new TextureLoader();
 
 /** Windows and lamps, and how much each one shines. Only at night. */
 export const nightMaterials = new Map<MeshLambertMaterial, number>();
@@ -85,7 +84,7 @@ function layPicture(
 }
 
 async function groundPicture(name: string): Promise<Texture> {
-  const picture = await pictures.loadAsync(`/world/${name}.avif`);
+  const picture = await loadPicture(`/world/${name}.avif`);
   picture.colorSpace = SRGBColorSpace;
   picture.anisotropy = sharpness;
   return picture;
