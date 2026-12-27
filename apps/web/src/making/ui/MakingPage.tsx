@@ -1,5 +1,6 @@
 import { type MakingId, makingIds, makingTexts, repository } from '@bpaz/content';
 import type { SpotId } from '@bpaz/contracts';
+import { Link } from '@tanstack/react-router';
 
 import { useLocale } from '../../shared/i18n/use-locale.ts';
 import { Chapters } from '../../shared/ui/Chapters.tsx';
@@ -19,13 +20,19 @@ const spots: Partial<Record<MakingId, SpotId>> = {
 
 /** How the site is made, for whoever looks under the bonnet. */
 export function MakingPage() {
-  const { title, lead, sections, code, story, lessons } = makingTexts[useLocale()];
+  const locale = useLocale();
+  const { title, lead, sections, article, code, story, lessons } = makingTexts[locale];
   return (
     <SheetPage view="land">
       <h1>{title}</h1>
       <p className="lead">{lead}</p>
       <Chapters ids={makingIds} sections={sections} spots={spots} />
       <ul className={styles['more']}>
+        <li>
+          <Link to="/$locale/writing/$slug" params={{ locale, slug: 'how-this-site-was-made' }}>
+            {article}
+          </Link>
+        </li>
         <li>
           <ExternalLink href={repository}>{code}</ExternalLink>
         </li>
