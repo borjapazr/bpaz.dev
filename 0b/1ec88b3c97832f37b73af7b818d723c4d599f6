@@ -1,0 +1,21 @@
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_cb7800515f10da 73,89
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_cb83c70cb3a78a 152-159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0b1ec88b3c97832f37b73af7b818d723c4d599f6",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
