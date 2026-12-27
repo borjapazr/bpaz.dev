@@ -10,7 +10,7 @@ from lib.piece import finish
 from lib.works import Works, ink
 
 RUBBLE = ink("#a08a6c")
-SALMON = ink("#d9a08c")
+SALMON = ink("#e6b09c")
 BLOCK = ink("#9a9b96")
 WINE = ink("#7a2136")
 PINK, BLUE, RED = ink("#e07aa8"), ink("#7a8fe0"), ink("#d8463a")

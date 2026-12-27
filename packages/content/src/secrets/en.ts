@@ -62,8 +62,8 @@ export const secrets: SecretTexts['en'] = {
   },
   granary: {
     name: 'The hórreo that walks',
-    riddle: 'In a clearing of the wood there is an hórreo that sleeps on its feet.',
-    how: 'In the clearing of the wood of Frades, behind the rest area. Press it once to wake it up, and again when it is on its feet.',
+    riddle: 'Between the wood and the road there is an hórreo that sleeps on its feet.',
+    how: 'In the meadow of Frades, between the wood and the road to the fiesta. Press it once to wake it up, and again when it is on its feet.',
     says: ['An hórreo has legs. It only needed somebody to tell it.', 'It is armed. With corn.'],
   },
   dinoseto: {

@@ -6,8 +6,8 @@ import math
 from lib.homestead import tyre
 from lib.works import Works, ink
 
-# Between the lane and the garden: its sides, its back and its front
-COURT = (35.3, 40.0, -15.5, -11.3)
+# Between the square and the river: its sides, its back and its front
+COURT = (29.7, 34.4, -9.1, -4.9)
 # As high as the hoop has to be for people of a metre and a bit
 HOOP = 2.05
 
@@ -114,7 +114,10 @@ def _ring(w: Works, level: float) -> None:
 
 
 def court(w: Works, level: float) -> None:
-    w.paving((LEFT, BACK), (RIGHT - LEFT, FRONT - BACK), level, ink("#a9a69c"), (1.17, 1.05))
+    # The meadow goes down towards the river, and the cement does not
+    middle, wide, deep = (BACK + FRONT) / 2, RIGHT - LEFT, FRONT - BACK
+    w.box((MIDDLE, level - 0.25, middle), (wide + 0.08, 0.46, deep + 0.08), ink("#8f8d86"))
+    w.paving((LEFT, BACK), (wide, deep), level, ink("#a9a69c"), (1.17, 1.05))
     _paint(w, level)
     _post(w, level)
     _ring(w, level)

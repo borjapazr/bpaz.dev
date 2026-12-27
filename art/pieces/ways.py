@@ -532,60 +532,6 @@ def beach_boardwalk(ground: Ground) -> None:
     board(-32.9, ground.at(-32.9, -43.9), -43.9, 0.1)
 
 
-def table(x: float, y: float, z: float, turn: float) -> None:
-    cos, sin = math.cos(turn), math.sin(turn)
-
-    def at(east: float, up: float, south: float):
-        return (x + east * cos + south * sin, y + up, z - east * sin + south * cos)
-
-    for south in (-0.18, 0, 0.18):
-        works.box(at(0, 0.44, south), (1.3, 0.04, 0.165), works.uneven(WOOD, 0.08), turn)
-    for south in (-0.52, 0.52):
-        works.box(at(0, 0.27, south), (1.3, 0.04, 0.2), works.uneven(WOOD, 0.08), turn)
-    for east in (-0.42, 0.42):
-        works.box(at(east, 0.25, 0), (0.06, 0.05, 1.16), DARK_WOOD, turn)
-        for south, lean in ((-0.27, 0.45), (0.27, -0.45)):
-            works.box(at(east, 0.2, south), (0.06, 0.5, 0.06), DARK_WOOD, turn, tilt=lean)
-
-
-def rest_area(ground: Ground) -> None:
-    """In Frades, at the end of the lane: tables under the oaks, a grill, water and two swings."""
-    for x, z, turn in ((35.6, -23.4, 0.1), (38.1, -22.9, -0.1), (40.2, -22.6, 0.05)):
-        table(x, ground.at(x, z) + 0.02, z, turn)
-    x, z = 34.7, -24.7
-    y = ground.at(x, z)
-    stone.box((x, y + 0.27, z), (1.1, 0.56, 0.6), GRANITE)
-    works.box((x, y + 0.57, z + 0.02), (0.9, 0.04, 0.44), IRON)
-    stone.box((x, y + 0.86, z - 0.24), (1.1, 0.66, 0.14), GRANITE)
-    stone.box((x, y + 1.4, z - 0.2), (0.4, 0.6, 0.3), GRANITE)
-    x, z = 41.6, -21.3
-    y = ground.at(x, z)
-    stone.box((x, y + 0.5, z), (0.34, 1.0, 0.3), GRANITE, 0.2)
-    stone.box((x, y + 1.03, z), (0.42, 0.08, 0.38), SLAB, 0.2)
-    works.post((x + 0.03, y, z + 0.4), 0.3, 0.26, SLAB, 0.3, sides=8)
-    works.ring((x + 0.03, y + 0.27, z + 0.4), 0, 0.24, WATER, each=0.25)
-    works.beam((x, y + 0.62, z + 0.14), (x + 0.02, y + 0.6, z + 0.32), 0.04, 0.04, IRON)
-    swings(41.6, -17.5, ground)
-
-
-def swings(x0: float, z0: float, ground: Ground) -> None:
-    y = ground.at(x0, z0)
-    for east in (-1.05, 1.05):
-        for south in (-0.5, 0.5):
-            works.beam((x0 + east, y, z0 + south), (x0 + east, y + 1.55, z0), 0.07, 0.07, RED)
-    works.beam((x0 - 1.15, y + 1.55, z0), (x0 + 1.15, y + 1.55, z0), 0.07, 0.07, RED)
-    for east, swing in ((-0.5, 0.12), (0.5, -0.2)):
-        for side in (-0.16, 0.16):
-            works.beam(
-                (x0 + east + side, y + 1.53, z0),
-                (x0 + east + side, y + 0.42, z0 + swing),
-                0.012,
-                0.012,
-                IRON,
-            )
-        works.box((x0 + east, y + 0.4, z0 + swing), (0.4, 0.035, 0.17), DARK_WOOD, tilt=swing)
-
-
 def fiesta_field(ground: Ground) -> None:
     """Where to leave the car: two ropes on some posts, and somebody will tell you to go on."""
     for z in (-15.5, -11.7):
@@ -611,7 +557,6 @@ observatory(land)
 letters_viewpoint(land)
 campus_landing(land)
 beach_boardwalk(land)
-rest_area(land)
 fiesta_field(land)
 export(
     "ways",

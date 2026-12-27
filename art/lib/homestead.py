@@ -13,6 +13,7 @@ from lib.works import Works, ink
 GRANITE = ink("#bcb6ab")
 WHITE = ink("#f1f3f2")
 GLASS = ink("#33454e")
+SLATS = ink("#e6e9e8")
 CLAY = (ink("#7c463a"), ink("#6e3d33"), ink("#88503f"), ink("#935c46"))
 SHEET = ink("#aab4bb")
 FIBRE = ink("#c2c0b8")
@@ -127,6 +128,66 @@ def tiled_roof(
         )
 
 
+def slate_roof(
+    works: Works,
+    wide: float,
+    deep: float,
+    eaves: float,
+    rise: float,
+    out: float = 0.2,
+    slate: tuple[float, float] = (0.24, 0.17),
+) -> None:
+    """Flat slates, each one half over the one below, with the ridge from east to west."""
+    run = deep / 2 + out
+    drop = rise * run / (deep / 2)
+    slope = math.hypot(run, drop)
+    rows, left, top = round(slope / slate[1]), -(wide / 2 + out * 0.7), eaves + rise + 0.05
+    greys = (ink("#6f777d"), ink("#7f878c"), ink("#656c73"), ink("#8b9296"))
+    for side in (-1, 1):
+
+        def spot(east: float, far: float, up: float, side: int = side):
+            down = far / slope
+            return (
+                east,
+                top - drop * down + up * run / slope,
+                side * (run * down + up * drop / slope),
+            )
+
+        def skin(corners: list, colour: Colour, side: int = side) -> None:
+            works.face(corners if side > 0 else corners[::-1], colour)
+
+        skin(
+            [
+                spot(at, far, -0.05)
+                for at, far in ((left, 0), (-left, 0), (-left, slope), (left, slope))
+            ],
+            WHITE,
+        )
+        for row in range(rows):
+            near, far = row * slope / rows, (row + 1) * slope / rows + 0.03
+            east = left - (slate[0] / 2 if row % 2 else 0)
+            while east < -left - 0.02:
+                start, end = max(left, east) + 0.004, min(-left, east + slate[0]) - 0.004
+                east += slate[0]
+                if end - start < 0.03:
+                    continue
+                shade = works.uneven(greys[works.random.integers(len(greys))], 0.12)
+                high = 0.026 + works.random.uniform(0, 0.006)
+                low = [spot(start, far, high), spot(end, far, high)]
+                skin([*low, spot(end, near, 0.008), spot(start, near, 0.008)], shade)
+                edge = [spot(start, far, 0), spot(end, far, 0)]
+                skin([*edge, *low[::-1]], tuple(value * 0.6 for value in shade))
+        for end in (-1, 1):
+            verge = [
+                spot(end * -left, 0, 0.03),
+                spot(end * -left, 0, -0.05),
+                spot(end * -left, slope, -0.05),
+                spot(end * -left, slope, 0.03),
+            ]
+            skin(verge if end < 0 else verge[::-1], greys[2])
+    works.box((0, top + 0.03, 0), (-2 * left, 0.05, 0.2), greys[2])
+
+
 def ribbed_roof(
     works: Works,
     wide: float,
@@ -164,7 +225,7 @@ def ribbed_roof(
                         spot(far, z1, one),
                     ]
                     works.face(
-                        skin if side < 0 else skin[::-1],
+                        skin if side > 0 else skin[::-1],
                         tuple(value * stain * (0.93 if part else 1) for value in shade),
                     )
         under = [
@@ -173,7 +234,7 @@ def ribbed_roof(
             (side * run, eaves + rise + 0.05 - drop, -start),
             (side * run, eaves + rise + 0.05 - drop, start),
         ]
-        works.face(under if side > 0 else under[::-1], tuple(value * 0.4 for value in colour))
+        works.face(under if side < 0 else under[::-1], tuple(value * 0.4 for value in colour))
     works.box(
         (0, eaves + rise + 0.1, 0),
         (0.26, 0.06, deep + out * 2 + 0.03),
@@ -190,24 +251,28 @@ def window(
     wide: float = 0.42,
     tall: float = 0.56,
     blind: float = 0.4,
-    stone: Colour = GRANITE,
+    stone: Colour | None = GRANITE,
     is_lit: bool = True,
+    slats_of: Colour = SLATS,
+    wood: Colour = WHITE,
 ) -> None:
-    """Glass, a white frame, a rolling blind half way and granite all round. `y` is its middle."""
+    """Glass, a frame, a rolling blind half way and granite all round. `y` is its middle."""
     # Dark glass by day. What is lit adds its light at night
     (lit if is_lit else works).box((x, y, z - 0.015), (wide, tall, 0.03), GLASS)
     for side in (-1, 0, 1):
-        works.box((x + side * (wide / 2 - 0.018), y, z + 0.012), (0.036, tall, 0.035), WHITE)
+        works.box((x + side * (wide / 2 - 0.018), y, z + 0.012), (0.036, tall, 0.035), wood)
     for level in (-1, 1):
-        works.box((x, y + level * (tall / 2 - 0.018), z + 0.012), (wide, 0.036, 0.035), WHITE)
+        works.box((x, y + level * (tall / 2 - 0.018), z + 0.012), (wide, 0.036, 0.035), wood)
     if blind > 0:
         slats = max(2, round(tall * blind / 0.05))
         for slat in range(slats):
             works.box(
                 (x, y + tall / 2 - (slat + 0.5) * tall * blind / slats, z + 0.022),
                 (wide - 0.05, tall * blind / slats - 0.008, 0.022),
-                works.uneven(ink("#e6e9e8"), 0.02),
+                works.uneven(slats_of, 0.02),
             )
+    if stone is None:
+        return
     for side in (-1, 1):
         works.box(
             (x + side * (wide / 2 + 0.05), y, z + 0.018),
@@ -244,6 +309,7 @@ def railing(
                 (x, level + 0.1 + tall / 2 - 0.03, z),
                 (0.034 if is_post else 0.012, tall - 0.06, 0.034 if is_post else 0.012),
                 IRON,
+                ends="none",
             )
             if is_post:
                 works.ball((x, level + tall + 0.07, z), (0.028, 0.032, 0.028), IRON, 4)

@@ -45,6 +45,8 @@ const looks = { ratio: 0.6, error: 0.0004 };
 const looksOf: Readonly<Record<string, typeof looks>> = {
   'grelos.glb': { ratio: 0.5, error: 0.00012 },
   'lp45.glb': { ratio: 0.4, error: 0.0015 },
+  // Thousands of flat stones and tiles, and three people who stand still
+  'village.glb': { ratio: 0.4, error: 0.001 },
   // Round people, who are seen from a few metres at most
   'carnival.glb': { ratio: 0.3, error: 0.003 },
   'san-juan.glb': { ratio: 0.2, error: 0.004 },

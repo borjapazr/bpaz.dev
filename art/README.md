@@ -44,7 +44,7 @@ It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Appl
 | `piece.py`     | Paint, export, and joining parts                                                                                                 |
 | `works.py`     | Straight things: boxes, beams, walls stone by stone, paving, and the ground of the map                                           |
 | `homestead.py` | A house of the countryside: curved tiles, windows, quoins, railings, corrugated sheets, pots in bloom, a tractor, bales of grass |
-| `frades/`      | The village, building by building: the house, the farm, the hairdresser's and the court                                          |
+| `frades/`      | The village, building by building: the house, the red one, the stable, the yard with its barn, the hairdresser's and the court   |
 | `somebody.py`  | People with joints, as Borja has them: a face, hair, arms with sleeves, trousers, and how to sew something on a surface          |
 | `living.py`    | Cows and people, sculpted as volumes. A person is three colours and a `Pose`                                                     |
 | `solid.py`     | How to sculpt a volume                                                                                                           |

@@ -2,13 +2,13 @@ import type { Point3 } from '../camera.ts';
 import { smoothstep } from '../entrance/timeline.ts';
 
 /**
- * An hórreo stands on legs, so it only needed a reason. It gets up, goes round its clearing in the wood
- * and comes back to its place, as if nothing had happened.
+ * An hórreo stands on legs, so it only needed a reason. It gets up, goes round its meadow, between the
+ * wood and the road, and comes back to its place, as if nothing had happened.
  */
-export const clearing = { x: 38, y: 4.6, z: -26.6 } as const;
+export const clearing = { x: 68.2, y: 6.01, z: -25.4 } as const;
 /** How far from the middle it goes, to the east and to the south. */
-const lap = { east: 2.9, south: 1.75 } as const;
-/** Where it looks when it is at rest: to the south, towards who comes along the lane. */
+const lap = { east: 1.6, south: 1.75 } as const;
+/** Where it looks when it is at rest: to the south, towards who comes along the road. */
 const home = { angle: Math.PI * 0.5 } as const;
 
 /** Its hips, from the middle of its floor. */

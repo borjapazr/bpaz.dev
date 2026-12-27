@@ -60,8 +60,8 @@ export const secrets: SecretTexts['gl'] = {
   },
   granary: {
     name: 'O hórreo que camiña',
-    riddle: 'Nun claro da fraga hai un hórreo que dorme de pé.',
-    how: 'No claro da fraga de Frades, detrás da área de descanso. Prémeo unha vez para espertalo e outra cando estea de pé.',
+    riddle: 'Entre a fraga e a estrada hai un hórreo que dorme de pé.',
+    how: 'No prado de Frades, entre a fraga e a estrada da verbena. Prémeo unha vez para espertalo e outra cando estea de pé.',
     says: ['Un hórreo ten patas. Só faltaba que alguén llo dixese.', 'Vai armado. Con millo.'],
   },
   dinoseto: {

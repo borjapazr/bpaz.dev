@@ -4,7 +4,7 @@ import { add, mix } from '../vector.ts';
 import { handOf, type Mark, type Part, type Pose, rehearse, type Stance } from './pose.ts';
 
 /** The middle of the back line of the court, as `art/lib/frades/court.py` builds it. */
-export const court = { x: 37.65, y: 4.645, z: -15.5, wide: 4.7, deep: 4.2 } as const;
+export const court = { x: 32.05, y: 4.695, z: -9.1, wide: 4.7, deep: 4.2 } as const;
 /** The ring, from that point. */
 export const hoop: Point3 = { x: 0, y: 2.05, z: 0.69 };
 export const ballRadius = 0.085;

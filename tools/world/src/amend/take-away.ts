@@ -121,7 +121,8 @@ export function takeAway(document: Document, file: string): number {
   return count;
 }
 
-const plants = /^(?:hierba|árboles|rocas)$/;
+/** Grass, trees, rocks, hedges and the hydrangeas of the village. */
+const plants = /^(?:hierba|árboles|rocas|lejanía|vida da aldea)$/;
 
 interface Works {
   /** What the ground has gone up there. Less than zero, if it has been dug. */
