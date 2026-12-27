@@ -23,6 +23,8 @@ const total = (from: number, to?: number) =>
 
 /** What moves on its own, which comes when the map is complete. */
 const moving = ['boats', 'buoys', 'vehicles'];
+/** Who lives in the sea, and comes up now and then. */
+const hidden = ['sea-life'];
 
 /** The corn is always there: it is part of the fields, that go with the year. */
 const seasonal = festivalIds.filter((id) => id !== 'corn');
@@ -30,14 +32,22 @@ const seasonal = festivalIds.filter((id) => id !== 'corn');
 describe('the layers of the world', () => {
   it('are exactly the files that are published', () => {
     const published = readdirSync(folder).filter((name) => name.endsWith('.glb'));
-    const known = [...layers.map(({ file }) => file), ...moving, 'cornfield', ...seasonal].map(
-      (file) => `${file}.glb`,
-    );
+    const known = [
+      ...layers.map(({ file }) => file),
+      ...moving,
+      ...hidden,
+      'cornfield',
+      ...seasonal,
+    ].map((file) => `${file}.glb`);
     expect(known.toSorted()).toEqual(published.toSorted());
   });
 
   it('are followed by something light that moves', () => {
     expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(75);
+  });
+
+  it('and by what the sea hides', () => {
+    expect(hidden.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(85);
   });
 
   it('and each festival is a small file of its own (LIF-02)', () => {

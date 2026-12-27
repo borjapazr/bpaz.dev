@@ -9,7 +9,7 @@ import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
 import { createFields, type Fields } from './fields.ts';
 import type { Hours } from './hours.ts';
-import { createLife } from './life/create-life.ts';
+import { createLife, type Life } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
 import type { Mood } from './moods.ts';
 
@@ -32,6 +32,7 @@ interface Options {
   readonly calm: boolean;
   /** Too slow to show anything that moves. */
   readonly isOverwhelmed: () => boolean;
+  readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
   /** Something has come or gone: the light, the shadows and the picture are old. */
@@ -72,6 +73,7 @@ export function createInhabitants({
   buoys,
   calm,
   isOverwhelmed,
+  bringCreatures,
   prepare,
   onArrival,
 }: Options): Inhabitants {
@@ -80,7 +82,8 @@ export function createInhabitants({
   const festivals = new Map<FestivalId, Promise<Moving>>();
   let sea: Moving | null = null;
   let fields: Fields | null = null;
-  let life: Moving | null = null;
+  let life: Life | null = null;
+  let creatures: Moving | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
@@ -111,6 +114,7 @@ export function createInhabitants({
     for (const object of one.objects) scene.add(object);
   }
 
+  const everybody = () => [sea, fields, life, creatures, celebrated];
   const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
 
   async function celebrate(): Promise<void> {
@@ -161,6 +165,10 @@ export function createInhabitants({
         fields.goTo(dayOnTheMap());
         settle(fields);
       });
+      void bring('what lives in the sea', async () => {
+        creatures = await ready(bringCreatures((seconds) => life?.boatsIn(seconds) ?? [], isStill));
+        settle(creatures);
+      });
       void celebrate();
       if (isStill) return;
       void bring('its traffic', async () => {
@@ -180,10 +188,10 @@ export function createInhabitants({
       if (isTime) void celebrate();
     },
     paint(mood) {
-      for (const one of [sea, fields, life, celebrated]) one?.paint(mood);
+      for (const one of everybody()) one?.paint(mood);
     },
     move(elapsed, seconds) {
-      for (const one of [sea, fields, life, celebrated]) one?.move(elapsed, seconds);
+      for (const one of everybody()) one?.move(elapsed, seconds);
     },
     leave() {
       hasLeft = true;

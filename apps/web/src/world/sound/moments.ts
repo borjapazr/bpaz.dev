@@ -1,7 +1,8 @@
+import type { MomentId } from '../domain/soundscape.ts';
 import { between, burst, chain, filterOf, gainOf, shape, type Studio } from './tools.ts';
 
 /** Twelve tons of granite on the ground: a blow that is felt more than heard, and then some pebbles. */
-export function dropStone(studio: Studio, loud: number): void {
+function dropStone(studio: Studio, loud: number): void {
   const at = studio.context.currentTime + 0.01;
   const body = new OscillatorNode(studio.context, { frequency: 70 });
   body.frequency.setValueAtTime(74, at);
@@ -43,3 +44,52 @@ export function dropStone(studio: Studio, loud: number): void {
     );
   }
 }
+
+/** A whale that breathes: a big pipe that empties at once, and drops that fall. */
+function breathe(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const air = gainOf(studio, 0);
+  shape(air.gain, at, [
+    [0.12, loud * 1.1],
+    [0.5, loud * 0.5],
+    [1.6, 0.0001],
+  ]);
+  const pipe = filterOf(studio, 'bandpass', 620, 0.9);
+  pipe.frequency.setValueAtTime(980, at);
+  pipe.frequency.exponentialRampToValueAtTime(380, at + 1.2);
+  chain(burst(studio, 'pink', { at, lasts: 1.65 }), pipe, air, studio.out);
+
+  const drops = gainOf(studio, 0);
+  shape(drops.gain, at + 0.35, [
+    [0.3, loud * 0.16],
+    [1.7, 0.0001],
+  ]);
+  chain(
+    burst(studio, 'white', { at: at + 0.35, lasts: 1.75 }),
+    filterOf(studio, 'highpass', 2600),
+    drops,
+    studio.out,
+  );
+}
+
+/** A dolphin that goes back into the water. */
+function splash(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const water = gainOf(studio, 0);
+  shape(water.gain, at, [
+    [0.012, loud * 0.7],
+    [0.08, loud * 0.28],
+    [0.55, 0.0001],
+  ]);
+  const surface = filterOf(studio, 'bandpass', 1500, 0.6);
+  surface.frequency.setValueAtTime(2300, at);
+  surface.frequency.exponentialRampToValueAtTime(700, at + 0.4);
+  chain(burst(studio, 'white', { at, lasts: 0.6 }), surface, water, studio.out);
+}
+
+/** What is heard once, when it happens. */
+export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
+  stone: dropStone,
+  breath: breathe,
+  splash,
+};

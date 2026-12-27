@@ -297,12 +297,19 @@ export function runWorld({
   const tops = createHeightMap(groundArea);
   const halo = createHalo(ground);
   let hearing: Hearing | null = null;
+  const onScreen = new Vector3();
   const secrets = createSecrets({
     ground,
     tops,
     dust,
     calm,
     hearing: () => hearing,
+    isSeen({ x, z }) {
+      const { x: across, y: down, z: away } = onScreen.set(x, 1, z).project(camera);
+      const right = 1 - (covered.right / canvas.clientWidth) * 2;
+      const bottom = (covered.bottom / canvas.clientHeight) * 2 - 1;
+      return away < 1 && across > -0.95 && across < right && down > bottom && down < 0.9;
+    },
     onSecret,
   });
   scene.add(halo.group, dust.cloud);
@@ -354,6 +361,7 @@ export function runWorld({
     buoys,
     calm,
     isOverwhelmed: () => pace.overwhelmed,
+    bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
     onArrival: paint,

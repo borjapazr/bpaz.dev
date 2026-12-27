@@ -1,30 +1,37 @@
 import type { Group } from 'three';
 
 import { loadModel } from '../load-layer.ts';
-import { createBoats } from './boats.ts';
+import { type Boats, createBoats } from './boats.ts';
 import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
 import { loadRoutes } from './routes.ts';
 import { createTraffic } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
 
+export interface Life extends Moving {
+  /** Where the boats will be, so many seconds from now: at sea there are turns. */
+  readonly boatsIn: Boats['whereIn'];
+}
+
 /**
  * Everything that moves on its own. It comes last, when the map is complete, and weighs as much as
  * a picture: without it the map is still, and that is all.
  */
-export async function createLife(turbinesLayer: Group | null): Promise<Moving> {
+export async function createLife(turbinesLayer: Group | null): Promise<Life> {
   const [routes, vehicles, boats] = await Promise.all([
     loadRoutes(),
     loadModel('vehicles'),
     loadModel('boats'),
   ]);
+  const fleet = createBoats(boats, routes);
   const everything: readonly Moving[] = [
     createTraffic(vehicles, routes),
-    createBoats(boats, routes),
+    fleet,
     createGulls(),
     ...(turbinesLayer ? [createTurbines(turbinesLayer)] : []),
   ];
   return {
+    boatsIn: (seconds) => fleet.whereIn(seconds),
     objects: everything.flatMap(({ objects }) => objects),
     paint(mood) {
       for (const one of everything) one.paint(mood);
