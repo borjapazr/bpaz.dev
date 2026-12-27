@@ -128,6 +128,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Movement
 
+- **A straight piece that will bend needs all of its joints.** The arms of the octopus are modelled straight and curl on the map. The tool that makes pieces lighter saw a cone, kept its two ends and threw the rest away: on the map there were eight shards of glass. What a piece will do has to be known by whoever packs it: `jointed`, in `optimise.ts`.
+- **A place that was free may be taken now.** Whale and octopus came with their places from the sketch, and two of them were where the buoys of future articles will be. Nobody would have seen it until the seventh article. Now each place has a test against all the buoys, also the ones that do not exist yet.
+
 - **Packing takes the joints away.** Each part comes out centred on itself, so an arm turned round its middle and the elbow was loose. Copita had been running like that, and at her speed nobody had noticed. `hinge` gives each part its joint back, and the joints are written where the piece is modelled.
 
 - **What measures itself can undo what has just started.** The camera set off towards a buoy, the card told its size a moment later, and the general view was put back in its place. Whoever corrects a position has to know first if somebody is already going somewhere: `helm.isStill`. It came back with the compass, on slow machines only, and the journey of Safari saw it.
