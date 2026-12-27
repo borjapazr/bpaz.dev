@@ -22,7 +22,7 @@ const total = (from: number, to?: number) =>
   layers.slice(from, to).reduce((sum, { weight }) => sum + weight, 0);
 
 /** What moves on its own, which comes when the map is complete. */
-const moving = ['boats', 'buoys', 'herd', 'people', 'vehicles'];
+const moving = ['boats', 'buoys', 'herd', 'mr-mars', 'neighbours', 'people', 'vehicles'];
 /** Who lives in the sea, who comes at night, and Mauro, who is not always there. */
 const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 /** What some films left. Each one comes when somebody is near, and the dinosaur always. */
@@ -46,7 +46,7 @@ describe('the layers of the world', () => {
   });
 
   it('are followed by something light that moves', () => {
-    expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(140);
+    expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(180);
   });
 
   it('and by what the map hides', () => {

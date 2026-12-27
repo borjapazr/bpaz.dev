@@ -114,7 +114,7 @@ The village is laid out as it is, and as the eighteenth sketch had it: the house
 
 ## What moves
 
-It comes last, when the map is complete, and weighs some 110 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
+It comes last, when the map is complete, and weighs some 180 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
 
 - **43 cars, two trucks, a van and the line 1 bus.** Each one goes on the right, gives way to the shape of the roundabouts and keeps its distance with whoever is in front, from any route. The bus stops at Frades, Plexus, Vigo, Ordes and Arteixo, in the order of a career. At night they have lights.
 - **Six neighbours who walk**: two on the promenade of A Coruña, and one in the Obradoiro, in the Alameda of Ordes, in the square of Vigo and along the road of Frades. When it rains they open their umbrellas and walk faster.
@@ -123,6 +123,8 @@ It comes last, when the map is complete, and weighs some 110 KB. Without it the 
 - **At night**, now and then: a saucer over the meadow of Frades, a bike across the moon, seven lights on the footbridge of the lighthouse and a goblin with a red hat. See [Secrets](experience.md#secrets).
 - **Five wind turbines**, with the wind that there is: half a minute for a turn, and three times faster in a storm.
 - **Seagulls** over the lighthouse, Vigo and the Tower. At night they sleep, and in a storm too.
+- **Mr. Mars**, on his piece of Mars. He looks around until somebody comes, and then he waves, with the slow arms of who lives with less gravity.
+- **Who is busy**: four customers in the furancho, somebody who fishes from the jetty and a scarecrow in the orchard. The wheel of the mill turns with the river, a boat goes up and down the canyons of the Sil, three surfers wait for a wave in the Orzán and there is a match in Riazor. When it rains hard, neither match nor surf.
 - **Copita**, who was there from before.
 - **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat.
 - **Mauro**, his brother, some days. By day they play at the hoop, or he makes horns behind Borja's head, or he has found the hose of the stable. On clear nights they have a duel with two pipes from the workshop. If somebody opens the card of Borja while he plays, both of them run home.

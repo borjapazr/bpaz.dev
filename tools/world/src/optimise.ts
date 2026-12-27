@@ -59,6 +59,9 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'mauro.glb': { ratio: 0.22, error: 0.004 },
   'explorer.glb': { ratio: 0.3, error: 0.003 },
   'fighter.glb': { ratio: 0.3, error: 0.003 },
+  'mr-mars.glb': { ratio: 0.18, error: 0.01 },
+  // From one end of the map to the other: a thousandth of that is as tall as a person
+  'neighbours.glb': { ratio: 0.2, error: 0.00006 },
   // Seen from the shore. An arm of the octopus is mostly suckers
   'sea-life.glb': { ratio: 0.3, error: 0.0025 },
 };
@@ -66,6 +69,7 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
 /** Parts that lose more, or less, than the piece they belong to. His hair is two hundred cones. */
 const looksOfPart: Readonly<Record<string, typeof looks>> = {
   'borja.glb move_head': { ratio: 0.12, error: 0.004 },
+  'neighbours.glb move_surfer': { ratio: 0.16, error: 0.012 },
 };
 
 /** Straight here, and they curl on the map: every ring of their points is a joint, and none may go. */
