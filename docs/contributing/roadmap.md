@@ -60,7 +60,8 @@ By weight, each one within the budget:
 - [x] One buoy on the map for each article, with its emblem (`TRN-01` to `03`)
 - [x] Traffic, boats and seagulls
 - [x] Whale, dolphins, octopus and Nautilus, with turns at sea (`LIF-05`)
-- [ ] People and animals that walk (`LIF-04`)
+- [x] Neighbours who walk, with their umbrellas (`LIF-04`)
+- [ ] Animals that move: cows, sheep and cats (`LIF-04`)
 - [x] Real hour, weather and moon, that can be changed by hand (`LIF-01`)
 - [x] The festivals of the year, each on its days or on demand (`LIF-02`)
 - [x] The corn grows with the calendar, and the vines lose their leaves (`LIF-01`)
@@ -86,7 +87,7 @@ The final trailer with the new pieces, and driving the tractor. For other agents
 
 ## What is missing from the sketch
 
-Nobody should miss these without knowing: people and animals that walk. All of them are above.
+Nobody should miss these without knowing: animals that move, and Borja's walk. All of them are above.
 
 ## Risks
 
