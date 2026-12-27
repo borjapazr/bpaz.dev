@@ -1,0 +1,35 @@
+apps/web/src/world/scene/baked-light.ts
+  s_92ffe1b6ef2284::t_5b82fd867e3952 1-13
+apps/web/src/world/scene/extend-material.ts
+  s_92ffe1b6ef2284::t_a7bde9f1c263d5 1-37
+apps/web/src/world/scene/granite.ts
+  s_92ffe1b6ef2284::t_b7d38ff863f6e1 1-49
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_55dbe541e0e265 5,18-20,75,86,90,92-95,97,106,108
+apps/web/src/world/scene/moods.ts
+  s_92ffe1b6ef2284::t_1119b472eceac0 12-13,22,25,30,36,39,44
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_1891b98209478f 199-201
+apps/web/src/world/scene/sea.ts
+  s_92ffe1b6ef2284::t_7222741f192738 1,4,8,16-21,25-26,36,38,41-43,46-51,62-63,78-90,100-101,104
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_00095b7bbb04a7 112-113
+apps/web/src/world/layers.ts
+  s_92ffe1b6ef2284::t_5540d95a95e72c 15,18-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2fcb3a17ec50bfb4252e589c646266730931b655",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
