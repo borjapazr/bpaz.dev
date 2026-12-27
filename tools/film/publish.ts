@@ -2,6 +2,8 @@
  * From the master to what is in the repository: the trailer, light enough for the web, and a preview
  * without sound, because GitHub does not play the videos of a README.
  *
+ * It also takes the pictures of the README that come from the film.
+ *
  * Usage: `node tools/film/publish.ts`, after `edit.ts`. It needs `ffmpeg`.
  */
 import { execFile } from 'node:child_process';
@@ -79,6 +81,33 @@ async function makePreview(stills: string): Promise<void> {
     .toFile(path.join(media, 'trailer-preview.webp'));
 }
 
+/** Pictures of the README that a visitor has to earn: which shot, at what second, and their name. */
+const stills = [
+  ['cows', 2.1, 'cows'],
+  ['letters', 1.25, 'letters'],
+  ['whale', 2, 'whale'],
+  ['bikes', 0.4, 'bikes'],
+  ['tractor', 3.2, 'tractor'],
+] as const;
+
+/** From the shots and not from the master: there they have no words on top. */
+function takeStills(): Promise<unknown> {
+  return Promise.all(
+    stills.map(async ([shot, second, name]) => {
+      const film = `art/build/film/${shot}.mp4`;
+      const args = ['-ss', String(second), '-i', film, '-frames:v', '1', '-f', 'image2pipe'];
+      const { stdout } = await run('ffmpeg', ['-loglevel', 'error', ...args, '-c:v', 'png', '-'], {
+        encoding: 'buffer',
+        maxBuffer: 2 ** 26,
+      });
+      await sharp(stdout)
+        .resize({ width: 1440 })
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toFile(path.join(media, `${name}.jpg`));
+    }),
+  );
+}
+
 const folder = await mkdtemp(path.join(tmpdir(), 'film-'));
-await Promise.all([makeTrailer(path.join(folder, 'pass')), makePreview(folder)]);
+await Promise.all([makeTrailer(path.join(folder, 'pass')), makePreview(folder), takeStills()]);
 await rm(folder, { recursive: true });

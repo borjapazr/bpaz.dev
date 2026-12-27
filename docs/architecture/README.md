@@ -74,7 +74,7 @@ The drawing and Jen live in `routes/$locale.tsx`, above the pages. When a visito
 
 ## Pages are files
 
-The 72 pages are written once, when building, as plain HTML with their full text. Only `/` needs a server: it reads the language of the browser and redirects, or answers with a profile if it is a terminal.
+The 81 pages are written once, when building, as plain HTML with their full text. Only `/` needs a server: it reads the language of the browser and redirects, or answers with a profile if it is a terminal.
 
 | Address                          | Shows                                             |
 | -------------------------------- | ------------------------------------------------- |

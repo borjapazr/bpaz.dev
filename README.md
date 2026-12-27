@@ -23,8 +23,8 @@
 </p>
 
 <p>
-  <a href="#-the-idea">The idea</a> ·
   <a href="#-the-film">The film</a> ·
+  <a href="#-the-idea">The idea</a> ·
   <a href="#-have-a-look">Have a look</a> ·
   <a href="#-run-it">Run it</a> ·
   <a href="#-how-it-is-built">How it is built</a> ·
@@ -34,8 +34,17 @@
 
 </div>
 
+## 🎬 The film
+
+<div align="center">
+<a href="docs/media/trailer.mp4">
+  <img alt="Trailer: the home page draws itself, its light finds a coloured country under the lines, and somebody presses the button. Five agents build Galicia, a whale says goodbye, a tractor leaves two lines of fire, four bikes cross in front of the sun and the night falls on bpaz.dev" src="docs/media/trailer-preview.webp" width="820">
+</a>
+<p><sub>🔊 Press it to watch the whole minute, with sound. Every frame is the site itself, the tune is our own and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
+</div>
+
 > [!NOTE]
-> Under construction, in the open. The website and the map work; the first version is not published yet.
+> The first version is ready and waits for its server. Until [bpaz.dev](https://bpaz.dev) is on the air, everything you see here runs on your computer with [three commands](#-run-it).
 
 ## 🐦 The idea
 
@@ -55,37 +64,32 @@ Press one button and you are inside. **The land is who I am**: the village I com
 | 🤝  | **Other agents are welcome.** MCP, A2A, AG-UI and WebMCP, every page in Markdown, and a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp`        |
 | 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                        |
 
-## 🎬 The film
-
-<div align="center">
-<a href="docs/media/trailer.mp4">
-  <img alt="Trailer: a drawing of Galicia builds itself and becomes a coloured 3D model. Press to see it with sound" src="docs/media/trailer-preview.webp" width="820">
-</a>
-<p><sub>🔊 Press it to watch it whole, with sound. Edited with <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a>.</sub></p>
-</div>
-
 ## 👀 Have a look
 
 <table>
   <tr>
-    <td width="50%"><img alt="The home page: a blue drawing on white paper, with a circle of light where the world is coloured" src="docs/media/home.jpg"></td>
-    <td width="50%"><img alt="His career on a sheet of paper. While Plexus is read, the light of the drawing is on its building" src="docs/media/reading.jpg"></td>
+    <td width="50%" valign="top"><img alt="The home page: a blue drawing on white paper. A cone of yellow light leaves the lighthouse, and where it falls the drawing is a coloured town" src="docs/media/home.jpg"><br/><sub><b>The home page.</b> The light follows you, and what it touches is real</sub></td>
+    <td width="50%" valign="top"><img alt="His career on a sheet of paper. While Plexus is read, the light of the drawing is on its building" src="docs/media/reading.jpg"><br/><sub><b>Reading.</b> The light goes to the place that each paragraph talks about</sub></td>
   </tr>
   <tr>
-    <td><img alt="The whole map from the southwest, with the list of its places and the buoys at sea" src="docs/media/world.jpg"></td>
-    <td><img alt="Borja in his square, next to a stone fountain, saying hello, with Copita, his white dog" src="docs/media/square.jpg"></td>
+    <td width="50%" valign="top"><img alt="The whole map from the southwest, with a card that offers a guided tour, the secrets and the list of places" src="docs/media/world.jpg"><br/><sub><b>The whole country</b>, with its hour, its weather and its season</sub></td>
+    <td width="50%" valign="top"><img alt="Borja in his square, next to a stone fountain, saying hello, with Copita, his white dog" src="docs/media/square.jpg"><br/><sub><b>Frades.</b> Borja says hello. If nobody comes, he goes for a walk with Copita</sub></td>
   </tr>
   <tr>
-    <td><img alt="The name on the hill at sunset. Somebody has pushed three of its stone letters, and Jen says: it weighs twelve tons and falls with one finger, like some systems in production" src="docs/media/letters.jpg"></td>
-    <td><img alt="An octopus comes up in the ría, in front of the lighthouse. Jen says: eight arms and a single main thread, that is why it blocks" src="docs/media/sea.jpg"></td>
+    <td width="50%" valign="top"><img alt="Seven cows, brown and black and white, graze in a meadow with stone walls. The oaks behind are orange" src="docs/media/cows.jpg"><br/><sub><b>November.</b> The oaks turn, and the cows look at who comes</sub></td>
+    <td width="50%" valign="top"><img alt="The tail of a whale comes out of the sea in front of the lighthouse, with the name on the hill behind" src="docs/media/whale.jpg"><br/><sub><b>The sea is the blog.</b> A buoy for each article, and more than buoys</sub></td>
   </tr>
   <tr>
-    <td><img alt="A stop of the guided visit at sunset: a stone tavern with its vines, and a card that says what it is and why it is on the map" src="docs/media/visit.jpg"></td>
-    <td><img alt="An old parchment over the map, with a riddle for each secret and the answer on its back" src="docs/media/parchment.jpg"></td>
+    <td width="50%" valign="top"><img alt="The name in stone on a hill at sunset. The R lies on the ground, the O is falling and the A begins to lean" src="docs/media/letters.jpg"><br/><sub><b>Do not touch.</b> They weigh twelve tons and fall with one finger</sub></td>
+    <td width="50%" valign="top"><img alt="Four people on bikes fly in front of a pink sun, over the lighthouse and the sea" src="docs/media/bikes.jpg"><br/><sub><b>One of the fifteen secrets.</b> Nobody on the map will tell you</sub></td>
   </tr>
   <tr>
-    <td><img alt="Christmas in Vigo at night: a tree of lights, arches over the street and a big wheel" src="docs/media/christmas.jpg"></td>
-    <td><img alt="LP45, the nightclub of Ordes, lit in pink. It builds itself when the night comes" src="docs/media/night.jpg"></td>
+    <td width="50%" valign="top"><img alt="A stop of the guided visit at sunset: a stone tavern with its vines, and a card that says what it is and why it is on the map" src="docs/media/visit.jpg"><br/><sub><b>The guided visit</b>: fourteen stops, from noon to night</sub></td>
+    <td width="50%" valign="top"><img alt="An old parchment over the map, with a riddle for each secret and the answer on its back" src="docs/media/parchment.jpg"><br/><sub><b>The parchment</b>, for who gives up</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img alt="LP45, the nightclub of Ordes, lit in pink, with a big record on its corner" src="docs/media/night.jpg"><br/><sub><b>LP45</b> no longer exists. Here it builds itself every night</sub></td>
+    <td width="50%" valign="top"><img alt="Night in the village. Two lines of fire cross the road, and a neighbour with a hat looks at them" src="docs/media/tractor.jpg"><br/><sub><b>The tractor of the square</b>, a moment after reaching 88</sub></td>
   </tr>
 </table>
 
@@ -143,8 +147,8 @@ A monorepo that says what it is about before what it is made with:
 apps/web/src/        home · writing · about · making · blueprint · world · assistant · agents · terminal
 apps/assistant/src/   answer-question · limit-usage         (domain · application · adapters)
 packages/            contracts · content · map-data
-tools/               world · pictures · guard
-art/                 pieces · textures · world                   (Blender, in Python)
+tools/               world · film · pictures · agents · guard
+art/                 pieces · textures · world · lib             (Blender, in Python)
 ```
 
 - **Vertical slices.** Each folder is something a visitor can do. They do not import each other, and the build breaks if they try.
@@ -183,6 +187,8 @@ art/                 pieces · textures · world                   (Blender, in 
 - [x] The light that goes to what is read, and a buoy for each article
 - [x] People who walk, the colours of the seasons and a few secrets
 - [x] A guided visit, and a parchment for who gives up on the secrets
+- [x] Cows that look at you, woods that turn in October, and the last secrets
+- [x] The film
 - [ ] The first two articles, written and waiting for Borja to read them
 - [ ] First version on the air
 
