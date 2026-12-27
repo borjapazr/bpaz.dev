@@ -17,13 +17,19 @@
 
 .name path {
   fill: var(--ink);
+  animation: fill 0.55s ease-out both;
+}
+
+/* Sharp corners: they are what tells a letter that is cut from one that is written */
+.name .line {
+  fill: none;
   stroke: var(--ink);
-  stroke-width: 2.4px;
+  stroke-width: 0;
   stroke-dasharray: 1;
-  stroke-linejoin: round;
-  animation:
-    trace 1.05s cubic-bezier(0.5, 0, 0.3, 1) both,
-    fill 0.55s ease-out both;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 8;
+  animation-name: trace, leave;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1), ease-in;
   vector-effect: non-scaling-stroke;
 }
 
@@ -42,8 +48,16 @@
   from {
     fill-opacity: 0;
   }
+}
+
+/* Once it is filled, the line would only make the letter fatter */
+@keyframes leave {
+  from {
+    stroke-width: 1.8px;
+  }
 
   to {
+    stroke-opacity: 0;
     stroke-width: 0;
   }
 }
