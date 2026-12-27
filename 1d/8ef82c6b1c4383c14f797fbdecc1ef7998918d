@@ -1,0 +1,65 @@
+apps/web/src/world/domain/code.test.ts
+  s_92ffe1b6ef2284::t_8fdf59ac054c3d 1-22
+apps/web/src/world/domain/code.ts
+  s_92ffe1b6ef2284::t_d3648360d68a1e 1-28
+apps/web/src/world/domain/life/night.test.ts
+  s_92ffe1b6ef2284::t_958de3783dbc95 1-83
+apps/web/src/world/domain/life/night.ts
+  s_92ffe1b6ef2284::t_c5987328559494 1-134
+apps/web/src/world/domain/party.test.ts
+  s_92ffe1b6ef2284::t_3676a61cf318c4 1-26
+apps/web/src/world/domain/party.ts
+  s_92ffe1b6ef2284::t_c25bcc5fa068ab 1-35
+apps/web/src/world/domain/soundscape.ts
+  s_92ffe1b6ef2284::t_9c28c76250625e 87
+apps/web/src/world/domain/year.test.ts
+  s_92ffe1b6ef2284::t_7b158d47efdeb5 4,51-57
+apps/web/src/world/domain/year.ts
+  s_92ffe1b6ef2284::t_caae85c3e4b613 65-73
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_6687c2e41c0217 26-27,49-50
+apps/web/src/world/scene/fireworks.ts
+  s_92ffe1b6ef2284::t_f2aa6fb5239f85 1-154
+apps/web/src/world/scene/inhabitants.ts
+  s_92ffe1b6ef2284::t_896e5ca1e122ca 36,78,89,120,181-184
+apps/web/src/world/scene/life/night.ts
+  s_92ffe1b6ef2284::t_0a683a4b4efc61 1-393
+apps/web/src/world/scene/life/sea-creatures.ts
+  s_92ffe1b6ef2284::t_314ff7893506b2 32,270-276
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_b957eeae299870 36,125-126,147,214-219,235,318-320,323,327,377,529,685-687
+apps/web/src/world/scene/secrets.ts
+  s_92ffe1b6ef2284::t_956b9409fd6bb7 2,4,12,26-29,40-41,54,70,96,106-115
+apps/web/src/world/scene/toys.ts
+  s_92ffe1b6ef2284::t_5c2d8bfac08215 27-34
+apps/web/src/world/sound/moments.ts
+  s_92ffe1b6ef2284::t_e21e251eea0610 90-120,126
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_caee3e56b3ccc1 34,105-109
+apps/web/src/world/ui/use-old-code.ts
+  s_92ffe1b6ef2284::t_54169dc777e486 1-21
+packages/content/src/secrets/en.ts
+  s_92ffe1b6ef2284::t_e152e6decacca6 52-79
+packages/content/src/secrets/es.ts
+  s_92ffe1b6ef2284::t_db3f458499e192 52-76
+packages/content/src/secrets/gl.ts
+  s_92ffe1b6ef2284::t_fec07e0c84603e 52-76
+packages/contracts/src/secret-id.ts
+  s_92ffe1b6ef2284::t_f9558073f54266 13-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1d8ef82c6b1c4383c14f797fbdecc1ef7998918d",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
