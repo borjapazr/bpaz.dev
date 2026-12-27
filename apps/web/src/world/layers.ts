@@ -59,7 +59,7 @@ export const layers: readonly Layer[] = [
   { file: 'details', weight: 439, arrives: 'from-above', castsShadow: true },
   { file: 'lighthouse', weight: 83, arrives: 'from-above', castsShadow: true },
   { file: 'antenna', weight: 72, arrives: 'from-above', castsShadow: true },
-  { file: 'coruna', weight: 279, arrives: 'from-above', castsShadow: true },
+  { file: 'coruna', weight: 281, arrives: 'from-above', castsShadow: true },
   { file: 'vigo', weight: 836, arrives: 'from-above', castsShadow: true },
   { file: 'fiesta', weight: 246, arrives: 'from-above', castsShadow: true },
   { file: 'borja', weight: 120, arrives: 'at-once', castsShadow: true },

@@ -22,9 +22,16 @@ export const placeIds = [
   'greens',
   'lp45',
   'santiago',
+  'plexus',
   'arteixo',
   'coruna',
+  'tower',
+  'riazor',
+  'san-anton',
   'vigo',
+  'cuvi',
+  'rande',
+  'cies',
   'furancho',
   'hillfort',
   'terraces',
@@ -34,3 +41,23 @@ export const placeIds = [
 
 export const placeIdSchema = z.enum(placeIds);
 export type PlaceId = z.infer<typeof placeIdSchema>;
+
+/** Which part of the country each place is in. Whoever is in one can see what else is near. */
+export const zones = {
+  frades: ['borja', 'frades', 'house', 'hairdressers', 'farm', 'horreo', 'cornfield', 'fiesta'],
+  ordes: ['ordes', 'workshop', 'lp45', 'greens'],
+  santiago: ['santiago', 'plexus'],
+  coruna: ['coruna', 'tower', 'riazor', 'san-anton', 'arteixo'],
+  vigo: ['vigo', 'cuvi', 'rande', 'cies', 'furancho', 'stones', 'hillfort'],
+  sea: ['lighthouse', 'harbour'],
+  inland: ['terraces', 'antenna', 'mr-mars'],
+} as const satisfies Record<string, readonly PlaceId[]>;
+export type ZoneId = keyof typeof zones;
+export const zoneIds = Object.keys(zones).filter((id): id is ZoneId => id in zones);
+
+/** What else there is where a place is. */
+export const nearTo = (place: PlaceId): readonly PlaceId[] =>
+  zoneIds
+    .map((id): readonly PlaceId[] => zones[id])
+    .filter((places) => places.includes(place))
+    .flatMap((places) => places.filter((other) => other !== place));

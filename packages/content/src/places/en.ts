@@ -148,8 +148,16 @@ export const places: PlaceTexts = {
   santiago: {
     name: 'Santiago',
     paragraphs: [
+      'Santiago de Compostela, where the Camino ends. The pilgrim lying down is fine: that is what everybody does on arrival. And the two ladies in bright colours are the Two Marías, who went out for a walk at two o’clock sharp.',
+      'The stone is granite and has been in the rain for centuries: the green and the gold are its own work. At night the floodlights come on, and the square is left to whoever has just arrived.',
+      'My work here was at Plexus, the white building next door.',
+    ],
+  },
+  plexus: {
+    name: 'Plexus',
+    paragraphs: [
       'Plexus Tech, 2016 to 2026. Almost ten years: I joined as a developer, left as an architect and spent time in the R&D team.',
-      'The Camino ends here. The pilgrim lying down is fine: that is what everybody does on arrival. And the two ladies in bright colours are the Two Marías, who went out for a walk at two o’clock sharp.',
+      'It is the white building with the green letters, in Santiago. Line 1 stops at the door, on its way to Arteixo. I made that journey too.',
     ],
     list: {
       after: 1,
@@ -178,15 +186,58 @@ export const places: PlaceTexts = {
     name: 'A Coruña',
     paragraphs: [
       'It is not a stop on line 1, but it is where it should be: in the north, next to Arteixo and with the sea on three sides.',
-      'The Tower is the oldest Roman lighthouse still working: 234 steps and four flashes every twenty seconds. Almost two thousand years in production and not a single release note.',
+      'The glass galleries of the Marina, the promenade with its red lamps, the harbour full of sailing boats and the Tower in the background. When the sun is on it, all of it shines: they do not call it the crystal city for nothing.',
+    ],
+  },
+  tower: {
+    name: 'Tower of Hercules',
+    paragraphs: [
+      'The oldest Roman lighthouse still working: 234 steps and four flashes every twenty seconds. Almost two thousand years in production and not a single release note.',
+      'Its author signed it on a rock, at the foot: Gaius Sevius Lupus, architect, from what is now Coimbra. The granite suit is from 1791. Inside, the Roman code is still the original one.',
+      'Legend has it that Hercules beat the giant Geryon here, buried his head and put the tower on top. A World Heritage Site since 2009.',
+    ],
+  },
+  riazor: {
+    name: 'Riazor',
+    paragraphs: [
+      'The stadium of Deportivo, opened in 1944, with the beach on the other side of the street. Few goals have the Atlantic so close.',
+      'Three matches of the 1982 World Cup were played here. On this map there is a match whenever the storm allows it, nine a side and as tall as a thumb. Across the road, three surfers are waiting for a wave.',
+    ],
+  },
+  'san-anton': {
+    name: 'San Antón Castle',
+    paragraphs: [
+      'It was begun in 1587, on an islet, so that nobody could come into the harbour without permission. The first firewall of A Coruña.',
+      'In the 18th century it became a prison, and one of its prisoners was Malaspina, the navigator. It has been the archaeological museum of the city since 1968. The sailing boats next to it come and go as they please.',
     ],
   },
   vigo: {
     name: 'Vigo',
     paragraphs: [
+      'Vigo, the largest city of Galicia, that lives looking at its ría: the harbour, the crane of the shipyard, boats that come and go. At Christmas it fills with lights, with a big wheel and all.',
+      'The dinosaur is the Dinoseto. In 2015 it ended up in the wrong street by mistake, and the city adopted it. Some bugs become features.',
+      'I studied here and I started to work here, from 2011 to 2016. All of that is on the campus, up the hill.',
+    ],
+  },
+  cuvi: {
+    name: 'The campus of Vigo',
+    paragraphs: [
       'Universidade de Vigo, 2011 to 2016. Telecommunications engineering, specialised in Telematics, at the school on the hill campus. I studied multi-agent systems and agent-oriented programming there, quite a few years before they were fashionable.',
       'Gradiant, 2015 to 2016, on the same campus. A Linux application that measured a network and estimated its quality, and a web editor to draw large amounts of data.',
-      'The dinosaur is the Dinoseto. In 2015 it ended up in the wrong street by mistake, and the city adopted it. Some bugs become features.',
+    ],
+  },
+  rande: {
+    name: 'Rande Bridge',
+    paragraphs: [
+      'It has crossed the ría of Vigo since 1981, hanging from its cables, with a span of four hundred metres. When it was too small they added a lane on each side without closing it: it was the first cable-stayed bridge in the world to be widened. In production, too.',
+      'In 1702 a fleet that came from America full of silver sank here. Verne sent the Nautilus to fetch it. Sometimes it can still be seen going by.',
+    ],
+  },
+  cies: {
+    name: 'The Cíes',
+    paragraphs: [
+      'Three islands that keep the Atlantic out of the ría of Vigo, and a national park since 2002. There are no cars, and your rubbish goes back with you on the boat.',
+      'The ancients called them the islands of the gods. In 2007 an English newspaper said that their beach of Rodas was the best in the world, and now one has to book to go. Not here.',
     ],
   },
   furancho: {
