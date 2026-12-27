@@ -565,7 +565,7 @@ export function runWorld({
       helm.flyTo(viewFor(undefined));
     },
     cover(next) {
-      const isWatchingAll = !isAtPlace && isSameView(helm.view, viewFor(undefined));
+      const isWatchingAll = !isAtPlace && helm.isStill && isSameView(helm.view, viewFor(undefined));
       covered = next;
       centre();
       if (isWatchingAll && !entrance) helm.flyTo(viewFor(undefined), true);

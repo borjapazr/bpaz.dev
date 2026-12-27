@@ -110,7 +110,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Movement
 
-- **What measures itself can undo what has just started.** The camera set off towards a buoy, the card told its size a moment later, and the general view was put back in its place. Whoever corrects a position has to know first if somebody is already going somewhere.
+- **What measures itself can undo what has just started.** The camera set off towards a buoy, the card told its size a moment later, and the general view was put back in its place. Whoever corrects a position has to know first if somebody is already going somewhere: `helm.isStill`. It came back with the compass, on slow machines only, and the journey of Safari saw it.
 
 - **Look at where a piece is when you measure it.** The blades of the turbines would not come off, and it was because the hill was still landing from the sky, sixteen metres up. Whatever measures a layer has to know whether it has arrived.
 - **Cars that share a road need eyes.** Each one had its route and none looked in front: at the first crossing two were one inside the other. Looking at who is ahead, whoever it is, fixed all of the crossings at once.
