@@ -65,13 +65,17 @@ A model behind a public field is a free model for everybody, unless something st
 
 **Claude Haiku 5.5, pay as you go.** [P] Borja asked for something cheap that does not depend on a subscription, is not a frontier model and cannot be used to run up a bill. [B]
 
-| Model                 | Input / output, USD per million tokens | Questions a month with 10 USD |
-| --------------------- | -------------------------------------- | ----------------------------- |
-| **Claude Haiku 5.5**  | 0.10 / 0.50                            | about 5,800                   |
-| GPT-6 Luna            | 0.10 / 0.50 \*                         | similar                       |
-| Gemini 3.1 Flash-Lite | 0.25 / 1.50 \*                         | about 2,200                   |
+| Model                 | Input / output, USD per million tokens | Questions a month with 10 USD | What to know                                                              |
+| --------------------- | -------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| **Claude Haiku 5.5**  | 0.10 / 0.50                            | about 5,800                   | The only one that has sat our exam: 73 of 73. The cached part costs 0.01  |
+| Mistral 5 Nano        | 0.105 / 0.30 \*                        | about 6,000                   | European. It came out on 17 December 2026, and its price is still a trial |
+| GPT-6 Luna            | 0.10 / 0.50 \*                         | about 5,800                   |                                                                           |
+| Gemini 2.5 Flash-Lite | 0.10 / 0.40                            | about 6,000                   | An old one. For free, but then Google may use what is asked to improve    |
+| Gemini 3.5 Flash-Lite | 0.30 / 2.50                            | about 1,700                   |                                                                           |
 
-\* From comparisons by third parties. Check the prices again before choosing: [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing). The estimate counts two calls per question, with 7,000 tokens in and 300 out each: more than what she uses today.
+\* From comparisons by third parties. Looked at on 27 December 2026, at the source when there is no asterisk: [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), [Google](https://aistudio.google.com/docs/pricing). The estimate counts two calls per question, with 7,000 tokens in and 300 out each: more than what she uses today.
+
+At these prices the bill is decided by the limit of the day and not by the model, so what matters is who does not invent. Before changing, the exam: `pnpm --filter @bpaz/assistant evals` with the other one in `JEN_MODEL`.
 
 To give her a voice: create a key with a **monthly limit** in the console of the provider, and put it in the `.env` of the assistant. Changing provider is changing `JEN_MODEL` and the key: see [`apps/assistant/.env.example`](../../apps/assistant/.env.example).
 
