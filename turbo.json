@@ -18,6 +18,7 @@
       "passThroughEnv": ["JEN_MODEL", "*_API_KEY"]
     },
     "typecheck": { "dependsOn": ["^build"] },
+    "@bpaz/content#typecheck": { "dependsOn": ["build"] },
     "test:e2e": { "dependsOn": ["build"], "cache": false },
 
     "//#format:check": {},
