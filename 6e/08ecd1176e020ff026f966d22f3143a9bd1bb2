@@ -1,0 +1,49 @@
+apps/web/src/world/domain/life/greeting.test.ts
+  s_92ffe1b6ef2284::t_2b828f8db25337 1-39
+apps/web/src/world/domain/life/greeting.ts
+  s_92ffe1b6ef2284::t_88576e97fbe83b 1-52
+apps/web/src/world/domain/life/self-built.test.ts
+  s_92ffe1b6ef2284::t_f7c8c04e348581 1-23
+apps/web/src/world/domain/life/self-built.ts
+  s_92ffe1b6ef2284::t_7cf1466063243d 1-19
+apps/web/src/world/layers.ts
+  s_92ffe1b6ef2284::t_67758309d7203d 60
+apps/web/src/world/scene/borja.ts
+  s_92ffe1b6ef2284::t_207c5b5450a733 1-117
+apps/web/src/world/scene/copita.ts
+  s_92ffe1b6ef2284::t_fd512bf5f908b2 13,20-29,49-52
+apps/web/src/world/scene/land-pieces.ts
+  s_92ffe1b6ef2284::t_fade91d011fe70 29
+apps/web/src/world/scene/life/hinge.ts
+  s_92ffe1b6ef2284::t_52a18799e139aa 1-14
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_f36833bb1e5d8b 21,125
+apps/web/src/world/scene/lp45.ts
+  s_92ffe1b6ef2284::t_f2901672dda6bc 1-97
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_e8d5828fde795b 34,45,227,301,305-306,393,441,479,500-502,527-528,545-557
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_650cc1849d2edb 116-117
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_58f370f59f17b6 11-18,66-68
+docs/design/world.md
+  s_92ffe1b6ef2284::t_e011496f10b4df 93-94
+tools/world/src/optimise.ts
+  s_92ffe1b6ef2284::t_dec4196d8c1d31 21,56-60,110-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6e08ecd1176e020ff026f966d22f3143a9bd1bb2",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
