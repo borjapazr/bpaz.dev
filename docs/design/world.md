@@ -112,6 +112,8 @@ The village is laid out as it is, and as the eighteenth sketch had it: the house
 
 **Stone is old.** The cathedral, the palaces of its square and the paving of the old town have materials of their own, [`old-stone.ts`](../../apps/web/src/world/scene/old-stone.ts): courses of blocks, none of them of the same colour, water that has come down from each ledge, a dark crust on what looks up, golden lichen and moss between the slabs. It is drawn by the graphics card from the one picture of granite that was already there, so it weighs nothing. At night they are lit from the ground, as in Santiago.
 
+**The Tower of Hercules** is modelled in [`tower.py`](../../art/pieces/tower.py), and `world:amend` puts it inside A Coruña: four façades with the band that climbs where the ramp of the Romans was, a cornice, two bodies of eight sides and the lantern. Next to it, the little house that covers the rock where its architect left his name, and the rose of the winds, where no car turns round.
+
 **Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
 
 ## What moves

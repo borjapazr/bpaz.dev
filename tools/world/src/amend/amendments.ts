@@ -58,6 +58,10 @@ export const takenAway: readonly TakenAway[] = [
   { file: 'coruna', name: /^coruña$/, within: box(42.15, -71.57, 0.5, 1.1), between: [2.45, 3] },
   // And the castle was an island with nobody on it
   { file: 'coruna', name: /^coruña$/, within: disc(48.31, -57.69, 0.5), between: [2.45, 3] },
+  // The Tower of Hercules, a column with no detail, and the rose of the winds, that was under the place
+  // where cars turn round. The ones of `art/pieces/tower.py` come instead
+  { file: 'coruna', name: /^coruña$/, within: disc(47.4, -88.7, 1.2), between: [6, 17] },
+  { file: 'coruna', name: /^coruña$/, within: disc(47.7, -85, 0.4), between: [5.8, 6.2] },
   // Roads that ended in a bare circle of asphalt: the spa, the furancho, the hillfort and the antenna
   { file: 'roads', name: /^estradas$/, within: disc(-27.44, -1.54, 0.25) },
   { file: 'roads', name: /^estradas$/, within: disc(-6.24, 31.14, 0.25) },
@@ -71,6 +75,8 @@ export const levelled: readonly Levelled[] = [
   { where: disc(-7.2, -52.9, 1.9), height: 8.56, bank: 1.6 },
   // The car park of the furancho had a bite of the sea in the middle
   { where: box(-8.6, 31.4, 3.6, 1.3), height: 1.87, bank: 0.3 },
+  // The rose of the winds, on the top of the hill, next to the tower
+  { where: disc(43.2, -88.7, 1.75), height: 6.36, bank: 1.1 },
   // The hórreo of the meadow needs level ground, more than it seems
   { where: box(68.2, -27.1, 4.9, 6.2), height: 6, bank: 0.9 },
 ];
@@ -237,6 +243,7 @@ export const painted: readonly Painted[] = [
   { where: path(1, [77.4, 45.6], [79.6, 44.9], [81.2, 44.6]), with: 'gravel' },
   { where: path(0.7, [77.6, 46.2], [78.6, 47.4]), with: 'gravel' },
   { where: disc(-7.2, -52.9, 1.6), with: 'gravel' },
+  { where: disc(43.4, -88.7, 1.95), with: 'gravel', ragged: 0.12 },
   { where: path(0.6, [-7.6, -53.6], [-8.6, -55.4]), with: 'earth' },
   // The stairs of the campus get to its square
   { where: path(1.9, [15.8, 67.4], [16.9, 65.7]), with: 'gravel' },
