@@ -494,8 +494,7 @@ export function runWorld({
   renderer.setAnimationLoop((now) => {
     const passed = (now - last) / 1000;
     last = now;
-    // After a pause things go on from where they were. A machine that cannot keep up jumps instead
-    const elapsed = Math.min(pace.overwhelmed ? 2 : 0.1, passed);
+    const elapsed = pace.step(passed);
     if (pace.overwhelmed && !isSimple) {
       isSimple = true;
       sky.simplify();

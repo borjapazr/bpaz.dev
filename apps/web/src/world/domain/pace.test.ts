@@ -52,6 +52,14 @@ describe('the pace of the world (PRF-01)', () => {
     expect(drawn).toBeLessThan(100);
   });
 
+  it('takes one stall for a pause, and two in a row for a slow machine', () => {
+    const pace = createPace(1);
+    expect([0.016, 0.8, 0.016].map((seconds) => pace.step(seconds))).toEqual([0.016, 0.1, 0.016]);
+    expect([0.3, 0.3, 0.3].map((seconds) => pace.step(seconds))).toEqual([0.1, 0.3, 0.3]);
+    // Somebody comes back to the tab the day after
+    expect(pace.step(90_000)).toBeLessThan(1);
+  });
+
   it('comes back when the bad moment is over', () => {
     const pace = createPace(1);
     turns(6, () => pace.shouldDraw(0.3, moving));
