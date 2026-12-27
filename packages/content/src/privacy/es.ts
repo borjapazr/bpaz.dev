@@ -10,7 +10,7 @@ export const privacy: PrivacyText = {
     },
     device: {
       title: 'Lo que se queda en tu aparato',
-      text: 'Tres apuntes, para no preguntarte lo mismo dos veces: si prefieres la web en claro o en oscuro, si ya has visto cómo se monta el mapa y lo que vas descubriendo en él. Los guarda tu navegador, a mí no me llegan, y desaparecen cuando borras los datos del sitio.',
+      text: 'Cuatro apuntes, para no preguntarte lo mismo dos veces: si prefieres la web en claro o en oscuro, si ya has visto cómo se monta el mapa, si ya te he ofrecido la visita guiada y lo que vas descubriendo. Los guarda tu navegador, a mí no me llegan, y desaparecen cuando borras los datos del sitio.',
     },
     jen: {
       title: 'Lo que le escribes a Jen',

@@ -27,9 +27,13 @@ export const actionSchema = z.discriminatedUnion('type', [
   z
     .object({
       type: z.literal('start-tour'),
-      stops: z.array(placeIdSchema).describe('From two to eight places, in the order of the visit'),
+      stops: z
+        .array(placeIdSchema)
+        .describe('From two to eight places, in their order. Empty for the guided visit'),
     })
-    .describe('Takes the visitor through several places of the map, one after another'),
+    .describe(
+      'Takes the visitor through several places of the map, one after another. With no stops, it is the guided visit of the whole map, for who has just arrived',
+    ),
   z
     .object({ type: z.literal('set-theme'), theme: z.enum(['light', 'dark']) })
     .describe('Changes the page between light and dark. On the map, between day and night'),

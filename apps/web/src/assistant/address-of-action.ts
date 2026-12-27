@@ -1,5 +1,7 @@
+import { firstStop } from '@bpaz/content';
 import {
   type Action,
+  guidedTour,
   type Locale,
   locales,
   toInternalPath,
@@ -18,6 +20,9 @@ export function addressOfAction(action: Action, locale: Locale, pathname: string
     case 'go-to-place':
       return toPublicPath(`/${locale}/world/${action.place}`);
     case 'start-tour': {
+      if (action.stops.length === 0) {
+        return `${toPublicPath(`/${locale}/world/${firstStop}`)}?tour=${guidedTour}`;
+      }
       const stops = tourOf(action.stops);
       if (!stops) return toPublicPath(`/${locale}/world`);
       return `${toPublicPath(`/${locale}/world/${stops[0]}`)}?tour=${writeTour(stops)}`;

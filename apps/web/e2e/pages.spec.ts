@@ -16,6 +16,7 @@ const pages = [
   '/gl/escritos',
   '/en/about',
   '/es/mundo/antenna',
+  '/es/mundo/vigo?tour=guided',
   '/gl/como-esta-feita',
   '/en/privacy',
 ];

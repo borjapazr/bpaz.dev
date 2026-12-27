@@ -1,7 +1,9 @@
-import { type PlaceId, writeTour } from '@bpaz/contracts';
+import { visitTexts } from '@bpaz/content';
+import { finishedTour, type PlaceId, writeTour } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 
 import styles from './TourBar.module.css';
@@ -43,7 +45,17 @@ export function TourBar({ stops, place }: TourBarProps) {
           {text.next}
           <LineIcon name="arrow" />
         </Link>
-      ) : null}
+      ) : (
+        <Link
+          to="/$locale/world/{-$place}"
+          params={wholeMap(locale)}
+          search={{ tour: finishedTour }}
+          className={styles['next']}
+          resetScroll={false}
+        >
+          {visitTexts[locale].finish}
+        </Link>
+      )}
       <Link
         to="/$locale/world/{-$place}"
         params={{ locale, place }}

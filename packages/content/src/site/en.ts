@@ -113,6 +113,7 @@ export const site: SiteText = {
       'What drives me is understanding the problem before choosing the solution. I like taking a business need, giving it the shape of an architecture, building it, putting it in production and improving it with what its use teaches.',
     team: 'As a tech lead, my job is that the team moves forward with context and judgement: I share what I know, listen before deciding and take stones off the road. That way others build better, and so do I.',
     way: 'My path',
+    walk: 'Walk it on the map',
     stages: [
       {
         title: 'Inditex',
@@ -329,8 +330,6 @@ export const site: SiteText = {
     },
     tour: {
       name: 'Tours',
-      career: 'My way here',
-      best: 'The best of it, in six stops',
       stop: (number, total) => `Stop ${number} of ${total}`,
       next: 'Next',
       previous: 'Previous',

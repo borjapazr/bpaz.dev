@@ -1,5 +1,5 @@
 import { festivalTexts, placeTexts } from '@bpaz/content';
-import type { Locale } from '@bpaz/contracts';
+import type { Locale, PlaceId } from '@bpaz/contracts';
 import { Link, useHydrated } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
 
@@ -29,45 +29,53 @@ function FieldToday() {
   return useHydrated() ? <p>{field[state]}</p> : null;
 }
 
+/** All that a place has to say. */
+export function PlaceText({ place }: Readonly<{ place: PlaceId }>) {
+  const { paragraphs, list, links } = placeTexts[useLocale()][place];
+  return (
+    <>
+      {paragraphs.map((paragraph, index) => (
+        <Fragment key={paragraph}>
+          <p>{paragraph}</p>
+          {list?.after === index + 1 ? (
+            <dl>
+              {list.rows.map(({ term, text }) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </Fragment>
+      ))}
+      {place === 'cornfield' ? <FieldToday /> : null}
+      {links ? (
+        <ul>
+          {links.map((link) => (
+            <li key={link.href}>
+              <ExternalLink href={link.href}>{link.label}</ExternalLink>
+              {link.text ? <span>{link.text}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
 /** What the card says of what is being looked at. */
 export function SightText({ sight }: Readonly<{ sight: Sight }>) {
   const locale = useLocale();
   const { buoys } = useSiteText().world;
   switch (sight.kind) {
-    case 'place': {
-      const { paragraphs, list, links } = placeTexts[locale][sight.id];
+    case 'place':
       return (
         <>
           <PlaceStamp key={sight.id} place={sight.id} />
-          {paragraphs.map((paragraph, index) => (
-            <Fragment key={paragraph}>
-              <p>{paragraph}</p>
-              {list?.after === index + 1 ? (
-                <dl>
-                  {list.rows.map(({ term, text }) => (
-                    <div key={term}>
-                      <dt>{term}</dt>
-                      <dd>{text}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-            </Fragment>
-          ))}
-          {sight.id === 'cornfield' ? <FieldToday /> : null}
-          {links ? (
-            <ul>
-              {links.map((link) => (
-                <li key={link.href}>
-                  <ExternalLink href={link.href}>{link.label}</ExternalLink>
-                  {link.text ? <span>{link.text}</span> : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <PlaceText place={sight.id} />
         </>
       );
-    }
     case 'article':
       return (
         <>

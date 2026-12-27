@@ -147,6 +147,25 @@ One single panel, always the same: title, text, links and the list of places. **
 
 On a phone it is a sheet that goes up and down with a finger. When somebody drags the map it folds by itself, because that is the moment when the map needs the screen.
 
+### The guided visit
+
+Who comes for the first time finds only two things on the card: start the visit, or wander alone. It is offered once. After that it is the first button of the card, and Jen starts it too when somebody asks to be shown around.
+
+| Chapter         | Stops                                                         | Hour                                   |
+| --------------- | ------------------------------------------------------------- | -------------------------------------- |
+| Where I am from | Frades, the hórreo, Ordes, the workshop                       | Noon                                   |
+| My path         | Vigo, Santiago, Arteixo                                       | Noon                                   |
+| What I write    | The lighthouse, the harbour                                   | Noon                                   |
+| To get lost     | The hillfort, the furancho, the antenna, the fiesta, A Coruña | Noon, sunset, night, night and sunrise |
+
+- **It goes round the map once**, and each stop is near the one before. The tours of before jumped from one end to the other and finished where they had started: nobody knew if it was over.
+- **At each stop, two or three sentences:** what is seen there and why it is on this map. The whole card is one press away.
+- **The evening falls on the way**, because some places are for the night. After the visit the map goes back to its own hour.
+- **The bar is the visit:** four segments as long as their chapters, that also take there, and one big button to go on. The last one says _Finish_.
+- **Looking at something else does not lose it.** Whoever presses the map in the middle finds a button to go on from the same stop.
+
+The route is in [`visit/route.ts`](../../packages/content/src/visit/route.ts), with a test that checks that it goes round.
+
 ### The credential
 
 Each place leaves its stamp, like on the Camino: 24 of them, one for each place and three for secrets that nobody tells. No order, no hurry and no score.

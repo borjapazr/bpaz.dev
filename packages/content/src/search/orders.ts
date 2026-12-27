@@ -13,7 +13,7 @@ import { makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyTexts } from '../privacy/index.ts';
 import { siteTexts } from '../site/index.ts';
-import { tours } from '../tours.ts';
+import { visitTexts } from '../visit/index.ts';
 import { plain } from './plain.ts';
 
 /**
@@ -82,6 +82,8 @@ const wantsTour =
 const wantsTheBest =
   /\b(?:lo mejor|o mellor|the best|the highlights)(?: (?:del|de la|do|da|of the|of this) (?:mapa|mundo|web|sitio|map|world|site))?$/;
 
+const guidedVisit: Action = { type: 'start-tour', stops: [] };
+
 const wholeMap = /\b(?:mundo|mapa|world|map)\b/;
 
 const article = /^(?:el|la|los|las|o|a|os|as|the) /;
@@ -119,9 +121,9 @@ export function orderIn(question: string): Action | null {
   if (theme) return { type: 'set-theme', theme };
   const sky = skyIn(text);
   if (sky) return sky;
-  if (wantsTour.test(text)) return { type: 'start-tour', stops: [...tours.best] };
+  if (wantsTour.test(text)) return guidedVisit;
   if (!wantsToGo.test(text)) return null;
-  if (wantsTheBest.test(text)) return { type: 'start-tour', stops: [...tours.best] };
+  if (wantsTheBest.test(text)) return guidedVisit;
   const festival = festivals.find(([, name]) => name.test(text))?.[0];
   if (festival) return { type: 'show-festival', festival };
   const page = pages.find(([, name]) => name.test(text))?.[0];
@@ -139,7 +141,9 @@ export function answerToOrder(action: Action, locale: Locale): string {
     case 'go-to-place':
       return jen.going(placeTexts[locale][action.place].name);
     case 'start-tour':
-      return jen.going(jen.tour.stops(action.stops.length));
+      return jen.going(
+        action.stops.length === 0 ? visitTexts[locale].name : jen.tour.stops(action.stops.length),
+      );
     case 'show-festival':
       return jen.going(festivalTexts[locale][action.festival].name);
     case 'open-page':

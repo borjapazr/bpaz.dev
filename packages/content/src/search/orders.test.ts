@@ -2,7 +2,6 @@ import { type Action, locales, pageSchema } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { siteTexts } from '../site/index.ts';
-import { tours } from '../tours.ts';
 import { libraryFor } from './library.ts';
 import { answerToOrder, orderIn } from './orders.ts';
 import { search } from './search.ts';
@@ -30,9 +29,9 @@ describe('orders Jen understands without a model (AST-04)', () => {
     ['Quero ver o entroido', { type: 'show-festival', festival: 'carnival' }],
     ['Show me the bonfires', { type: 'show-festival', festival: 'san-juan' }],
     ['Abre a páxina de privacidade', { type: 'open-page', page: 'privacy' }],
-    ['Dame una ruta', { type: 'start-tour', stops: [...tours.best] }],
-    ['Show me around', { type: 'start-tour', stops: [...tours.best] }],
-    ['Enséñame lo mejor del mapa', { type: 'start-tour', stops: [...tours.best] }],
+    ['Dame una ruta', { type: 'start-tour', stops: [] }],
+    ['Show me around', { type: 'start-tour', stops: [] }],
+    ['Enséñame lo mejor del mapa', { type: 'start-tour', stops: [] }],
   ])('%s', (question, action) => {
     expect(orderIn(question)).toEqual(action);
   });

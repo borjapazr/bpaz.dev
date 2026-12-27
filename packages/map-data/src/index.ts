@@ -204,3 +204,17 @@ export const copitaRun = {
     [38.4, -0.5],
   ],
 } as const satisfies { height: number; path: readonly (readonly [number, number])[] };
+
+/** The guided visit talks about more than one thing in some places, and all of them have to be seen. */
+export const visitViews: Partial<Readonly<Record<PlaceId, Views>>> = {
+  // The square with Borja and Copita, the cows and the hórreo
+  frades: {
+    wide: { x: 46.8, y: 4.4, z: -1.6, distance: 36, azimuth: -0.8, elevation: 0.34 },
+    tall: { x: 41.5, y: 5.2, z: -2.4, distance: 42, azimuth: -0.8, elevation: 0.36 },
+  },
+  // The cathedral and Plexus
+  santiago: {
+    wide: { x: 12, y: 6, z: 9, distance: 41, azimuth: 0.1, elevation: 0.38 },
+    tall: { x: 18.6, y: 6, z: 9, distance: 80, azimuth: 0.12, elevation: 0.5 },
+  },
+};

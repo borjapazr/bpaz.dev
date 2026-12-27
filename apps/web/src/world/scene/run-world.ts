@@ -8,6 +8,7 @@ import {
   placesOnMap,
   sheetView,
   type Views,
+  visitViews,
 } from '@bpaz/map-data';
 import {
   DirectionalLight,
@@ -54,7 +55,7 @@ export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 
 /** What somebody comes to see. Without one, it is the whole map. */
 export type Goal =
-  | { readonly place: PlaceId }
+  | { readonly place: PlaceId; readonly isGuided?: boolean }
   | { readonly buoy: Buoy }
   /** On its own day and at its best hour, whatever day it is today. */
   | { readonly festival: FestivalId };
@@ -269,7 +270,10 @@ export function runWorld({
   });
   function viewFor(what: Goal | undefined): CameraView {
     if (!what) return wholeCountry();
-    if ('place' in what) return viewOf(placesOnMap[what.place]);
+    if ('place' in what) {
+      const own = what.isGuided ? visitViews[what.place] : undefined;
+      return viewOf(own ?? placesOnMap[what.place]);
+    }
     return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
   }
 

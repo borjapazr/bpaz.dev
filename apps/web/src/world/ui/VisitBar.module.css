@@ -1,0 +1,92 @@
+.visit {
+  flex: none;
+  padding: 6px 10px 9px;
+}
+
+.visit ol {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+}
+
+/* A thin line that is easy to press: the finger has much more than what is seen */
+.visit ol a {
+  display: block;
+  padding-block: 10px;
+}
+
+.visit ol a::before,
+.visit ol span {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.visit ol a::before {
+  background: var(--line);
+  content: '';
+}
+
+.visit ol span {
+  margin-block-start: -5px;
+  background: var(--sun);
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: left;
+}
+
+.visit ol a:hover::before {
+  background: var(--text-soft);
+}
+
+.visit > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.visit p {
+  margin: 0;
+  padding-inline: 14px;
+  color: var(--text-soft);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.visit div a {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.visit div a:not(.next):hover {
+  background: var(--line);
+}
+
+.visit div .next {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 14px;
+  color: var(--paper-raised);
+  font-weight: 700;
+  background: var(--ink);
+}
+
+.next svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.next:hover svg {
+  transform: translateX(3px);
+}

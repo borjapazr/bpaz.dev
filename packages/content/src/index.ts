@@ -23,4 +23,12 @@ export { answerFromSearch, type Findable, search } from './search/search.ts';
 export * from './secrets/index.ts';
 export * from './site/index.ts';
 export * from './stamps/index.ts';
-export { tours } from './tours.ts';
+export * from './visit/index.ts';
+export {
+  firstStop,
+  visitChapters,
+  type VisitStep,
+  visitStepAt,
+  type VisitStop,
+  visitStops,
+} from './visit/route.ts';

@@ -113,6 +113,7 @@ export const site: SiteText = {
       'Lo que me mueve es entender el problema antes de elegir la solución. Me gusta coger una necesidad de negocio, darle forma de arquitectura, construirla, ponerla en producción y mejorarla con lo que enseña el uso.',
     team: 'Como tech lead, mi trabajo es que el equipo avance con contexto y con criterio: comparto lo que sé, escucho antes de decidir y quito piedras del camino. Así los demás construyen mejor, y yo también.',
     way: 'Mi camino',
+    walk: 'Recorrerlo en el mapa',
     stages: [
       {
         title: 'Inditex',
@@ -330,8 +331,6 @@ export const site: SiteText = {
     },
     tour: {
       name: 'Rutas',
-      career: 'Mi camino',
-      best: 'Lo mejor, en seis paradas',
       stop: (number, total) => `Parada ${number} de ${total}`,
       next: 'Siguiente',
       previous: 'Anterior',
