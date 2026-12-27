@@ -98,6 +98,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Looks
 
+- **A letter of a font is not a drawing of a letter.** The ones of a variable font are built with pieces that lie over each other, and filled nobody sees it. Drawn as a line, the name showed a triangle inside the B and a cross in the r, and "the corners look odd" was all that could be said about it. `tools/pictures/outline-name.ts` joins the pieces, each line starts where there is no corner, and a test looks for lines that cross. _That test passed with the old letters the first time: it did not know how to read them. Now it refuses what it does not understand._
 - **A sign does not light its own wall.** With light all around it, the neon of LP45 was pink on pink. What lies flat on a wall gives to the street, and the wall stays dark.
 - **One number that is not a number puts out a whole square.** A triangle with no area looked nowhere, and nine metres around it were black. It looked like a decision. The tool refuses now to write a picture with one of those.
 
