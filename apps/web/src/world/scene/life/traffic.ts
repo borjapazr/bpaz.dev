@@ -7,7 +7,6 @@ import {
   MeshLambertMaterial,
   Object3D,
   PlaneGeometry,
-  ShaderMaterial,
 } from 'three';
 
 import { createBus } from '../../domain/life/bus.ts';
@@ -18,6 +17,7 @@ import type { Mood } from '../moods.ts';
 import { streetLight } from '../street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import type { Routes } from './routes.ts';
+import { createShade } from './shade.ts';
 
 const colours = [
   '#9aa3a8',
@@ -31,30 +31,6 @@ const colours = [
 ];
 /** Wheels touch the road, which is a bit over the ground. */
 const road = 0.05;
-
-/** A dark spot under each car. The shadows of the map are not drawn again for them. */
-function createShade(count: number): InstancedMesh {
-  const shade = new InstancedMesh(
-    new PlaneGeometry(1.15, 0.7).rotateX(-Math.PI / 2).translate(0, 0.012, 0),
-    new ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-      polygonOffsetUnits: -8,
-      vertexShader: `varying vec2 at; void main() {
-        at = uv * 2.0 - 1.0;
-        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-      }`,
-      fragmentShader: `varying vec2 at; void main() {
-        gl_FragColor = vec4(0.02, 0.03, 0.06, 0.5 * smoothstep(1.0, 0.35, length(at * vec2(1.0, 1.05))));
-      }`,
-    }),
-    count,
-  );
-  shade.frustumCulled = false;
-  return shade;
-}
 
 function put(on: Object3D, way: Route, metres: number): void {
   const { x, y, z, turn, climb } = way.at(metres);
@@ -78,7 +54,7 @@ export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes):
     }));
   });
   const fleet = new InstancedMesh(shapeOf(parts, 'move_car'), material, drivers.length);
-  const shade = createShade(drivers.length);
+  const shade = createShade(drivers.length, 1.15, 0.7);
   const lamps = new InstancedMesh(
     new PlaneGeometry(0.05, 0.34).rotateY(Math.PI / 2),
     lights,

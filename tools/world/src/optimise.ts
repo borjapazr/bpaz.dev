@@ -51,6 +51,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'magosto.glb': { ratio: 0.22, error: 0.004 },
   'grape-harvest.glb': { ratio: 0.25, error: 0.004 },
   'samain.glb': { ratio: 0.35, error: 0.004 },
+  // Neighbours who walk, and are never seen from closer than a few metres
+  'people.glb': { ratio: 0.14, error: 0.014 },
   // Seen from the shore. An arm of the octopus is mostly suckers
   'sea-life.glb': { ratio: 0.3, error: 0.0025 },
 };

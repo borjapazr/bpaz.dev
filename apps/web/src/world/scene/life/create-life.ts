@@ -7,6 +7,7 @@ import type { Moving } from './moving.ts';
 import { loadRoutes } from './routes.ts';
 import { createTraffic } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
+import { createWalkers } from './walkers.ts';
 
 export interface Life extends Moving {
   /** Where the boats will be, so many seconds from now: at sea there are turns. */
@@ -18,15 +19,17 @@ export interface Life extends Moving {
  * a picture: without it the map is still, and that is all.
  */
 export async function createLife(turbinesLayer: Group | null): Promise<Life> {
-  const [routes, vehicles, boats] = await Promise.all([
+  const [routes, vehicles, boats, people] = await Promise.all([
     loadRoutes(),
     loadModel('vehicles'),
     loadModel('boats'),
+    loadModel('people'),
   ]);
   const fleet = createBoats(boats, routes);
   const everything: readonly Moving[] = [
     createTraffic(vehicles, routes),
     fleet,
+    createWalkers(people, routes),
     createGulls(),
     ...(turbinesLayer ? [createTurbines(turbinesLayer)] : []),
   ];
