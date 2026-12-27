@@ -1,0 +1,77 @@
+apps/web/e2e/reading.spec.ts
+  s_92ffe1b6ef2284::t_6cdd8c7598f16e 1-58
+apps/web/src/about/ui/AboutPage.module.css
+  s_92ffe1b6ef2284::t_6081e4748e0847 28,32-34
+apps/web/src/about/ui/AboutPage.tsx
+  s_92ffe1b6ef2284::t_362fd9e74ab907 5-6,10,13,15-16,24,30,38,50-60,62-83
+apps/web/src/about/ui/Postcard.module.css
+  s_92ffe1b6ef2284::t_679f404b6b8fb2 1-25
+apps/web/src/about/ui/Postcard.tsx
+  s_92ffe1b6ef2284::t_56491203ffdd7b 1-21
+apps/web/src/blueprint/attention.ts
+  s_92ffe1b6ef2284::t_51b13e8d6f4e67 1-79
+apps/web/src/blueprint/camera.ts
+  s_92ffe1b6ef2284::t_dc08c2848ec198 1-54
+apps/web/src/blueprint/country.ts
+  s_92ffe1b6ef2284::t_0d143853080c2c 1-121
+apps/web/src/blueprint/domain/reading.test.ts
+  s_92ffe1b6ef2284::t_144cc0304dacef 1-37
+apps/web/src/blueprint/domain/reading.ts
+  s_92ffe1b6ef2284::t_a0da32bc24bc0a 1-30
+apps/web/src/blueprint/domain/spots.test.ts
+  s_92ffe1b6ef2284::t_d1cd4646c22e8d 1-43
+apps/web/src/blueprint/domain/trip.test.ts
+  s_92ffe1b6ef2284::t_3e091c7489e35d 1-32
+apps/web/src/blueprint/domain/trip.ts
+  s_92ffe1b6ef2284::t_1e45de10387b0d 1-26
+apps/web/src/blueprint/domain/view.test.ts
+  s_92ffe1b6ef2284::t_78927193d85f82 3,36,46-59,62-64
+apps/web/src/blueprint/domain/view.ts
+  s_92ffe1b6ef2284::t_bda7e154b02409 2,13-14,25,31-32,34-42,45-49,61,105-113,139,141,155,160-163
+apps/web/src/blueprint/draw-light.ts
+  s_92ffe1b6ef2284::t_261b383514bda9 2,6-14,19-20,26,29,35-38,40-43,50,55-72,84
+apps/web/src/blueprint/load-sheet.ts
+  s_92ffe1b6ef2284::t_45d45d81fd19db 1-3,6-7,15-24
+apps/web/src/blueprint/page.ts
+  s_92ffe1b6ef2284::t_64f3639f0970a8 1-62
+apps/web/src/blueprint/pool.ts
+  s_92ffe1b6ef2284::t_189321d70c10df 1-85
+apps/web/src/blueprint/run-blueprint.ts
+  s_92ffe1b6ef2284::t_3e93b740b3a3d4 1-2,5-7,9,17-19,22-23,33,35-36,39-43,45-49,55,61-70,72-78,81,85-87,90-94,96-112,118-120,124-125,129,132-134,142-148,156,184-201
+apps/web/src/home/ui/HomePage.tsx
+  s_92ffe1b6ef2284::t_d7aa90e27c4c0f 12,55,57
+apps/web/src/shared/ui/Chapters.module.css
+  s_92ffe1b6ef2284::t_09233b5476b330 1-5
+apps/web/src/shared/ui/Chapters.tsx
+  s_92ffe1b6ef2284::t_73b105366dfd98 1-24
+apps/web/src/shared/ui/Sheet.tsx
+  s_92ffe1b6ef2284::t_c26b442d260da2 5,8
+apps/web/src/shared/ui/SheetPage.module.css
+  s_92ffe1b6ef2284::t_cf773b52196ecc 1-22
+apps/web/src/shared/ui/SheetPage.tsx
+  s_92ffe1b6ef2284::t_134377e57d06c1 1-21
+apps/web/src/writing/ui/ArticleList.tsx
+  s_92ffe1b6ef2284::t_c068bbb7c1cf15 14,16
+apps/web/src/writing/ui/ArticlePage.module.css
+  s_92ffe1b6ef2284::t_c01234852ff040 3,129,132-134,136-146,148-149,186
+apps/web/src/writing/ui/ArticlePage.tsx
+  s_92ffe1b6ef2284::t_73a0ba8d90b6ca 10,15,17,40-54
+packages/content/src/search/drawings.ts
+  s_92ffe1b6ef2284::t_e2857ba4560c03 65-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c6e632e8d53831dfcc9a0d2f64f486d3a06e0d4d",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
