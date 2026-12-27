@@ -41,10 +41,21 @@ describe('the pace of the world (PRF-01)', () => {
     expect(pace.shouldDraw(0.02, moving)).toBe(true);
   });
 
+  it('leaves the page as much time as a drawing takes, and draws once what changed meanwhile', () => {
+    const pace = createPace(1);
+    turns(6, () => pace.shouldDraw(0.4, moving));
+    // Wait for the next one, and see what it cost
+    while (!pace.shouldDraw(0.02, moving));
+    expect(pace.shouldDraw(0.4, moving)).toBe(false);
+    const drawn = turns(100, () => pace.shouldDraw(0.02, moving));
+    expect(drawn).toBeGreaterThan(0);
+    expect(drawn).toBeLessThan(100);
+  });
+
   it('comes back when the bad moment is over', () => {
     const pace = createPace(1);
     turns(6, () => pace.shouldDraw(0.3, moving));
-    turns(70, () => pace.shouldDraw(0.0166, moving));
+    turns(120, () => pace.shouldDraw(0.0166, moving));
     expect(pace.shouldDraw(0.0166, still)).toBe(true);
   });
 

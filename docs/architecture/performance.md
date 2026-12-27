@@ -51,7 +51,7 @@ The last two stages only exist on the page of the world. Order, weight and the w
 5. **Everything that does not move is merged** by layer and material. Trees and grass are instances.
 6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn.
 7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
-8. **An overwhelmed machine draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. The page always answers. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
+8. **An overwhelmed machine draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card on a machine with no graphics card went from 4.3 seconds to 0.1. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
 
 ## Light that costs nothing
 

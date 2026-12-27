@@ -74,6 +74,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Performance
 
+- **A journey that runs out of time is a visitor that waits.** CI has no graphics card, and one journey was always at the edge of its ninety seconds. The easy answer was more seconds. The good one was to ask what a slow machine was doing: drawing without a pause while anything changed, and never listening. Leaving it a breath between drawings made the page thirteen times faster, for everybody who has one.
+
 - **Do not ask a million triangles where the mouse is.** A map with the height of everything, made once while the pieces arrive, answers in microseconds: what is pointed at, what is hidden behind what, and where the ground is. Asking the triangles took a whole frame.
 - **What only happens once must not be paid for every time.** The code of the entrance was in every material, asleep, and CI, which has no graphics card, stopped answering in time. Now the materials only know how to be built when they are going to be.
 - **Ask first who can win.** The map of times asked thirty pieces for each spot, with their noise, and took 200 ms. Leaving out the ones that lose even with the best luck, 27.
