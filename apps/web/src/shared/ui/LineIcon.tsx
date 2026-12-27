@@ -8,6 +8,7 @@ const drawings = {
   arrow: 'M4 12h15M13 6l6 6-6 6',
   again: 'M5.200 12.500a6.900 6.900 0 1 0 2-5.200M4.800 4.500v4.300h4.300',
   close: 'M6 6l12 12M18 6 6 18',
+  fold: 'M5 9.500l7 6 7-6',
 } as const;
 
 export type LineIconName = keyof typeof drawings;

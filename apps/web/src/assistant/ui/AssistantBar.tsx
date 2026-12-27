@@ -3,13 +3,14 @@ import { Link, type LinkProps, useLocation } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { BrushLink } from '../../shared/ui/BrushLink.tsx';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
+import { onPhone } from '../../shared/ui/on-phone.ts';
 import { PenStroke } from '../../shared/ui/PenStroke.tsx';
 import { AskField } from './AskField.tsx';
 import { ConversationPanel } from './ConversationPanel.tsx';
 import { Magpie } from './Magpie.tsx';
-import { onPhone } from './on-phone.ts';
 import { useConversation } from './use-conversation.ts';
 import { useLeaving } from './use-leaving.ts';
 
@@ -98,7 +99,7 @@ export function AssistantBar() {
         <PageLink icon="person" to="/$locale/about" params={{ locale }}>
           {navigation.about}
         </PageLink>
-        <BrushLink size="small" to="/$locale/world/{-$place}" params={{ locale }}>
+        <BrushLink size="small" to="/$locale/world/{-$place}" params={wholeMap(locale)}>
           <span className={styles['long']}>
             {page === 'world' ? navigation.worldShort : navigation.world}
           </span>

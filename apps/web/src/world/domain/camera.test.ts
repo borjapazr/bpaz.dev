@@ -1,7 +1,16 @@
 import { overview, placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
-import { cameraPosition, flyBetween, keepInside, limits, turnTowards } from './camera.ts';
+import {
+  cameraPosition,
+  flipView,
+  flyBetween,
+  isSameView,
+  keepInside,
+  limits,
+  lookAt,
+  turnTowards,
+} from './camera.ts';
 
 const home = overview.wide;
 const vigo = placesOnMap.vigo.wide;
@@ -46,5 +55,27 @@ describe('the camera', () => {
       expect(keepInside(wide)).toMatchObject({ x: wide.x, z: wide.z, distance: wide.distance });
       expect(keepInside(tall).x).toBe(tall.x);
     }
+  });
+
+  it('knows when it is back in the general view', () => {
+    expect(isSameView({ ...home, x: home.x + 1, azimuth: home.azimuth + 0.02 }, home)).toBe(true);
+    expect(isSameView({ ...home, azimuth: home.azimuth + Math.PI * 2 }, home)).toBe(true);
+    expect(isSameView({ ...home, distance: home.distance * 0.7 }, home)).toBe(false);
+    expect(isSameView(vigo, home)).toBe(false);
+  });
+
+  it('looks from above with the north up, and comes back to the same place', () => {
+    const map = flipView(vigo);
+    expect(map).toMatchObject({ x: vigo.x, z: vigo.z, azimuth: 0 });
+    expect(map.elevation).toBeGreaterThan(1.4);
+    expect(map.distance).toBeGreaterThanOrEqual(90);
+    expect(flipView(map).elevation).toBeLessThan(1);
+  });
+
+  it('goes to a point of the map near enough to see it, and not too near', () => {
+    const point = { x: 10, y: 4, z: 20 };
+    expect(lookAt(home, point)).toMatchObject({ ...point, distance: 72, azimuth: home.azimuth });
+    expect(lookAt({ ...home, distance: 6 }, point).distance).toBe(34);
+    expect(lookAt(flipView(home), point).elevation).toBeGreaterThan(1.3);
   });
 });

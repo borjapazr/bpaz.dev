@@ -12,7 +12,7 @@ What works today, what comes next and in which order. Order matters more than da
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | **Website** | Home, writing, article, about and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA, a bar made for a phone. `curl bpaz.dev`                                                                       | WEB-01, 05, 10, 13, 14, 16 to 18, 20, 21 · CNT-02, 04 · A11-01 · PRF-03 |
 | **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world. It stays alive between pages                                                                                                           | WEB-02, 03, 04, 19                                                      |
-| **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines | WLD-01 to 10, 12 to 14, 16 to 23 · NAV-01, 02, 05, 08                   |
+| **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines | WLD-01 to 10, 12 to 14, 16 to 23 · NAV-01, 02, 05 to 08, 10, 11         |
 | **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model, answers with checked sources, with limits. Without it, search                                                                                       | AST-01 to 05, 08 to 12 · SEC-03                                         |
 | **Project** | Checks, hooks, CI, images for the server, skills, rules and these documents                                                                                                                                                            | PRJ-01, 02, 05 · SEC-01                                                 |
 
@@ -59,7 +59,6 @@ The five agents that build Galicia over the drawing, and the short wave for the 
 By weight, each one within the budget:
 
 - [ ] Clicking the things themselves, soft outlines and the name of a place at random (`NAV-03`, `04`)
-- [ ] Compass, and coming back to where you were (`NAV-06`, `07`)
 - [ ] One buoy for each article, with its emblem (`WEB-09`, `11`)
 - [ ] People, traffic, boats and animals, with turns at sea (`LIF-04`, `05`)
 - [ ] Real hour, weather, Moon and seasons (`LIF-01`, `02`)
@@ -79,7 +78,7 @@ AG-UI, A2UI and WebMCP for Jen, an MCP server of the site, the final trailer wit
 
 ## What is missing from the sketch
 
-Nobody should miss these without knowing: the entrance with the agents, everything that moves on the map except Copita and the sea, hours, weather and seasons, the outlines, the compass, the buoys, the stamps, the falling letters and the secrets. All of them are above.
+Nobody should miss these without knowing: the entrance with the agents, everything that moves on the map except Copita and the sea, hours, weather and seasons, the outlines, the buoys, the stamps, the falling letters and the secrets. All of them are above.
 
 ## Risks
 

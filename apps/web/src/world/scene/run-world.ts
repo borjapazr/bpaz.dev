@@ -1,5 +1,5 @@
 import type { PlaceId } from '@bpaz/contracts';
-import { fieldOfView, overview, placesOnMap, type Views } from '@bpaz/map-data';
+import { type CameraView, fieldOfView, overview, placesOnMap, type Views } from '@bpaz/map-data';
 import {
   DirectionalLight,
   Fog,
@@ -10,10 +10,12 @@ import {
   Raycaster,
   Scene,
   Vector2,
+  Vector3,
   WebGLRenderer,
 } from 'three';
 
-import { cameraPosition } from '../domain/camera.ts';
+import { cameraPosition, flipView, isSameView, lookAt } from '../domain/camera.ts';
+import { distanceOf } from '../domain/dial.ts';
 import { nearestPlace } from '../domain/nearest-place.ts';
 import { createPace } from '../domain/pace.ts';
 import { type Layer, layers, layersToStart } from '../layers.ts';
@@ -32,25 +34,74 @@ interface Options {
   readonly onState: (state: WorldState) => void;
   readonly onProgress: (percent: number) => void;
   readonly onPlace: (place: PlaceId) => void;
+  /** The visitor has taken the map in their hands. */
+  readonly onExplore: () => void;
+  /** On every drawing in which the camera has moved. Away means not in the general view. */
+  readonly onView: (view: CameraView, isAway: boolean) => void;
+}
+
+/** Pixels of the canvas that something else covers, on each side. */
+export interface Cover {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+/** What the compass can ask for. */
+export interface Steering {
+  turn(azimuth: number, elevation: number): void;
+  faceNorth(): void;
+  /** From 0, the whole map, to 1, at the door of a house. */
+  zoomTo(zoom: number): void;
+  lookAt(x: number, z: number): void;
+  /** From the side to straight from above, and back. */
+  flip(): void;
 }
 
 export interface World {
+  readonly steering: Steering;
+  /** To a place. Without one, back to where the visitor was before going to it. */
   goTo(place: PlaceId | undefined): void;
+  goToOverview(): void;
+  cover(cover: Cover): void;
   stop(): void;
 }
+
+const nothing = () => {};
+const noWorld: World = {
+  steering: {
+    turn: nothing,
+    faceNorth: nothing,
+    zoomTo: nothing,
+    lookAt: nothing,
+    flip: nothing,
+  },
+  goTo: nothing,
+  goToOverview: nothing,
+  cover: nothing,
+  stop: nothing,
+};
 
 const secondsToLand = 1.3;
 const heightOfArrival = 16;
 
 /** Runs the world on a canvas. React only says where to go; everything else happens here. */
-export function runWorld({ canvas, place, onState, onProgress, onPlace }: Options): World {
+export function runWorld({
+  canvas,
+  place,
+  onState,
+  onProgress,
+  onPlace,
+  onExplore,
+  onView,
+}: Options): World {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch {
     onState('failed');
-    return { goTo() {}, stop() {} };
+    return noWorld;
   }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -89,11 +140,23 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
       const found = pressed(x, y);
       if (found) onPlace(found);
     },
-    onLeave: () => {},
+    onLeave: onExplore,
   });
+  const tell = () => {
+    onView(helm.view, !isSameView(helm.view, viewFor(undefined)));
+  };
+  /** Where the visitor was before going to a place, to bring them back. */
+  let before: CameraView | null = null;
 
   const ray = new Raycaster();
   const solid: Group[] = [];
+  let ground: Group | null = null;
+  const down = new Vector3(0, -1, 0);
+  function heightAt(x: number, z: number): number {
+    ray.set(new Vector3(x, 100, z), down);
+    return (ground && ray.intersectObject(ground, true)[0]?.point.y) ?? 0;
+  }
+
   function pressed(x: number, y: number): PlaceId | null {
     ray.setFromCamera(
       new Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2),
@@ -131,19 +194,28 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     shadowsAreOld = true;
   }
 
+  let covered: Cover = { top: 0, right: 0, bottom: 0 };
+  /** What matters goes in the middle of what nothing covers. */
+  function centre(): void {
+    const { clientWidth, clientHeight } = canvas;
+    camera.setViewOffset(
+      clientWidth,
+      clientHeight,
+      covered.right / 2,
+      (covered.bottom - covered.top) / 2,
+      clientWidth,
+      clientHeight,
+    );
+    changed = true;
+  }
+
   function resize(): void {
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
     renderer.setPixelRatio(pace.sharpness);
-    changed = true;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
-    // The card covers part of the screen: what matters goes in the middle of what is left
-    const [shiftX, shiftY] = isTall()
-      ? [0, clientHeight * 0.24]
-      : [Math.min(230, clientWidth * 0.16), 0];
-    camera.setViewOffset(clientWidth, clientHeight, shiftX, shiftY, clientWidth, clientHeight);
-    camera.updateProjectionMatrix();
+    centre();
   }
 
   const landing: { group: Group; seconds: number }[] = [];
@@ -154,21 +226,24 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
       piece.group.position.y = heightOfArrival * left ** 3;
       piece.group.updateMatrixWorld(true);
     }
-    const before = landing.length;
+    const pieces = landing.length;
     for (let index = landing.length - 1; index >= 0; index--) {
       if ((landing[index]?.seconds ?? 0) >= secondsToLand) landing.splice(index, 1);
     }
-    if (landing.length !== before) shadowsAreOld = true;
+    if (landing.length !== pieces) shadowsAreOld = true;
   }
 
   let stopped = false;
-  let before = performance.now();
+  let last = performance.now();
   renderer.setAnimationLoop((now) => {
-    const passed = (now - before) / 1000;
-    before = now;
+    const passed = (now - last) / 1000;
+    last = now;
     // After a pause things go on from where they were. A machine that cannot keep up jumps instead
     const elapsed = Math.min(pace.overwhelmed ? 2 : 0.1, passed);
-    if (helm.update(elapsed)) changed = true;
+    if (helm.update(elapsed)) {
+      changed = true;
+      tell();
+    }
     if (landing.length > 0) {
       land(elapsed);
       changed = true;
@@ -208,6 +283,7 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
       group.position.y = heightOfArrival;
       landing.push({ group, seconds: 0 });
     }
+    if (file === 'ground') ground = group;
     scene.add(group);
     solid.push(group);
     paint();
@@ -252,10 +328,40 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
   theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
   paint();
   resize();
+  tell();
 
   return {
+    steering: {
+      turn: helm.turn,
+      faceNorth() {
+        helm.flyTo({ ...helm.view, azimuth: 0 });
+      },
+      zoomTo(zoom) {
+        helm.comeTo(distanceOf(zoom));
+      },
+      lookAt(x, z) {
+        helm.flyTo(lookAt(helm.view, { x, y: heightAt(x, z) + 2, z }));
+      },
+      flip() {
+        helm.flyTo(flipView(helm.view));
+      },
+    },
     goTo(id) {
-      helm.flyTo(viewFor(id));
+      if (id) {
+        before ??= helm.view;
+        helm.flyTo(viewFor(id));
+      } else {
+        helm.flyTo(before ?? viewFor(undefined));
+        before = null;
+      }
+    },
+    goToOverview() {
+      before = null;
+      helm.flyTo(viewFor(undefined));
+    },
+    cover(next) {
+      covered = next;
+      centre();
     },
     stop() {
       stopped = true;

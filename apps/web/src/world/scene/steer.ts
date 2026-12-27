@@ -5,6 +5,9 @@ import { flightSeconds, flyBetween, keepInside } from '../domain/camera.ts';
 export interface Helm {
   readonly view: CameraView;
   flyTo(view: CameraView, atOnce?: boolean): void;
+  /** Turns around what is in the centre, in radians. */
+  readonly turn: (azimuth: number, elevation: number) => void;
+  comeTo(distance: number): void;
   /** Moves the camera on. True while something is moving. */
   update(elapsed: number): boolean;
   stop(): void;
@@ -45,8 +48,8 @@ export function createHelm({ canvas, start, calm, onPress, onLeave }: Options): 
       z: goal.z + (dx * sin - forward * cos) * step,
     });
   };
-  const turn = (dx: number, dy: number): void => {
-    change({ azimuth: goal.azimuth - dx * 0.006, elevation: goal.elevation + dy * 0.004 });
+  const turn = (azimuth: number, elevation: number): void => {
+    change({ azimuth: goal.azimuth + azimuth, elevation: goal.elevation + elevation });
   };
   const zoom = (factor: number): void => {
     // From far away you look from above; up close, almost at eye level
@@ -88,7 +91,7 @@ export function createHelm({ canvas, start, calm, onPress, onLeave }: Options): 
           });
         }
       } else if (travelled > 5) {
-        if (turning) turn(dx, dy);
+        if (turning) turn(-dx * 0.006, dy * 0.004);
         else pan(dx, dy);
       }
       fingers.set(event.pointerId, now);
@@ -139,14 +142,15 @@ export function createHelm({ canvas, start, calm, onPress, onLeave }: Options): 
   const has = (...names: string[]) => names.some((name) => keys.has(name));
   function readKeys(elapsed: number): void {
     const step = elapsed * 620;
+    const angle = elapsed * 1.8;
     if (has('arrowleft', 'a')) pan(step, 0);
     if (has('arrowright', 'd')) pan(-step, 0);
     if (has('arrowup', 'w')) pan(0, step);
     if (has('arrowdown', 's')) pan(0, -step);
-    if (has('q')) turn(-step * 0.5, 0);
-    if (has('e')) turn(step * 0.5, 0);
-    if (has('r')) turn(0, step * 0.4);
-    if (has('f')) turn(0, -step * 0.4);
+    if (has('q')) turn(angle, 0);
+    if (has('e')) turn(-angle, 0);
+    if (has('r')) turn(0, angle * 0.55);
+    if (has('f')) turn(0, -angle * 0.55);
     if (has('+', '=')) zoom(1 - elapsed * 1.6);
     if (has('-')) zoom(1 + elapsed * 1.6);
   }
@@ -163,6 +167,10 @@ export function createHelm({ canvas, start, calm, onPress, onLeave }: Options): 
       } else {
         flight = { from: view, to, seconds: 0, total: flightSeconds(view, to) };
       }
+    },
+    turn,
+    comeTo(distance) {
+      zoom(distance / goal.distance);
     },
     update(elapsed) {
       if (keys.size > 0) readKeys(elapsed);

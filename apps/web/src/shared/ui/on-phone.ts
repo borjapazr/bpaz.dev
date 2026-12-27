@@ -1,4 +1,4 @@
-/** The same width as the style sheets. Under it the conversation is a sheet over the page. */
+/** The same width as the style sheets. Under it, panels are sheets that come from below. */
 const phone = '(width <= 760px)';
 
 export function onPhone(): boolean {

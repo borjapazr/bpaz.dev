@@ -40,3 +40,14 @@
     padding-inline-start: 14px;
   }
 }
+
+/* The compass needs its corner, and who this is stays one press away */
+@media (width <= 420px) {
+  .bar[data-over='world'] .name {
+    display: none;
+  }
+
+  .bar[data-over='world'] {
+    padding-inline-start: 6px;
+  }
+}

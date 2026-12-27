@@ -1,12 +1,17 @@
 import { placeTexts } from '@bpaz/content';
 import { type PlaceId, placeIds } from '@bpaz/contracts';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
+import { onPhone } from '../../shared/ui/on-phone.ts';
 import type { World, WorldState } from '../scene/run-world.ts';
+import { coverOf } from './cover-of.ts';
+import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
+import { WorldCard } from './WorldCard.tsx';
 
 import styles from './WorldPage.module.css';
 
@@ -19,21 +24,36 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
   const navigate = useNavigate();
   const { world: text } = useSiteText();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const card = useRef<HTMLElement>(null);
+  const instrument = useRef<InstrumentHandle>(null);
   const world = useRef<World | null>(null);
   const [state, setState] = useState<WorldState>('loading');
   const [percent, setPercent] = useState(0);
+  const [isFolded, setIsFolded] = useState(false);
+  const [isAway, setIsAway] = useState(place !== undefined);
   const firstPlace = useRef(place);
-  const open = useRef<(id: PlaceId) => void>(() => {});
 
-  useEffect(() => {
-    open.current = (id) => {
+  const open = useCallback(
+    (id: PlaceId | undefined) => {
+      setIsFolded(false);
       void navigate({
         to: '/$locale/world/{-$place}',
-        params: { locale, place: id },
+        params: id ? { locale, place: id } : wholeMap(locale),
         resetScroll: false,
       });
-    };
-  }, [locale, navigate]);
+    },
+    [locale, navigate],
+  );
+  // The world outlives the change of language, and always has to call the last one
+  const lastOpen = useRef(open);
+  useEffect(() => {
+    lastOpen.current = open;
+  }, [open]);
+
+  const goToOverview = useCallback(() => {
+    world.current?.goToOverview();
+    if (place) open(undefined);
+  }, [open, place]);
 
   useEffect(() => {
     let left = false;
@@ -46,13 +66,22 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
         place: firstPlace.current,
         onProgress: setPercent,
         onPlace: (id) => {
-          open.current(id);
+          lastOpen.current(id);
+        },
+        onExplore: () => {
+          // On a phone the card has half of the screen, and now the map needs it
+          if (onPhone()) setIsFolded(true);
+        },
+        onView: (view, away) => {
+          instrument.current?.show(view);
+          setIsAway(away);
         },
         onState: (next) => {
           setState(next);
           stageCover.set(next === 'ready' || next === 'complete');
         },
       });
+      if (card.current) world.current.cover(coverOf(card.current));
     }
     void enter();
     return () => {
@@ -67,17 +96,52 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
     world.current?.goTo(place);
   }, [place]);
 
+  useEffect(() => {
+    if (!card.current) return;
+    // While the card folds, the map follows it step by step
+    const watch = new ResizeObserver(() => {
+      if (card.current) world.current?.cover(coverOf(card.current));
+    });
+    watch.observe(card.current);
+    return () => {
+      watch.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const leave = (event: KeyboardEvent) => {
+      const isWriting = event.target instanceof HTMLInputElement && event.target.type !== 'range';
+      if (event.defaultPrevented || isWriting || document.querySelector('dialog[open]')) return;
+      if (event.key === 'Escape' || event.key === '0') goToOverview();
+    };
+    document.addEventListener('keydown', leave);
+    return () => {
+      document.removeEventListener('keydown', leave);
+    };
+  }, [goToOverview]);
+
   const placeText = place && placeTexts[locale][place];
   return (
     <div className={styles['world']} data-state={state} data-view="overview">
       <canvas ref={canvas} className={styles['canvas']} tabIndex={0} aria-label={text.hint} />
-      <aside className={styles['card']} key={place ?? 'overview'}>
+      <div className={styles['instrument']}>
+        <MapInstrument
+          ref={instrument}
+          place={place}
+          steering={() => world.current?.steering}
+          isAway={isAway}
+          onPlace={open}
+          onOverview={goToOverview}
+        />
+      </div>
+      <WorldCard
+        ref={card}
+        title={placeText ? placeText.name : text.title}
+        isFolded={isFolded}
+        onFold={setIsFolded}
+      >
         {placeText ? (
           <>
-            <Link to="/$locale/world/{-$place}" params={{ locale }} className={styles['back']}>
-              {text.overview}
-            </Link>
-            <h1>{placeText.name}</h1>
             {placeText.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -93,7 +157,6 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
           </>
         ) : (
           <>
-            <h1>{text.title}</h1>
             <p>{text.lead}</p>
             <p className="note" aria-live="polite">
               {state === 'failed' ? text.failed : null}
@@ -110,6 +173,19 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
         <nav aria-label={text.places} className={styles['places']}>
           <h2>{text.places}</h2>
           <ul>
+            <li>
+              <Link
+                to="/$locale/world/{-$place}"
+                params={wholeMap(locale)}
+                activeOptions={{ exact: true }}
+                resetScroll={false}
+                onClick={() => {
+                  world.current?.goToOverview();
+                }}
+              >
+                {text.overview}
+              </Link>
+            </li>
             {placeIds.map((id) => (
               <li key={id}>
                 <Link
@@ -123,7 +199,7 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
             ))}
           </ul>
         </nav>
-      </aside>
+      </WorldCard>
     </div>
   );
 }

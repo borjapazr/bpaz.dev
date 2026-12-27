@@ -1,0 +1,157 @@
+.instrument {
+  --dial: 116px;
+  --satellite: 38px;
+
+  position: relative;
+  width: var(--dial);
+  height: var(--dial);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Enamel, by day and by night: it is the same compass */
+.dial {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  background: #0f2a78;
+  border: 2px solid #dfe8ff;
+  border-radius: 50%;
+  outline-offset: 3px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dial:active {
+  cursor: grabbing;
+}
+
+.dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rim {
+  fill: none;
+  stroke: #ffffff2e;
+}
+
+.mark {
+  stroke: #ffffff8c;
+  stroke-width: 1.2;
+}
+
+.needle {
+  fill: var(--sun);
+}
+
+.north {
+  fill: #fff;
+  font: 800 9.5px var(--body);
+  text-anchor: middle;
+}
+
+.land {
+  fill: #3f66cf;
+  stroke: #e8eeff;
+  stroke-width: 2.2;
+}
+
+.town {
+  fill: #fff;
+}
+
+.here {
+  fill: var(--sun);
+  stroke: #0f2a78;
+  stroke-width: 1.2;
+}
+
+.sight path {
+  fill: var(--sun);
+  fill-opacity: 0.5;
+}
+
+.sight circle {
+  fill: var(--sun);
+  stroke: #0f2a78;
+  stroke-width: 1.2;
+}
+
+.overview,
+.flip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--satellite);
+  height: var(--satellite);
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  transition:
+    scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1),
+    opacity 0.2s;
+}
+
+/* A finger needs more than what is seen */
+.overview::after,
+.flip::after {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  content: '';
+}
+
+.overview:hover,
+.flip:hover {
+  scale: 1.1;
+}
+
+.overview {
+  inset: auto auto -9px -9px;
+  background: var(--sun);
+  color: #0e2256;
+}
+
+.overview svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* There is nothing to go back to, so it is not in the way */
+.overview[data-away='false'] {
+  scale: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flip {
+  inset: -9px auto auto -9px;
+}
+
+@media (width <= 760px), (height <= 520px) {
+  .instrument {
+    --dial: 82px;
+    --satellite: 32px;
+  }
+
+  .flip {
+    font-size: 12px;
+  }
+}

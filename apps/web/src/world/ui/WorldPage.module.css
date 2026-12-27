@@ -19,37 +19,20 @@
   opacity: 1;
 }
 
-.card {
+.instrument {
   position: fixed;
-  inset: 20px 20px calc(var(--bar-room) + 22px) auto;
+  inset: 96px auto auto 38px;
   z-index: 2;
-  width: min(384px, 34vw);
-  padding: 26px 26px 20px;
-  overflow: auto;
-  background: var(--paper-raised);
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s 0.3s,
+    visibility 0.5s;
 }
 
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-.card h1 {
-  font-size: 36px;
-}
-
-.back {
-  display: inline-block;
-  margin-block-end: 18px;
-  font-size: 15px;
-  font-weight: 700;
+.world:is([data-state='ready'], [data-state='complete']) .instrument {
+  opacity: 1;
+  visibility: visible;
 }
 
 .places {
@@ -88,23 +71,15 @@
   border-color: var(--ink);
 }
 
-@media (width <= 760px) {
-  .card {
-    inset: auto 10px calc(var(--bar-room) + 8px);
-    width: auto;
-    height: var(--card-height);
-    padding: 20px 20px 16px;
-  }
-
-  .card h1 {
-    font-size: 28px;
+@media (height <= 520px) {
+  .instrument {
+    inset: 84px auto auto 34px;
   }
 }
 
-@media (height <= 520px) and (orientation: landscape) {
-  .card {
-    inset: 8px 8px calc(var(--bar-room) + 4px) auto;
-    width: min(340px, 44vw);
+@media (width <= 760px) {
+  .instrument {
+    inset: 21px 34px auto auto;
   }
 }
 

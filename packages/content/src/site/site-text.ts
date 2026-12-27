@@ -89,6 +89,31 @@ export interface SiteText {
     readonly close: string;
     readonly hint: string;
     readonly hintTouch: string;
+    readonly controls: {
+      readonly label: string;
+      /** What the compass says of itself. The direction comes from `headings`. */
+      readonly compass: (heading: string) => string;
+      readonly headings: Readonly<
+        Record<
+          | 'north'
+          | 'northeast'
+          | 'east'
+          | 'southeast'
+          | 'south'
+          | 'southwest'
+          | 'west'
+          | 'northwest',
+          string
+        >
+      >;
+      /** The letter of the north on the compass. */
+      readonly north: string;
+      readonly zoom: string;
+      readonly fromAbove: string;
+      readonly fromTheSide: string;
+      readonly fold: string;
+      readonly unfold: string;
+    };
   };
   readonly jen: {
     readonly name: string;

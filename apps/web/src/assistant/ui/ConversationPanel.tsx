@@ -4,10 +4,10 @@ import { type MouseEvent, useEffect, useRef } from 'react';
 
 import { useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+import { onPhone } from '../../shared/ui/on-phone.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { Magpie, type Mood } from './Magpie.tsx';
-import { onPhone } from './on-phone.ts';
 import type { Message } from './use-conversation.ts';
 
 import styles from './ConversationPanel.module.css';
