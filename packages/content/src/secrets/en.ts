@@ -20,11 +20,14 @@ export const secrets: SecretTexts['en'] = {
     name: 'Mauro',
     riddle:
       'I have a brother. Some days he plays with me, some days he is up to something, and some days he is not there.',
-    how: 'In Frades, by day and if it is not raining. He may be playing football with me on the meadow, behind me in the square or with the hose of the stable. He is not always there.',
+    how: 'In Frades. It depends on the hour and on the weather: on the meadow with a ball, a kite or a sword, behind me in the square, with the hose of the stable or in a puddle. He is not always there.',
     says: [
       'Mauro, Borja’s brother. He says that he is winning.',
       'Mauro, Borja’s brother. Borja has not noticed yet.',
       'Mauro has found the hose. I would step back a little.',
+      'Mauro says that the kite flies on its own. It only has to be talked into it.',
+      'Mauro and a puddle. My money is not on the puddle.',
+      'Mauro and Borja are looking for the Great Bear. So far they have found a plane.',
     ],
   },
   bikes: {
@@ -128,7 +131,7 @@ export const secrets: SecretTexts['en'] = {
   swords: {
     name: 'A duel of brothers',
     riddle: 'Some nights, two lights argue on the meadow, next to the square.',
-    how: 'At night and with no rain, on the meadow of Frades. They are two pipes from the workshop and a lot of imagination. Either of them will do.',
+    how: 'On the meadow of Frades, with no rain and nearly always at night. They are two pipes from the workshop and a lot of imagination. Either of them will do.',
     says: [
       'No, he is not his father. He is his brother.',
       'A long time ago, in a village far, far away. Or tonight, in Frades.',
