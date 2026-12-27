@@ -1,0 +1,109 @@
+apps/web/src/assistant/ui/AssistantBar.module.css
+  s_92ffe1b6ef2284::t_ef9db4bbc7ba49 15-23
+apps/web/src/blueprint/domain/view.ts
+  s_92ffe1b6ef2284::t_811d2f5ef481b9 12-13,24,29-50,64,110-126,133-148
+apps/web/src/blueprint/run-blueprint.ts
+  s_92ffe1b6ef2284::t_0f3bf253750214 2,77,209,254-259
+apps/web/src/blueprint/ui/BlueprintStage.module.css
+  s_92ffe1b6ef2284::t_27c4fd91d59af2 15-23,36-37
+apps/web/src/blueprint/ui/BlueprintStage.tsx
+  s_92ffe1b6ef2284::t_14ea4b160e2f2d 20
+apps/web/src/home/ui/TracedName.module.css
+  s_92ffe1b6ef2284::t_abb30bb20825c1 30-34
+apps/web/src/home/ui/TracedName.tsx
+  s_92ffe1b6ef2284::t_da7d747aa2282d 36
+apps/web/src/router.tsx
+  s_92ffe1b6ef2284::t_6b1d815199351e 7-9,16-22
+apps/web/src/routes/$locale.tsx
+  s_92ffe1b6ef2284::t_32907015185cf5 3,8,27
+apps/web/src/shared/stage/entrance-memory.ts
+  s_92ffe1b6ef2284::t_c62b1f4261ac28 1-23
+apps/web/src/shared/stage/farewell.ts
+  s_92ffe1b6ef2284::t_b2e87a21759677 1-66
+apps/web/src/shared/stage/last-press.ts
+  s_92ffe1b6ef2284::t_a55ef799f27027 1-15
+apps/web/src/shared/stage/stage-drawing.ts
+  s_92ffe1b6ef2284::t_dae923951fb867 1-30
+apps/web/src/shared/styles/global.css
+  s_92ffe1b6ef2284::t_bca01d5c339c33 62-126
+apps/web/src/shared/top-bar/TopBar.module.css
+  s_92ffe1b6ef2284::t_8a1bafe6a0f3c9 29-36
+apps/web/src/shared/ui/BrushLink.tsx
+  s_92ffe1b6ef2284::t_7521a3ff1186c4 4-5,21-28
+apps/web/src/world/domain/entrance/builder-paths.ts
+  s_92ffe1b6ef2284::t_93fe6eebd163bf 1-186
+apps/web/src/world/domain/entrance/builders.ts
+  s_92ffe1b6ef2284::t_ddf41f156978fe 1-14
+apps/web/src/world/domain/entrance/entrance.test.ts
+  s_92ffe1b6ef2284::t_8f4dbf3c171ea4 1-180
+apps/web/src/world/domain/entrance/flying-letters.ts
+  s_92ffe1b6ef2284::t_6e05ce924f41a1 1-59
+apps/web/src/world/domain/entrance/pieces.ts
+  s_92ffe1b6ef2284::t_1be89bbf7e20ed 1-459
+apps/web/src/world/domain/entrance/sheet-camera.ts
+  s_92ffe1b6ef2284::t_2b400dd7a040e4 1-108
+apps/web/src/world/domain/entrance/time-map.ts
+  s_92ffe1b6ef2284::t_461337940a0919 1-146
+apps/web/src/world/domain/entrance/timeline.ts
+  s_92ffe1b6ef2284::t_dd58b764ddbe3b 1-91
+apps/web/src/world/layers.ts
+  s_92ffe1b6ef2284::t_8ee23146493d16 2,12-37,40,51-53,55-59
+apps/web/src/world/scene/entrance.ts
+  s_92ffe1b6ef2284::t_877a392229430f 1-233
+apps/web/src/world/scene/extend-material.ts
+  s_92ffe1b6ef2284::t_e04fe3c4d45b0f 11-12,15-17,23-25,33-36,40-43
+apps/web/src/world/scene/granite.ts
+  s_92ffe1b6ef2284::t_da09118489ffbc 8-21
+apps/web/src/world/scene/land-pieces.ts
+  s_92ffe1b6ef2284::t_919f14bbb2e997 1-117
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_03948742f6120b 20-21,93,101,110
+apps/web/src/world/scene/reveal.ts
+  s_92ffe1b6ef2284::t_36dbe54529a4c8 1-150
+apps/web/src/world/scene/road-material.ts
+  s_92ffe1b6ef2284::t_5b0fd992ae4e27 3-5,43-51,58-65,71-72
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_b5b55d4d2c0e58 19-20,23,25,44-53,76-77,94,113,118-123,243-267,290-298,309-314,331,339-340,355,374-376,409-411,413,432
+apps/web/src/world/scene/sea.ts
+  s_92ffe1b6ef2284::t_0850938b6cbb70 15,47,67,103-107
+apps/web/src/world/scene/sky.ts
+  s_92ffe1b6ef2284::t_5752197da7bad9 4,8-12,22-24,27-28
+apps/web/src/world/ui/Builders.module.css
+  s_92ffe1b6ef2284::t_4616a0a5af8123 1-104
+apps/web/src/world/ui/Builders.tsx
+  s_92ffe1b6ef2284::t_aa28002e175ed0 1-125
+apps/web/src/world/ui/WorldCard.module.css
+  s_92ffe1b6ef2284::t_6ad7da7f56ee3e 15-26,117-120
+apps/web/src/world/ui/WorldPage.module.css
+  s_92ffe1b6ef2284::t_c60c6718d9fc4f 9,17-33,47,57,70-76
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_79256433b2d4ea 4,8-9,11,16,47-50,75,77-97,104,119-121,123-137,144,147,150,172-174,184-206,265-276
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_a7eb80264b9450 196-226
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_e90d1d963388ea 197-227
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_025ae00d6f310c 196-226
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_d5d81cf45b099b 1,104-110
+packages/contracts/src/built-id.ts
+  s_92ffe1b6ef2284::t_848b82cd6f010d 1-28
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_3c6d8fa5121c37 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2572e12e5575bbec8c3f830f240c053c0de793c6",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
