@@ -14,7 +14,7 @@ import {
   type View,
   viewAt,
 } from './domain/view.ts';
-import { drawLight } from './draw-light.ts';
+import { createLightPainter, type LightPainter } from './draw-light.ts';
 import type { LinePaper } from './draw-lines.ts';
 import { type Page, readPage } from './page.ts';
 import { createPool } from './pool.ts';
@@ -34,15 +34,15 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   const { signal } = abort;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const linePaper = lines.getContext('2d');
-  const lightPaper = lightCanvas.getContext('2d');
-  if (!linePaper || !lightPaper) return () => {};
+  if (!linePaper) return () => {};
+  const lightPainter = createLightPainter(lightCanvas);
 
   const country = createCountry(calm, signal);
   const camera = createCamera(calm);
   const pool = createPool(calm);
   const attention = followAttention(signal);
   const cursor = { x: 0, y: 0, at: Number.NEGATIVE_INFINITY };
-  let papers = resize(lines, lightCanvas, linePaper, lightPaper);
+  let paper = resize(lines, linePaper, lightPainter);
   let page = readPage();
   let drawn: { view: View; free: Free } | null = null;
   let prepared: SpotId | null = null;
@@ -68,12 +68,12 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
       spot,
     );
     const free = freeNow(page, view);
-    const placement = placeSheet(papers.lines.width, papers.lines.height, view, free);
+    const placement = placeSheet(paper.width, paper.height, view, free);
     stageDrawing.place(placement, lines.parentElement);
-    country.bringInSight(placement, papers.lines.width);
+    country.bringInSight(placement, paper.width);
     const moved = view !== drawn?.view || !isSameRoom(free, drawn.free);
     if (moved) veil(lines, view, free.opening);
-    country.draw(papers.lines, placement, now, moved);
+    country.draw(paper, placement, now, moved);
     drawn = { view, free };
     if (now - startedAt > lightComesIn || calm)
       shine(now, elapsed, placement, attended, free, view);
@@ -87,7 +87,8 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     { opening }: Free,
     view: View,
   ): void => {
-    const { width, height } = papers.light;
+    if (!lightPainter) return;
+    const { width, height } = paper;
     // On a phone the paper takes the whole width, and there is nobody to see the light
     if (page.paper && page.paper.width > width * 0.86) return;
     if (attended && isLightReady && attended.spot.id !== prepared) {
@@ -111,7 +112,14 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
       },
     );
     const pictures = isLightReady ? country.picturesFor(attended?.spot ?? null) : [];
-    drawLight(papers.light, light, placement, pictures, pool.strength, now / 1000, paperEnds);
+    lightPainter.draw({
+      light,
+      placement,
+      pictures,
+      strength: pool.strength,
+      seconds: now / 1000,
+      from: paperEnds,
+    });
   };
 
   const onPointer = (event: PointerEvent): void => {
@@ -120,12 +128,13 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     Object.assign(cursor, { x: event.clientX, y: event.clientY, at: performance.now() });
   };
   const measure = (): void => {
-    papers = resize(lines, lightCanvas, linePaper, lightPaper);
+    paper = resize(lines, linePaper, lightPainter);
     page = readPage();
     drawn = null;
   };
   const repaint = (): void => {
-    papers = { lines: { ...papers.lines, ink: inkColour() }, light: papers.light };
+    paper = { ...paper, ink: inkColour() };
+    lightPainter?.dress();
     drawn = null;
   };
 
@@ -159,22 +168,16 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
 
 function resize(
   lines: HTMLCanvasElement,
-  light: HTMLCanvasElement,
-  lineContext: CanvasRenderingContext2D,
-  lightContext: CanvasRenderingContext2D,
-): { lines: LinePaper; light: LinePaper } {
+  context: CanvasRenderingContext2D,
+  light: LightPainter | null,
+): LinePaper {
   const width = lines.clientWidth;
   const height = lines.clientHeight;
   const density = Math.min(2, devicePixelRatio || 1);
-  for (const canvas of [lines, light]) {
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-  }
-  const common = { width, height, density, ink: inkColour() };
-  return {
-    lines: { context: lineContext, ...common },
-    light: { context: lightContext, ...common },
-  };
+  lines.width = Math.round(width * density);
+  lines.height = Math.round(height * density);
+  light?.resize(width, height, density);
+  return { context, width, height, density, ink: inkColour() };
 }
 
 function inkColour(): string {
