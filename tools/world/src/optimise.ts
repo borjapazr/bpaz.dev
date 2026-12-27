@@ -51,12 +51,17 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'magosto.glb': { ratio: 0.22, error: 0.004 },
   'grape-harvest.glb': { ratio: 0.25, error: 0.004 },
   'samain.glb': { ratio: 0.35, error: 0.004 },
+  // Seen from the shore. An arm of the octopus is mostly suckers
+  'sea-life.glb': { ratio: 0.3, error: 0.0025 },
 };
 
 /** Parts that lose more, or less, than the piece they belong to. His hair is two hundred cones. */
 const looksOfPart: Readonly<Record<string, typeof looks>> = {
   'borja.glb move_head': { ratio: 0.12, error: 0.004 },
 };
+
+/** Straight here, and they curl on the map: every ring of their points is a joint, and none may go. */
+const jointed = new Set(['sea-life.glb move_arm']);
 
 const kilobytes = async (file: string) => Math.round((await stat(file)).size / 1024);
 
@@ -114,8 +119,20 @@ async function optimiseModel(name: string): Promise<void> {
         simplifyPrimitive(primitive, { simplifier: MeshoptSimplifier, ...own });
       }
     }
+    const whole = document
+      .getRoot()
+      .listNodes()
+      .filter((node) => jointed.has(`${name} ${node.getName()}`))
+      .flatMap((node) => node.getMesh()?.listPrimitives() ?? [])
+      .map((primitive) => ({ primitive, before: primitive.clone() }));
     await document.transform(
       simplify({ simplifier: MeshoptSimplifier, ...(looksOf[name] ?? looks) }),
+    );
+    for (const { primitive, before } of whole) {
+      primitive.copy(before);
+      before.dispose();
+    }
+    await document.transform(
       prune(),
       textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 78 }),
       meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
