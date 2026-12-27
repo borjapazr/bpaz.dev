@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks what is not TypeScript: workflows, images, server, scripts and links
+# Checks what is not TypeScript: workflows, images, server, scripts, Blender and links
 set -eu
 
 scripts=$(git ls-files '*.sh' ':!.agents')
@@ -12,4 +12,6 @@ caddy validate --config infra/Caddyfile 2> /dev/null
 shellcheck $scripts
 # shellcheck disable=SC2086
 shfmt --diff $scripts
-lychee --offline --include-fragments --no-progress --quiet '*.md' 'docs/**/*.md' 'apps/*/README.md' 'packages/*/README.md'
+ruff check --quiet art
+ruff format --check --quiet art
+lychee --offline --include-fragments --no-progress --quiet '*.md' 'docs/**/*.md' 'apps/*/README.md' 'packages/*/README.md' 'art/README.md'
