@@ -1,6 +1,7 @@
 import type { Article } from '@bpaz/content';
 import { Link } from '@tanstack/react-router';
 
+import { longDate } from '../../shared/i18n/dates.ts';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { Emblem } from '../../shared/ui/Emblem.tsx';
@@ -20,11 +21,7 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
           <h1>{article.title}</h1>
           <p className="lead">{article.summary}</p>
           <p className={styles['details']} lang={locale}>
-            <time dateTime={article.published}>
-              {new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
-                new Date(article.published),
-              )}
-            </time>
+            <time dateTime={article.published}>{longDate(article.published, locale)}</time>
             <span>{writing.minutes(article.minutes)}</span>
             {article.draft ? <span>{writing.draft}</span> : null}
           </p>
