@@ -1,0 +1,39 @@
+apps/web/src/world/scene/sea.ts
+  s_92ffe1b6ef2284::t_fc63cbf4cb3dea 1,43
+art/world/bake_light.py
+  s_92ffe1b6ef2284::t_2eb59b566f7481 24,130-143,145-146,148-149,155,157,159-160
+art/world/scene.py
+  s_92ffe1b6ef2284::t_82dec8bb1c8a16 17,48-49,57,61-67,220,222-248
+mise.toml
+  s_92ffe1b6ef2284::t_17cb75b52bc120 56-59
+package.json
+  s_92ffe1b6ef2284::t_cac396b0f4744a 53
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_9f4822246ed149 144-145
+pnpm-lock.yaml
+  s_92ffe1b6ef2284::t_0d4414026555c3 186-188,239-241,436
+pnpm-workspace.yaml
+  s_92ffe1b6ef2284::t_037b52cff6cb16 8
+tools/pictures/publish-home.ts
+  s_92ffe1b6ef2284::t_173d88dd3f2732 1-17
+tools/world/package.json
+  s_92ffe1b6ef2284::t_14e274909c9a8e 19
+art/world/render_home.py
+  s_92ffe1b6ef2284::t_0175444ca52cc2 19-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3b825a1fa9af90cf4a817a5903e5271af7316d00",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
