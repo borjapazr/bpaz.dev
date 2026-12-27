@@ -31,17 +31,29 @@ describe('placing the sheet', () => {
     expect(x + views.overview.focus.x * scale).toBeCloseTo(1440 * 0.64);
   });
 
-  it('shows from the lighthouse to the cathedral through the window of a phone', () => {
-    const opening = { centre: 300, height: 220 };
-    const { scale, x, y } = placeSheet(390, 660, views.overview, { opening, room: null });
-    const lighthouse = { x: x + 837 * scale, y: y + 496 * scale };
-    const cathedral = { x: x + 1400 * scale, y: y + 330 * scale };
-    for (const place of [lighthouse, cathedral]) {
-      expect(place.x).toBeGreaterThan(20);
-      expect(place.x).toBeLessThan(370);
-      expect(Math.abs(place.y - opening.centre)).toBeLessThan(opening.height / 2);
-    }
-  });
+  it.each([
+    ['a short', 390, 660, { centre: 300, height: 220 }],
+    ['a long', 412, 880, { centre: 430, height: 430 }],
+  ] as const)(
+    'shows from the lighthouse to the cathedral through the window of %s phone (WEB-19)',
+    (_name, width, height, opening) => {
+      const free = { opening, room: null };
+      const { scale, x, y } = placeSheet(width, height, views.overview, free);
+      const places = [
+        { x: 837, y: 496 },
+        { x: 1400, y: 330 },
+      ].map((place) => ({ x: x + place.x * scale, y: y + place.y * scale }));
+      const seen = places.filter(
+        (place) =>
+          place.x > 20 &&
+          place.x < width - 20 &&
+          Math.abs(place.y - opening.centre) < opening.height / 2,
+      );
+      expect(seen).toHaveLength(2);
+      // And the sheet covers all of it
+      expect(y).toBeLessThan(opening.centre - opening.height / 2);
+    },
+  );
 
   it('puts what is read in the middle of the free side (WEB-08)', () => {
     const view = viewOfSpot({ at: { x: 1760, y: 338 }, zoom: 2.2 }, views.land);

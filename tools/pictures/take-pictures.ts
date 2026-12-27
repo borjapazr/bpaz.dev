@@ -9,6 +9,10 @@ const site = process.argv[2] ?? 'http://localhost:3000';
 const wide = { width: 1440, height: 810 };
 const phone = { width: 412, height: 880 };
 
+/** The map follows the hour of Galicia. A picture has to be the same whenever it is taken. */
+const noon = 'moment=midday&weather=clear';
+const night = 'moment=night&weather=clear';
+
 interface Picture {
   readonly name: string;
   readonly path: string;
@@ -25,12 +29,26 @@ const pictures: readonly Picture[] = [
     size: wide,
     prepare: (page) => lightUp(page, 0.7, 0.45),
   },
-  { name: 'world', path: '/en/world', theme: 'light', size: wide, prepare: enter },
-  { name: 'night', path: '/en/world/lp45', theme: 'dark', size: wide, prepare: enter },
-  { name: 'square', path: '/en/world/borja', theme: 'light', size: wide, prepare: enter },
+  { name: 'reading', path: '/en/about', theme: 'light', size: wide, prepare: readAboutPlexus },
+  { name: 'world', path: `/en/world?${noon}`, theme: 'light', size: wide, prepare: enter },
+  { name: 'square', path: `/en/world/borja?${noon}`, theme: 'light', size: wide, prepare: enter },
+  {
+    name: 'christmas',
+    path: '/en/world?festival=christmas',
+    theme: 'dark',
+    size: wide,
+    prepare: enter,
+  },
+  { name: 'night', path: `/en/world/lp45?${night}`, theme: 'dark', size: wide, prepare: enter },
   { name: 'phone-home', path: '/en', theme: 'light', size: phone, prepare: settle },
   { name: 'phone-jen', path: '/en/about', theme: 'light', size: phone, prepare: talk },
-  { name: 'phone-world', path: '/en/world/vigo', theme: 'dark', size: phone, prepare: enter },
+  {
+    name: 'phone-world',
+    path: '/en/world?festival=christmas',
+    theme: 'dark',
+    size: phone,
+    prepare: enter,
+  },
 ];
 
 /** Moves the pointer like a hand would, so the light of the lighthouse follows it. */
@@ -42,8 +60,24 @@ async function lightUp(page: Page, x: number, y: number): Promise<void> {
   await page.waitForTimeout(1500);
 }
 
+/** When everything has landed, LP45 is built and Borja has his hand up. */
 async function enter(page: Page): Promise<void> {
   await page.waitForSelector('[data-state=complete]', { state: 'attached' });
+  await page.waitForTimeout(2300);
+  if (page.url().includes('lp45')) await page.waitForTimeout(5000);
+}
+
+/** Scrolls until it is the turn of that stage, and lets the light get there. */
+async function readAboutPlexus(page: Page): Promise<void> {
+  await page.waitForTimeout(3000);
+  const lit = page.locator('[data-lit][data-spot="plexus"]');
+  for (let turn = 0; turn < 60 && (await lit.count()) === 0; turn++) {
+    // One turn of the wheel after another, as a hand does
+    // eslint-disable-next-line no-await-in-loop
+    await page.mouse.wheel(0, 30);
+    // eslint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(60);
+  }
   await page.waitForTimeout(2500);
 }
 
@@ -67,6 +101,10 @@ for (const { name, path, theme, size, prepare } of pictures) {
     isMobile: onPhone,
     hasTouch: onPhone,
     deviceScaleFactor: onPhone ? 2 : 1,
+  });
+  // The entrance is for a film, not for a picture
+  await page.addInitScript(() => {
+    localStorage.setItem('entrance', 'seen');
   });
   await page.goto(site + path);
   await prepare?.(page);

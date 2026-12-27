@@ -182,7 +182,8 @@
   .window {
     flex: 1;
     width: 100%;
-    min-height: 190px;
+    /* On a short phone the way in has to be over the bar, and the drawing gives way */
+    min-height: clamp(130px, 23svh, 190px);
   }
 
   .lead {
