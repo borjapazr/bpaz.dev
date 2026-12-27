@@ -27,6 +27,11 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* Its letters are loose and fly to the hill. See `farewell` */
+:global(html[data-entrance]) .name path {
+  visibility: hidden;
+}
+
 @keyframes trace {
   from {
     stroke-dashoffset: 1;

@@ -1,4 +1,4 @@
-import type { Page, PlaceId } from '@bpaz/contracts';
+import type { BuiltId, Page, PlaceId } from '@bpaz/contracts';
 
 /** What a source can be. It is the first half of its id: `place:vigo`. */
 export type SourceKind = 'article' | 'place' | 'stage' | 'project' | 'tool' | 'fact' | 'making';
@@ -100,6 +100,13 @@ export interface SiteText {
       readonly next: string;
       readonly previous: string;
       readonly leave: string;
+    };
+    /** Five agents build the map in front of the visitor, the first time. */
+    readonly entrance: {
+      readonly label: string;
+      readonly skip: string;
+      readonly again: string;
+      readonly built: Readonly<Record<BuiltId, string>>;
     };
     readonly controls: {
       readonly label: string;

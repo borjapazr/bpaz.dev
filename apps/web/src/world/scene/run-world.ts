@@ -16,10 +16,13 @@ import {
 
 import { cameraPosition, flipView, isSameView, lookAt } from '../domain/camera.ts';
 import { distanceOf } from '../domain/dial.ts';
+import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
+import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
 import { nearestPlace } from '../domain/nearest-place.ts';
 import { createPace } from '../domain/pace.ts';
-import { type Layer, layers, layersToStart } from '../layers.ts';
+import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
 import { createCopita } from './copita.ts';
+import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
 import { moods } from './moods.ts';
 import { createSea } from './sea.ts';
@@ -38,6 +41,16 @@ interface Options {
   readonly onExplore: () => void;
   /** On every drawing in which the camera has moved. Away means not in the general view. */
   readonly onView: (view: CameraView, isAway: boolean) => void;
+  /** Built in front of the visitor, on top of the drawing. Null to find it already there. */
+  readonly building: Building | null;
+}
+
+/** What the entrance needs from the page. */
+export interface Building {
+  readonly drawing: Drawing;
+  readonly letters: readonly LetterRoom[];
+  readonly onBuilders: (poses: readonly BuilderPose[], letters: readonly FlyingLetter[]) => void;
+  readonly onBuilt: () => void;
 }
 
 /** Pixels of the canvas that something else covers, on each side. */
@@ -60,6 +73,8 @@ export interface Steering {
 
 export interface World {
   readonly steering: Steering;
+  /** Gets to the end of the entrance at once. */
+  skip(): void;
   /** To a place. Without one, back to where the visitor was before going to it. */
   goTo(place: PlaceId | undefined): void;
   goToOverview(): void;
@@ -76,6 +91,7 @@ const noWorld: World = {
     lookAt: nothing,
     flip: nothing,
   },
+  skip: nothing,
   goTo: nothing,
   goToOverview: nothing,
   cover: nothing,
@@ -94,11 +110,18 @@ export function runWorld({
   onPlace,
   onExplore,
   onView,
+  building,
 }: Options): World {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new WebGLRenderer({
+      canvas,
+      antialias: true,
+      // While it is built the page is behind, and has to be seen
+      alpha: building !== null,
+      powerPreference: 'high-performance',
+    });
   } catch {
     onState('failed');
     return noWorld;
@@ -111,8 +134,9 @@ export function runWorld({
   const camera = new PerspectiveCamera(fieldOfView, 1, 1, 3000);
   const sun = new DirectionalLight();
   const ambient = new HemisphereLight();
-  const sky = createSky();
-  const sea = createSea();
+  const isBuilding = building !== null;
+  const sky = createSky(isBuilding);
+  const sea = createSea(isBuilding);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
   Object.assign(sun.shadow.camera, {
@@ -218,6 +242,31 @@ export function runWorld({
     centre();
   }
 
+  const arrived = new Set<LayerFile>();
+  let entrance: Entrance | null = building
+    ? createEntrance({
+        scene,
+        camera,
+        drawing: building.drawing,
+        screen: () => ({ width: canvas.clientWidth, height: canvas.clientHeight }),
+        isTall,
+        goal: () => viewFor(undefined),
+        offset: () => ({ x: covered.right / 2, y: (covered.bottom - covered.top) / 2 }),
+        isHere: (layer) => arrived.has(layer),
+        letters: building.letters,
+        onBuilders: building.onBuilders,
+      })
+    : null;
+  function finishEntrance(): void {
+    entrance?.finish();
+    entrance = null;
+    helm.flyTo(viewFor(undefined), true);
+    if (copita) copita.group.visible = true;
+    changed = true;
+    tell();
+    building?.onBuilt();
+  }
+
   const landing: { group: Group; seconds: number }[] = [];
   function land(elapsed: number): void {
     for (const piece of landing) {
@@ -240,7 +289,15 @@ export function runWorld({
     last = now;
     // After a pause things go on from where they were. A machine that cannot keep up jumps instead
     const elapsed = Math.min(pace.overwhelmed ? 2 : 0.1, passed);
-    if (helm.update(elapsed)) {
+    if (entrance) {
+      // A stall must not be a jump. And whoever cannot see it step by step is taken to the end
+      if (pace.overwhelmed && complete) finishEntrance();
+      else {
+        entrance.advance(Math.min(0.05, passed));
+        if (entrance.isOver) finishEntrance();
+      }
+      changed = true;
+    } else if (helm.update(elapsed)) {
       changed = true;
       tell();
     }
@@ -251,10 +308,12 @@ export function runWorld({
     if (!pace.shouldDraw(passed, { loading: !complete, changed })) return;
     changed = false;
     if (renderer.getPixelRatio() !== pace.sharpness) resize();
-    const { view } = helm;
-    const { x, y, z } = cameraPosition(view);
-    camera.position.set(x, y, z);
-    camera.lookAt(view.x, view.y, view.z);
+    if (!entrance) {
+      const { view } = helm;
+      const { x, y, z } = cameraPosition(view);
+      camera.position.set(x, y, z);
+      camera.lookAt(view.x, view.y, view.z);
+    }
     sky.mesh.position.copy(camera.position);
     if (!calm) {
       sea.move(now / 1000);
@@ -271,6 +330,7 @@ export function runWorld({
   function settle(group: Group, { file, arrives, only }: Layer): void {
     if (file === 'copita') {
       copita = createCopita(group);
+      copita.group.visible = !entrance;
       scene.add(copita.group);
       return;
     }
@@ -278,7 +338,8 @@ export function runWorld({
     group.traverse((object) => {
       object.matrixAutoUpdate = false;
     });
-    if (arrives === 'from-above' && !calm) {
+    entrance?.prepare(group);
+    if (arrives === 'from-above' && !calm && !entrance) {
       group.matrixAutoUpdate = true;
       group.position.y = heightOfArrival;
       landing.push({ group, seconds: 0 });
@@ -293,11 +354,13 @@ export function runWorld({
   void (async () => {
     const total = layers.reduce((sum, { weight }) => sum + weight, 0);
     const onTheWay: Promise<Group | null>[] = [];
-    let arrived = 0;
+    let weight = 0;
     for (const [index, layer] of layers.entries()) {
       // What is seen first arrives first, also on a slow network. The next two travel meanwhile
       onTheWay.push(
-        ...layers.slice(onTheWay.length, index + 3).map((next) => loadOrSkip(next, sea.material)),
+        ...layers
+          .slice(onTheWay.length, index + 3)
+          .map((next) => loadOrSkip(next, { water: sea.material, isBuilding })),
       );
       // eslint-disable-next-line no-await-in-loop
       const group = await onTheWay[index];
@@ -312,8 +375,9 @@ export function runWorld({
         onState('failed');
         return;
       }
-      arrived += layer.weight;
-      onProgress(Math.round((arrived / total) * 100));
+      arrived.add(layer.file);
+      weight += layer.weight;
+      onProgress(Math.round((weight / total) * 100));
       if (index + 1 === layersToStart) onState('ready');
     }
     complete = true;
@@ -346,7 +410,11 @@ export function runWorld({
         helm.flyTo(flipView(helm.view));
       },
     },
+    skip() {
+      entrance?.skip();
+    },
     goTo(id) {
+      if (entrance) finishEntrance();
       if (id) {
         before ??= helm.view;
         helm.flyTo(viewFor(id));
@@ -365,6 +433,7 @@ export function runWorld({
     },
     stop() {
       stopped = true;
+      entrance?.finish();
       renderer.setAnimationLoop(null);
       size.disconnect();
       theme.disconnect();

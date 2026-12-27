@@ -1,4 +1,5 @@
 import { stageCover } from '../shared/stage/stage-cover.ts';
+import { stageDrawing } from '../shared/stage/stage-drawing.ts';
 import type { Light } from './domain/light.ts';
 import { drawingSeconds } from './domain/pen.ts';
 import { lantern, type Point } from './domain/sheet.ts';
@@ -73,6 +74,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     view = calm ? target : approach(view, target, elapsed);
     const opening = gap && { ...gap, centre: gap.centre - scrollY };
     const placement = placeSheet(papers.lines.width, papers.lines.height, view, opening);
+    stageDrawing.place(placement, lines.parentElement);
     // The window moves with the page, so scrolling is enough to draw again
     const moved = view !== drawnView || (view.window > 0 && opening?.centre !== drawnGap);
 
@@ -204,6 +206,7 @@ function veil(canvas: HTMLCanvasElement, view: View, opening: Opening | null): v
   const { style } = canvas.parentElement ?? canvas;
   style.setProperty('--veil-start', view.veilStart.toFixed(3));
   style.setProperty('--veil-end', view.veilEnd.toFixed(3));
+  style.setProperty('--alone', view.alone.toFixed(3));
   style.setProperty('--window', opening ? view.window.toFixed(3) : '0');
   style.setProperty('--window-centre', `${opening?.centre.toFixed(1) ?? 0}px`);
   style.setProperty('--window-half', `${((opening?.height ?? 0) / 2).toFixed(1)}px`);
@@ -248,8 +251,12 @@ function toScreen(point: Point, { scale, x, y }: Placement): Point {
 
 /** Follows the scroll with a little delay, and really stops when it arrives. */
 function approach(from: View, to: View, elapsed: number): View {
-  const distance = Math.abs(from.focus.x - to.focus.x) + Math.abs(from.zoom - to.zoom) * 500;
-  if (distance < 0.2) return from.focus.x === to.focus.x && from.zoom === to.zoom ? from : to;
+  const distance =
+    Math.abs(from.focus.x - to.focus.x) +
+    Math.abs(from.zoom - to.zoom) * 500 +
+    Math.abs(from.veilStart - to.veilStart) * 200 +
+    Math.abs(from.alone - to.alone) * 200;
+  if (distance < 0.2) return distance === 0 ? from : to;
   return mixViews(from, to, inverseSmooth(1 - Math.exp(-elapsed * 9)));
 }
 

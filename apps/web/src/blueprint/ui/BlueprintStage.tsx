@@ -17,7 +17,7 @@ export function BlueprintStage() {
   return (
     <div className={styles['stage']} aria-hidden="true">
       <canvas ref={lines} className={styles['lines']} />
-      <canvas ref={light} />
+      <canvas ref={light} className={styles['light']} />
     </div>
   );
 }

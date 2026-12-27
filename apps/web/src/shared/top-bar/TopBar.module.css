@@ -26,6 +26,14 @@
   background: var(--paper-raised);
   border: 2px solid var(--ink);
   border-radius: 12px;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+}
+
+:global(html[data-entrance='playing']) .bar {
+  visibility: hidden;
+  opacity: 0;
 }
 
 .bar[data-over='world'] .name {

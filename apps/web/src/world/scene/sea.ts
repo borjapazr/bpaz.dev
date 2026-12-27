@@ -12,6 +12,7 @@ import {
 } from 'three';
 
 import type { Mood } from './moods.ts';
+import { reveal, spreadingColour } from './reveal.ts';
 import { createWaves } from './waves.ts';
 
 /** How far each spot of the sea is from land: 0 at the shore and 1 from six metres on. */
@@ -21,7 +22,7 @@ shore.generateMipmaps = false;
 shore.minFilter = LinearFilter;
 
 /** Flat water with waves drawn in the light. Moving real geometry would cost much more. */
-export function createSea(): {
+export function createSea(isBuilding: boolean): {
   mesh: Mesh;
   /** The same water, for the rivers. */
   material: ShaderMaterial;
@@ -43,6 +44,7 @@ export function createSea(): {
   // Added afterwards: `merge` makes copies, and a picture that is still travelling cannot be copied
   uniforms['shore'] = { value: shore };
   uniforms['waves'] = { value: createWaves() };
+  Object.assign(uniforms, reveal.uniforms);
   const { west, east, north, south } = shoreArea;
   const material = new ShaderMaterial({
     uniforms,
@@ -51,6 +53,7 @@ export function createSea(): {
       EAST: east.toFixed(1),
       NORTH: north.toFixed(1),
       SOUTH: south.toFixed(1),
+      ...(isBuilding ? { BUILDING: '' } : {}),
     },
     fog: true,
     vertexShader: `#include <fog_pars_vertex>
@@ -62,6 +65,9 @@ export function createSea(): {
       #include <fog_vertex>
     }`,
     fragmentShader: `#include <fog_pars_fragment>
+    #ifdef BUILDING
+    ${spreadingColour}
+    #endif
     uniform float seconds; uniform vec3 deep; uniform vec3 shine; uniform vec3 foam;
     uniform vec3 sun; uniform sampler2D shore; uniform sampler2D waves; varying vec3 place;
     // The same waves at three sizes, each one turned and going its own way
@@ -97,6 +103,13 @@ export function createSea(): {
       gl_FragColor = vec4(colour, 1.0);
       #include <colorspace_fragment>
       #include <fog_fragment>
+      #ifdef BUILDING
+      if (revealClock < 90.0) {
+        // Rivers get their colour with their valley, and the sea with the light
+        vec4 painted = spread(gl_FragColor.rgb, vec3(place.x, river ? 1.0 : 0.0, place.z));
+        gl_FragColor = vec4(painted.rgb * painted.a, painted.a);
+      }
+      #endif
     }`,
   });
   const mesh = new Mesh(new PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), material);

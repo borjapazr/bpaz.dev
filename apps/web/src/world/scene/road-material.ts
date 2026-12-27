@@ -1,5 +1,8 @@
 import { DataTexture, LinearFilter, MeshLambertMaterial, RedFormat, RepeatWrapping } from 'three';
 
+import { type Extension, extendMaterial } from './extend-material.ts';
+import { reveal, spreadingColour } from './reveal.ts';
+
 /** Fine noise that repeats: gravel, stains and worn paint all come from it. */
 function createGrain(size = 256): DataTexture {
   const data = new Uint8Array(size * size);
@@ -29,7 +32,7 @@ function createGrain(size = 256): DataTexture {
  * Kinds: 0 main road, 1 dual carriageway, 2 street with pavement, 3 dirt track, 4 stone path,
  * 5 roundabout, 6 arrows, 7 give way, 8 zebra crossing, 9 apron of a roundabout.
  */
-export function createRoadMaterial(): MeshLambertMaterial {
+export function createRoadMaterial(isBuilding: boolean): MeshLambertMaterial {
   const grain = createGrain();
   const material = new MeshLambertMaterial({
     transparent: true,
@@ -37,34 +40,42 @@ export function createRoadMaterial(): MeshLambertMaterial {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -4,
   });
-  material.customProgramCacheKey = () => 'roads';
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms['grain'] = { value: grain };
-    shader.vertexShader = `attribute vec4 _road; attribute vec3 _marks;
-      varying vec4 road; varying vec3 marks; varying vec2 ground;
-      ${shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        road = _road; marks = _marks; ground = (modelMatrix * vec4(position, 1.0)).xz;`,
-      )}`;
-    shader.fragmentShader = `uniform sampler2D grain;
-      varying vec4 road; varying vec3 marks; varying vec2 ground;
+  extendMaterial(material, [
+    {
+      name: 'roads',
+      uniforms: { grain: { value: grain } },
+      shared: 'varying vec4 road; varying vec3 marks; varying vec3 ground;',
+      vertexHead: 'attribute vec4 _road; attribute vec3 _marks;',
+      vertexBody: 'road = _road; marks = _marks; ground = (modelMatrix * vec4(position, 1.0)).xyz;',
+      fragmentHead: `uniform sampler2D grain;
       float line(float distance, float width) {
         float blur = fwidth(distance);
         return (1.0 - smoothstep(width, width + blur * 1.2, abs(distance))) * clamp(width * 2.6 / blur, 0.0, 1.0);
       }
       float joints(vec2 cell, float width) {
         return max(1.0 - smoothstep(0.0, width, cell.x), 1.0 - smoothstep(0.0, width, cell.y));
-      }
-      ${shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${paint}`)}`;
-  };
+      }`,
+      fragmentBody: paint,
+    },
+    ...(isBuilding ? [drawnOnTheGround] : []),
+  ]);
   return material;
 }
 
+/** They come a bit after the colour of the ground, as if somebody drew them on it. */
+const drawnOnTheGround: Extension = {
+  name: 'drawn on the ground',
+  uniforms: reveal.uniforms,
+  fragmentHead: spreadingColour,
+  fragmentEnd: `if (revealClock < 90.0) {
+    gl_FragColor.a *= smoothstep(0.35, 1.0, spread(gl_FragColor.rgb, vec3(ground.x, 1.0, ground.z)).a);
+  }`,
+};
+
 const paint = `{
   float across = road.x, along = road.y, kind = road.z, halfWidth = road.w, side = abs(across);
-  float fine = texture2D(grain, ground * 0.9).r * 0.55 + texture2D(grain, ground * 3.1).r * 0.45;
-  float broad = texture2D(grain, ground * 0.11).r;
+  float fine = texture2D(grain, ground.xz * 0.9).r * 0.55 + texture2D(grain, ground.xz * 3.1).r * 0.45;
+  float broad = texture2D(grain, ground.xz * 0.11).r;
   vec3 asphalt = mix(vec3(0.098, 0.101, 0.106), vec3(0.172, 0.173, 0.172), fine * 0.72 + broad * 0.38);
   vec3 white = vec3(0.76, 0.75, 0.71) * (0.8 + fine * 0.3);
   vec3 dirt = mix(vec3(0.36, 0.32, 0.235), vec3(0.46, 0.42, 0.32), fine);

@@ -1,9 +1,11 @@
 import { isLocale } from '@bpaz/contracts';
 import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
+import { useEffect } from 'react';
 
 import { AssistantBar } from '../assistant/ui/AssistantBar.tsx';
 import { BlueprintStage } from '../blueprint/ui/BlueprintStage.tsx';
 import { useSiteText } from '../shared/i18n/use-locale.ts';
+import { rememberPresses } from '../shared/stage/last-press.ts';
 import { TopBar } from '../shared/top-bar/TopBar.tsx';
 
 /**
@@ -22,6 +24,7 @@ export const Route = createFileRoute('/$locale')({
 
 function Stage() {
   const text = useSiteText();
+  useEffect(rememberPresses, []);
   return (
     <>
       <a className="skip-link" href="#content">

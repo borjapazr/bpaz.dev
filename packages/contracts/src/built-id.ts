@@ -1,0 +1,28 @@
+/** What is built during the entrance of the world, piece by piece. */
+export const builtIds = [
+  'letters',
+  'inditex',
+  'arteixo',
+  'tower',
+  'coruna',
+  'cathedral',
+  'plexus',
+  'bridge',
+  'vigo',
+  'campus',
+  'ordes',
+  'village',
+  'fiesta',
+  'workshop',
+  'forest',
+  'turbines',
+  'terraces',
+  'antenna',
+  'meadows',
+  'hillfort',
+  'harbour',
+  'furancho',
+  'islands',
+  'lighthouse',
+] as const;
+export type BuiltId = (typeof builtIds)[number];
