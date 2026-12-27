@@ -76,6 +76,7 @@ By weight, each one within the budget:
 - [x] A guided visit with a beginning and an end (`NAV-13`), and a parchment with everything that hides (`LIF-07`)
 - [x] Four winks to the films of the eighties and nineties: the torc, the hórreo that walks, the Dinoseto and the crane (`LIF-06`)
 - [x] Mauro, who plays with Borja, makes horns behind his head or is not there (`LIF-08`)
+- [x] Who was in the sketch and had not arrived: Mr. Mars, the furancho with people, the mill, the boat of the Sil, the surfers and the match of Riazor (`LIF-06`)
 - [x] The village of Frades as it is: the house, the farm, the red house and the hairdresser's behind, with who welds at work (`WLD-26`)
 - [x] Every road, stair and pier leads somewhere, and rivers have a current (`WLD-24`, `25`)
 - [x] The last three secrets: the flight of the four bikes, the tractor at 88 and the stone that rocks (`LIF-06`)

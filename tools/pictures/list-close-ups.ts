@@ -5,6 +5,7 @@ import path from 'node:path';
 import { sheet, sheets } from '../../apps/web/src/blueprint/domain/sheet.ts';
 import { closeUps, frameOf, spotOf } from '../../apps/web/src/blueprint/domain/spots.ts';
 import { herd } from '../../apps/web/src/world/domain/life/herd.ts';
+import { marsPlace, marsTall, wheel } from '../../apps/web/src/world/domain/life/neighbours.ts';
 
 const build = path.join(import.meta.dirname, '../../art/build');
 const squares = closeUps.flatMap((id) => {
@@ -14,6 +15,16 @@ const squares = closeUps.flatMap((id) => {
 await mkdir(build, { recursive: true });
 await writeFile(
   path.join(build, 'close-ups.json'),
-  JSON.stringify({ sheet: [sheets.east.to, sheet.height], squares, herd }, null, 2),
+  JSON.stringify(
+    {
+      sheet: [sheets.east.to, sheet.height],
+      squares,
+      herd,
+      wheel,
+      mars: { ...marsPlace, tall: marsTall },
+    },
+    null,
+    2,
+  ),
 );
 console.log(`${squares.length} close-ups to take`);

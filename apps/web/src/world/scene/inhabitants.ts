@@ -14,6 +14,8 @@ import type { Hours } from './hours.ts';
 import { createLife, type Life } from './life/create-life.ts';
 import { createHerd } from './life/herd.ts';
 import type { Moving } from './life/moving.ts';
+import { createMrMars } from './life/mr-mars.ts';
+import { createNeighbours } from './life/neighbours.ts';
 import { loadModel } from './load-layer.ts';
 import type { Mood } from './moods.ts';
 
@@ -105,6 +107,8 @@ export function createInhabitants({
   let creatures: Moving | null = null;
   let toys: Moving | null = null;
   let brothers: Moving | null = null;
+  let neighbours: Moving | null = null;
+  let mrMars: Moving | null = null;
   let winks: Moving | null = null;
   let night: Moving | null = null;
   let celebrated: Moving | null = null;
@@ -146,6 +150,8 @@ export function createInhabitants({
     creatures,
     toys,
     brothers,
+    neighbours,
+    mrMars,
     winks,
     night,
     celebrated,
@@ -217,6 +223,16 @@ export function createInhabitants({
       void bring('his brother', async () => {
         brothers = await ready(bringBrothers(isStill));
         settle(brothers);
+      });
+      void bring('its neighbours', async () => {
+        neighbours = await ready(
+          loadModel('neighbours').then((file) => createNeighbours(file, isStill)),
+        );
+        settle(neighbours);
+      });
+      void bring('Mr. Mars', async () => {
+        mrMars = await ready(loadModel('mr-mars').then((file) => createMrMars(file, eye, isStill)));
+        settle(mrMars);
       });
       void celebrate();
       if (isStill) return;
