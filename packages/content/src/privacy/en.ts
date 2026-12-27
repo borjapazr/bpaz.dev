@@ -10,7 +10,7 @@ export const privacy: PrivacyText = {
     },
     device: {
       title: 'What stays on your device',
-      text: 'Three notes, so that I do not ask you the same thing twice: whether you prefer the site light or dark, whether you have already seen the map being built, and what you discover on it. Your browser keeps them, they never reach me, and they go away when you clear the data of the site.',
+      text: 'Four notes, so that I do not ask you the same thing twice: whether you prefer the site light or dark, whether you have already seen the map being built, whether I have already offered you the guided tour, and what you discover on it. Your browser keeps them, they never reach me, and they go away when you clear the data of the site.',
     },
     jen: {
       title: 'What you write to Jen',

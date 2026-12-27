@@ -1,4 +1,4 @@
-import { placeTexts, tours } from '@bpaz/content';
+import { placeTexts, visitStops } from '@bpaz/content';
 import { placeIds } from '@bpaz/contracts';
 import { createSkill } from '@mastra/core/skills';
 
@@ -19,8 +19,8 @@ export const tourGuide = createSkill({
 4. If the visitor asks to be taken, answer with the action start-tour. If they ask what you would recommend, answer with show tour.
 5. The text says in one sentence what the tour is about, not the list of stops: that is drawn.
 
-Two are ready and always work:
-- His path, by dates: ${tours.career.join(', ')}
-- The best of it, for somebody with a minute: ${tours.best.join(', ')}`,
+One is ready, goes round the whole map and says what each thing is: ${visitStops.join(', ')}. It is the one for somebody who has just arrived or who does not say what they like: the action start-tour with no stops.
+
+His path, by dates, is frades, vigo, santiago, arteixo.`,
   references: { 'places.md': `# The places of the map\n\n${listOfPlaces}\n` },
 });

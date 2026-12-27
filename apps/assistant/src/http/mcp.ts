@@ -5,7 +5,7 @@ import {
   placeTexts,
   privacyTexts,
   profile,
-  tours,
+  visitStops,
 } from '@bpaz/content';
 import {
   defaultLocale,
@@ -212,7 +212,7 @@ export function createMcpDoor({ library, answerQuestion }: Dependencies) {
             role: 'user',
             content: {
               type: 'text',
-              text: `Take me through these places of the map of bpaz.dev, one paragraph each, reading its page first and linking it: ${tours.best
+              text: `Take me through these places of the map of bpaz.dev, one paragraph each, reading its page first and linking it: ${visitStops
                 .map((id) => origin + toPublicPath(`/${language}/world/${id}`))
                 .join(', ')}. Answer in ${language}.`,
             },

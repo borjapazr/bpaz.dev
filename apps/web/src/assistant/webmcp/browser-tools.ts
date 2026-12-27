@@ -1,4 +1,4 @@
-import { libraryFor, search, tours } from '@bpaz/content';
+import { libraryFor, search } from '@bpaz/content';
 import {
   type Action,
   type Answer,
@@ -187,10 +187,9 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       input: z.object({
         stops: z
           .array(placeIdSchema)
-          .min(2)
           .max(8)
-          .default([...tours.best])
-          .describe('In order. Leave it out for the best of the map'),
+          .default([])
+          .describe('Two or more, in order. Leave it out for the guided visit of the whole map'),
       }),
       output: doneSchema,
       run: async ({ stops }) => {

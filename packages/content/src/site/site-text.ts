@@ -105,6 +105,8 @@ export interface SiteText {
     readonly drive: string;
     readonly team: string;
     readonly way: string;
+    /** The same path, on the map. */
+    readonly walk: string;
     readonly stages: readonly CareerStage[];
     readonly forFun: string;
     readonly projects: readonly Project[];
@@ -128,8 +130,6 @@ export interface SiteText {
     readonly hintTouch: string;
     readonly tour: {
       readonly name: string;
-      readonly career: string;
-      readonly best: string;
       readonly stop: (number: number, total: number) => string;
       readonly next: string;
       readonly previous: string;

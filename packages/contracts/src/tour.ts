@@ -9,6 +9,13 @@ export function tourOf(stops: readonly PlaceId[]): readonly PlaceId[] | null {
   return once.length < shortest ? null : once;
 }
 
+/**
+ * The guided visit is always the same, so its address only says that somebody is on it, and the
+ * place says at which stop: `/es/mundo/vigo?tour=guided`. At the end there is no place.
+ */
+export const guidedTour = 'guided';
+export const finishedTour = 'finished';
+
 /** A tour travels in the address, so it can be shared: `?tour=frades.vigo.santiago`. */
 export function writeTour(stops: readonly PlaceId[]): string {
   return stops.join('.');

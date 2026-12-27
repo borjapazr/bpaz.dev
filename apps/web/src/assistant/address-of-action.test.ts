@@ -14,6 +14,7 @@ test('each action leads to the same address as its button (AST-04)', () => {
     '/gl/mundo/frades?tour=frades.vigo',
   );
   expect(from({ type: 'start-tour', stops: ['vigo'] })).toBe('/gl/mundo');
+  expect(from({ type: 'start-tour', stops: [] })).toBe('/gl/mundo/frades?tour=guided');
 });
 
 test('the sky changes where the visitor is, or takes them to the map', () => {
