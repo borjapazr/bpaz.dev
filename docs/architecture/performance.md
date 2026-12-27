@@ -61,6 +61,8 @@ Blender works out, once, how much sky each point of the map sees. The website on
 
 **The lamps work in the same way.** `tools/world/src/light-streets.ts` looks for everything that shines in the pieces, some fifteen thousand lights, and draws once what each one gives to the ground: a lantern all around, and a window or a sign only to what it has in front. The website reads that picture, 15 KB, wherever something is: streets, walls, cars and people. At night a frame of the general view goes from 4.0 to 4.5 ms at Retina resolution, and by day nothing is read. A new street lamp in a piece lights its street by itself.
 
+With the quays, the squares and the current of the rivers, the same view takes 4.5 ms by day and 5.1 at night: half a millisecond more than before them.
+
 The same goes for the shore: a small picture says how far each spot of the sea is from land, and the water gets lighter and breaks in foam with one more reading.
 
 ## How pieces lose weight

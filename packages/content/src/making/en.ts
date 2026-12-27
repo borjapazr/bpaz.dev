@@ -37,6 +37,7 @@ export const making: MakingText = {
       text: 'The idea and the decisions are mine. An agent, Claude Code, writes the code with me, and what we learn on the way is written down in the repository.',
     },
   },
+  article: 'The article, with the whole story',
   code: 'The code, on GitHub',
   story: 'How it was made',
   lessons: 'What went wrong',

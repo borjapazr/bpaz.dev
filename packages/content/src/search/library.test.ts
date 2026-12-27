@@ -36,16 +36,16 @@ describe('what Jen draws', () => {
     { what: 'tour', stops: ['frades', 'vigo', 'santiago'] },
     { what: 'projects' },
     { what: 'toolbox' },
+    { what: 'articles' },
   ])('$what is in the catalogue, in every language', (show) => {
     for (const locale of locales) {
-      const drawing = drawingOf(show, locale, published);
+      const drawing = drawingOf(show, locale, { drafts: true });
       const surface = drawing && surfaceWith('one', drawing);
       expect(surfaceSchema.safeParse(surface).success).toBe(true);
     }
   });
 
   it('draws nothing when there is nothing to draw', () => {
-    expect(drawingOf({ what: 'articles' }, 'es', published)).toBeNull();
     expect(drawingOf({ what: 'tour', stops: ['vigo'] }, 'es', published)).toBeNull();
   });
 });

@@ -24,7 +24,8 @@ What works today, what comes next and in which order. Order matters more than da
 The world can wait for its pieces; the blog should not wait for the world.
 
 - [ ] Borja reviews texts, companies and dates, page by page
-- [ ] The first article, written by him, without `draft`
+- [x] Two articles written, about models with no brakes and about how this was made (`CNT-05`, `07`)
+- [ ] Borja reads both before they go out: they speak in his name. Until then they are drafts: take `draft: true` off to publish one
 - [x] Pointing at a fact, or reading a stage of the career, takes the light to its place (`WEB-07`, `08`)
 - [x] Feed and structured data for articles (`WEB-15`), privacy page (`SEC-04`), the check for mixed languages (`CNT-01`)
 - [ ] Borja reads the privacy page: it speaks in his name
@@ -72,6 +73,8 @@ By weight, each one within the budget:
 - [x] The letters of the name fall and stand up again, and the notebook of secrets (`LIF-06`)
 - [x] The secrets of the night, and an old code with fireworks (`LIF-06`)
 - [x] The credential, with a stamp for each place
+- [x] A guided visit with a beginning and an end (`NAV-13`), and a parchment with everything that hides (`LIF-07`)
+- [x] Every road, stair and pier leads somewhere, and rivers have a current (`WLD-24`, `25`)
 - [ ] What is left of the secrets: the flight of the four bikes, the tractor at 88 and the stone that moves
 - [ ] The [sweeps](../architecture/testing.md#world-sweeps), before anything starts to move
 

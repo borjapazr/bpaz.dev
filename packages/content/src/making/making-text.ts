@@ -22,6 +22,8 @@ export interface MakingText {
   readonly title: string;
   readonly lead: string;
   readonly sections: Readonly<Record<MakingId, Section>>;
+  /** The long story, as an article. */
+  readonly article: string;
   readonly code: string;
   readonly story: string;
   readonly lessons: string;

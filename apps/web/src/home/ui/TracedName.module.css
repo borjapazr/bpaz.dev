@@ -49,6 +49,12 @@
 }
 
 /* On a low laptop what he does and the way in have to fit too */
+@media (width > 760px) and (height <= 860px) {
+  .name {
+    --line: clamp(84px, min(12vw, 18.5svh), 230px);
+  }
+}
+
 @media (width > 760px) and (height <= 760px) {
   .name {
     --line: clamp(66px, min(11vw, 15.6svh), 230px);

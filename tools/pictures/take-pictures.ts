@@ -1,11 +1,11 @@
 /**
  * Takes the pictures of the README. The banners are made by `make-banner.ts`.
  *
- * Usage: start the built website, then `pnpm pictures [address]`
+ * Usage: start the built website, then `pnpm pictures [address] [names…]`. Without names, all of them
  */
 import { chromium, type Page } from '@playwright/test';
 
-const site = process.argv[2] ?? 'http://localhost:3000';
+const [site = 'http://localhost:3000', ...names] = process.argv.slice(2);
 const wide = { width: 1440, height: 810 };
 const phone = { width: 412, height: 880 };
 
@@ -40,6 +40,21 @@ const pictures: readonly Picture[] = [
     prepare: enter,
   },
   { name: 'night', path: `/en/world/lp45?${night}`, theme: 'dark', size: wide, prepare: enter },
+  // The third stop from the end, when the evening falls
+  {
+    name: 'visit',
+    path: '/en/world/furancho?tour=guided',
+    theme: 'light',
+    size: wide,
+    prepare: enter,
+  },
+  {
+    name: 'parchment',
+    path: '/en/world?open=parchment',
+    theme: 'light',
+    size: wide,
+    prepare: enter,
+  },
   { name: 'phone-home', path: '/en', theme: 'light', size: phone, prepare: settle },
   { name: 'phone-jen', path: '/en/about', theme: 'light', size: phone, prepare: talk },
   {
@@ -93,7 +108,8 @@ async function talk(page: Page): Promise<void> {
 }
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] });
-for (const { name, path, theme, size, prepare } of pictures) {
+const wanted = pictures.filter(({ name }) => names.length === 0 || names.includes(name));
+for (const { name, path, theme, size, prepare } of wanted) {
   const onPhone = size === phone;
   const page = await browser.newPage({
     viewport: size,
@@ -105,6 +121,8 @@ for (const { name, path, theme, size, prepare } of pictures) {
   // The entrance is for a film, not for a picture
   await page.addInitScript(() => {
     localStorage.setItem('entrance', 'seen');
+    localStorage.setItem('visit', '["offered"]');
+    localStorage.setItem('secrets', '["letters","copita","octopus"]');
   });
   await page.goto(site + path);
   await prepare?.(page);

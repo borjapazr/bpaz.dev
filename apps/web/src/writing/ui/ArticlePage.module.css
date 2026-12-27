@@ -112,6 +112,78 @@
   margin: 0;
 }
 
+/* Drawings with the ink of the page, and pictures of the map */
+.text figure {
+  margin: 30px 0 34px;
+}
+
+.text figure :is(svg, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.text figure img {
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+.text figcaption {
+  margin-block-start: 10px;
+  color: var(--text-soft);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+
+.text svg {
+  color: var(--ink);
+}
+
+.text svg text {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--text-soft);
+}
+
+.text svg :is(:global(.title), :global(.name)) {
+  font-weight: 750;
+  fill: var(--ink);
+}
+
+.text svg :global(.yes) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.text svg :global(.no) {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.text svg :is(:global(.way), :global(.gone), :global(.edge)) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.text svg :global(.tip) {
+  fill: var(--ink);
+}
+
+.text svg :global(.gone) {
+  stroke-width: 2.5;
+  stroke-dasharray: 2 8;
+  opacity: 0.55;
+}
+
+.text svg :global(.edge) {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
 .text :global(.footnotes) {
   color: var(--text-soft);
   font-size: 15.5px;

@@ -1,6 +1,7 @@
 import type { ArticleSummary } from '@bpaz/content';
 import { Link } from '@tanstack/react-router';
 
+import { monthAndYear } from '../../shared/i18n/dates.ts';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { Emblem } from '../../shared/ui/Emblem.tsx';
 
@@ -19,19 +20,11 @@ export function ArticleList({ articles }: Readonly<{ articles: readonly ArticleS
             <strong lang={article.locale}>{article.title}</strong>
             <span lang={article.locale}>{article.summary}</span>
             <time dateTime={article.published}>
-              {article.draft ? writing.draft : formatDate(article.published, locale)}
+              {article.draft ? writing.draft : monthAndYear(article.published, locale)}
             </time>
           </Link>
         </li>
       ))}
     </ul>
   );
-}
-
-function formatDate(date: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(date));
 }

@@ -66,7 +66,7 @@ export const site: SiteText = {
     ],
     problem: 'Primero, entender el problema',
     problemText:
-      'Hoy diseño sistemas en Inditex y llevo la IA del experimento al producto. Antes pasé casi diez años en Plexus Tech, de desarrollador a arquitecto, con parada en el big data y en su equipo de I+D.',
+      'Diseño y construyo sistemas de principio a fin, y hoy me centro en llevar la IA del experimento al producto. Desde mayo de 2026 estoy en Inditex. Antes pasé casi diez años en Plexus Tech, de desarrollador a arquitecto, con parada en el big data y en su equipo de I+D.',
     principles: [
       {
         title: 'Que aguante',
@@ -111,14 +111,14 @@ export const site: SiteText = {
     lead: 'Teleco de formación, arquitecto de oficio y curioso de serie. Diseño y construyo sistemas de principio a fin, y ahora sobre todo productos con IA.',
     drive:
       'Lo que me mueve es entender el problema antes de elegir la solución. Me gusta coger una necesidad de negocio, darle forma de arquitectura, construirla, ponerla en producción y mejorarla con lo que enseña el uso.',
-    team: 'Como tech lead, mi trabajo es que el equipo avance con contexto y con criterio: comparto lo que sé, escucho antes de decidir y quito piedras del camino. Así los demás construyen mejor, y yo también.',
+    team: 'Cuando fui tech lead, en Plexus, mi trabajo era que el equipo avanzase con contexto y con criterio: compartir lo que sabía, escuchar antes de decidir y quitar piedras del camino. Así los demás construían mejor, y yo también.',
     way: 'Mi camino',
     walk: 'Recorrerlo en el mapa',
     stages: [
       {
         title: 'Inditex',
         when: 'Desde mayo de 2026, Arteixo',
-        text: 'Software Architect y AI Builder. Diseño sistemas y me ocupo de que la IA salga del experimento y llegue al producto.',
+        text: 'Software Architect y AI Builder.',
         place: 'arteixo',
         shows: 'arteixo',
         current: true,
@@ -130,8 +130,8 @@ export const site: SiteText = {
         did: [
           {
             when: 'Desde 2019',
-            title: 'El área financiera de Inditex',
-            text: 'Analista, tech lead de un equipo de seis y arquitecto. Cuidé de aplicaciones con muchos años encima, diseñé su conexión con una herramienta de conciliación bancaria y construí soluciones sobre la plataforma abierta de Inditex.',
+            title: 'Inditex, como cliente de Plexus',
+            text: 'Para su área financiera fui analista, tech lead de un equipo de seis en Plexus y arquitecto. Cuidé de aplicaciones con muchos años encima, diseñé su conexión con una herramienta de conciliación bancaria y construí soluciones sobre su plataforma abierta.',
           },
           {
             when: '2018',
@@ -301,8 +301,8 @@ export const site: SiteText = {
         text: 'JUnit, Mockito, Karate, Cucumber, Jest, Playwright, Cypress, SonarQube.',
       },
       {
-        title: 'Cursos',
-        text: 'Redis University (2023), DDD y CQRS con CodelyTV (2020), Scrum Manager (2019), Spark y Hadoop con Cloudera (2018).',
+        title: 'Formación',
+        text: 'Certificados de Redis University (2023) y Scrum Manager (2019). Cursos de DDD y CQRS con CodelyTV (2020) y de Spark y Hadoop con Cloudera (2018).',
       },
     ],
     talk: 'Hablamos',
