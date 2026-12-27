@@ -1,0 +1,41 @@
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_d733c2f31c8c56 109-123
+apps/web/src/routes/$locale.tsx
+  s_92ffe1b6ef2284::t_10fe2187c37297 7,30
+apps/web/src/shared/i18n/LanguageMenu.module.css
+  s_92ffe1b6ef2284::t_04df8f373feb9c 5-12,14-26
+apps/web/src/shared/i18n/LanguageMenu.tsx
+  s_92ffe1b6ef2284::t_8d49480d471d7a 24-25,27
+apps/web/src/shared/styles/global.css
+  s_92ffe1b6ef2284::t_1d458743ea10c7 17,144
+apps/web/src/shared/theme/ThemeButton.module.css
+  s_92ffe1b6ef2284::t_4964dae5d9ec10 2-5,10-24
+apps/web/src/shared/theme/ThemeButton.tsx
+  s_92ffe1b6ef2284::t_7d3c382adaa929 22,27-28,33-39
+apps/web/src/shared/top-bar/TopBar.module.css
+  s_92ffe1b6ef2284::t_fa333cbb7f8fc6 1-42
+apps/web/src/shared/top-bar/TopBar.tsx
+  s_92ffe1b6ef2284::t_5433b3e9571da2 1-26
+apps/web/src/shared/ui/Sheet.module.css
+  s_92ffe1b6ef2284::t_e5cadb09e39aa4 6,25
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_f92bb40c3e0bf7 11-13
+docs/product/requirements/website.md
+  s_92ffe1b6ef2284::t_b6518396f68bc4 27-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cfb1ebbb87a0431cc6535c7de8f4c16f2ca40088",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
