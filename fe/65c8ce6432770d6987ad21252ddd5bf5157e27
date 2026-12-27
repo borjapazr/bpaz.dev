@@ -1,0 +1,47 @@
+art/world/home-camera.json
+  s_92ffe1b6ef2284::t_5fad6628e7f226 1-13
+.gitignore
+  s_92ffe1b6ef2284::t_6c9befa8fa7739 22-25
+art/README.md
+  s_92ffe1b6ef2284::t_ef90787fe9c24a 1-41
+art/lib/piece.py
+  s_92ffe1b6ef2284::t_5d0277b159be29 1-53
+art/lib/solid.py
+  s_92ffe1b6ef2284::t_bedfa94777acb2 1-93
+art/pieces/coast.py
+  s_92ffe1b6ef2284::t_9ef90787389e48 1-133
+art/pieces/foliage.py
+  s_92ffe1b6ef2284::t_e9a88a153721cb 1-154
+art/ruff.toml
+  s_92ffe1b6ef2284::t_ea002189c36b72 1-23
+art/textures/rock.py
+  s_92ffe1b6ef2284::t_96b629bef6cb40 1-89
+art/world/bake_light.py
+  s_92ffe1b6ef2284::t_78c1543f6d4739 1-165
+art/world/render_home.py
+  s_92ffe1b6ef2284::t_96ffb6ec37cadf 1-23
+art/world/scene.py
+  s_92ffe1b6ef2284::t_b556067a0d371c 1-272
+mise.lock
+  s_92ffe1b6ef2284::t_5b3c1e495a1c1f 137-159
+mise.toml
+  s_92ffe1b6ef2284::t_53adaefa69770d 21,30,35-56
+tools/lint-infra.sh
+  s_92ffe1b6ef2284::t_e9d2ec96fc3652 2,15-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fe65c8ce6432770d6987ad21252ddd5bf5157e27",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
