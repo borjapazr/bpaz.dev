@@ -86,7 +86,17 @@ async function groundPicture(name: string): Promise<Texture> {
   return picture;
 }
 
-async function loadLayer({ file, castsShadow }: Layer, water: Material): Promise<Group> {
+/** What all the layers of a visit share. */
+export interface Loading {
+  readonly water: Material;
+  /** Only then do the materials know how to be built. Everybody else must not pay for it. */
+  readonly isBuilding: boolean;
+}
+
+async function loadLayer(
+  { file, castsShadow }: Layer,
+  { water, isBuilding }: Loading,
+): Promise<Group> {
   const [{ scene }, picture] = await Promise.all([
     loader.loadAsync(`/world/${file}.glb`),
     file === 'ground' || file === 'beyond' ? groundPicture(file) : null,
@@ -98,16 +108,19 @@ async function loadLayer({ file, castsShadow }: Layer, water: Material): Promise
     if (picture) {
       layPicture(object, file === 'ground' ? groundArea : beyondArea);
       object.material = new MeshLambertMaterial({ map: picture });
-      extendMaterial(object.material, [...(file === 'ground' ? [stoneWalls] : []), takesColour]);
+      extendMaterial(object.material, [
+        ...(file === 'ground' ? [stoneWalls] : []),
+        ...(isBuilding ? [takesColour] : []),
+      ]);
     } else if (object.geometry.hasAttribute('_road')) {
-      object.material = createRoadMaterial();
+      object.material = createRoadMaterial(isBuilding);
     } else if (file === 'rivers') {
       object.material = water;
     } else {
       const extensions = [
         ...(object.material.name === 'rock' ? [stonePiece] : []),
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
-        comesDown,
+        ...(isBuilding ? [comesDown] : []),
       ];
       object.material = plainMaterial(object.material);
       extendMaterial(object.material, extensions);
@@ -119,9 +132,9 @@ async function loadLayer({ file, castsShadow }: Layer, water: Material): Promise
 }
 
 /** Networks fail: each layer gets a second chance, and then the world goes on without it. */
-export async function loadOrSkip(layer: Layer, water: Material): Promise<Group | null> {
+export async function loadOrSkip(layer: Layer, loading: Loading): Promise<Group | null> {
   try {
-    return await loadLayer(layer, water).catch(() => loadLayer(layer, water));
+    return await loadLayer(layer, loading).catch(() => loadLayer(layer, loading));
   } catch (error) {
     console.warn(`The world goes on without ${layer.file}`, error);
     return null;

@@ -1,6 +1,6 @@
 import { DataTexture, LinearFilter, MeshLambertMaterial, RedFormat, RepeatWrapping } from 'three';
 
-import { extendMaterial } from './extend-material.ts';
+import { type Extension, extendMaterial } from './extend-material.ts';
 import { reveal, spreadingColour } from './reveal.ts';
 
 /** Fine noise that repeats: gravel, stains and worn paint all come from it. */
@@ -32,7 +32,7 @@ function createGrain(size = 256): DataTexture {
  * Kinds: 0 main road, 1 dual carriageway, 2 street with pavement, 3 dirt track, 4 stone path,
  * 5 roundabout, 6 arrows, 7 give way, 8 zebra crossing, 9 apron of a roundabout.
  */
-export function createRoadMaterial(): MeshLambertMaterial {
+export function createRoadMaterial(isBuilding: boolean): MeshLambertMaterial {
   const grain = createGrain();
   const material = new MeshLambertMaterial({
     transparent: true,
@@ -43,12 +43,11 @@ export function createRoadMaterial(): MeshLambertMaterial {
   extendMaterial(material, [
     {
       name: 'roads',
-      uniforms: { grain: { value: grain }, ...reveal.uniforms },
+      uniforms: { grain: { value: grain } },
       shared: 'varying vec4 road; varying vec3 marks; varying vec3 ground;',
       vertexHead: 'attribute vec4 _road; attribute vec3 _marks;',
       vertexBody: 'road = _road; marks = _marks; ground = (modelMatrix * vec4(position, 1.0)).xyz;',
       fragmentHead: `uniform sampler2D grain;
-      ${spreadingColour}
       float line(float distance, float width) {
         float blur = fwidth(distance);
         return (1.0 - smoothstep(width, width + blur * 1.2, abs(distance))) * clamp(width * 2.6 / blur, 0.0, 1.0);
@@ -57,14 +56,21 @@ export function createRoadMaterial(): MeshLambertMaterial {
         return max(1.0 - smoothstep(0.0, width, cell.x), 1.0 - smoothstep(0.0, width, cell.y));
       }`,
       fragmentBody: paint,
-      // They come a bit after the colour of the ground, as if somebody drew them on it
-      fragmentEnd: `if (revealClock < 90.0) {
-        gl_FragColor.a *= smoothstep(0.35, 1.0, spread(gl_FragColor.rgb, vec3(ground.x, 1.0, ground.z)).a);
-      }`,
     },
+    ...(isBuilding ? [drawnOnTheGround] : []),
   ]);
   return material;
 }
+
+/** They come a bit after the colour of the ground, as if somebody drew them on it. */
+const drawnOnTheGround: Extension = {
+  name: 'drawn on the ground',
+  uniforms: reveal.uniforms,
+  fragmentHead: spreadingColour,
+  fragmentEnd: `if (revealClock < 90.0) {
+    gl_FragColor.a *= smoothstep(0.35, 1.0, spread(gl_FragColor.rgb, vec3(ground.x, 1.0, ground.z)).a);
+  }`,
+};
 
 const paint = `{
   float across = road.x, along = road.y, kind = road.z, halfWidth = road.w, side = abs(across);

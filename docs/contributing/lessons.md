@@ -70,6 +70,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Performance
 
+- **What only happens once must not be paid for every time.** The code of the entrance was in every material, asleep, and CI, which has no graphics card, stopped answering in time. Now the materials only know how to be built when they are going to be.
 - **Ask first who can win.** The map of times asked thirty pieces for each spot, with their noise, and took 200 ms. Leaving out the ones that lose even with the best luck, 27.
 
 - **Measure at Retina resolution.** Measuring at normal resolution hid the problem for several versions.

@@ -24,7 +24,7 @@ export interface Sky {
  * One dome with everything: the colour of the hour, high clouds, round ones that sit on the
  * horizon, the glow of the low sun, the stars and the moon with the phase of that night.
  */
-export function createSky(): Sky {
+export function createSky(isBuilding: boolean): Sky {
   const uniforms = {
     high: { value: new Color() },
     low: { value: new Color() },
@@ -44,6 +44,7 @@ export function createSky(): Sky {
   } satisfies Record<string, IUniform>;
   const material = new ShaderMaterial({
     uniforms,
+    defines: isBuilding ? { BUILDING: '' } : {},
     side: BackSide,
     depthWrite: false,
     fog: false,
@@ -56,7 +57,9 @@ export function createSky(): Sky {
     uniform vec3 glow; uniform vec3 sun; uniform vec3 moon; uniform vec3 moonLight;
     uniform float night; uniform float cloud; uniform float rain; uniform float seconds;
     ${readNoise}
+    #ifdef BUILDING
     ${spreadingColour}
+    #endif
 
     float random(vec2 p) {
       p = fract(p * vec2(123.34, 456.21));
@@ -135,7 +138,9 @@ export function createSky(): Sky {
       gl_FragColor = vec4(colour, 1.0);
       #include <colorspace_fragment>
       // As far as the sea that touches it, so both light up at once
-      if (revealClock < 90.0) gl_FragColor *= litBy(lighthouse + vec2(1200.0, 0.0));
+      #ifdef BUILDING
+        if (revealClock < 90.0) gl_FragColor *= litBy(lighthouse + vec2(1200.0, 0.0));
+      #endif
     }`,
   });
   const mesh = new Mesh(new SphereGeometry(1400, 48, 24), material);
