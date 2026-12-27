@@ -19,6 +19,8 @@ export const citationSchema = z.object({
   id: z.string(),
   title: z.string(),
   href: z.string(),
+  /** How the source begins. Only when no model has read it for the visitor. */
+  excerpt: z.string().optional(),
 });
 export type Citation = z.infer<typeof citationSchema>;
 
