@@ -1,0 +1,35 @@
+apps/web/e2e/ask-jen.ts
+  s_92ffe1b6ef2284::t_d9c3f25f00ac21 1-2,22-41
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_79d9136581cbc4 1,4,35,130-134,141-197
+apps/web/e2e/pages.spec.ts
+  s_92ffe1b6ef2284::t_2271d8aa45dfad 2,5,14,35-47
+apps/web/e2e/web-mcp.spec.ts
+  s_92ffe1b6ef2284::t_c5bfd6438595d5 1-50
+apps/web/public/robots.txt
+  s_92ffe1b6ef2284::t_60f0d7dbb3fe25 1-2,4,7
+apps/web/src/agents/answer-in-markdown.test.ts
+  s_92ffe1b6ef2284::t_30cae0dc21f428 1-37
+apps/web/src/agents/answer-in-markdown.ts
+  s_92ffe1b6ef2284::t_5b11d1ef3071ff 1-52
+apps/web/src/server.ts
+  s_92ffe1b6ef2284::t_ee6e3db8c62e4f 6-7,26-29,32-37
+apps/web/vite.config.ts
+  s_92ffe1b6ef2284::t_2eb07d4facef40 28-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "822f8e00cc2380696b01252f1647e2cfccec5618",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
