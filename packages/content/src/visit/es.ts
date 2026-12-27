@@ -50,7 +50,7 @@ export const visit: VisitTexts['es'] = {
   finish: 'Terminar',
   end: {
     title: 'Y ahora, a tu aire',
-    text: 'Quedan sitios sin enseñar y cosas que no salen en ninguna ficha: el mapa cambia con la hora, con el tiempo y con el día del año, y esconde quince secretos.',
+    text: 'Quedan sitios sin enseñar y cosas que no salen en ninguna ficha: el mapa cambia con la hora, con el tiempo y con el día del año, y esconde más secretos de los que vas a encontrar hoy.',
     explore: 'Explorar el mapa',
   },
 };
