@@ -1,0 +1,85 @@
+.dependency-cruiser.mjs
+  s_92ffe1b6ef2284::t_53f823fec1d943 2-12
+apps/web/src/about/ui/AboutPage.tsx
+  s_92ffe1b6ef2284::t_ff27662948a8c9 11,66-70
+apps/web/src/assistant/address-of-action.test.ts
+  s_92ffe1b6ef2284::t_9207d96ea9ad47 13-16
+apps/web/src/assistant/address-of-action.ts
+  s_92ffe1b6ef2284::t_328c37313f3b52 1-8,19-23
+apps/web/src/assistant/ask-jen.ts
+  s_92ffe1b6ef2284::t_ca36cef0c53e28 3,7-92,98-100,102-104,107-110,114-115
+apps/web/src/assistant/ui/AskField.module.css
+  s_92ffe1b6ef2284::t_a90020c9bb6eb5 55,59-62
+apps/web/src/assistant/ui/AskField.tsx
+  s_92ffe1b6ef2284::t_bf7200de8ce944 10-11,18,45
+apps/web/src/assistant/ui/AssistantBar.module.css
+  s_92ffe1b6ef2284::t_21e4b7c956424e 65-77,81-86,191-206
+apps/web/src/assistant/ui/AssistantBar.tsx
+  s_92ffe1b6ef2284::t_e5173cbbf31447 1-2,14,20-21,28,35-37,40-41,48,54,56,59-66,77-78,88,90-91,134-141
+apps/web/src/assistant/ui/ConversationPanel.module.css
+  s_92ffe1b6ef2284::t_58bafaa472dd62 75,79-80,139,143,151,165,169,173,178,185,189-242
+apps/web/src/assistant/ui/ConversationPanel.tsx
+  s_92ffe1b6ef2284::t_b3a19e5361793f 1,10,20,23,28-30,36,39,44,47,75-84,108-109,111,114-129,152,158-164,166-168,170-175,190,196,200-207
+apps/web/src/assistant/ui/JenDrawing.module.css
+  s_92ffe1b6ef2284::t_d9ae2d357db6c1 1-175
+apps/web/src/assistant/ui/JenDrawing.tsx
+  s_92ffe1b6ef2284::t_850780ed821808 1-132
+apps/web/src/assistant/ui/use-browser-tools.ts
+  s_92ffe1b6ef2284::t_536af9870b5016 1-32
+apps/web/src/assistant/ui/use-conversation.ts
+  s_92ffe1b6ef2284::t_7667e5b1cebe3e 1-7,9,11,21-26,30,32-45,48,51-53,55-59,62-69,72-73,76-79,81-105,108-113,115,117
+apps/web/src/assistant/webmcp/browser-tools.test.ts
+  s_92ffe1b6ef2284::t_1bd6352d2a5146 1-94
+apps/web/src/assistant/webmcp/browser-tools.ts
+  s_92ffe1b6ef2284::t_6d99294c44271b 1-231
+apps/web/src/assistant/webmcp/offer-tools.ts
+  s_92ffe1b6ef2284::t_3d90df88356a9a 1-69
+apps/web/src/assistant/webmcp/tool-host.ts
+  s_92ffe1b6ef2284::t_b6082594acc461 1-28
+apps/web/src/home/ui/SiteFooter.tsx
+  s_92ffe1b6ef2284::t_cfdedffde9bee3 1-3,9-10,16-18
+apps/web/src/making/ui/MakingPage.module.css
+  s_92ffe1b6ef2284::t_dda2e1cfe310e7 1-15
+apps/web/src/making/ui/MakingPage.tsx
+  s_92ffe1b6ef2284::t_494e8ec8db1304 1-39
+apps/web/src/routeTree.gen.ts
+  s_92ffe1b6ef2284::t_51ce0a71bafba7 16,41-45,67,76,87,99,108,118,160-166,193,202
+apps/web/src/routes/$locale.making.tsx
+  s_92ffe1b6ef2284::t_fd6644b3e7b4c1 1-13
+apps/web/src/routes/$locale.world.{-$place}.tsx
+  s_92ffe1b6ef2284::t_62ce9fea157ab9 2-3,18-19,35-38
+apps/web/src/shared/i18n/prerendered-pages.ts
+  s_92ffe1b6ef2284::t_5f12d168efb108 3
+apps/web/src/shared/ui/LineIcon.tsx
+  s_92ffe1b6ef2284::t_9873b791d5635d 9
+apps/web/src/world/ui/TourBar.module.css
+  s_92ffe1b6ef2284::t_bd3eab63519946 1-52
+apps/web/src/world/ui/TourBar.tsx
+  s_92ffe1b6ef2284::t_e5ab270673c2d9 1-59
+apps/web/src/world/ui/WorldCard.module.css
+  s_92ffe1b6ef2284::t_8bedf57c257877 22-25
+apps/web/src/world/ui/WorldCard.tsx
+  s_92ffe1b6ef2284::t_9508311c366134 14-15,24-31,44-49,77
+apps/web/src/world/ui/WorldPage.module.css
+  s_92ffe1b6ef2284::t_cdecf1d9b968fa 38-63
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_c5bff743ab6ef6 1-2,10,15,20-25,30,50,151,181-194,204,219
+apps/web/tsconfig.json
+  s_92ffe1b6ef2284::t_710f4f119ff416 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "14c9b97afed89ded6567abe056994d36966b4917",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
