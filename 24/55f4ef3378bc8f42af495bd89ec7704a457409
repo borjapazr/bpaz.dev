@@ -1,0 +1,77 @@
+packages/content/build/build-articles.ts
+  s_92ffe1b6ef2284::t_2d79e58e6e6c50 13-21,29-32,42-44,46-48,59-65
+packages/content/src/index.ts
+  s_92ffe1b6ef2284::t_965cb12b50c8d4 9-10,13-15,19
+packages/content/src/making/en.ts
+  s_92ffe1b6ef2284::t_1ea7325171bab5 1-43
+packages/content/src/making/es.ts
+  s_92ffe1b6ef2284::t_8ff5dcfd37a491 1-43
+packages/content/src/making/gl.ts
+  s_92ffe1b6ef2284::t_9def61ff9ae4a9 1-43
+packages/content/src/making/index.ts
+  s_92ffe1b6ef2284::t_b9b485066bf9d0 1-10
+packages/content/src/making/making-text.ts
+  s_92ffe1b6ef2284::t_60a76a8bfa2be5 1-29
+packages/content/src/search/drawings.ts
+  s_92ffe1b6ef2284::t_db522b2975b5ed 1-77
+packages/content/src/search/language.test.ts
+  s_92ffe1b6ef2284::t_55f90c7cb1ae41 1-17
+packages/content/src/search/language.ts
+  s_92ffe1b6ef2284::t_3015b35259fc20 1-42
+packages/content/src/search/orders.test.ts
+  s_92ffe1b6ef2284::t_ebb16b5747d6a1 5,26-28,39-40
+packages/content/src/search/other-words.ts
+  s_92ffe1b6ef2284::t_3ec3a515b3a1b3 30-64
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_70e6afa8cdeffa 187-195,232-236,240-250,260
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_3a5cd3058caee6 188-196,233,237-247,257
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_8bb8e8ff98f3e4 187-195,232,236-246,256
+packages/content/src/site/index.ts
+  s_92ffe1b6ef2284::t_6a049a5e8abc28 9
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_99ba894c8ad564 3-5,95-103,144-147,153
+packages/content/src/tours.ts
+  s_92ffe1b6ef2284::t_d81587ed7a4367 1-7
+packages/contracts/src/action.ts
+  s_92ffe1b6ef2284::t_6beb011960c2d3 12,25-30
+packages/contracts/src/conversation.ts
+  s_92ffe1b6ef2284::t_837ee64b1b8688 5,9-18,25-26,44-47
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_d012dd5a5cee5b 6-7
+packages/contracts/src/site-path.ts
+  s_92ffe1b6ef2284::t_69946952156dc6 18
+packages/contracts/src/tour.test.ts
+  s_92ffe1b6ef2284::t_78601953013986 1-19
+packages/contracts/src/tour.ts
+  s_92ffe1b6ef2284::t_390d6fe1e09e92 1-24
+packages/content/src/markdown/markdown-of.test.ts
+  s_92ffe1b6ef2284::t_438b74d775bdc3 1-51
+packages/content/src/markdown/markdown-of.ts
+  s_92ffe1b6ef2284::t_a753c121359c05 1-190
+packages/content/src/search/library.test.ts
+  s_92ffe1b6ef2284::t_b50e4da8cd817b 1-51
+packages/content/src/search/library.ts
+  s_92ffe1b6ef2284::t_720a0683913cea 1-9,12,18-22,24-25,27-35,37-72,74-105
+packages/content/src/search/orders.ts
+  s_92ffe1b6ef2284::t_6dadc86e129378 3,6,35,42-49,79,81,93-105
+packages/contracts/src/surface.ts
+  s_92ffe1b6ef2284::t_465d898ecaa469 1-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2455f4ef3378bc8f42af495bd89ec7704a457409",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
