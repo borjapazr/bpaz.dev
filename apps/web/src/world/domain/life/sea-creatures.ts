@@ -45,7 +45,8 @@ export function whaleAt(seconds: number): WhalePose | null {
     ahead: seconds * whale.speed,
     y: mix(-2.6, -0.1, up),
     tilt: isGoodbye ? -1.15 * smoothstep(0.1, 0.6, amount) : mix(0.3, -0.34, amount),
-    fluke: isGoodbye ? 0.75 : Math.sin(amount * 6) * 0.3,
+    // It opens like a fan for who stays behind, and does not lie flat on the horizon
+    fluke: isGoodbye ? mix(0.6, -0.1, smoothstep(0.2, 0.6, amount)) : Math.sin(amount * 6) * 0.3,
     blow: isGoodbye ? 0 : smoothstep(0.3, 0.4, amount) * (1 - smoothstep(0.48, 0.72, amount)),
     foam: up * 0.8,
   };

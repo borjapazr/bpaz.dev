@@ -100,6 +100,12 @@ describe('how they come up', () => {
     expect(whaleAt(needs.whale.lasts)).toBeNull();
   });
 
+  it('its tail opens for who stays behind, instead of lying flat on the horizon', () => {
+    const goodbye = whaleAt(needs.whale.lasts - 1.5);
+    const seen = -Math.sin((goodbye?.tilt ?? 0) + (goodbye?.fluke ?? 0));
+    expect(seen).toBeGreaterThan(0.8);
+  });
+
   it('the dolphins jump one after another, and one day they are gone', () => {
     const air = every(needs.dolphins.lasts).map(
       (seconds) => dolphinsAt(seconds).filter(({ jump }) => jump !== null).length,
