@@ -14,7 +14,7 @@
 /* A thin line that is easy to press: the finger has much more than what is seen */
 .visit ol a {
   display: block;
-  padding-block: 7px 9px;
+  padding-block: 10px;
 }
 
 .visit ol a::before,
