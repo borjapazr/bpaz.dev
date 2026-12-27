@@ -5,7 +5,9 @@ import { longDate } from '../../shared/i18n/dates.ts';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { Emblem } from '../../shared/ui/Emblem.tsx';
+import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { Sheet } from '../../shared/ui/Sheet.tsx';
+import { ArticleIndex } from './ArticleIndex.tsx';
 
 import styles from './ArticlePage.module.css';
 
@@ -15,7 +17,7 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
   const { writing } = useSiteText();
   return (
     <div className={styles['reading']} data-view="offing" data-spots="read">
-      <Sheet>
+      <Sheet isWide>
         <article lang={article.locale} data-spot={`buoy-${article.emblem}`}>
           <Emblem name={article.emblem} />
           <h1>{article.title}</h1>
@@ -45,16 +47,7 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
       </Sheet>
       <div className={styles['beside']}>
         {article.headings.length > 1 ? (
-          <nav className={styles['contents']} aria-label={writing.contents}>
-            <strong>{writing.contents}</strong>
-            <ol lang={article.locale}>
-              {article.headings.map((heading) => (
-                <li key={heading.id}>
-                  <a href={`#${heading.id}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <ArticleIndex headings={article.headings} locale={article.locale} />
         ) : null}
         <div className={styles['room']} data-room />
         <Link
@@ -63,7 +56,9 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
           search={{ article: article.slug }}
           className={styles['onTheMap']}
         >
+          <LineIcon name="buoy" />
           {writing.onTheMap}
+          <LineIcon name="arrow" />
         </Link>
       </div>
     </div>

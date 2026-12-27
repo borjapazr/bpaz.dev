@@ -11,6 +11,11 @@
   border-radius: 5px;
 }
 
+.sheet[data-wide='true'] {
+  --edge: clamp(20px, 5.4vw, 92px);
+  max-width: 1040px;
+}
+
 .border {
   height: 26px;
   margin: 0 calc(-1 * var(--edge)) 40px;

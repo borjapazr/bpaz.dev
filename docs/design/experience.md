@@ -32,7 +32,7 @@ List with emblem, title, summary and date. Every buoy is in sight, and pointing 
 
 ### Article
 
-An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. Notes and captions go to the margin on wide screens. The bottom bar moves out of the way while reading down.
+An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. On a computer the sheet takes the width that the index and the buoy leave, up to 1040 px. The index begins at the height of the sheet and stays beside it; a line of ink goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
 
 ### About
 
