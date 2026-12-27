@@ -123,6 +123,8 @@ export function createInhabitants({
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
   let asked: FestivalId | null = null;
+  /** What grows on the map: the vines are in it. */
+  let nature: Group | null = null;
   let isTime = false;
   let hasLeft = false;
 
@@ -177,7 +179,7 @@ export function createInhabitants({
     onArrival();
     if (!id) return;
     await bring(id, async () => {
-      const coming = festivals.get(id) ?? ready(createFestival(id, ground));
+      const coming = festivals.get(id) ?? ready(createFestival(id, ground, nature));
       festivals.set(id, coming);
       try {
         const next = await coming;
@@ -205,6 +207,7 @@ export function createInhabitants({
     },
     come({ vines, turbines }) {
       isTime = true;
+      nature = vines;
       const isStill = calm || isOverwhelmed();
       // The articles are content: they are there also when nothing moves
       void bring('its buoys', async () => {

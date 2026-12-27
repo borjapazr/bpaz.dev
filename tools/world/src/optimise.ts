@@ -54,7 +54,6 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'carnival.glb': { ratio: 0.3, error: 0.003 },
   'san-juan.glb': { ratio: 0.2, error: 0.004 },
   'magosto.glb': { ratio: 0.22, error: 0.004 },
-  'grape-harvest.glb': { ratio: 0.25, error: 0.004 },
   'samain.glb': { ratio: 0.35, error: 0.004 },
   // Neighbours who walk, and are never seen from closer than a few metres
   'people.glb': { ratio: 0.14, error: 0.014 },
@@ -68,6 +67,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'sums.glb': { ratio: 0.42, error: 0.004 },
   // Her spots are painted on her points, so she keeps more of them
   'milker.glb': { ratio: 0.62, error: 0.004 },
+  // Seen from some metres, and there are several of them
+  'grape-harvest.glb': { ratio: 0.18, error: 0.01 },
   'mr-mars.glb': { ratio: 0.18, error: 0.01 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
   // From one end of the map to the other: a thousandth of that is as tall as a person

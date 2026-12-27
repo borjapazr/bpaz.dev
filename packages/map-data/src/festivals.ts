@@ -9,12 +9,19 @@ const seen = (view: CameraView, onPhone = 1.7): Views => ({
 
 /** From where each one is looked at. */
 export const festivalsOnMap: Readonly<Record<FestivalId, Views>> = {
-  carnival: seen({ x: 39.2, y: 5.4, z: 0.9, distance: 15, azimuth: 0.1, elevation: 0.3 }),
+  carnival: seen({ x: 39.3, y: 5.3, z: 2.1, distance: 10.5, azimuth: -0.66, elevation: 0.3 }, 1.15),
   'san-juan': seen({ x: 35, y: 1.6, z: -81.5, distance: 18, azimuth: -1.25, elevation: 0.34 }),
   corn: seen({ x: 54.75, y: 6.2, z: -1.6, distance: 21, azimuth: -0.46, elevation: 0.26 }),
-  'grape-harvest': seen({ x: 69.4, y: 9.4, z: 29.8, distance: 21, azimuth: -0.72, elevation: 0.4 }),
-  samain: seen({ x: 39, y: 5.3, z: 0.4, distance: 13, azimuth: 0.1, elevation: 0.25 }),
-  magosto: seen({ x: 39.6, y: 5.3, z: 2.2, distance: 11, azimuth: 0.12, elevation: 0.28 }),
+  'grape-harvest': seen({
+    x: 66,
+    y: 7.2,
+    z: 30.9,
+    distance: 15.5,
+    azimuth: -0.36,
+    elevation: 0.38,
+  }),
+  samain: seen({ x: 38.9, y: 5.1, z: 1.3, distance: 10.5, azimuth: -0.62, elevation: 0.3 }, 1.15),
+  magosto: seen({ x: 39.7, y: 5.1, z: 2.3, distance: 8, azimuth: -0.95, elevation: 0.3 }, 1.15),
   christmas: seen({ x: -11.5, y: 6.4, z: 49.5, distance: 33, azimuth: -0.98, elevation: 0.2 }),
 };
 
