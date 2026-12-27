@@ -30,6 +30,7 @@
     "test:watch": "vitest",
     "test:e2e": "turbo run test:e2e",
     "guard": "node tools/guard/private-data.ts --all",
+    "banner": "node tools/pictures/make-banner.ts",
     "pictures": "node tools/pictures/take-pictures.ts",
     "skills": "pnpm dlx skills install",
     "agents:check": "node tools/agents/check-mcp.ts",
