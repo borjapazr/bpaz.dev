@@ -21,6 +21,7 @@ import { ConversationPanel } from './ConversationPanel.tsx';
 import { Magpie } from './Magpie.tsx';
 import { useBrowserTools } from './use-browser-tools.ts';
 import { useConversation } from './use-conversation.ts';
+import { useFlight } from './use-flight.ts';
 import { useLeaving } from './use-leaving.ts';
 
 import styles from './AssistantBar.module.css';
@@ -38,11 +39,20 @@ export function AssistantBar() {
   const section = sectionOf(here);
   const router = useRouter();
   const bar = useRef<HTMLDivElement>(null);
+  const bird = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const takesOff = useFlight(bird, open);
+  const turn = useCallback(
+    (next: boolean) => {
+      takesOff();
+      setOpen(next);
+    },
+    [takesOff],
+  );
   const [aside, setAside] = useState<string | null>(null);
   const close = useCallback(() => {
-    setOpen(false);
-  }, []);
+    turn(false);
+  }, [turn]);
   const stepAside = (action: Action, said: string | null) => {
     // On a phone the sheet covers what she has just done, and on the map she covers the place
     if (!onPhone() && !isOnTheMap(action)) return;
@@ -72,7 +82,7 @@ export function AssistantBar() {
   );
 
   async function askAndShow(question: string) {
-    setOpen(true);
+    turn(true);
     return ask(question);
   }
 
@@ -96,7 +106,7 @@ export function AssistantBar() {
           isBusy={isAnswering}
           onAsk={onAsk}
           onFocus={() => {
-            setOpen(true);
+            turn(true);
           }}
         />
       </div>
@@ -119,12 +129,13 @@ export function AssistantBar() {
           {navigation.writing}
         </PageLink>
         <button
+          ref={bird}
           type="button"
           className={styles['jen']}
           aria-label={jen.name}
           aria-expanded={open}
           onClick={() => {
-            setOpen(!open);
+            turn(!open);
           }}
         >
           <Magpie mood={mood} />

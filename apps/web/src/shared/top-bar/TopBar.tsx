@@ -23,9 +23,11 @@ export function TopBar() {
           Borja Paz
         </Link>
       )}
-      <LanguageMenu />
-      <ThemeButton />
-      {isWorld ? <SoundButton /> : null}
+      <div className={styles['tools']}>
+        <LanguageMenu />
+        <ThemeButton />
+        {isWorld ? <SoundButton /> : null}
+      </div>
     </header>
   );
 }
