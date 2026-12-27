@@ -1,0 +1,65 @@
+apps/web/src/world/domain/life/bus.test.ts
+  s_92ffe1b6ef2284::t_7f28ba73074e64 1-20
+apps/web/src/world/domain/life/bus.ts
+  s_92ffe1b6ef2284::t_5eb4dfeec1310a 1-41
+apps/web/src/world/domain/life/keep-distance.test.ts
+  s_92ffe1b6ef2284::t_3eb3a085e68094 1-44
+apps/web/src/world/domain/life/keep-distance.ts
+  s_92ffe1b6ef2284::t_60de9cd74a5a3f 1-35
+apps/web/src/world/domain/life/route.test.ts
+  s_92ffe1b6ef2284::t_a6544a35ce77dd 1-33
+apps/web/src/world/domain/life/route.ts
+  s_92ffe1b6ef2284::t_a43f715560f7c1 1-75
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_85d9b0571b7bf5 23-25,29-34
+apps/web/src/world/scene/life/boats.ts
+  s_92ffe1b6ef2284::t_41beaafbabaf1b 1-92
+apps/web/src/world/scene/life/create-life.ts
+  s_92ffe1b6ef2284::t_817242d22992b2 1-42
+apps/web/src/world/scene/life/gulls.ts
+  s_92ffe1b6ef2284::t_0aa2e3da55569b 1-134
+apps/web/src/world/scene/life/moving.ts
+  s_92ffe1b6ef2284::t_1bb2827161c8b5 1-44
+apps/web/src/world/scene/life/routes.ts
+  s_92ffe1b6ef2284::t_d49a96e164faf8 1-19
+apps/web/src/world/scene/life/traffic.ts
+  s_92ffe1b6ef2284::t_13d8f4f710fe70 1-150
+apps/web/src/world/scene/life/turbines.ts
+  s_92ffe1b6ef2284::t_7306d43e396c2c 1-90
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_f99feea3b69eb9 134-138
+apps/web/src/world/scene/moods.ts
+  s_92ffe1b6ef2284::t_fbb07bdd77b32e 34,167,186,222
+apps/web/src/world/scene/noise.ts
+  s_92ffe1b6ef2284::t_49af5e63178cf9 66-67
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_fc30fee45734c3 34,181,229-242,306,383,413,452
+apps/web/src/world/scene/sky.ts
+  s_92ffe1b6ef2284::t_c743c3d2656366 127-132
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_b63e98195388b9 11-18,60-61,64
+docs/design/world.md
+  s_92ffe1b6ef2284::t_09588865fde01c 84-95
+.oxfmtrc.json
+  s_92ffe1b6ef2284::t_f367c5e50eb81b 12
+apps/web/public/world/routes.json
+  s_92ffe1b6ef2284::t_f59eb19b870941 1
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_f8c658ccc4a70f 67,106-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "57a39a57283180bd442202a774052b3e9957ae4e",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
