@@ -8,7 +8,7 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 | ------------------------------ | ---------------------- | ----------------------------------------- | -------------------------------- |
 | What it takes to read any page | 250 KB                 | 239 KB: HTML, styles, code and letters    | By hand                          |
 | World, to start moving         | 1.5 MB                 | 1.49 MB                                   | `world/layers.test.ts`           |
-| World, complete                | 5 MB                   | **6.5 MB. Over the limit**, see below     | `world/layers.test.ts`, at 6.5   |
+| World, complete                | 5 MB                   | **6.4 MB. Over the limit**, see below     | `world/layers.test.ts`, at 6.5   |
 | Reading downloads any 3D       | Never                  | Never                                     | `e2e/journeys.spec.ts`           |
 | Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5 | By hand: CI has no graphics card |
 | Frame in the world             | 33 ms, phone           | **Not measured on a real one**            | By hand                          |
@@ -72,7 +72,7 @@ The same goes for the shore: a small picture says how far each spot of the sea i
 | Merge, weld, simplify              | Triangles nobody can see: under two millimetres of the model                         |
 | Positions in 16 bits, normals in 8 | Half of each piece. **The data of the road markings stays exact**, or they disappear |
 | Meshopt                            | Another half, and the browser unpacks it in milliseconds                             |
-| AVIF for the ground                | 391 KB instead of 815 in WebP, with the same look                                    |
+| AVIF for the ground                | 392 KB instead of 815 in WebP, with the same look                                    |
 | Brotli, when building              | Almost half of what is left. `apps/web/build/compress-world.ts`                      |
 
 ## Checklist for any change to the world

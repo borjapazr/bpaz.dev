@@ -61,7 +61,32 @@ One connected network. Each road follows a real one:
 | Clara Campoamor and A-55           | The two entrances to the CUVI                         |
 | Ordes to Ponte Carreira            | Ordes and Frades                                      |
 
-Straight lines joined by constant radius curves, 23 % maximum slope, complete roundabouts, traffic in its lane and a turning area wherever a road ends.
+Straight lines joined by constant radius curves, 23 % maximum slope, complete roundabouts and traffic in its lane.
+
+### What is at the end
+
+**No road, stair or pier ends in nothing.** In the sketch some did: a bare circle of asphalt, a kerb across the way to the quay, a gangway against a closed railing. Now each one has a reason to be there:
+
+| Way                                | Gets to                                                                                         |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| The coast road, by the lighthouse  | A roundabout, a ramp, and the quay: steps to the water, a jetty for the boats and a small crane |
+| The avenue of the spa              | A square that goes round its spring                                                             |
+| The road of the hillfort           | Where to leave the bikes, and the way to the gate                                               |
+| The road of the furancho           | Its car park, with a wall over the rocks                                                        |
+| The road of the antenna            | The observatory: where to leave the car, a panel, and the way to the crater of Mr. Mars         |
+| The track of the letters           | A viewpoint under them                                                                          |
+| The promenade of A Coruña          | Two gangways with their gates, down to the pontoons, and a bridge to the castle of San Antón    |
+| The roundabout of the Inditex road | A boardwalk down to the beach                                                                   |
+| The bus stop of the campus         | The stairs to its square, which the hill had swallowed                                          |
+| The road of the fiesta             | A way in, and a field where to leave the car                                                    |
+| The lane of Frades                 | A rest area: tables, a grill, a fountain and swings                                             |
+| 34 houses                          | Their road                                                                                      |
+
+What was in the way is taken out by a list, [`amendments.ts`](../../tools/world/src/amend/amendments.ts), and what is there now is modelled in [`ways.py`](../../art/pieces/ways.py).
+
+### Rivers
+
+Tambre, Ulla and the others come from real data. They are born as a thread and grow, their bed is dug so that no ground comes out of the water, and each point of them knows how far it is from the source: that is how the current goes down, and why it is white where it falls.
 
 ## How true each place is
 
@@ -123,4 +148,5 @@ Roads and routes come from the same map, so if a road changes its route has to c
 2. It stands on the ground at its lowest corner and touches nothing else.
 3. It leaves free ground around it.
 4. It has a reason.
-5. It looks right from the general view, by day and by night.
+5. One can get to it, and what leads to it does not end before.
+6. It looks right from the general view, by day and by night.

@@ -127,6 +127,12 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A phone is not a narrow computer.** The bar in two rows, with the question box always there, took a fifth of the screen. In one row, with the box inside the conversation, there is more map and it is easier to press.
 - **Anything that lands or stands somewhere needs to know what is there.** The magpie used to land inside houses, and once on Borja's feet.
 
+- **Walk every way to its end.** From above the map was right, and for weeks nobody saw that the quay was closed by its own kerb, that a gangway went against a railing or that four roads ended in a bare circle. Whoever looks at a map goes with their finger along the road. So the check is the same: follow each road, stair and pier, one by one, and ask what is there and what is in the way. _From above one sees shapes; from the ground, whether they make sense._
+- **Water does not need a valley: it needs a bed.** The rivers were laid on the ground, and at each corner of the terrain a piece of land came out. Raising the water made it worse. Digging the ground under it, half a metre more than its width, gave a clean shore everywhere.
+- **What nobody saw is still there.** A bit of cliff under the water had a hole. When a car park was filled in next to it, the hole was in the middle of the picture. Whoever moves the ground has to look at what it was hiding.
+- **The drawing and the map are two things that say the same.** The light of the home page already showed the new quay, and under it the lines were still those of the old one, next to the lighthouse, where everybody looks. When a piece changes, its strokes change too: the ones that came from it leave, and the edges that are seen from that same camera come in.
+- **Compare before copying a folder over another.** The build had an old Borja, in one piece, and the website has the one who waves his hand. Copying everything would have left him with his arm down, and no test would have said so. What must not be copied is written in the script now, not in the memory of anybody.
+
 ## Movement
 
 - **A straight piece that will bend needs all of its joints.** The arms of the octopus are modelled straight and curl on the map. The tool that makes pieces lighter saw a cone, kept its two ends and threw the rest away: on the map there were eight shards of glass. What a piece will do has to be known by whoever packs it: `jointed`, in `optimise.ts`.
