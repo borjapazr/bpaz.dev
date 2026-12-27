@@ -18,6 +18,7 @@ actionlint = "1.7.12"
 caddy = "2.11.9"
 hadolint = "2.17.0"
 lychee = "0.24.2"
+ruff = "0.17.8"
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 zizmor = "1.33.1"
@@ -26,7 +27,30 @@ zizmor = "1.33.1"
 DO_NOT_TRACK = "1"
 MASTRA_TELEMETRY_DISABLED = "1"
 TURBO_TELEMETRY_DISABLED = "1"
+BLENDER = { default = "/Applications/Blender.app/Contents/MacOS/Blender" }
 
 [tasks.setup]
 description = "Everything a new computer needs, after `mise trust`"
 run = ["mise install", "pnpm install", "pnpm exec playwright install chromium webkit"]
+
+# The world, from Blender to the website. See art/README.md
+[tasks."world:model"]
+description = "Models the pieces that are made in Blender"
+run = """
+for piece in art/pieces/*.py art/textures/*.py; do
+  "$BLENDER" --background --factory-startup --python "$piece"
+done
+"""
+
+[tasks."world:light"]
+description = "Bakes the light of the whole map and dresses every piece with it"
+run = [
+  "node tools/world/src/for-blender.ts art/build/plain art/build/pieces",
+  '"$BLENDER" --background --factory-startup --python art/world/bake_light.py',
+  "node tools/world/src/dress.ts art/build/plain art/build/light apps/web/public/world",
+  "node tools/world/src/weigh.ts",
+]
+
+[tasks."world:home"]
+description = "Renders the picture that the light of the lighthouse reveals on the home page"
+run = '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- 3000 160'

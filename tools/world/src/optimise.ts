@@ -24,6 +24,8 @@ import {
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 
+import { keepRockApart, layBoulders, plantFoliage } from './stand-ins.ts';
+
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: optimise <input folder> <output folder>');
 
@@ -38,6 +40,24 @@ const kilobytes = async (file: string) => Math.round((await stat(file)).size / 1
 async function optimiseModel(name: string): Promise<void> {
   const document = await io.read(path.join(input ?? '', name));
   document.setLogger({ debug() {}, info() {}, warn: console.warn, error: console.error });
+  await plantFoliage(document, io);
+  await layBoulders(document, io);
+  // The palette has 8 bits: a colour brighter than white would wrap around and come out blue
+  for (const material of document.getRoot().listMaterials()) {
+    const [red, green, blue, alpha] = material.getBaseColorFactor();
+    material.setBaseColorFactor([Math.min(1, red), Math.min(1, green), Math.min(1, blue), alpha]);
+  }
+  // Some normals arrive with a fourth number, which no format allows
+  for (const mesh of document.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const normal = primitive.getAttribute('NORMAL');
+      if (normal?.getType() !== 'VEC4') continue;
+      const normals = Array.from({ length: normal.getCount() }, (_, index) =>
+        normal.getElement(index, []).slice(0, 3),
+      );
+      normal.setType('VEC3').setArray(new Float32Array(normals.flat()));
+    }
+  }
   // Roads carry their markings in each vertex. Those stay exact: in fewer bits they disappear
   const exact = document
     .getRoot()
@@ -58,9 +78,8 @@ async function optimiseModel(name: string): Promise<void> {
       .setRequired(true)
       .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   } else {
+    await keepRockApart(document, () => document.transform(dedup(), palette({ min: 2 })));
     await document.transform(
-      dedup(),
-      palette({ min: 2 }),
       flatten(),
       join({ keepNamed: false }),
       weld(),

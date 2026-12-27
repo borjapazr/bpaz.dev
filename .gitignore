@@ -19,6 +19,10 @@ packages/content/generated/
 
 .DS_Store
 *.blend1
+__pycache__/
+
+# What Blender and the tools leave on their way. Only the results are kept
+art/build/
 
 # Patterns that must never be published. Each person keeps this file; CI has it as a secret
 .private-patterns

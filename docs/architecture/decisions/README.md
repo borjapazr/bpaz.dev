@@ -24,6 +24,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0016 | [Private material outside the repository](0016-private-material-outside-the-repository.md) | Accepted [B]           |
 | 0017 | [mise for every tool](0017-mise-for-every-tool.md)                                         | Accepted [B]           |
 | 0018 | [Mastra behind our own server](0018-mastra-behind-our-own-server.md)                       | Accepted               |
+| 0019 | [Models as code, and light baked in Blender](0019-models-as-code-and-baked-light.md)       | Accepted               |
 
 ## Template
 

@@ -104,6 +104,7 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
 
   const pace = createPace(Math.min(2, devicePixelRatio || 1));
   let changed = true;
+  let shadowsAreOld = true;
 
   function paint(): void {
     changed = true;
@@ -118,7 +119,7 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     sky.paint(mood);
     sea.paint(mood);
     for (const material of nightMaterials) material.emissiveIntensity = mood.nightLights;
-    renderer.shadowMap.needsUpdate = true;
+    shadowsAreOld = true;
   }
 
   function resize(): void {
@@ -148,7 +149,7 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     for (let index = landing.length - 1; index >= 0; index--) {
       if ((landing[index]?.seconds ?? 0) >= secondsToLand) landing.splice(index, 1);
     }
-    if (landing.length !== before) renderer.shadowMap.needsUpdate = true;
+    if (landing.length !== before) shadowsAreOld = true;
   }
 
   let stopped = false;
@@ -172,6 +173,11 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     camera.lookAt(view.x, view.y, view.z);
     sky.mesh.position.copy(camera.position);
     if (!calm) sea.move(now / 1000);
+    // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
+    if (shadowsAreOld && (complete || !pace.overwhelmed)) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowsAreOld = false;
+    }
     renderer.render(scene, camera);
   });
 
@@ -196,7 +202,9 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     let arrived = 0;
     for (const [index, layer] of layers.entries()) {
       // What is seen first arrives first, also on a slow network. The next two travel meanwhile
-      onTheWay.push(...layers.slice(onTheWay.length, index + 3).map(loadOrSkip));
+      onTheWay.push(
+        ...layers.slice(onTheWay.length, index + 3).map((next) => loadOrSkip(next, sea.material)),
+      );
       // eslint-disable-next-line no-await-in-loop
       const group = await onTheWay[index];
       if (stopped) return;
@@ -215,6 +223,8 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
       if (index + 1 === layersToStart) onState('ready');
     }
     complete = true;
+    // The shadows that were waiting for the last piece
+    changed = true;
     onState('complete');
   })();
 

@@ -2,6 +2,7 @@
 export const lowestSharpness = 0.75;
 
 const lateFrame = 0.12;
+const hopelessFrame = 1;
 const slowFrame = 0.024;
 const quickFrame = 0.0175;
 
@@ -28,6 +29,7 @@ export function createPace(sharpest: number): Pace {
   let sharpness = sharpest;
   let drew = false;
   let sinceDrawn = 0;
+  let lastCost = 0;
   let slow = 0;
   let quick = 0;
   let late = 0;
@@ -36,9 +38,10 @@ export function createPace(sharpest: number): Pace {
 
   /** The time after drawing is what the drawing cost. */
   function learn(cost: number, loading: boolean): void {
+    lastCost = cost;
     // The bill of a drawing may come one or two turns later, so one on time proves nothing
     onTime = cost > lateFrame ? 0 : onTime + 1;
-    if (onTime === 0) late++;
+    if (onTime === 0) late += cost > hopelessFrame ? 3 : 1;
     else if (onTime > 2) late = 0;
     quick = cost < quickFrame ? quick + 1 : 0;
     if (late >= 5) {
@@ -68,7 +71,9 @@ export function createPace(sharpest: number): Pace {
     shouldDraw(elapsed, { loading, changed }) {
       sinceDrawn += elapsed;
       if (drew) learn(elapsed, loading);
-      drew = !overwhelmed || (loading ? sinceDrawn > 0.5 : changed);
+      // While pieces arrive, most of the time is for them
+      const rest = Math.max(0.5, 6 * lastCost);
+      drew = !overwhelmed || (loading ? sinceDrawn > rest : changed);
       if (drew) sinceDrawn = 0;
       return drew;
     },

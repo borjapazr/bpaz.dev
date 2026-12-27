@@ -1,0 +1,23 @@
+line-length = 100
+
+[lint]
+select = ["ALL"]
+ignore = [
+  "ANN001",
+  "ANN202",
+  "COM812",
+  "CPY001",
+  "D",
+  "FBT",
+  "INP001",
+  "PLR0913",
+  "PLR0917",
+  "PLR2004",
+  "S311",
+  "T201",
+  # Each script adds its folder to the path before importing its neighbours
+  "E402",
+]
+
+[lint.isort]
+known-first-party = ["lib", "scene"]

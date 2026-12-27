@@ -109,8 +109,8 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   vigo: {
     reach: 15,
-    wide: { x: -1.6, y: 6, z: 62.5, distance: 66, azimuth: -0.98, elevation: 0.42 },
-    tall: { x: -1.6, y: 6, z: 62.5, distance: 95.7, azimuth: -0.98, elevation: 0.42 },
+    wide: { x: 2.5, y: 5, z: 61.5, distance: 76, azimuth: -0.98, elevation: 0.42 },
+    tall: { x: 1, y: 5, z: 62, distance: 112, azimuth: -0.98, elevation: 0.5 },
   },
   furancho: {
     reach: 4.5,
