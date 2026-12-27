@@ -380,7 +380,9 @@ console.warn(
 );
 
 const home = process.env['BLOODSHOT'];
-if (home) {
+if (!home) {
+  console.warn('Without BLOODSHOT there is only a project: the film is the one of before');
+} else {
   const bloodshot = async (...words: string[]) => {
     const { stdout } = await run('./scripts/bloodshot', words, { cwd: home, maxBuffer: 2 ** 26 });
     return stdout.trim();
