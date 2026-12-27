@@ -1,0 +1,105 @@
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_10a5f3f2883c75 151-170
+apps/web/src/assistant/ui/AssistantBar.tsx
+  s_92ffe1b6ef2284::t_b69810efdbd3c5 7,55-63
+apps/web/src/shared/stage/remarks.ts
+  s_92ffe1b6ef2284::t_d4acb68e8c5c09 1-19
+apps/web/src/world/domain/height-map.test.ts
+  s_92ffe1b6ef2284::t_5c652246c62c2f 30-47
+apps/web/src/world/domain/height-map.ts
+  s_92ffe1b6ef2284::t_569123a051b2cf 14-15,23-24,43-50
+apps/web/src/world/domain/life/stone.test.ts
+  s_92ffe1b6ef2284::t_fd529b8dd0a50c 1-110
+apps/web/src/world/domain/life/stone.ts
+  s_92ffe1b6ef2284::t_cc1370a9eb9e09 1-301
+apps/web/src/world/domain/nearest-place.test.ts
+  s_92ffe1b6ef2284::t_705a0a4d791b8e 24-27
+apps/web/src/world/domain/soundscape.ts
+  s_92ffe1b6ef2284::t_112d573277b9fb 86-89
+apps/web/src/world/domain/vector.test.ts
+  s_92ffe1b6ef2284::t_9f1f2518d86aab 1-66
+apps/web/src/world/domain/vector.ts
+  s_92ffe1b6ef2284::t_28202d0a008d04 1-110
+apps/web/src/world/scene/copita.ts
+  s_92ffe1b6ef2284::t_9e99d43e12b74f 47-55,57,72-79,82,92-93,102-108
+apps/web/src/world/scene/dust.ts
+  s_92ffe1b6ef2284::t_bf2fa92bfa4a4f 1-102
+apps/web/src/world/scene/hearing.ts
+  s_92ffe1b6ef2284::t_e080ae968a138b 1-2,8-10,12,40-42
+apps/web/src/world/scene/letters.ts
+  s_92ffe1b6ef2284::t_9f14511e18b3ea 1-254
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_deaa8087c691c2 21,128
+apps/web/src/world/scene/pointing.ts
+  s_92ffe1b6ef2284::t_2281b7d9c4d0e1 17-21,36,46,64,73,117,126-127,205
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_51f0438d09a2cb 1,34,41,47,71-72,161,209,223-224,283-284,299-308,316,474-476,507,524,552
+apps/web/src/world/scene/secrets.ts
+  s_92ffe1b6ef2284::t_645485519825d7 1-72
+apps/web/src/world/scene/toys.ts
+  s_92ffe1b6ef2284::t_384235642426bc 1-58
+apps/web/src/world/sound/blows.ts
+  s_92ffe1b6ef2284::t_151caba7869aa5 1-45
+apps/web/src/world/sound/create-sound.ts
+  s_92ffe1b6ef2284::t_f9ddc848eba52b 2,10,45-46,91-96
+apps/web/src/world/ui/SecretsNotebook.module.css
+  s_92ffe1b6ef2284::t_b7df1a584dea90 1-33
+apps/web/src/world/ui/SecretsNotebook.tsx
+  s_92ffe1b6ef2284::t_ee045620ce4f33 1-25
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_0b39cbca3de5e4 29,34,103-104,106-107,161-163,369
+apps/web/src/world/ui/secrets-memory.test.ts
+  s_92ffe1b6ef2284::t_9994af63bec019 1-59
+apps/web/src/world/ui/secrets-memory.ts
+  s_92ffe1b6ef2284::t_928394ef2f35cc 1-46
+apps/web/src/world/ui/use-secrets.ts
+  s_92ffe1b6ef2284::t_a6e21a6f25f4df 1-33
+packages/content/src/index.ts
+  s_92ffe1b6ef2284::t_37d73a87e96324 23
+packages/content/src/one-language.test.ts
+  s_92ffe1b6ef2284::t_7c41c83ae406be 4-11,60
+packages/content/src/privacy/en.ts
+  s_92ffe1b6ef2284::t_1d7ea440adff50 13
+packages/content/src/privacy/es.ts
+  s_92ffe1b6ef2284::t_0959225989498a 13
+packages/content/src/privacy/gl.ts
+  s_92ffe1b6ef2284::t_af9ce5eb21d735 13
+packages/content/src/secrets/en.ts
+  s_92ffe1b6ef2284::t_c3b4fe58d0a592 1-22
+packages/content/src/secrets/es.ts
+  s_92ffe1b6ef2284::t_349a51a99d10f5 1-22
+packages/content/src/secrets/gl.ts
+  s_92ffe1b6ef2284::t_0180715fe0d667 1-22
+packages/content/src/secrets/index.ts
+  s_92ffe1b6ef2284::t_058b2d1735341f 1-7
+packages/content/src/secrets/secret-text.ts
+  s_92ffe1b6ef2284::t_5d048fe6bcb38e 1-10
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_8047a6026bb399 203-206
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_cf5c7a297394a0 204-207
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_683a65b47e12ae 202-205
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_a0951d2a940262 143-148
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_f5598d6cdba202 8
+packages/contracts/src/secret-id.ts
+  s_92ffe1b6ef2284::t_030d552e143ac8 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3459588518b98aab66ecbc331f6da4909b7a9210",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
