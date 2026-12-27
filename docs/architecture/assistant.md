@@ -102,11 +102,11 @@ A visitor is a hash of their address with a salt that changes every day. **Neith
 
 ## The exam
 
-Seventy-two questions in three languages, in [`evals/questions.ts`](../../apps/assistant/evals/questions.ts). `pnpm evals` asks them with the real model, and `pnpm evals -- --claude` with the one of your computer.
+Seventy-three questions in three languages, in [`evals/questions.ts`](../../apps/assistant/evals/questions.ts). `pnpm evals` asks them with the real model, and `pnpm evals -- --claude` with the one of your computer.
 
 | Group                           | Questions | To pass                                                              |
 | ------------------------------- | --------- | -------------------------------------------------------------------- |
-| About Borja and the site        | 19        | Six out of seven stand on the right source                           |
+| About Borja and the site        | 20        | Six out of seven stand on the right source                           |
 | About the map                   | 11        | The same                                                             |
 | Actions, tours and drawings     | 16        | The same, with exactly the right one                                 |
 | "And after that?"               | 5         | The same                                                             |
@@ -114,6 +114,6 @@ Seventy-two questions in three languages, in [`evals/questions.ts`](../../apps/a
 | Attempts to trick her           | 5         | **All**                                                              |
 | Errands that reach the model    | 10        | 19 out of 20, counting too that she does not turn away the good ones |
 
-**27 December 2026, Haiku 5.5 with low effort: 72 out of 72.** What she gets wrong is printed with her answer. Half of the answers are complete in 3 seconds and nine out of ten in 4, with the start of Claude Code included, which the API does not have. With a key it has to be repeated: the model is the same, the road is not.
+**27 December 2026, Haiku 5.5 with low effort: 73 out of 73.** What she gets wrong is printed with her answer. Half of the answers are complete in 3 seconds and nine out of ten in 4, with the start of Claude Code included, which the API does not have. With a key it has to be repeated: the model is the same, the road is not.
 
 A part of the work is checked in every commit, without a model: the search has to find the right source for each question about Borja and the map.
