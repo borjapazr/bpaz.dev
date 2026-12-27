@@ -28,7 +28,7 @@ Scrolling is the browser's own. The camera follows a single smooth curve that go
 
 ### Writing
 
-List with emblem, title, summary and date, and a topic filter. Pointing at an article sends the light to its buoy. The camera does not move.
+List with emblem, title, summary and date. Every buoy is in sight, and pointing at an article sends the light to its own. The camera does not move. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.
 
 ### Article
 
@@ -36,7 +36,11 @@ An opaque sheet on the left, the index on the right and, below it, **the buoy of
 
 ### About
 
-The camera goes along with what you read. Each stage of the career lights its own building, and the stage is marked in yellow.
+The camera goes along with what you read. Each stage of the career lights its own building, and its lamp in the margin turns on. Projects, tools and contact have their place too: the last thing that is lit are the stones with the networks.
+
+The line where the eyes are goes down the screen while the page goes up. That is how the first text and the last one also get their turn.
+
+Where the page takes the whole screen, each stage brings a postcard of its building. It looks like a plan, in blue ink, and takes its colours when you get to it.
 
 | Stage                              | Shows                                  |
 | ---------------------------------- | -------------------------------------- |
@@ -45,6 +49,10 @@ The camera goes along with what you read. Each stage of the career lights its ow
 | Gradiant, 2015 to 2016             | The CITEXVI                            |
 | Universidade de Vigo, 2011 to 2016 | The Teleco school                      |
 | Frades                             | The village                            |
+
+### Privacy
+
+Six short chapters, in the same voice as the rest: what there is not, what stays on the device, what is written to Jen, how it is limited, where it passes through and who answers. **Every sentence is true of the code.** Whoever changes what is stored or sent changes [the text](../../packages/content/src/privacy) in the same commit. Jen greets with it: "I keep nothing of what you write to me".
 
 ### The bar
 

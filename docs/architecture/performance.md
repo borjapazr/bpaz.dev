@@ -26,11 +26,13 @@ The world is over its limit because its pieces come from the sketch, which draws
 | ----------------- | -------------------------------------------------------- | ------------ | ------------------------- |
 | 1. Page           | HTML with all its text, styles                           | 12 KB        | Read                      |
 | 2. Identity       | Letters and code                                         | 230 KB       | Everything on the website |
-| 3. Drawing        | The strokes, and then the coloured picture for the light | 350 KB       | Play with the light       |
+| 3. Drawing        | The strokes, and then the coloured picture for the light | 435 KB       | Play with the light       |
 | 4. World, base    | Ground, rivers, land around and roads. Three.js          | 1.49 MB      | Move around the map       |
 | 5. World, by area | Lighthouse, letters, trees and then town by town         | up to 6.2 MB | Look closely              |
 
-The last two only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
+**The drawing is also cut in pieces.** The first sheet goes from the open sea to the cathedral. The one with Vigo and the antenna, 257 KB, only travels when somebody looks that way, and the close-up of a building, from 22 to 76 KB, when a text talks about it. On a phone, behind a page that covers everything, no picture travels at all.
+
+The last two stages only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
 
 - **A layer that fails is asked for again, and then leaves a gap in the map.** Never a broken page.
 - **While one layer goes to the graphics card, the next two are travelling.**
