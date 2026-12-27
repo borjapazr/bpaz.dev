@@ -159,7 +159,7 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   // Behind the stones there is a letter of the hill, and on a phone four bikes
   if (isMobile) await page.touchscreen.tap(150, 68);
   else await page.mouse.click(575, 85);
-  await expect(page.getByText(/Secreto 1 de \d+\./)).toBeVisible();
+  await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
   await page.getByText(/^Cuaderno de secretos: 1 de/).click();
   const name = isMobile ? 'Cuatro bicis' : 'Las letras';
