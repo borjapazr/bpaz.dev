@@ -31,7 +31,8 @@ from lib.somebody import (
 from lib.works import Works, ink
 
 TANNED = (0.6, 0.31, 0.19)
-HAIR, HAIR_SHADE = ink("#f1f0ec"), ink("#c3c2bd")
+# Grey: the white that has come, and the dark that is left
+WHITE_HAIR, DARK_HAIR = ink("#dcdad5"), ink("#5f5d5b")
 SHIRT, SHIRT_DARK = ink("#9fb6cc"), ink("#7f99b3")
 CORDUROY, LEATHER = ink("#5a5346"), ink("#4a3222")
 PAPER, INK, COVER = ink("#f7f4ea"), ink("#28407c"), ink("#1f4f8f")
@@ -68,6 +69,14 @@ def hair(points: Points) -> np.ndarray:
     return np.maximum(np.maximum(shell, _receding(points)), -ear)
 
 
+def _greying(points: Points) -> np.ndarray:
+    """White at the temples, and with some dark left on the top and at the back, lock by lock."""
+    x, y, z = points
+    locks = NOISE((x, y * 0.22, z * 0.35), 0.0085, 2)
+    temples = np.clip((np.abs(x) - 0.055) / 0.03, 0, 1) * np.clip((0.045 - y) / 0.05, 0, 1)
+    return mix(DARK_HAIR, WHITE_HAIR, 0.5 + 1.0 * locks + 0.32 * temples)
+
+
 def head() -> bpy.types.Object:
     skin = to_mesh("face", face, (-0.13, -0.14, 0.62), (0.13, 0.14, 0.92), 0.005, 2200)
     x, y, z = points_of(skin)
@@ -92,10 +101,10 @@ def head() -> bpy.types.Object:
         finish(skin, colours),
         finish(
             white,
-            mix(HAIR_SHADE, HAIR, 0.55 + NOISE((where[0], where[1] * 0.3, where[2]), 0.012, 2)),
+            _greying(where),
         ),
         smile(0.8),
-        *eyes(HAIR_SHADE, (0.823, 0.823)),
+        *eyes(ink("#8b8885"), (0.823, 0.823)),
         *lines,
     ]
     for part in parts:
@@ -136,7 +145,7 @@ def _torso() -> list[bpy.types.Object]:
     ]
     for z in (0.585, 0.54, 0.495, 0.45):
         x, y, up = on_front(shirt, [(0, z)], 0.0055)[0]
-        parts.append(bead((x, y, up), (0.0045, 0.002, 0.0045), HAIR, 5))
+        parts.append(bead((x, y, up), (0.0045, 0.002, 0.0045), WHITE_HAIR, 5))
     # A collar with its two points, and a pen in the pocket, just in case
     parts.append(finish(to_mesh("points", _points_of_collar, low, high, 0.0036, 260), SHIRT_DARK))
     back = [(0.052 * math.sin(a), 0.004 + 0.05 * math.cos(a), 0.8) for a in np.linspace(-2, 2, 13)]

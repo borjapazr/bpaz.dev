@@ -22,7 +22,7 @@ from lib.frades.salon import SIGN, clothes_line, salon
 from lib.frades.walls import WINE, writing
 from lib.frades.yard import barn, forge, lean_to, silos
 from lib.homestead import put
-from lib.living import Pose, blonde, cow, patched, person
+from lib.living import Pose, blonde, cow, person
 from lib.piece import export, new_scene
 from lib.works import Ground, Works, ink, lamp_material
 
@@ -172,8 +172,8 @@ def farm(village: Village) -> None:
     where_iron_is_mended(village)
 
     front = z + 2.7
-    at_the_door = cow("cow-door", patched(5))
-    village.stand(at_the_door, (x - 0.55, stall + 0.02, front - 0.35), 0.12, 0.98)
+    # Who looks out of the door is alive: `milker.py`
+    print(f"the floor of the stable is at {stall + 0.02:.3f}")
     village.stand(cow("cow-behind", blonde), (x - 1.15, stall + 0.02, front - 1.0), -0.2)
     outside = (46.4, land.at(46.4, -16.3), -16.3)
     village.stand(cow("cow-out", blonde, grazes=True), outside, 1.9, 1.02)

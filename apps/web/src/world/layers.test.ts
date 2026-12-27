@@ -29,7 +29,7 @@ const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'granary', 'speedboat'];
 
 /** Who sits at their door. They travel when somebody comes to the village. */
-const atTheirDoor = ['sums'];
+const atTheirDoor = ['milker', 'sums'];
 
 /** The corn is always there: it is part of the fields, that go with the year. */
 const seasonal = festivalIds.filter((id) => id !== 'corn');
