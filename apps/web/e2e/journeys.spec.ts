@@ -55,8 +55,38 @@ test('the theme is remembered', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('five agents build the map the first time, and only then (TRN-04, TRN-08)', async ({
+  page,
+}) => {
+  test.slow();
+  const stage = page.locator('html');
+  await page.goto('/es');
+  await page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
+  await expect(stage).toHaveAttribute('data-entrance', 'playing');
+  await page.keyboard.press('Escape');
+  await expect(stage).not.toHaveAttribute('data-entrance', { timeout: 90_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
+
+  await page.goto('/es');
+  await page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
+  await expect(stage).not.toHaveAttribute('data-entrance');
+});
+
+test('whoever asks for less movement finds the map already built', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/mundo');
+  await expect(page.locator('[data-state="ready"], [data-state="complete"]')).toBeAttached({
+    timeout: 90_000,
+  });
+  await expect(page.locator('html')).not.toHaveAttribute('data-entrance');
+});
+
 test('the world opens, and each place has its address (NAV-08)', async ({ page, browserName }) => {
   test.slow();
+  await page.addInitScript(() => {
+    localStorage.setItem('entrance', 'seen');
+  });
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
