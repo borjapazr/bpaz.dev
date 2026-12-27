@@ -10,6 +10,28 @@
   padding-inline: clamp(20px, 5vw, 76px);
 }
 
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* The light of the lighthouse shows the coloured map behind them: they bring their own paper */
+.bar[data-over='paper'] .tools {
+  height: 44px;
+  padding-inline: 6px;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.bar[data-over='paper'] .name {
+  margin-inline-start: -8px;
+  padding: 4px 8px 6px;
+  background: var(--paper);
+  border-radius: 6px;
+}
+
 .name {
   margin-inline-end: auto;
   font: 900 24px/1 var(--display);

@@ -12,7 +12,13 @@ export function Magpie({ mood = 'calm' }: Readonly<{ mood?: Mood }>) {
           <path d="M64 80C44 87 24 97 7 110c22-5 43-13 61-24Z" fill="#1c6f62" />
           <path d="M62 83C46 89 32 96 20 104c16-4 31-10 45-18Z" fill="#2b5fb8" />
         </g>
-        <g stroke="#12161d" strokeWidth="3.600" strokeLinecap="round" fill="none">
+        <g
+          className={styles['legs']}
+          stroke="#12161d"
+          strokeWidth="3.600"
+          strokeLinecap="round"
+          fill="none"
+        >
           <path d="M88 96l-2 22M86 118l-9 5M86 118l3 6M86 118l10 4M100 95l3 22M103 117l-8 6M103 117l4 6M103 117l10 3" />
         </g>
         <path
@@ -23,7 +29,7 @@ export function Magpie({ mood = 'calm' }: Readonly<{ mood?: Mood }>) {
           d="M80 98c14 8 38 4 48-16 4-9 4-20 0-28 0 20-14 34-36 36-6 1-11 4-12 8Z"
           fill="#fbfaf5"
         />
-        <g>
+        <g className={styles['wing']}>
           <path d="M118 56C98 46 72 58 52 82c-3 5 1 9 7 7 28-3 52-13 59-33Z" fill="#17407e" />
           <path d="M116 57c-12-5-26-3-38 4 6 8 22 9 38-4Z" fill="#fbfaf5" />
           <path
