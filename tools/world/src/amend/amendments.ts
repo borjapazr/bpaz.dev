@@ -81,7 +81,7 @@ export const trenches: readonly Trench[] = [
 ];
 
 /** Houses and the road that each one has in front. Somebody has to be able to get home. */
-const drives: readonly (readonly [
+export const drives: readonly (readonly [
   house: readonly [number, number],
   road: readonly [number, number],
 ])[] = [
