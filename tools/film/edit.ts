@@ -1,16 +1,16 @@
 /**
  * Puts the trailer together with Bloodshot: the shots one after another, the words, three phones, a
- * touch of colour and the score. What it writes is a project that anybody can open and change by hand.
+ * touch of colour and the music. What it writes is a project that anybody can open and change by hand.
  *
- * Usage: `BLOODSHOT=<its folder, built> node tools/film/edit.ts [--tall]`, after `shoot.ts` and
- * `score.py`. With `--tall`, the one for phones.
+ * Usage: `BLOODSHOT=<its folder, built> node tools/film/edit.ts [--tall] [--music <file>]`, after
+ * `shoot.ts`. With `--tall`, the one for phones. Without music it is a silent film: see `music.ts`.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 import { inflateRawSync } from 'node:zlib';
 
 import sharp from 'sharp';
@@ -21,7 +21,9 @@ import { shots } from './shots.ts';
 import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
-const isTall = process.argv.includes('--tall');
+const {
+  values: { tall: isTall = false, music },
+} = parseArgs({ options: { tall: { type: 'boolean' }, music: { type: 'string' } } });
 const folder = path.resolve('art/build/film');
 const takes = isTall ? path.join(folder, 'tall') : folder;
 const framesPerSecond = 30;
@@ -344,22 +346,26 @@ placeShots();
 await placePhones();
 placeTitles();
 placeColour();
-media['score'] = isTall ? 'tall/score.wav' : 'score.wav';
+if (music) media['music'] = path.relative(folder, path.resolve(music));
 
 const project = path.join(folder, isTall ? 'tall.json' : 'trailer.json');
 const markers = Object.fromEntries([...starts].map(([name, at]) => [name, frames(at)]));
 
-/** The project, with the score as loud as it is told. */
+/** The project, with the music as loud as it is told. */
 async function write(gain: number): Promise<void> {
   const loud = { video: false, gain_db: gain };
-  const music = { id: 'score', src: 'score', track: 18, ...loud, ...during(0, end) };
+  const played = music
+    ? [{ id: 'music', src: 'music', track: 18, ...loud, ...during(0, end) }]
+    : [];
   const canvas = { version: 1, rate: String(framesPerSecond), size: [width, height] };
-  const whole = { ...canvas, media, markers, clips: [...clips, music] };
+  const whole = { ...canvas, media, markers, clips: [...clips, ...played] };
   await writeFile(project, `${JSON.stringify(whole, null, 2)}\n`);
 }
 
 await write(0);
-console.warn(`${project}: ${String(clips.length + 1)} clips, ${String(end)} seconds`);
+console.warn(
+  `${project}: ${String(clips.length)} clips, ${String(end)} seconds, ${music ?? 'silent'}`,
+);
 
 const home = process.env['BLOODSHOT'];
 if (home) {
@@ -367,9 +373,11 @@ if (home) {
     const { stdout } = await run('./scripts/bloodshot', words, { cwd: home, maxBuffer: 2 ** 26 });
     return stdout.trim();
   };
-  // As loud as what plays on the web, and never at the limit
-  const loudness = await bloodshot('project', 'loudness', project, '--target', '-15');
-  await write(z.object({ gain_db: z.number() }).parse(JSON.parse(loudness)).gain_db);
+  if (music) {
+    // As loud as what plays on the web, and never at the limit
+    const loudness = await bloodshot('project', 'loudness', project, '--target', '-15');
+    await write(z.object({ gain_db: z.number() }).parse(JSON.parse(loudness)).gain_db);
+  }
   const master = path.join(takes, 'master.mp4');
   console.warn(await bloodshot('project', 'render', project, '-o', master, '--replace'));
 }

@@ -1,10 +1,11 @@
 /**
- * From the master to what is in the repository: the trailer, light enough for the web, and a preview
- * without sound, because GitHub does not play the videos of a README.
+ * From the master to what is in the repository: the trailer, light enough for the web, the one for phones,
+ * and a preview without sound, because GitHub does not play the videos of a README.
  *
  * It also takes the pictures of the README that come from the film.
  *
- * Usage: `node tools/film/publish.ts`, after `edit.ts`. It needs `ffmpeg`.
+ * Usage: `node tools/film/publish.ts [--pictures]`, after `edit.ts`. It needs `ffmpeg`. With `--pictures`,
+ * the films stay as they are: each copy of them is for ever in the history of the repository.
  */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
@@ -16,16 +17,17 @@ import sharp from 'sharp';
 
 const run = promisify(execFile);
 const master = 'art/build/film/master.mp4';
+const onlyPictures = process.argv.includes('--pictures');
 const media = 'docs/media';
 const ffmpeg = (...words: string[]) => run('ffmpeg', ['-y', '-loglevel', 'error', ...words]);
 
 /** Looks at the whole film first, and then spends the bits where they are needed. */
-async function makeTrailer(notes: string): Promise<void> {
+async function makeTrailer(from: string, to: string, notes: string): Promise<void> {
   const picture = ['-c:v', 'libx264', '-preset', 'slower', '-b:v', '2300k', '-passlogfile', notes];
-  await ffmpeg('-i', master, ...picture, '-pass', '1', '-an', '-f', 'null', '-');
+  await ffmpeg('-i', from, ...picture, '-pass', '1', '-an', '-f', 'null', '-');
   await ffmpeg(
     '-i',
-    master,
+    from,
     ...picture,
     '-pass',
     '2',
@@ -41,19 +43,23 @@ async function makeTrailer(notes: string): Promise<void> {
     '160k',
     '-movflags',
     '+faststart',
-    path.join(media, 'trailer.mp4'),
+    path.join(media, to),
   );
 }
 
 /** What the preview shows: from, to, and how many times faster. */
 const moments = [
-  [0.4, 3.6, 1.6],
-  [5.2, 13.4, 2.4],
-  [14.4, 16.9, 1.6],
-  [29.6, 31.4, 1.4],
-  [46.4, 48.9, 1.4],
-  [49.2, 51.2, 1.4],
-  [56.4, 59.2, 1.3],
+  [0.6, 2.8, 1.6],
+  [5.4, 10, 2.6],
+  [14.7, 16.9, 1.4],
+  [19, 20.4, 1.2],
+  [30.7, 33.4, 1.7],
+  [34.5, 35.9, 1.2],
+  [43.3, 44.4, 1],
+  [64.5, 65.9, 1.2],
+  [68.2, 70.4, 1.5],
+  [78.7, 80.2, 1.2],
+  [82.4, 84, 1.2],
 ] as const;
 
 const previewRate = 12;
@@ -83,11 +89,14 @@ async function makePreview(stills: string): Promise<void> {
 
 /** Pictures of the README that a visitor has to earn: which shot, at what second, and their name. */
 const stills = [
-  ['cows', 2.1, 'cows'],
+  ['village', 0.1, 'village'],
+  ['speedboat', 1.75, 'speedboat'],
+  ['forge', 1.1, 'forge'],
+  ['duel', 1.2, 'duel'],
   ['letters', 1.25, 'letters'],
-  ['whale', 2, 'whale'],
-  ['bikes', 0.4, 'bikes'],
-  ['tractor', 3.2, 'tractor'],
+  ['whale', 1.2, 'whale'],
+  ['bikes', 1.2, 'bikes'],
+  ['tractor', 1.35, 'tractor'],
 ] as const;
 
 /** From the shots and not from the master: there they have no words on top. */
@@ -109,5 +118,18 @@ function takeStills(): Promise<unknown> {
 }
 
 const folder = await mkdtemp(path.join(tmpdir(), 'film-'));
-await Promise.all([makeTrailer(path.join(folder, 'pass')), makePreview(folder), takeStills()]);
+await Promise.all([
+  makePreview(folder),
+  takeStills(),
+  ...(onlyPictures
+    ? []
+    : [
+        makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass')),
+        makeTrailer(
+          'art/build/film/tall/master.mp4',
+          'trailer-tall.mp4',
+          path.join(folder, 'tall'),
+        ),
+      ]),
+]);
 await rm(folder, { recursive: true });
