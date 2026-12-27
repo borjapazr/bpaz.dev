@@ -1,0 +1,33 @@
+AGENTS.md
+  s_92ffe1b6ef2284::t_06cfc8619cca4d 31-40
+README.md
+  s_92ffe1b6ef2284::t_527154225d5c10 108
+apps/web/README.md
+  s_92ffe1b6ef2284::t_0f8c66e7aa610e 11-13,16
+docs/architecture/README.md
+  s_92ffe1b6ef2284::t_c7d8b405ee7d53 29-31,34
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_9aad14a7de566a 29,33-35
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_2c905c6cb52755 11-13,35,91-93
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_7310a8fedbd5ec 13-14,28-30,60
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_fdb40babfe1239 31,39-43,53-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5d25c5eee8d87c43f2d2ec1d591c376adfaeeecf",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
