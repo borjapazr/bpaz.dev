@@ -133,6 +133,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Working method
 
+- **A commit that is refused leaves its files waiting, and the next one takes them.** The title started with a name, the check said no, and all the work of an afternoon went out as `docs`. Titles start in lower case, also when the first word is a person: _"say hello when somebody comes"_. And commands that depend on each other go with `&&`.
+
 - **Write down each request with an id** and check them all before delivering.
 - **Take a picture of everything you change**, from near and from far, by day and by night.
 - **Protect what he loves** by listing it. See [Vision](../product/vision.md#what-must-not-be-touched).
