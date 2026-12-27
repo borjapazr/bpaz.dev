@@ -294,6 +294,7 @@ export function runWorld({
   }
 
   const lookedAt = new Vector3();
+  let isSimple = false;
   let stopped = false;
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
@@ -301,6 +302,10 @@ export function runWorld({
     last = now;
     // After a pause things go on from where they were. A machine that cannot keep up jumps instead
     const elapsed = Math.min(pace.overwhelmed ? 2 : 0.1, passed);
+    if (pace.overwhelmed && !isSimple) {
+      isSimple = true;
+      sky.simplify();
+    }
     const light = hours.update(elapsed);
     if (light.changed) {
       changed = true;

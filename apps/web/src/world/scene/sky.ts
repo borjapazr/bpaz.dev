@@ -18,6 +18,8 @@ export interface Sky {
   paint(mood: Mood): void;
   /** The clouds go on, and the stars twinkle. */
   move(seconds: number): void;
+  /** Only the colour of the hour, for a machine that cannot keep up. There is no way back. */
+  simplify(): void;
 }
 
 /**
@@ -103,6 +105,7 @@ export function createSky(isBuilding: boolean): Sky {
       // The sea ends in the haze, and the sky starts from it: that is what hides the horizon
       vec3 colour = mix(mix(haze, low, smoothstep(0.0, 0.03, height)), high, smoothstep(0.0, 0.42, height));
 
+      #ifndef PLAIN
       float veil = 0.0;
       {
         float shape = clouds(to.xz / (height + 0.16) * 3.4, seconds * 0.35);
@@ -135,6 +138,7 @@ export function createSky(isBuilding: boolean): Sky {
 
       float near = max(dot(to, sun), 0.0);
       colour += (pow(near, 900.0) * 3.0 + pow(near, 150.0) * 0.6 + pow(near, 12.0) * 0.34) * glow * (1.0 - cloud * 0.6);
+      #endif
       gl_FragColor = vec4(colour, 1.0);
       #include <colorspace_fragment>
       // As far as the sea that touches it, so both light up at once
@@ -164,6 +168,10 @@ export function createSky(isBuilding: boolean): Sky {
     },
     move(seconds) {
       uniforms.seconds.value = seconds;
+    },
+    simplify() {
+      material.defines['PLAIN'] = '';
+      material.needsUpdate = true;
     },
   };
 }

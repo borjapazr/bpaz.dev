@@ -9,6 +9,8 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   // Without a graphics card, each world needs several cores for itself
   workers: process.env['CI'] ? 1 : 2,
+  // And each drawing of the map takes seconds there: a turn of the camera is some of them
+  expect: { timeout: process.env['CI'] ? 15_000 : 5000 },
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [
