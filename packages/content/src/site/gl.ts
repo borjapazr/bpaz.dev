@@ -74,7 +74,7 @@ export const site: SiteText = {
       },
       {
         title: 'Que o equipo decida ben',
-        text: 'Como tech lead dou contexto, escoito e quito pedras do camiño.',
+        text: 'Dou contexto, escoito e quito pedras do camiño.',
       },
       {
         title: 'Con IA, e revisado',

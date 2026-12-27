@@ -41,9 +41,9 @@
   width: 326px;
   max-width: calc(100vw - 20px);
   max-height: calc(100svh - 284px - 16px);
-  overflow-y: auto;
+  overflow: hidden;
   margin: 0;
-  padding: 16px 20px 18px;
+  padding: 0;
   color: var(--text);
   background: var(--paper-raised);
   border: 2px solid var(--ink);
@@ -57,7 +57,19 @@
     overlay 0.25s allow-discrete;
 }
 
+/* It fades out where it is cut, as the card does */
+.inside {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px 26px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  mask: linear-gradient(transparent, #000 12px calc(100% - 26px), transparent);
+}
+
 .panel:popover-open {
+  display: flex;
   opacity: 1;
   transform: none;
 }
@@ -224,7 +236,10 @@
   }
 
   .panel {
-    inset: 158px 10px auto auto;
+    inset: 158px 10px auto;
+    width: auto;
+    max-width: 400px;
+    margin-inline: auto 0;
     max-height: calc(100svh - 158px - var(--bar-room) - 10px);
   }
 }

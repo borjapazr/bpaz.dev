@@ -41,14 +41,14 @@ describe('the compass with the map inside (NAV-07)', () => {
 
 describe('the zoom', () => {
   it('goes and comes back', () => {
-    for (const distance of [5, 20, 206, 420]) {
+    for (const distance of [5, 20, 206, 500]) {
       expect(distanceOf(zoomOf(distance))).toBeCloseTo(distance, 6);
     }
   });
 
   it('is up when close and down when far, and does not leave its track', () => {
     expect(zoomOf(5)).toBe(1);
-    expect(zoomOf(420)).toBe(0);
+    expect(zoomOf(500)).toBe(0);
     expect(zoomOf(900)).toBe(0);
     expect(distanceOf(3)).toBe(5);
   });

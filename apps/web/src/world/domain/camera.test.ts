@@ -6,6 +6,8 @@ import {
   fitTo,
   flipView,
   flyBetween,
+  groundUnder,
+  holdGround,
   isSameView,
   keepInside,
   limits,
@@ -51,6 +53,10 @@ describe('the camera', () => {
     });
   });
 
+  it('can be moved from the general view without a jump', () => {
+    for (const view of Object.values(overview)) expect(keepInside(view)).toEqual(view);
+  });
+
   it('has every place inside its own limits', () => {
     for (const { wide, tall } of Object.values(placesOnMap)) {
       expect(keepInside(wide)).toMatchObject({ x: wide.x, z: wide.z, distance: wide.distance });
@@ -86,5 +92,38 @@ describe('the camera', () => {
     expect(fitTo(home, 0.1, 1.34).distance).toBe(limits.distance[1]);
     // A canvas that has no size yet
     expect(fitTo(home, 0, 1.34)).toEqual(home);
+  });
+});
+
+describe('the map under the finger (NAV-13)', () => {
+  const views = [overview.tall, overview.wide, placesOnMap.vigo.tall, { ...vigo, azimuth: 2.4 }];
+
+  it('finds in the middle what the camera looks at', () => {
+    for (const view of views) {
+      const { x, z } = groundUnder(view, { right: 0, up: 0 });
+      expect(x).toBeCloseTo(view.x);
+      expect(z).toBeCloseTo(view.z);
+    }
+  });
+
+  it('finds to the right and ahead what is there', () => {
+    const north = { ...overview.tall, azimuth: 0 };
+    expect(groundUnder(north, { right: 0.1, up: 0 }).x).toBeGreaterThan(north.x);
+    expect(groundUnder(north, { right: 0, up: 0.1 }).z).toBeLessThan(north.z);
+  });
+
+  it('keeps the same ground under it, wherever it goes', () => {
+    for (const view of views) {
+      const ground = groundUnder(view, { right: -0.1, up: -0.12 });
+      const moved = holdGround(view, ground, { right: 0.07, up: 0.02 });
+      const now = groundUnder(moved, { right: 0.07, up: 0.02 });
+      expect(now.x).toBeCloseTo(ground.x, 6);
+      expect(now.z).toBeCloseTo(ground.z, 6);
+    }
+  });
+
+  it('does not run away at the horizon', () => {
+    const { x, z } = groundUnder(vigo, { right: 0, up: 5 });
+    expect(Number.isFinite(x + z)).toBe(true);
   });
 });

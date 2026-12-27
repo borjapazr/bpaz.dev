@@ -74,7 +74,7 @@ export const site: SiteText = {
       },
       {
         title: 'Help the team decide well',
-        text: 'As a tech lead I give context, I listen and I clear stones from the road.',
+        text: 'I give context, I listen and I clear stones from the road.',
       },
       {
         title: 'With AI, and reviewed',

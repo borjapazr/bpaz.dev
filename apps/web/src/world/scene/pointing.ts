@@ -37,7 +37,12 @@ interface Options {
   /** Whether a place may introduce itself: nobody is doing anything, and there is no card. */
   readonly isQuiet: () => boolean;
   /** Pixels of the canvas that nothing covers. */
-  readonly free: () => { readonly right: number; readonly bottom: number };
+  readonly free: () => {
+    readonly right: number;
+    readonly bottom: number;
+    /** The compass and the clock, which hang from the top. */
+    readonly controls: { readonly left: number; readonly right: number; readonly bottom: number };
+  };
   readonly onPlate: (plate: PlateOnScreen | null) => void;
 }
 
@@ -148,8 +153,10 @@ export function createPointing({
   /** On the screen, with nothing over it, and not behind something higher. */
   function isSeen(spot: Target): boolean {
     const { x, y, isAhead } = onScreen(spot);
-    const { right, bottom } = free();
+    const { right, bottom, controls } = free();
     if (!isAhead || x < 90 || x > right - 90 || y < 110 || y > bottom - 40) return false;
+    // The name would go under the compass or the clock
+    if (y < controls.bottom + 60 && x > controls.left - 90 && x < controls.right + 90) return false;
     return isInFront(spot);
   }
 
