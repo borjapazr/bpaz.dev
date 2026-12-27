@@ -10,6 +10,9 @@ it.each([
   ['Onde traballa agora?', 'en', 'gl'],
   ['Where does he work?', 'es', 'en'],
   ['And who models the dog?', 'gl', 'en'],
+  // Words that two of them share, and once decided for the wrong one
+  ['Como podo contactar con Borja?', 'gl', 'gl'],
+  ['¿Me recomiendas un restaurante en Santiago?', 'es', 'es'],
   ['Vigo', 'gl', 'gl'],
   ['Kubernetes?', 'en', 'en'],
 ] as const)('%s, on a page in %s, is %s', (question, site, language) => {
