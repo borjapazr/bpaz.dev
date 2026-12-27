@@ -201,9 +201,15 @@ export const site: SiteText = {
     close: 'Cerrar',
     hint: 'Arrastra para moverte, acércate con la rueda o con dos dedos y pulsa cualquier sitio.',
     hintTouch: 'Arrastra con un dedo para moverte, acércate con dos y toca cualquier sitio.',
+    credential: {
+      title: (stamps, total) => `La credencial: ${stamps} de ${total}`,
+      lead: 'Cada lugar que visitas deja su sello, como en el Camino. No hay orden ni prisa. Tres no te los voy a decir.',
+      stamp: (name) => `Sello: ${name}`,
+      hidden: 'Este no te lo digo',
+    },
     secrets: {
       title: (found, total) => `Cuaderno de secretos: ${found} de ${total}`,
-      found: (found, total) => `Secreto ${found} de ${total}.`,
+      found: (found, total) => `Secreto\u00A0${found}\u00A0de\u00A0${total}.`,
     },
     tour: {
       name: 'Rutas',

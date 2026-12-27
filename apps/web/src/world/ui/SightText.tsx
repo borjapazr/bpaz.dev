@@ -8,6 +8,7 @@ import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { galicianTime } from '../domain/hours.ts';
 import { fieldOn } from '../domain/season.ts';
 import { dayOfTheYear } from '../domain/year.ts';
+import { PlaceStamp } from './PlaceStamp.tsx';
 import type { Sight } from './sight.ts';
 
 export function titleOf(sight: Sight, locale: Locale): string {
@@ -37,6 +38,7 @@ export function SightText({ sight }: Readonly<{ sight: Sight }>) {
       const { paragraphs, links } = placeTexts[locale][sight.id];
       return (
         <>
+          <PlaceStamp key={sight.id} place={sight.id} />
           {paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

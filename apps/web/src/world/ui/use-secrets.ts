@@ -1,23 +1,17 @@
 import { secretTexts } from '@bpaz/content';
 import { type SecretId, secretIds } from '@bpaz/contracts';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { remarks } from '../../shared/stage/remarks.ts';
-import { secretsMemory } from './secrets-memory.ts';
-
-const none: readonly SecretId[] = [];
-const subscribe = (listener: () => void) => secretsMemory.subscribe(listener);
+import { secretsMemory } from './memories.ts';
+import { useMemory } from './memory.ts';
 
 /** The secrets that this visitor knows, and what happens when they find one: Jen has something to say. */
 export function useSecrets() {
   const locale = useLocale();
   const { secrets } = useSiteText().world;
-  const found = useSyncExternalStore(
-    subscribe,
-    () => secretsMemory.read(),
-    () => none,
-  );
+  const found = useMemory(secretsMemory);
 
   const tell = useCallback(
     (id: SecretId, saying: number) => {

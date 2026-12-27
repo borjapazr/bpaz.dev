@@ -1,0 +1,28 @@
+import type { StampTexts } from './stamp-text.ts';
+
+export const stamps: StampTexts['en'] = {
+  borja: 'CURIOUS',
+  lighthouse: 'BPAZ.DEV',
+  harbour: 'OPEN LINE',
+  frades: 'LAND OF ORDES',
+  horreo: 'OPEN SOURCE',
+  cornfield: 'APRIL · SEPTEMBER',
+  stones: 'SET IN STONE',
+  fiesta: 'LATENCIA CERO',
+  ordes: 'WHERE I LIVE',
+  workshop: '01000010 01010000',
+  greens: 'N-550 · TWO EUROS',
+  lp45: 'ORDES · 1997',
+  santiago: 'PLEXUS · 2016 · 2026',
+  arteixo: 'INDITEX · 2026',
+  coruna: 'ALMOST 2,000 YEARS',
+  vigo: '2011 · 2016',
+  furancho: 'HOUSE WINE',
+  hillfort: 'LEGACY CODE',
+  terraces: 'VINTAGE 2011',
+  antenna: 'CRACKER 53 / 66',
+  'mr-mars': 'VISA IN ORDER',
+  copita: 'ALWAYS RUNNING',
+  octopus: 'BEST WITH PAPRIKA',
+  bikes: 'OFF THE GROUND',
+};

@@ -8,6 +8,7 @@ import {
   privacyTexts,
   secretTexts,
   siteTexts,
+  stampTexts,
 } from './index.ts';
 
 /**
@@ -58,6 +59,7 @@ describe('one language at a time (CNT-01)', () => {
       ...textsOf(privacyTexts[locale], 'privacy'),
       ...textsOf(festivalTexts[locale], 'festival'),
       ...textsOf(secretTexts[locale], 'secret'),
+      ...textsOf(stampTexts[locale], 'stamp'),
       ...placeIds.flatMap((id) => textsOf(placeTexts[locale][id], id)),
     ];
     const strangers = all.flatMap(({ path, text }) =>

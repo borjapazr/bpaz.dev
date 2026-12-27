@@ -140,6 +140,14 @@ export interface SiteText {
     readonly sound: { readonly on: string; readonly off: string };
     /** Each article is one, and the ones that nobody has written yet wait. */
     readonly buoys: { readonly title: string; readonly waiting: string; readonly read: string };
+    /** A stamp for each place, as on the Camino. */
+    readonly credential: {
+      readonly title: (stamps: number, total: number) => string;
+      readonly lead: string;
+      readonly stamp: (name: string) => string;
+      /** For the ones that nobody tells. */
+      readonly hidden: string;
+    };
     /** The notebook only appears when somebody has found the first one. */
     readonly secrets: {
       readonly title: (found: number, total: number) => string;

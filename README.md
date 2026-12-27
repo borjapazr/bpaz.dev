@@ -50,6 +50,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
 | 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                      |
 | 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.  |
 | 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model.                                       |
+| 🤫  | **The map keeps secrets.** There are thirteen, and nobody announces them: this is the only place where we say so. And each place leaves its stamp, as on the Camino.                       |
 | 🤝  | **Other agents are welcome.** MCP, A2A, AG-UI and WebMCP, every page in Markdown, and a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp` |
 | 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                 |
 
@@ -72,6 +73,10 @@ Press one button and you are inside. **The land is who I am**: the village I com
   <tr>
     <td><img alt="The whole map from the southwest, with the list of its places and the buoys at sea" src="docs/media/world.jpg"></td>
     <td><img alt="Borja in his square, next to a stone fountain, saying hello, with Copita, his white dog" src="docs/media/square.jpg"></td>
+  </tr>
+  <tr>
+    <td><img alt="The name on the hill at sunset. Somebody has pushed three of its stone letters, and Jen says: it weighs twelve tons and falls with one finger, like some systems in production" src="docs/media/letters.jpg"></td>
+    <td><img alt="An octopus comes up in the ría, in front of the lighthouse. Jen says: eight arms and a single main thread, that is why it blocks" src="docs/media/sea.jpg"></td>
   </tr>
   <tr>
     <td><img alt="Christmas in Vigo at night: a tree of lights, arches over the street and a big wheel" src="docs/media/christmas.jpg"></td>
