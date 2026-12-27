@@ -89,7 +89,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="A black speedboat with four engines flies over a wave, with three people in orange and an empanada at its bow" src="docs/media/speedboat.jpg"><br/><sub><b>In a hurry.</b> The empanada must not get cold</sub></td>
-    <td width="50%" valign="top"><img alt="At night, on half a basketball court, two brothers fight with swords of light. One is red and the other one blue" src="docs/media/duel.jpg"><br/><sub><b>Two brothers and two pieces of pipe</b>, on clear nights</sub></td>
+    <td width="50%" valign="top"><img alt="At night, on a meadow, two brothers fight with swords of light. One is red and the other one blue" src="docs/media/duel.jpg"><br/><sub><b>Two brothers and two pieces of pipe</b>, on clear nights</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="A stop of the guided visit at sunset: a stone tavern with its vines, and a card that says what it is and why it is on the map" src="docs/media/visit.jpg"><br/><sub><b>The guided visit</b>: fourteen stops, from noon to night</sub></td>

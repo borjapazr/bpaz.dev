@@ -1,6 +1,6 @@
 import { cameraPosition } from '../../apps/web/src/world/domain/camera.ts';
 import { bikeAt } from '../../apps/web/src/world/domain/life/flight.ts';
-import { ballAt, court } from '../../apps/web/src/world/domain/life/game.ts';
+import { ballAt, meadow } from '../../apps/web/src/world/domain/life/game.ts';
 import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedboat.ts';
 import { arcAt } from '../../apps/web/src/world/domain/life/welder.ts';
 import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
@@ -168,10 +168,17 @@ const ballKeys = (starts: number, seconds: number, eye: (part: number) => Place,
       part * seconds,
       eye(part),
       // Nobody follows a ball down to the ground with their whole head
-      [court.x + ball.x, court.y + Math.max(1.05, ball.y), court.z + ball.z],
+      [meadow.x + ball.x, meadow.y + Math.max(0.55, ball.y), meadow.z + ball.z],
       fov,
     );
   });
+
+/** The two brothers on the meadow, so many seconds after they began. */
+const playing = (seconds: number) => async (film: FilmPage) => {
+  await at(18.7, [32.8, 5, -6.9])(film);
+  await film.brothers('game');
+  await film.wait(seconds);
+};
 
 /** Next to the four bikes, in the air. */
 const flightKeys = (starts: number, seconds: number, aside: Place, fov: number) =>
@@ -646,45 +653,51 @@ const people: readonly Shot[] = [
     tall: {},
   },
   {
-    name: 'basket',
-    seconds: 2.5,
+    // Between the legs, and then between the jumpers
+    name: 'football',
+    seconds: 2,
     path: world('moment=midday&weather=clear'),
     opening: day,
-    async prepare(film) {
-      await at(19.1, [32, 5, -7])(film);
-      await film.brothers('game');
-      await film.wait(4.1);
-    },
+    prepare: playing(2.75),
     shutter: 1,
     rig: {
       shake: 0.3,
       keys: ballKeys(
-        4.1,
-        2.5,
-        (part) => [29.4 + part * 0.3, 5 + part * 0.4, -5.3 - part * 0.5],
-        54,
+        2.75,
+        2,
+        (part) => [34.5 - part * 0.55, 4.86 + part * 0.2, -5.7 - part * 0.55],
+        50,
       ),
     },
-    // Until the ball goes through the ring
-    tall: { seconds: 2 },
+    tall: {},
   },
   {
-    name: 'block',
-    seconds: 1.5,
+    name: 'plane',
+    seconds: 1,
     path: world('moment=midday&weather=clear'),
     opening: day,
-    async prepare(film) {
-      await at(19.1, [32, 5, -7])(film);
-      await film.brothers('game');
-      await film.wait(11.9);
-    },
-    pace: slowly(0.35, 1.05, 0.35),
+    prepare: playing(5.05),
     shutter: 1,
     rig: {
-      whip: [0.5, 0],
+      shake: 0.4,
       keys: [
-        key(0, [33.7, 4.9, -5.9], [31.2, 5.85, -6.9], 56, 0.07),
-        key(1.5, [33, 4.95, -5.7], [31.1, 6.1, -6.9], 50, -0.02),
+        key(0, [34.1, 4.85, -4.9], [33.35, 5.5, -7.8], 46, 0.05),
+        key(1, [34.4, 4.95, -4.7], [34.1, 5.5, -7.2], 50, -0.03),
+      ],
+    },
+  },
+  {
+    name: 'keep-ups',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: playing(11.2),
+    shutter: 1,
+    rig: {
+      shake: 0.3,
+      keys: [
+        key(0, [33.75, 4.8, -5.75], [32.8, 5.3, -7.6], 48, -0.04),
+        key(1, [33.45, 4.9, -5.6], [32.8, 5.35, -7.6], 46, 0.03),
       ],
     },
   },
@@ -941,7 +954,7 @@ const dark: readonly Shot[] = [
     path: world('secret=swords'),
     opening: night,
     async prepare(film) {
-      await at(23, [32, 5, -7])(film);
+      await at(23, [32.8, 5, -6.9])(film);
       await film.brothers('duel');
       await film.wait(1.1);
     },
@@ -951,9 +964,9 @@ const dark: readonly Shot[] = [
       whip: [-0.5, 0],
       shake: 0.3,
       keys: [
-        key(0, [29.1, 5.05, -3.3], [32, 5.75, -6.7], 46, -0.05),
-        key(1, [31.8, 5.15, -2.5], [31.9, 5.7, -6.7], 44, 0.02),
-        key(2, [34.2, 5.35, -3.4], [31.8, 5.7, -6.7], 44, 0.04),
+        key(0, [30.3, 5, -3.7], [32.8, 5.6, -6.9], 46, -0.05),
+        key(1, [32.3, 5.1, -3], [32.75, 5.55, -6.9], 44, 0.02),
+        key(2, [34.3, 5.25, -3.5], [32.7, 5.55, -6.9], 44, 0.04),
       ],
     },
     tall: { calm: 0.7, pace: () => 0.5 },
