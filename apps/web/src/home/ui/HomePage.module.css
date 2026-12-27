@@ -62,7 +62,11 @@
   text-decoration-color: var(--sun);
 }
 
-.trade span {
+.company {
+  white-space: nowrap;
+}
+
+.trade small {
   display: block;
   color: var(--text-soft);
   font-size: 0.84em;
@@ -172,7 +176,7 @@
 @media (width <= 760px) {
   .hero {
     justify-content: flex-start;
-    padding-block: var(--top-space) calc(var(--bar-space) - 46px);
+    padding-block: var(--top-space) calc(var(--bar-room) + 14px);
   }
 
   .window {

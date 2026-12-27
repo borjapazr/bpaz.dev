@@ -13,7 +13,8 @@
   --sun: #ffcd2e;
   --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --display: 'Piazzolla Variable', 'Bricolage Grotesque Variable', serif;
-  --bar-space: 132px;
+  /* What the bar takes from the bottom of the screen */
+  --bar-room: 82px;
   --top-space: 68px;
   --card-height: 48svh;
 }
@@ -52,7 +53,7 @@ main {
   position: relative;
   z-index: 1;
   min-height: 100svh;
-  padding: 0 clamp(20px, 5vw, 76px) var(--bar-space);
+  padding: 0 clamp(20px, 5vw, 76px) calc(var(--bar-room) + 48px);
   /* The paper behind each text goes a little over the edge */
   overflow-x: clip;
   outline: none;
@@ -87,7 +88,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -140,7 +141,7 @@ button {
 
 @media (width <= 760px) {
   :root {
-    --bar-space: 170px;
+    --bar-room: 78px;
     --top-space: 56px;
   }
 }

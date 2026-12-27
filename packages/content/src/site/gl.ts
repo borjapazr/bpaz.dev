@@ -12,7 +12,7 @@ export const site: SiteText = {
     writing: 'Escritos',
     about: 'Quen son',
     world: 'Entrar no meu mundo',
-    worldShort: 'O meu mundo',
+    worldShort: 'Mundo',
     language: 'Lingua',
     skip: 'Saltar ao contido',
     newTab: 'ábrese noutra lapela',

@@ -21,7 +21,7 @@
 
 .card {
   position: fixed;
-  inset: 20px 20px 104px auto;
+  inset: 20px 20px calc(var(--bar-room) + 22px) auto;
   z-index: 2;
   width: min(384px, 34vw);
   padding: 26px 26px 20px;
@@ -90,9 +90,8 @@
 
 @media (width <= 760px) {
   .card {
-    inset: auto 10px 132px;
+    inset: auto 10px calc(var(--bar-room) + 8px);
     width: auto;
-    /* Jen perches on its edge, so she has to know where it ends */
     height: var(--card-height);
     padding: 20px 20px 16px;
   }
@@ -104,7 +103,21 @@
 
 @media (height <= 520px) and (orientation: landscape) {
   .card {
-    inset: 8px 8px 86px auto;
+    inset: 8px 8px calc(var(--bar-room) + 4px) auto;
     width: min(340px, 44vw);
+  }
+}
+
+.withFinger {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .withMouse {
+    display: none;
+  }
+
+  .withFinger {
+    display: inline;
   }
 }

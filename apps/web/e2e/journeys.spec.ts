@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { askJen, openJen } from './ask-jen.ts';
+
 test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
   const heavy: string[] = [];
   page.on('request', (request) => {
@@ -23,10 +25,26 @@ test('the drawing stays alive from one page to another', async ({ page }) => {
 
 test('Jen finds things without any server behind (AST-08)', async ({ page }) => {
   await page.goto('/es');
-  await page.getByRole('textbox', { name: 'Pregúntale a Jen' }).fill('¿qué es un hórreo?');
-  await page.keyboard.press('Enter');
-  await page.getByRole('link', { name: 'El hórreo' }).first().click();
+  await askJen(page, '¿qué es un hórreo?');
+  await page.getByRole('dialog').getByRole('link', { name: 'El hórreo' }).click();
   await expect(page).toHaveURL(/\/es\/mundo\/horreo$/);
+});
+
+test('Jen follows a plain order without asking any server (AST-04)', async ({ page }) => {
+  await page.route('**/api/ask', (route) => route.abort());
+  await page.goto('/es');
+  await askJen(page, 'llévame a los escritos');
+  await expect(page).toHaveURL(/\/es\/escritos$/);
+  await expect(page.getByText('Vamos allá: Escritos.').filter({ visible: true })).toBeVisible();
+});
+
+test('Jen suggests what to ask on each page, and Escape closes her (AST-12)', async ({ page }) => {
+  await page.goto('/es/quien-soy');
+  const conversation = await openJen(page);
+  await conversation.getByRole('button', { name: '¿Qué hizo en Plexus?' }).click();
+  await expect(conversation.getByRole('link', { name: 'Plexus Tech' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(conversation).toBeHidden();
 });
 
 test('the theme is remembered', async ({ page }) => {
@@ -101,10 +119,9 @@ test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
     }),
   );
   await page.goto('/es');
-  await page.getByRole('textbox', { name: 'Pregúntale a Jen' }).fill('llévame a quién es Borja');
-  await page.keyboard.press('Enter');
+  await askJen(page, 'me gustaría conocer mejor a quien hizo esto');
   await expect(page).toHaveURL(/\/es\/quien-soy$/);
-  await expect(page.getByText('Vamos.')).toBeVisible();
+  await expect(page.getByText('Vamos.').filter({ visible: true })).toBeVisible();
 });
 
 test('changing language stays on the same page (WEB-18)', async ({ page }) => {

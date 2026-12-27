@@ -98,7 +98,12 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
             <p className="note" aria-live="polite">
               {state === 'failed' ? text.failed : null}
               {state === 'loading' || state === 'ready' ? text.loading(percent) : null}
-              {state === 'complete' ? text.hint : null}
+              {state === 'complete' ? (
+                <>
+                  <span className={styles['withMouse']}>{text.hint}</span>
+                  <span className={styles['withFinger']}>{text.hintTouch}</span>
+                </>
+              ) : null}
             </p>
           </>
         )}

@@ -99,3 +99,35 @@
 .brush:hover .arrow {
   transform: translateX(5px);
 }
+
+/* In the bar of a phone the window is the icon, and the text goes under it like the others */
+@media (width <= 760px) {
+  .brush[data-size='small'] {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    justify-content: flex-end;
+    height: 100%;
+    padding: 0 0 11px;
+    outline-offset: -5px;
+    color: var(--text) !important;
+    font-size: clamp(11px, 3.1vw, 13px);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .brush[data-size='small'] .window {
+    position: relative;
+    width: 46px;
+    height: 28px;
+    background: url('/blueprint/button.avif') 50% 42% / cover;
+  }
+
+  .brush[data-size='small'] .edge {
+    display: none;
+  }
+
+  .brush[data-size='small'] .text {
+    text-shadow: none;
+  }
+}

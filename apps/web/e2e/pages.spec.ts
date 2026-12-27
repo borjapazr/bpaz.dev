@@ -1,5 +1,14 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+
+import { openJen } from './ask-jen.ts';
+
+async function accessibilityErrorsOf(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
+}
 
 const pages = ['/es', '/gl/escritos', '/en/about', '/es/mundo/antenna'];
 
@@ -7,10 +16,7 @@ for (const path of pages) {
   test(`${path} has no accessibility errors (A11-01)`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
+    expect(await accessibilityErrorsOf(page)).toEqual([]);
   });
 
   test(`${path} never scrolls sideways`, async ({ page }) => {
@@ -21,6 +27,13 @@ for (const path of pages) {
     expect(extra).toBe(0);
   });
 }
+
+test('the conversation with Jen has no accessibility errors (A11-01)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es');
+  await openJen(page);
+  expect(await accessibilityErrorsOf(page)).toEqual([]);
+});
 
 test('a page is complete without JavaScript (WEB-14)', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });

@@ -3,260 +3,96 @@
   inset: auto 0 18px;
   z-index: 10;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
   width: min(1080px, 100% - 36px);
   height: 64px;
   margin-inline: auto;
-  padding: 0 9px 0 22px;
+  padding-inline: 8px 9px;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
   border-radius: 12px;
 }
 
-.jen {
-  position: absolute;
-  inset: auto 8px calc(100% - 9px) auto;
-  width: 128px;
-  height: 98px;
-  padding: 0;
-  background: none;
-  border: 0;
-}
-
-.jen svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff)
-    drop-shadow(0 -1.6px 0 #fff);
-  transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
-  transform: scaleX(-1);
-}
-
-.jen:hover svg {
-  transform: scaleX(-1) translateY(-6px);
-}
-
-.jen :global(.lid) {
-  transform-origin: 50% 50%;
-  animation: blink 5.2s infinite;
-  transform-box: fill-box;
-}
-
-.jen :global(.head) {
-  transform-origin: 112px 56px;
-  animation: look 7s infinite;
-}
-
-.jen :global(.tail) {
-  transform-origin: 66px 82px;
-  animation: wag 3.6s infinite;
-}
-
-.jen[data-mood='thinking'] :global(.head) {
-  animation: think 0.55s infinite alternate ease-in-out;
-}
-
-.jen[data-mood='talking'] :global(.beak) {
-  transform-origin: 0 0;
-  animation: talk 0.2s infinite alternate;
-  transform-box: fill-box;
-}
-
-@keyframes blink {
-  0%,
-  95%,
-  100% {
-    transform: scaleY(0);
-  }
-
-  97%,
-  98% {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes look {
-  0%,
-  22%,
-  100% {
-    transform: none;
-  }
-
-  26%,
-  44% {
-    transform: rotate(-11deg);
-  }
-
-  48%,
-  70% {
-    transform: rotate(5deg);
-  }
-}
-
-@keyframes wag {
-  0%,
-  70%,
-  100% {
-    transform: none;
-  }
-
-  76% {
-    transform: rotate(9deg);
-  }
-
-  82% {
-    transform: rotate(-3deg);
-  }
-}
-
-@keyframes think {
-  from {
-    transform: rotate(-13deg);
-  }
-
-  to {
-    transform: rotate(12deg);
-  }
-}
-
-@keyframes talk {
-  to {
-    transform: rotate(17deg);
-  }
-}
-
-.bubble {
-  position: absolute;
-  inset: auto 136px calc(100% + 26px) auto;
-  width: max-content;
-  max-width: min(440px, 100vw - 180px);
-  padding: 12px 17px 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  background: var(--paper-raised);
-  border: 2px solid var(--ink);
-  border-radius: 12px 12px 3px;
-}
-
-.bubble[hidden] {
-  display: none;
-}
-
-.bubble p {
-  margin: 0;
-}
-
-.bubble ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bubble a {
-  display: block;
-  padding: 6px 12px;
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-}
-
-.bubble a:hover {
-  background: var(--line);
-}
-
-.form {
+.field {
   display: flex;
   flex: 1;
-  align-items: center;
   min-width: 0;
-}
-
-.form input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  padding: 12px 6px;
-  color: inherit;
-  font: 500 17px/1.4 var(--body);
-  background: none;
-  border: 0;
-}
-
-.form input::placeholder {
-  color: var(--text-soft);
-  opacity: 1;
-}
-
-.form button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--ink);
-  background: none;
-  border: 0;
-  border-radius: 8px;
-}
-
-.form button:hover {
-  background: var(--line);
-}
-
-.form svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .pages {
   display: flex;
   flex: none;
-  gap: 2px;
+  gap: 4px;
   align-items: center;
-  padding-inline-start: 9px;
-  border-inline-start: 2px solid var(--line);
 }
 
-.pages > a:not([data-size]) {
+.page {
   display: flex;
   align-items: center;
   height: 46px;
-  padding: 0 13px;
+  padding-inline: 13px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  border-radius: 8px;
 }
 
-.pages > a:not([data-size]):hover {
-  background: var(--line);
+.page > span {
+  position: relative;
 }
 
-.pages > a[aria-current='page']:not([data-size]) {
-  background: var(--line);
-  box-shadow: inset 0 -4px var(--sun);
+.page[aria-current='page'] {
+  color: var(--ink);
+}
+
+.page,
+.jen {
+  border-radius: 10px;
+}
+
+.jen {
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .short {
   display: none;
 }
 
+.aside {
+  display: none;
+}
+
 @media (width > 760px) {
+  .page > svg,
+  .jen > span {
+    display: none;
+  }
+
+  /* She perches on the bar, and on the conversation when there is one */
+  .jen {
+    position: absolute;
+    inset: auto 8px calc(100% - 9px) auto;
+    width: 128px;
+    height: 98px;
+  }
+
+  .jen svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff)
+      drop-shadow(0 -1.6px 0 #fff);
+    transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+    transform: scaleX(-1);
+  }
+
+  .jen:hover svg {
+    transform: scaleX(-1) translateY(-6px);
+  }
+
   .bar[data-jen='start'] .jen {
     inset-inline: 8px auto;
   }
@@ -269,63 +105,91 @@
     transform: translateY(-6px);
   }
 
-  .bar[data-jen='start'] .bubble {
-    inset-inline: 136px auto;
-    border-radius: 12px 12px 12px 3px;
+  @supports (bottom: anchor(top)) {
+    .bar[data-open='true'] .jen {
+      inset: auto calc(anchor(right) + 10px) calc(anchor(top) - 9px) auto;
+      animation: hop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+      position-anchor: --panel;
+    }
+
+    .bar[data-open='true'] .jen svg {
+      transform: scaleX(-1);
+    }
+  }
+}
+
+@keyframes hop {
+  from {
+    opacity: 0;
+    transform: translateY(34px) rotate(8deg);
   }
 }
 
 @media (width <= 760px) {
+  .bar {
+    inset-block-end: max(10px, env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    height: 68px;
+    padding-inline: 4px;
+    border-radius: 14px;
+  }
+
+  .field,
   .long {
     display: none;
   }
 
   .short {
+    position: relative;
     display: inline;
   }
 
-  .bar {
-    flex-wrap: wrap;
-    gap: 2px 0;
-    align-content: center;
-    width: calc(100% - 20px);
-    height: 112px;
-    padding: 0 8px;
-    inset-block-end: 10px;
-  }
-
-  .form {
-    flex: 1 0 100%;
-    height: 50px;
-    padding-inline-start: 8px;
-  }
-
   .pages {
-    justify-content: space-between;
-    width: 100%;
-    padding: 0;
-    border: 0;
+    flex: 1;
+    gap: 0;
+    height: 100%;
   }
 
-  .pages > a:not([data-size]) {
-    height: 44px;
-    padding: 0 9px;
-  }
-
+  .page,
   .jen {
-    width: 92px;
-    height: 70px;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    padding: 0 0 11px;
+    font-size: clamp(11px, 3.1vw, 13px);
+    font-weight: 600;
+    line-height: 1.2;
+    outline-offset: -5px;
   }
 
-  .bubble {
-    right: 100px;
-    max-width: calc(100vw - 130px);
-  }
-  .bar[data-jen='start'] .jen {
-    inset-block-end: calc(var(--card-height) + 114px);
+  .page > svg {
+    width: 26px;
+    height: 26px;
   }
 
-  .bar[data-jen='start'] .bubble {
-    inset-block-end: calc(var(--card-height) + 132px);
+  /* She stands on the line of the words, and her head goes over the bar */
+  .jen svg {
+    width: 62px;
+    height: 47px;
+    margin-block-end: -3px;
+  }
+
+  .aside:not([hidden]) {
+    position: absolute;
+    inset: auto 0 calc(100% + 14px);
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 9px 16px 10px;
+    font-weight: 600;
+    background: var(--paper-raised);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    animation: hop 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
   }
 }
