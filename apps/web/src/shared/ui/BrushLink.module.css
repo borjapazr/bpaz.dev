@@ -121,6 +121,10 @@
     var(--drawing) 50% 50% / cover;
 }
 
+.sign {
+  display: none;
+}
+
 .brush[data-way='out'] .text {
   text-shadow: 0 0 6px var(--paper);
 }
@@ -148,10 +152,18 @@
     background: url('/blueprint/button.avif') 50% 42% / cover;
   }
 
+  /* So small the drawing is a smudge: here it is an icon, like the ones next to it */
   .brush[data-size='small'][data-way='out'] .window {
-    /* The lighthouse, close enough to know it */
-    background: var(--drawing) 25% 20% / 400%;
-    filter: contrast(1.9);
+    display: none;
+  }
+
+  .sign {
+    display: block;
+  }
+
+  .sign svg {
+    width: 26px;
+    height: 26px;
   }
 
   .brush[data-size='small'] .edge {
