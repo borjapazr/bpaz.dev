@@ -24,7 +24,7 @@ export const stamps: StampTexts['en'] = {
   'san-anton': 'ON ITS ISLET · 1587',
   vigo: 'DINOSETO · 2015',
   cuvi: '2011 · 2016',
-  rande: 'OVER THE RÍA · 1981',
+  rande: 'HANGING OVER THE RÍA',
   cies: 'ISLANDS OF THE GODS',
   arteixo: 'INDITEX · 2026',
   furancho: 'HOUSE WINE',

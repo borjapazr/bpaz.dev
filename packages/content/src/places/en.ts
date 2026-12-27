@@ -229,7 +229,7 @@ export const places: PlaceTexts = {
   rande: {
     name: 'Rande Bridge',
     paragraphs: [
-      'It has crossed the ría of Vigo since 1981, hanging from its cables, with a span of four hundred metres. When it was too small they added a lane on each side without closing it: it was the first cable-stayed bridge in the world to be widened. In production, too.',
+      'It crosses the ría of Vigo hanging from its cables, with a span of four hundred metres. When it was too small they added a lane on each side without closing it: it was the first cable-stayed bridge in the world to be widened. In production, too.',
       'In 1702 a fleet that came from America full of silver sank here. Verne sent the Nautilus to fetch it. Sometimes it can still be seen going by.',
     ],
   },

@@ -229,7 +229,7 @@ export const places: PlaceTexts = {
   rande: {
     name: 'Ponte de Rande',
     paragraphs: [
-      'Cruza a ría de Vigo desde 1981, pendurada dos seus cables, cun van de catrocentos metros. Cando quedou pequena engadíronlle un carril por cada lado sen cortar o tráfico: foi a primeira ponte atirantada do mundo que se ampliou. En produción, ademais.',
+      'Cruza a ría de Vigo pendurada dos seus cables, cun van de catrocentos metros. Cando quedou pequena engadíronlle un carril por cada lado sen cortar o tráfico: foi a primeira ponte atirantada do mundo que se ampliou. En produción, ademais.',
       'En 1702 afundiu aquí unha frota que viña de América cargada de prata. Verne mandou o Nautilus a por ela. Ás veces aínda se ve pasar.',
     ],
   },
