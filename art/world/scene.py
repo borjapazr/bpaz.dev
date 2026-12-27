@@ -191,6 +191,24 @@ def bring_pieces(without: tuple[str, ...] = ()) -> None:
             tint_copies(arrived, f"{piece.stem}_{number}", colours)
 
 
+def bring_herd(cows: list[dict]) -> None:
+    """The website moves them, so they come from their own model, one by one."""
+    bpy.ops.import_scene.gltf(filepath=str(REPOSITORY / "art/pieces/herd.glb"))
+    models = {
+        thing.name.partition("cow-")[2]: thing
+        for thing in bpy.context.selected_objects
+        if thing.type == "MESH"
+    }
+    for cow in cows:
+        thing = models[cow["coat"]].copy()
+        bpy.context.collection.objects.link(thing)
+        thing.matrix_world = Matrix.Translation((cow["x"], -cow["z"], cow["y"])) @ Matrix.Rotation(
+            cow["turn"], 4, "Z"
+        )
+    for thing in models.values():
+        bpy.data.objects.remove(thing)
+
+
 def paint(night: bool) -> None:
     from_above = seen_from_above("from above", BUILD / "top.jpg", GROUND)
     terrain = from_above.copy()

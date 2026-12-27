@@ -565,7 +565,7 @@ def rest_area(ground: Ground) -> None:
     works.post((x + 0.03, y, z + 0.4), 0.3, 0.26, SLAB, 0.3, sides=8)
     works.ring((x + 0.03, y + 0.27, z + 0.4), 0, 0.24, WATER, each=0.25)
     works.beam((x, y + 0.62, z + 0.14), (x + 0.02, y + 0.6, z + 0.32), 0.04, 0.04, IRON)
-    swings(38.2, -16.4, ground)
+    swings(41.6, -17.5, ground)
 
 
 def swings(x0: float, z0: float, ground: Ground) -> None:

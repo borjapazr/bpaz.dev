@@ -300,6 +300,7 @@ export const pieces: readonly Piece[] = [
   },
   {
     id: 'village',
+    // The last of the two layers that it needs
     layer: 'details',
     builder: 1,
     lands: 3.45,
@@ -314,6 +315,12 @@ export const pieces: readonly Piece[] = [
       [44.6, 2.9, 4, 2.9, -0.2],
       [66.2, -13, 5, 2.2, 0],
       [38.8, -25.6, 6.4, 5, -0.12],
+      // The house, the stable, the shed, the hairdresser's and the hoop
+      [44.75, -13.3, 4.4, 3.2, 0],
+      [49.4, -14.1, 5.1, 6.4, 0],
+      [54.3, -14.3, 4.5, 4.5, 0],
+      [59.2, -13, 4.9, 3.4, 0],
+      [37.65, -15.1, 1.5, 1.3, 0],
     ],
   },
   {

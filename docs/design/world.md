@@ -90,19 +90,20 @@ Tambre, Ulla and the others come from real data. They are born as a thread and g
 
 ## How true each place is
 
-| Place                   | Based on                                                                | Known simplifications                                         |
-| ----------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Inditex campus          | OpenStreetMap plan, IGN aerial photos, architects' pages, official logo | 76 % of its scale in plan; services buildings left out        |
-| Arteixo town            | Street map and photos of the spa and O Mirón                            | Four apartment blocks stand for the town                      |
-| Plexus                  | Cadastre photo of the building; logo of December 2026                   | The façade sign with the new logo is ours: no photo of it yet |
-| CITEXVI                 | Photos, plan and architect's page                                       | The word Gradiant on the glass is ours                        |
-| Teleco school           | School dossier, architects' photos, IGN plan                            |                                                               |
-| Miralles square         | Aerial photo and street photos                                          | Shop signs are generic                                        |
-| Cathedral and Obradoiro | Photos of the four sides                                                | No crosses on top                                             |
-| Rande bridge            | Real measurements and photos                                            | 6 stays per fan instead of 20, so they do not shimmer         |
-| A Coruña                | Photos of the Tower, Riazor, the promenade and the harbour              | No club crest                                                 |
-| Ordes                   | Photos of the town hall, the Alameda and the terraces                   | Murals are our own drawings                                   |
-| LP45                    | Venue descriptions and one interior photo                               | The outside is our own: no photo found                        |
+| Place                   | Based on                                                                | Known simplifications                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| The village of Frades   | Photos, with the permission of who lives there                          | The houses are theirs and the place is not: the map never says where they are. The sign of the hairdresser's is ours, because it has none |
+| Inditex campus          | OpenStreetMap plan, IGN aerial photos, architects' pages, official logo | 76 % of its scale in plan; services buildings left out                                                                                    |
+| Arteixo town            | Street map and photos of the spa and O Mirón                            | Four apartment blocks stand for the town                                                                                                  |
+| Plexus                  | Cadastre photo of the building; logo of December 2026                   | The façade sign with the new logo is ours: no photo of it yet                                                                             |
+| CITEXVI                 | Photos, plan and architect's page                                       | The word Gradiant on the glass is ours                                                                                                    |
+| Teleco school           | School dossier, architects' photos, IGN plan                            |                                                                                                                                           |
+| Miralles square         | Aerial photo and street photos                                          | Shop signs are generic                                                                                                                    |
+| Cathedral and Obradoiro | Photos of the four sides                                                | No crosses on top                                                                                                                         |
+| Rande bridge            | Real measurements and photos                                            | 6 stays per fan instead of 20, so they do not shimmer                                                                                     |
+| A Coruña                | Photos of the Tower, Riazor, the promenade and the harbour              | No club crest                                                                                                                             |
+| Ordes                   | Photos of the town hall, the Alameda and the terraces                   | Murals are our own drawings                                                                                                               |
+| LP45                    | Venue descriptions and one interior photo                               | The outside is our own: no photo found                                                                                                    |
 
 **Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
 

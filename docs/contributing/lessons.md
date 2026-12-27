@@ -174,6 +174,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Blender
 
+- **A drawing does not know that the map has changed.** The sheet of the home page still had three buildings of the sketch that were not on the map any more: the light passed over them and showed grass. `tools/pictures/redraw-village.ts` takes away what was there and draws what is there, from the same camera. _When a piece comes or goes, lay the lines over the render before believing either._
+- **Try the picture small before the good one.** With twelve samples the whole country takes twenty seconds, and it is enough to see that something is missing. The good one takes six minutes.
+- **A light that changes by chance is not a change.** Baking the whole map again touched twenty files, and in seventeen of them nobody could have told the difference. Only the pieces next to the new one went in.
 - **A picture from above is not a plan if something covers the page.** A piece went eight metres to the west because the card of the map moves what is looked at, and the lines of metres were drawn from the middle of the screen. A tree that was next to it said so. Measure from something whose place is known.
 - **Shade baked in the corners is for small faces.** A plaster wall is one face, its corners are its darkest points, and all of it came out brown. Big faces take a fifth of the shade that small ones do.
 
