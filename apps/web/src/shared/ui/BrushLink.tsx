@@ -2,6 +2,7 @@ import { Link, type LinkProps } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
 import { farewell } from '../stage/farewell.ts';
+import { LineIcon } from './LineIcon.tsx';
 
 import styles from './BrushLink.module.css';
 
@@ -30,6 +31,11 @@ export function BrushLink({ size = 'large', way = 'in', children, ...link }: Bru
       }}
     >
       <span className={styles['window']} aria-hidden="true" />
+      {way === 'out' ? (
+        <span className={styles['sign']}>
+          <LineIcon name="web" />
+        </span>
+      ) : null}
       <svg
         className={styles['edge']}
         viewBox="0 0 100 100"

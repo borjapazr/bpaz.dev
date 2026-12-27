@@ -1,4 +1,6 @@
 .drawer {
+  /* Under the part of the card that fades */
+  scroll-margin-block-start: 8px;
   border-block-start: 2px solid var(--line);
 }
 
