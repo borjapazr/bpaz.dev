@@ -80,8 +80,8 @@ const baked = z
   .parse(JSON.parse(await readFile(path.join(light, 'points.json'), 'utf8')));
 
 /**
- * The website moves the buoys itself, one per article, and its Borja has joints to say hello. These
- * two stand still, and they are only for the pictures.
+ * The website moves the buoys itself, one per article: these ones stand still, and they are only for the
+ * pictures. And the Borja of the sketch has retired: his own is in `art/pieces/borja.py`.
  */
 const onlyForPictures = new Set(['borja.glb', 'buoys-at-sea.glb']);
 

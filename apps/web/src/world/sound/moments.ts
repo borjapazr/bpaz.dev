@@ -187,12 +187,12 @@ function takeOff(studio: Studio, loud: number): void {
   chain(burst(studio, 'pink', { at: at + 1.4, lasts: 4.2 }), rises, air, studio.out);
 }
 
-/** A ball on cement: short, low and with some air inside. */
-function bounce(studio: Studio, loud: number): void {
+/** A ball and a sneaker, on the grass: short, low and with some air inside. */
+function ball(studio: Studio, loud: number): void {
   const at = studio.context.currentTime + 0.005;
-  const skin = new OscillatorNode(studio.context, { frequency: 150 });
-  skin.frequency.setValueAtTime(178, at);
-  skin.frequency.exponentialRampToValueAtTime(92, at + 0.07);
+  const skin = new OscillatorNode(studio.context, { frequency: 130 });
+  skin.frequency.setValueAtTime(152, at);
+  skin.frequency.exponentialRampToValueAtTime(70, at + 0.08);
   const body = gainOf(studio, 0);
   shape(body.gain, at, [
     [0.003, loud * 0.8],
@@ -203,12 +203,12 @@ function bounce(studio: Studio, loud: number): void {
   chain(skin, body, studio.out);
   const slap = gainOf(studio, 0);
   shape(slap.gain, at, [
-    [0.002, loud * 0.35],
-    [0.035, 0.0001],
+    [0.002, loud * 0.28],
+    [0.05, 0.0001],
   ]);
   chain(
-    burst(studio, 'white', { at, lasts: 0.04 }),
-    filterOf(studio, 'bandpass', 900, 0.9),
+    burst(studio, 'pink', { at, lasts: 0.06 }),
+    filterOf(studio, 'bandpass', 620, 0.8),
     slap,
     studio.out,
   );
@@ -376,7 +376,7 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
   firework: explode,
   tractor: goAtEightyEight,
   takeOff,
-  bounce,
+  ball,
   clash,
   roar,
   step: stepOn,

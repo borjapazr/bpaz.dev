@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Point3 } from '../camera.ts';
 import { add, dot, lengthOf } from '../vector.ts';
 import { bladeAt, boutTakes, clashAt, clashes, fencerAt, flashAt, heightOf } from './duel.ts';
-import { court } from './game.ts';
+import { meadow } from './game.ts';
 
 const step = 1 / 60;
 const bout = Array.from({ length: Math.floor(boutTakes / step) }, (_, frame) => frame * step);
@@ -22,13 +22,12 @@ function gapBetween([a, b]: readonly [Point3, Point3], [c, d]: readonly [Point3,
 }
 
 describe('the duel of the two brothers', () => {
-  it('stays on the court, and nobody goes through anybody', () => {
+  it('stays on the meadow, and nobody goes through anybody', () => {
     for (const seconds of bout) {
       const [mauro, borja] = [fencerAt('mauro', seconds), fencerAt('borja', seconds)];
       for (const { x, z } of [mauro, borja]) {
-        expect(Math.abs(x)).toBeLessThan(court.wide / 2);
-        expect(z).toBeGreaterThan(0.9);
-        expect(z).toBeLessThan(court.deep);
+        expect(Math.abs(x)).toBeLessThan(meadow.wide / 2);
+        expect(Math.abs(z)).toBeLessThan(meadow.deep / 2);
       }
     }
     const onTheirFeet = bout

@@ -5,13 +5,15 @@ import {
   ballAt,
   ballRadius,
   type Brother,
-  court,
-  hoop,
+  goal,
+  knocks,
+  meadow,
   playerAt,
   roundTakes,
   tall,
+  touches,
 } from './game.ts';
-import { handOf } from './pose.ts';
+import { footOf } from './pose.ts';
 
 const step = 1 / 60;
 const round = Array.from({ length: Math.floor(roundTakes / step) }, (_, frame) => frame * step);
@@ -19,41 +21,68 @@ const brothers = ['mauro', 'borja'] as const satisfies readonly Brother[];
 const apart = (a: Parameters<typeof add>[0], b: Parameters<typeof add>[1]) =>
   lengthOf(add(a, b, -1));
 
-describe('the game of the two brothers', () => {
-  it('stays on the court, and nobody goes through anybody', () => {
+describe('the football of the two brothers', () => {
+  it('stays on the meadow, and nobody goes through anybody', () => {
     for (const seconds of round) {
-      const [mauro, borja] = brothers.map((who) => playerAt(who, seconds));
-      if (!mauro || !borja) throw new Error('Somebody is missing');
+      const [mauro, borja] = [playerAt('mauro', seconds), playerAt('borja', seconds)];
       for (const { x, z } of [mauro, borja]) {
-        expect(Math.abs(x)).toBeLessThan(court.wide / 2);
-        expect(z).toBeGreaterThan(0.9);
-        expect(z).toBeLessThan(court.deep);
+        expect(Math.abs(x), `at ${seconds}`).toBeLessThan(meadow.wide / 2);
+        expect(Math.abs(z), `at ${seconds}`).toBeLessThan(meadow.deep / 2);
       }
-      expect(Math.hypot(mauro.x - borja.x, mauro.z - borja.z)).toBeGreaterThan(0.5);
+      const gap = Math.hypot(mauro.x - borja.x, mauro.z - borja.z);
+      expect(gap, `at ${seconds}`).toBeGreaterThan(0.45);
     }
   });
 
   it('has a ball that never sinks and never jumps from one place to another', () => {
     for (const seconds of round) {
       const ball = ballAt(seconds);
-      expect(ball.y).toBeGreaterThan(ballRadius - 0.001);
-      expect(apart(ball, ballAt(seconds + step))).toBeLessThan(0.3);
+      expect(ball.y, `at ${seconds}`).toBeGreaterThan(ballRadius - 0.001);
+      expect(apart(ball, ballAt(seconds + step)), `at ${seconds}`).toBeLessThan(0.12);
     }
   });
 
-  it('goes through the hoop from above, once, and it is Mauro who scores', () => {
-    const through = round.filter((seconds) => {
+  it('goes between the jumpers once, along the grass, and it is Mauro who scores', () => {
+    const scored = round.filter((seconds) => {
       const [ball, next] = [ballAt(seconds), ballAt(seconds + step)];
-      const isInside = Math.hypot(ball.x - hoop.x, ball.z - hoop.z) < 0.1;
-      return isInside && ball.y >= hoop.y && next.y < hoop.y;
+      return ball.z >= goal.z && next.z < goal.z;
     });
-    expect(through).toHaveLength(1);
-    expect(through[0]).toBeLessThan(roundTakes / 2);
+    expect(scored).toHaveLength(1);
+    const { x, y } = ballAt(scored[0] ?? 0);
+    expect(Math.abs(x)).toBeLessThan(goal.wide / 2 - 0.2);
+    expect(y).toBeCloseTo(ballRadius);
+    expect(scored[0]).toBeGreaterThan(touches.shot.at);
+    expect(scored[0]).toBeLessThan(touches.shot.stops);
   });
 
-  it('is stopped by a hand and not by the air', () => {
-    const at = 12.52;
-    expect(apart(ballAt(at), handOf(playerAt('mauro', at), 'right', tall.mauro))).toBeLessThan(0.1);
+  it('goes under Borja, with a leg on each side of it', () => {
+    const at = round.find((seconds) => {
+      const [ball, him] = [ballAt(seconds), playerAt('borja', seconds)];
+      return seconds > touches.nutmeg.at && ball.z < him.z;
+    });
+    if (at === undefined) throw new Error('It never goes past him');
+    const [ball, him] = [ballAt(at), playerAt('borja', at)];
+    const feet = [footOf(him, 'left', tall.borja), footOf(him, 'right', tall.borja)] as const;
+    expect(Math.min(feet[0].x, feet[1].x)).toBeLessThan(ball.x - ballRadius);
+    expect(Math.max(feet[0].x, feet[1].x)).toBeGreaterThan(ball.x + ballRadius);
+  });
+
+  it('is only sent away by a foot that is there', () => {
+    for (const who of brothers) {
+      for (const [at, foot] of touches.juggled[who]) {
+        const reach = apart(ballAt(at), footOf(playerAt(who, at), foot, tall[who]));
+        expect(reach, `${who} at ${at}`).toBeLessThan(0.12);
+      }
+    }
+    for (const at of [touches.nutmeg.at, touches.shot.at]) {
+      const reach = apart(ballAt(at), footOf(playerAt('mauro', at), 'right', tall.mauro));
+      expect(reach, `Mauro at ${at}`).toBeLessThan(0.3);
+    }
+  });
+
+  it('sounds in the order in which it happens', () => {
+    const times = knocks.map(([at]) => at);
+    expect(times).toEqual(times.toSorted((a, b) => a - b));
   });
 
   it('ends as it begins', () => {

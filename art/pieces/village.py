@@ -14,7 +14,6 @@ import bpy
 from mathutils import Matrix
 
 sys.path.append(str(Path(__file__).parents[1]))
-from lib.frades.court import COURT, court
 from lib.frades.farm import stable
 from lib.frades.house import garden, house
 from lib.frades.red import red_house
@@ -206,11 +205,4 @@ frades = Village()
 houses(frades)
 hairdressers(frades)
 farm(frades)
-left, right, back, front = COURT
-spots = [
-    (left + (right - left) * a / 6, back + (front - back) * b / 6)
-    for a in range(7)
-    for b in range(7)
-]
-court(frades.works, 0.03 + max(frades.land.at(x, z) for x, z in spots))
 export("village", frades.pieces())

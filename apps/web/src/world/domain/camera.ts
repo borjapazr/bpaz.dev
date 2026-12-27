@@ -37,6 +37,19 @@ export function fitTo(view: CameraView, aspect: number, needs: number): CameraVi
     : { ...view, distance: Math.min(limits.distance[1], (view.distance * needs) / aspect) };
 }
 
+/** How much farther a place may be seen from: beyond this it would be too small to be worth a visit. */
+const farthestStep = 2;
+
+/**
+ * The same for a place, which has things around that can be lost: it goes back a bit less than it would
+ * take to see all of them. On a tablet that stands up, what is left next to the card is a narrow strip.
+ */
+export function fitPlace(view: CameraView, aspect: number, needs: number): CameraView {
+  if (aspect >= needs || aspect <= 0) return view;
+  const steps = Math.min(farthestStep, (needs / aspect) ** 0.8);
+  return { ...view, distance: view.distance * steps };
+}
+
 /** Near enough to be the same place seen from the same side. */
 export function isSameView(one: CameraView, other: CameraView): boolean {
   return (

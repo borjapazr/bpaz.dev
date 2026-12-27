@@ -1,5 +1,5 @@
 import type { Point3 } from '../camera.ts';
-import { court } from './game.ts';
+import { meadow } from './game.ts';
 import { smoothRoute } from './smooth-route.ts';
 
 /**
@@ -59,17 +59,17 @@ export const borjaPlace = { x: 36.6, y: 4.61, z: 0.1, turn: -0.3 } as const;
 
 /** Where one has to look to see each thing. */
 export const placeOf: Readonly<Record<Plan, Point3 | null>> = {
-  game: { x: court.x, y: court.y + 0.7, z: court.z + 2.3 },
-  duel: { x: court.x, y: court.y + 0.7, z: court.z + 2.3 },
+  game: { x: meadow.x, y: meadow.y + 0.7, z: meadow.z },
+  duel: { x: meadow.x, y: meadow.y + 0.7, z: meadow.z },
   horns: { ...borjaPlace, y: borjaPlace.y + 0.7 },
   hose: { ...hosePlace, y: hosePlace.y + 0.7 },
   away: null,
 };
 
-/** From the court to his place in the square: when somebody comes to see him, he runs. */
+/** From the meadow to his place in the square: when somebody comes to see him, he runs. */
 export const wayHome = smoothRoute(
   [
-    [32.5, court.y, -5.6],
+    [32.8, meadow.y, -5.7],
     [33.3, borjaPlace.y, -4.4],
     [34.5, borjaPlace.y, -3.3],
     [35.4, borjaPlace.y, -1.7],

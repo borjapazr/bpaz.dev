@@ -4,6 +4,8 @@ import path from 'node:path';
 
 import { sheet, sheets } from '../../apps/web/src/blueprint/domain/sheet.ts';
 import { closeUps, frameOf, spotOf } from '../../apps/web/src/blueprint/domain/spots.ts';
+import { borjaPlace } from '../../apps/web/src/world/domain/life/brothers.ts';
+import { tall } from '../../apps/web/src/world/domain/life/game.ts';
 import { herd } from '../../apps/web/src/world/domain/life/herd.ts';
 import { marsPlace, marsTall, wheel } from '../../apps/web/src/world/domain/life/neighbours.ts';
 
@@ -22,6 +24,7 @@ await writeFile(
       herd,
       wheel,
       mars: { ...marsPlace, tall: marsTall },
+      borja: { ...borjaPlace, tall: tall.borja },
     },
     null,
     2,
