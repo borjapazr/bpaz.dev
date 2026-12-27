@@ -28,6 +28,7 @@ export type LayerFile =
   | 'fiesta'
   | 'antenna'
   | 'details'
+  | 'herd'
   | 'borja'
   | 'copita'
   | 'grelos'
@@ -54,7 +55,8 @@ export const layers: readonly Layer[] = [
   { file: 'nature', weight: 137, arrives: 'at-once', castsShadow: true },
   { file: 'arteixo', weight: 415, arrives: 'from-above', castsShadow: true },
   { file: 'cave', weight: 79, arrives: 'from-above', castsShadow: true },
-  { file: 'details', weight: 500, arrives: 'from-above', castsShadow: true },
+  { file: 'details', weight: 440, arrives: 'from-above', castsShadow: true },
+  { file: 'herd', weight: 81, arrives: 'at-once', castsShadow: true },
   { file: 'lighthouse', weight: 83, arrives: 'from-above', castsShadow: true },
   { file: 'antenna', weight: 72, arrives: 'from-above', castsShadow: true },
   { file: 'coruna', weight: 264, arrives: 'from-above', castsShadow: true },
