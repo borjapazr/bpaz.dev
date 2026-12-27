@@ -1,6 +1,8 @@
 import { Link, type LinkProps } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
+import { farewell } from '../stage/farewell.ts';
+
 import styles from './BrushLink.module.css';
 
 const stroke =
@@ -16,7 +18,14 @@ interface BrushLinkProps extends Pick<LinkProps, 'to' | 'params'> {
 /** The way into the world: a hole made with a brush, with the coloured map on the other side. */
 export function BrushLink({ size = 'large', children, ...link }: BrushLinkProps) {
   return (
-    <Link {...link} className={styles['brush']} data-size={size}>
+    <Link
+      {...link}
+      className={styles['brush']}
+      data-size={size}
+      onClick={(event) => {
+        farewell.say(event);
+      }}
+    >
       <span className={styles['window']} aria-hidden="true" />
       <svg
         className={styles['edge']}

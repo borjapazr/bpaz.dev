@@ -5,7 +5,20 @@ import type { Extension } from './extend-material.ts';
 /** Metres of the model that the picture covers before it repeats. */
 const size = 5.5;
 
-const picture = new TextureLoader().load('/world/rock.avif');
+const loading = Promise.withResolvers<void>();
+/** Without its picture a rock is black. If it never comes, black is better than nothing. */
+export const graniteIsHere = loading.promise;
+
+const picture = new TextureLoader().load(
+  '/world/rock.avif',
+  () => {
+    loading.resolve();
+  },
+  undefined,
+  () => {
+    loading.resolve();
+  },
+);
 picture.colorSpace = SRGBColorSpace;
 picture.wrapS = RepeatWrapping;
 picture.wrapT = RepeatWrapping;

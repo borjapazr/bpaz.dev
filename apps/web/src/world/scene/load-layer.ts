@@ -17,7 +17,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Layer } from '../layers.ts';
 import { bakedLight } from './baked-light.ts';
 import { extendMaterial } from './extend-material.ts';
-import { stonePiece, stoneWalls } from './granite.ts';
+import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
+import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -89,6 +90,7 @@ async function loadLayer({ file, castsShadow }: Layer, water: Material): Promise
   const [{ scene }, picture] = await Promise.all([
     loader.loadAsync(`/world/${file}.glb`),
     file === 'ground' || file === 'beyond' ? groundPicture(file) : null,
+    graniteIsHere,
   ]);
   scene.updateMatrixWorld(true);
   scene.traverse((object) => {
@@ -96,7 +98,7 @@ async function loadLayer({ file, castsShadow }: Layer, water: Material): Promise
     if (picture) {
       layPicture(object, file === 'ground' ? groundArea : beyondArea);
       object.material = new MeshLambertMaterial({ map: picture });
-      if (file === 'ground') extendMaterial(object.material, [stoneWalls]);
+      extendMaterial(object.material, [...(file === 'ground' ? [stoneWalls] : []), takesColour]);
     } else if (object.geometry.hasAttribute('_road')) {
       object.material = createRoadMaterial();
     } else if (file === 'rivers') {
@@ -105,6 +107,7 @@ async function loadLayer({ file, castsShadow }: Layer, water: Material): Promise
       const extensions = [
         ...(object.material.name === 'rock' ? [stonePiece] : []),
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
+        comesDown,
       ];
       object.material = plainMaterial(object.material);
       extendMaterial(object.material, extensions);

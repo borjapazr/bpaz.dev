@@ -8,13 +8,20 @@ export interface Extension {
   readonly shared?: string;
   readonly vertexHead?: string;
   readonly vertexBody?: string;
+  /** After everything has been placed: it can change `mvPosition` and `gl_Position`. */
+  readonly vertexEnd?: string;
   readonly fragmentHead?: string;
   /** It can change `diffuseColor`. */
-  readonly fragmentBody: string;
+  readonly fragmentBody?: string;
+  /** With the light and the fog already on it: it can change `gl_FragColor`. */
+  readonly fragmentEnd?: string;
 }
 
 const join = (extensions: readonly Extension[], part: Exclude<keyof Extension, 'uniforms'>) =>
   extensions.map((extension) => extension[part] ?? '').join('\n');
+
+const after = (shader: string, place: string, what: string) =>
+  shader.replace(place, `${place}\n${what}`);
 
 export function extendMaterial(material: Material, extensions: readonly Extension[]): void {
   if (extensions.length === 0) return;
@@ -23,15 +30,17 @@ export function extendMaterial(material: Material, extensions: readonly Extensio
     for (const { uniforms } of extensions) Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = `${join(extensions, 'shared')}
       ${join(extensions, 'vertexHead')}
-      ${shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>\n${join(extensions, 'vertexBody')}`,
+      ${after(
+        after(shader.vertexShader, '#include <begin_vertex>', join(extensions, 'vertexBody')),
+        '#include <project_vertex>',
+        join(extensions, 'vertexEnd'),
       )}`;
     shader.fragmentShader = `${join(extensions, 'shared')}
       ${join(extensions, 'fragmentHead')}
-      ${shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>\n${join(extensions, 'fragmentBody')}`,
+      ${after(
+        after(shader.fragmentShader, '#include <color_fragment>', join(extensions, 'fragmentBody')),
+        '#include <dithering_fragment>',
+        join(extensions, 'fragmentEnd'),
       )}`;
   };
 }

@@ -1,5 +1,5 @@
 export interface Layer {
-  readonly file: string;
+  readonly file: LayerFile;
   /** Kilobytes that travel, with its picture if it has one. Checked by `layers.test.ts`. */
   readonly weight: number;
   /** Pieces that come down from the sky when they arrive. The ground never moves. */
@@ -9,28 +9,54 @@ export interface Layer {
   readonly only?: 'day' | 'night';
 }
 
+export type LayerFile =
+  | 'ground'
+  | 'rivers'
+  | 'beyond'
+  | 'roads'
+  | 'lighthouse'
+  | 'letters'
+  | 'cave'
+  | 'nature'
+  | 'santiago'
+  | 'arteixo'
+  | 'vigo'
+  | 'coruna'
+  | 'ordes'
+  | 'stones'
+  | 'fiesta'
+  | 'antenna'
+  | 'details'
+  | 'borja'
+  | 'copita'
+  | 'grelos'
+  | 'seller'
+  | 'lp45'
+  | 'lp45-lot'
+  | 'grass';
+
 /**
  * The world by layers, in order of arrival. With the first ones the map can already be explored;
- * the rest arrive while the visitor looks around.
+ * the rest arrive while the visitor looks around, in the order in which the entrance builds them.
  */
 export const layers: readonly Layer[] = [
   { file: 'ground', weight: 858, arrives: 'at-once', castsShadow: true },
   { file: 'rivers', weight: 17, arrives: 'at-once', castsShadow: false },
   { file: 'beyond', weight: 165, arrives: 'at-once', castsShadow: false },
   { file: 'roads', weight: 364, arrives: 'at-once', castsShadow: true },
-  { file: 'lighthouse', weight: 91, arrives: 'from-above', castsShadow: true },
   { file: 'letters', weight: 156, arrives: 'from-above', castsShadow: true },
-  { file: 'cave', weight: 79, arrives: 'from-above', castsShadow: true },
-  { file: 'nature', weight: 137, arrives: 'at-once', castsShadow: true },
   { file: 'santiago', weight: 554, arrives: 'from-above', castsShadow: true },
-  { file: 'arteixo', weight: 415, arrives: 'from-above', castsShadow: true },
-  { file: 'vigo', weight: 916, arrives: 'from-above', castsShadow: true },
-  { file: 'coruna', weight: 266, arrives: 'from-above', castsShadow: true },
   { file: 'ordes', weight: 317, arrives: 'from-above', castsShadow: true },
   { file: 'stones', weight: 286, arrives: 'from-above', castsShadow: true },
-  { file: 'fiesta', weight: 246, arrives: 'from-above', castsShadow: true },
-  { file: 'antenna', weight: 72, arrives: 'from-above', castsShadow: true },
+  { file: 'nature', weight: 137, arrives: 'at-once', castsShadow: true },
+  { file: 'arteixo', weight: 415, arrives: 'from-above', castsShadow: true },
+  { file: 'cave', weight: 79, arrives: 'from-above', castsShadow: true },
   { file: 'details', weight: 553, arrives: 'from-above', castsShadow: true },
+  { file: 'lighthouse', weight: 91, arrives: 'from-above', castsShadow: true },
+  { file: 'antenna', weight: 72, arrives: 'from-above', castsShadow: true },
+  { file: 'coruna', weight: 266, arrives: 'from-above', castsShadow: true },
+  { file: 'vigo', weight: 916, arrives: 'from-above', castsShadow: true },
+  { file: 'fiesta', weight: 246, arrives: 'from-above', castsShadow: true },
   { file: 'borja', weight: 87, arrives: 'from-above', castsShadow: true },
   { file: 'copita', weight: 53, arrives: 'at-once', castsShadow: false },
   { file: 'grelos', weight: 109, arrives: 'from-above', castsShadow: true },

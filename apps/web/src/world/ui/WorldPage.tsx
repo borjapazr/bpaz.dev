@@ -1,15 +1,19 @@
 import { placeTexts, tours } from '@bpaz/content';
 import { type PlaceId, placeIds, writeTour } from '@bpaz/contracts';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
+import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
+import { farewell } from '../../shared/stage/farewell.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
+import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import type { World, WorldState } from '../scene/run-world.ts';
+import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { TourBar } from './TourBar.tsx';
@@ -40,6 +44,10 @@ export function WorldPage({ place, tour }: WorldPageProps) {
   const [isFolded, setIsFolded] = useState(false);
   const [isAway, setIsAway] = useState(place !== undefined);
   const firstPlace = useRef(place);
+  const [isBuilding, setIsBuilding] = useState(false);
+  const builders = useRef<BuildersHandle>(null);
+  const [visit, setVisit] = useState(0);
+  const [wasBuilt, setWasBuilt] = useState(false);
 
   const open = useCallback(
     (id: PlaceId | undefined) => {
@@ -64,15 +72,36 @@ export function WorldPage({ place, tour }: WorldPageProps) {
     if (place) open(undefined);
   }, [open, place]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let left = false;
+    const letters = farewell.take();
+    const { dataset } = document.documentElement;
+    const isAgain = visit > 0;
+    const isBuilt = !isAgain && (firstPlace.current !== undefined || !entranceMemory.isDue());
+    if (isBuilt) delete dataset['entrance'];
+    else {
+      dataset['entrance'] = 'playing';
+      setIsBuilding(true);
+      setWasBuilt(true);
+    }
+    const putAwayLetters = () => {
+      for (const { element } of letters) element.remove();
+    };
+    if (isBuilt) putAwayLetters();
+    function onBuilt(): void {
+      delete dataset['entrance'];
+      putAwayLetters();
+      setIsBuilding(false);
+      stageCover.set(true);
+      entranceMemory.keep();
+    }
     async function enter(): Promise<void> {
       // Three.js and the scene are downloaded only by who enters the world
       const { runWorld } = await import('../scene/run-world.ts');
       if (left || !canvas.current) return;
       world.current = runWorld({
         canvas: canvas.current,
-        place: firstPlace.current,
+        place: isAgain ? undefined : firstPlace.current,
         onProgress: setPercent,
         onPlace: (id) => {
           lastOpen.current(id);
@@ -87,19 +116,38 @@ export function WorldPage({ place, tour }: WorldPageProps) {
         },
         onState: (next) => {
           setState(next);
-          stageCover.set(next === 'ready' || next === 'complete');
+          if (next === 'failed') onBuilt();
+          // While they build, the drawing is still behind
+          stageCover.set(isBuilt && (next === 'ready' || next === 'complete'));
         },
+        building: isBuilt
+          ? null
+          : {
+              drawing: stageDrawing,
+              letters,
+              onBuilders: (poses, flight) => {
+                builders.current?.show(poses);
+                for (const [index, { element }] of letters.entries()) {
+                  const { x = 0, y = 0, turn = 0, scale = 1, opacity = 0 } = flight[index] ?? {};
+                  element.style.transform = `translate(${x}px, ${y}px) rotate(${turn}rad) scale(${scale})`;
+                  element.style.opacity = String(opacity);
+                }
+              },
+              onBuilt,
+            },
       });
       if (card.current) world.current.cover(coverOf(card.current));
     }
     void enter();
     return () => {
       left = true;
+      putAwayLetters();
       world.current?.stop();
       world.current = null;
+      delete dataset['entrance'];
       stageCover.set(false);
     };
-  }, []);
+  }, [visit]);
 
   useEffect(() => {
     world.current?.goTo(place);
@@ -121,7 +169,9 @@ export function WorldPage({ place, tour }: WorldPageProps) {
     const leave = (event: KeyboardEvent) => {
       const isWriting = event.target instanceof HTMLInputElement && event.target.type !== 'range';
       if (event.defaultPrevented || isWriting || document.querySelector('dialog[open]')) return;
-      if (event.key === 'Escape' || event.key === '0') goToOverview();
+      if (event.key !== 'Escape' && event.key !== '0') return;
+      if (document.documentElement.dataset['entrance']) world.current?.skip();
+      else goToOverview();
     };
     document.addEventListener('keydown', leave);
     return () => {
@@ -131,8 +181,29 @@ export function WorldPage({ place, tour }: WorldPageProps) {
 
   const placeText = place && placeTexts[locale][place];
   return (
-    <div className={styles['world']} data-state={state} data-view="overview">
-      <canvas ref={canvas} className={styles['canvas']} tabIndex={0} aria-label={text.hint} />
+    <div
+      className={styles['world']}
+      data-state={state}
+      data-building={isBuilding}
+      data-opens={!wasBuilt}
+      data-view="stage"
+    >
+      <canvas
+        key={visit}
+        ref={canvas}
+        className={styles['canvas']}
+        tabIndex={0}
+        aria-label={text.hint}
+      />
+      {isBuilding ? (
+        <Builders
+          ref={builders}
+          onSkip={() => {
+            world.current?.skip();
+            canvas.current?.focus();
+          }}
+        />
+      ) : null}
       <div className={styles['instrument']}>
         <MapInstrument
           ref={instrument}
@@ -191,6 +262,18 @@ export function WorldPage({ place, tour }: WorldPageProps) {
                   <LineIcon name="arrow" />
                 </Link>
               ))}
+              {state === 'complete' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setState('loading');
+                    setVisit((before) => before + 1);
+                  }}
+                >
+                  {text.entrance.again}
+                  <LineIcon name="again" />
+                </button>
+              ) : null}
             </nav>
           </>
         )}

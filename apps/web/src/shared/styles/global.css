@@ -59,6 +59,71 @@ main {
   outline: none;
 }
 
+/* Into the world, the page steps aside and leaves the drawing, which is always the same one */
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(into-the-world) main:not(:has(canvas)) {
+    view-transition-name: page;
+  }
+
+  html:active-view-transition-type(into-the-world)::view-transition-old(root) {
+    display: none;
+  }
+
+  html:active-view-transition-type(into-the-world)::view-transition-new(root) {
+    animation: none;
+  }
+
+  html:active-view-transition-type(into-the-world)::view-transition-old(page) {
+    animation: step-aside 0.55s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+  }
+
+  /* Out of it, the world closes over what was pressed, and the page was behind all along */
+  html:active-view-transition-type(out-of-the-world)::view-transition-old(root) {
+    z-index: 1;
+    animation: close 0.85s cubic-bezier(0.6, 0, 0.3, 1) both;
+    mix-blend-mode: normal;
+  }
+
+  html:active-view-transition-type(out-of-the-world)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+@keyframes close {
+  from {
+    clip-path: circle(150% at var(--press-x, 50%) var(--press-y, 100%));
+  }
+
+  to {
+    clip-path: circle(0 at var(--press-x, 50%) var(--press-y, 100%));
+  }
+}
+
+/* The letters of a title that has come loose. See `farewell` */
+svg[data-loose] {
+  position: fixed;
+  z-index: 5;
+  overflow: visible;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+@keyframes step-aside {
+  to {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+
 h1,
 h2 {
   margin: 0 0 22px;

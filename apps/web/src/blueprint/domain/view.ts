@@ -9,6 +9,8 @@ export interface View {
   readonly veilEnd: number;
   /** On a phone, how much the drawing keeps to the window that the page opens for it. */
   readonly window: number;
+  /** How much the drawing has the screen for itself, with no page on top. */
+  readonly alone: number;
 }
 
 export const viewNames = [
@@ -19,17 +21,33 @@ export const viewNames = [
   'lighthouse',
   'buoys',
   'land',
+  'stage',
 ] as const;
 export type ViewName = (typeof viewNames)[number];
 
 export const views: Record<ViewName, View> = {
-  overview: { focus: { x: 1000, y: 500 }, zoom: 1, veilStart: 1, veilEnd: 0, window: 1 },
-  sea: { focus: { x: 560, y: 470 }, zoom: 1.5, veilStart: 1, veilEnd: 0, window: 0 },
-  hillfort: { focus: { x: 1330, y: 560 }, zoom: 1.75, veilStart: 0, veilEnd: 1, window: 0 },
-  arteixo: { focus: { x: 1010, y: 350 }, zoom: 1.8, veilStart: 1, veilEnd: 0, window: 0 },
-  lighthouse: { focus: { x: 850, y: 560 }, zoom: 2.1, veilStart: 1, veilEnd: 0, window: 0 },
-  buoys: { focus: { x: 480, y: 480 }, zoom: 1.9, veilStart: 1, veilEnd: 0, window: 0 },
-  land: { focus: { x: 1300, y: 370 }, zoom: 1.45, veilStart: 1, veilEnd: 0, window: 0 },
+  overview: { focus: { x: 1000, y: 500 }, zoom: 1, veilStart: 1, veilEnd: 0, window: 1, alone: 0 },
+  sea: { focus: { x: 560, y: 470 }, zoom: 1.5, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
+  hillfort: {
+    focus: { x: 1330, y: 560 },
+    zoom: 1.75,
+    veilStart: 0,
+    veilEnd: 1,
+    window: 0,
+    alone: 0,
+  },
+  arteixo: { focus: { x: 1010, y: 350 }, zoom: 1.8, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
+  lighthouse: {
+    focus: { x: 850, y: 560 },
+    zoom: 2.1,
+    veilStart: 1,
+    veilEnd: 0,
+    window: 0,
+    alone: 0,
+  },
+  buoys: { focus: { x: 480, y: 480 }, zoom: 1.9, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
+  land: { focus: { x: 1300, y: 370 }, zoom: 1.45, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
+  stage: { focus: { x: 1000, y: 490 }, zoom: 1, veilStart: 0, veilEnd: 0, window: 0, alone: 1 },
 };
 
 export function isViewName(value: string | undefined): value is ViewName {
@@ -43,6 +61,7 @@ export function mixViews(from: View, to: View, amount: number): View {
   const t = smooth(Math.min(1, Math.max(0, amount)));
   return {
     window: mix(from.window, to.window, t),
+    alone: mix(from.alone, to.alone, t),
     focus: { x: mix(from.focus.x, to.focus.x, t), y: mix(from.focus.y, to.focus.y, t) },
     // Zoom is a proportion: mixing it as such keeps the speed even
     zoom: Math.exp(mix(Math.log(from.zoom), Math.log(to.zoom), t)),
@@ -88,12 +107,45 @@ export interface Opening {
 /** What has to fit in the opening, on the sheet: from the lighthouse to the cathedral. */
 const throughTheWindow = { focus: { x: 1090, y: 415 }, width: 760, height: 400 } as const;
 
+/**
+ * With no page on top: from the lighthouse to the antenna, the country from side to side. On a
+ * phone, only as far as the cathedral, or everything would be too small.
+ */
+function placeAlone(width: number, height: number): Placement {
+  const isWide = width > 760;
+  const scale = isWide
+    ? Math.max((width / sheet.width) * 1.02, (height / sheet.height) * 0.92)
+    : width / throughTheWindow.width;
+  const focus = isWide ? { x: 1070, y: 495 } : throughTheWindow.focus;
+  return {
+    scale,
+    x: width / 2 - focus.x * scale,
+    y: height * (isWide ? 0.5 : 0.46) - focus.y * scale,
+  };
+}
+
 /** Where the sheet falls on the screen. `x` and `y` are the position of its top left corner. */
 export function placeSheet(
   width: number,
   height: number,
   view: View,
   opening: Opening | null = null,
+): Placement {
+  const page = placeUnderPage(width, height, view, opening);
+  if (view.alone === 0) return page;
+  const alone = placeAlone(width, height);
+  return {
+    scale: Math.exp(mix(Math.log(page.scale), Math.log(alone.scale), view.alone)),
+    x: mix(page.x, alone.x, view.alone),
+    y: mix(page.y, alone.y, view.alone),
+  };
+}
+
+function placeUnderPage(
+  width: number,
+  height: number,
+  view: View,
+  opening: Opening | null,
 ): Placement {
   const wide = width > 760;
   const fit = wide ? Math.min(2, Math.max(0.9, (1.55 * height) / width)) : 1.75;

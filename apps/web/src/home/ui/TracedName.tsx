@@ -33,6 +33,7 @@ function Word({
         {letters.map((outline, index) => (
           <path
             key={outline.x}
+            data-letter
             d={outline.path}
             transform={`translate(${outline.x} 0)`}
             pathLength={1}
