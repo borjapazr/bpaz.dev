@@ -1,0 +1,55 @@
+apps/web/src/blueprint/domain/sheet.ts
+  s_92ffe1b6ef2284::t_3543fcc8746800 4-14
+apps/web/src/blueprint/domain/spots.ts
+  s_92ffe1b6ef2284::t_8cd1680b635f62 1-71
+apps/web/src/world/domain/entrance/entrance.test.ts
+  s_92ffe1b6ef2284::t_67b75fdc31f701 2,11
+apps/web/src/world/domain/entrance/sheet-camera.ts
+  s_92ffe1b6ef2284::t_338218ef3be77c 1,31-34
+art/README.md
+  s_92ffe1b6ef2284::t_3307c7221ca3a8 27-32
+art/world/home-camera.json
+  s_92ffe1b6ef2284::t_3eed741d5d917e 8-9,12
+art/world/render_home.py
+  s_92ffe1b6ef2284::t_fc3e914b253b34 4-7,17-19,29-40
+art/world/scene.py
+  s_92ffe1b6ef2284::t_55474883742e7c 285-287,296-303
+docs/design/blender.md
+  s_92ffe1b6ef2284::t_e3f795a481c6df 58
+mise.toml
+  s_92ffe1b6ef2284::t_b8f5ff2798b774 66,68-70
+packages/content/src/articles/article.ts
+  s_92ffe1b6ef2284::t_1113a9b210e445 1,5
+packages/content/src/index.ts
+  s_92ffe1b6ef2284::t_510afde0b0810c 5,9-10,14,16
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_720bab536baf41 7
+packages/contracts/src/spot-id.ts
+  s_92ffe1b6ef2284::t_1e62ece3ba761a 1-12
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_e7672bf33b0a7f 1,3,5-7,168-184
+packages/map-data/src/sheet.ts
+  s_92ffe1b6ef2284::t_37aa40889e444a 1-31
+packages/map-data/src/view.ts
+  s_92ffe1b6ef2284::t_6f51157b81b912 1-14
+tools/pictures/list-close-ups.ts
+  s_92ffe1b6ef2284::t_c0cad24f1609b5 1-18
+tools/pictures/publish-home.ts
+  s_92ffe1b6ef2284::t_9b237830c42157 1-6,11-13,15-16,18-20,23-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "48c5d5d83c8131b3b826cbb3d3884a0e34294afc",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
