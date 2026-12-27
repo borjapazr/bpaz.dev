@@ -2,10 +2,15 @@ import type { SecretId } from '@bpaz/contracts';
 import type { Group } from 'three';
 
 import type { HeightMap } from '../domain/height-map.ts';
+import type { OnTheWater } from '../domain/life/sea-creatures.ts';
 import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
 import type { Hearing } from './hearing.ts';
 import { createLetters, type Letters } from './letters.ts';
+import type { Life } from './life/create-life.ts';
+import type { Moving } from './life/moving.ts';
+import { createSeaCreatures } from './life/sea-creatures.ts';
+import { loadModel } from './load-layer.ts';
 import { createToys, roundToy, type Toys } from './toys.ts';
 
 /** Where the four bikes lie, next to the hillfort. */
@@ -17,6 +22,8 @@ interface Options {
   readonly dust: Dust;
   readonly calm: boolean;
   readonly hearing: () => Hearing | null;
+  /** Whether that piece of the sea is on the screen, with nothing over it. */
+  readonly isSeen: (water: OnTheWater) => boolean;
   /** Some have more than one thing to say. */
   readonly onSecret: (secret: SecretId, saying: number) => void;
 }
@@ -25,13 +32,23 @@ export interface Secrets extends Pick<Toys, 'find'> {
   /** The stones of the name are here. */
   bringLetters(layer: Group): void;
   bringCopita(copita: Copita): void;
+  /** Who lives in the sea. Still means only what does not come up by itself. */
+  bringCreatures(boatsIn: Life['boatsIn'], isStill: boolean): Promise<Moving>;
   move(elapsed: number): ReturnType<Letters['move']>;
 }
 
 const still = { picture: false, shadows: false };
 
 /** What the map hides: things that answer when they are pressed, and that nobody announces. */
-export function createSecrets({ ground, tops, dust, calm, hearing, onSecret }: Options): Secrets {
+export function createSecrets({
+  ground,
+  tops,
+  dust,
+  calm,
+  hearing,
+  isSeen,
+  onSecret,
+}: Options): Secrets {
   const toys = createToys(tops);
   let letters: Letters | null = null;
   toys.add(
@@ -55,7 +72,7 @@ export function createSecrets({ ground, tops, dust, calm, hearing, onSecret }: O
           onSecret('letters', areAllDown ? 1 : 0);
         },
         onBlow(at, strength) {
-          hearing()?.dropStone(at, strength);
+          hearing()?.once('stone', at, strength);
         },
       });
       toys.add(...letters.toys);
@@ -66,6 +83,19 @@ export function createSecrets({ ground, tops, dust, calm, hearing, onSecret }: O
         onSecret('copita', 0);
       };
       toys.add(roundToy(() => copita.group.position, 0.7, touch));
+    },
+    async bringCreatures(boatsIn, isStill) {
+      const creatures = createSeaCreatures(await loadModel('sea-life'), {
+        boatsIn,
+        isSeen,
+        calm: isStill,
+        onTouch: onSecret,
+        onSound(sound, { x, z }) {
+          hearing()?.once(sound, { x, y: 0, z }, sound === 'breath' ? 1 : 0.6);
+        },
+      });
+      toys.add(...creatures.toys);
+      return creatures;
     },
     move: (elapsed) => letters?.move(elapsed) ?? still,
   };

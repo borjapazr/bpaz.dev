@@ -87,6 +87,7 @@ It comes last, when the map is complete, and weighs 65 KB. Without it the map is
 
 - **43 cars, two trucks, a van and the line 1 bus.** Each one goes on the right, gives way to the shape of the roundabouts and keeps its distance with whoever is in front, from any route. The bus stops at Frades, Plexus, Vigo, Ordes and Arteixo, in the order of a career. At night they have lights.
 - **Four boats** that come from the open sea, enter the ría and leave. Their routes were measured in the sketch to keep clear of buoys, rafts, islands and piers.
+- **Whale, dolphins, octopus and Nautilus**, one at a time and with turns: see [The sea](experience.md#the-sea). Off the beach of the lighthouse there is a bottle.
 - **Five wind turbines**, with the wind that there is: half a minute for a turn, and three times faster in a storm.
 - **Seagulls** over the lighthouse, Vigo and the Tower. At night they sleep, and in a storm too.
 - **Copita**, who was there from before.
@@ -109,6 +110,7 @@ Nothing, until somebody presses the loudspeaker next to the moon. Then each plac
 | Anywhere, with that weather | Rain, wind, and with fog the horn of the lighthouse                                       |
 | On its days                 | The bonfires of San Juan and the magosto, and the cowbells of carnival                    |
 | The hill of the name        | A letter that falls: a blow that is felt more than heard, and some pebbles                |
+| The sea, when they are up   | The breath of the whale, and the splash of each dolphin                                   |
 
 Roads and routes come from the same map, so if a road changes its route has to change too: [`routes.json`](../../apps/web/public/world/routes.json).
 

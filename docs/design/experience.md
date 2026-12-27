@@ -192,7 +192,9 @@ There are five palettes: day, night, golden, pink and grey. A moment is a mix of
 
 **The general view has room for them.** It goes as far as it takes to fit the whole country in what the card leaves free: from the first buoys to the campus of Vigo.
 
-**Nothing crosses anything.** Boats, whale, octopus, Nautilus and dolphins each have a measured route and take turns: if somebody is using that water, the next one waits or goes elsewhere.
+**Something lives under it.** A whale that breathes three times and says goodbye with its tail, three dolphins, an octopus with its eight arms and the Nautilus, on its way out with the gold of Rande. The first one comes a few seconds after the map is complete, and then one a minute, more or less. Never two at once, never the same one twice in a row, and better where the visitor is looking.
+
+**Nothing crosses anything.** Before coming up, each one looks at where the boats are going to be while it is there. If one of them is going to pass too close, it waits for its turn or goes to another place. None of their places is near a buoy, not even near the ones of the articles that are not written yet. The rules are in [`sea-creatures.ts`](../../apps/web/src/world/domain/life/sea-creatures.ts), with a test for each place.
 
 ## Secrets
 
@@ -200,12 +202,11 @@ Never announced. Pressing something that keeps one makes it answer, and Jen has 
 
 The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and what each one says in [`secrets`](../../packages/content/src/secrets/es.ts), in the three languages. The notebook counts only what is on the map.
 
-| Secret                                                                                                                                                                                                              | On the map |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| The letters of the hill, which fall                                                                                                                                                                                 | ✓          |
-| Copita, who jumps                                                                                                                                                                                                   | ✓          |
-| The four bikes                                                                                                                                                                                                      | ✓          |
-| The octopus, the Nautilus, the cow and the saucer, a bike across the moon, the tractor at 88, the stone that moves if you tell the truth, the message in a bottle, the trasno, the seven lights and the Konami code | To come    |
+| Secret                                                                                                                                                          | On the map |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| The letters of the hill, which fall. Copita, who jumps. The four bikes                                                                                          | ✓          |
+| In the sea: the whale, the dolphins, the octopus, the Nautilus and a bottle with a message, which is not always the same                                        | ✓          |
+| The cow and the saucer, a bike across the moon, the tractor at 88, the stone that moves if you tell the truth, the trasno, the seven lights and the Konami code | To come    |
 
 **The name falls as stone does.** Each letter weighs twelve tons and falls with one finger, away from whoever pushes it. It hits the real ground, slides, raises dust and lies there; the others tremble. A while later it stands up on its own. For who asks for less movement it is up or down, and nobody sees it fall. At night the name is lit from below, as it was in the sketch.
 

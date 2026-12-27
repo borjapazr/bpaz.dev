@@ -83,9 +83,12 @@ function hear(listener: Listener, from: readonly Source[]): Heard {
   return { volume, side: side * 0.7 };
 }
 
-/** How something is heard that happens once, at a place. */
-export const hearOnce = (listener: Listener, place: Point3, reach: number): Heard =>
-  hear(listener, [{ ...place, reach }]);
+/** What is heard once, when it happens, and from how far: in metres. */
+const moments = { stone: 130, breath: 120, splash: 70 } as const;
+export type MomentId = keyof typeof moments;
+
+export const hearOnce = (listener: Listener, moment: MomentId, { x, y, z }: Point3): Heard =>
+  hear(listener, [at(x, y, z, moments[moment])]);
 
 const everywhere = (volume: number): Heard => ({ volume: Math.min(1, volume), side: 0 });
 
