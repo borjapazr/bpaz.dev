@@ -21,7 +21,7 @@ async function weightOf(layer: string): Promise<number> {
 
 let text = await readFile(list, 'utf8');
 let total = 0;
-for (const [line, layer = ''] of text.matchAll(/file: '([a-z-]+)', weight: \d+/g)) {
+for (const [line, layer = ''] of text.matchAll(/file: '([\da-z-]+)', weight: \d+/g)) {
   const weight = await weightOf(layer);
   total += weight;
   text = text.replace(line, `file: '${layer}', weight: ${weight}`);
