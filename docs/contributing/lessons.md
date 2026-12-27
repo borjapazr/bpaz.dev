@@ -161,6 +161,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Things that share a space need turns.** At sea, a small reservation system ended all collisions.
 - **Never leave a transition half way.** If scrolling can stop anywhere, every point must look finished.
 
+## Life
+
+- **A character is on the map for who comes to see them.** Borja goes for a walk, but only when nobody is near, and he hurries back if somebody arrives. Whoever presses his name must never find an empty square.
+- **One body that bends is lighter than nine poses.** The herd was nine cows baked in place, 110 KB. Two of them that bend their necks in the shader, 43, and they are alive.
+
 ## Blender
 
 - **A picture from above is not a plan if something covers the page.** A piece went eight metres to the west because the card of the map moves what is looked at, and the lines of metres were drawn from the middle of the screen. A tree that was next to it said so. Measure from something whose place is known.

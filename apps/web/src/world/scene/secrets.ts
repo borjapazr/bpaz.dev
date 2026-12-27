@@ -122,7 +122,8 @@ export function createSecrets({
       return creatures;
     },
     async bringNight() {
-      night = createNight(await loadModel('night'), {
+      const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);
+      night = createNight(guests, cows, {
         eye,
         isSeen,
         heightAt: (x, z) => ground.smoothAt(x, z),

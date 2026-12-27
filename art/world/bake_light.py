@@ -28,8 +28,8 @@ WEST, EAST, NORTH, SOUTH = world.GROUND
 
 LIGHT.mkdir(parents=True, exist_ok=True)
 scene = world.start()
-# Grass is too thin to darken anything
-world.bring_pieces(without=("grass", "beyond"))
+# Grass is too thin to darken anything, and who moves would leave a stain where they were
+world.bring_pieces(without=("grass", "beyond", "borja", "copita", "herd"))
 scene.world = bpy.data.worlds.new("white")
 scene.world.light_settings.distance = REACH
 scene.cycles.samples = 64

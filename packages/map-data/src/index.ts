@@ -205,6 +205,21 @@ export const copitaRun = {
   ],
 } as const satisfies { height: number; path: readonly (readonly [number, number])[] };
 
+/** The walk of Borja round the fountain, from his place and back. It never touches bench or lamp post. */
+export const borjaWalk: readonly (readonly [x: number, z: number])[] = [
+  [36.6, 0.1],
+  [35.75, -1.3],
+  [35.6, -3.2],
+  [36.6, -4.7],
+  [38.3, -5.2],
+  [40, -4.95],
+  [41.1, -3.7],
+  [41.35, -2.2],
+  [40.7, -0.7],
+  [39.4, 0.15],
+  [37.9, 0.45],
+];
+
 /** The guided visit talks about more than one thing in some places, and all of them have to be seen. */
 export const visitViews: Partial<Readonly<Record<PlaceId, Views>>> = {
   // The square with Borja and Copita, the cows and the hórreo

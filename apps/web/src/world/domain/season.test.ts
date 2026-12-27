@@ -17,6 +17,8 @@ describe('the fields through the year (LIF-01)', () => {
       const { corn, turnips, vines } = seasonOn(day);
       expect({ corn, turnips, vines }).toEqual({ corn: 0, turnips: 1, vines: 0 });
     }
+    expect(seasonOn(320).woods).toBe(1);
+    expect(seasonOn(august).woods).toBe(0);
     expect(seasonOn(march).flowers).toBeGreaterThan(0.9);
   });
 

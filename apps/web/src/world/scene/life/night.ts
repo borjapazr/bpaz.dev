@@ -38,6 +38,7 @@ import { extendMaterial } from '../extend-material.ts';
 import type { Mood } from '../moods.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy, type Toy, toyWhile } from '../toys.ts';
+import { cowNamed } from './herd.ts';
 import { type Moving, shapeOf } from './moving.ts';
 
 /** Seconds until the first one comes, and between one and the next. */
@@ -146,7 +147,11 @@ function glowMaterial(colour: Color): ShaderMaterial {
  * bike that crosses the moon, seven lights on the footbridge and a goblin that changes places when
  * nobody looks.
  */
-export function createNight(parts: Group, { eye, isSeen, heightAt, onFound }: Options): Night {
+export function createNight(
+  parts: Group,
+  cows: Group,
+  { eye, isSeen, heightAt, onFound }: Options,
+): Night {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
   const clock = { value: 0 };
@@ -196,7 +201,7 @@ export function createNight(parts: Group, { eye, isSeen, heightAt, onFound }: Op
   );
   pool.position.set(meadow.x, meadow.y + 0.12, meadow.z);
   saucer.add(new Mesh(shapeOf(parts, 'move_saucer'), metal), dome, bulb, beam);
-  const cow = new Mesh(shapeOf(parts, 'move_cow'), skin);
+  const cow = new Mesh(shapeOf(cows, cowNamed('blonde')), skin);
   cow.position.set(meadow.x, meadow.y, meadow.z);
   cow.rotation.y = 0.8;
 
