@@ -1,16 +1,11 @@
 import type { Emblem, LandmarkId, PlaceId } from '@bpaz/contracts';
 
-import type { CameraView, PointOnMap } from './view.ts';
+import type { PointOnMap, Views } from './view.ts';
 
 export { coastline } from './coastline.ts';
+export { carnivalWay, festivalsOnMap, fires, pumpkins } from './festivals.ts';
 export { onSheet, sheetReach, sheetSize, sheetView } from './sheet.ts';
-export type { CameraView, PointOnMap } from './view.ts';
-
-export interface Views {
-  readonly wide: CameraView;
-  /** Upright phones, where the card covers the lower half. */
-  readonly tall: CameraView;
-}
+export type { CameraView, PointOnMap, Views } from './view.ts';
 
 export interface PlaceOnMap extends Views {
   /** Pressing the map this close to the place, in model metres, opens it. */

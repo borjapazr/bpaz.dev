@@ -12,3 +12,9 @@ export interface CameraView extends PointOnMap {
   /** 0 is at ground level, π/2 straight from above. */
   readonly elevation: number;
 }
+
+export interface Views {
+  readonly wide: CameraView;
+  /** Upright phones, where the card covers the lower half. */
+  readonly tall: CameraView;
+}

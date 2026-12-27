@@ -1,15 +1,24 @@
-import { weatherIds } from '@bpaz/contracts';
-import { useId } from 'react';
+import { festivalTexts } from '@bpaz/content';
+import { type FestivalId, festivalIds, weatherIds } from '@bpaz/contracts';
+import { Link } from '@tanstack/react-router';
+import { useId, useRef, useState } from 'react';
 
-import { useSiteText } from '../../shared/i18n/use-locale.ts';
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
+import { galicianTime } from '../domain/hours.ts';
+import { festivalOn } from '../domain/year.ts';
 import type { SkyChoice, SkyNow } from '../scene/hours.ts';
 
 import styles from './SkyClock.module.css';
 
 interface SkyClockProps {
   readonly now: SkyNow;
+  /** The one that is on the map because somebody asked for it. */
+  readonly festival: FestivalId | undefined;
   readonly onChoose: (choice: Partial<SkyChoice>) => void;
+  /** Back to the hour, the weather and the day that it is. */
+  readonly onNow: () => void;
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -27,10 +36,13 @@ function colourOfTheDay({ rises, sets }: SkyNow['daylight']): string {
     #8fc1ee ${at(rises + 1.7)} ${at(sets - 2.2)}, #ffc07d ${at(sets)}, #0b1a4a ${at(sets + 1.4)})`;
 }
 
-/** The hour of the map, under its compass. Pressing it opens the sky: another hour, another weather. */
-export function SkyClock({ now, onChoose }: SkyClockProps) {
+/** The hour of the map, under its compass. Pressing it opens the sky: another hour, weather or day. */
+export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
+  const locale = useLocale();
   const { sky } = useSiteText().world;
+  const [today] = useState(() => festivalOn(galicianTime(new Date()).day));
   const panel = useId();
+  const sheet = useRef<HTMLDialogElement>(null);
   const { hour, weather, isReal, daylight } = now;
   const isNight = hour < daylight.rises || hour > daylight.sets;
   const icons: Record<typeof weather, LineIconName> = {
@@ -55,7 +67,13 @@ export function SkyClock({ now, onChoose }: SkyClockProps) {
         <LineIcon name={icons[weather]} />
         {clock}
       </button>
-      <dialog id={panel} popover="auto" className={styles['panel']} aria-label={sky.title}>
+      <dialog
+        ref={sheet}
+        id={panel}
+        popover="auto"
+        className={styles['panel']}
+        aria-label={sky.title}
+      >
         <h2>{sky.title}</h2>
         <p className="note">{isReal ? sky.real : sky.chosen}</p>
         <label className={styles['hour']}>
@@ -91,14 +109,29 @@ export function SkyClock({ now, onChoose }: SkyClockProps) {
             </button>
           ))}
         </fieldset>
+        <nav aria-label={sky.year} className={styles['year']}>
+          <h3>{sky.year}</h3>
+          {today ? <p className="note">{sky.today(festivalTexts[locale][today].name)}</p> : null}
+          {festivalIds.map((id) => (
+            <Link
+              key={id}
+              to="/$locale/world/{-$place}"
+              params={wholeMap(locale)}
+              search={{ festival: id }}
+              resetScroll={false}
+              aria-current={id === festival ? 'page' : undefined}
+              data-today={id === today}
+              onClick={() => {
+                // It would cover what somebody has just asked to see
+                sheet.current?.hidePopover();
+              }}
+            >
+              {festivalTexts[locale][id].name}
+            </Link>
+          ))}
+        </nav>
         {isReal ? null : (
-          <button
-            type="button"
-            className={styles['now']}
-            onClick={() => {
-              onChoose({ hour: null, weather: null });
-            }}
-          >
+          <button type="button" className={styles['now']} onClick={onNow}>
             <LineIcon name="again" />
             {sky.now}
           </button>

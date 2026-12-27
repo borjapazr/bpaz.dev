@@ -1,4 +1,5 @@
 import {
+  festivalIds,
   isLocale,
   type Locale,
   type PlaceId,
@@ -9,6 +10,7 @@ import {
 } from '@bpaz/contracts';
 
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
+import { festivalTexts } from '../festivals/index.ts';
 import { makingIds, makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyIds, privacyTexts } from '../privacy/index.ts';
@@ -74,6 +76,15 @@ function makingEntries(locale: Locale): Entry[] {
   }));
 }
 
+function festivalEntries(locale: Locale): Entry[] {
+  return festivalIds.map((id) => ({
+    id: `festival:${id}`,
+    title: festivalTexts[locale][id].name,
+    text: festivalTexts[locale][id].text,
+    href: `${toPublicPath(`/${locale}/world`)}?festival=${id}`,
+  }));
+}
+
 function privacyEntries(locale: Locale): Entry[] {
   const { sections } = privacyTexts[locale];
   return privacyIds.map((id) => ({
@@ -97,6 +108,7 @@ export function libraryFor(locale: Locale, options: LibraryOptions): Findable[] 
     ...aboutEntries(locale),
     ...makingEntries(locale),
     ...privacyEntries(locale),
+    ...festivalEntries(locale),
   ].map((entry) => withOtherWords(entry, locale));
 }
 

@@ -31,6 +31,8 @@ export function addressOfAction(action: Action, locale: Locale, pathname: string
       );
       return `${isThere ? pathname : toPublicPath(`/${locale}/world`)}?${search}`;
     }
+    case 'show-festival':
+      return `${toPublicPath(`/${locale}/world`)}?festival=${action.festival}`;
     case 'set-language':
       return toPublicPath(pathname.replace(languageOfThePath, `/${action.language}`));
     case 'set-theme':

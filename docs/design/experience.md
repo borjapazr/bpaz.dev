@@ -157,7 +157,8 @@ Each place you visit leaves its stamp, like on the Camino. 27 stamps, no order a
 - **The theme of the page asks for its hour.** Changing to dark on the map is asking for the night, and the other way round. It is what Jen does too, and she also knows about sunsets and storms.
 - **One weather for the whole map.** Eight periods of three hours a day, the same for every visitor. It is made up, and the panel says so.
 - **The moon** has the phase it really has that night, and hangs over the sea, where the general view can see it.
-- Still to come: seasons, and watching a day in two minutes.
+- **The year is under the weather.** Six festivals, each on its own days. What is on now is on the map without asking, and any of them can be seen whenever one wants: the map goes to that day, at its best hour. "Back to now" undoes it.
+- Still to come: the colours of the seasons, and watching a day in two minutes.
 
 ### How the light is made
 
@@ -169,13 +170,13 @@ There are five palettes: day, night, golden, pink and grey. A moment is a mix of
 
 | Season              | Where         | What                                                            |
 | ------------------- | ------------- | --------------------------------------------------------------- |
-| Christmas           | Vigo          | Lights, tree and big wheel. In real life they start in November |
-| Carnival            | Frades square | Masks with bells                                                |
+| Christmas ✓         | Vigo          | Lights, tree and big wheel. In real life they start in November |
+| Carnival ✓          | Frades square | Masks with bells, from the Thursday before to Ash Wednesday     |
 | April to October    | Cornfield     | Sowing, growth and harvest                                      |
-| San Juan, 23 June   | Orzán beach   | Bonfires                                                        |
+| San Juan, 23 June ✓ | Orzán beach   | Bonfires                                                        |
 | Summer              | Chapel field  | The fiesta every night. The rest of the year, Saturdays         |
-| September           | Terraces      | Grape harvest                                                   |
-| Samaín and magosto  | Frades        | Pumpkins and chestnuts                                          |
+| September ✓         | Terraces      | Grape harvest                                                   |
+| Samaín, magosto ✓   | Frades        | Pumpkins and chestnuts                                          |
 | Winter to early May | N-550         | Grelos. In summer, lettuce                                      |
 
 ## The sea

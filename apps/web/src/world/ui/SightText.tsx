@@ -1,0 +1,58 @@
+import { festivalTexts, placeTexts } from '@bpaz/content';
+import type { Locale } from '@bpaz/contracts';
+import { Link } from '@tanstack/react-router';
+
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
+import type { Sight } from './sight.ts';
+
+export function titleOf(sight: Sight, locale: Locale): string {
+  switch (sight.kind) {
+    case 'place':
+      return placeTexts[locale][sight.id].name;
+    case 'article':
+      return sight.article.title;
+    case 'festival':
+      return festivalTexts[locale][sight.id].name;
+  }
+}
+
+/** What the card says of what is being looked at. */
+export function SightText({ sight }: Readonly<{ sight: Sight }>) {
+  const locale = useLocale();
+  const { buoys } = useSiteText().world;
+  switch (sight.kind) {
+    case 'place': {
+      const { paragraphs, links } = placeTexts[locale][sight.id];
+      return (
+        <>
+          {paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          {links ? (
+            <ul>
+              {links.map((link) => (
+                <li key={link.href}>
+                  <ExternalLink href={link.href}>{link.label}</ExternalLink>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      );
+    }
+    case 'article':
+      return (
+        <>
+          <p lang={sight.article.locale}>{sight.article.summary}</p>
+          <p>
+            <Link to="/$locale/writing/$slug" params={{ locale, slug: sight.id }}>
+              {buoys.read}
+            </Link>
+          </p>
+        </>
+      );
+    case 'festival':
+      return <p>{festivalTexts[locale][sight.id].text}</p>;
+  }
+}

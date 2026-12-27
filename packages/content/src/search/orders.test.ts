@@ -26,6 +26,10 @@ describe('orders Jen understands without a model (AST-04)', () => {
     ['Ponme un atardecer', { type: 'set-sky', moment: 'sunset', weather: null }],
     ['Que chova', { type: 'set-sky', moment: null, weather: 'rain' }],
     ['Show me the sunrise', { type: 'set-sky', moment: 'sunrise', weather: null }],
+    ['Enséñame la Navidad de Vigo', { type: 'show-festival', festival: 'christmas' }],
+    ['Quero ver o entroido', { type: 'show-festival', festival: 'carnival' }],
+    ['Show me the bonfires', { type: 'show-festival', festival: 'san-juan' }],
+    ['Abre a páxina de privacidade', { type: 'open-page', page: 'privacy' }],
     ['Dame una ruta', { type: 'start-tour', stops: [...tours.best] }],
     ['Show me around', { type: 'start-tour', stops: [...tours.best] }],
     ['Enséñame lo mejor del mapa', { type: 'start-tour', stops: [...tours.best] }],
@@ -40,6 +44,7 @@ describe('orders Jen understands without a model (AST-04)', () => {
     'Quiero saber qué estudió',
     'Llévame a la luna',
     '¿Llueve mucho en Galicia?',
+    '¿Cuándo es el magosto?',
     'Hazme una ruta por los sitios donde trabajó',
     'Enséñame lo mejor que ha escrito',
   ])('%s is a question, not an order', (question) => {

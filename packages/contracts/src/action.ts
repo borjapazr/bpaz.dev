@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { festivalIdSchema } from './festival-id.ts';
 import { localeSchema } from './locale.ts';
 import { placeIdSchema } from './place-id.ts';
 import { momentSchema, weatherIdSchema } from './weather.ts';
@@ -39,6 +40,9 @@ export const actionSchema = z.discriminatedUnion('type', [
       weather: weatherIdSchema.nullable(),
     })
     .describe('Changes the hour or the weather of the map. Null for what stays as it is'),
+  z
+    .object({ type: z.literal('show-festival'), festival: festivalIdSchema })
+    .describe('Shows on the map a festival of the Galician year, as it looks on its day'),
   z
     .object({ type: z.literal('set-language'), language: localeSchema })
     .describe('Changes the language of the site'),

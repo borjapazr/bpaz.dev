@@ -61,7 +61,8 @@ By weight, each one within the budget:
 - [x] Traffic, boats and seagulls
 - [ ] People, animals and the whale, with turns at sea (`LIF-04`, `05`)
 - [x] Real hour, weather and moon, that can be changed by hand (`LIF-01`)
-- [ ] Seasons (`LIF-02`)
+- [x] The festivals of the year, each on its days or on demand (`LIF-02`)
+- [ ] The colours of the seasons, and the corn that grows (`LIF-01`)
 - [ ] LP45 building itself piece by piece at nightfall, instead of just being there (`WLD-11`)
 - [ ] The secrets (`LIF-06`)
 - [ ] The [sweeps](../architecture/testing.md#world-sweeps), before anything starts to move

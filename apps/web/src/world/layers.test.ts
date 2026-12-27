@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
+import { festivalIds } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { layers, layersToStart } from './layers.ts';
@@ -26,12 +27,18 @@ const moving = ['boats', 'buoys', 'vehicles'];
 describe('the layers of the world', () => {
   it('are exactly the files that are published', () => {
     const published = readdirSync(folder).filter((name) => name.endsWith('.glb'));
-    const known = [...layers.map(({ file }) => file), ...moving].map((file) => `${file}.glb`);
+    const known = [...layers.map(({ file }) => file), ...moving, ...festivalIds].map(
+      (file) => `${file}.glb`,
+    );
     expect(known.toSorted()).toEqual(published.toSorted());
   });
 
   it('are followed by something light that moves', () => {
     expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(75);
+  });
+
+  it('and each festival is a small file of its own (LIF-02)', () => {
+    expect(Math.max(...festivalIds.map(kilobytes))).toBeLessThan(40);
   });
 
   it('declare their real weight', () => {

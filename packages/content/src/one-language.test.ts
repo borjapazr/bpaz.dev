@@ -1,7 +1,7 @@
 import { type Locale, locales, placeIds } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { makingTexts, placeTexts, privacyTexts, siteTexts } from './index.ts';
+import { festivalTexts, makingTexts, placeTexts, privacyTexts, siteTexts } from './index.ts';
 
 /**
  * Words that only one of the three languages has. Spanish and Galician are so close that a lost
@@ -10,7 +10,7 @@ import { makingTexts, placeTexts, privacyTexts, siteTexts } from './index.ts';
 const only: Readonly<Record<Locale, string>> = {
   es: `el la los las y una uno muy hay sin hacer hace hizo hecho donde cuando quien bien tiempo tierra
     puede puedes también ahora siempre mucho mucha noche ciudad años otra otro otros su sus yo tres
-    luego calle pueblo aquel aquella hasta según tiene tienes nadie agua dentro abajo arriba
+    luego calle pueblo aquel aquella hasta según tiene tienes nadie agua abajo arriba
     lluvia niebla piedra piedras mejor hoy ayer mañana`,
   gl: `unha unhas cunha dunha nunha non moi hai sen facer fai fixo feito onde cando quen ben tempo
     pode podes tamén agora sempre moito moita noite cidade anos outra outro outros seu seus eu tres
@@ -49,6 +49,7 @@ describe('one language at a time (CNT-01)', () => {
       ...textsOf(siteTexts[locale], 'site'),
       ...textsOf(makingTexts[locale], 'making'),
       ...textsOf(privacyTexts[locale], 'privacy'),
+      ...textsOf(festivalTexts[locale], 'festival'),
       ...placeIds.flatMap((id) => textsOf(placeTexts[locale][id], id)),
     ];
     const strangers = all.flatMap(({ path, text }) =>

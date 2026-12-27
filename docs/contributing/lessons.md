@@ -88,6 +88,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Looks
 
+- **Draw the plan before placing anything.** From the camera, the masks of carnival had room; from straight above, their way went through a bench and against Borja. A plan with a grid, what stands up and the ways of whoever moves takes a minute and saves three rounds.
+- **Many small lights are one big one.** Six hundred bulbs whose glows overlap are a white cone. From far each one has to weigh less, and its glow has to be smaller than the space to the next.
+
 - **Lay the drawing over the picture before believing either.** The first render of the wide sheet grew to the wrong side: open sea where Vigo should be. The window of a camera moves with one sign here and the other one there. A small render with the lines on top takes ten seconds, and the good one takes minutes.
 - **A hand does not follow every stone.** The line that goes round a place followed the ground exactly, and round the lighthouse, half cliff and half sea, it came out as a bow. Two waves are enough to know where the ground goes up and down.
 - **A place with the wrong name is a wrong fact.** The light of Gradiant was going to stop on the square next door. The centre of each piece says where a building is; memory does not. A test keeps them apart.

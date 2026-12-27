@@ -24,6 +24,10 @@ test('the sky changes where the visitor is, or takes them to the map', () => {
   );
 });
 
+test('a festival is on the map, on its own day', () => {
+  expect(from({ type: 'show-festival', festival: 'san-juan' })).toBe('/gl/mundo?festival=san-juan');
+});
+
 test('changing language stays on the same page', () => {
   expect(from({ type: 'set-language', language: 'en' })).toBe('/en/writing/x');
 });

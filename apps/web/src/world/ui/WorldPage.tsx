@@ -16,7 +16,6 @@ import { farewell } from '../../shared/stage/farewell.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
 import { currentTheme, type Theme } from '../../shared/theme/theme.ts';
-import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { launch } from '../domain/life/buoys.ts';
@@ -26,6 +25,8 @@ import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
+import { goalOf, type Sight } from './sight.ts';
+import { SightText, titleOf } from './SightText.tsx';
 import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
 import { WorldCard } from './WorldCard.tsx';
@@ -33,11 +34,9 @@ import { WorldCard } from './WorldCard.tsx';
 import styles from './WorldPage.module.css';
 
 interface WorldPageProps {
-  readonly place: PlaceId | undefined;
+  readonly sight: Sight | null;
   /** Each one is a buoy. */
   readonly articles: readonly ArticleSummary[];
-  /** The one whose buoy somebody wants to see. */
-  readonly article: ArticleSummary | undefined;
   /** The stops of the tour that the visitor is following, if there is one. */
   readonly tour: readonly PlaceId[] | null;
   /** A sky that somebody has asked for in the address. */
@@ -52,7 +51,7 @@ const hourOf = (theme: Theme) => (theme === 'dark' ? 23 : 13);
  * The world, with its text. The text is in the HTML from the start; the 3D arrives on top of it,
  * by layers, and nothing is lost if it never does.
  */
-export function WorldPage({ place, articles, article, tour, moment, weather }: WorldPageProps) {
+export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageProps) {
   const locale = useLocale();
   const navigate = useNavigate();
   const { world: text } = useSiteText();
@@ -63,10 +62,11 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
   const [state, setState] = useState<WorldState>('loading');
   const [percent, setPercent] = useState(0);
   const [isFolded, setIsFolded] = useState(false);
-  const [isAway, setIsAway] = useState(place !== undefined || article !== undefined);
-  const first = useRef({ place, article });
-  const lookingFor = useRef(article?.slug);
+  const place = sight?.kind === 'place' ? sight.id : undefined;
+  const [isAway, setIsAway] = useState(sight !== null);
   const [afloat] = useState(() => launch(articles, new Date()));
+  /** What the page asks for now. When it wakes up, it may not know yet what its address says. */
+  const wanted = useRef(sight);
   const [isBuilding, setIsBuilding] = useState(false);
   const [sky, setSky] = useState<SkyNow | null>(null);
   const builders = useRef<BuildersHandle>(null);
@@ -104,16 +104,15 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
 
   const goToOverview = useCallback(() => {
     world.current?.goToOverview();
-    if (place ?? article) open(undefined);
-  }, [article, open, place]);
+    if (sight) open(undefined);
+  }, [open, sight]);
 
   useLayoutEffect(() => {
     let left = false;
     const letters = farewell.take();
     const { dataset } = document.documentElement;
     const isAgain = visit > 0;
-    const cameFor = first.current.place ?? first.current.article;
-    const isBuilt = !isAgain && (cameFor !== undefined || !entranceMemory.isDue());
+    const isBuilt = !isAgain && (wanted.current !== null || !entranceMemory.isDue());
     if (isBuilt) delete dataset['entrance'];
     else {
       dataset['entrance'] = 'playing';
@@ -135,13 +134,19 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
       // Three.js and the scene are downloaded only by who enters the world
       const { runWorld } = await import('../scene/run-world.ts');
       if (left || !canvas.current) return;
+      const goal = isAgain ? undefined : goalOf(wanted.current, afloat);
+      const isThere = isBuilt || goal !== undefined;
+      if (isThere && !isBuilt) {
+        // It was going to be built, and it turns out that somebody comes to see something
+        delete dataset['entrance'];
+        putAwayLetters();
+        setIsBuilding(false);
+        setWasBuilt(false);
+      }
       world.current = runWorld({
         canvas: canvas.current,
-        place: isAgain ? undefined : first.current.place,
+        goal,
         buoys: afloat,
-        buoy: isAgain
-          ? undefined
-          : afloat.find((buoy) => buoy.article === first.current.article?.slug),
         onProgress: setPercent,
         onPlace: (id) => {
           last.current.open(id);
@@ -165,9 +170,9 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
           setState(next);
           if (next === 'failed') onBuilt();
           // While they build, the drawing is still behind
-          stageCover.set(isBuilt && (next === 'ready' || next === 'complete'));
+          stageCover.set(isThere && (next === 'ready' || next === 'complete'));
         },
-        building: isBuilt
+        building: isThere
           ? null
           : {
               hour: hourOf(currentTheme()),
@@ -185,9 +190,6 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
             },
       });
       if (card.current) world.current.cover(coverOf(card.current));
-      // Who comes straight from an address says what for once the page is awake
-      const buoy = afloat.find((other) => other.article === lookingFor.current);
-      if (buoy && lookingFor.current && !isAgain) world.current.goToBuoy(buoy);
     }
     void enter();
     return () => {
@@ -200,13 +202,10 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
     };
   }, [afloat, visit]);
 
-  const slug = article?.slug;
   useEffect(() => {
-    lookingFor.current = slug;
-    const buoy = slug && afloat.find((other) => other.article === slug);
-    if (buoy) world.current?.goToBuoy(buoy);
-    else world.current?.goTo(place);
-  }, [afloat, place, slug]);
+    wanted.current = sight;
+    world.current?.goTo(goalOf(sight, afloat));
+  }, [afloat, sight]);
 
   const isHere = state === 'ready' || state === 'complete';
   useEffect(() => {
@@ -255,7 +254,6 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
     };
   }, [goToOverview]);
 
-  const placeText = place && placeTexts[locale][place];
   return (
     <div
       className={styles['world']}
@@ -291,40 +289,26 @@ export function WorldPage({ place, articles, article, tour, moment, weather }: W
           onOverview={goToOverview}
         />
         {sky ? (
-          <SkyClock now={sky} onChoose={(choice) => world.current?.chooseSky(choice)} />
+          <SkyClock
+            now={sky}
+            festival={sight?.kind === 'festival' ? sight.id : undefined}
+            onChoose={(choice) => world.current?.chooseSky(choice)}
+            onNow={() => {
+              world.current?.chooseSky({ hour: null, weather: null });
+              if (sight?.kind === 'festival') open(undefined);
+            }}
+          />
         ) : null}
       </div>
       <WorldCard
         ref={card}
-        title={placeText?.name ?? article?.title ?? text.title}
+        title={sight ? titleOf(sight, locale) : text.title}
         isFolded={isFolded}
         onFold={setIsFolded}
         footer={place && tour?.includes(place) ? <TourBar stops={tour} place={place} /> : null}
       >
-        {placeText ? (
-          <>
-            {placeText.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            {placeText.links ? (
-              <ul>
-                {placeText.links.map((link) => (
-                  <li key={link.href}>
-                    <ExternalLink href={link.href}>{link.label}</ExternalLink>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </>
-        ) : article ? (
-          <>
-            <p lang={article.locale}>{article.summary}</p>
-            <p>
-              <Link to="/$locale/writing/$slug" params={{ locale, slug: article.slug }}>
-                {text.buoys.read}
-              </Link>
-            </p>
-          </>
+        {sight ? (
+          <SightText sight={sight} />
         ) : (
           <>
             <p>{text.lead}</p>
