@@ -40,7 +40,7 @@
 <a href="docs/media/trailer.mp4">
   <img alt="Trailer: the home page draws itself, its light finds a coloured country under the lines, and somebody presses the button. Five agents build Galicia, a whale says goodbye, a tractor leaves two lines of fire, four bikes cross in front of the sun and the night falls on bpaz.dev" src="docs/media/trailer-preview.webp" width="820">
 </a>
-<p><sub>🔊 Press it to watch the whole minute, with sound. Every frame is the site itself, the tune is our own and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
+<p><sub>🔊 Press it to watch the whole minute. Every frame is the site itself, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. A new one, longer and faster, is <a href="docs/design/trailer.md">waiting for its music</a>.</sub></p>
 </div>
 
 > [!NOTE]
@@ -76,12 +76,20 @@ Press one button and you are inside. **The land is who I am**: the village I com
     <td width="50%" valign="top"><img alt="Borja in his square, next to a stone fountain, saying hello, with Copita, his white dog" src="docs/media/square.jpg"><br/><sub><b>Frades.</b> Borja says hello. If nobody comes, he goes for a walk with Copita</sub></td>
   </tr>
   <tr>
+    <td width="50%" valign="top"><img alt="A village from above: a hairdresser's with its cars, a barn with two silos, a roof where somebody works, a house with a palm tree and a red house along the road" src="docs/media/village.jpg"><br/><sub><b>The village</b>, as it is and with the permission of who lives there. Built in Blender, stone by stone</sub></td>
+    <td width="50%" valign="top"><img alt="Under a roof of sheets, somebody on one knee welds a cow made of iron. The arc lights the whole shed" src="docs/media/forge.jpg"><br/><sub><b>Welding is integration.</b> And it is heard when it is seen</sub></td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img alt="Seven cows, brown and black and white, graze in a meadow with stone walls. The oaks behind are orange" src="docs/media/cows.jpg"><br/><sub><b>November.</b> The oaks turn, and the cows look at who comes</sub></td>
     <td width="50%" valign="top"><img alt="The tail of a whale comes out of the sea in front of the lighthouse, with the name on the hill behind" src="docs/media/whale.jpg"><br/><sub><b>The sea is the blog.</b> A buoy for each article, and more than buoys</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="The name in stone on a hill at sunset. The R lies on the ground, the O is falling and the A begins to lean" src="docs/media/letters.jpg"><br/><sub><b>Do not touch.</b> They weigh twelve tons and fall with one finger</sub></td>
     <td width="50%" valign="top"><img alt="Four people on bikes fly in front of a pink sun, over the lighthouse and the sea" src="docs/media/bikes.jpg"><br/><sub><b>One of the secrets.</b> Nobody on the map will tell you</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img alt="A black speedboat with four engines flies over a wave, with three people in orange and an empanada at its bow" src="docs/media/speedboat.jpg"><br/><sub><b>In a hurry.</b> The empanada must not get cold</sub></td>
+    <td width="50%" valign="top"><img alt="At night, on half a basketball court, two brothers fight with swords of light. One is red and the other one blue" src="docs/media/duel.jpg"><br/><sub><b>Two brothers and two pieces of pipe</b>, on clear nights</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="A stop of the guided visit at sunset: a stone tavern with its vines, and a card that says what it is and why it is on the map" src="docs/media/visit.jpg"><br/><sub><b>The guided visit</b>: fourteen stops, from noon to night</sub></td>

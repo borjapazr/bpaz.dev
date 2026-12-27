@@ -55,6 +55,8 @@ export interface ExposedFrame {
   readonly pace: number;
   /** The part of the frame that the shutter is open for, and in how many moments. */
   readonly shutter: number;
+  /** How much of its own way the camera does in the meantime. */
+  readonly calm: number;
   readonly moments: number;
 }
 
@@ -303,14 +305,14 @@ export async function openSet({ site, size, framesPerSecond, density }: FilmSetO
           },
           { count: steps, each: (1000 / stepsPerSecond) * pace },
         ),
-      async expose(file, { index, pace, shutter, moments }) {
+      async expose(file, { index, pace, shutter, moments, calm }) {
         const whole = 1000 / framesPerSecond;
         const picture = await page.evaluate((exposure) => window.filmClock.expose(exposure), {
           moments,
           each: (whole * pace * shutter) / moments,
           rest: whole * pace * (1 - shutter),
-          start: index / framesPerSecond,
-          step: shutter / moments / framesPerSecond,
+          start: (index / framesPerSecond) * calm,
+          step: (shutter / moments / framesPerSecond) * calm,
         });
         if (file) await writeFile(file, Buffer.from(picture, 'base64'));
       },

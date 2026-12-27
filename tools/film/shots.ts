@@ -29,12 +29,16 @@ export interface Shot {
   readonly pace?: (seconds: number) => number;
   /** The part of each frame that the shutter is open for. */
   readonly shutter?: number;
+  /** How much of its way the camera does: on a tall picture everything goes by faster. */
+  readonly calm?: number;
   /** Seconds of black after it. */
   readonly dark?: number;
   /** It is on the screen at the same time as the one before. */
   readonly isTogether?: boolean;
   /** On a phone the picture is tall, and this is what changes. Without it, the shot is not in that film. */
-  readonly tall?: Partial<Pick<Shot, 'rig' | 'page' | 'seconds' | 'dark' | 'opening'>>;
+  readonly tall?: Partial<
+    Pick<Shot, 'rig' | 'page' | 'seconds' | 'dark' | 'opening' | 'calm' | 'pace' | 'shutter'>
+  >;
 }
 /** Whether this is the frame in which something has to happen. */
 export type IsMoment = (second: number) => boolean;
@@ -365,7 +369,7 @@ const country: readonly Shot[] = [
         key(2, [-58.6, 2.4, -17.8], [-54.4, 3.8, -29], 60, 0.04),
       ],
     },
-    tall: {},
+    tall: { calm: 0.24, shutter: 1 },
   },
   {
     // From its bow, between the buoys: what it carries is in front of everything
@@ -443,7 +447,7 @@ const country: readonly Shot[] = [
         ],
       };
     },
-    tall: {},
+    tall: { calm: 0.5, shutter: 1 },
   },
   {
     name: 'bus',
@@ -477,7 +481,7 @@ const country: readonly Shot[] = [
         key(1.5, [-1.6, 12.6, 14.6], [7.2, 9.6, 4], 56, 0.03),
       ],
     },
-    tall: {},
+    tall: { calm: 0.6, shutter: 1 },
   },
   {
     name: 'tower',
@@ -543,7 +547,7 @@ const people: readonly Shot[] = [
         key(3, [51.8, 5.3, -7.6], [58, 6, -12.4], 60, 0.02),
       ],
     },
-    tall: {},
+    tall: { calm: 0.8, shutter: 1 },
   },
   {
     name: 'salon',
@@ -661,7 +665,8 @@ const people: readonly Shot[] = [
         54,
       ),
     },
-    tall: {},
+    // Until the ball goes through the ring
+    tall: { seconds: 2 },
   },
   {
     name: 'block',
@@ -951,7 +956,7 @@ const dark: readonly Shot[] = [
         key(2, [34.2, 5.35, -3.4], [31.8, 5.7, -6.7], 44, 0.04),
       ],
     },
-    tall: {},
+    tall: { calm: 0.7, pace: () => 0.5 },
   },
   {
     name: 'storm',

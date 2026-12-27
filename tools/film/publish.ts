@@ -5,7 +5,7 @@
  * It also takes the pictures of the README that come from the film.
  *
  * Usage: `node tools/film/publish.ts [--pictures]`, after `edit.ts`. It needs `ffmpeg`. With `--pictures`,
- * the films stay as they are: each copy of them is for ever in the history of the repository.
+ * the films and their preview stay as they are: each copy is for ever in the history of the repository.
  */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
@@ -119,11 +119,11 @@ function takeStills(): Promise<unknown> {
 
 const folder = await mkdtemp(path.join(tmpdir(), 'film-'));
 await Promise.all([
-  makePreview(folder),
   takeStills(),
   ...(onlyPictures
     ? []
     : [
+        makePreview(folder),
         makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass')),
         makeTrailer(
           'art/build/film/tall/master.mp4',

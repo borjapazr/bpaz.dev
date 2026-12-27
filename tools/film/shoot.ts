@@ -76,7 +76,8 @@ async function takeFrames(film: FilmPage, shot: Shot, stills: string): Promise<n
       await film.frame(speed);
       if (isWanted) await film.shoot(file, partAt(page, now));
     } else {
-      const exposure = { index, pace: speed, shutter: shot.shutter ?? shutter };
+      const { shutter: open = shutter, calm = 1 } = shot;
+      const exposure = { index, pace: speed, shutter: open, calm };
       await film.expose(isWanted ? file : null, { ...exposure, moments: isWanted ? moments : 2 });
     }
     /* eslint-enable no-await-in-loop */
