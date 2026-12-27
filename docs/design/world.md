@@ -138,12 +138,23 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 
 ## What is heard
 
-Nothing, until somebody presses the loudspeaker next to the moon. Then each place has its sound, and coming closer brings it closer.
+Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer.
 
 | Where                       | What                                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------------------- |
 | The coast                   | Waves that come, break and go back. Gulls by day, over the lighthouse, Vigo and the Orzán |
+| The farm                    | The arc of who welds. It is heard when it is seen, because both read the same clock       |
+| The hairdresser's           | The dryer, and scissors between one customer and the other. By day                        |
 | The square of Frades        | The fountain. Birds by day and crickets by night                                          |
+| The meadows and the stable  | Cows, now and then                                                                        |
+| The mill                    | The river, and each paddle when it enters the water                                       |
+| The harbours and the Sil    | Water against the stone, wood that complains, ropes against the masts                     |
+| The shipyard of Vigo        | Hammers, and their echo in the hull of a ship                                             |
+| The furancho                | Four people who talk, and bowls that meet                                                 |
+| The Obradoiro               | Steps, a murmur, and somebody who plays the bagpipe and also rests                        |
+| Ordes, A Coruña and Vigo    | Their streets and their people. In Riazor, the match                                      |
+| The workshop                | Somebody types, and somebody made of tin answers                                          |
+| The antenna                 | Its engines, and three notes that nobody has explained yet                                |
 | The fiesta, at night        | The band. From far away, only the drum and the bass                                       |
 | LP45, at night              | The same, through its walls, until one gets to the door                                   |
 | Anywhere, with that weather | Rain, wind, and with fog the horn of the lighthouse                                       |

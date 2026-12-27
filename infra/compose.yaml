@@ -17,6 +17,8 @@ services:
     ports: ['80:80', '443:443', '443:443/udp']
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # What `tools/sound/record.ts` leaves in `.private/sounds`, without its takes
+      - ${SOUNDS:-./sounds}:/srv/sounds:ro
       - caddy-data:/data
       - caddy-config:/config
     networks: [inside]

@@ -1,8 +1,9 @@
 import { fires } from '@bpaz/map-data';
 
 import type { Point3 } from './camera.ts';
+import { joint } from './life/welder.ts';
 
-/** Everything that can be heard on the map. */
+/** Everything that can be heard on the map. The ones of each place come after the ones of the weather. */
 export const soundIds = [
   'sea',
   'wind',
@@ -16,6 +17,19 @@ export const soundIds = [
   'fire',
   'cowbells',
   'foghorn',
+  'welding',
+  'cows',
+  'harbour',
+  'shipyard',
+  'traffic',
+  'people',
+  'furancho',
+  'bagpipe',
+  'stadium',
+  'mill',
+  'antenna',
+  'salon',
+  'workshop',
 ] as const;
 export type SoundId = (typeof soundIds)[number];
 
@@ -31,6 +45,8 @@ export interface SoundOfNow {
   readonly wind: number;
   readonly mist: number;
   readonly festival: string | null;
+  /** How strong the arc of who welds is at this moment. */
+  readonly arc: number;
 }
 
 export interface Heard {
@@ -60,10 +76,50 @@ const sources: Readonly<Partial<Record<SoundId, readonly Source[]>>> = {
   gulls: [at(-54, 10, 9, 90), at(-11, 6, 46, 70), at(36, 4, -80, 75)],
   birds: [at(50, 6, -8, 60), at(20, 6, 0, 45), at(70, 9, 30, 55), at(28, 10, 60, 50)],
   crickets: [at(54, 5, -2, 55), at(70, 9, 30, 55), at(10, 5, -14, 45)],
-  fountain: [at(38.4, 5.4, -2.4, 30)],
+  fountain: [at(38.4, 5.4, -2.4, 26)],
   party: [at(80, 7, -26, 85)],
   club: [at(26.1, 6, -20.3, 34)],
+  welding: [at(joint.x, joint.y, joint.z, 36)],
+  cows: [at(50, 5.5, -11.4, 34), at(64, 5.2, -1.6, 46), at(-6, 5, 5, 30)],
+  // Water against the stone, ropes, and the tackle of the sailing boats. Also where the boat of the Sil ties up
+  harbour: [
+    at(-39.5, 0.8, 11.5, 40),
+    at(38, 1, -69, 46),
+    at(-30, 0.5, 40, 34),
+    at(66, 5.2, 35.7, 28),
+  ],
+  shipyard: [at(-24, 3, 51, 44)],
+  traffic: [
+    at(18, 5, -24, 34),
+    at(-7, 3.5, 57, 38),
+    at(33, 3.5, -57, 34),
+    at(17.5, 4.5, 4.8, 30),
+    at(1, 7, 33, 40),
+    at(-26, 5, -13, 34),
+  ],
+  // The Obradoiro, the square of Ordes, María Pita, and the centre of Vigo
+  people: [at(8, 6.4, 16, 32), at(15.5, 5.6, -20, 26), at(37, 4, -61, 24), at(-14, 3, 57, 28)],
+  furancho: [at(-9.4, 2.6, 29.4, 28)],
+  bagpipe: [at(4.6, 6.6, 15.2, 34)],
+  stadium: [at(24.9, 3, -60.5, 34)],
+  mill: [at(52.2, 4.6, 9.3, 16)],
+  antenna: [at(77, 16, 42.6, 40)],
+  salon: [at(38.8, 5.6, -24.8, 30)],
+  workshop: [at(23.5, 5, -8.6, 20)],
 };
+
+/**
+ * Where the ear is: between the eye and what is looked at. A phone looks at the same thing from farther,
+ * and it has to be heard as much.
+ */
+export function earOf(eye: Point3, looked: Point3): Point3 {
+  const nearer = 0.7;
+  return {
+    x: eye.x + (looked.x - eye.x) * nearer,
+    y: eye.y + (looked.y - eye.y) * nearer,
+    z: eye.z + (looked.z - eye.z) * nearer,
+  };
+}
 
 /** Close is much more than half as far. */
 const closeness = (distance: number, reach: number) => Math.max(0, 1 - distance / reach) ** 2;
@@ -108,7 +164,7 @@ const everywhere = (volume: number): Heard => ({ volume: Math.min(1, volume), si
 
 /** What is heard from a place, at this hour and with this weather. */
 export function listenFrom(listener: Listener, now: SoundOfNow): Readonly<Record<SoundId, Heard>> {
-  const { night, rain, wind, mist, festival } = now;
+  const { night, rain, wind, mist, festival, arc } = now;
   const day = 1 - night;
   const quiet = 1 - Math.min(1, rain + Math.max(0, wind - 0.4));
   const of = (id: SoundId, amount = 1): Heard => {
@@ -135,5 +191,19 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Readonly<Record
     fire: hear(listener, burning),
     cowbells: hear(listener, festival === 'carnival' ? [at(39.5, 5, 2.7, 30)] : []),
     foghorn: { volume: mist > 0.4 ? 0.35 + sea.volume * 0.65 : 0, side: sea.side },
+    // Under his roof he does not mind if it rains
+    welding: of('welding', arc),
+    cows: of('cows', 0.35 + day * 0.65),
+    harbour: of('harbour', 0.7 + wind * 0.5),
+    shipyard: of('shipyard', day),
+    traffic: of('traffic', 0.35 + day * 0.65),
+    people: of('people', day * (1 - rain)),
+    furancho: of('furancho', 0.55 + day * 0.45),
+    bagpipe: of('bagpipe', day * (1 - Math.min(1, rain * 2))),
+    stadium: of('stadium', rain < 0.8 ? 0.4 + day * 0.6 : 0),
+    mill: of('mill'),
+    antenna: of('antenna', 0.6 + night * 0.4),
+    salon: of('salon', day),
+    workshop: of('workshop'),
   };
 }

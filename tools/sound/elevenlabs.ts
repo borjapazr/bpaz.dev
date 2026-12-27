@@ -1,0 +1,77 @@
+/**
+ * Whoever makes the sounds: everything that is particular to them is here, and nothing else knows it.
+ * Another one only has to offer the same two functions.
+ *
+ * Effects: https://elevenlabs.io/docs/api-reference/text-to-sound-effects/convert
+ * Music: https://elevenlabs.io/docs/api-reference/music/compose
+ */
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const server = 'https://api.elevenlabs.io/v1';
+const [effectModel, musicModel] = ['eleven_text_to_sound_v3', 'music_v2_5'];
+/** Dollars for each minute, as their page said on 27 December 2026. */
+export const prices = { effect: 0.12, music: 0.15 } as const;
+
+function keyOf(): string {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (key) return key;
+  throw new Error('There is no ELEVENLABS_API_KEY. Put it in `.env`, that Git does not see');
+}
+
+async function ask(path: string, body: unknown): Promise<Buffer> {
+  for (let attempt = 1; ; attempt++) {
+    // One after another: they do not let many at once, and nobody is in a hurry
+    // eslint-disable-next-line no-await-in-loop
+    const response = await fetch(`${server}/${path}`, {
+      method: 'POST',
+      headers: { 'xi-api-key': keyOf(), 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    // eslint-disable-next-line no-await-in-loop
+    if (response.ok) return Buffer.from(await response.arrayBuffer());
+    const isBusy = response.status === 429 || response.status >= 500;
+    if (!isBusy || attempt > 4) {
+      // eslint-disable-next-line no-await-in-loop
+      throw new Error(`${response.status}: ${(await response.text()).slice(0, 400)}`);
+    }
+    // eslint-disable-next-line no-await-in-loop
+    await sleep(attempt * 4000);
+  }
+}
+
+export interface Effect {
+  readonly text: string;
+  readonly seconds: number;
+  readonly close: number;
+  readonly isLoop: boolean;
+}
+
+export const makeEffect = ({ text, seconds, close, isLoop }: Effect): Promise<Buffer> =>
+  ask('sound-generation?output_format=mp3_44100_128', {
+    text,
+    duration_seconds: seconds,
+    prompt_influence: close,
+    loop: isLoop,
+    model_id: effectModel,
+  });
+
+/** A stretch of a piece of music: how long it is, what it has and what it does not. */
+export interface Stretch {
+  readonly text: string;
+  readonly seconds: number;
+  readonly styles: readonly string[];
+  readonly avoid?: readonly string[];
+}
+
+export const makeMusic = (stretches: readonly Stretch[]): Promise<Buffer> =>
+  ask('music?output_format=mp3_48000_192', {
+    model_id: musicModel,
+    composition_plan: {
+      chunks: stretches.map(({ text, seconds, styles, avoid = [] }) => ({
+        text,
+        duration_ms: Math.round(seconds * 1000),
+        positive_styles: styles,
+        negative_styles: avoid,
+      })),
+    },
+  });

@@ -176,6 +176,72 @@ export const createClub: CreateVoice = (studio) => {
   };
 };
 
+/** Eight bars in six by eight, for somebody who plays in the shade of the cathedral. Also ours. */
+const muineira: readonly (readonly (number | null)[])[] = [
+  [67, 72, 74, 76, 74, 72],
+  [74, 71, 67, 74, 76, 77],
+  [76, 72, 76, 79, 77, 76],
+  [74, 71, 74, 67, null, null],
+  [67, 72, 74, 76, 77, 79],
+  [81, 77, 81, 79, 76, 72],
+  [74, 77, 76, 74, 71, 67],
+  [72, 71, 72, 72, null, null],
+];
+/** Bars of music, and bars of silence: whoever listens all day also needs a rest. */
+const muineiraRests = { plays: 16, rests: 14 } as const;
+
+/** A bagpipe: a drone that does not breathe, and a chanter that is always a bit angry. */
+export const createBagpipe: CreateVoice = (studio) => {
+  const { walls, come } = through(studio, 1100, 4200);
+  const half = 60 / 112 / 3;
+  const drone = gainOf(studio, 0);
+  for (const [frequency, loud] of [
+    [130.8, 0.5],
+    [131.2, 0.4],
+    [261.6, 0.16],
+  ] as const) {
+    const reed = new OscillatorNode(studio.context, { type: 'sawtooth', frequency });
+    reed.start();
+    chain(reed, filterOf(studio, 'lowpass', 900), gainOf(studio, loud), drone);
+  }
+  chain(drone, gainOf(studio, 0.16), walls);
+  const chanter = filterOf(studio, 'peaking', 1250, 1.1);
+  chanter.gain.value = 9;
+  chain(chanter, filterOf(studio, 'highpass', 420), gainOf(studio, 0.12), walls);
+  const write = inBars(half * 6, (bar, at) => {
+    const place = bar % (muineiraRests.plays + muineiraRests.rests);
+    if (place === 0) drone.gain.setTargetAtTime(1, at, 0.25);
+    if (place === muineiraRests.plays) drone.gain.setTargetAtTime(0, at, 0.3);
+    if (place >= muineiraRests.plays) return;
+    for (const [index, note] of (muineira[place % muineira.length] ?? []).entries()) {
+      if (note === null) continue;
+      const on = at + index * half;
+      const isLong = (muineira[place % muineira.length] ?? [])[index + 1] === null;
+      // On each beat the finger touches the note above, too fast to be counted
+      if (index % 3 === 0) {
+        play(studio, 'square', { at: on, lasts: 0.045, note: note + 2, loud: 0.7 }, chanter);
+      }
+      play(
+        studio,
+        'square',
+        {
+          at: on + (index % 3 === 0 ? 0.035 : 0),
+          lasts: isLong ? half * 3 : half,
+          note,
+          loud: 0.8,
+        },
+        chanter,
+      );
+    }
+  });
+  return {
+    turn(now, volume) {
+      come(now, volume);
+      write(now);
+    },
+  };
+};
+
 /** The bells that the masks wear round their waist: copper, dry and all at once. */
 export const createCowbells: CreateVoice = (studio) => {
   let next = 0;
