@@ -7,6 +7,7 @@ import { closeUps, frameOf, spotOf } from '../../apps/web/src/blueprint/domain/s
 import { borjaPlace } from '../../apps/web/src/world/domain/life/brothers.ts';
 import { tall } from '../../apps/web/src/world/domain/life/game.ts';
 import { herd } from '../../apps/web/src/world/domain/life/herd.ts';
+import { milkerPlace } from '../../apps/web/src/world/domain/life/milker.ts';
 import { marsPlace, marsTall, wheel } from '../../apps/web/src/world/domain/life/neighbours.ts';
 import { benchPlace, sitterTall } from '../../apps/web/src/world/domain/life/sums.ts';
 
@@ -27,6 +28,7 @@ await writeFile(
       mars: { ...marsPlace, tall: marsTall },
       borja: { ...borjaPlace, tall: tall.borja },
       sums: { ...benchPlace, tall: sitterTall },
+      milker: { ...milkerPlace, tall: milkerPlace.size },
       // Next to him, as when she comes back
       copita: { x: 37.3, y: 4.62, z: 0.95, turn: -0.4, tall: 0.82 },
     },
