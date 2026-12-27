@@ -196,7 +196,9 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     let arrived = 0;
     for (const [index, layer] of layers.entries()) {
       // What is seen first arrives first, also on a slow network. The next two travel meanwhile
-      onTheWay.push(...layers.slice(onTheWay.length, index + 3).map(loadOrSkip));
+      onTheWay.push(
+        ...layers.slice(onTheWay.length, index + 3).map((next) => loadOrSkip(next, sea.material)),
+      );
       // eslint-disable-next-line no-await-in-loop
       const group = await onTheWay[index];
       if (stopped) return;

@@ -2,6 +2,7 @@ import { beyondArea, groundArea } from '@bpaz/map-data';
 import {
   Float32BufferAttribute,
   type Group,
+  type Material,
   Mesh,
   MeshLambertMaterial,
   type MeshStandardMaterial,
@@ -14,6 +15,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import type { Layer } from '../layers.ts';
+import { bakedLight } from './baked-light.ts';
+import { extendMaterial } from './extend-material.ts';
+import { stonePiece, stoneWalls } from './granite.ts';
 import { createRoadMaterial } from './road-material.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -68,7 +72,7 @@ async function groundPicture(name: string): Promise<Texture> {
   return picture;
 }
 
-async function loadLayer({ file, castsShadow }: Layer): Promise<Group> {
+async function loadLayer({ file, castsShadow }: Layer, water: Material): Promise<Group> {
   const [{ scene }, picture] = await Promise.all([
     loader.loadAsync(`/world/${file}.glb`),
     file === 'ground' || file === 'beyond' ? groundPicture(file) : null,
@@ -79,12 +83,18 @@ async function loadLayer({ file, castsShadow }: Layer): Promise<Group> {
     if (picture) {
       layPicture(object, file === 'ground' ? groundArea : beyondArea);
       object.material = new MeshLambertMaterial({ map: picture });
+      if (file === 'ground') extendMaterial(object.material, [stoneWalls]);
     } else if (object.geometry.hasAttribute('_road')) {
       object.material = createRoadMaterial();
     } else if (file === 'rivers') {
-      object.material = new MeshLambertMaterial({ color: '#2f9bb5' });
+      object.material = water;
     } else {
+      const extensions = [
+        ...(object.material.name === 'rock' ? [stonePiece] : []),
+        ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
+      ];
       object.material = plainMaterial(object.material);
+      extendMaterial(object.material, extensions);
     }
     object.castShadow = castsShadow;
     object.receiveShadow = true;
@@ -93,9 +103,9 @@ async function loadLayer({ file, castsShadow }: Layer): Promise<Group> {
 }
 
 /** Networks fail: each layer gets a second chance, and then the world goes on without it. */
-export async function loadOrSkip(layer: Layer): Promise<Group | null> {
+export async function loadOrSkip(layer: Layer, water: Material): Promise<Group | null> {
   try {
-    return await loadLayer(layer).catch(() => loadLayer(layer));
+    return await loadLayer(layer, water).catch(() => loadLayer(layer, water));
   } catch (error) {
     console.warn(`The world goes on without ${layer.file}`, error);
     return null;
