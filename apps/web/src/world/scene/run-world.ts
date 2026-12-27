@@ -2,7 +2,6 @@ import type { PlaceId } from '@bpaz/contracts';
 import { type CameraView, fieldOfView, overview, placesOnMap, type Views } from '@bpaz/map-data';
 import {
   DirectionalLight,
-  Fog,
   type Group,
   HemisphereLight,
   PCFShadowMap,
@@ -21,10 +20,12 @@ import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters
 import { nearestPlace } from '../domain/nearest-place.ts';
 import { createPace } from '../domain/pace.ts';
 import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
+import { createBeam } from './beam.ts';
 import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
+import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
-import { moods } from './moods.ts';
+import { createRain } from './rain.ts';
 import { createSea } from './sea.ts';
 import { createSky } from './sky.ts';
 import { createHelm } from './steer.ts';
@@ -41,12 +42,15 @@ interface Options {
   readonly onExplore: () => void;
   /** On every drawing in which the camera has moved. Away means not in the general view. */
   readonly onView: (view: CameraView, isAway: boolean) => void;
+  /** The hour and the weather of the map, each time they are others. */
+  readonly onSky: (now: SkyNow) => void;
   /** Built in front of the visitor, on top of the drawing. Null to find it already there. */
   readonly building: Building | null;
 }
 
 /** What the entrance needs from the page. */
 export interface Building {
+  readonly hour: number;
   readonly drawing: Drawing;
   readonly letters: readonly LetterRoom[];
   readonly onBuilders: (poses: readonly BuilderPose[], letters: readonly FlyingLetter[]) => void;
@@ -73,6 +77,8 @@ export interface Steering {
 
 export interface World {
   readonly steering: Steering;
+  /** Another hour or another weather. With null, the ones of Galicia now. */
+  chooseSky(choice: Partial<SkyChoice>): void;
   /** Gets to the end of the entrance at once. */
   skip(): void;
   /** To a place. Without one, back to where the visitor was before going to it. */
@@ -91,6 +97,7 @@ const noWorld: World = {
     lookAt: nothing,
     flip: nothing,
   },
+  chooseSky: nothing,
   skip: nothing,
   goTo: nothing,
   goToOverview: nothing,
@@ -110,6 +117,7 @@ export function runWorld({
   onPlace,
   onExplore,
   onView,
+  onSky,
   building,
 }: Options): World {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -137,6 +145,8 @@ export function runWorld({
   const isBuilding = building !== null;
   const sky = createSky(isBuilding);
   const sea = createSea(isBuilding);
+  const beam = createBeam();
+  const rain = createRain();
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
   Object.assign(sun.shadow.camera, {
@@ -150,7 +160,16 @@ export function runWorld({
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.12;
   sun.target.position.set(18, 0, -4);
-  scene.add(sky.mesh, sea.mesh, sun, sun.target, ambient);
+  scene.add(sky.mesh, sea.mesh, beam.mesh, rain.lines, sun, sun.target, ambient);
+  const hours = createHours({
+    scene,
+    sun,
+    ambient,
+    nightMaterials,
+    painted: [sky, sea, beam, rain],
+    calm,
+    onSky,
+  });
 
   const isTall = () => canvas.clientHeight > canvas.clientWidth && canvas.clientWidth <= 760;
   const viewOf = (views: Views) => (isTall() ? views.tall : views.wide);
@@ -198,24 +217,13 @@ export function runWorld({
   let changed = true;
   let shadowsAreOld = true;
 
+  /** What a piece that has just arrived does not know yet: how much light there is. */
   function paint(): void {
     changed = true;
-    const isNight = document.documentElement.dataset['theme'] === 'dark';
-    const mood = moods[isNight ? 'dark' : 'light'];
-    sun.color.set(mood.sunColour);
-    sun.intensity = mood.sunPower;
-    sun.position.fromArray(mood.sun).add(sun.target.position);
-    ambient.color.set(mood.skyLight);
-    ambient.groundColor.set(mood.groundLight);
-    ambient.intensity = mood.ambientPower;
-    scene.fog = new Fog(mood.skyLow, 320, 1150);
-    sky.paint(mood);
-    sea.paint(mood);
-    for (const { group, only } of timed) group.visible = (only === 'night') === isNight;
-    for (const [material, glow] of nightMaterials) {
-      material.emissiveIntensity = mood.nightLights * glow;
-    }
     shadowsAreOld = true;
+    hours.repaint();
+    const isNight = hours.mood.night > 0.5;
+    for (const { group, only } of timed) group.visible = (only === 'night') === isNight;
   }
 
   let covered: Cover = { top: 0, right: 0, bottom: 0 };
@@ -257,7 +265,10 @@ export function runWorld({
         onBuilders: building.onBuilders,
       })
     : null;
+  // They build by day or by night, as the page is. The real hour comes with the light
+  if (building) hours.choose({ hour: building.hour, weather: 'clear' });
   function finishEntrance(): void {
+    hours.choose({ hour: null, weather: null });
     entrance?.finish();
     entrance = null;
     helm.flyTo(viewFor(undefined), true);
@@ -282,6 +293,8 @@ export function runWorld({
     if (landing.length !== pieces) shadowsAreOld = true;
   }
 
+  const lookedAt = new Vector3();
+  let isSimple = false;
   let stopped = false;
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
@@ -289,11 +302,23 @@ export function runWorld({
     last = now;
     // After a pause things go on from where they were. A machine that cannot keep up jumps instead
     const elapsed = Math.min(pace.overwhelmed ? 2 : 0.1, passed);
+    if (pace.overwhelmed && !isSimple) {
+      isSimple = true;
+      sky.simplify();
+    }
+    const light = hours.update(elapsed);
+    if (light.changed) {
+      changed = true;
+      const isNight = hours.mood.night > 0.5;
+      for (const { group, only } of timed) group.visible = (only === 'night') === isNight;
+    }
+    if (light.shadows) shadowsAreOld = true;
     if (entrance) {
       // A stall must not be a jump. And whoever cannot see it step by step is taken to the end
       if (pace.overwhelmed && complete) finishEntrance();
       else {
         entrance.advance(Math.min(0.05, passed));
+        if (entrance.isLit) hours.choose({ hour: null, weather: null });
         if (entrance.isOver) finishEntrance();
       }
       changed = true;
@@ -316,7 +341,11 @@ export function runWorld({
     }
     sky.mesh.position.copy(camera.position);
     if (!calm) {
-      sea.move(now / 1000);
+      const seconds = now / 1000;
+      sky.move(seconds);
+      beam.move(seconds);
+      rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
+      sea.move(seconds);
       copita?.run(now / 1000);
     }
     // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
@@ -388,8 +417,6 @@ export function runWorld({
 
   const size = new ResizeObserver(resize);
   size.observe(canvas);
-  const theme = new MutationObserver(paint);
-  theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
   paint();
   resize();
   tell();
@@ -409,6 +436,10 @@ export function runWorld({
       flip() {
         helm.flyTo(flipView(helm.view));
       },
+    },
+    chooseSky(choice) {
+      hours.choose(choice);
+      changed = true;
     },
     skip() {
       entrance?.skip();
@@ -436,7 +467,6 @@ export function runWorld({
       entrance?.finish();
       renderer.setAnimationLoop(null);
       size.disconnect();
-      theme.disconnect();
       helm.stop();
       nightMaterials.clear();
       renderer.dispose();

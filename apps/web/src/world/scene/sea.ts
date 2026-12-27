@@ -112,16 +112,16 @@ export function createSea(isBuilding: boolean): {
       #endif
     }`,
   });
-  const mesh = new Mesh(new PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), material);
+  const mesh = new Mesh(new PlaneGeometry(5600, 5600).rotateX(-Math.PI / 2), material);
   mesh.renderOrder = 1;
   return {
     mesh,
     material,
-    paint({ sea, seaShine, seaFoam, sun }) {
-      material.uniforms['deep']?.value.set(sea);
-      material.uniforms['shine']?.value.set(seaShine);
-      material.uniforms['foam']?.value.set(seaFoam);
-      material.uniforms['sun']?.value.fromArray(sun).normalize();
+    paint({ sea, seaShine, seaFoam, sunInSky }) {
+      material.uniforms['deep']?.value.copy(sea);
+      material.uniforms['shine']?.value.copy(seaShine);
+      material.uniforms['foam']?.value.copy(seaFoam);
+      material.uniforms['sun']?.value.copy(sunInSky);
     },
     move(seconds) {
       const clock = material.uniforms['seconds'];

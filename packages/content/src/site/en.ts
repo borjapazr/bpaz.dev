@@ -193,6 +193,23 @@ export const site: SiteText = {
       previous: 'Previous',
       leave: 'Leave the tour',
     },
+    sky: {
+      label: (hour, weather) => `It is ${hour} on the map. ${weather}`,
+      title: 'The sky',
+      real: 'The time in Galicia, right now. The weather is made up, but the same for everybody.',
+      chosen: 'You have changed it.',
+      hour: 'Hour',
+      weather: 'Weather',
+      weathers: {
+        clear: 'Clear',
+        clouds: 'Clouds',
+        drizzle: 'Drizzle',
+        rain: 'Rain',
+        fog: 'Fog',
+        storm: 'Storm',
+      },
+      now: 'Back to now',
+    },
     entrance: {
       label: 'Five agents build Galicia on top of the drawing',
       skip: 'Skip',

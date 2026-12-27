@@ -1,9 +1,22 @@
 import { placeTexts, siteTexts } from '@bpaz/content';
-import { placeIdSchema, readTour } from '@bpaz/contracts';
+import {
+  type MomentOfDay,
+  momentSchema,
+  placeIdSchema,
+  readTour,
+  type WeatherId,
+  weatherIdSchema,
+} from '@bpaz/contracts';
 import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
+
+interface WorldSearch {
+  tour?: string;
+  moment?: MomentOfDay;
+  weather?: WeatherId;
+}
 
 /** Every place has an address, and its text is in the HTML even if the 3D never arrives. */
 export const Route = createFileRoute('/$locale/world/{-$place}')({
@@ -15,8 +28,17 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       return { place: known.data };
     },
   },
-  validateSearch: ({ tour }: Record<string, unknown>): { tour?: string } =>
-    typeof tour === 'string' ? { tour } : {},
+  validateSearch: ({ tour, moment, weather }: Record<string, unknown>): WorldSearch => {
+    const sky = {
+      moment: momentSchema.safeParse(moment).data,
+      weather: weatherIdSchema.safeParse(weather).data,
+    };
+    return {
+      ...(typeof tour === 'string' ? { tour } : {}),
+      ...(sky.moment ? { moment: sky.moment } : {}),
+      ...(sky.weather ? { weather: sky.weather } : {}),
+    };
+  },
   head: ({ params }) => {
     const place = params.place && placeTexts[params.locale][params.place];
     const { title, lead } = siteTexts[params.locale].world;
@@ -32,8 +54,8 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
 
 function World() {
   const { place } = Route.useParams();
-  const { tour } = Route.useSearch();
+  const { tour, moment, weather } = Route.useSearch();
   // The page was written without knowing about tours, so the first drawing has to agree with it
   const stops = useHydrated() ? readTour(tour) : null;
-  return <WorldPage place={place} tour={stops} />;
+  return <WorldPage place={place} tour={stops} moment={moment} weather={weather} />;
 }

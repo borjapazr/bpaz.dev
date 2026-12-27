@@ -3,7 +3,7 @@ import { overview } from '@bpaz/map-data';
 import { describe, expect, it, test } from 'vitest';
 
 import { layers } from '../../layers.ts';
-import { cameraPosition } from '../camera.ts';
+import { cameraPosition, isSameView } from '../camera.ts';
 import { posesAt } from './builder-paths.ts';
 import { builders } from './builders.ts';
 import { lettersAt } from './flying-letters.ts';
@@ -122,10 +122,7 @@ describe('the camera of the entrance', () => {
   it('leaves the sheet without a jump and ends in the general view', () => {
     expect(offTheSheet(moments.leavesTheSheet)).toBe(0);
     expect(viewDuring(0, overview.wide, false)).toMatchObject({ x: sheetView.x, azimuth: -0.62 });
-    const { distance, ...goal } = overview.wide;
-    const end = viewDuring(moments.end, overview.wide, false);
-    expect(end).toMatchObject(goal);
-    expect(end.distance).toBeCloseTo(distance);
+    expect(isSameView(viewDuring(moments.end, overview.wide, false), overview.wide)).toBe(true);
     const steps = Array.from({ length: 600 }, (_, frame) => {
       const [one, other] = [frame / 65, (frame + 1) / 65].map((clock) =>
         cameraPosition(viewDuring(clock, overview.wide, false)),

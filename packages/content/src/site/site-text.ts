@@ -1,4 +1,4 @@
-import type { BuiltId, Page, PlaceId } from '@bpaz/contracts';
+import type { BuiltId, Page, PlaceId, WeatherId } from '@bpaz/contracts';
 
 /** What a source can be. It is the first half of its id: `place:vigo`. */
 export type SourceKind = 'article' | 'place' | 'stage' | 'project' | 'tool' | 'fact' | 'making';
@@ -100,6 +100,17 @@ export interface SiteText {
       readonly next: string;
       readonly previous: string;
       readonly leave: string;
+    };
+    /** The hour and the weather of the map. */
+    readonly sky: {
+      readonly label: (hour: string, weather: string) => string;
+      readonly title: string;
+      readonly real: string;
+      readonly chosen: string;
+      readonly hour: string;
+      readonly weather: string;
+      readonly weathers: Readonly<Record<WeatherId, string>>;
+      readonly now: string;
     };
     /** Five agents build the map in front of the visitor, the first time. */
     readonly entrance: {

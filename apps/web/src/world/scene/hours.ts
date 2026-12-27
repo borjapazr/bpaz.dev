@@ -1,0 +1,170 @@
+import type { MomentOfDay, WeatherId } from '@bpaz/contracts';
+import {
+  type DirectionalLight,
+  Fog,
+  type HemisphereLight,
+  type MeshLambertMaterial,
+  type Scene,
+  Vector3,
+} from 'three';
+
+import { type Daylight, daylightOf, galicianTime, lightAt, moonPhase } from '../domain/hours.ts';
+import { weatherOf, weathers } from '../domain/weather.ts';
+import { createMood, type Moment, type Mood, paintMood } from './moods.ts';
+
+/** What somebody has chosen. Without a choice, it is the hour and the weather of Galicia. */
+interface Chosen {
+  readonly hour: number | null;
+  readonly weather: WeatherId | null;
+}
+
+/** An hour can also be asked for by its name, which depends on when the sun comes up today. */
+export interface SkyChoice extends Chosen {
+  readonly moment: MomentOfDay;
+}
+
+function hourOf(moment: MomentOfDay, { rises, sets }: Daylight): number {
+  return { sunrise: rises + 0.35, midday: 13, sunset: sets - 0.4, night: 23 }[moment];
+}
+
+export interface SkyNow {
+  readonly hour: number;
+  readonly weather: WeatherId;
+  readonly isReal: boolean;
+  readonly daylight: Daylight;
+}
+
+interface Options {
+  readonly scene: Scene;
+  readonly sun: DirectionalLight;
+  readonly ambient: HemisphereLight;
+  readonly nightMaterials: ReadonlyMap<MeshLambertMaterial, number>;
+  readonly painted: readonly { paint(mood: Mood): void }[];
+  readonly calm: boolean;
+  readonly onSky: (now: SkyNow) => void;
+}
+
+export interface Hours {
+  readonly mood: Mood;
+  /** Changes on their own, such as the first light, take some seconds. */
+  choose(choice: Partial<SkyChoice>): void;
+  /** Moves the light on. Says if something has to be drawn, and if the shadows are old. */
+  update(elapsed: number): { readonly changed: boolean; readonly shadows: boolean };
+  /** Everything at its place now, such as when a piece arrives. */
+  repaint(): void;
+}
+
+const names = [
+  'day',
+  'gold',
+  'pink',
+  'course',
+  'nightCourse',
+  'cloud',
+  'rain',
+  'mist',
+  'wind',
+] as const;
+type Changing = Record<(typeof names)[number], number>;
+
+/** The light of the map: what hour it is, what the sky is like, and how both change. */
+export function createHours({
+  scene,
+  sun,
+  ambient,
+  nightMaterials,
+  painted,
+  calm,
+  onSky,
+}: Options): Hours {
+  const mood = createMood();
+  const fog = new Fog(0, 320, 1150);
+  scene.fog = fog;
+  let choice: Chosen = { hour: null, weather: null };
+  let now: (Changing & { moon: number }) | null = null;
+  let told = '';
+  let sinceAsked = Number.POSITIVE_INFINITY;
+  let goal = read();
+  const shadowsFrom = new Vector3();
+
+  function read(): Moment {
+    const time = galicianTime(new Date());
+    const hour = choice.hour ?? time.hour;
+    const weather = choice.weather ?? weatherOf(time.day, hour);
+    const daylight = daylightOf(time.day, time.offset);
+    const said = `${hour.toFixed(2)} ${weather} ${choice.hour === null && choice.weather === null}`;
+    if (said !== told) {
+      told = said;
+      onSky({
+        hour,
+        weather,
+        isReal: choice.hour === null && choice.weather === null,
+        daylight,
+      });
+    }
+    return {
+      ...lightAt(hour, daylight),
+      ...weathers[weather],
+      moon: moonPhase(time.day, hour),
+    };
+  }
+
+  function apply(): void {
+    if (!now) return;
+    paintMood(mood, now);
+    sun.color.copy(mood.sunColour);
+    sun.intensity = mood.sunPower;
+    sun.position.copy(mood.sun).add(sun.target.position);
+    ambient.color.copy(mood.skyLight);
+    ambient.groundColor.copy(mood.groundLight);
+    ambient.intensity = mood.ambientPower;
+    fog.color.copy(mood.haze);
+    fog.near = mood.fogNear;
+    fog.far = mood.fogFar;
+    for (const one of painted) one.paint(mood);
+    for (const [material, glow] of nightMaterials) {
+      material.emissiveIntensity = mood.nightLights * glow;
+    }
+  }
+
+  return {
+    mood,
+    choose({ moment, ...next }) {
+      choice = { ...choice, ...next };
+      if (moment) {
+        const { day, offset } = galicianTime(new Date());
+        choice = { ...choice, hour: hourOf(moment, daylightOf(day, offset)) };
+      }
+      goal = read();
+    },
+    update(elapsed) {
+      sinceAsked += elapsed;
+      // The real hour goes on alone, and nobody can see it move
+      if (sinceAsked > 20) {
+        sinceAsked = 0;
+        goal = read();
+      }
+      if (now === null || calm) {
+        const isNew = now === null || names.some((name) => now?.[name] !== goal[name]);
+        now = { ...goal };
+        if (isNew) apply();
+        return { changed: isNew, shadows: isNew };
+      }
+      const amount = 1 - Math.exp(-elapsed * 2.4);
+      let difference = 0;
+      for (const name of names) {
+        const step = (goal[name] - now[name]) * amount;
+        difference = Math.max(difference, Math.abs(goal[name] - now[name]));
+        now[name] += step;
+      }
+      if (difference < 0.0008) return { changed: false, shadows: false };
+      now.moon = goal.moon;
+      apply();
+      // Shadows draw the whole map again: only when the sun has really moved
+      const shadows = shadowsFrom.angleTo(mood.sun) > 0.012;
+      if (shadows) shadowsFrom.copy(mood.sun);
+      return { changed: true, shadows };
+    },
+    repaint: apply,
+  };
+}

@@ -66,6 +66,8 @@ interface Options {
 
 export interface Entrance {
   readonly isOver: boolean;
+  /** The lighthouse is on, and its light brings the hour that it really is. */
+  readonly isLit: boolean;
   prepare(layer: Group): void;
   /** Moves everything on and leaves the camera where it has to be. */
   advance(elapsed: number): void;
@@ -205,6 +207,9 @@ export function createEntrance({
   return {
     get isOver() {
       return clock.now >= moments.end;
+    },
+    get isLit() {
+      return clock.now >= moments.ignite;
     },
     prepare(layer) {
       timeLayer(layer, map);

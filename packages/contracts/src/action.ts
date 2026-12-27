@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { localeSchema } from './locale.ts';
 import { placeIdSchema } from './place-id.ts';
+import { momentSchema, weatherIdSchema } from './weather.ts';
 
 /**
  * Everything that can be done on the site, defined once.
@@ -30,7 +31,14 @@ export const actionSchema = z.discriminatedUnion('type', [
     .describe('Takes the visitor through several places of the map, one after another'),
   z
     .object({ type: z.literal('set-theme'), theme: z.enum(['light', 'dark']) })
-    .describe('Changes between the light and the dark theme'),
+    .describe('Changes the page between light and dark. On the map, between day and night'),
+  z
+    .object({
+      type: z.literal('set-sky'),
+      moment: momentSchema.nullable(),
+      weather: weatherIdSchema.nullable(),
+    })
+    .describe('Changes the hour or the weather of the map. Null for what stays as it is'),
   z
     .object({ type: z.literal('set-language'), language: localeSchema })
     .describe('Changes the language of the site'),

@@ -2,6 +2,7 @@ import {
   type Action,
   type Locale,
   locales,
+  toInternalPath,
   toPublicPath,
   tourOf,
   writeTour,
@@ -20,6 +21,15 @@ export function addressOfAction(action: Action, locale: Locale, pathname: string
       const stops = tourOf(action.stops);
       if (!stops) return toPublicPath(`/${locale}/world`);
       return `${toPublicPath(`/${locale}/world/${stops[0]}`)}?tour=${writeTour(stops)}`;
+    }
+    case 'set-sky': {
+      // The sky is over the map. Whoever is already there stays where they are
+      const isThere = toInternalPath(pathname).split('/')[2] === 'world';
+      const wanted = Object.entries({ moment: action.moment, weather: action.weather });
+      const search = new URLSearchParams(
+        wanted.flatMap(([name, value]) => (value === null ? [] : [[name, value]])),
+      );
+      return `${isThere ? pathname : toPublicPath(`/${locale}/world`)}?${search}`;
     }
     case 'set-language':
       return toPublicPath(pathname.replace(languageOfThePath, `/${action.language}`));

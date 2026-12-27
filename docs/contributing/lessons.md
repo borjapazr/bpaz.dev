@@ -83,6 +83,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Looks
 
+- **If nobody can see the sky, there is no sky.** The new clouds were there and the general view did not show them: it looked too much from above. Three degrees less and a bit higher, and the map has a horizon. _When something new is not seen, look at the camera before touching the thing._
+- **At dusk the light is warm because the shade is cold.** Painting everything orange gives brown.
+
 - **Two surfaces in the same plane flicker**, and only from some distances.
 - **Everything baked for the distance must be checked from the distance.** People carried open umbrellas in the sun because they were baked that way.
 - **Real plans beat memory.** The Inditex campus was turned 90° for several versions until it was compared with OpenStreetMap.
