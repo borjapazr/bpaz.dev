@@ -1,6 +1,6 @@
 .reading {
   display: grid;
-  grid-template-columns: minmax(0, 704px) 220px;
+  grid-template-columns: minmax(0, 704px) minmax(220px, 1fr);
   gap: 44px;
   align-items: start;
 }
@@ -126,11 +126,27 @@
   clip-path: inset(50%);
 }
 
-.contents {
+.beside {
   position: sticky;
   top: 46px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 46px - var(--bar-room));
   margin-block-start: 46px;
+  pointer-events: none;
+}
+
+/* What is left under the index is for the buoy */
+.room {
+  flex: 1;
+}
+
+.contents {
+  box-sizing: border-box;
+  width: 220px;
   padding: 16px 18px 18px;
+  overflow-y: auto;
+  pointer-events: auto;
   font-size: 15.5px;
   line-height: 1.35;
   background: var(--paper-raised);
@@ -167,7 +183,7 @@
     grid-template-columns: minmax(0, 704px);
   }
 
-  .contents {
+  .beside {
     display: none;
   }
 }

@@ -62,7 +62,10 @@ export function drawingOf(show: Show, locale: Locale, options: LibraryOptions): 
       return stops && { component: 'Tour', stops: stopsIn(locale, stops) };
     }
     case 'projects':
-      return { component: 'Links', links: [...about.projects] };
+      return {
+        component: 'Links',
+        links: about.projects.map(({ title, href, text }) => ({ title, href, text })),
+      };
     case 'toolbox':
       return { component: 'Toolbox', tools: [...about.tools] };
     case 'articles': {

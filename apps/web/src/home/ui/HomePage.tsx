@@ -9,7 +9,7 @@ import { TracedName } from './TracedName.tsx';
 
 import styles from './HomePage.module.css';
 
-/** `data-view` tells the drawing behind which part of the map each section is about. */
+/** `data-view` and `data-spots` tell the drawing behind what each text is about: `blueprint/page.ts`. */
 export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[] }>) {
   const locale = useLocale();
   const { home } = useSiteText();
@@ -52,9 +52,9 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
 
       <section className={styles['section']} data-side="end" data-view="hillfort">
         <h2>{home.curiosity}</h2>
-        <ul className={styles['facts']}>
+        <ul className={styles['facts']} data-spots="point">
           {home.facts.map((fact) => (
-            <li key={fact.year}>
+            <li key={fact.year} data-spot={fact.place}>
               <Link to="/$locale/world/{-$place}" params={{ locale, place: fact.place }}>
                 <span className={styles['year']}>{fact.year}</span>
                 <strong>{fact.title}</strong>

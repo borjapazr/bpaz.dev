@@ -25,10 +25,13 @@
   background: var(--paper);
   border: 4px solid var(--ink);
   border-radius: 50%;
+  transition: background 0.4s;
   content: '';
 }
 
-.stages li[data-current='true']::before {
+/* One lamp is lit: the stage that is being read or, before reading any, where he is now */
+.stages li[data-lit]::before,
+.stages:not(:has([data-lit])) li[data-current='true']::before {
   background: var(--sun);
 }
 

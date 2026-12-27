@@ -1,4 +1,5 @@
 import { type Point, sheet } from './sheet.ts';
+import type { Spot } from './spots.ts';
 
 /** Which part of the sheet is in front, how close, and how much paper covers each side. */
 export interface View {
@@ -9,6 +10,8 @@ export interface View {
   readonly veilEnd: number;
   /** On a phone, how much the drawing keeps to the window that the page opens for it. */
   readonly window: number;
+  /** On a computer, how much the focus goes to the middle of what the page leaves free. */
+  readonly room: number;
   /** How much the drawing has the screen for itself, with no page on top. */
   readonly alone: number;
 }
@@ -19,36 +22,30 @@ export const viewNames = [
   'hillfort',
   'arteixo',
   'lighthouse',
-  'buoys',
+  'offing',
   'land',
   'stage',
 ] as const;
 export type ViewName = (typeof viewNames)[number];
 
+const textAtStart = { veilStart: 1, veilEnd: 0, window: 0, room: 0, alone: 0 } as const;
+
 export const views: Record<ViewName, View> = {
-  overview: { focus: { x: 1000, y: 500 }, zoom: 1, veilStart: 1, veilEnd: 0, window: 1, alone: 0 },
-  sea: { focus: { x: 560, y: 470 }, zoom: 1.5, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
-  hillfort: {
-    focus: { x: 1330, y: 560 },
-    zoom: 1.75,
-    veilStart: 0,
-    veilEnd: 1,
-    window: 0,
-    alone: 0,
-  },
-  arteixo: { focus: { x: 1010, y: 350 }, zoom: 1.8, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
-  lighthouse: {
-    focus: { x: 850, y: 560 },
-    zoom: 2.1,
-    veilStart: 1,
-    veilEnd: 0,
-    window: 0,
-    alone: 0,
-  },
-  buoys: { focus: { x: 480, y: 480 }, zoom: 1.9, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
-  land: { focus: { x: 1300, y: 370 }, zoom: 1.45, veilStart: 1, veilEnd: 0, window: 0, alone: 0 },
-  stage: { focus: { x: 1000, y: 490 }, zoom: 1, veilStart: 0, veilEnd: 0, window: 0, alone: 1 },
+  overview: { ...textAtStart, focus: { x: 1000, y: 500 }, zoom: 1, window: 1 },
+  sea: { ...textAtStart, focus: { x: 560, y: 470 }, zoom: 1.5 },
+  hillfort: { ...textAtStart, focus: { x: 1330, y: 560 }, zoom: 1.75, veilStart: 0, veilEnd: 1 },
+  arteixo: { ...textAtStart, focus: { x: 1010, y: 350 }, zoom: 1.8 },
+  lighthouse: { ...textAtStart, focus: { x: 850, y: 560 }, zoom: 2.1 },
+  // Every buoy, with the lighthouse at the end
+  offing: { ...textAtStart, focus: { x: 575, y: 485 }, zoom: 1.08, room: 1 },
+  land: { ...textAtStart, focus: { x: 1300, y: 370 }, zoom: 1.45, room: 1 },
+  stage: { ...textAtStart, focus: { x: 1000, y: 490 }, zoom: 1, veilStart: 0, alone: 1 },
 };
+
+/** The same page looking at something in particular. */
+export function viewOfSpot({ at, zoom }: Pick<Spot, 'at' | 'zoom'>, page: View): View {
+  return { ...page, focus: at, zoom, room: 1 };
+}
 
 export function isViewName(value: string | undefined): value is ViewName {
   return viewNames.some((name) => name === value);
@@ -61,6 +58,7 @@ export function mixViews(from: View, to: View, amount: number): View {
   const t = smooth(Math.min(1, Math.max(0, amount)));
   return {
     window: mix(from.window, to.window, t),
+    room: mix(from.room, to.room, t),
     alone: mix(from.alone, to.alone, t),
     focus: { x: mix(from.focus.x, to.focus.x, t), y: mix(from.focus.y, to.focus.y, t) },
     // Zoom is a proportion: mixing it as such keeps the speed even
@@ -104,6 +102,15 @@ export interface Opening {
   readonly height: number;
 }
 
+/** What the page leaves free for the drawing, on the screen, and how it is reached. */
+export interface Free {
+  /** Only on a phone. */
+  readonly opening: Opening | null;
+  /** The middle of the free side. Only on a computer. */
+  readonly room: Point | null;
+}
+const nothingFree: Free = { opening: null, room: null };
+
 /** What has to fit in the opening, on the sheet: from the lighthouse to the cathedral. */
 const throughTheWindow = { focus: { x: 1090, y: 415 }, width: 760, height: 400 } as const;
 
@@ -129,9 +136,9 @@ export function placeSheet(
   width: number,
   height: number,
   view: View,
-  opening: Opening | null = null,
+  free: Free = nothingFree,
 ): Placement {
-  const page = placeUnderPage(width, height, view, opening);
+  const page = placeUnderPage(width, height, view, free);
   if (view.alone === 0) return page;
   const alone = placeAlone(width, height);
   return {
@@ -145,13 +152,15 @@ function placeUnderPage(
   width: number,
   height: number,
   view: View,
-  opening: Opening | null,
+  { opening, room }: Free,
 ): Placement {
   const wide = width > 760;
   const fit = wide ? Math.min(2, Math.max(0.9, (1.55 * height) / width)) : 1.75;
   const scale = (height / fit / sheet.height) * view.zoom;
-  const anchorX = wide ? width * (0.5 + 0.14 * (view.veilStart - view.veilEnd)) : width / 2;
-  const anchorY = height * (wide ? 0.5 : 0.74);
+  const side = wide ? width * (0.5 + 0.14 * (view.veilStart - view.veilEnd)) : width / 2;
+  const middle = height * (wide ? 0.5 : 0.74);
+  const anchorX = wide && room ? mix(side, room.x, view.room) : side;
+  const anchorY = wide && room ? mix(middle, room.y, view.room) : middle;
   if (wide || !opening) {
     return { scale, x: anchorX - view.focus.x * scale, y: anchorY - view.focus.y * scale };
   }

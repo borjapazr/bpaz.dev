@@ -11,9 +11,9 @@ export function ArticleList({ articles }: Readonly<{ articles: readonly ArticleS
   const { writing } = useSiteText();
   if (articles.length === 0) return <p>{writing.empty}</p>;
   return (
-    <ul className={styles['list']}>
+    <ul className={styles['list']} data-spots="light">
       {articles.map((article) => (
-        <li key={article.slug}>
+        <li key={article.slug} data-spot={`buoy-${article.emblem}`}>
           <Link to="/$locale/writing/$slug" params={{ locale, slug: article.slug }}>
             <Emblem name={article.emblem} />
             <strong lang={article.locale}>{article.title}</strong>
