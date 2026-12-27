@@ -91,6 +91,7 @@ export function createNeighbours(file: Group, isStill: boolean): Moving {
   boat.add(new Mesh(shapeOf(file, 'move_sil'), skin), wake);
   boat.name = 'sil';
   const surfers = new InstancedMesh(shapeOf(file, 'move_surfer'), skin, surferCount);
+  surfers.name = 'surfers';
   surfers.frustumCulled = false;
   const match = createMatch();
   const place = new Object3D();

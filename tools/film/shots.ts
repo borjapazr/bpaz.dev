@@ -1,6 +1,8 @@
 import { cameraPosition } from '../../apps/web/src/world/domain/camera.ts';
 import { bikeAt } from '../../apps/web/src/world/domain/life/flight.ts';
 import { ballAt, court } from '../../apps/web/src/world/domain/life/game.ts';
+import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedboat.ts';
+import { arcAt } from '../../apps/web/src/world/domain/life/welder.ts';
 import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
 import { type Asking, askJen } from './jen.ts';
 import type { Key, Place, Rig } from './rig.ts';
@@ -8,7 +10,7 @@ import type { FilmPage, Opening } from './set.ts';
 
 /**
  * The script of the trailer. Everything falls on a grid of 120 beats a minute, so half a second is a
- * beat and every cut is on one of them. The music, in `score.py`, has the same grid.
+ * beat and every cut is on one of them. The music is asked for with the same grid: see `music.ts`.
  */
 export interface Shot {
   readonly name: string;
@@ -91,6 +93,7 @@ async function until(
   film: FilmPage,
   who: readonly string[],
   isThere: (place: Place, ahead: Place) => boolean,
+  every = 0.25,
 ): Promise<string> {
   for (let tries = 0; tries < 400; tries++) {
     // eslint-disable-next-line no-await-in-loop
@@ -101,7 +104,7 @@ async function until(
     );
     if (found >= 0) return who[found] ?? '';
     // eslint-disable-next-line no-await-in-loop
-    await film.wait(0.25);
+    await film.wait(every);
   }
   throw new Error(`${who[0] ?? 'Nobody'} never got there`);
 }
@@ -113,6 +116,34 @@ const takeTheTorc = (seconds: number) => async (film: FilmPage) => {
   await film.press(-26.45, 5.3, 19.75);
   await film.wait(seconds);
 };
+
+const isGone = ([x, , z]: Place) => Math.hypot(x - mooring.x, z - mooring.z) > 0.3;
+/** The boat with the empanada leaves, and so many seconds of its race go by. */
+const takeTheBoat = (seconds: number) => async (film: FilmPage) => {
+  await at(11.5, [mooring.x, 1, mooring.z])(film);
+  await film.standAt([-43, 3, 33]);
+  await film.press(mooring.x, 0.4, mooring.z);
+  await until(film, ['speedboat'], isGone, 0.05);
+  const race = createRace(16);
+  let gone = 0;
+  while (race.metresAt(gone) < 0.35) gone += 0.02;
+  await film.wait(seconds - gone);
+};
+
+/** Waits until who welds begins a stretch that lasts for the whole shot. */
+async function untilHeWelds(film: FilmPage, seconds: number): Promise<void> {
+  const isWelding = (now: number) =>
+    Array.from({ length: 12 }, (_, index) => arcAt(now + (index / 11) * seconds)).every(
+      (power) => power > 0.2,
+    );
+  for (let tries = 0; tries < 400; tries++) {
+    // eslint-disable-next-line no-await-in-loop
+    const now = await film.page.evaluate(() => performance.now() / 1000);
+    if (isWelding(now)) return;
+    // eslint-disable-next-line no-await-in-loop
+    await film.wait(0.1);
+  }
+}
 
 /** Along the hill: how far from its middle each letter of the name is. */
 const letter = (metres: number): Place => [-1.1 + metres * 0.955, 10.4, -55.7 + metres * 0.296];
@@ -300,6 +331,25 @@ const country: readonly Shot[] = [
     },
   },
   {
+    // Behind it and beside it, until the first wave takes it out of the water
+    name: 'speedboat',
+    seconds: 2.5,
+    path: world('secret=speedboat'),
+    opening: day,
+    prepare: takeTheBoat(4.2),
+    pace: slowly(1.35, 2.2, 0.5),
+    rig: {
+      on: { who: 'speedboat', ahead: 'east', soft: 0.12 },
+      shake: 1.8,
+      keys: [
+        key(0, [-6.4, 1.5, 1.9], [1.6, 0.5, 0], 62, 0.06),
+        key(1.1, [-3.4, 0.75, 4.2], [0.8, 0.55, 0], 60, -0.05),
+        key(2.5, [1.6, 0.35, 5.4], [0.5, 0.75, 0], 56, 0.04),
+      ],
+    },
+    tall: {},
+  },
+  {
     name: 'buoys',
     seconds: 2,
     path: world('moment=sunset&weather=clear'),
@@ -316,6 +366,22 @@ const country: readonly Shot[] = [
     tall: {},
   },
   {
+    // From its bow, between the buoys: what it carries is in front of everything
+    name: 'rush',
+    seconds: 1.5,
+    path: world('secret=speedboat'),
+    opening: day,
+    prepare: takeTheBoat(9.9),
+    rig: {
+      on: { who: 'speedboat', ahead: 'east', soft: 0.08 },
+      shake: 1.6,
+      keys: [
+        key(0, [4.6, 1.25, 1.5], [-0.4, 0.7, 0], 54, -0.08),
+        key(1.5, [3.7, 1.5, -1.3], [-0.2, 0.7, 0], 54, 0.07),
+      ],
+    },
+  },
+  {
     name: 'whale',
     seconds: 1.5,
     path: world('secret=whale'),
@@ -329,6 +395,21 @@ const country: readonly Shot[] = [
       ],
     },
     tall: {},
+  },
+  {
+    name: 'surf',
+    seconds: 1,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    prepare: at(19.8, [26, 1, -78]),
+    rig: {
+      on: { who: 'surfers:0', ahead: 'east', soft: 0.3 },
+      shake: 0.9,
+      keys: [
+        key(0, [2.6, 0.35, 2.9], [0, 0.75, 0], 48, 0.05),
+        key(1, [1.6, 0.4, 3.2], [0, 0.8, 0], 46, -0.03),
+      ],
+    },
   },
   {
     name: 'rande',
@@ -436,17 +517,18 @@ const country: readonly Shot[] = [
 /** Three, the village and its people. */
 const people: readonly Shot[] = [
   {
+    // Over the silos, along the houses and out by the road
     name: 'village',
-    seconds: 2.5,
+    seconds: 3,
     path: world('moment=midday&weather=clear'),
     opening: day,
-    prepare: at(19.2, [50, 5, -11]),
+    prepare: at(19.2, [46, 5, -11]),
     rig: {
-      shake: 0.6,
+      shake: 0.5,
       keys: [
-        key(0, [40.6, 7.4, -5.6], [47, 6, -13.4], 60, 0.05),
-        key(1.2, [46.4, 5.4, -7.2], [51.4, 5.7, -12.8], 62, -0.03),
-        key(2.5, [52.4, 5.2, -8], [56, 5.6, -12.2], 58, 0.02),
+        key(0, [33.4, 9.4, -7.4], [42.4, 6.2, -16.4], 58, 0.05),
+        key(1.4, [42.6, 6, -6.4], [48.2, 6, -12.6], 62, -0.03),
+        key(3, [51.8, 5.3, -7.6], [58, 6, -12.4], 60, 0.02),
       ],
     },
     tall: {},
@@ -456,12 +538,31 @@ const people: readonly Shot[] = [
     seconds: 1,
     path: world('moment=midday&weather=clear'),
     opening: day,
-    prepare: at(18.6, [59, 5, -12]),
+    prepare: at(18.6, [38.8, 5, -24]),
     rig: {
       shake: 0.5,
       keys: [
-        key(0, [57.5, 5.3, -8.6], [59.1, 5.85, -12], 50, -0.03),
-        key(1, [58.4, 5.4, -9.4], [59.3, 5.9, -12], 48, 0.01),
+        key(0, [36.4, 5.3, -20.2], [39.1, 5.75, -24], 50, -0.03),
+        key(1, [37.5, 5.4, -21.1], [39.4, 5.8, -24], 48, 0.01),
+      ],
+    },
+    tall: {},
+  },
+  {
+    // The blue hour, for a blue light
+    name: 'forge',
+    seconds: 1.5,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    async prepare(film) {
+      await at(21.7, [39, 5, -12])(film);
+      await untilHeWelds(film, 1.6);
+    },
+    rig: {
+      shake: 0.8,
+      keys: [
+        key(0, [36.8, 5.05, -8.9], [39.4, 5.3, -12.1], 48, 0.05),
+        key(1.5, [38, 4.9, -9.7], [39.5, 5.25, -12.1], 46, -0.03),
       ],
     },
     tall: {},
@@ -531,7 +632,7 @@ const people: readonly Shot[] = [
     path: world('moment=midday&weather=clear'),
     opening: day,
     async prepare(film) {
-      await at(19.1, [38, 5, -13])(film);
+      await at(19.1, [32, 5, -7])(film);
       await film.brothers('game');
       await film.wait(4.1);
     },
@@ -540,7 +641,7 @@ const people: readonly Shot[] = [
       keys: ballKeys(
         4.1,
         2.5,
-        (part) => [40.3 - part * 0.7, 4.95 + part * 0.5, -11.9 - part * 1.2],
+        (part) => [29.5 + part * 0.7, 5 + part * 0.5, -5.5 - part * 1.2],
         52,
       ),
     },
@@ -552,7 +653,7 @@ const people: readonly Shot[] = [
     path: world('moment=midday&weather=clear'),
     opening: day,
     async prepare(film) {
-      await at(19.1, [38, 5, -13])(film);
+      await at(19.1, [32, 5, -7])(film);
       await film.brothers('game');
       await film.wait(11.9);
     },
@@ -560,8 +661,8 @@ const people: readonly Shot[] = [
     rig: {
       whip: [0.8, 0],
       keys: [
-        key(0, [39.3, 4.85, -12.3], [36.8, 5.8, -13.3], 56, 0.07),
-        key(1.5, [38.6, 4.9, -12.1], [36.7, 6.05, -13.3], 50, -0.02),
+        key(0, [33.7, 4.9, -5.9], [31.2, 5.85, -6.9], 56, 0.07),
+        key(1.5, [33, 4.95, -5.7], [31.1, 6.1, -6.9], 50, -0.02),
       ],
     },
   },
@@ -571,16 +672,16 @@ const people: readonly Shot[] = [
     path: world('moment=midday&weather=clear'),
     opening: day,
     async prepare(film) {
-      await at(18.4, [50, 5, -9])(film);
+      await at(18.4, [49, 5, -9])(film);
       await film.brothers('hose');
-      await film.standAt([51, 5.4, -5]);
+      await film.standAt([49.6, 5.4, -5]);
       await film.wait(3);
     },
     rig: {
       shake: 0.8,
       keys: [
-        key(0, [51.5, 4.95, -7], [50.35, 5.9, -9.95], 58, 0.04),
-        key(1, [51.1, 5, -7.5], [50.35, 5.8, -9.95], 54, -0.02),
+        key(0, [50, 4.95, -6.9], [48.75, 5.9, -9.85], 58, 0.04),
+        key(1, [49.6, 5, -7.4], [48.75, 5.8, -9.85], 54, -0.02),
       ],
     },
   },
@@ -625,6 +726,39 @@ const people: readonly Shot[] = [
       keys: [
         key(0, [72, 14.6, 53], [78, 19, 42.4], 56, 0.05),
         key(1, [69.4, 16.4, 48], [78, 19.4, 42.4], 52, -0.03),
+      ],
+    },
+  },
+  {
+    name: 'mars',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    async prepare(film) {
+      // He has just seen somebody, and his hand is going up
+      await at(18.8, [79, 14, 48], 0.4)(film);
+      await film.standAt([77, 15, 50.6]);
+    },
+    rig: {
+      whip: [-0.9, 0],
+      shake: 0.5,
+      keys: [
+        key(0, [77.1, 14.2, 50.5], [78.9, 14.7, 48], 46, 0.05),
+        key(1, [77.5, 14.3, 49.9], [78.95, 14.75, 48], 44, -0.02),
+      ],
+    },
+  },
+  {
+    name: 'toast',
+    seconds: 1,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    prepare: at(20.3, [-9.4, 3, 29]),
+    rig: {
+      shake: 0.6,
+      keys: [
+        key(0, [-7.3, 2.75, 30.9], [-9.7, 2.65, 29.4], 50, -0.05),
+        key(1, [-7.9, 2.7, 30.5], [-9.9, 2.65, 29.4], 48, 0.02),
       ],
     },
   },
@@ -783,7 +917,7 @@ const dark: readonly Shot[] = [
     path: world('secret=swords'),
     opening: night,
     async prepare(film) {
-      await at(23, [37.6, 5, -13])(film);
+      await at(23, [32, 5, -7])(film);
       await film.brothers('duel');
       await film.wait(1.1);
     },
@@ -791,9 +925,9 @@ const dark: readonly Shot[] = [
       whip: [-0.9, 0],
       shake: 0.8,
       keys: [
-        key(0, [35.4, 5, -10.8], [37.6, 5.55, -13.1], 48, -0.05),
-        key(1, [37.4, 5.1, -10.2], [37.5, 5.5, -13.1], 46, 0.03),
-        key(2, [39.4, 5.3, -10.9], [37.3, 5.5, -13.1], 46, 0.06),
+        key(0, [29.8, 5.05, -4.4], [32, 5.6, -6.7], 48, -0.05),
+        key(1, [31.8, 5.15, -3.8], [31.9, 5.55, -6.7], 46, 0.03),
+        key(2, [33.8, 5.35, -4.5], [31.7, 5.55, -6.7], 46, 0.06),
       ],
     },
     tall: {},
@@ -849,15 +983,15 @@ const secrets: readonly Shot[] = [
     path: world('secret=granary'),
     opening: woods,
     async prepare(film) {
-      await at(18.1, [38, 5, -26])(film);
-      await film.press(38, 5.9, -26.6);
+      await at(18.1, [68, 6, -25])(film);
+      await film.press(68.2, 7.3, -25.4);
       await film.wait(1.5);
     },
     rig: {
       shake: 0.7,
       keys: [
-        key(0, [36.3, 4.78, -24.3], [38, 5.9, -26.5], 78, 0.06),
-        key(2, [36.5, 4.74, -24.2], [38, 7.5, -26.5], 80, -0.07),
+        key(0, [66.4, 6.75, -23.5], [68.2, 7.4, -25.6], 78, 0.06),
+        key(2, [66.5, 6.7, -23.3], [68.2, 9, -25.6], 80, -0.07),
       ],
     },
     tall: {},
@@ -868,16 +1002,15 @@ const secrets: readonly Shot[] = [
     path: world('secret=granary'),
     opening: woods,
     async prepare(film) {
-      await at(18.1, [38, 5, -26])(film);
-      await film.press(38, 5.9, -26.6);
+      await at(18.1, [68, 6, -25])(film);
+      await film.press(68.2, 7.3, -25.4);
       await film.wait(4.95);
     },
     rig: {
-      on: { who: 'granary', ahead: 'south', soft: 0.2 },
       shake: 1,
       keys: [
-        key(0, [5.6, -1.5, 1.5], [0, 0.6, 0], 62, -0.06),
-        key(1.5, [4.8, -1.4, 1.8], [0, 0.5, 0], 58, 0.03),
+        key(0, [71.1, 6.2, -23.6], [68.3, 8.3, -25.7], 74, -0.06),
+        key(1.5, [70.7, 6.25, -23], [68.2, 8.2, -25.8], 70, 0.03),
       ],
     },
     tall: {},
