@@ -24,6 +24,7 @@ import type { World, WorldState } from '../scene/run-world.ts';
 import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
+import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
 import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
 import { WorldCard } from './WorldCard.tsx';
@@ -62,6 +63,7 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
   const [isBuilding, setIsBuilding] = useState(false);
   const [sky, setSky] = useState<SkyNow | null>(null);
   const builders = useRef<BuildersHandle>(null);
+  const plate = useRef<NamePlateHandle>(null);
   const [visit, setVisit] = useState(0);
   const [wasBuilt, setWasBuilt] = useState(false);
 
@@ -129,6 +131,9 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
         onView: (view, away) => {
           instrument.current?.show(view);
           setIsAway(away);
+        },
+        onPlate: (next) => {
+          plate.current?.show(next);
         },
         onSky: setSky,
         onState: (next) => {
@@ -234,6 +239,7 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
         tabIndex={0}
         aria-label={text.hint}
       />
+      <NamePlate ref={plate} />
       {isBuilding ? (
         <Builders
           ref={builders}

@@ -1,0 +1,47 @@
+/* A sign of the ones that say where a village starts: paper, ink and a leg that touches the place */
+.plate {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  width: max-content;
+  margin: -58px 0 0;
+  padding: 5px 14px 7px;
+  color: var(--ink);
+  font: 900 20px/1.15 var(--display);
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  opacity: 0;
+  transform: translate(-50%, 10px) scale(0.92);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.18s,
+    transform 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+  pointer-events: none;
+}
+
+.plate::after {
+  position: absolute;
+  inset: 100% auto auto calc(50% - 1px);
+  width: 2px;
+  height: 18px;
+  background: var(--ink);
+  content: '';
+}
+
+.plate[data-shown='true'] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (width <= 760px) {
+  .plate {
+    margin-block-start: -50px;
+    padding: 4px 11px 5px;
+    font-size: 17px;
+  }
+
+  .plate::after {
+    height: 14px;
+  }
+}

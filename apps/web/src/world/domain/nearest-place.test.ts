@@ -12,6 +12,16 @@ describe('pressing the map', () => {
     }
   });
 
+  it.each([
+    ['the Tower of Hercules', 47.4, -88.2, 'coruna'],
+    ['Plexus', 27.1, 6.5, 'santiago'],
+    ['the stadium of Vigo', -17.9, 63.6, 'vigo'],
+    ['his name on the hill', -5.7, -56.9, 'borja'],
+    ['a village house', 60.8, -12.1, 'frades'],
+  ] as const)('opens a place from any of its parts: %s', (_, x, z, place) => {
+    expect(nearestPlace(x, z)).toBe(place);
+  });
+
   it('opens nothing in the middle of the sea', () => {
     expect(nearestPlace(-120, 0)).toBeNull();
   });

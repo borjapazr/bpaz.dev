@@ -1,14 +1,19 @@
 import type { PlaceId } from '@bpaz/contracts';
-import { type CameraView, fieldOfView, overview, placesOnMap, type Views } from '@bpaz/map-data';
+import {
+  type CameraView,
+  fieldOfView,
+  groundArea,
+  overview,
+  placesOnMap,
+  type Views,
+} from '@bpaz/map-data';
 import {
   DirectionalLight,
   type Group,
   HemisphereLight,
   PCFShadowMap,
   PerspectiveCamera,
-  Raycaster,
   Scene,
-  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
@@ -17,14 +22,17 @@ import { cameraPosition, flipView, isSameView, lookAt } from '../domain/camera.t
 import { distanceOf } from '../domain/dial.ts';
 import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
-import { nearestPlace } from '../domain/nearest-place.ts';
+import { createHeightMap } from '../domain/height-map.ts';
 import { createPace } from '../domain/pace.ts';
 import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
 import { createBeam } from './beam.ts';
 import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
+import { createHalo } from './halo.ts';
+import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
+import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
 import { createSea } from './sea.ts';
 import { createSky } from './sky.ts';
@@ -42,6 +50,8 @@ interface Options {
   readonly onExplore: () => void;
   /** On every drawing in which the camera has moved. Away means not in the general view. */
   readonly onView: (view: CameraView, isAway: boolean) => void;
+  /** The name of the place that is lit up, on every drawing in which it moves. */
+  readonly onPlate: (plate: PlateOnScreen | null) => void;
   /** The hour and the weather of the map, each time they are others. */
   readonly onSky: (now: SkyNow) => void;
   /** Built in front of the visitor, on top of the drawing. Null to find it already there. */
@@ -117,6 +127,7 @@ export function runWorld({
   onPlace,
   onExplore,
   onView,
+  onPlate,
   onSky,
   building,
 }: Options): World {
@@ -180,8 +191,8 @@ export function runWorld({
     start: viewFor(place),
     calm,
     onPress: (x, y) => {
-      const found = pressed(x, y);
-      if (found) onPlace(found);
+      const found = pointing.find(x, y);
+      if (found) onPlace(found.place);
     },
     onLeave: onExplore,
   });
@@ -191,23 +202,24 @@ export function runWorld({
   /** Where the visitor was before going to a place, to bring them back. */
   let before: CameraView | null = null;
 
-  const ray = new Raycaster();
-  const solid: Group[] = [];
-  let ground: Group | null = null;
-  const down = new Vector3(0, -1, 0);
-  function heightAt(x: number, z: number): number {
-    ray.set(new Vector3(x, 100, z), down);
-    return (ground && ray.intersectObject(ground, true)[0]?.point.y) ?? 0;
-  }
-
-  function pressed(x: number, y: number): PlaceId | null {
-    ray.setFromCamera(
-      new Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2),
-      camera,
-    );
-    const [hit] = ray.intersectObjects(solid, true);
-    return hit ? nearestPlace(hit.point.x, hit.point.z) : null;
-  }
+  /** Only the ground, and the top of everything. */
+  const ground = createHeightMap(groundArea);
+  const tops = createHeightMap(groundArea);
+  const halo = createHalo(ground);
+  scene.add(halo.group);
+  let isAtPlace = place !== undefined;
+  const pointing = createPointing({
+    canvas,
+    camera,
+    halo,
+    tops,
+    isQuiet: () => complete && !calm && !isAtPlace && !entrance && !document.hidden,
+    free: () => ({
+      right: canvas.clientWidth - covered.right,
+      bottom: canvas.clientHeight - covered.bottom,
+    }),
+    onPlate,
+  });
 
   /** What is only there by day, or by night. */
   const timed: { group: Group; only: Layer['only'] }[] = [];
@@ -324,6 +336,7 @@ export function runWorld({
       changed = true;
     } else if (helm.update(elapsed)) {
       changed = true;
+      pointing.disturb();
       tell();
     }
     if (landing.length > 0) {
@@ -338,6 +351,11 @@ export function runWorld({
       const { x, y, z } = cameraPosition(view);
       camera.position.set(x, y, z);
       camera.lookAt(view.x, view.y, view.z);
+    }
+    if (!entrance) {
+      camera.updateMatrixWorld();
+      pointing.update(Math.min(0.1, passed));
+      halo.update(Math.min(0.1, passed), helm.view.distance);
     }
     sky.mesh.position.copy(camera.position);
     if (!calm) {
@@ -373,9 +391,9 @@ export function runWorld({
       group.position.y = heightOfArrival;
       landing.push({ group, seconds: 0 });
     }
-    if (file === 'ground') ground = group;
     scene.add(group);
-    solid.push(group);
+    if (file === 'ground') measure(group, ground);
+    if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') measure(group, tops);
     paint();
   }
 
@@ -431,7 +449,7 @@ export function runWorld({
         helm.comeTo(distanceOf(zoom));
       },
       lookAt(x, z) {
-        helm.flyTo(lookAt(helm.view, { x, y: heightAt(x, z) + 2, z }));
+        helm.flyTo(lookAt(helm.view, { x, y: ground.at(x, z) + 2, z }));
       },
       flip() {
         helm.flyTo(flipView(helm.view));
@@ -446,6 +464,7 @@ export function runWorld({
     },
     goTo(id) {
       if (entrance) finishEntrance();
+      isAtPlace = id !== undefined;
       if (id) {
         before ??= helm.view;
         helm.flyTo(viewFor(id));
@@ -455,6 +474,7 @@ export function runWorld({
       }
     },
     goToOverview() {
+      isAtPlace = false;
       before = null;
       helm.flyTo(viewFor(undefined));
     },
@@ -468,6 +488,7 @@ export function runWorld({
       renderer.setAnimationLoop(null);
       size.disconnect();
       helm.stop();
+      pointing.stop();
       nightMaterials.clear();
       renderer.dispose();
     },
