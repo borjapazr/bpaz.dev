@@ -1,0 +1,41 @@
+apps/web/src/blueprint/domain/view.test.ts
+  s_92ffe1b6ef2284::t_83e04f63d6c0af 33-49
+apps/web/src/blueprint/domain/view.ts
+  s_92ffe1b6ef2284::t_079cf86ad86b90 10-11,26-32,45,82-90,92-97,101,103-114
+apps/web/src/blueprint/run-blueprint.ts
+  s_92ffe1b6ef2284::t_3fdf68ea4919fe 10,54,57,74-77,80-81,86,92,94,97-102,105-107,115,125-126,132,141,203-209,225-232,234,238-239
+apps/web/src/blueprint/ui/BlueprintStage.module.css
+  s_92ffe1b6ef2284::t_9f119f4c0f0b7c 24,27-35
+apps/web/src/home/ui/HomePage.module.css
+  s_92ffe1b6ef2284::t_fadf42558babad 18,32,49-50,52-68,175-191
+apps/web/src/home/ui/HomePage.tsx
+  s_92ffe1b6ef2284::t_3473279b3ef961 20-28
+apps/web/src/home/ui/TracedName.module.css
+  s_92ffe1b6ef2284::t_b7ff7cce99b0ff 2-8,13-14,46-54
+apps/web/src/home/ui/TracedName.tsx
+  s_92ffe1b6ef2284::t_7d73ce2ce695fc 19-20,27,29,31-45
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_d136805fc8e9ed 23-27
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_3deaf572e90fb8 23-27
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_7a219077b053c4 23-27
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_ea3d12fadd5515 41-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "32ea7d14786b378071c789d57c4aacfc6b1de4f2",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
