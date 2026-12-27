@@ -40,8 +40,14 @@ export function worldAt({ source, pool, radius }: Light, point: Point): number {
   const along = (point.x - source.x) * ux + (point.y - source.y) * uy;
   if (along <= 0 || along > length) return inPool;
   const aside = Math.abs((point.x - source.x) * uy - (point.y - source.y) * ux);
-  // The sides of the beam are the tangents of the circle
-  const half = (along * radius) / Math.sqrt(length ** 2 - radius ** 2);
+  // The sides are the tangents of the circle and, from where they touch it, the circle itself. Without
+  // the second part, with the lantern next to it, the light is a square
+  const left = length - along;
+  const touches = (length ** 2 - radius ** 2) / length;
+  const half =
+    along < touches
+      ? (along * radius) / Math.sqrt(length ** 2 - radius ** 2)
+      : Math.sqrt(Math.max(1, radius ** 2 - left ** 2));
   const inBeam =
     smooth(0.1, 1, along / (length - radius * 0.35)) * (1 - smooth(0.45, 1, aside / half));
   return Math.max(inPool, inBeam);

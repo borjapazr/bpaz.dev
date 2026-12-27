@@ -23,6 +23,14 @@ describe('the world comes out of the drawing dot by dot (WEB-04)', () => {
     expect(worldAt(light, { x: 40, y: 300 })).toBe(0);
   });
 
+  it('is round, also with the lantern next to the circle', () => {
+    const close = { ...light, source: { x: 545, y: 300 } };
+    for (const angle of [0.6, 1.2, 1.9, 2.4, 4, 5]) {
+      const out = { x: 700 + Math.cos(angle) * 176, y: 300 + Math.sin(angle) * 176 };
+      expect(worldAt(close, out)).toBe(0);
+    }
+  });
+
   it('leaves each dot where it is on the paper when the light moves', () => {
     const near = { ...light, pool: { x: 704, y: 303 } };
     const before = new Set([...dotsIn(light, paper, screen, 1)].map((dot) => key(dot)));
