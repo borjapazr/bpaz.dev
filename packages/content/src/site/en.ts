@@ -200,6 +200,12 @@ export const site: SiteText = {
     close: 'Close',
     hint: 'Drag to move, zoom with the wheel or two fingers, and press any place.',
     hintTouch: 'Drag with one finger to move, zoom with two, and tap any place.',
+    credential: {
+      title: (stamps, total) => `The credential: ${stamps} of ${total}`,
+      lead: 'Every place you visit leaves its stamp, as on the Camino. There is no order and no hurry. Three of them I will not tell you.',
+      stamp: (name) => `Stamp: ${name}`,
+      hidden: 'I will not tell you this one',
+    },
     secrets: {
       title: (found, total) => `Notebook of secrets: ${found} of ${total}`,
       found: (found, total) => `Secret ${found} of ${total}.`,

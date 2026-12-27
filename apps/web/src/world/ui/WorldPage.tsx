@@ -24,6 +24,7 @@ import type { SkyNow } from '../scene/hours.ts';
 import type { World, WorldState } from '../scene/run-world.ts';
 import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
+import { Credential } from './Credential.tsx';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
 import { SecretsNotebook } from './SecretsNotebook.tsx';
@@ -372,7 +373,12 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
             </nav>
           </>
         )}
-        {sight ? null : <SecretsNotebook found={found} />}
+        {sight ? null : (
+          <>
+            <Credential />
+            <SecretsNotebook found={found} />
+          </>
+        )}
         {articles.length > 0 ? (
           <nav aria-label={text.buoys.title} className={styles['places']}>
             <h2>{text.buoys.title}</h2>

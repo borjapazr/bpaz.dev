@@ -175,6 +175,19 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   await expect(page.getByText(/^Cuaderno de secretos: 2 de/)).toBeVisible();
 });
 
+test('each place leaves its stamp on the credential, and stays there', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/mundo/santiago');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
+  await expect(page.getByRole('img', { name: 'Sello: Santiago' })).toBeVisible();
+  await page.getByRole('link', { name: 'Vista general' }).click();
+  await page.getByText(/^La credencial: 1 de/).click();
+  await page.getByRole('link', { name: 'Sello: Santiago' }).click();
+  await expect(page).toHaveURL(/\/es\/mundo\/santiago$/);
+  await page.goto('/gl/mundo');
+  await expect(page.getByText(/^A credencial: 1 de/)).toBeVisible();
+});
+
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
   const terminal = await request.get('/', { headers: { 'user-agent': 'curl/8.7.1' } });
   expect(await terminal.json()).toMatchObject({ url: 'https://bpaz.dev' });

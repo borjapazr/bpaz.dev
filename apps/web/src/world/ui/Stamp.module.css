@@ -1,0 +1,38 @@
+.stamp {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+
+.stamp[data-new='true'] {
+  animation: press 0.42s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+}
+
+.ink {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.words {
+  font-weight: 700;
+  font-family: var(--body);
+  text-anchor: middle;
+  fill: currentColor;
+  stroke: none;
+}

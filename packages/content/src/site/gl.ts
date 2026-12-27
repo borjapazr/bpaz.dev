@@ -199,6 +199,12 @@ export const site: SiteText = {
     close: 'Pechar',
     hint: 'Arrastra para moverte, achégate coa roda ou con dous dedos e preme en calquera sitio.',
     hintTouch: 'Arrastra cun dedo para moverte, achégate con dous e toca en calquera sitio.',
+    credential: {
+      title: (stamps, total) => `A credencial: ${stamps} de ${total}`,
+      lead: 'Cada lugar que visitas deixa o seu selo, coma no Camiño. Non hai orde nin présa. Tres non chos vou dicir.',
+      stamp: (name) => `Selo: ${name}`,
+      hidden: 'Este non cho digo',
+    },
     secrets: {
       title: (found, total) => `Caderno de segredos: ${found} de ${total}`,
       found: (found, total) => `Segredo ${found} de ${total}.`,
