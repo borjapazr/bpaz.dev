@@ -1,0 +1,25 @@
+apps/web/src/world/domain/pace.test.ts
+  s_92ffe1b6ef2284::t_0b1d538e524f0d 44-54,58
+apps/web/src/world/domain/pace.ts
+  s_92ffe1b6ef2284::t_979c39c407eb9b 74-78
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_8b18b826ded6c3 54
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_f7ae81c870ab5b 77-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4b431fe4f5e78aa359e933c320b4cd4f73482813",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
