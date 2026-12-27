@@ -24,6 +24,14 @@ export function roundToy(centre: () => Point3, radius: number, touch: () => void
   };
 }
 
+/** A toy that is not always there: nobody can press it meanwhile. */
+export const toyWhile = (isThere: () => boolean, toy: Toy): Toy => ({
+  find: (eye, way) => (isThere() ? toy.find(eye, way) : null),
+  touch: (at, way) => {
+    toy.touch(at, way);
+  },
+});
+
 export interface Toys {
   add(...toys: readonly Toy[]): void;
   /** What happens if somebody presses there, or null. */

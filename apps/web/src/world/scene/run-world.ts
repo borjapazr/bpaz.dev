@@ -33,6 +33,7 @@ import { type Borja, createBorja } from './borja.ts';
 import { createCopita } from './copita.ts';
 import { createDust } from './dust.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
+import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
 import { measure } from './heights.ts';
@@ -121,6 +122,8 @@ export interface World {
   cover(cover: Cover): void;
   /** Turns the sound on or off. On, only from a press. */
   listen(isOn: boolean): void;
+  /** Fireworks for a few seconds, over whatever the visitor is looking at. */
+  celebrate(): void;
   stop(): void;
 }
 
@@ -141,6 +144,7 @@ const noWorld: World = {
   goToOverview: nothing,
   cover: nothing,
   listen: nothing,
+  celebrate: nothing,
   stop: nothing,
 };
 
@@ -207,6 +211,12 @@ export function runWorld({
   sun.target.position.set(18, 0, -4);
   scene.add(sky.mesh, sea.mesh, beam.mesh, rain.lines, sun, sun.target, ambient);
   const dust = createDust();
+  const fireworks = createFireworks({
+    view: () => helm.view,
+    onBurst(at, size) {
+      hearing?.once('firework', at, Math.min(1, 0.4 + size * 0.12));
+    },
+  });
   const hours = createHours({
     scene,
     sun,
@@ -222,6 +232,7 @@ export function runWorld({
           paintStreetLight(mood);
           lightLetters(mood);
           dust.paint(mood);
+          fireworks.paint(mood);
           inhabitants?.paint(mood);
           borja?.paint(mood);
         },
@@ -304,15 +315,16 @@ export function runWorld({
     dust,
     calm,
     hearing: () => hearing,
-    isSeen({ x, z }) {
-      const { x: across, y: down, z: away } = onScreen.set(x, 1, z).project(camera);
+    eye: () => camera.position,
+    isSeen({ x, y, z }) {
+      const { x: across, y: down, z: away } = onScreen.set(x, y, z).project(camera);
       const right = 1 - (covered.right / canvas.clientWidth) * 2;
       const bottom = (covered.bottom / canvas.clientHeight) * 2 - 1;
-      return away < 1 && across > -0.95 && across < right && down > bottom && down < 0.9;
+      return away < 1 && across > -0.95 && across < right && down > bottom && down < 0.95;
     },
     onSecret,
   });
-  scene.add(halo.group, dust.cloud);
+  scene.add(halo.group, dust.cloud, fireworks.sky);
   let isAtPlace = goal !== undefined;
   const pointing = createPointing({
     canvas,
@@ -362,6 +374,7 @@ export function runWorld({
     calm,
     isOverwhelmed: () => pace.overwhelmed,
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
+    bringNight: () => secrets.bringNight(),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
     onArrival: paint,
@@ -513,6 +526,7 @@ export function runWorld({
         shadowsAreOld ||= !inhabitants?.isGrowing;
       }
       if (dust.move(seconds)) changed = true;
+      if (fireworks.move(Math.min(0.1, passed), seconds)) changed = true;
       copita?.run(seconds);
       borja?.live(Math.min(0.1, passed), seconds, camera.position);
     }
@@ -667,6 +681,9 @@ export function runWorld({
       covered = next;
       centre();
       if (isWatchingAll && !entrance) helm.flyTo(viewFor(undefined), true);
+    },
+    celebrate() {
+      fireworks.begin();
     },
     listen(isOn) {
       if (isOn) hearing ??= startHearing(here);

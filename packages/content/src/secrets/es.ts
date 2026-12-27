@@ -49,4 +49,29 @@ export const secrets: SecretTexts['es'] = {
       'Dentro hay otro papel: «Funciona en mi isla.»',
     ],
   },
+  saucer: {
+    name: 'La vaca y el ovni',
+    riddle: 'En las noches despejadas, alguna vaca duerme mal.',
+    says: ['No buscan vida inteligente. Buscan queso.', 'La vaca ha vuelto. Con un crotal nuevo.'],
+  },
+  moon: {
+    name: 'Una bici en el cielo',
+    riddle: 'De noche y sin nubes, no pierdas de vista la luna.',
+    says: ['¿Has visto eso? Una bici. Con cesta.'],
+  },
+  lights: {
+    name: 'Las siete luces',
+    riddle: 'Algunas noches, siete faroles cruzan solos la pasarela del faro.',
+    says: ['Son siete luces. Nadie sabe quién las lleva.'],
+  },
+  trasno: {
+    name: 'El trasno',
+    riddle: 'De noche, un gorro rojo cambia de sitio cuando no miras.',
+    says: ['El trasno. Si algo falla en esta web, fue él.'],
+  },
+  konami: {
+    name: 'Arriba, arriba',
+    riddle: 'Un código de 1986 todavía funciona aquí. Con las flechas.',
+    says: ['+30 vidas. Repartidas entre las vacas.'],
+  },
 };

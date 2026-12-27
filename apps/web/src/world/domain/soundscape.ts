@@ -84,7 +84,7 @@ function hear(listener: Listener, from: readonly Source[]): Heard {
 }
 
 /** What is heard once, when it happens, and from how far: in metres. */
-const moments = { stone: 130, breath: 120, splash: 70 } as const;
+const moments = { stone: 130, breath: 120, splash: 70, firework: 420 } as const;
 export type MomentId = keyof typeof moments;
 
 export const hearOnce = (listener: Listener, moment: MomentId, { x, y, z }: Point3): Heard =>

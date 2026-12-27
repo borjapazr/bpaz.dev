@@ -1,7 +1,7 @@
 import { festivalIds } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { dayFor, dayOfTheYear, easterOf, festivalOn } from './year.ts';
+import { dayFor, dayOfTheYear, easterOf, festivalOn, isNewYear } from './year.ts';
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`).getTime() / 86_400_000;
 
@@ -47,5 +47,12 @@ describe('the year on the map (LIF-02)', () => {
     expect(new Set(year.filter((one) => one !== null))).toEqual(
       new Set(festivalIds.filter((id) => id !== 'corn')),
     );
+  });
+
+  it('begins with fireworks, for a quarter of an hour', () => {
+    expect(isNewYear({ day: day('2027-01-01'), hour: 0.1 })).toBe(true);
+    expect(isNewYear({ day: day('2027-01-01'), hour: 0.3 })).toBe(false);
+    expect(isNewYear({ day: day('2026-12-31'), hour: 0.1 })).toBe(false);
+    expect(isNewYear({ day: day('2026-12-31'), hour: 23.99 })).toBe(false);
   });
 });

@@ -10,6 +10,11 @@ export const secretIds = [
   'octopus',
   'nautilus',
   'bottle',
+  'saucer',
+  'moon',
+  'lights',
+  'trasno',
+  'konami',
 ] as const;
 
 export const secretIdSchema = z.enum(secretIds);
