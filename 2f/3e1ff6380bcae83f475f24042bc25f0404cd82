@@ -1,0 +1,73 @@
+apps/web/public/stamps.svg
+  s_92ffe1b6ef2284::t_ca20ec4aa64936 1-31
+packages/content/src/index.ts
+  s_92ffe1b6ef2284::t_4d5ec0da48274d 25
+packages/content/src/one-language.test.ts
+  s_92ffe1b6ef2284::t_a376e9859e9169 11,62
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_40f27ed6d8ed83 203-208
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_5376bb3fbcbfd4 204-209
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_a400c4a9d6e225 202-207
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_6e8b97388100e3 143-150
+packages/content/src/stamps/en.ts
+  s_92ffe1b6ef2284::t_7cebf6d9ec09fa 1-28
+packages/content/src/stamps/es.ts
+  s_92ffe1b6ef2284::t_6d1211eff6e885 1-28
+packages/content/src/stamps/gl.ts
+  s_92ffe1b6ef2284::t_0ca183d24ef30e 1-28
+packages/content/src/stamps/index.ts
+  s_92ffe1b6ef2284::t_3ae19707fd17a9 1-6
+packages/content/src/stamps/stamp-text.ts
+  s_92ffe1b6ef2284::t_ba0671dc691a46 1-4
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_ea5635044da597 11
+packages/contracts/src/stamp-id.ts
+  s_92ffe1b6ef2284::t_90fe9dd6edab7e 1-11
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_5e84d86ef26e92 178-190
+apps/web/src/world/ui/Credential.module.css
+  s_92ffe1b6ef2284::t_34bd79dc4689d1 1-66
+apps/web/src/world/ui/Credential.tsx
+  s_92ffe1b6ef2284::t_35956c8a2a437c 1-52
+apps/web/src/world/ui/PlaceStamp.module.css
+  s_92ffe1b6ef2284::t_3d2eaf83205e7f 1-19
+apps/web/src/world/ui/PlaceStamp.tsx
+  s_92ffe1b6ef2284::t_8d6bd5905f4011 1-30
+apps/web/src/world/ui/SightText.tsx
+  s_92ffe1b6ef2284::t_0dcfdf3c03aaba 11,41
+apps/web/src/world/ui/Stamp.module.css
+  s_92ffe1b6ef2284::t_f2e6f4f3e5f4a7 1-38
+apps/web/src/world/ui/Stamp.tsx
+  s_92ffe1b6ef2284::t_a7ac7664bb8ea9 1-83
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_55d03b30cdbe3d 27,376-381
+apps/web/src/world/ui/memories.ts
+  s_92ffe1b6ef2284::t_79325b88df4445 1-8
+apps/web/src/world/ui/memory.test.ts
+  s_92ffe1b6ef2284::t_73fb27163561cb 3-4,6,8,20-21,23-26,29-33,36,43-45,48-49,52-53,55
+apps/web/src/world/ui/memory.ts
+  s_92ffe1b6ef2284::t_4d9a76b128cb61 1,4-9,12-20,22,24,26-64
+apps/web/src/world/ui/stamps.ts
+  s_92ffe1b6ef2284::t_52b4b207451dbc 1-40
+apps/web/src/world/ui/use-secrets.ts
+  s_92ffe1b6ef2284::t_240d96ef1b894c 3,7-8,14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2f3e1ff6380bcae83f475f24042bc25f0404cd82",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
