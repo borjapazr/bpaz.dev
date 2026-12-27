@@ -22,8 +22,8 @@ const zoomOf: Partial<Record<SpotId, number>> = {
   'mr-mars': 2.8,
 };
 const buoyZoom = 2.7;
-/** From here the square of Frades has Plexus right in front. A bit to the side there is only village. */
-const besides: Partial<Record<SpotId, PointOnMap>> = { frades: { x: 61, y: 5.6, z: -11.5 } };
+/** From here the square of Frades has Plexus right in front. A bit to the side there are its houses. */
+const besides: Partial<Record<SpotId, PointOnMap>> = { frades: { x: 53.5, y: 5.8, z: -12.6 } };
 
 const spots: Readonly<Record<string, Spot>> = Object.fromEntries(
   [

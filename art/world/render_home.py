@@ -4,7 +4,8 @@ Usage: blender --background --python art/world/render_home.py -- <width> <sample
        blender --background --python art/world/render_home.py -- close-ups <pixels> <samples>
 
 The second one takes the same picture again, but only around what the texts talk about, and with
-much more detail. `tools/pictures/list-close-ups.ts` says which squares.
+much more detail. `tools/pictures/list-close-ups.ts` says which squares,
+and where the cows are: they move, so they are not in any piece.
 """
 
 import json
@@ -18,8 +19,10 @@ LOOK = "AgX - Medium High Contrast"
 *close_ups, width, samples = sys.argv[sys.argv.index("--") + 1 :]
 width, samples = int(width), int(samples)
 
+plan = json.loads((world.BUILD / "close-ups.json").read_text())
 world.start()
 world.bring_pieces()
+world.bring_herd(plan["herd"])
 world.paint(night=False)
 world.sea()
 world.light((14, 56, 92), power=5.4, warmth=(1, 0.88, 0.7))
@@ -30,7 +33,6 @@ world.camera_from_matrices(camera["matrix"], camera["projection"])
 if not close_ups:
     world.render(world.BUILD / "home.png", width, round(width / camera["aspect"]), samples, LOOK)
 else:
-    plan = json.loads((world.BUILD / "close-ups.json").read_text())
     across, down = plan["sheet"]
     for square in plan["squares"]:
         x, y, side = square["x"], square["y"], square["side"]

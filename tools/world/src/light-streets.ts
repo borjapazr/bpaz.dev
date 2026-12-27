@@ -28,6 +28,7 @@ const lit = [
   'ordes',
   'santiago',
   'stones',
+  'village',
   'vigo',
   'ways',
 ];

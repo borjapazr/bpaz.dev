@@ -1,9 +1,10 @@
-/** Tells Blender which squares of the sheet deserve a picture of their own. */
+/** Tells Blender which squares of the sheet deserve a picture of their own, and where the cows are. */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { sheet, sheets } from '../../apps/web/src/blueprint/domain/sheet.ts';
 import { closeUps, frameOf, spotOf } from '../../apps/web/src/blueprint/domain/spots.ts';
+import { herd } from '../../apps/web/src/world/domain/life/herd.ts';
 
 const build = path.join(import.meta.dirname, '../../art/build');
 const squares = closeUps.flatMap((id) => {
@@ -13,6 +14,6 @@ const squares = closeUps.flatMap((id) => {
 await mkdir(build, { recursive: true });
 await writeFile(
   path.join(build, 'close-ups.json'),
-  JSON.stringify({ sheet: [sheets.east.to, sheet.height], squares }, null, 2),
+  JSON.stringify({ sheet: [sheets.east.to, sheet.height], squares, herd }, null, 2),
 );
 console.log(`${squares.length} close-ups to take`);

@@ -24,6 +24,7 @@ export type LayerFile =
   | 'vigo'
   | 'coruna'
   | 'ordes'
+  | 'village'
   | 'stones'
   | 'fiesta'
   | 'antenna'
@@ -49,6 +50,7 @@ export const layers: readonly Layer[] = [
   { file: 'letters', weight: 156, arrives: 'from-above', castsShadow: true },
   { file: 'santiago', weight: 554, arrives: 'from-above', castsShadow: true },
   { file: 'ordes', weight: 317, arrives: 'from-above', castsShadow: true },
+  { file: 'village', weight: 189, arrives: 'from-above', castsShadow: true },
   { file: 'stones', weight: 252, arrives: 'from-above', castsShadow: true },
   { file: 'ways', weight: 59, arrives: 'from-above', castsShadow: true },
   { file: 'nature', weight: 137, arrives: 'at-once', castsShadow: true },

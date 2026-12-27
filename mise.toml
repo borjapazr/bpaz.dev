@@ -40,6 +40,8 @@ run = """
 for piece in art/pieces/*.py art/textures/*.py; do
   # This one is modelled over the ground of the map: `world:amend`
   [ "$piece" = art/pieces/ways.py ] && continue
+  # And this one too: it needs `art/build/pieces`, that `world:light` leaves there
+  [ "$piece" = art/pieces/village.py ] && [ ! -d art/build/pieces ] && continue
   "$BLENDER" --background --factory-startup --python "$piece"
 done
 """
@@ -58,7 +60,7 @@ run = [
 description = "Makes the pieces modelled here light enough. Copita and the cows move, so they go straight to the website"
 run = """
 mkdir -p art/build/still art/build/moving
-cp art/pieces/cave.glb art/pieces/seller.glb art/build/still
+cp art/pieces/cave.glb art/pieces/seller.glb art/pieces/village.glb art/build/still
 cp art/pieces/copita.glb art/pieces/herd.glb art/pieces/toys.glb art/build/moving
 node tools/world/src/optimise.ts art/build/still art/build/plain
 node tools/world/src/optimise.ts art/build/moving apps/web/public/world
@@ -78,8 +80,8 @@ run = [
 [tasks."world:home"]
 description = "Renders what the light of the lighthouse reveals: the whole country, and close-ups of what the texts talk about"
 run = [
-  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- 4800 160',
   "node tools/pictures/list-close-ups.ts",
+  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- 4800 160',
   '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- close-ups 1200 96',
   "node tools/pictures/publish-home.ts",
 ]
