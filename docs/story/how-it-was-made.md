@@ -52,6 +52,16 @@ Then came the living. Copita was modelled as a volume, bone by bone, and got a w
 
 The phone stopped being a narrow computer: five buttons, and Jen in the middle with her head over the edge.
 
+## The night after
+
+"Try to finish it, as far as you can, so that I see it when I get up." So the map got what was still only in the sketch, one thing after another.
+
+The hour of the map became the one of Galicia, with its weather and its moon. The light of the lighthouse learned to go to what is being read. The six buoys of the drawing stopped being decoration and became the articles, and that is how a seventh one was found, hidden inside another since the sketch. The year came with its festivals and, as it was 27 December, the first thing that lit up was Vigo.
+
+Then Borja raised his hand and said hello. His elbow was loose. Looking for the reason, it turned out that Copita had been running with her legs in the wrong place for a day, too fast for anybody to notice.
+
+The last thing was the sound, made by somebody who cannot hear, looking at drawings of it.
+
 ## What stays
 
 - **Show it, do not explain it.** Each decision was taken looking at something that moved.

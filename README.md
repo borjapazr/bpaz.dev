@@ -67,11 +67,15 @@ Press one button and you are inside. **The land is who I am**: the village I com
 <table>
   <tr>
     <td width="50%"><img alt="The home page: a blue drawing on white paper, with a circle of light where the world is coloured" src="docs/media/home.jpg"></td>
-    <td width="50%"><img alt="The whole map from the southwest, with the list of its places" src="docs/media/world.jpg"></td>
+    <td width="50%"><img alt="His career on a sheet of paper. While Plexus is read, the light of the drawing is on its building" src="docs/media/reading.jpg"></td>
   </tr>
   <tr>
-    <td><img alt="Borja in his square, next to a stone fountain, with Copita, his white dog" src="docs/media/square.jpg"></td>
-    <td><img alt="LP45, the nightclub of Ordes, lit in pink. It is only there at night" src="docs/media/night.jpg"></td>
+    <td><img alt="The whole map from the southwest, with the list of its places and the buoys at sea" src="docs/media/world.jpg"></td>
+    <td><img alt="Borja in his square, next to a stone fountain, saying hello, with Copita, his white dog" src="docs/media/square.jpg"></td>
+  </tr>
+  <tr>
+    <td><img alt="Christmas in Vigo at night: a tree of lights, arches over the street and a big wheel" src="docs/media/christmas.jpg"></td>
+    <td><img alt="LP45, the nightclub of Ordes, lit in pink. It builds itself when the night comes" src="docs/media/night.jpg"></td>
   </tr>
 </table>
 
@@ -80,7 +84,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
   <tr>
     <td><img alt="The home page on a phone, with a bar of five buttons" src="docs/media/phone-home.jpg" width="230"></td>
     <td><img alt="A conversation with Jen on a phone: a question, and the source that answers it" src="docs/media/phone-jen.jpg" width="230"></td>
-    <td><img alt="Vigo at night on a phone, with its card" src="docs/media/phone-world.jpg" width="230"></td>
+    <td><img alt="Christmas in Vigo on a phone, with its card" src="docs/media/phone-world.jpg" width="230"></td>
   </tr>
 </table>
 </div>
@@ -164,9 +168,11 @@ art/                 pieces · textures · world                   (Blender, in 
 - [x] Jen, with search, sources, plain orders and limits. She talks, draws and guides
 - [x] The doors for other agents: MCP, A2A, AG-UI and WebMCP
 - [x] The first pieces made in Blender, and the light of the whole map
-- [ ] First article and first version on the air
 - [x] The way in: five agents that build Galicia over the drawing
-- [ ] People, boats, weather, seasons, sounds and a few secrets
+- [x] The hour and the weather, cars, boats, the festivals of the year and the sound
+- [x] The light that goes to what is read, and a buoy for each article
+- [ ] First article and first version on the air
+- [ ] People who walk, the colours of the seasons and a few secrets
 
 The detail is in the [roadmap](docs/contributing/roadmap.md).
 
