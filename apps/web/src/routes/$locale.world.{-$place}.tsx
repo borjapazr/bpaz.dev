@@ -1,5 +1,7 @@
 import { listArticles, placeTexts, siteTexts } from '@bpaz/content';
 import {
+  type FestivalId,
+  festivalIdSchema,
   type MomentOfDay,
   momentSchema,
   placeIdSchema,
@@ -8,14 +10,18 @@ import {
   weatherIdSchema,
 } from '@bpaz/contracts';
 import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router';
+import { useMemo } from 'react';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { showDrafts } from '../shared/show-drafts.ts';
+import { sightOf } from '../world/ui/sight.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
 
 interface WorldSearch {
   /** Its buoy is what somebody comes to see. */
   article?: string;
+  /** A festival of the year, on its day. */
+  festival?: FestivalId;
   tour?: string;
   moment?: MomentOfDay;
   weather?: WeatherId;
@@ -31,13 +37,21 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       return { place: known.data };
     },
   },
-  validateSearch: ({ article, tour, moment, weather }: Record<string, unknown>): WorldSearch => {
+  validateSearch: ({
+    article,
+    festival,
+    tour,
+    moment,
+    weather,
+  }: Record<string, unknown>): WorldSearch => {
+    const day = festivalIdSchema.safeParse(festival).data;
     const sky = {
       moment: momentSchema.safeParse(moment).data,
       weather: weatherIdSchema.safeParse(weather).data,
     };
     return {
       ...(typeof article === 'string' ? { article } : {}),
+      ...(day ? { festival: day } : {}),
       ...(typeof tour === 'string' ? { tour } : {}),
       ...(sky.moment ? { moment: sky.moment } : {}),
       ...(sky.weather ? { weather: sky.weather } : {}),
@@ -59,16 +73,24 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
 
 function World() {
   const { place } = Route.useParams();
-  const { article, tour, moment, weather } = Route.useSearch();
+  const search = Route.useSearch();
   const articles = Route.useLoaderData();
   // The page was written without knowing what comes after the `?`: the first drawing has to agree
-  const isHydrated = useHydrated();
+  const { article, festival, tour, moment, weather } = useHydrated() ? search : {};
+  const sight = useMemo(
+    () =>
+      sightOf(
+        place,
+        articles.find(({ slug }) => slug === article),
+        festival,
+      ),
+    [place, articles, article, festival],
+  );
   return (
     <WorldPage
-      place={place}
+      sight={sight}
       articles={articles}
-      article={isHydrated ? articles.find(({ slug }) => slug === article) : undefined}
-      tour={isHydrated ? readTour(tour) : null}
+      tour={readTour(tour)}
       moment={moment}
       weather={weather}
     />

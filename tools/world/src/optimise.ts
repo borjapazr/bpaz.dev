@@ -45,6 +45,12 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'borja.glb': { ratio: 0.22, error: 0.0025 },
   'grelos.glb': { ratio: 0.5, error: 0.00012 },
   'lp45.glb': { ratio: 0.4, error: 0.0015 },
+  // Round people, who are seen from a few metres at most
+  'carnival.glb': { ratio: 0.3, error: 0.003 },
+  'san-juan.glb': { ratio: 0.2, error: 0.004 },
+  'magosto.glb': { ratio: 0.22, error: 0.004 },
+  'grape-harvest.glb': { ratio: 0.25, error: 0.004 },
+  'samain.glb': { ratio: 0.35, error: 0.004 },
 };
 
 const kilobytes = async (file: string) => Math.round((await stat(file)).size / 1024);

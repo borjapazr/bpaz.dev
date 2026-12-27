@@ -40,6 +40,8 @@
   inset: 284px auto auto 20px;
   width: 326px;
   max-width: calc(100vw - 20px);
+  max-height: calc(100svh - 284px - 16px);
+  overflow-y: auto;
   margin: 0;
   padding: 16px 20px 18px;
   color: var(--text);
@@ -138,6 +140,34 @@
   font-weight: 600;
 }
 
+.year {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-block-start: 16px;
+}
+
+.year :is(h3, p) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.year h3 {
+  font: inherit;
+  font-weight: 600;
+}
+
+/* The one of these days */
+.year a[data-today='true']::after {
+  width: 7px;
+  height: 7px;
+  margin-inline-start: auto;
+  background: var(--sun);
+  border-radius: 50%;
+  content: '';
+}
+
+.year a,
 .panel fieldset button,
 .now {
   display: flex;
@@ -149,11 +179,14 @@
   font-size: 14px;
   font-weight: 600;
   text-align: start;
+  text-decoration: none;
   background: none;
   border: 2px solid var(--line);
   border-radius: 8px;
 }
 
+.year a:hover,
+.year a[aria-current='page'],
 .panel fieldset button:hover,
 .panel fieldset button[aria-pressed='true'] {
   border-color: var(--ink);
@@ -187,5 +220,6 @@
 
   .panel {
     inset: 158px 10px auto auto;
+    max-height: calc(100svh - 158px - var(--bar-room) - 10px);
   }
 }

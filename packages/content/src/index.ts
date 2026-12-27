@@ -8,6 +8,7 @@ export {
 export { findArticle, type LibraryOptions, listArticles } from './articles/library.ts';
 export { topicsOf } from './articles/topics.ts';
 export { feedOf } from './feed/feed-of.ts';
+export * from './festivals/index.ts';
 export * from './making/index.ts';
 export { indexForAgents, markdownOf } from './markdown/markdown-of.ts';
 export * from './places/index.ts';

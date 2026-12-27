@@ -1,12 +1,14 @@
 import {
   type Action,
   type ActionOf,
+  type FestivalId,
   type Locale,
   locales,
   type Page,
   placeIds,
 } from '@bpaz/contracts';
 
+import { festivalTexts } from '../festivals/index.ts';
 import { makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyTexts } from '../privacy/index.ts';
@@ -43,6 +45,15 @@ const skies: readonly (readonly [Partial<Pick<Sky, 'moment' | 'weather'>>, RegEx
 ];
 const wantsSky =
   /^(?:(?:pon|ponme|haz|que|quiero|quiero ver|quero|quero ver|fai|ensename|ensiname|muestrame|mostrame|show me|make it|i want|give me|let it) )(?:que )?(?:haya |haxa |un |una |unha |el |la |o |a |the |some )*(?:[a-z]+ ?){1,3}$/;
+
+const festivals: readonly (readonly [FestivalId, RegExp])[] = [
+  ['christmas', /\b(?:navidad|nadal|christmas)\b/],
+  ['carnival', /\b(?:carnaval|entroido|carnival)\b/],
+  ['san-juan', /\b(?:san juan|san xoan|hogueras?|cacharelas?|bonfires?|saint john)\b/],
+  ['samain', /\b(?:samain|halloween|calabazas?|calacus|pumpkins?)\b/],
+  ['magosto', /\b(?:magosto|castanas?|chestnuts?)\b/],
+  ['grape-harvest', /\b(?:vendimia|vendima|grape harvest)\b/],
+];
 
 const wantsLanguage =
   /\b(?:leer|leerlo|ler|lelo|read|pon|ponlo|pono|cambia|cambiar|change|switch|traduce|translate|prefiero|prefiro|quiero|quero|want)\b/;
@@ -110,6 +121,8 @@ export function orderIn(question: string): Action | null {
   if (wantsTour.test(text)) return { type: 'start-tour', stops: [...tours.best] };
   if (!wantsToGo.test(text)) return null;
   if (wantsTheBest.test(text)) return { type: 'start-tour', stops: [...tours.best] };
+  const festival = festivals.find(([, name]) => name.test(text))?.[0];
+  if (festival) return { type: 'show-festival', festival };
   const page = pages.find(([, name]) => name.test(text))?.[0];
   if (page) return { type: 'open-page', page };
   const words = ` ${text} `;
@@ -126,6 +139,8 @@ export function answerToOrder(action: Action, locale: Locale): string {
       return jen.going(placeTexts[locale][action.place].name);
     case 'start-tour':
       return jen.going(jen.tour.stops(action.stops.length));
+    case 'show-festival':
+      return jen.going(festivalTexts[locale][action.festival].name);
     case 'open-page':
       if (action.page === 'world') return jen.going(world.title);
       if (action.page === 'making') return jen.going(makingTexts[locale].title);

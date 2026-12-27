@@ -1,6 +1,7 @@
-import type { PlaceId } from '@bpaz/contracts';
+import type { FestivalId, PlaceId } from '@bpaz/contracts';
 import {
   type CameraView,
+  festivalsOnMap,
   fieldOfView,
   groundArea,
   overview,
@@ -24,13 +25,16 @@ import { distanceOf } from '../domain/dial.ts';
 import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
 import { createHeightMap } from '../domain/height-map.ts';
+import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { createPace } from '../domain/pace.ts';
+import { festivalOn } from '../domain/year.ts';
 import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
 import { createBeam } from './beam.ts';
 import { createBuoys } from './buoys.ts';
 import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
+import { createFestival } from './festivals/create-festival.ts';
 import { createHalo } from './halo.ts';
 import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
@@ -45,12 +49,19 @@ import { createHelm } from './steer.ts';
 
 export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 
+/** What somebody comes to see. Without one, it is the whole map. */
+export type Goal =
+  | { readonly place: PlaceId }
+  | { readonly buoy: Buoy }
+  /** On its own day and at its best hour, whatever day it is today. */
+  | { readonly festival: FestivalId };
+
 interface Options {
   readonly canvas: HTMLCanvasElement;
-  readonly place: PlaceId | undefined;
-  /** The articles, afloat, and the one to look at first if somebody comes for it. */
+  /** Where to start. */
+  readonly goal: Goal | undefined;
+  /** The articles, afloat. */
   readonly buoys: readonly Buoy[];
-  readonly buoy: Buoy | undefined;
   readonly onState: (state: WorldState) => void;
   readonly onProgress: (percent: number) => void;
   readonly onPlace: (place: PlaceId) => void;
@@ -100,13 +111,14 @@ export interface World {
   chooseSky(choice: Partial<SkyChoice>): void;
   /** Gets to the end of the entrance at once. */
   skip(): void;
-  /** To a place. Without one, back to where the visitor was before going to it. */
-  goTo(place: PlaceId | undefined): void;
-  goToBuoy(buoy: Buoy): void;
+  /** Without a goal, back to where the visitor was before the last one. */
+  goTo(goal: Goal | undefined): void;
   goToOverview(): void;
   cover(cover: Cover): void;
   stop(): void;
 }
+
+const dayOf = (what: Goal | undefined) => (what && 'festival' in what ? what.festival : null);
 
 const nothing = () => {};
 const noWorld: World = {
@@ -120,7 +132,6 @@ const noWorld: World = {
   chooseSky: nothing,
   skip: nothing,
   goTo: nothing,
-  goToBuoy: nothing,
   goToOverview: nothing,
   cover: nothing,
   stop: nothing,
@@ -128,15 +139,23 @@ const noWorld: World = {
 
 /** With this much room, the general view goes from the last buoy to the campus of Vigo. */
 const roomForTheCountry = 1.34;
+/** When each festival looks its best. */
+const bestHour: Readonly<Record<FestivalId, number>> = {
+  carnival: 12.5,
+  'san-juan': 23.4,
+  'grape-harvest': 11,
+  samain: 20.5,
+  magosto: 19.5,
+  christmas: 21,
+};
 const secondsToLand = 1.3;
 const heightOfArrival = 16;
 
 /** Runs the world on a canvas. React only says where to go; everything else happens here. */
 export function runWorld({
   canvas,
-  place,
+  goal,
   buoys,
-  buoy,
   onState,
   onProgress,
   onPlace,
@@ -202,6 +221,7 @@ export function runWorld({
         paint(mood) {
           life?.paint(mood);
           afloat?.paint(mood);
+          celebrated?.paint(mood);
         },
       },
     ],
@@ -211,6 +231,8 @@ export function runWorld({
 
   const isTall = () => canvas.clientHeight > canvas.clientWidth && canvas.clientWidth <= 760;
   const viewOf = (views: Views) => (isTall() ? views.tall : views.wide);
+  /** Every layer is here. */
+  let complete = false;
   let covered: Cover = { top: 0, right: 0, bottom: 0 };
   /** The general view, from as far as it takes to fit in what the card leaves free. */
   function wholeCountry(): CameraView {
@@ -220,7 +242,6 @@ export function runWorld({
       ? view
       : fitTo(view, (clientWidth - covered.right) / clientHeight, roomForTheCountry);
   }
-  const viewFor = (id: PlaceId | undefined) => (id ? viewOf(placesOnMap[id]) : wholeCountry());
   /** From the side where the drawing sees it, so that both are the same buoy. */
   const viewOfBuoy = ({ x, z }: Buoy): CameraView => ({
     x,
@@ -230,10 +251,15 @@ export function runWorld({
     azimuth: sheetView.azimuth,
     elevation: 0.2,
   });
+  function viewFor(what: Goal | undefined): CameraView {
+    if (!what) return wholeCountry();
+    if ('place' in what) return viewOf(placesOnMap[what.place]);
+    return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
+  }
 
   const helm = createHelm({
     canvas,
-    start: buoy ? viewOfBuoy(buoy) : viewFor(place),
+    start: viewFor(goal),
     calm,
     onPress: (x, y) => {
       const found = pointing.find(x, y);
@@ -254,7 +280,7 @@ export function runWorld({
   const tops = createHeightMap(groundArea);
   const halo = createHalo(ground);
   scene.add(halo.group);
-  let isAtPlace = place !== undefined || buoy !== undefined;
+  let isAtPlace = goal !== undefined;
   const pointing = createPointing({
     canvas,
     camera,
@@ -287,6 +313,48 @@ export function runWorld({
     }
   }
 
+  /** What the year brings: the festival of today, or the one that somebody has asked for. */
+  const today = festivalOn(galicianTime(new Date()).day);
+  const festivals = new Map<FestivalId, Promise<Moving>>();
+  let celebrated: Moving | null = null;
+  let celebrating: FestivalId | null = null;
+  /** The one that somebody wants to see, whatever day it is. */
+  let asked: FestivalId | null = null;
+  async function celebrate(id: FestivalId | null): Promise<void> {
+    if (id === celebrating) return;
+    celebrating = id;
+    if (celebrated) scene.remove(...celebrated.objects);
+    celebrated = null;
+    paint();
+    if (!id) return;
+    try {
+      const coming = festivals.get(id) ?? createFestival(id, ground);
+      festivals.set(id, coming);
+      const next = await coming;
+      // Somebody may have asked for another one meanwhile
+      if (stopped || id !== celebrating) return;
+      celebrated = next;
+      next.paint(hours.mood);
+      scene.add(...next.objects);
+      paint();
+    } catch (error) {
+      festivals.delete(id);
+      celebrating = null;
+      console.warn(`Without ${id}`, error);
+    }
+  }
+  /** Another day, at its best hour. With null, back to the one of today. */
+  function goToDay(festival: FestivalId | null): void {
+    if (festival === asked) return;
+    asked = festival;
+    hours.choose(
+      festival ? { hour: bestHour[festival], weather: 'clear' } : { hour: null, weather: null },
+    );
+    // Before that there is no ground to stand on
+    if (complete) void celebrate(asked ?? today);
+  }
+  goToDay(dayOf(goal));
+
   /** Cars, boats and everything that moves on its own. It comes when the map is complete. */
   let life: Life | null = null;
   let turbinesLayer: Group | null = null;
@@ -299,6 +367,12 @@ export function runWorld({
     } catch (error) {
       console.warn('The map stays still', error);
     }
+  }
+
+  function bringTheRest(): void {
+    void bringBuoys();
+    void bringLife();
+    void celebrate(asked ?? today);
   }
 
   const pace = createPace(Math.min(2, devicePixelRatio || 1));
@@ -363,7 +437,7 @@ export function runWorld({
     changed = true;
     tell();
     building?.onBuilt();
-    if (complete) void Promise.all([bringBuoys(), bringLife()]);
+    if (complete) bringTheRest();
   }
 
   const landing: { group: Group; seconds: number }[] = [];
@@ -442,6 +516,7 @@ export function runWorld({
       sea.move(seconds);
       life?.move(Math.min(0.1, passed), seconds);
       afloat?.move(Math.min(0.1, passed), seconds);
+      celebrated?.move(Math.min(0.1, passed), seconds);
       copita?.run(now / 1000);
     }
     // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
@@ -476,7 +551,6 @@ export function runWorld({
     paint();
   }
 
-  let complete = false;
   void (async () => {
     const total = layers.reduce((sum, { weight }) => sum + weight, 0);
     const onTheWay: Promise<Group | null>[] = [];
@@ -510,7 +584,7 @@ export function runWorld({
     // The shadows that were waiting for the last piece
     changed = true;
     onState('complete');
-    if (!entrance) await Promise.all([bringBuoys(), bringLife()]);
+    if (!entrance) bringTheRest();
   })();
 
   const size = new ResizeObserver(resize);
@@ -542,25 +616,21 @@ export function runWorld({
     skip() {
       entrance?.skip();
     },
-    goTo(id) {
+    goTo(next) {
       if (entrance) finishEntrance();
-      isAtPlace = id !== undefined;
-      if (id) {
+      isAtPlace = next !== undefined;
+      goToDay(dayOf(next));
+      if (next) {
         before ??= helm.view;
-        helm.flyTo(viewFor(id));
+        helm.flyTo(viewFor(next));
       } else {
         helm.flyTo(before ?? viewFor(undefined));
         before = null;
       }
     },
-    goToBuoy(next) {
-      if (entrance) finishEntrance();
-      isAtPlace = true;
-      before ??= helm.view;
-      helm.flyTo(viewOfBuoy(next));
-    },
     goToOverview() {
       isAtPlace = false;
+      goToDay(null);
       before = null;
       helm.flyTo(viewFor(undefined));
     },

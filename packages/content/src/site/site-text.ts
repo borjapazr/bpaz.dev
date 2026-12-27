@@ -11,7 +11,8 @@ export type SourceKind =
   | 'tool'
   | 'fact'
   | 'making'
-  | 'privacy';
+  | 'privacy'
+  | 'festival';
 
 interface Titled {
   readonly title: string;
@@ -129,6 +130,9 @@ export interface SiteText {
       readonly hour: string;
       readonly weather: string;
       readonly weathers: Readonly<Record<WeatherId, string>>;
+      /** What the year brings: the one of today, and the rest to see them whenever one wants. */
+      readonly year: string;
+      readonly today: (festival: string) => string;
       readonly now: string;
     };
     /** Each article is one, and the ones that nobody has written yet wait. */
