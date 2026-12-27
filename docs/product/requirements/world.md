@@ -49,6 +49,7 @@ The full list of places is in [World](../../design/world.md).
 | NAV-09 | Every card, and every place named inside a card, has a clean view on a computer and on a phone               | Nothing in front of the subject, checked by photo at both sizes                                                           | Must     | N130       | ✓      |
 | NAV-10 | The controls are one instrument, with the zoom and the general view on the edge of the compass               | Less than half of the room they had, and fits in a corner of a phone                                                      | Must     | [B]        | –      |
 | NAV-11 | The card of a place folds. On a phone it does it by itself when the map is dragged                           | The place stays centred in what is left                                                                                   | Must     | [P]        | –      |
+| NAV-12 | Tours: a few places in order, at the pace of the visitor. They have their own address                        | Two ready on the card, and any other from Jen                                                                             | Should   | [P]        | –      |
 
 ## Life
 

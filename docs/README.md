@@ -31,6 +31,7 @@ Five sections, one for each kind of question. If you are an agent, start with [A
 | [Stack](architecture/stack.md)                | Each tool, its version, why it is here and what was rejected |
 | [Performance](architecture/performance.md)    | Budgets, loading by layers and the measurements              |
 | [Assistant](architecture/assistant.md)        | How Jen answers, what she costs and what stops her           |
+| [Other agents](architecture/agents.md)        | MCP, A2A, AG-UI, WebMCP: how other machines use the site     |
 | [Testing](architecture/testing.md)            | What each check is for                                       |
 | [Decisions](architecture/decisions/README.md) | The ADRs: every choice that is hard to undo                  |
 

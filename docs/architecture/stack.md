@@ -35,15 +35,17 @@ Versions installed on 27 December 2026. They are exact: an update is always a vi
 | Pieces of the world               | Blender, glTF-Transform, meshoptimizer                  | 5.3             | [Blender](../design/blender.md)                                                        | [B] |
 | Trailer                           | Bloodshot                                               | 0.1.1           | [Trailer](../design/trailer.md)                                                        | [B] |
 
-## Still to come
+## Agents of other people
 
-| For                 | Tool   | When                                                                                         |
-| ------------------- | ------ | -------------------------------------------------------------------------------------------- |
-| Agent to page       | AG-UI  | When answers are long enough to be worth watching being written. Today they are one sentence |
-| Generated interface | A2UI   | When Jen has something to show besides links. Only with our own components                   |
-| Agents from outside | WebMCP | Chrome only, in trial. The actions are already described for it                              |
+| For                 | Tool                                | Version     | Why                                                     | Who |
+| ------------------- | ----------------------------------- | ----------- | ------------------------------------------------------- | --- |
+| Agent to page       | AG-UI, `@ag-ui/core`                | 1.0         | Jen is seen while she writes. Only its types and events | [B] |
+| Generated interface | A2UI                                | 1.0         | Five components of ours. Its messages, not its renderer | [B] |
+| Site to assistant   | MCP, `@modelcontextprotocol/server` | 2.6         | The official package, with no session to keep           | [B] |
+| Agent to agent      | A2A                                 | 1.0 and 0.3 | One page of our own code                                | [B] |
+| Browser to page     | WebMCP, `webmcp-types`              | In trial    | Only types. Chrome has it behind a flag                 | [B] |
 
-Borja asked for the three [B]. The skills to do them well are already [installed](../contributing/agent-tooling.md).
+What each one is for: [Other agents](agents.md).
 
 ## Risks
 

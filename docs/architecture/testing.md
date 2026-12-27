@@ -27,7 +27,8 @@ On a computer, on a phone and in the engine of Safari:
 - **The drawing is the same canvas** after changing page
 - **Reading never downloads the 3D**
 - The world opens with no errors in the console, and each place has its address
-- Jen finds things with no server behind her
+- Jen finds things with no server behind her, remembers the talk, draws a tour and steps aside to show it
+- The agent of the browser searches, reads, opens a page and changes the light, through WebMCP
 - The theme is remembered, a wrong address says so, a terminal gets its profile
 - Pages come from files, pieces travel compressed, nobody else can run code here
 

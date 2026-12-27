@@ -43,14 +43,15 @@ You arrive at a normal website: quick, easy to read, in Spanish, Galician and En
 
 Press one button and you are inside. **The land is who I am**: the village I come from, the university, the companies. **The sea is what I write.** The lighthouse joins both, and on its railing lives **Jen**, a magpie. She finds things, says where she took them from, takes you there, and admits it when she does not know.
 
-|     |                                                                                                                                                                                           |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                |
-| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look.                                                              |
-| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                     |
-| 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different. |
-| 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model.                                      |
-| 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                |
+|     |                                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                 |
+| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look.                                                               |
+| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                      |
+| 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.  |
+| 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model.                                       |
+| 🤝  | **Other agents are welcome.** MCP, A2A, AG-UI and WebMCP, every page in Markdown, and a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp` |
+| 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                 |
 
 ## 🎬 The film
 
@@ -104,9 +105,9 @@ mise exec -- pnpm dev     # website on :3000, assistant on :3001
 | --------------- | ------------------------------------------------------------------- |
 | `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds |
 | `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
-| `pnpm build`    | The 75 pages and the server                                         |
+| `pnpm build`    | The 78 pages and the server                                         |
 
-`pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search. More in [Getting started](docs/contributing/getting-started.md).
+`pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 
 ## 🧱 How it is built
 
@@ -114,6 +115,7 @@ mise exec -- pnpm dev     # website on :3000, assistant on :3001
 flowchart LR
   you([You]) --> caddy[Cloudflare<br/>and Caddy]
   caddy --> web["<b>apps/web</b><br/>TanStack Start · Three.js"]
+  agents([Other agents]) --> caddy
   caddy -->|a question| assistant["<b>apps/assistant</b><br/>Hono · Mastra"]
   assistant --> model[(Language<br/>model)]
   assistant --> limits[(SQLite<br/>limits)]
@@ -124,7 +126,7 @@ flowchart LR
 A monorepo that says what it is about before what it is made with:
 
 ```
-apps/web/src/        home · writing · about · blueprint · world · assistant · terminal
+apps/web/src/        home · writing · about · making · blueprint · world · assistant · agents · terminal
 apps/assistant/src/   answer-question · limit-usage         (domain · application · adapters)
 packages/            contracts · content · map-data
 tools/               world · pictures · guard
@@ -140,7 +142,7 @@ art/                 pieces · textures · world                   (Blender, in 
 | ------------- | ------------------------------------------------------------------ |
 | **Website**   | TanStack Start, React 19, Vite 8, CSS modules, Markdown with Shiki |
 | **World**     | Three.js without wrappers, WebGL 2, glTF with meshopt, Blender     |
-| **Assistant** | Mastra, Hono, Zod, `node:sqlite`                                   |
+| **Assistant** | Mastra, Hono, Zod, `node:sqlite`, AG-UI, A2UI, MCP, A2A            |
 | **Quality**   | Vitest, Playwright, axe, dependency-cruiser, knip, lefthook, Oxc   |
 | **Server**    | Docker, Caddy, Cloudflare                                          |
 
@@ -159,7 +161,8 @@ art/                 pieces · textures · world                   (Blender, in 
 
 - [x] Website in three languages, the drawing and its light
 - [x] The whole map, by layers, day and night
-- [x] Jen, with search, sources, plain orders and limits
+- [x] Jen, with search, sources, plain orders and limits. She talks, draws and guides
+- [x] The doors for other agents: MCP, A2A, AG-UI and WebMCP
 - [x] The first pieces made in Blender, and the light of the whole map
 - [ ] First article and first version on the air
 - [ ] The way in: five agents that build Galicia over the drawing

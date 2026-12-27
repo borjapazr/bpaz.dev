@@ -6,7 +6,7 @@ A TypeScript monorepo with two applications: the **website** and the **assistant
 flowchart LR
   visitor([Visitor]) --> cloudflare[Cloudflare] --> caddy[Caddy]
   caddy -->|pages, drawing, world| web[apps/web<br/>TanStack Start]
-  caddy -->|/api/ask| assistant[apps/assistant<br/>Hono + Mastra]
+  caddy -->|/api, /.well-known| assistant[apps/assistant<br/>Hono + Mastra]
   assistant --> model[(Language model)]
   assistant --> sqlite[(SQLite<br/>limits only)]
   web --- content[packages/content]
@@ -89,14 +89,14 @@ What changes every frame lives outside React, in plain objects moved by one loop
 
 ## A question to Jen
 
-1. The bar sends the question, the language and the page to `/api/ask`.
+1. The bar sends the question, the language, the page and what was said before to `/api/agent`. A plain order never leaves the browser.
 2. `limit-usage` says whether this visitor, and everybody together, can still ask.
-3. The search of `packages/content` picks the sources.
-4. Jen writes one or two sentences and names her sources by id. If they are not enough, she searches again with other words.
-5. `domain/grounding.ts` throws the answer away if it stands on nothing, or if it wants to open something that was not found.
+3. The search of `packages/content` picks the sources, and his path goes with them.
+4. Jen names her sources by id and then writes. If they are not enough, she searches again with other words.
+5. `domain/grounding.ts` looks at what she stands on before the first word goes out. If it is nothing, or if she wants to open something that was not found, the visitor reads that she does not know.
 6. If anything fails, the visitor gets what the search found. If the whole assistant is down, the browser searches by itself.
 
-More in [Assistant](assistant.md).
+More in [Assistant](assistant.md). Other agents come in through other doors, and all lead here: [Other agents](agents.md).
 
 ## Decisions
 

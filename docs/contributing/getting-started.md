@@ -22,7 +22,7 @@ mise run setup                     # tools, packages, hooks and test browsers
 mise exec -- pnpm dev              # website on :3000, assistant on :3001
 ```
 
-Drafts are visible in `pnpm dev` and never in what gets published. Jen works without a key: she searches. To give her a model, copy `apps/assistant/.env.example` to `apps/assistant/.env` and fill it in.
+Drafts are visible in `pnpm dev` and never in what gets published. Jen works without a key: she searches. To hear her talk, `pnpm dev:claude` uses the Claude Code of your computer. To give her a model of her own, copy `apps/assistant/.env.example` to `apps/assistant/.env` and fill it in.
 
 If you work with private material, create `.private-patterns` with one expression per line. The guard uses it to stop your own private data. It never goes into Git.
 
@@ -31,6 +31,7 @@ If you work with private material, create `.private-patterns` with one expressio
 | Command           | Does                                                                            |
 | ----------------- | ------------------------------------------------------------------------------- |
 | `pnpm dev`        | Everything running, with changes at once                                        |
+| `pnpm dev:claude` | The same, and Jen talks with the Claude Code of your computer                   |
 | `pnpm check`      | What CI checks, except the browser. Two seconds, and nothing if nothing changed |
 | `pnpm build`      | The site as it will be published                                                |
 | `pnpm start`      | Serves what was built                                                           |
@@ -45,7 +46,7 @@ If you work with private material, create `.private-patterns` with one expressio
 | Command       | Does                                                                                     |
 | ------------- | ---------------------------------------------------------------------------------------- |
 | `pnpm studio` | Opens Mastra Studio on http://localhost:4111: talk to her, see what she searches and why |
-| `pnpm evals`  | Asks her the forty questions with the real model, and says if she passes. Needs a key    |
+| `pnpm evals`  | Her exam, with the real model. With `-- --claude`, with the one of your computer         |
 
 ## A change, from start to end
 
