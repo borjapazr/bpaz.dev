@@ -1,0 +1,47 @@
+apps/web/src/world/domain/height-map.test.ts
+  s_92ffe1b6ef2284::t_00ce55dc02046e 1-53
+apps/web/src/world/domain/height-map.ts
+  s_92ffe1b6ef2284::t_99218417646ebc 1-82
+apps/web/src/world/domain/nearest-place.test.ts
+  s_92ffe1b6ef2284::t_336681ceeffee8 15-24
+apps/web/src/world/domain/nearest-place.ts
+  s_92ffe1b6ef2284::t_681e6f14177a49 4-22,27-31,35-36
+apps/web/src/world/scene/halo.ts
+  s_92ffe1b6ef2284::t_7ab9fe880e9016 1-151
+apps/web/src/world/scene/heights.ts
+  s_92ffe1b6ef2284::t_cd1bb34f51851a 1-21
+apps/web/src/world/scene/pointing.ts
+  s_92ffe1b6ef2284::t_de57d43c3ed6a8 1-164
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_44dc81b08fe8d0 2-9,25,31-32,35,53-54,130,194-195,205-222,339,355-359,395-396,452,467,477,491
+apps/web/src/world/ui/NamePlate.module.css
+  s_92ffe1b6ef2284::t_8f32be86b8eab6 1-47
+apps/web/src/world/ui/NamePlate.tsx
+  s_92ffe1b6ef2284::t_b416986c595a4d 1-36
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_4f03aacf427947 27,66,135-137,242
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_5f7dbeae59e56f 73
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_a31d16d9d3f4ae 11-18,58
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_ad4dea95c28e72 112,116-118
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_3f89fb0cda53e9 26-27,41-47,53,64-67,88,114-115,121-124,130-134,140-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4ccfb06ec13d8b8e80cb5e442d36d90496f724d8",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
