@@ -24,16 +24,27 @@ export interface CuriosityFact extends Titled {
   readonly place: PlaceId;
 }
 
+/** A part of a stage: a project, or some years of it. */
+interface Step extends Titled {
+  readonly when?: string;
+}
+
 export interface CareerStage extends Titled {
   readonly when: string;
   readonly place: PlaceId;
   /** Its own building, which the light looks for while this is read. */
   readonly shows: SpotId;
   readonly current?: boolean;
+  /** What he did there, from the last thing to the first. */
+  readonly did?: readonly Step[];
+  readonly tools?: readonly string[];
 }
 
 export interface Project extends Titled {
-  readonly href: string;
+  readonly year: string;
+  readonly tools: readonly string[];
+  /** Not all of them are still on the internet. */
+  readonly href?: string;
   readonly shows: SpotId;
 }
 
@@ -55,8 +66,8 @@ export interface SiteText {
   readonly theme: { readonly toDark: string; readonly toLight: string };
   readonly home: {
     readonly lead: string;
-    /** What he does, for whom, and where he comes from. */
-    readonly trade: { readonly role: string; readonly at: string; readonly from: string };
+    /** His title, as he writes it in his résumé, for whom he works, and what that means. */
+    readonly trade: { readonly role: string; readonly at: string; readonly about: string };
     readonly enter: string;
     readonly read: string;
     readonly latest: string;
@@ -92,10 +103,13 @@ export interface SiteText {
     readonly title: string;
     readonly lead: string;
     readonly drive: string;
+    readonly team: string;
     readonly way: string;
     readonly stages: readonly CareerStage[];
     readonly forFun: string;
     readonly projects: readonly Project[];
+    readonly craft: string;
+    readonly habits: readonly Titled[];
     readonly quote: { readonly text: string; readonly author: string };
     readonly toolbox: string;
     readonly tools: readonly Titled[];

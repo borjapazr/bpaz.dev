@@ -1,10 +1,11 @@
 import type { SiteText } from './site-text.ts';
+import { toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
-    title: 'Borja Paz, software architect and AI builder',
+    title: 'Borja Paz, Software Architect and AI Builder at Inditex',
     description:
-      'It all starts with curiosity. Sometimes it ends in software. The site of Borja Paz, with his articles and a miniature Galicia to explore.',
+      'The site of Borja Paz, Software Architect and AI Builder at Inditex: his articles, his path and a miniature Galicia to walk around.',
   },
   navigation: {
     label: 'Main',
@@ -21,9 +22,10 @@ export const site: SiteText = {
   home: {
     lead: 'It all starts with curiosity. Sometimes it ends in software. Once, in a decoded alien message.',
     trade: {
-      role: 'Software architect and AI builder',
+      role: 'Software Architect & AI Builder',
       at: 'at',
-      from: 'From Frades, Galicia',
+      about:
+        'From Frades, Galicia. I design systems end to end and take AI from experiment to product.',
     },
     enter: 'Enter my world',
     read: 'Read what I write',
@@ -34,31 +36,37 @@ export const site: SiteText = {
       {
         year: '2016',
         title: 'I decoded an alien message',
-        text: 'An astrophysicist from the Max Planck Institute made it up to see who could find the key. 66 of us did, worldwide.',
+        text: 'An astrophysicist at the Max Planck Institute made it up to see who could find the key. Sixty-six of us did, worldwide.',
         place: 'antenna',
       },
       {
         year: '2018',
         title: 'I get locked in rooms with three friends',
-        text: 'We are Skape Squad. We play escape rooms all over Spain and tell people which ones are worth it.',
+        text: 'We are Skape Squad. We play escape rooms all over Spain and say which ones are worth it.',
         place: 'hillfort',
       },
       {
         year: '2019',
         title: 'I put Roman stones on the internet',
-        text: 'Epigraphica 3.0 brings together the Roman inscriptions of Ourense, with a map and a 3D viewer. Made by a team of historians and me.',
+        text: 'Epigraphica 3.0 gathers the Roman inscriptions of Ourense, with a map and a 3D viewer. Two historians brought the stones and I brought the code.',
         place: 'hillfort',
       },
       {
         year: '2020',
         title: 'I built a server at home and gave it away',
-        text: 'mars-server and my project templates are open, for anybody who wants them.',
+        text: 'mars-server is open to anybody who wants to build theirs. Over a hundred people have starred it on GitHub.',
+        place: 'mr-mars',
+      },
+      {
+        year: '2021',
+        title: 'I wrote the template I was missing',
+        text: 'To start an API with Node.js without setting everything up again. Over five hundred people have starred it.',
         place: 'horreo',
       },
     ],
     problem: 'First, understand the problem',
     problemText:
-      'Today I design systems at Inditex and take AI from the experiment to the product. Before that I spent almost ten years at Plexus Tech, from engineer to architect, with a stop in its R&D team.',
+      'Today I design systems at Inditex and take AI from experiment to product. Before that I spent almost ten years at Plexus Tech, from developer to architect, with a stop at big data and another at their R&D team.',
     principles: [
       {
         title: 'Make it last',
@@ -100,44 +108,80 @@ export const site: SiteText = {
   },
   about: {
     title: 'Hi, I am Borja',
-    lead: 'Telecommunications engineer by training, architect by trade and curious by default. I design and build systems from start to finish, and these days mostly products with AI.',
+    lead: 'Telecommunications engineer by training, architect by trade and curious by default. I design and build systems end to end, and these days mostly products with AI.',
     drive:
-      'What drives me is understanding the problem before choosing the solution. I like taking a business need, giving it the shape of an architecture, building it, putting it in production and improving it with what use teaches.',
-    way: 'My way here',
+      'What drives me is understanding the problem before choosing the solution. I like taking a business need, giving it the shape of an architecture, building it, putting it in production and improving it with what its use teaches.',
+    team: 'As a tech lead, my job is that the team moves forward with context and judgement: I share what I know, listen before deciding and take stones off the road. That way others build better, and so do I.',
+    way: 'My path',
     stages: [
       {
         title: 'Inditex',
         when: 'Since May 2026, Arteixo',
-        text: 'Software architect and AI builder. My job is to get AI out of the experiment and into the product.',
+        text: 'Software Architect and AI Builder. I design systems and see to it that AI leaves the experiment and gets to the product.',
         place: 'arteixo',
         shows: 'arteixo',
         current: true,
       },
       {
         title: 'Plexus Tech',
-        when: '2016 to 2026, Santiago',
-        text: 'I designed and built solutions for the finance area of Inditex, on its open platform, and was part of the R&D team. Java and Spring, TypeScript, microservices and Kafka. I joined as an engineer and left as an architect.',
+        when: 'November 2016 to May 2026, Santiago',
+        text: 'Almost ten years. I came in as a developer, left as an architect and, on the way, was part of the R&D team.',
+        did: [
+          {
+            when: 'From 2019',
+            title: 'The finance area of Inditex',
+            text: 'Analyst, tech lead of a team of six and architect. I looked after applications with many years behind them, designed how they talk to a bank reconciliation tool and built solutions on the open platform of Inditex.',
+          },
+          {
+            when: '2018',
+            title: 'Big data',
+            text: 'I redesigned a platform that analysed wifi networks to take it to Spark, Hadoop and Kafka, from the moment data comes in until it is drawn. And I built a survey tool for hotels from scratch.',
+          },
+          {
+            when: '2016',
+            title: 'Full stack',
+            text: 'That same platform, in its first life. I went through every layer: the database, the server, the web and the deployment.',
+          },
+        ],
+        tools: toolsOf.plexus,
         place: 'santiago',
         shows: 'plexus',
       },
       {
         title: 'Gradiant',
-        when: '2015 to 2016, Vigo',
-        text: 'An application that measured network quality on Linux and a web editor to draw large amounts of data.',
+        when: 'September 2015 to September 2016, Vigo',
+        text: 'This is where I started, at the Galician technology centre for telecommunications.',
+        did: [
+          {
+            title: 'Measuring a network',
+            text: 'A desktop application for Linux that measured bandwidth, latency and losses, and estimated the quality of the service from them.',
+          },
+          {
+            title: 'Drawing a lot of data',
+            text: 'A web editor to put together charts with large volumes of information.',
+          },
+        ],
+        tools: toolsOf.gradiant,
         place: 'vigo',
         shows: 'citexvi',
       },
       {
         title: 'Universidade de Vigo',
         when: '2011 to 2016',
-        text: 'Telecommunications engineering. I studied multi-agent systems there, quite a few years before everybody was talking about agents.',
+        text: 'Telecommunications Engineering, specialised in Telematics. I studied multi-agent systems and agent-oriented programming there, quite a few years before everybody was talking about agents.',
+        did: [
+          {
+            title: 'And also',
+            text: 'Wireless networks, security, embedded systems with Linux and real time, and concurrent and distributed programming.',
+          },
+        ],
         place: 'vigo',
         shows: 'teleco',
       },
       {
         title: 'Frades',
         when: 'The beginning',
-        text: 'In the Ordes area, with the river Tambre as its border. Cows, corn and a lot of hills.',
+        text: 'In the Ordes area, with the river Tambre as its border. Cows, corn and a lot of woods.',
         place: 'frades',
         shows: 'frades',
       },
@@ -145,34 +189,89 @@ export const site: SiteText = {
     forFun: 'For fun',
     projects: [
       {
-        title: 'Epigraphica 3.0',
-        href: 'https://epigraphica30.marsmachine.space',
-        shows: 'hillfort',
-        text: 'The digital corpus of the Roman inscriptions of the province of Ourense: database, map and 3D viewer. With the Universidade de Santiago and the Consello da Cultura Galega.',
-      },
-      {
-        title: 'Skape Squad',
-        href: 'https://skapesquad.com',
-        shows: 'hillfort',
-        text: 'Four friends, escape rooms all over Spain and a site to tell the story.',
-      },
-      {
         title: 'express-typescript-skeleton',
+        year: '2021',
         href: 'https://github.com/borjapazr/express-typescript-skeleton',
+        tools: toolsOf.express,
         shows: 'horreo',
-        text: 'A template to start an API with Node.js without setting everything up again.',
+        text: 'A template to start an API with Node.js and TypeScript without setting everything up again. Over five hundred people have starred it on GitHub.',
       },
       {
         title: 'mars-server',
+        year: '2020',
         href: 'https://github.com/borjapazr/mars-server',
+        tools: toolsOf.mars,
         shows: 'mr-mars',
-        text: 'My server at home, with Docker, Make and Bash.',
+        text: 'My home server, in the open. Each application has its own container and is deployed on its own, without bothering the others.',
+      },
+      {
+        title: 'Epigraphica 3.0',
+        year: '2019',
+        tools: toolsOf.epigraphica,
+        shows: 'hillfort',
+        text: 'The Roman inscriptions of the province of Ourense, open and in several languages: database, map and a 3D viewer of the pieces. We were a doctor in Ancient History, another in Prehistory and me. The Xunta paid for it, with the help of the University of Santiago, the Consello da Cultura Galega and the Archivo Epigráfico de Hispania.',
+      },
+      {
+        title: 'Skape Squad',
+        year: '2018',
+        tools: toolsOf.skapeSquad,
+        shows: 'hillfort',
+        text: 'Four friends, escape rooms all over Spain and a website to tell about it. It gave me as many headaches as good times, and almost everything else started there.',
       },
       {
         title: 'SETI Decrypt Challenge',
+        year: '2016',
         href: 'https://github.com/borjapazr/seti-decrypt-challenge',
+        tools: toolsOf.seti,
         shows: 'antenna',
-        text: 'The code I used to decode the message. Number 53 of 66.',
+        text: 'The code I decoded the message with. Number 53 out of 66.',
+      },
+      {
+        title: 'angular-skeleton',
+        year: '2022',
+        href: 'https://github.com/borjapazr/angular-skeleton',
+        tools: toolsOf.angular,
+        shows: 'horreo',
+        text: 'The sibling of the Express template, for progressive web applications with Angular.',
+      },
+      {
+        title: 'awesome-adventjs',
+        year: '2021',
+        href: 'https://github.com/borjapazr/awesome-adventjs',
+        tools: toolsOf.advent,
+        shows: 'horreo',
+        text: 'Resources for AdventJS, the JavaScript challenges that midudev publishes in December.',
+      },
+      {
+        title: 'dotfiles',
+        year: '2020',
+        href: 'https://github.com/borjapazr/dotfiles',
+        tools: toolsOf.dotfiles,
+        shows: 'horreo',
+        text: 'My terminal and my shortcuts in a repository, so that a new computer takes a while, and no more, to feel like mine.',
+      },
+    ],
+    craft: 'How I work',
+    habits: [
+      {
+        title: 'Code that lets itself be changed',
+        text: 'Clean, tested and easy to read. SOLID, patterns and TDD, whenever they are good for something.',
+      },
+      {
+        title: 'The business, far from the framework',
+        text: 'DDD and hexagonal architecture, so that what matters does not hang from the library of the month.',
+      },
+      {
+        title: 'Only what is needed',
+        text: 'YAGNI, DRY and KISS. What is not needed has to be maintained too.',
+      },
+      {
+        title: 'With AI, and reviewed',
+        text: 'To explore ideas, write code, improve tests and documents and get rid of what repeats. What comes out of it goes through the same review as the rest.',
+      },
+      {
+        title: 'Let a machine repeat it',
+        text: 'Tests, linters, Git hooks and CI/CD. Good intentions do not scale.',
       },
     ],
     quote: {
@@ -181,11 +280,29 @@ export const site: SiteText = {
     },
     toolbox: 'What I work with',
     tools: [
-      { title: 'AI', text: 'Agents, MCP and A2A. AI in the whole development cycle.' },
-      { title: 'Design', text: 'DDD, hexagonal architecture, TDD.' },
-      { title: 'Server', text: 'Java, Spring Boot, Node.js, TypeScript, Python, Kafka.' },
-      { title: 'Interface', text: 'React, Angular, Next.js, D3.' },
-      { title: 'Platform', text: 'Docker, Kubernetes, AWS, Azure, Ansible.' },
+      { title: 'AI', text: 'Agents, MCP, A2A and applications with LLMs.' },
+      { title: 'Design', text: 'DDD, hexagonal architecture, microservices, events, OpenAPI.' },
+      {
+        title: 'Server',
+        text: 'Java, Spring Boot, Spring Batch, Node.js, NestJS, Express, Fastify, Python.',
+      },
+      { title: 'Interface', text: 'React, Next.js, Angular, NgRx, Tailwind, D3.' },
+      {
+        title: 'Data',
+        text: 'PostgreSQL, MariaDB, MongoDB, Cassandra, Redis, Elasticsearch, Kafka, RabbitMQ.',
+      },
+      {
+        title: 'Platform',
+        text: 'Docker, Kubernetes, OpenShift, AWS, Azure, GitHub Actions, Jenkins, Grafana.',
+      },
+      {
+        title: 'Testing',
+        text: 'JUnit, Mockito, Karate, Cucumber, Jest, Playwright, Cypress, SonarQube.',
+      },
+      {
+        title: 'Courses',
+        text: 'Redis University (2023), DDD and CQRS with CodelyTV (2020), Scrum Manager (2019), Spark and Hadoop with Cloudera (2018).',
+      },
     ],
     talk: 'Let’s talk',
     talkText: 'In Galician, Spanish or English.',

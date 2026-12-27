@@ -11,12 +11,12 @@
   border-inline-start: 4px solid var(--ink);
 }
 
-.stages li {
+.stages > li {
   position: relative;
-  padding: 0 0 26px 26px;
+  padding: 0 0 30px 26px;
 }
 
-.stages li::before {
+.stages > li::before {
   position: absolute;
   inset-block-start: 4px;
   inset-inline-start: -12px;
@@ -30,8 +30,8 @@
 }
 
 /* One lamp is lit: the stage that is being read or, before reading any, where he is now */
-.stages li[data-lit]::before,
-.stages:not(:has([data-lit])) li[data-current='true']::before {
+.stages > li[data-lit]::before,
+.stages:not(:has([data-lit])) > li[data-current='true']::before {
   background: var(--sun);
 }
 
@@ -48,21 +48,100 @@
   font-weight: 500;
 }
 
+/* What he did in each place, and what he made for fun: name and years in a row, and then the rest */
+.did,
 .projects {
   display: grid;
-  gap: 16px;
-  margin: 0 0 30px;
+  margin: 0;
   padding: 0;
-  color: var(--text-soft);
   list-style: none;
 }
 
-.projects a {
-  display: block;
-  width: max-content;
-  max-width: 100%;
+.did {
+  gap: 13px;
+  margin-block: 16px 0;
+}
+
+.did > li,
+.projects > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1px 14px;
+  align-items: baseline;
+}
+
+.did > li > span:last-child,
+.projects > li > span:last-of-type,
+.projects .with {
+  grid-column: 1 / -1;
+}
+
+.did strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.did > li > span:last-child {
+  color: var(--text-soft);
+}
+
+.years {
+  color: var(--text-soft);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.projects {
+  gap: 22px;
+  margin-block-end: 30px;
+  color: var(--text-soft);
+}
+
+.projects :is(a, strong) {
+  justify-self: start;
+  color: var(--ink);
   font-size: 19px;
   font-weight: 700;
+}
+
+.with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--text-soft);
+  font-size: 14.5px;
+  list-style: none;
+}
+
+.projects .with {
+  margin-block-start: 3px;
+}
+
+.with li:not(:last-child)::after {
+  margin-inline: 7px;
+  color: var(--line-strong, var(--text-soft));
+  opacity: 0.6;
+  content: '·';
+}
+
+.habits {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 30px;
+}
+
+.habits dt {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.habits dd {
+  margin: 0;
+  color: var(--text-soft);
 }
 
 .quote {
@@ -97,7 +176,7 @@
 
 .tools div {
   display: grid;
-  grid-template-columns: 108px 1fr;
+  grid-template-columns: 112px 1fr;
   gap: 12px;
   padding-block-end: 9px;
   border-block-end: 1px solid var(--line);

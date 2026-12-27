@@ -21,11 +21,15 @@ import type { Findable } from './search.ts';
 type Entry = Omit<Findable, 'otherWords'>;
 
 function placeEntry(locale: Locale, id: PlaceId): Entry {
-  const { name, paragraphs } = placeTexts[locale][id];
+  const { name, paragraphs, list, links = [] } = placeTexts[locale][id];
   return {
     id: `place:${id}`,
     title: name,
-    text: paragraphs.join(' '),
+    text: [
+      ...paragraphs,
+      ...(list?.rows ?? []).map(({ term, text }) => `${term}: ${text}`),
+      ...links.flatMap(({ label, text }) => (text ? [`${label}: ${text}`] : [])),
+    ].join(' '),
     href: toPublicPath(`/${locale}/world/${id}`),
   };
 }
@@ -43,13 +47,28 @@ function aboutEntries(locale: Locale): Entry[] {
   const { about, home } = siteTexts[locale];
   const href = toPublicPath(`/${locale}/about`);
   return [
-    ...about.stages.map(({ title, when, text }) => ({
+    ...about.stages.map(({ title, when, text, did = [], tools = [] }) => ({
       id: `stage:${title}`,
       title,
-      text: `${when}. ${text}`,
+      text: [
+        `${when}. ${text}`,
+        ...did.map((step) => `${[step.when, step.title].filter(Boolean).join(', ')}: ${step.text}`),
+        ...(tools.length > 0 ? [`${tools.join(', ')}.`] : []),
+      ].join(' '),
       href,
     })),
-    ...about.projects.map(({ title, text }) => ({ id: `project:${title}`, title, text, href })),
+    ...about.projects.map(({ title, year, text, tools }) => ({
+      id: `project:${title}`,
+      title,
+      text: `${year}. ${text} ${tools.join(', ')}.`,
+      href,
+    })),
+    {
+      id: 'tool:how',
+      title: about.craft,
+      text: [about.team, ...about.habits.map(({ title, text }) => `${title}: ${text}`)].join(' '),
+      href,
+    },
     // One thing, and not five: nobody asks about the database without asking about the rest
     {
       id: 'tool:all',

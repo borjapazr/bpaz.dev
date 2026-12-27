@@ -1,0 +1,26 @@
+/** What each thing was made with. Names of tools are the same in every language. */
+export const toolsOf = {
+  plexus: [
+    'Java',
+    'Spring Boot',
+    'TypeScript',
+    'Node.js',
+    'React',
+    'Angular',
+    'Kafka',
+    'Spark',
+    'PostgreSQL',
+    'MongoDB',
+    'Docker',
+    'Azure',
+  ],
+  gradiant: ['Python', 'Qt', 'Elasticsearch', 'Grafana', 'D3', 'Node.js', 'MongoDB'],
+  express: ['TypeScript', 'Express', 'PostgreSQL', 'Redis', 'Docker'],
+  angular: ['Angular', 'Tailwind', 'Jest', 'Cypress', 'Docker'],
+  mars: ['Docker', 'Make', 'Bash', 'Python'],
+  epigraphica: ['MariaDB', 'Node.js', 'Express', 'Angular', 'Docker'],
+  skapeSquad: ['MongoDB', 'Node.js', 'Express', 'Angular', 'Docker'],
+  dotfiles: ['Bash', 'Make', 'Python'],
+  advent: ['JavaScript'],
+  seti: ['Python'],
+} as const;

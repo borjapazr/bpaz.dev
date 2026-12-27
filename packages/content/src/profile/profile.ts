@@ -1,7 +1,7 @@
 /** The profile that a terminal receives with `curl bpaz.dev`. */
 export const profile = {
   name: 'Borja Paz Rodríguez',
-  role: 'Software Architect • AI Builder',
+  role: 'Software Architect & AI Builder',
   company: 'Inditex',
   about: 'Transforming ideas into code, shaping my weltanschauung.',
   url: 'https://bpaz.dev',
@@ -11,6 +11,24 @@ export const profile = {
     linkedin: 'https://linkedin.com/in/borjapazr',
     x: 'https://x.com/borjapazr',
   },
+  experience: [
+    { company: 'Inditex', role: 'Software Architect & AI Builder', from: '2026-05', to: null },
+    {
+      company: 'Plexus Tech',
+      role: 'Software Engineer, Software Architect',
+      from: '2016-11',
+      to: '2026-05',
+    },
+    { company: 'Gradiant', role: 'Software Developer', from: '2015-09', to: '2016-09' },
+  ],
+  education: [
+    {
+      school: 'Universidade de Vigo',
+      degree: 'Telecommunication Technologies Engineering',
+      from: '2011',
+      to: '2016',
+    },
+  ],
   interests: [
     'Artificial Intelligence',
     'Agentic Systems',

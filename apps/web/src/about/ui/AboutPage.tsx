@@ -7,6 +7,17 @@ import { Postcard } from './Postcard.tsx';
 
 import styles from './AboutPage.module.css';
 
+/** What something was made with. */
+function MadeWith({ tools }: Readonly<{ tools: readonly string[] }>) {
+  return (
+    <ul className={styles['with']}>
+      {tools.map((tool) => (
+        <li key={tool}>{tool}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** The light of the lighthouse goes to what is being read. See `blueprint/page.ts`. */
 export function AboutPage() {
   const locale = useLocale();
@@ -17,6 +28,7 @@ export function AboutPage() {
         <h1>{about.title}</h1>
         <p className="lead">{about.lead}</p>
         <p>{about.drive}</p>
+        <p>{about.team}</p>
 
         <h2>{about.way}</h2>
         <ol className={styles['stages']}>
@@ -27,6 +39,18 @@ export function AboutPage() {
               </Link>
               <span className={styles['when']}>{stage.when}</span>
               {stage.text}
+              {stage.did ? (
+                <ol className={styles['did']}>
+                  {stage.did.map((step) => (
+                    <li key={step.title}>
+                      <strong>{step.title}</strong>
+                      {step.when ? <span className={styles['years']}>{step.when}</span> : null}
+                      <span>{step.text}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {stage.tools ? <MadeWith tools={stage.tools} /> : null}
               <Postcard of={stage.shows} />
             </li>
           ))}
@@ -35,12 +59,30 @@ export function AboutPage() {
         <h2>{about.forFun}</h2>
         <ul className={styles['projects']}>
           {about.projects.map((project) => (
-            <li key={project.href} data-spot={project.shows}>
-              <ExternalLink href={project.href}>{project.title}</ExternalLink>
-              {project.text}
+            <li key={project.title} data-spot={project.shows}>
+              {project.href ? (
+                <ExternalLink href={project.href}>{project.title}</ExternalLink>
+              ) : (
+                <strong>{project.title}</strong>
+              )}
+              <span className={styles['years']}>{project.year}</span>
+              <span>{project.text}</span>
+              <MadeWith tools={project.tools} />
             </li>
           ))}
         </ul>
+
+        <section data-spot="plexus">
+          <h2>{about.craft}</h2>
+          <dl className={styles['habits']}>
+            {about.habits.map((habit) => (
+              <div key={habit.title}>
+                <dt>{habit.title}</dt>
+                <dd>{habit.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <figure className={styles['quote']}>
           <blockquote>{about.quote.text}</blockquote>

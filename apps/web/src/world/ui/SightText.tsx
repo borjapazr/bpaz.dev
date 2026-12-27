@@ -1,7 +1,7 @@
 import { festivalTexts, placeTexts } from '@bpaz/content';
 import type { Locale } from '@bpaz/contracts';
 import { Link, useHydrated } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
@@ -35,12 +35,24 @@ export function SightText({ sight }: Readonly<{ sight: Sight }>) {
   const { buoys } = useSiteText().world;
   switch (sight.kind) {
     case 'place': {
-      const { paragraphs, links } = placeTexts[locale][sight.id];
+      const { paragraphs, list, links } = placeTexts[locale][sight.id];
       return (
         <>
           <PlaceStamp key={sight.id} place={sight.id} />
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {paragraphs.map((paragraph, index) => (
+            <Fragment key={paragraph}>
+              <p>{paragraph}</p>
+              {list?.after === index + 1 ? (
+                <dl>
+                  {list.rows.map(({ term, text }) => (
+                    <div key={term}>
+                      <dt>{term}</dt>
+                      <dd>{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </Fragment>
           ))}
           {sight.id === 'cornfield' ? <FieldToday /> : null}
           {links ? (
@@ -48,6 +60,7 @@ export function SightText({ sight }: Readonly<{ sight: Sight }>) {
               {links.map((link) => (
                 <li key={link.href}>
                   <ExternalLink href={link.href}>{link.label}</ExternalLink>
+                  {link.text ? <span>{link.text}</span> : null}
                 </li>
               ))}
             </ul>
