@@ -44,7 +44,7 @@ test('Jen suggests what to ask on each page, and Escape closes her (AST-12)', as
   await page.goto('/es/about');
   const conversation = await openJen(page);
   await conversation.getByRole('button', { name: '¿Qué hizo en Plexus?' }).click();
-  await expect(conversation.getByRole('link', { name: 'Plexus Tech' })).toBeVisible();
+  await expect(conversation.getByRole('link', { name: 'Plexus Tech' }).first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(conversation).toBeHidden();
 });
@@ -95,7 +95,7 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   await page.locator('summary', { hasText: 'Los sitios del mapa' }).click();
   await page
     .getByRole('navigation', { name: 'Los sitios del mapa' })
-    .getByRole('link', { name: 'Vigo' })
+    .getByRole('link', { name: 'Vigo', exact: true })
     .click();
   await expect(page).toHaveURL(/\/es\/world\/vigo$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vigo');
