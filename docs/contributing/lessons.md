@@ -71,6 +71,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Zsh does not overwrite with `>` here.** It says "file exists" and goes on, and the old file stays. Check that the change is there.
 - **The first page can take a second more in a test browser.** It looks for a proxy before connecting. Compare `connectStart` with the paint, not with zero.
 - **One more test browser is not free.** Without a graphics card each world uses eight cores. Two at a time.
+- **Hundreds of them are not free either, even one by one.** After a night of opening a browser with the graphics card for each picture, journeys began to fail at random and everything was slow. No process was to blame: the system itself was holding more than a hundred gigabytes of compressed memory, and only a restart gave them back. We cannot prove that it was the browsers, but it costs little to act as if it was: one browser for a whole round of pictures, and the complete journeys in CI. _When everything fails at once, look at the machine before looking at the code._
 
 ## Performance
 
