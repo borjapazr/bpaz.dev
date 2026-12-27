@@ -71,9 +71,11 @@ export function createPace(sharpest: number): Pace {
     shouldDraw(elapsed, { loading, changed }) {
       sinceDrawn += elapsed;
       if (drew) learn(elapsed, loading);
-      // While pieces arrive, most of the time is for them
-      const rest = Math.max(0.5, 6 * lastCost);
-      drew = !overwhelmed || (loading ? sinceDrawn > rest : changed);
+      // While pieces arrive, most of the time is for them. Then, the page has as much time as the
+      // drawing takes, or it would not answer to anybody; and what changes together is drawn once
+      const breath = lastCost > lateFrame ? 2 * lastCost : 0;
+      const rest = loading ? Math.max(0.5, 6 * lastCost) : breath;
+      drew = !overwhelmed || ((loading || changed) && sinceDrawn > rest);
       if (drew) sinceDrawn = 0;
       return drew;
     },
