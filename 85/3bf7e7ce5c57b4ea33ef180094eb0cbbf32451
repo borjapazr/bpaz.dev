@@ -1,0 +1,81 @@
+apps/web/src/assistant/ui/AssistantBar.tsx
+  s_92ffe1b6ef2284::t_4cfe6158b9c57a 6,9,102
+apps/web/src/assistant/ui/ConversationPanel.tsx
+  s_92ffe1b6ef2284::t_e431c9e7cf6087 7
+apps/web/src/shared/top-bar/TopBar.module.css
+  s_92ffe1b6ef2284::t_cf71c2e3872fd7 43-53
+apps/web/src/shared/ui/LineIcon.tsx
+  s_92ffe1b6ef2284::t_7e53386b49b75b 11
+apps/web/src/shared/ui/on-phone.ts
+  s_92ffe1b6ef2284::t_fb366204fd7fc7 1
+apps/web/src/world/domain/camera.test.ts
+  s_92ffe1b6ef2284::t_5be5989bc47b72 4-13,59-80
+apps/web/src/world/domain/camera.ts
+  s_92ffe1b6ef2284::t_6ebb55d3ddccca 29-60
+apps/web/src/world/domain/dial.test.ts
+  s_92ffe1b6ef2284::t_8eb3160cef6bdf 1-55
+apps/web/src/world/domain/dial.ts
+  s_92ffe1b6ef2284::t_5f5baaad1ffde3 1-69
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_d211ab291b8541 2,13,17-18,37-58,62-63,65-66,70-84,89-97,104,143,145-149,153-159,197-211,218,229,233,237,239-240,243-246,286,331,334-348,350-364
+apps/web/src/world/scene/steer.ts
+  s_92ffe1b6ef2284::t_9bb6bf3582c6c1 8-10,51-52,94,145,150-153,171-174
+apps/web/src/world/ui/MapInstrument.module.css
+  s_92ffe1b6ef2284::t_680ed69adf3be6 1-157
+apps/web/src/world/ui/MapInstrument.tsx
+  s_92ffe1b6ef2284::t_9b5a5094ab1730 1-214
+apps/web/src/world/ui/WorldCard.module.css
+  s_92ffe1b6ef2284::t_d40b4348f8c0b9 1-143
+apps/web/src/world/ui/WorldCard.tsx
+  s_92ffe1b6ef2284::t_4d87a029d9280f 1-65
+apps/web/src/world/ui/WorldPage.module.css
+  s_92ffe1b6ef2284::t_af8b82cec3bbb4 22,24,26-30,33-35,74-76,80-82
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_04a0c9abc9f198 4,7,10,12-14,27-28,32-33,36-38,41,44-56,69-77,84,99-122,127-142,176-188,202
+apps/web/src/world/ui/ZoomRing.module.css
+  s_92ffe1b6ef2284::t_8582981f2b220e 1-63
+apps/web/src/world/ui/ZoomRing.tsx
+  s_92ffe1b6ef2284::t_192871a503f853 1-109
+apps/web/src/world/ui/cover-of.ts
+  s_92ffe1b6ef2284::t_563d92cac29643 1-17
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_7051f0a590bc8f 21
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_04033a5b057d39 15,81
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_c0d5ff8d328661 112-120,122-124,128-130
+docs/product/requirements/world.md
+  s_92ffe1b6ef2284::t_cd62ae00de857c 50-51
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_dd9ba6246b8ad8 187-206
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_d3414839902c6c 188-207
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_de7589d6fb651b 187-206
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_9719fb2cd834bc 92-116
+packages/map-data/src/coastline.ts
+  s_92ffe1b6ef2284::t_fd24e6907df63d 1-31
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_feb397a57e264d 3-4
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_84b1a212ddfff2 73-91
+apps/web/src/shared/i18n/whole-map.ts
+  s_92ffe1b6ef2284::t_76a27bf4e2ce0b 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "853bf7e7ce5c57b4ea33ef180094eb0cbbf32451",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
