@@ -34,6 +34,7 @@ import type { World, WorldState } from '../scene/run-world.ts';
 import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { Credential } from './Credential.tsx';
+import { Drawer } from './Drawer.tsx';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { visitMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
@@ -386,7 +387,24 @@ export function WorldPage({
         title={isVisitOver ? guided.end.title : sight ? titleOf(sight, locale) : text.title}
         isFolded={isFolded}
         onFold={setIsFolded}
-        isShort={isShort}
+        isShort={isShort || !sight}
+        back={
+          sight && !visit ? (
+            <Link
+              to="/$locale/world/{-$place}"
+              params={wholeMap(locale)}
+              search={{}}
+              resetScroll={false}
+              aria-label={text.overview}
+              title={text.overview}
+              onClick={() => {
+                world.current?.goToOverview();
+              }}
+            >
+              <LineIcon name="back" />
+            </Link>
+          ) : null
+        }
         footer={
           visit ? (
             <VisitBar step={visit} />
@@ -458,9 +476,8 @@ export function WorldPage({
           </>
         )}
         {articles.length > 0 && !isShort ? (
-          <nav aria-label={text.buoys.title} className={styles['places']}>
-            <h2>{text.buoys.title}</h2>
-            <ul>
+          <Drawer title={text.buoys.title} count={String(articles.length)}>
+            <ul className={styles['places']}>
               {articles.map((one) => (
                 <li key={one.slug}>
                   <Link
@@ -475,40 +492,41 @@ export function WorldPage({
                 </li>
               ))}
             </ul>
-          </nav>
+          </Drawer>
         ) : null}
         {isShort ? null : (
-          <nav aria-label={text.places} className={styles['places']}>
-            <h2>{text.places}</h2>
-            <ul>
-              <li>
-                <Link
-                  to="/$locale/world/{-$place}"
-                  params={wholeMap(locale)}
-                  search={{}}
-                  activeOptions={{ exact: true }}
-                  resetScroll={false}
-                  onClick={() => {
-                    world.current?.goToOverview();
-                  }}
-                >
-                  {text.overview}
-                </Link>
-              </li>
-              {placeIds.map((id) => (
-                <li key={id}>
+          <Drawer title={text.places} count={String(placeIds.length)}>
+            <nav aria-label={text.places}>
+              <ul className={styles['places']}>
+                <li>
                   <Link
                     to="/$locale/world/{-$place}"
-                    params={{ locale, place: id }}
+                    params={wholeMap(locale)}
                     search={{}}
+                    activeOptions={{ exact: true }}
                     resetScroll={false}
+                    onClick={() => {
+                      world.current?.goToOverview();
+                    }}
                   >
-                    {placeTexts[locale][id].name}
+                    {text.overview}
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </nav>
+                {placeIds.map((id) => (
+                  <li key={id}>
+                    <Link
+                      to="/$locale/world/{-$place}"
+                      params={{ locale, place: id }}
+                      search={{}}
+                      resetScroll={false}
+                    >
+                      {placeTexts[locale][id].name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </Drawer>
         )}
       </WorldCard>
       {isParchmentOpen ? (
