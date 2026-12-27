@@ -62,7 +62,7 @@ run = """
 mkdir -p art/build/still art/build/moving
 cp art/pieces/cave.glb art/pieces/seller.glb art/pieces/village.glb art/build/still
 cp art/pieces/borja.glb art/pieces/mauro.glb art/pieces/copita.glb art/pieces/herd.glb art/pieces/toys.glb art/build/moving
-cp art/pieces/mr-mars.glb art/pieces/neighbours.glb art/pieces/speedboat.glb art/pieces/sums.glb art/pieces/milker.glb art/build/moving
+cp art/pieces/mr-mars.glb art/pieces/neighbours.glb art/pieces/speedboat.glb art/pieces/sums.glb art/pieces/milker.glb art/pieces/grape-harvest.glb art/build/moving
 cp art/pieces/castro.glb art/pieces/dinoseto.glb art/pieces/explorer.glb art/pieces/fighter.glb art/pieces/granary.glb art/build/moving
 node tools/world/src/optimise.ts art/build/still art/build/plain
 node tools/world/src/optimise.ts art/build/moving apps/web/public/world
