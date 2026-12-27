@@ -56,13 +56,14 @@ The full list of places is in [World](../../design/world.md).
 
 ## Life
 
-| Id     | Requirement                                                                              | Accepted when                                              | Priority | From | Sketch |
-| ------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------- | ---- | ------ |
-| LIF-01 | Real time of day and season in Galicia, changeable by hand                               | One weather for the whole map                              | Must     | [B]  | ✓      |
-| LIF-02 | Seasonal events: Christmas in Vigo, carnival, San Juan, Samaín, magosto, corn            | Shown only in their season, or on demand                   | Must     | [B]  | ✓      |
-| LIF-04 | Borja walks, stops, looks at you and waves                                               | Model reviewed from the front, back and far away           | Must     | N168 | ✓      |
-| LIF-05 | At sea nothing crosses anything: boats, whale, octopus, Nautilus and dolphins take turns | Every route keeps clear of buoys, rafts, islands and piers | Must     | N175 | ✓      |
-| LIF-06 | Random events and secrets, never announced                                               |                                                            | Should   | [B]  | ✓      |
+| Id     | Requirement                                                                                   | Accepted when                                                                                                 | Priority | From | Sketch |
+| ------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------- | ---- | ------ |
+| LIF-01 | Real time of day and season in Galicia, changeable by hand                                    | One weather for the whole map                                                                                 | Must     | [B]  | ✓      |
+| LIF-02 | Seasonal events: Christmas in Vigo, carnival, San Juan, Samaín, magosto, corn                 | Shown only in their season, or on demand                                                                      | Must     | [B]  | ✓      |
+| LIF-04 | Borja walks, stops, looks at you and waves                                                    | Model reviewed from the front, back and far away                                                              | Must     | N168 | ✓      |
+| LIF-05 | At sea nothing crosses anything: boats, whale, octopus, Nautilus and dolphins take turns      | Every route keeps clear of buoys, rafts, islands and piers                                                    | Must     | N175 | ✓      |
+| LIF-06 | Random events and secrets. The map never announces them                                       |                                                                                                               | Should   | [B]  | ✓      |
+| LIF-07 | Whoever does not find the secrets can read where they are, on a parchment, and be taken there | Riddles in sight and answers on their back. What is called comes out in seconds, without waiting for its turn | Must     | [B]  | –      |
 
 ## Sound
 
