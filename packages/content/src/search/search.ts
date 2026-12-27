@@ -1,5 +1,7 @@
 import type { Answer, Citation } from '@bpaz/contracts';
 
+import { plain } from './plain.ts';
+
 export interface Findable {
   readonly id: string;
   readonly title: string;
@@ -18,25 +20,33 @@ const emptyWords = new Set(
   she tell that the there this to was what when where which who why with you your`.split(/\s+/),
 );
 
-const accents = /\p{Diacritic}/gu;
-
-export function wordsOf(text: string): string[] {
-  return text
-    .normalize('NFD')
-    .replaceAll(accents, '')
-    .toLowerCase()
-    .split(/[^\p{Letter}\p{Number}]+/u)
+function wordsOf(text: string): string[] {
+  return plain(text)
+    .split(' ')
     .filter((word) => word.length > 1 && !emptyWords.has(word));
 }
 
-/** Same root, near enough: "agentes" finds "agente". Enough for tens of texts, with no server. */
+/**
+ * Same root, near enough: "agentes" finds "agente", but "work" does not find "workshop".
+ * Enough for tens of texts, with no server.
+ */
 function matches(word: string, candidate: string): boolean {
   if (word.length < 4) return candidate === word;
+  if (candidate.length - word.length > 3) return false;
   return candidate.startsWith(word.slice(0, Math.max(4, word.length - 2)));
 }
 
-export function search(question: string, library: readonly Findable[], limit = 3): Findable[] {
+/** Everything here is about him, so his name only counts when nothing else was asked. */
+const owner = 'borja';
+
+function wordsToFind(question: string): string[] {
   const words = [...new Set(wordsOf(question))];
+  const others = words.filter((word) => word !== owner);
+  return others.length > 0 ? others : words;
+}
+
+export function search(question: string, library: readonly Findable[], limit = 3): Findable[] {
+  const words = wordsToFind(question);
   return library
     .map((entry) => {
       const title = wordsOf(entry.title);
@@ -54,6 +64,15 @@ export function search(question: string, library: readonly Findable[], limit = 3
     .map(({ entry }) => entry);
 }
 
+const longestExcerpt = 180;
+
+/** The beginning of a text, without breaking a word. */
+export function excerptOf(text: string): string {
+  if (text.length <= longestExcerpt) return text;
+  const cut = text.slice(0, longestExcerpt);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`;
+}
+
 export interface SearchTexts {
   readonly found: string;
   readonly nothing: string;
@@ -65,10 +84,11 @@ export function answerFromSearch(
   library: readonly Findable[],
   texts: SearchTexts,
 ): Answer {
-  const citations: Citation[] = search(question, library).map(({ id, title, href }) => ({
+  const citations: Citation[] = search(question, library).map(({ id, title, href, text }) => ({
     id,
     title,
     href,
+    excerpt: excerptOf(text),
   }));
   return { text: citations.length > 0 ? texts.found : texts.nothing, citations, source: 'search' };
 }

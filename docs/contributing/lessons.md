@@ -70,6 +70,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A view that works on a computer can end inside a wall on a phone.** Each card needs its phone view.
 - **Moving one place moves many others.** Shifting a village four metres dragged a river head, a bridge, a bus stop, a walk and three boat routes. Write places relative to each other.
 - **What has a card must open it.** A funny line instead of the card made the fiesta look broken.
+- **A global focus ring looks at its worst on a text field.** The yellow rectangle was drawn round the input, not round the box people see. The box carries the ring now, in ink, and yellow outlines nothing.
+- **A phone is not a narrow computer.** The bar in two rows, with the question box always there, took a fifth of the screen. In one row, with the box inside the conversation, there is more map and it is easier to press.
 - **Anything that lands or stands somewhere needs to know what is there.** The magpie used to land inside houses, and once on Borja's feet.
 
 ## Movement

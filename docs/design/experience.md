@@ -48,7 +48,17 @@ The camera goes along with what you read. Each stage of the career lights its ow
 
 ### The bar
 
-One bar at the bottom, the same in both modes: Jen, the question box and the buttons for the current mode. Nothing else on screen in web mode.
+One bar at the bottom, the same in both modes. Nothing else on screen in web mode.
+
+|                  | On a computer                                                     | On a phone                                            |
+| ---------------- | ----------------------------------------------------------------- | ----------------------------------------------------- |
+| The pages        | Words. A pen draws a line under the one you are on                | Five buttons, each with a small drawing and its word  |
+| The world        | The brush stroke, a window onto the coloured map                  | The same window, as small as an icon                  |
+| Jen              | Perched on the bar, at the end that covers least                  | The button in the middle, with her head over the edge |
+| The question box | Always there                                                      | Inside the conversation                               |
+| The conversation | A panel over the box, that never moves the page. She hops onto it | A sheet from below, that stays above the keyboard     |
+
+Before anything is asked, the conversation offers three questions that make sense on that page. When Jen does something on a phone the sheet closes, or it would cover what she did, and she says it in a line that goes away.
 
 ## Transitions
 

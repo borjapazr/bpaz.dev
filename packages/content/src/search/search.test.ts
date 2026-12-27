@@ -30,6 +30,19 @@ describe('what Jen finds by herself', () => {
     expect(search('modelo abliterado', library)[0]?.id).toBe('a');
   });
 
+  it('does not get distracted by the name of the owner of the site', () => {
+    const his = [{ id: 'him', title: 'Borja', text: 'Arquitecto', href: '/him' }, ...library];
+    expect(search('¿Qué hizo Borja en Vigo?', his)[0]?.id).toBe('c');
+    expect(search('¿Quién es Borja?', his)[0]?.id).toBe('him');
+  });
+
+  it('shows how each source begins, without breaking a word', () => {
+    const long = [{ id: 'l', title: 'Largo', text: 'palabra '.repeat(60), href: '/l' }];
+    const excerpt = answerFromSearch('largo', long, texts).citations[0]?.excerpt;
+    expect(excerpt).toMatch(/palabra…$/);
+    expect(excerpt?.length).toBeLessThan(182);
+  });
+
   it('says so when there is nothing', () => {
     expect(answerFromSearch('paella', library, texts)).toEqual({
       text: 'nothing',

@@ -1,0 +1,30 @@
+.stroke {
+  position: absolute;
+  inset: auto -3px -6px;
+  width: calc(100% + 6px);
+  height: 7px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.stroke path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1;
+  transition: stroke-dashoffset 0.35s ease-out;
+}
+
+a:hover .stroke path,
+a[aria-current='page'] .stroke path {
+  stroke-dashoffset: 0;
+}
+
+@media (width <= 760px) {
+  .stroke {
+    inset-block-end: -5px;
+    height: 5px;
+  }
+}

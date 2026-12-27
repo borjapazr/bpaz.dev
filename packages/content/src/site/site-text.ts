@@ -1,4 +1,4 @@
-import type { PlaceId } from '@bpaz/contracts';
+import type { Page, PlaceId } from '@bpaz/contracts';
 
 interface Titled {
   readonly title: string;
@@ -88,6 +88,7 @@ export interface SiteText {
     readonly overview: string;
     readonly close: string;
     readonly hint: string;
+    readonly hintTouch: string;
   };
   readonly jen: {
     readonly name: string;
@@ -99,6 +100,13 @@ export interface SiteText {
     readonly found: string;
     readonly sources: string;
     readonly tap: string;
+    /** What to ask her from each page. She can answer every one with no model. */
+    readonly suggestions: Readonly<Record<Page, readonly string[]>>;
+    readonly going: (where: string) => string;
+    readonly done: string;
+    readonly kinds: Readonly<Record<'article' | 'place' | 'stage', string>>;
+    readonly startOver: string;
+    readonly close: string;
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
   readonly credits: string;

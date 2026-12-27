@@ -1,0 +1,93 @@
+.jen {
+  display: block;
+  overflow: visible;
+}
+
+.lid {
+  transform-origin: 50% 50%;
+  animation: blink 5.2s infinite;
+  transform-box: fill-box;
+}
+
+.head {
+  transform-origin: 112px 56px;
+  animation: look 7s infinite;
+}
+
+.tail {
+  transform-origin: 66px 82px;
+  animation: wag 3.6s infinite;
+}
+
+.jen[data-mood='thinking'] .head {
+  animation: think 0.55s infinite alternate ease-in-out;
+}
+
+.jen[data-mood='talking'] .beak {
+  transform-origin: 0 0;
+  animation: talk 0.2s infinite alternate;
+  transform-box: fill-box;
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(0);
+  }
+
+  97%,
+  98% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes look {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+
+  26%,
+  44% {
+    transform: rotate(-11deg);
+  }
+
+  48%,
+  70% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes wag {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  76% {
+    transform: rotate(9deg);
+  }
+
+  82% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes think {
+  from {
+    transform: rotate(-13deg);
+  }
+
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes talk {
+  to {
+    transform: rotate(17deg);
+  }
+}

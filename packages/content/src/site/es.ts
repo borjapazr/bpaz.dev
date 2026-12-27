@@ -184,6 +184,7 @@ export const site: SiteText = {
     overview: 'Vista general',
     close: 'Cerrar',
     hint: 'Arrastra para moverte, acércate con la rueda o con dos dedos y pulsa cualquier sitio.',
+    hintTouch: 'Arrastra con un dedo para moverte, acércate con dos y toca cualquier sitio.',
   },
   jen: {
     name: 'Jen, la urraca',
@@ -195,6 +196,17 @@ export const site: SiteText = {
     found: 'Esto es lo que he encontrado:',
     sources: 'De dónde sale',
     tap: 'Las urracas guardamos lo que brilla. Yo guardo artículos.',
+    suggestions: {
+      home: ['¿Dónde trabaja Borja?', '¿Qué es un furancho?', 'Llévame al faro'],
+      writing: ['¿Dónde nació Borja?', '¿Quién es Mr. Mars?', 'Llévame a la antena'],
+      about: ['¿Qué hizo en Plexus?', '¿Qué estudió?', '¿Cómo puedo escribirle?'],
+      world: ['Llévame a Vigo', '¿Para qué sirve un hórreo?', 'Ponlo de noche'],
+    },
+    going: (where) => `Vamos allá: ${where}.`,
+    done: 'Hecho.',
+    kinds: { article: 'Escrito', place: 'Sitio del mapa', stage: 'Mi camino' },
+    startOver: 'Empezar de nuevo',
+    close: 'Cerrar',
   },
   notFound: {
     title: 'Aquí no hay nada',

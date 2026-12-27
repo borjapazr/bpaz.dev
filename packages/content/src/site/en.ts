@@ -183,6 +183,7 @@ export const site: SiteText = {
     overview: 'Overview',
     close: 'Close',
     hint: 'Drag to move, zoom with the wheel or two fingers, and press any place.',
+    hintTouch: 'Drag with one finger to move, zoom with two, and tap any place.',
   },
   jen: {
     name: 'Jen, the magpie',
@@ -194,6 +195,17 @@ export const site: SiteText = {
     found: 'This is what I found:',
     sources: 'Where it comes from',
     tap: 'Magpies keep what shines. I keep articles.',
+    suggestions: {
+      home: ['Where does Borja work?', 'What is a furancho?', 'Take me to the lighthouse'],
+      writing: ['Where was Borja born?', 'Who is Mr. Mars?', 'Take me to the antenna'],
+      about: ['What did he do at Plexus?', 'What did he study?', 'How can I contact him?'],
+      world: ['Take me to Vigo', 'What is a hórreo for?', 'Make it night'],
+    },
+    going: (where) => `Here we go: ${where}.`,
+    done: 'Done.',
+    kinds: { article: 'Article', place: 'Place on the map', stage: 'My way here' },
+    startOver: 'Start again',
+    close: 'Close',
   },
   notFound: {
     title: 'Nothing here',

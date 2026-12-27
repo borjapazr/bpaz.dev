@@ -9,5 +9,6 @@ export { findArticle, type LibraryOptions, listArticles } from './articles/libra
 export * from './places/index.ts';
 export { profile } from './profile/profile.ts';
 export { libraryFor } from './search/library.ts';
+export { answerToOrder, orderIn } from './search/orders.ts';
 export { answerFromSearch, type Findable, search } from './search/search.ts';
 export * from './site/index.ts';

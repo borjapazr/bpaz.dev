@@ -10,7 +10,12 @@ Jen is a magpie who has read everything Borja has written and knows the map. Her
 | To know about Borja | One or two sentences, with their sources                                        |
 | To go somewhere     | The action, the same one the buttons use: open a page, travel, change the theme |
 
-Without a model she only does the first one, and does it well: the search knows the three languages, ignores accents and forgives plurals. The website never notices the difference between a model that is off, broken or out of budget.
+Without a model she still does the first one and the last one:
+
+- **Search.** It knows the three languages, ignores accents and forgives plurals. The best source shows how it begins, which is often the answer.
+- **Plain orders.** "Llévame a Vigo", "pono de noite", "in English". They are a list of patterns in [`orders.ts`](../../packages/content/src/search/orders.ts), and never reach the server: they are immediate and free, also when there is a model.
+
+The website never notices the difference between a model that is off, broken or out of budget.
 
 She cannot write data, browse the web, send anything or run code.
 

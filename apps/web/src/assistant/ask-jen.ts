@@ -1,12 +1,20 @@
-import { answerFromSearch, libraryFor, siteTexts } from '@bpaz/content';
+import { answerFromSearch, answerToOrder, libraryFor, orderIn, siteTexts } from '@bpaz/content';
 import { type Answer, answerSchema, type AskRequest } from '@bpaz/contracts';
 
 import { showDrafts } from '../shared/show-drafts.ts';
 
 const patience = 20_000;
 
-/** Asks the assistant. If it is off, slow or out of budget, Jen looks in her own notes. */
+/**
+ * A plain order is done here and now. The rest is for the assistant and, if it is off, slow or out
+ * of budget, Jen looks in her own notes.
+ */
 export async function askJen(request: AskRequest): Promise<Answer> {
+  const action = orderIn(request.question);
+  if (action) {
+    const text = answerToOrder(action, request.locale);
+    return { text, action, citations: [], source: 'search' };
+  }
   try {
     const response = await fetch('/api/ask', {
       method: 'POST',
