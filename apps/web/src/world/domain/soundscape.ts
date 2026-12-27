@@ -93,6 +93,10 @@ const moments = {
   takeOff: 160,
   bounce: 45,
   clash: 70,
+  roar: 190,
+  step: 90,
+  shoot: 80,
+  kick: 60,
 } as const;
 export type MomentId = keyof typeof moments;
 

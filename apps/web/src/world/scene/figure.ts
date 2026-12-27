@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshLambertMaterial, type Object3D, Vector4 } from 'three';
 
-import { type Arm, body, drop, type Pose } from '../domain/life/pose.ts';
+import { type Arm, body, drop, type Legs, legsOf, type Pose } from '../domain/life/pose.ts';
 import { type Extension, extendMaterial } from './extend-material.ts';
 import { hinge } from './life/hinge.ts';
 import { shapeOf } from './life/moving.ts';
@@ -86,14 +86,15 @@ function createLegs(parts: Group) {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [walking, streetLight]);
   parts.add(new Mesh(shape, skin));
-  return (crouch: number, stride: number, effort: number): void => {
+  return (legs: Legs, stride: number, effort: number): void => {
+    const [leftHip, leftKnee, rightHip, rightKnee] = legs;
     const [swing, ahead] = [Math.sin(stride) * 0.52 * effort, Math.cos(stride) * 0.85 * effort];
     // A knee bends while its leg goes forward
     joints.value.set(
-      swing + crouch,
-      -swing + crouch,
-      Math.max(0, ahead) + crouch * 2,
-      Math.max(0, -ahead) + crouch * 2,
+      swing + leftHip,
+      -swing + rightHip,
+      Math.max(0, ahead) + leftKnee,
+      Math.max(0, -ahead) + rightKnee,
     );
   };
 }
@@ -123,7 +124,7 @@ export function createFigure(parts: Group): Figure {
       right.wear(raincoat);
     },
     take(pose, stride, effort) {
-      step(pose.crouch, stride, effort);
+      step(legsOf(pose), stride, effort);
       left.put(pose.left);
       right.put(pose.right);
       waist.rotation.x = pose.lean;

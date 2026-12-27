@@ -52,6 +52,30 @@ export const secrets: SecretTexts['gl'] = {
       'Volveu. Con xeada e cun almanaque.',
     ],
   },
+  torc: {
+    name: 'O torques',
+    riddle: 'No castro hai algo de ouro que leva dous mil anos no seu sitio.',
+    how: 'Dentro do castro, enriba dun pedestal, á beira de alguén con sombreiro. Prémeo e mira a rocha que hai enriba da muralla.',
+    says: ['Ese torques tiña que estar nun museo. Ou onde estaba.'],
+  },
+  granary: {
+    name: 'O hórreo que camiña',
+    riddle: 'Nun claro da fraga hai un hórreo que dorme de pé.',
+    how: 'No claro da fraga de Frades, detrás da área de descanso. Prémeo unha vez para espertalo e outra cando estea de pé.',
+    says: ['Un hórreo ten patas. Só faltaba que alguén llo dixese.', 'Vai armado. Con millo.'],
+  },
+  dinoseto: {
+    name: 'O Dinoseto esperta',
+    riddle: 'O dinosauro de Vigo é unha sebe. Case sempre.',
+    how: 'No centro de Vigo, na súa xardineira. Prémeo e non fagas movementos bruscos.',
+    says: ['É unha sebe. Con moi mal espertar.', 'A vida ábrese camiño. E despois hai que podala.'],
+  },
+  crane: {
+    name: 'A grulla',
+    riddle: 'Na praia do faro hai alguén que só usa unha perna.',
+    how: 'Na praia, á beira do faro, enriba dun poste. Prémeo e non pestanexes.',
+    says: ['Dar cera, puír cera. O demais é refactorizar.', 'Equilibrio. Na praia e nos sprints.'],
+  },
   whale: {
     name: 'A balea',
     riddle: 'Respira tres veces e despídese co rabo.',

@@ -121,6 +121,7 @@ It comes last, when the map is complete, and weighs some 110 KB. Without it the 
 - **Copita**, who was there from before.
 - **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat.
 - **Mauro**, his brother, some days. By day they play at the hoop, or he makes horns behind Borja's head, or he has found the hose of the stable. On clear nights they have a duel with two pipes from the workshop. If somebody opens the card of Borja while he plays, both of them run home.
+- **What the films left**: each one waits for a press, does its thing and goes back to its place when nobody looks. They travel when somebody comes near, except the dinosaur, which is seen from the whole city.
 - **The fields**, slowly: corn from May to September, turnips in winter, and vines with leaves from April to November. It is what the day of the year says.
 - **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.
 
