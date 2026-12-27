@@ -1,0 +1,29 @@
+docs/architecture/decisions/0022-sound-made-on-the-spot.md
+  s_92ffe1b6ef2284::t_4340fa35ccb6e0 1-26
+docs/architecture/decisions/README.md
+  s_92ffe1b6ef2284::t_8c3a1fdd01d47c 30
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_564cdaf0ff41f8 41
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_b7bf4f4cc6cf02 136-137
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_d4b09e3fd91145 11-18,74-76
+docs/design/world.md
+  s_92ffe1b6ef2284::t_4bc67a8fe2bc0e 96-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2f0c9e0fa07988d7c0cb6aaaabf77340f82194dd",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
