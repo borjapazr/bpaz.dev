@@ -28,6 +28,9 @@ const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 /** What some films left. Each one comes when somebody is near, and the dinosaur always. */
 const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'granary', 'speedboat'];
 
+/** Who sits at their door. They travel when somebody comes to the village. */
+const atTheirDoor = ['sums'];
+
 /** The corn is always there: it is part of the fields, that go with the year. */
 const seasonal = festivalIds.filter((id) => id !== 'corn');
 
@@ -39,6 +42,7 @@ describe('the layers of the world', () => {
       ...moving,
       ...hidden,
       ...winks,
+      ...atTheirDoor,
       'cornfield',
       ...seasonal,
     ].map((file) => `${file}.glb`);
@@ -53,8 +57,8 @@ describe('the layers of the world', () => {
     expect(hidden.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(260);
   });
 
-  it('and what the films left is light, because it may come while somebody is moving', () => {
-    expect(Math.max(...winks.map(kilobytes))).toBeLessThan(75);
+  it('and what comes when somebody is near is light, because it may come while somebody is moving', () => {
+    expect(Math.max(...[...winks, ...atTheirDoor].map(kilobytes))).toBeLessThan(75);
   });
 
   it('and each festival is a small file of its own (LIF-02)', () => {

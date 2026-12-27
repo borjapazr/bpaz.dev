@@ -15,7 +15,7 @@ from mathutils import Matrix
 
 sys.path.append(str(Path(__file__).parents[1]))
 from lib.frades.farm import stable
-from lib.frades.house import garden, house
+from lib.frades.house import bench, garden, house
 from lib.frades.red import red_house
 from lib.frades.salon import DEEP as SALON_DEEP
 from lib.frades.salon import SIGN, clothes_line, salon
@@ -95,7 +95,9 @@ def houses(village: Village) -> None:
     village.write("1967", 0.15, ink("#f6f3ea"), (x + 1.58, level + 3.38, z + 1.43))
     yard = Works(61)
     garden(yard)
+    bench(yard)
     put(village.works, yard, (x, level - 0.02, z))
+    print(f"the ground of the house is at {level - 0.02:.3f}")
     village.raise_(red_house(), RED, (6.6, 2.9))
 
 
