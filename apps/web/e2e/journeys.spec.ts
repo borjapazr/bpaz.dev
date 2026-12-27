@@ -70,6 +70,25 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vigo');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
+
+  await test.step('the card folds and leaves the map alone', async () => {
+    await page.getByRole('button', { name: 'Recoger la ficha' }).click();
+    await expect(page.getByRole('button', { name: 'Abrir la ficha' })).toBeVisible();
+  });
+  await test.step('the compass says where it looks, and turns (NAV-07)', async () => {
+    const compass = page.getByRole('button', { name: /^Brújula\. Miras al/ });
+    await compass.focus();
+    await compass.press('Enter');
+    await expect(compass).toHaveAccessibleName(/al norte\. Pulsa/);
+    // Six presses of fifteen degrees, one after another
+    // eslint-disable-next-line no-await-in-loop
+    for (let turns = 0; turns < 6; turns++) await page.keyboard.press('ArrowLeft');
+    await expect(compass).toHaveAccessibleName(/al oeste/);
+  });
+  await test.step('the general view is always one press away (NAV-05)', async () => {
+    await page.getByRole('button', { name: 'Vista general' }).click();
+    await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
+  });
   expect(problems, browserName).toEqual([]);
 });
 

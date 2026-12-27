@@ -109,20 +109,25 @@ The building takes light from the bottom up, one soft curve goes around it and a
 
 ### Moving
 
-|                          | Mouse                                    | Fingers               | Keyboard         |
-| ------------------------ | ---------------------------------------- | --------------------- | ---------------- |
-| Move                     | Drag                                     | One finger            | Arrows or WASD   |
-| Zoom                     | Wheel, towards the cursor                | Pinch                 | + and −          |
-| Turn and tilt            | Right button, or drag the compass        | Two fingers           | Q and E, R and F |
-| Face north               | Click the edge of the compass            | Tap the edge          |                  |
-| Go somewhere             | Double click, or click it on the compass | Tap it on the compass |                  |
-| Back to the general view | "Vista general" button                   | Same                  | Escape or 0      |
+|                          | Mouse                                                              | Fingers                              | Keyboard              |
+| ------------------------ | ------------------------------------------------------------------ | ------------------------------------ | --------------------- |
+| Move                     | Drag                                                               | One finger                           | Arrows or WASD        |
+| Zoom                     | Wheel, towards the cursor, or the ring of the compass              | Pinch, or the ring                   | + and −               |
+| Turn and tilt            | Right button, or drag the compass                                  | Two fingers, or drag the compass     | Q and E, R and F      |
+| Face north               | Click the edge of the compass                                      | Tap the edge                         | Enter, on the compass |
+| Go somewhere             | Click it, on the map or on the compass                             | Tap it, on the map or on the compass |                       |
+| From above and in 3D     | The button on the edge of the compass                              | Same                                 |                       |
+| Back to the general view | The yellow button on its edge. It is only there when you have left | Same                                 | Escape or 0           |
 
-The point you grab stays under the cursor. Zooming out raises the camera; zooming in lowers it.
+Zooming out raises the camera; zooming in lowers it.
+
+**One instrument.** The compass keeps the map inside, as in the sketch. What was below it, two boxes as wide as the compass, goes round its edge now: the zoom is a ring, closer at the top and farther at the bottom, and the general view and the map from above are two small buttons. It takes less than half of the room, and on a phone it fits in a corner.
 
 ### Cards
 
-One single panel, always the same: title, text, buttons to related views and, sometimes, a note. Closing it returns you to where you were.
+One single panel, always the same: title, text, links and the list of places. **It folds**, and then it is only its title. What it covers is not part of the picture: the camera centres each place in what is left, and follows the card while it moves.
+
+On a phone it is a sheet that goes up and down with a finger. When somebody drags the map it folds by itself, because that is the moment when the map needs the screen.
 
 ### The credential
 

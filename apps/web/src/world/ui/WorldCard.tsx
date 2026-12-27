@@ -1,0 +1,65 @@
+import { type PointerEvent, type ReactNode, type Ref, useRef } from 'react';
+
+import { useSiteText } from '../../shared/i18n/use-locale.ts';
+import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+
+import styles from './WorldCard.module.css';
+
+interface WorldCardProps {
+  readonly ref: Ref<HTMLElement>;
+  readonly title: string;
+  readonly isFolded: boolean;
+  readonly onFold: (isFolded: boolean) => void;
+  readonly children: ReactNode;
+}
+
+const swipe = 28;
+
+/**
+ * What a place has to say. Folded it is only its title, and the map has the screen for itself. On
+ * a phone it is a sheet: it goes down and up with a finger too.
+ */
+export function WorldCard({ ref, title, isFolded, onFold, children }: WorldCardProps) {
+  const { controls } = useSiteText().world;
+  const from = useRef<number | null>(null);
+
+  function pull({ clientY }: PointerEvent) {
+    if (from.current === null) return;
+    const way = clientY - from.current;
+    if (Math.abs(way) < swipe) return;
+    from.current = null;
+    onFold(way > 0);
+  }
+
+  return (
+    <aside ref={ref} className={styles['card']} data-folded={isFolded}>
+      <header
+        onPointerDown={({ pointerType, clientY }) => {
+          if (pointerType === 'touch') from.current = clientY;
+        }}
+        onPointerMove={pull}
+        onPointerUp={() => {
+          from.current = null;
+        }}
+        onPointerCancel={() => {
+          from.current = null;
+        }}
+      >
+        <h1>{title}</h1>
+        <button
+          type="button"
+          aria-expanded={!isFolded}
+          aria-label={isFolded ? controls.unfold : controls.fold}
+          onClick={() => {
+            onFold(!isFolded);
+          }}
+        >
+          <LineIcon name="fold" />
+        </button>
+      </header>
+      <div className={styles['body']} key={title} inert={isFolded}>
+        {children}
+      </div>
+    </aside>
+  );
+}

@@ -47,6 +47,8 @@ The full list of places is in [World](../../design/world.md).
 | NAV-07 | One instrument: a compass with the map inside                                                                | Dragging turns, clicking a place goes there                                                                               | Must     | [B]        | ✓      |
 | NAV-08 | Each place has a URL that opens the world right there                                                        |                                                                                                                           | Must     | [P]        | –      |
 | NAV-09 | Every card, and every place named inside a card, has a clean view on a computer and on a phone               | Nothing in front of the subject, checked by photo at both sizes                                                           | Must     | N130       | ✓      |
+| NAV-10 | The controls are one instrument, with the zoom and the general view on the edge of the compass               | Less than half of the room they had, and fits in a corner of a phone                                                      | Must     | [B]        | –      |
+| NAV-11 | The card of a place folds. On a phone it does it by itself when the map is dragged                           | The place stays centred in what is left                                                                                   | Must     | [P]        | –      |
 
 ## Life
 

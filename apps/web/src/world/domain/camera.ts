@@ -26,6 +26,38 @@ export function cameraPosition({ x, y, z, distance, azimuth, elevation }: Camera
   };
 }
 
+/** Near enough to be the same place seen from the same side. */
+export function isSameView(one: CameraView, other: CameraView): boolean {
+  return (
+    Math.hypot(one.x - other.x, one.z - other.z) < other.distance * 0.03 &&
+    Math.abs(Math.log(one.distance / other.distance)) < 0.1 &&
+    Math.abs(turnTowards(one.azimuth, other.azimuth)) < 0.1 &&
+    Math.abs(one.elevation - other.elevation) < 0.08
+  );
+}
+
+/** Straight from above there is no up. A bit less is the same to the eye. */
+const above = 1.5;
+const isAbove = ({ elevation }: CameraView): boolean => elevation > 1.3;
+
+/** The same place seen as a map, with the north up, or standing in it again. */
+export function flipView(view: CameraView): CameraView {
+  return isAbove(view)
+    ? { ...view, elevation: 0.5 }
+    : { ...view, elevation: above, azimuth: 0, distance: Math.max(90, view.distance) };
+}
+
+/** Another point of the map, from where the camera is looking and near enough to see it well. */
+export function lookAt(view: CameraView, point: Point3): CameraView {
+  const distance = clamp(view.distance, [34, 72]);
+  return keepInside({
+    ...view,
+    ...point,
+    distance,
+    elevation: isAbove(view) ? view.elevation : 0.3 + distance * 0.0035,
+  });
+}
+
 /** Keeps the visitor over the map and never under the ground or upside down. */
 export function keepInside(view: CameraView): CameraView {
   return {

@@ -1,5 +1,7 @@
 import type { PlaceId } from '@bpaz/contracts';
 
+export { coastline } from './coastline.ts';
+
 /** A way of looking: the point in the centre, how far, and from where. Angles in radians. */
 export interface CameraView {
   readonly x: number;
