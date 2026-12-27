@@ -26,6 +26,18 @@ function meanOf(tint: Accessor | null): [number, number, number] | null {
   return [red, green, blue];
 }
 
+/** Whether most of them, one by one, have no colour of their own. */
+function areGrey(tint: Accessor | null, base: readonly number[]): boolean {
+  const count = tint?.getCount() ?? 0;
+  let grey = 0;
+  for (let index = 0; index < count; index++) {
+    const own = (tint?.getElement(index, []) ?? []).map((value, axis) => value * (base[axis] ?? 1));
+    const [red = 0, green = 0, blue = 0] = own;
+    if (Math.max(red, green, blue) < Math.min(red, green, blue) * 1.35) grey++;
+  }
+  return grey > count * 0.6;
+}
+
 /** The sketch made everything small with balls: green ones are leaves and grey ones, stones. */
 function ballOf(primitive: Primitive, instances: InstancedMesh): 'leaves' | 'stone' | null {
   const triangles = trianglesOf(primitive);
@@ -35,8 +47,8 @@ function ballOf(primitive: Primitive, instances: InstancedMesh): 'leaves' | 'sto
   const base = primitive.getMaterial()?.getBaseColorFactor() ?? [1, 1, 1, 1];
   const [red, green, blue] = [tint[0] * base[0], tint[1] * base[1], tint[2] * base[2]];
   if (green > red * 1.1 && green > blue * 1.3) return 'leaves';
-  const [darkest, lightest] = [Math.min(red, green, blue), Math.max(red, green, blue)];
-  return lightest < darkest * 1.35 ? 'stone' : null;
+  // Pink heather and green gorse in the same group are grey on average, and no stone is pink
+  return areGrey(instances.getAttribute('_COLOR_0'), base) ? 'stone' : 'leaves';
 }
 
 function plantFor(node: Node, primitive: Primitive, instances: InstancedMesh): string | null {

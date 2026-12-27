@@ -5,13 +5,15 @@ import { type Boats, createBoats } from './boats.ts';
 import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
 import { loadRoutes } from './routes.ts';
-import { createTraffic } from './traffic.ts';
+import { createTraffic, type Traffic } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
 import { createWalkers } from './walkers.ts';
 
 export interface Life extends Moving {
   /** Where the boats will be, so many seconds from now: at sea there are turns. */
   readonly boatsIn: Boats['whereIn'];
+  /** Whether there is nothing with wheels so near a point. */
+  readonly isRoadFree: Traffic['isFree'];
 }
 
 /**
@@ -26,8 +28,9 @@ export async function createLife(turbinesLayer: Group | null): Promise<Life> {
     loadModel('people'),
   ]);
   const fleet = createBoats(boats, routes);
+  const traffic = createTraffic(vehicles, routes);
   const everything: readonly Moving[] = [
-    createTraffic(vehicles, routes),
+    traffic,
     fleet,
     createWalkers(people, routes),
     createGulls(),
@@ -35,6 +38,7 @@ export async function createLife(turbinesLayer: Group | null): Promise<Life> {
   ];
   return {
     boatsIn: (seconds) => fleet.whereIn(seconds),
+    isRoadFree: (x, z, radius) => traffic.isFree(x, z, radius),
     objects: everything.flatMap(({ objects }) => objects),
     paint(mood) {
       for (const one of everything) one.paint(mood);

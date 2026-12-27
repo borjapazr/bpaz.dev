@@ -9,15 +9,15 @@ import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
 import type { Hearing } from './hearing.ts';
 import { createLetters, type Letters } from './letters.ts';
+import { createBikes } from './life/bikes.ts';
 import type { Life } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
 import { createNight, type Night } from './life/night.ts';
+import { createRockingStone } from './life/rocking-stone.ts';
 import { createSeaCreatures, type SeaCreatures } from './life/sea-creatures.ts';
+import { createTractor } from './life/tractor.ts';
 import { loadModel } from './load-layer.ts';
 import { createToys, roundToy, type Toys } from './toys.ts';
-
-/** Where the four bikes lie, next to the hillfort. */
-const bikes = { x: -22.8, y: 4.15, z: 20.7 };
 
 interface Options {
   readonly ground: HeightMap;
@@ -39,6 +39,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringCopita(copita: Copita): void;
   /** Who lives in the sea. Still means only what does not come up by itself. */
   bringCreatures(boatsIn: Life['boatsIn'], isStill: boolean): Promise<Moving>;
+  /** What can be played with at any time: the bikes, the tractor and the stone. */
+  bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
   /** What only happens when it is dark. */
   bringNight(): Promise<Moving>;
   /** Somebody comes only to see this one: it does not make them wait. Null when they have gone. */
@@ -74,15 +76,6 @@ export function createSecrets({
     creatures?.summon(called && isInTheSea(called) ? called : null);
     night?.summon(called && isAtNight(called) ? called : null);
   }
-  toys.add(
-    roundToy(
-      () => bikes,
-      1.7,
-      () => {
-        onSecret('bikes', 0);
-      },
-    ),
-  );
   return {
     find: (from, way) => toys.find(from, way),
     bringLetters(layer) {
@@ -120,6 +113,44 @@ export function createSecrets({
       toys.add(...creatures.toys);
       tellThem();
       return creatures;
+    },
+    async bringToys(isRoadFree, isStill) {
+      const file = await loadModel('toys');
+      const all = [
+        createBikes(file, {
+          isStill,
+          onTouch() {
+            onSecret('bikes', 0);
+          },
+          onSound: (at) => hearing()?.once('takeOff', at, 0.8),
+        }),
+        createTractor(file, {
+          isStill,
+          isRoadFree,
+          onTouch(saying) {
+            onSecret('tractor', saying);
+          },
+          onSound: (at) => hearing()?.once('tractor', at, 0.7),
+        }),
+        createRockingStone(file, {
+          isStill,
+          heightAt: (x, z) => ground.smoothAt(x, z),
+          onTouch(saying) {
+            onSecret('stone', saying);
+          },
+          onKnock: (at, strength) => hearing()?.once('stone', at, strength),
+        }),
+      ];
+      toys.add(...all.flatMap((one) => one.toys));
+      return {
+        objects: all.flatMap(({ objects }) => objects),
+        paint(mood) {
+          for (const one of all) one.paint(mood);
+        },
+        move(elapsed, seconds) {
+          for (const one of all) one.move(elapsed, seconds);
+        },
+      };
     },
     async bringNight() {
       const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);

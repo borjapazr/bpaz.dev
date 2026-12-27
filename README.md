@@ -51,7 +51,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
 | 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.         |
 | 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody. |
 | 🧭  | **Somebody shows you around.** Fourteen stops round the map, in three minutes: it begins at noon, the evening falls on the way and it has an end.                                                 |
-| 🤫  | **The map keeps secrets.** There are thirteen, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                        |
+| 🤫  | **The map keeps secrets.** There are fifteen, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                         |
 | 🤝  | **Other agents are welcome.** MCP, A2A, AG-UI and WebMCP, every page in Markdown, and a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp`        |
 | 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                        |
 

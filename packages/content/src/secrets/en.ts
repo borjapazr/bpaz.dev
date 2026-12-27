@@ -19,9 +19,27 @@ export const secrets: SecretTexts['en'] = {
   bikes: {
     name: 'Four bikes',
     riddle: 'Somebody left four bikes lying next to the hillfort.',
-    how: 'By the gate of the hillfort, where the road ends. Any of the four will do.',
+    how: 'By the gate of the hillfort, where the road ends. Any of the four will do. Then look at the sky.',
     says: [
-      'Four bikes: the ones of Skape Squad, Borja and three friends who lock themselves up for fun. Something is breathing in a basket.',
+      'Four bikes: the ones of Skape Squad, Borja and three friends who lock themselves up for fun. Something is breathing in a basket. And it wants to go home.',
+    ],
+  },
+  stone: {
+    name: 'The rocking stone',
+    riddle: 'It weighs tons and moves with one finger, if you tell the truth.',
+    how: 'Next to the hillfort, past the bikes. Give it a push and wait: it takes a while to stop.',
+    says: [
+      'A rocking stone, like the one in Muxía. It moved if you were innocent. It has moved: what happened in production was not you.',
+      'Innocent again. It is starting to look suspicious.',
+    ],
+  },
+  tractor: {
+    name: 'Eighty-eight',
+    riddle: 'At the way out of the square there is a tractor in a hurry.',
+    how: 'In the square of Frades, where it meets the road. Press it and keep your eyes on the straight. It takes a while to come back.',
+    says: [
+      'A tractor at eighty-eight. Where it is going, it does not need roads.',
+      'It is back. With frost, and with an almanac.',
     ],
   },
   whale: {

@@ -38,8 +38,13 @@ function put(on: Object3D, way: Route, metres: number): void {
   on.rotation.set(0, turn, climb);
 }
 
+export interface Traffic extends Moving {
+  /** Whether there is nothing with wheels so near a point. */
+  isFree(x: number, z: number, radius: number): boolean;
+}
+
 /** Everything with wheels, on its own side of the road and round the roundabouts as the code says. */
-export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes): Moving {
+export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes): Traffic {
   const material = new MeshLambertMaterial({ vertexColors: true });
   extendMaterial(material, [streetLight]);
   const lights = new MeshBasicMaterial({ color: '#000' });
@@ -90,18 +95,21 @@ export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes):
     speed: 2,
   }));
 
+  const everybody = () => [...drivers, { way: coach.way, metres: line.metres }, parcel, ...cargo];
+
   return {
+    isFree: (x, z, radius) =>
+      everybody().every(({ way, metres }) => {
+        const at = way.at(metres);
+        return Math.hypot(at.x - x, at.z - z) > radius;
+      }),
     objects: [fleet, shade, lamps, coach.mesh, parcel.mesh, ...cargo.map(({ mesh }) => mesh)],
     paint({ night }: Mood) {
       lights.color.set('#fff0c8').multiplyScalar(night);
       lamps.visible = night > 0.05;
     },
     move(elapsed) {
-      const speeds = speedsOf(
-        [...drivers, { way: coach.way, metres: line.metres }, parcel, ...cargo].map(
-          ({ way, metres }) => way.at(metres),
-        ),
-      );
+      const speeds = speedsOf(everybody().map(({ way, metres }) => way.at(metres)));
       for (const [index, driver] of drivers.entries()) {
         const pace = driver.speed * (speeds[index] ?? 1);
         // Nobody stops dead, and nobody leaves as a rocket

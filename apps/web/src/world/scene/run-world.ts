@@ -393,6 +393,7 @@ export function runWorld({
     eye: () => camera.position,
     isOverwhelmed: () => pace.overwhelmed,
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
+    bringToys: (isRoadFree, isStill) => secrets.bringToys(isRoadFree, isStill),
     bringNight: () => secrets.bringNight(),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),

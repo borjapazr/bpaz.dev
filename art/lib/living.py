@@ -155,10 +155,14 @@ Arm = tuple[Place, Place]
 
 @dataclass(frozen=True)
 class Pose:
-    """How somebody is: where each elbow and each hand are, and whether they are on one knee."""
+    """How somebody is: where each elbow and each hand are, and whether they are on one knee.
+
+    `legs` says where each knee and each ankle are, for who is sitting or riding.
+    """
 
     arms: tuple[Arm, Arm]
     kneels: bool = False
+    legs: tuple[Arm, Arm] | None = None
     coat: float = 0.0
     long_hair: bool = False
 
@@ -167,6 +171,8 @@ class Pose:
 
     def leg(self, side: int) -> tuple[Place, Place]:
         """Its knee and its ankle."""
+        if self.legs:
+            return self.legs[0 if side < 0 else 1]
         if not self.kneels:
             return (side * 0.058, -0.012, 0.28), (side * 0.06, 0.004, 0.06)
         if side < 0:
@@ -174,6 +180,9 @@ class Pose:
         return (side * 0.07, -0.05, 0.05), (side * 0.07, 0.2, 0.06)
 
     def shoe(self, side: int) -> Place:
+        if self.legs:
+            x, y, z = self.legs[0 if side < 0 else 1][1]
+            return (x, y - 0.03, z - 0.03)
         if not self.kneels:
             return (side * 0.062, -0.03, 0.03)
         return (side * 0.07, -0.19, 0.03) if side < 0 else (side * 0.07, 0.23, 0.05)

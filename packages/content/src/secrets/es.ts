@@ -19,9 +19,27 @@ export const secrets: SecretTexts['es'] = {
   bikes: {
     name: 'Cuatro bicis',
     riddle: 'Al lado del castro alguien dejó cuatro bicis tiradas.',
-    how: 'Junto a la puerta del castro, donde termina la carretera. Vale cualquiera de las cuatro.',
+    how: 'Junto a la puerta del castro, donde termina la carretera. Vale cualquiera de las cuatro. Luego mira al cielo.',
     says: [
-      'Cuatro bicis: las de Skape Squad, Borja y tres amigos que se encierran por gusto. Algo respira en una cesta.',
+      'Cuatro bicis: las de Skape Squad, Borja y tres amigos que se encierran por gusto. Algo respira en una cesta. Y quiere volver a casa.',
+    ],
+  },
+  stone: {
+    name: 'La piedra de abalar',
+    riddle: 'Pesa toneladas y se mueve con un dedo, si dices la verdad.',
+    how: 'Al lado del castro, pasadas las bicis. Dale un empujón y espera: tarda en pararse.',
+    says: [
+      'Una piedra de abalar, como la de Muxía. Se movía si eras inocente. Se ha movido: lo de producción no fuiste tú.',
+      'Otra vez inocente. Empieza a ser sospechoso.',
+    ],
+  },
+  tractor: {
+    name: 'Ochenta y ocho',
+    riddle: 'A la salida de la plaza hay un tractor con prisa.',
+    how: 'En la plaza de Frades, donde sale a la carretera. Púlsalo y no pierdas de vista la recta. Tarda un poco en volver.',
+    says: [
+      'Un tractor a ochenta y ocho. A donde va no hacen falta carreteras.',
+      'Ha vuelto. Con escarcha y con un almanaque.',
     ],
   },
   whale: {

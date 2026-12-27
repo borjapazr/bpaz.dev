@@ -4,6 +4,7 @@ import type { Group, Object3D, Scene, Vector3 } from 'three';
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
+import { straight } from '../domain/life/tractor.ts';
 import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
 import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
@@ -37,6 +38,7 @@ interface Options {
   /** Too slow to show anything that moves. */
   readonly isOverwhelmed: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
+  readonly bringToys: (isRoadFree: () => boolean, isStill: boolean) => Promise<Moving>;
   readonly bringNight: () => Promise<Moving>;
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
@@ -80,6 +82,7 @@ export function createInhabitants({
   eye,
   isOverwhelmed,
   bringCreatures,
+  bringToys,
   bringNight,
   prepare,
   onArrival,
@@ -92,6 +95,7 @@ export function createInhabitants({
   let cows: Moving | null = null;
   let life: Life | null = null;
   let creatures: Moving | null = null;
+  let toys: Moving | null = null;
   let night: Moving | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
@@ -123,7 +127,8 @@ export function createInhabitants({
     for (const object of one.objects) scene.add(object);
   }
 
-  const everybody = () => [sea, fields, cows, life, creatures, night, celebrated];
+  const isStraightFree = () => life?.isRoadFree(straight.x, straight.z, straight.radius) ?? true;
+  const everybody = () => [sea, fields, cows, life, creatures, toys, night, celebrated];
   const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
 
   async function celebrate(): Promise<void> {
@@ -181,6 +186,10 @@ export function createInhabitants({
       void bring('what lives in the sea', async () => {
         creatures = await ready(bringCreatures((seconds) => life?.boatsIn(seconds) ?? [], isStill));
         settle(creatures);
+      });
+      void bring('its toys', async () => {
+        toys = await ready(bringToys(isStraightFree, isStill));
+        settle(toys);
       });
       void celebrate();
       if (isStill) return;

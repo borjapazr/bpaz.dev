@@ -19,9 +19,27 @@ export const secrets: SecretTexts['gl'] = {
   bikes: {
     name: 'Catro bicis',
     riddle: 'A carón do castro alguén deixou catro bicis tiradas.',
-    how: 'A carón da porta do castro, onde remata a estrada. Vale calquera das catro.',
+    how: 'A carón da porta do castro, onde remata a estrada. Vale calquera das catro. Despois mira ao ceo.',
     says: [
-      'Catro bicis: as de Skape Squad, Borja e tres amigos que se encerran por gusto. Algo respira nunha cesta.',
+      'Catro bicis: as de Skape Squad, Borja e tres amigos que se encerran por gusto. Algo respira nunha cesta. E quere volver á casa.',
+    ],
+  },
+  stone: {
+    name: 'A pedra de abalar',
+    riddle: 'Pesa toneladas e móvese cun dedo, se dis a verdade.',
+    how: 'A carón do castro, pasadas as bicis. Dálle un empurrón e agarda: tarda en parar.',
+    says: [
+      'Unha pedra de abalar, coma a de Muxía. Movíase se eras inocente. Moveuse: o de produción non fuches ti.',
+      'Outra vez inocente. Empeza a ser sospeitoso.',
+    ],
+  },
+  tractor: {
+    name: 'Oitenta e oito',
+    riddle: 'Á saída da praza hai un tractor con présa.',
+    how: 'Na praza de Frades, onde sae á estrada. Púlsao e non perdas de vista a recta. Tarda un pouco en volver.',
+    says: [
+      'Un tractor a oitenta e oito. A onde vai non fan falta estradas.',
+      'Volveu. Con xeada e cun almanaque.',
     ],
   },
   whale: {
