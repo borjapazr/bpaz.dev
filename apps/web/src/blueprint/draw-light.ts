@@ -22,6 +22,9 @@ interface Scene {
   readonly from: number;
 }
 
+/** What shines round the lantern, in pixels. */
+const halo = 120;
+
 /** The light on its own canvas. */
 export interface LightPainter {
   resize(width: number, height: number, density: number): void;
@@ -49,9 +52,8 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
     strength: at('strength'),
     source: at('source'),
     pool: at('pool'),
-    paper: at('paper'),
     sun: at('sun'),
-    ink: at('ink'),
+    night: at('night'),
     places: at('places'),
   };
   gl.uniform1iv(
@@ -91,9 +93,9 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
     },
     dress() {
       const style = getComputedStyle(document.documentElement);
-      for (const name of ['paper', 'sun', 'ink'] as const) {
-        gl.uniform3fv(uniforms[name], colourOf(style.getPropertyValue(`--${name}`)));
-      }
+      const [red, green, blue] = colourOf(style.getPropertyValue('--paper'));
+      gl.uniform3fv(uniforms.sun, colourOf(style.getPropertyValue('--sun')));
+      gl.uniform1f(uniforms.night, red + green + blue < 1.5 ? 1 : 0);
     },
     draw({ light, placement, pictures, strength, seconds, from }) {
       const isOut = strength <= 0.01 || pictures.length === 0;
@@ -104,11 +106,11 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
       if (isOut) return;
       const { source, pool, radius } = light;
       // From the lantern to the farthest edge: nothing else has to be calculated
-      const reach = radius * 1.12;
-      const left = Math.max(from, 0, Math.min(source.x - 4, pool.x - reach));
-      const right = Math.min(size.width, Math.max(source.x + 4, pool.x + reach));
-      const top = Math.max(0, Math.min(source.y - 4, pool.y - reach));
-      const bottom = Math.min(size.height, Math.max(source.y + 4, pool.y + reach));
+      const reach = radius * 1.6;
+      const left = Math.max(from, 0, Math.min(source.x - halo, pool.x - reach));
+      const right = Math.min(size.width, Math.max(source.x + halo, pool.x + reach));
+      const top = Math.max(0, Math.min(source.y - halo, pool.y - reach));
+      const bottom = Math.min(size.height, Math.max(source.y + halo, pool.y + reach));
       if (right <= left || bottom <= top) return;
       const pixels = (value: number) => Math.round(value * size.density);
       gl.enable(gl.SCISSOR_TEST);
