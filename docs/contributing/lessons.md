@@ -210,6 +210,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Whoever films has to own the clock.** Frames, `performance.now`, dates, chance and animations: with the five in our hands, the same script gives the same pixels on any computer, and one take can last fourteen seconds. With one of them loose, December came into a summer evening.
 - **A proof has to be the same page, only smaller.** Half of the window was the phone layout, and what was framed there had nothing to do with the film. Now the window is the same and what changes is its density.
 - **What a set shows is public.** Working copies have layers that are only on one computer. The set closes the door to them before opening the page: it does not depend on who is filming remembering it.
+- **A still is the hardest critic of a film.** At thirty frames a second the tail of the whale was a tail; stopped, it was a stick, because its fan lay flat and was always seen from its edge. It was wrong on the map too, and nobody had said it. Now it opens for who stays behind.
 
 ## Fingers
 
