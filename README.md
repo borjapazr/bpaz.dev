@@ -81,11 +81,11 @@ Press one button and you are inside. **The land is who I am**: the village I com
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="Seven cows, brown and black and white, graze in a meadow with stone walls. The oaks behind are orange" src="docs/media/cows.jpg"><br/><sub><b>November.</b> The oaks turn, and the cows look at who comes</sub></td>
-    <td width="50%" valign="top"><img alt="The tail of a whale comes out of the sea in front of the lighthouse, with the name on the hill behind" src="docs/media/whale.jpg"><br/><sub><b>The sea is the blog.</b> A buoy for each article, and more than buoys</sub></td>
+    <td width="50%" valign="top"><img alt="The tail of a whale, open like a fan, comes out of the sea at sunset. A fishing boat goes by, and Vigo is behind" src="docs/media/whale.jpg"><br/><sub><b>The sea is the blog.</b> A buoy for each article, and more than buoys</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img alt="The name in stone on a hill at sunset. The R lies on the ground, the O is falling and the A begins to lean" src="docs/media/letters.jpg"><br/><sub><b>Do not touch.</b> They weigh twelve tons and fall with one finger</sub></td>
-    <td width="50%" valign="top"><img alt="Four people on bikes fly in front of a pink sun, over the lighthouse and the sea" src="docs/media/bikes.jpg"><br/><sub><b>One of the secrets.</b> Nobody on the map will tell you</sub></td>
+    <td width="50%" valign="top"><img alt="The name in stone on a hill. The O lies on the ground, the R is falling and the others wait for their turn" src="docs/media/letters.jpg"><br/><sub><b>Do not touch.</b> They weigh twelve tons and fall with one finger</sub></td>
+    <td width="50%" valign="top"><img alt="Four people on bikes fly in front of the sun, over the sea" src="docs/media/bikes.jpg"><br/><sub><b>One of the secrets.</b> Nobody on the map will tell you</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="A black speedboat with four engines flies over a wave, with three people in orange and an empanada at its bow" src="docs/media/speedboat.jpg"><br/><sub><b>In a hurry.</b> The empanada must not get cold</sub></td>
@@ -97,7 +97,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="LP45, the nightclub of Ordes, lit in pink, with a big record on its corner" src="docs/media/night.jpg"><br/><sub><b>LP45</b> no longer exists. Here it builds itself every night</sub></td>
-    <td width="50%" valign="top"><img alt="Night in the village. Two lines of fire cross the road, and a neighbour with a hat looks at them" src="docs/media/tractor.jpg"><br/><sub><b>The tractor of the square</b>, a moment after reaching 88</sub></td>
+    <td width="50%" valign="top"><img alt="Night in the village. A blue tractor comes along the road inside a ring of light" src="docs/media/tractor.jpg"><br/><sub><b>The tractor of the square</b>, a moment before reaching 88</sub></td>
   </tr>
 </table>
 

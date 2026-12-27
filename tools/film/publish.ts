@@ -92,10 +92,10 @@ const stills = [
   ['village', 0.1, 'village'],
   ['speedboat', 1.75, 'speedboat'],
   ['forge', 1.1, 'forge'],
-  ['duel', 1.2, 'duel'],
-  ['letters', 1.25, 'letters'],
-  ['whale', 1.2, 'whale'],
-  ['bikes', 1.2, 'bikes'],
+  ['duel', 0.64, 'duel'],
+  ['letters', 0.95, 'letters'],
+  ['whale', 1.35, 'whale'],
+  ['bikes', 2.05, 'bikes'],
   ['tractor', 1.35, 'tractor'],
 ] as const;
 

@@ -15,17 +15,17 @@ The README shows a preview without sound, because GitHub does not play the video
 
 It is made like the trailers of the big games: a silence, a blow, and then a cut on every beat, with nobody who explains anything. Everything falls on a grid of 120 beats a minute: a beat is half a second and a bar is two. The words are the ones of the site.
 
-| Time | What happens                                                                                                                            | Words                                         | Music                    |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------ |
-| 0.0  | A pencil draws the home page. Its light looks for something, somebody presses the button and five agents build the country              |                                               | One guitar, and a breath |
-| 10.5 | The sea at the height of a wave: the lighthouse, a speedboat that flies with an empanada, buoys, a whale, surfers. Then roads and stone | Galicia en miniatura. El mar, lo que escribo. | Everybody at once        |
-| 30.5 | The village: its houses, the hairdresser's, who welds. The name falls, Copita runs, two brothers play. Cows, grelos, Mars and a toast   | La tierra cuenta quién soy.                   | A groove, and hands      |
-| 50.5 | Three phones on a blueprint. Somebody asks Jen what he did at Plexus                                                                    |                                               | Almost nothing           |
-| 56.0 | The night falls. LP45, the fiesta, bonfires, Christmas, two swords, a storm, a saucer and four bikes                                    | Y lo que se me ocurre.                        | It grows in the dark     |
-| 70.5 | What nobody announces: an hórreo that walks and shoots corn, a stone that runs, an octopus, a crane, the Dinoseto and a tractor at 88   |                                               | Everybody, twice as many |
-| 84.5 | The whole country at night. And a hat                                                                                                   | bpaz.dev. Entra en mi mundo                   | A chord that rings       |
+| Time | What happens                                                                                                                                   | Words                                         | Music                    |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------ |
+| 0.0  | A pencil draws the home page. Its light looks for something, somebody presses the button and five agents build the country                     |                                               | One guitar, and a breath |
+| 10.5 | The sea at the height of a wave: the lighthouse, a speedboat that flies with an empanada, buoys, a whale, surfers. Then roads and stone        | Galicia en miniatura. El mar, lo que escribo. | Everybody at once        |
+| 30.5 | The village: its houses, the hairdresser's, who welds. The name falls, Copita runs, two brothers play football. Cows, grelos, Mars and a toast | La tierra cuenta quién soy.                   | A groove, and hands      |
+| 50.5 | Three phones on a blueprint. Somebody asks Jen what he did at Plexus                                                                           |                                               | Almost nothing           |
+| 56.0 | The night falls. LP45, the fiesta, bonfires, Christmas, two swords, a storm, a saucer and four bikes                                           | Y lo que se me ocurre.                        | It grows in the dark     |
+| 70.5 | What nobody announces: an hórreo that walks and shoots corn, a stone that runs, an octopus, a crane, the Dinoseto and a tractor at 88          |                                               | Everybody, twice as many |
+| 84.5 | The whole country at night. And a hat                                                                                                          | bpaz.dev. Entra en mi mundo                   | A chord that rings       |
 
-`node tools/film/marks.ts` says at which second each of the 53 shots begins.
+`node tools/film/marks.ts` says at which second each of the 54 shots begins.
 
 ## How it is made
 
@@ -55,7 +55,7 @@ It needs the same key as [the sounds of the map](../architecture/decisions/0023-
 
 ## Before it goes out
 
-- [ ] No flash that WCAG 2.3.1 forbids: `bloodshot qa` finds none.
+- [x] No flash that WCAG 2.3.1 forbids: `bloodshot qa` finds none, in the wide film and in the tall one.
 - [ ] Its music, and Borja listens to it with headphones.
 - [ ] −15 LUFS, and never above −1 dBTP.
 - [x] No fact that the site does not say.
@@ -66,5 +66,6 @@ It needs the same key as [the sounds of the map](../architecture/decisions/0023-
 
 - The end of the entrance went back too fast, and the white walls of the coast were flashes. Now it takes a second more, on the site too.
 - The flames of the tractor trembled too fast. Now they burn slower.
+- A light that goes past the camera fills the picture and goes out at once: a flash that nobody drew. The tractor now disappears some metres before the camera, and it is better cinema too.
 - A page can be photographed before it is painted. Chrome has to be told to finish: `--run-all-compositor-stages-before-draw`.
 - **A camera at the height of a knee finds what a view never shows.** A car that went over somebody on the road, and others that turned through the wall of the hillfort. Both are fixed on the site.
