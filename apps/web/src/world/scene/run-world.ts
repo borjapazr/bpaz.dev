@@ -224,7 +224,10 @@ export function runWorld({
 
   const isTall = () => canvas.clientHeight > canvas.clientWidth && canvas.clientWidth <= 760;
   const viewOf = (views: Views) => (isTall() ? views.tall : views.wide);
-  /** Every layer is here. */
+  /** Every layer is here, and then it has been drawn with all of them. */
+  let isAllHere = false;
+  let isAllDrawn = false;
+  /** The visitor knows it. */
   let complete = false;
   let covered: Cover = { top: 0, right: 0, bottom: 0 };
   /** The general view, from as far as it takes to fit in what the card leaves free. */
@@ -331,6 +334,8 @@ export function runWorld({
     buoys,
     calm,
     isOverwhelmed: () => pace.overwhelmed,
+    prepare: (objects) =>
+      Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
     onArrival: paint,
   });
   inhabitants.goToDay(dayOf(goal));
@@ -402,6 +407,13 @@ export function runWorld({
     if (landing.length !== pieces) shadowsAreOld = true;
   }
 
+  /** It is complete when it has been drawn, and not before: with no graphics card that takes seconds. */
+  function finish(): void {
+    complete = true;
+    onState('complete');
+    if (!entrance) inhabitants?.come({ vines, turbines });
+  }
+
   const lookedAt = new Vector3();
   let isSimple = false;
   let stopped = false;
@@ -409,6 +421,7 @@ export function runWorld({
   renderer.setAnimationLoop((now) => {
     const passed = (now - last) / 1000;
     last = now;
+    if (isAllDrawn && !complete) finish();
     const elapsed = pace.step(passed);
     if (pace.overwhelmed && !isSimple) {
       isSimple = true;
@@ -441,7 +454,7 @@ export function runWorld({
     const works = lp45?.build(calm ? 99 : elapsed, isNight());
     if (works?.moved) changed = true;
     if (works?.shadow) shadowsAreOld = true;
-    if (!pace.shouldDraw(passed, { loading: !complete, changed })) return;
+    if (!pace.shouldDraw(passed, { loading: !isAllHere, changed })) return;
     changed = false;
     if (renderer.getPixelRatio() !== pace.sharpness) resize();
     if (!entrance) {
@@ -471,12 +484,13 @@ export function runWorld({
       copita?.run(seconds);
       borja?.live(Math.min(0.1, passed), seconds, camera.position);
     }
-    // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
-    if (shadowsAreOld && (complete || !pace.overwhelmed)) {
+    // Shadows draw the whole map again. A machine that cannot keep up waits for the last piece
+    if (shadowsAreOld && (isAllHere || !pace.overwhelmed)) {
       renderer.shadowMap.needsUpdate = true;
       shadowsAreOld = false;
     }
     renderer.render(scene, camera);
+    isAllDrawn = isAllHere;
   });
 
   function settle(group: Group, { file, arrives, only }: Layer): void {
@@ -545,11 +559,9 @@ export function runWorld({
       onProgress(Math.round((weight / total) * 100));
       if (index + 1 === layersToStart) onState('ready');
     }
-    complete = true;
+    isAllHere = true;
     // The shadows that were waiting for the last piece
     changed = true;
-    onState('complete');
-    if (!entrance) inhabitants?.come({ vines, turbines });
   })();
 
   let hearing: Hearing | null = null;

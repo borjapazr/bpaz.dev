@@ -49,9 +49,10 @@ The last two stages only exist on the page of the world. Order, weight and the w
 3. **One shadow map, drawn once.** The sun only moves when the theme changes.
 4. **Night is not more lights.** Windows glow by themselves, and what they light around them is one picture, seen from above: see below.
 5. **Everything that does not move is merged** by layer and material. Trees and grass are instances.
-6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn.
+6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn, with its shaders already made. So do the buoys, the crops, the festival and the traffic that come after the last one.
 7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
 8. **An overwhelmed machine draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card on a machine with no graphics card went from 4.3 seconds to 0.1. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
+9. **Complete means drawn.** The first picture with every piece and its shadows takes one frame with a graphics card and six seconds without it. The map says that it is complete after that picture, never before.
 
 ## Light that costs nothing
 

@@ -74,6 +74,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Performance
 
+- **Say that something is finished when it can be seen.** The map said that it was complete when its last file arrived, and drew all of it afterwards: on a machine with no graphics card, six seconds without an answer just after saying that everything was there. A journey failed one run in three, always while pressing the compass, and the compass had no fault. Reading its code again would never have found it. A list of when the page answered, second by second, did: one hole, always in the same place.
+
 - **Slow is not the same as late.** Each frame moved at most a tenth of a second, so that a stall was not a jump. On a slow machine every frame is late, and a turn of one second took five. One stall is a pause; two in a row are how that machine is, and `pace.step` lets the time go on.
 
 - **A journey that runs out of time is a visitor that waits.** CI has no graphics card, and one journey was always at the edge of its ninety seconds. The easy answer was more seconds. The good one was to ask what a slow machine was doing: drawing without a pause while anything changed, and never listening. Leaving it a breath between drawings made the page thirteen times faster, for everybody who has one.

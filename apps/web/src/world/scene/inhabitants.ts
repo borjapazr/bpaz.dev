@@ -1,5 +1,5 @@
 import type { FestivalId } from '@bpaz/contracts';
-import type { Group, Scene } from 'three';
+import type { Group, Object3D, Scene } from 'three';
 
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
@@ -9,7 +9,7 @@ import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
 import { createFields, type Fields } from './fields.ts';
 import type { Hours } from './hours.ts';
-import { createLife, type Life } from './life/create-life.ts';
+import { createLife } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
 import type { Mood } from './moods.ts';
 
@@ -32,6 +32,8 @@ interface Options {
   readonly calm: boolean;
   /** Too slow to show anything that moves. */
   readonly isOverwhelmed: () => boolean;
+  /** Makes the shaders of what is about to come. */
+  readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
   /** Something has come or gone: the light, the shadows and the picture are old. */
   readonly onArrival: () => void;
 }
@@ -70,6 +72,7 @@ export function createInhabitants({
   buoys,
   calm,
   isOverwhelmed,
+  prepare,
   onArrival,
 }: Options): Inhabitants {
   const { day } = galicianTime(new Date());
@@ -77,7 +80,7 @@ export function createInhabitants({
   const festivals = new Map<FestivalId, Promise<Moving>>();
   let sea: Moving | null = null;
   let fields: Fields | null = null;
-  let life: Life | null = null;
+  let life: Moving | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
@@ -93,6 +96,13 @@ export function createInhabitants({
     } catch (error) {
       console.warn(`The map goes on without ${who}`, error);
     }
+  }
+
+  /** Nobody comes before their shaders are made, or the first drawing would stop to wait for them. */
+  async function ready<One extends Moving>(coming: Promise<One>): Promise<One> {
+    const one = await coming;
+    await prepare(one.objects);
+    return one;
   }
 
   function settle(one: Moving): void {
@@ -112,7 +122,7 @@ export function createInhabitants({
     onArrival();
     if (!id) return;
     await bring(id, async () => {
-      const coming = festivals.get(id) ?? createFestival(id, ground);
+      const coming = festivals.get(id) ?? ready(createFestival(id, ground));
       festivals.set(id, coming);
       try {
         const next = await coming;
@@ -143,19 +153,19 @@ export function createInhabitants({
       const isStill = calm || isOverwhelmed();
       // The articles are content: they are there also when nothing moves
       void bring('its buoys', async () => {
-        sea = await createBuoys(buoys, isStill);
+        sea = await ready(createBuoys(buoys, isStill));
         settle(sea);
       });
       void bring('its crops', async () => {
-        fields = await createFields(vines, isStill);
+        fields = await ready(createFields(vines, isStill));
         fields.goTo(dayOnTheMap());
         settle(fields);
       });
       void celebrate();
       if (isStill) return;
       void bring('its traffic', async () => {
-        life = await createLife(scene, turbines);
-        life.paint(hours.mood);
+        life = await ready(createLife(turbines));
+        settle(life);
       });
     },
     goToDay(festival) {
