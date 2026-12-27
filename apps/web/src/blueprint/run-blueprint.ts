@@ -93,7 +93,10 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
       prepared = attended.spot.id;
       country.prepare(attended.spot);
     }
-    const isGuided = !attended?.isPointed && (now - cursor.at) / 1000 < secondsUntilItWanders;
+    // Over the paper there is nothing to light, and the cursor may have been there since before
+    const isOnPaper = page.paper && cursor.x > page.paper.left && cursor.x < page.paper.right;
+    const isResting = (now - cursor.at) / 1000 > secondsUntilItWanders;
+    const isGuided = !attended?.isPointed && !isOnPaper && !isResting;
     const light = pool.move(
       now,
       elapsed,
@@ -115,9 +118,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   const onPointer = (event: PointerEvent): void => {
     // A finger is also moving the page: only touching guides the light
     if (event.pointerType !== 'mouse' && event.type !== 'pointerdown') return;
-    const isOnPaper = event.target instanceof Element && event.target.closest('[data-sheet]');
-    const at = isOnPaper ? Number.NEGATIVE_INFINITY : performance.now();
-    Object.assign(cursor, { x: event.clientX, y: event.clientY, at });
+    Object.assign(cursor, { x: event.clientX, y: event.clientY, at: performance.now() });
   };
   const measure = (): void => {
     papers = resize(lines, lightCanvas, linePaper, lightPaper);

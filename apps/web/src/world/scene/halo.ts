@@ -10,7 +10,8 @@ import {
 } from 'three';
 
 import type { HeightMap } from '../domain/height-map.ts';
-import type { Spot } from '../domain/nearest-place.ts';
+import { smoothLoop } from '../domain/loop.ts';
+import type { Round } from '../domain/nearest-place.ts';
 
 const steps = 128;
 
@@ -37,7 +38,7 @@ function createStrip(): { geometry: BufferGeometry; places: Float32Array } {
 export interface Halo {
   readonly group: Group;
   /** Round a place, or none. */
-  show(spot: Spot | null): void;
+  show(spot: Round | null): void;
   /** True while something is moving. */
   update(elapsed: number, distance: number): boolean;
 }
@@ -104,22 +105,22 @@ export function createHalo(ground: HeightMap): Halo {
     group.add(mesh);
   }
   group.visible = false;
-  let shown: Spot | null = null;
+  let shown: Round | null = null;
 
-  function goRound(spot: Spot): void {
+  function goRound(spot: Round): void {
     const { reach } = spot;
     group.position.set(spot.x, 0, spot.z);
-    const round = Array.from({ length: steps + 1 }, (_, step) => {
+    const round = Array.from({ length: steps }, (_, step) => {
       // It starts where the camera usually is, so its beginning is seen
       const angle = Math.PI * 0.75 + (step / steps) * Math.PI * 2;
-      const [x, z] = [Math.cos(angle) * reach, Math.sin(angle) * reach];
-      return { x, z, y: Math.max(0.05, ground.at(spot.x + x, spot.z + z)) };
+      return { x: Math.cos(angle) * reach, z: Math.sin(angle) * reach };
     });
-    for (const [step, { x, z }] of round.entries()) {
-      // A hand does not follow every stone: it goes over the highest of what is near
-      const near = [-3, -2, -1, 0, 1, 2, 3].map((by) => round[(step + by + steps) % steps]?.y ?? 0);
-      const y =
-        (Math.max(...near) + near.reduce((sum, one) => sum + one, 0) / near.length) / 2 + 0.3;
+    const heights = smoothLoop(
+      round.map(({ x, z }) => Math.max(0.05, ground.at(spot.x + x, spot.z + z))),
+    );
+    for (let step = 0; step <= steps; step++) {
+      const { x, z } = round[step % steps] ?? { x: 0, z: 0 };
+      const y = (heights[step % steps] ?? 0) + 0.3;
       strip.places.set([x, y, z, x, y, z], step * 6);
     }
     strip.geometry.getAttribute('position').needsUpdate = true;
