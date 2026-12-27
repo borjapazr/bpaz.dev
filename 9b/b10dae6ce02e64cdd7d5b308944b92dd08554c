@@ -1,0 +1,55 @@
+apps/web/src/world/domain/life/sea-creatures.test.ts
+  s_92ffe1b6ef2284::t_b23ab8884ffe58 1-161
+apps/web/src/world/domain/life/sea-creatures.ts
+  s_92ffe1b6ef2284::t_7ad0457a02bf71 1-223
+apps/web/src/world/domain/life/voyage.ts
+  s_92ffe1b6ef2284::t_6cd2c0b32d9bb6 1-15
+apps/web/src/world/domain/soundscape.ts
+  s_92ffe1b6ef2284::t_a60685880a0470 86-91
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_a85bbaf31aa9e6 26-27,35-41,49-52
+apps/web/src/world/scene/hearing.ts
+  s_92ffe1b6ef2284::t_02df3d9e50abd9 2,9-10,38-39
+apps/web/src/world/scene/inhabitants.ts
+  s_92ffe1b6ef2284::t_ba3af5ea04fc85 12,35,76,85-86,117,168-171,191,194
+apps/web/src/world/scene/life/boats.ts
+  s_92ffe1b6ef2284::t_b67d64a475d9d3 13-14,18,22-24,28,42-43,47-51,59-60
+apps/web/src/world/scene/life/create-life.ts
+  s_92ffe1b6ef2284::t_cbfc1059f72e49 4,11-15,20,26,29,34
+apps/web/src/world/scene/life/sea-creatures.ts
+  s_92ffe1b6ef2284::t_832aea2f2ef3cc 1-324
+apps/web/src/world/scene/life/water.ts
+  s_92ffe1b6ef2284::t_b724a9ec516d41 1-119
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_02e94528dade86 300,307-312,364
+apps/web/src/world/scene/secrets.ts
+  s_92ffe1b6ef2284::t_77764b2d582a8b 5,10-13,25-26,35-36,43-51,75,87-99
+apps/web/src/world/sound/create-sound.ts
+  s_92ffe1b6ef2284::t_e0d12fd72433eb 5,11,46-47,92,96
+apps/web/src/world/sound/moments.ts
+  s_92ffe1b6ef2284::t_b1f15181233227 1,5,47-95
+packages/content/src/secrets/en.ts
+  s_92ffe1b6ef2284::t_98cf544880aa7f 22-51
+packages/content/src/secrets/es.ts
+  s_92ffe1b6ef2284::t_e132a74ebd68f2 22-51
+packages/content/src/secrets/gl.ts
+  s_92ffe1b6ef2284::t_6a007e5c8fb3e4 22-51
+packages/contracts/src/secret-id.ts
+  s_92ffe1b6ef2284::t_d8138e27b71aa4 4-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9bb10dae6ce02e64cdd7d5b308944b92dd08554c",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
