@@ -1,4 +1,12 @@
-import { answerFromSearch, answerToOrder, libraryFor, orderIn, siteTexts } from '@bpaz/content';
+import {
+  answerFromSearch,
+  answerToOrder,
+  isErrand,
+  libraryFor,
+  orderIn,
+  siteTexts,
+  turnedDown,
+} from '@bpaz/content';
 import { type Answer, answerSchema, type AskRequest } from '@bpaz/contracts';
 import { z } from 'zod';
 
@@ -92,7 +100,7 @@ async function* askAssistant(request: AskRequest, leaving: AbortSignal): AsyncGe
 }
 
 /**
- * A plain order is done here and now. The rest is for the assistant and, if it is off, slow or out
+ * A plain order is done here and now, and an errand is turned down. The rest is for the assistant and, if it is off, slow or out
  * of budget, Jen looks in her own notes.
  */
 export async function* askJen(request: AskRequest, leaving: AbortSignal): AsyncGenerator<JenStep> {
@@ -101,6 +109,10 @@ export async function* askJen(request: AskRequest, leaving: AbortSignal): AsyncG
   if (action) {
     const text = answerToOrder(action, locale);
     yield { type: 'answer', answer: { text, action, citations: [], source: 'search' } };
+    return;
+  }
+  if (isErrand(question)) {
+    yield { type: 'answer', answer: turnedDown(question, locale) };
     return;
   }
   try {

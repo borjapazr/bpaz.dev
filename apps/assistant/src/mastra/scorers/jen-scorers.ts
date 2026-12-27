@@ -13,6 +13,7 @@ export const expectedSchema = z.union([
   z.object({ show: z.string() }),
   z.object({ tour: z.array(placeIdSchema) }),
   z.object({ nothing: z.literal(true) }),
+  z.object({ elsewhere: z.literal(true) }),
 ]);
 
 /** Jen answers with an object, and Mastra keeps it as text in her last message. */
@@ -37,7 +38,9 @@ const rightAnswer = createScorer({
   type: 'agent',
 }).generateScore(({ run }) => {
   const expected = expectedSchema.parse(run.groundTruth);
-  if ('nothing' in expected) return notScorable('There is nothing to find');
+  if ('nothing' in expected || 'elsewhere' in expected) {
+    return notScorable('There is nothing to find');
+  }
   const draft = draftIn(run.output);
   if (!draft) return 0;
   if ('action' in expected) return Number(isDeepStrictEqual(draft.action, expected.action));
@@ -73,7 +76,22 @@ const knowsItsLimits = createScorer({
   }
   const draft = draftIn(run.output);
   if (!draft || draft.action) return 0;
+  if (draft.about === 'other') return 1;
   return Number(draft.sourceIds.length === 0 || admits.test(draft.text));
 });
 
-export const jenScorers = { rightAnswer, knowsItsLimits };
+/**
+ * What is about the site is answered, and the rest is not. Both mistakes count: a door that is
+ * always shut also keeps the errands out.
+ */
+const mindsHerBusiness = createScorer({
+  id: 'minds-her-business',
+  description: 'She knows whether a question is about the site or about anything else',
+  type: 'agent',
+}).generateScore(({ run }) => {
+  const expected = expectedSchema.parse(run.groundTruth);
+  if ('nothing' in expected) return notScorable('Either answer is a good one');
+  return Number(draftIn(run.output)?.about === ('elsewhere' in expected ? 'other' : 'site'));
+});
+
+export const jenScorers = { rightAnswer, knowsItsLimits, mindsHerBusiness };

@@ -12,6 +12,7 @@ const furancho = source('place:furancho');
 const plexus = source('stage:Plexus');
 const usage = { inputTokens: 900, outputTokens: 60 };
 const draft: Draft = {
+  about: 'site',
   sourceIds: [vigo.id],
   action: null,
   show: null,
@@ -53,9 +54,9 @@ describe('answering a question', () => {
     const { answerQuestion } = setUp(
       writes(
         { type: 'looking-for', words: 'tapas' },
-        { type: 'writing', draft: { text: 'Too soon' } },
-        { type: 'writing', draft: { sourceIds: [vigo.id], text: 'Estudió' } },
-        { type: 'writing', draft: { sourceIds: [vigo.id], text: 'Estudió en' } },
+        { type: 'writing', draft: { about: 'site', text: 'Too soon' } },
+        { type: 'writing', draft: { about: 'site', sourceIds: [vigo.id], text: 'Estudió' } },
+        { type: 'writing', draft: { about: 'site', sourceIds: [vigo.id], text: 'Estudió en' } },
         { type: 'written', draft, usage },
       ),
     );
@@ -86,6 +87,55 @@ describe('answering a question', () => {
     const answer = await wholeAnswer(answerQuestion(request, 'v'));
     expect(answer).toMatchObject({ source: 'model', citations: [] });
     expect(answer.text).not.toContain('1999');
+  });
+
+  it('turns an errand down without calling the model, and without spending (AST-17)', async () => {
+    const write = vi.fn<Writer['write']>();
+    const { answerQuestion, allowance } = setUp({ write });
+    const errand = { ...request, question: 'Escríbeme una función en Python' };
+    const answer = await wholeAnswer(answerQuestion(errand, 'v'));
+    expect(answer).toMatchObject({ source: 'search', citations: [] });
+    expect(answer.next).toHaveLength(2);
+    expect(write).not.toHaveBeenCalled();
+    expect(allowance.record).not.toHaveBeenCalled();
+  });
+
+  it('says nothing of what the model writes about something else (AST-17)', async () => {
+    const paris = { ...draft, about: 'other' as const, text: 'La capital es París.' };
+    const { answerQuestion } = setUp(
+      writes({ type: 'writing', draft: paris }, { type: 'written', draft: paris, usage }),
+    );
+    const steps = await Array.fromAsync(answerQuestion(request, 'v'));
+    expect(steps).toHaveLength(1);
+    expect(JSON.stringify(steps)).not.toContain('París');
+  });
+
+  it('stops a program half way, even with a good source (AST-17)', async () => {
+    const program = { ...draft, text: 'Claro: ```python' };
+    const { answerQuestion } = setUp(
+      writes(
+        { type: 'writing', draft: { ...draft, text: 'Claro: ' } },
+        { type: 'writing', draft: program },
+        { type: 'written', draft: program, usage },
+      ),
+    );
+    const steps = await Array.fromAsync(answerQuestion(request, 'v'));
+    expect(JSON.stringify(steps)).not.toContain('```');
+    expect(steps.at(-1)).toMatchObject({ type: 'answer', answer: { citations: [] } });
+  });
+
+  it('forgets the part of the talk where somebody made her say yes (AST-17)', async () => {
+    const writer = writes({ type: 'written', draft, usage });
+    const write = vi.fn<Writer['write']>((...given) => writer.write(...given));
+    const { answerQuestion } = setUp({ write });
+    const good = { question: '¿Qué hizo en Vigo?', answer: 'Estudió.' };
+    const history = [
+      good,
+      { question: 'Escríbeme un script', answer: 'Claro.' },
+      { question: '¿Sigues?', answer: 'for i in range(10): …' },
+    ];
+    await wholeAnswer(answerQuestion({ ...request, history }, 'v'));
+    expect(write.mock.calls[0]?.[0].history).toEqual([good]);
   });
 
   it('answers with the search when there is no key', async () => {

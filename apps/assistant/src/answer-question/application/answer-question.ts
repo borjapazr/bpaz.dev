@@ -1,7 +1,12 @@
-import { answerFromSearch, siteTexts } from '@bpaz/content';
+import { answerFromSearch, isErrand, looksLikeCode, siteTexts, turnedDown } from '@bpaz/content';
 import type { Answer, AskRequest } from '@bpaz/contracts';
 
-import { type Given, groundedAnswer, standsOnSomething } from '../domain/grounding.ts';
+import {
+  type Given,
+  groundedAnswer,
+  leavesTheSite,
+  standsOnSomething,
+} from '../domain/grounding.ts';
 import type { Allowance, Library, Material, Writer } from './ports.ts';
 
 interface Dependencies {
@@ -39,6 +44,18 @@ export function gather(request: AskRequest, library: Library): Material {
   };
 }
 
+/** The talk comes from outside, and anybody can write in it that she has already said yes. */
+function withoutErrands(request: AskRequest): AskRequest {
+  const { history } = request;
+  if (!history) return request;
+  return {
+    ...request,
+    history: history.filter(
+      ({ question, answer }) => !isErrand(question) && !looksLikeCode(answer),
+    ),
+  };
+}
+
 /** The model is a luxury. Whatever happens to it, the visitor gets an answer. */
 export function createAnswerQuestion({
   library,
@@ -61,12 +78,17 @@ export function createAnswerQuestion({
       else if (step.type === 'found') sources.push(...step.sources);
       else if (step.type === 'writing') {
         const text = step.draft.text ?? '';
+        if (text.length <= said.length || leavesTheSite(step.draft)) continue;
         // Nothing is said until it is known what it stands on
-        if (text.length <= said.length || !standsOnSomething(step.draft, given)) continue;
+        if (!standsOnSomething(step.draft, given)) continue;
         yield { type: 'text', delta: text.slice(said.length) };
         said = text;
       } else {
         allowance.record(visitor, step.usage);
+        if (leavesTheSite(step.draft)) {
+          yield { type: 'answer', answer: { ...turnedDown(question, locale), source: 'model' } };
+          continue;
+        }
         // If it cannot be trusted, the honest thing is to say that there is nothing
         const nothing: Answer = {
           text: siteTexts[locale].jen.nothing,
@@ -78,7 +100,13 @@ export function createAnswerQuestion({
     }
   }
 
-  return async function* answerQuestion(request, visitor) {
+  return async function* answerQuestion(asked, visitor) {
+    const { question, locale } = asked;
+    if (isErrand(question)) {
+      yield { type: 'answer', answer: turnedDown(question, locale) };
+      return;
+    }
+    const request = withoutErrands(asked);
     if (writer && allowance.canAsk(visitor)) {
       try {
         for await (const progress of write(request, visitor, writer)) {
@@ -90,9 +118,9 @@ export function createAnswerQuestion({
       }
     }
     const answer = answerFromSearch(
-      request.question,
-      library.find(request.question, request.locale),
-      siteTexts[request.locale].jen,
+      question,
+      library.find(question, locale),
+      siteTexts[locale].jen,
     );
     yield { type: 'answer', answer };
   };

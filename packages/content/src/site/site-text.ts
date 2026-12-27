@@ -209,6 +209,8 @@ export interface SiteText {
     readonly send: string;
     readonly thinking: string;
     readonly nothing: string;
+    /** What she says to who asks for something that is not about the site. Never always the same. */
+    readonly notMine: readonly string[];
     readonly found: string;
     readonly sources: string;
     readonly tap: string;
