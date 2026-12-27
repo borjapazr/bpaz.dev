@@ -58,6 +58,17 @@ Six short chapters, in the same voice as the rest: what there is not, what stays
 
 One bar at the bottom, the same in both modes. Nothing else on screen in web mode.
 
+**The site has two sides, and both say the same.** A section takes to that thing on the side where one is, and only the last button changes side. It keeps what was being seen:
+
+| Section    | On the website | In the world                  |
+| ---------- | -------------- | ----------------------------- |
+| Home       | The front page | The whole country             |
+| Writing    | The list       | The six buoys, seen from land |
+| An article | Its page       | Its buoy                      |
+| About me   | His page       | Him, in his square            |
+
+A town, a festival or a secret have no page: from there one goes back to where they were. The rule is in [`two-sides.ts`](../../apps/web/src/shared/stage/two-sides.ts), and the name on the top bar follows it too.
+
 |                  | On a computer                                                     | On a phone                                            |
 | ---------------- | ----------------------------------------------------------------- | ----------------------------------------------------- |
 | The pages        | Words. A pen draws a line under the one you are on                | Five buttons, each with a small drawing and its word  |

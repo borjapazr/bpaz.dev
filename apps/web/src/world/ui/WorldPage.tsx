@@ -42,7 +42,7 @@ import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
 import { Parchment } from './Parchment.tsx';
 import { SecretsNotebook } from './SecretsNotebook.tsx';
 import { goalOf, type Sight } from './sight.ts';
-import { SightText, titleOf } from './SightText.tsx';
+import { ArticlesAfloat, SightText, titleOf } from './SightText.tsx';
 import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
 import { useOldCode } from './use-old-code.ts';
@@ -418,7 +418,7 @@ export function WorldPage({
         ) : isVisitOver ? (
           <EndOfVisit />
         ) : sight ? (
-          <SightText sight={sight} />
+          <SightText sight={sight} articles={articles} />
         ) : (
           <>
             <p>{text.lead}</p>
@@ -475,23 +475,9 @@ export function WorldPage({
             <SecretsNotebook found={found} />
           </>
         )}
-        {articles.length > 0 && !isShort ? (
+        {articles.length > 0 && !isShort && sight?.kind !== 'buoys' ? (
           <Drawer title={text.buoys.title} count={String(articles.length)}>
-            <ul className={styles['places']}>
-              {articles.map((one) => (
-                <li key={one.slug}>
-                  <Link
-                    to="/$locale/world/{-$place}"
-                    params={wholeMap(locale)}
-                    search={{ article: one.slug }}
-                    resetScroll={false}
-                    lang={one.locale}
-                  >
-                    {one.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ArticlesAfloat articles={articles} />
           </Drawer>
         ) : null}
         {isShort ? null : (

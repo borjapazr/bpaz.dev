@@ -197,6 +197,12 @@ export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] =
   { emblem: 'cursor', x: -63.72, y: 2.2, z: -50.28 },
 ];
 
+/** All of them at once, with the lighthouse that they go away from. */
+export const buoysFromLand: Views = {
+  wide: { x: -56, y: 1, z: -27, distance: 74, azimuth: -0.62, elevation: 0.3 },
+  tall: { x: -58, y: 1, z: -22, distance: 132, azimuth: -0.3, elevation: 0.62 },
+};
+
 /** Open sea, for when he has written more than six articles. No boat comes through here. */
 export const fartherBuoys: readonly PointOnMap[] = [
   { x: -76, y: 2.2, z: -21 },
