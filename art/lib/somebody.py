@@ -208,7 +208,9 @@ def trousers(cloth, boots, sole=None) -> bpy.types.Object:
                 points, (side * 0.056, 0, 0.2), (side * 0.057, 0.004, 0.06), 0.042, 0.038
             )
             solid = join(solid, join(thigh, shin, 0.012), 0.012)
-        return np.maximum(solid, 0.045 - points[2])
+        # Some air between them, or the cloth would go from one to the other when they open
+        air = np.minimum(0.012 - np.abs(points[0]), 0.335 - points[2])
+        return np.maximum(np.maximum(solid, air), 0.045 - points[2])
 
     parts = [
         finish(to_mesh("legs", legs, (-0.13, -0.1, 0.02), (0.13, 0.1, 0.46), 0.0075, 1500), cloth)
