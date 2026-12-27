@@ -13,14 +13,19 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     en: 'contact social networks GitHub LinkedIn profile',
   },
   'place:frades': {
-    es: 'Borja nació origen natural pueblo aldea',
-    gl: 'Borja naceu orixe natural aldea',
-    en: 'Borja born origin hometown village',
+    es: 'de dónde Borja nació origen natural pueblo aldea',
+    gl: 'de onde Borja naceu orixe natural aldea',
+    en: 'where from Borja born origin hometown village',
   },
   'stage:Inditex': {
-    es: 'trabaja trabajar trabajo ahora hoy actualmente empresa puesto',
-    gl: 'traballa traballar traballo agora hoxe actualmente empresa posto',
-    en: 'works working job now today currently company position',
+    es: 'dónde trabaja trabajar trabajo ahora hoy actualmente empresa puesto',
+    gl: 'onde traballa traballar traballo agora hoxe actualmente empresa posto',
+    en: 'where works working job now today currently company position',
+  },
+  'stage:Plexus Tech': {
+    es: 'big data antes anterior empresa Inditex proyecto',
+    gl: 'big data antes anterior empresa Inditex proxecto',
+    en: 'big data before previous company Inditex project',
   },
   'place:ordes': {
     es: 'Borja vive vivir reside',
@@ -33,9 +38,24 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     en: 'dog Copita who is he',
   },
   'tool:all': {
-    es: 'tecnologías lenguajes programación programa herramientas stack frameworks usa sabe',
-    gl: 'tecnoloxías linguaxes programación programa ferramentas stack frameworks usa sabe',
-    en: 'technologies languages programming programs tools stack frameworks uses knows',
+    es: 'tecnologías lenguajes programación programa herramientas stack frameworks usa sabe certificaciones certificados títulos formación',
+    gl: 'tecnoloxías linguaxes programación programa ferramentas stack frameworks usa sabe certificacións certificados títulos formación',
+    en: 'technologies languages programming programs tools stack frameworks uses knows certifications certificates training',
+  },
+  'tool:how': {
+    es: 'cómo principios buenas prácticas calidad metodología equipo lidera',
+    gl: 'como principios boas prácticas calidade metodoloxía equipo lidera',
+    en: 'how principles good practices quality methodology team leads',
+  },
+  'project:express-typescript-skeleton': {
+    es: 'proyecto más popular estrellas open source código abierto GitHub plantilla backend',
+    gl: 'proxecto máis popular estrelas open source código aberto GitHub modelo backend',
+    en: 'most popular project stars open source GitHub template backend',
+  },
+  'project:Epigraphica 3.0': {
+    es: 'romano romanos piedras inscripciones historia arqueología investigación',
+    gl: 'romano romanos pedras inscricións historia arqueoloxía investigación',
+    en: 'roman stones inscriptions history archaeology research',
   },
   'making:website': {
     es: 'web sitio página tecnología construida programada hecha',

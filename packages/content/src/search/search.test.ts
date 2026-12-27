@@ -36,6 +36,17 @@ describe('what Jen finds by herself', () => {
     expect(search('¿Quién es Borja?', his)[0]?.id).toBe('him');
   });
 
+  it('tells where from how, and who from everything else', () => {
+    const work = [
+      { id: 'how', title: 'Cómo trabajo', text: 'Con pruebas', href: '/', otherWords: 'cómo' },
+      { id: 'where', title: 'Inditex', text: 'Arteixo', href: '/', otherWords: 'dónde trabaja' },
+      { id: 'him', title: 'Borja', text: 'Curioso', href: '/', otherWords: 'quién es' },
+    ];
+    expect(search('¿Dónde trabaja?', work)[0]?.id).toBe('where');
+    expect(search('¿Cómo trabaja?', work)[0]?.id).toBe('how');
+    expect(search('¿Quién es?', work)[0]?.id).toBe('him');
+  });
+
   it('shows how each source begins, without breaking a word', () => {
     const long = [{ id: 'l', title: 'Largo', text: 'palabra '.repeat(60), href: '/l' }];
     const excerpt = answerFromSearch('largo', long, texts).citations[0]?.excerpt;
