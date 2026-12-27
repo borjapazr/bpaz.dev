@@ -36,6 +36,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Three equal channels weigh three times.** Baked light travelled as grey colour and added 1.2 MB. As one number per point, 400 KB and it looks the same.
 - **AVIF for big pictures.** Half of WebP with the same look. Browsers with WebGL 2 read it.
 - **Loading and drawing fight for the same machine.** With no graphics card the world was complete, but the page did not answer to a finger: CI found it on its first day. Now, when a machine cannot keep up, it draws only what changes and arrives without the journey. The rules are in `world/domain/pace.ts`, with tests, because nobody here has a slow computer to notice.
+- **The shadows are the hidden half of every drawing.** They draw the whole map again, and each piece that landed asked for them. With twice the triangles, CI never finished loading. A machine that cannot keep up now waits for the last piece and draws them once.
 - **One layer that fails must not stop the rest.** The first version stopped at the first error and called it finished.
 
 ## Tools and the computer

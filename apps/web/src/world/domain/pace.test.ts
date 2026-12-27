@@ -28,6 +28,12 @@ describe('the pace of the world (PRF-01)', () => {
     expect(turns(100, () => pace.shouldDraw(0.02, loading))).toBeLessThan(6);
   });
 
+  it('needs two hopeless drawings, not five, to understand that it is overwhelmed', () => {
+    const pace = createPace(1);
+    turns(3, () => pace.shouldDraw(4, loading));
+    expect(pace.overwhelmed).toBe(true);
+  });
+
   it('only draws what changes when it is overwhelmed', () => {
     const pace = createPace(1);
     turns(6, () => pace.shouldDraw(0.3, still));
