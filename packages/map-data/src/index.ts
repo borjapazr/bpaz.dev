@@ -74,7 +74,7 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     reach: 10,
     also: [[80.3, -31, 9]],
     wide: { x: 78.7, y: 6.5, z: -25.6, distance: 25, azimuth: -0.44, elevation: 0.3 },
-    tall: { x: 78.7, y: 6.5, z: -25.6, distance: 36.25, azimuth: -0.44, elevation: 0.3 },
+    tall: { x: 80, y: 9.2, z: -25.6, distance: 46, azimuth: -0.44, elevation: 0.3 },
   },
   ordes: {
     reach: 9,
@@ -89,7 +89,7 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   greens: {
     reach: 3,
     wide: { x: 17.9, y: 5.05, z: 2.2, distance: 5.8, azimuth: -0.6, elevation: 0.26 },
-    tall: { x: 17.75, y: 5, z: 2.33, distance: 6.3, azimuth: -0.6, elevation: 0.27 },
+    tall: { x: 17.7, y: 5, z: 2.33, distance: 9, azimuth: -1, elevation: 0.27 },
   },
   lp45: {
     reach: 3.5,
@@ -120,7 +120,7 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
       [47.4, -88.2, 7],
     ],
     wide: { x: 36.4, y: 3.4, z: -72.6, distance: 62, azimuth: 0.3, elevation: 0.46 },
-    tall: { x: 36.4, y: 3.4, z: -72.6, distance: 89.9, azimuth: 0.3, elevation: 0.46 },
+    tall: { x: 52, y: 12, z: -76, distance: 118, azimuth: 0.2, elevation: 0.36 },
   },
   vigo: {
     reach: 15,
@@ -136,7 +136,7 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   furancho: {
     reach: 4.5,
     wide: { x: -8.62, y: 2.84, z: 28.64, distance: 10.4, azimuth: -0.3, elevation: 0.14 },
-    tall: { x: -8.62, y: 2.84, z: 28.64, distance: 15.08, azimuth: -0.3, elevation: 0.14 },
+    tall: { x: -9.4, y: 3.2, z: 28.64, distance: 19, azimuth: -0.3, elevation: 0.14 },
   },
   hillfort: {
     reach: 7,
