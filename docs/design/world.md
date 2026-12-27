@@ -79,7 +79,7 @@ Straight lines joined by constant radius curves, 23 % maximum slope, complete ro
 | The roundabout of the Inditex road | A boardwalk down to the beach                                                                   |
 | The bus stop of the campus         | The stairs to its square, which the hill had swallowed                                          |
 | The road of the fiesta             | A way in, and a field where to leave the car                                                    |
-| The lane of Frades                 | A rest area: tables, a grill, a fountain and swings                                             |
+| The lane of Frades                 | The hairdresser's, behind the barn, with room for the cars of two customers                     |
 | 34 houses                          | Their road                                                                                      |
 
 What was in the way is taken out by a list, [`amendments.ts`](../../tools/world/src/amend/amendments.ts), and what is there now is modelled in [`ways.py`](../../art/pieces/ways.py).
@@ -105,6 +105,8 @@ Tambre, Ulla and the others come from real data. They are born as a thread and g
 | Ordes                   | Photos of the town hall, the Alameda and the terraces                   | Murals are our own drawings                                                                                                               |
 | LP45                    | Venue descriptions and one interior photo                               | The outside is our own: no photo found                                                                                                    |
 
+The village is laid out as it is, and as the eighteenth sketch had it: the house with its palm tree and the stable against it; to its right, a red house with a wall of white lattice; to its left the barn, its two silos and the roof where iron is mended; and behind, at the end of the lane, the hairdresser's. Half a court for two brothers is next to the square, and that one is invented.
+
 **Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
 
 ## What moves
@@ -122,6 +124,7 @@ It comes last, when the map is complete, and weighs some 110 KB. Without it the 
 - **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat.
 - **Mauro**, his brother, some days. By day they play at the hoop, or he makes horns behind Borja's head, or he has found the hose of the stable. On clear nights they have a duel with two pipes from the workshop. If somebody opens the card of Borja while he plays, both of them run home.
 - **What the films left**: each one waits for a press, does its thing and goes back to its place when nobody looks. They travel when somebody comes near, except the dinosaur, which is seen from the whole city.
+- **Who welds**, under his roof: a cow of iron that is never finished. He does a stretch, looks at it and goes on. The arc trembles, the sparks jump on the floor, and by night it is seen from the road.
 - **The fields**, slowly: corn from May to September, turnips in winter, and vines with leaves from April to November. It is what the day of the year says.
 - **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.
 

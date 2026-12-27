@@ -71,6 +71,8 @@ export const levelled: readonly Levelled[] = [
   { where: disc(-7.2, -52.9, 1.9), height: 8.56, bank: 1.6 },
   // The car park of the furancho had a bite of the sea in the middle
   { where: box(-8.6, 31.4, 3.6, 1.3), height: 1.87, bank: 0.3 },
+  // The hórreo of the meadow needs level ground, more than it seems
+  { where: box(68.2, -27.1, 4.9, 6.2), height: 6, bank: 0.9 },
 ];
 
 export const trenches: readonly Trench[] = [
@@ -79,7 +81,7 @@ export const trenches: readonly Trench[] = [
 ];
 
 /** Houses and the road that each one has in front. Somebody has to be able to get home. */
-const drives: readonly (readonly [
+export const drives: readonly (readonly [
   house: readonly [number, number],
   road: readonly [number, number],
 ])[] = [
@@ -223,10 +225,6 @@ const drives: readonly (readonly [
 
 /** In order: what comes later goes on top. */
 export const painted: readonly Painted[] = [
-  // Frades: one meadow, with no patches
-  { where: box(36.8, -14.9, 5.8, 7), with: 'grass', from: [9.5, -0.6] },
-  { where: box(41.2, -12.6, 6.4, 5), with: 'grass', from: [8.5, -3.4] },
-  { where: box(51.4, -10.2, 21.5, 3), with: 'grass', from: [-1, -5.2] },
   ...drives.map(([house, road]): Painted => ({ where: path(1, house, road), with: 'gravel' })),
   // The car park of the furancho. The three stones start where it ends
   { where: box(-9.9, 31.6, 4.6, 2.5, 0.06), with: 'gravel' },
@@ -252,9 +250,8 @@ export const painted: readonly Painted[] = [
     ragged: 0.4,
     strength: 0.6,
   },
-  // The rest area of Frades: from the lane to each table
-  { where: path(0.7, [37.2, -21.6], [35.4, -20.2]), with: 'gravel' },
-  { where: path(0.7, [37.6, -21.4], [40, -20.6]), with: 'gravel' },
+  // Frades: where the brothers play, nobody has seen grass for years
+  { where: box(32.05, -7, 5.3, 4.8), with: 'earth', ragged: 0.4, strength: 0.7 },
 ];
 
 export interface Parked {
@@ -286,6 +283,9 @@ export const parked: readonly Parked[] = [
   { x: 79.6, z: -12.4, turn: toSouth, colour: '#9aa3a8' },
   { x: 80.85, z: -12.5, turn: toNorth, colour: '#4a5a4a' },
   { x: 83.3, z: -12.45, turn: toSouth, colour: '#e9e7e0' },
+  // Two customers of the hairdresser's
+  { x: 35.05, z: -24.54, turn: toSouth - 0.08, colour: '#b8322a' },
+  { x: 34.2, z: -24.69, turn: toNorth + 0.05, colour: '#d9dcdc' },
   // Next to some houses that have room
   { x: -8.3, z: 1.9, turn: 0.75, colour: '#d9dcdc' },
   { x: 43.9, z: 13.2, turn: toSouth, colour: '#b8322a' },

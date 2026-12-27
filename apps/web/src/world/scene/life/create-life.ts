@@ -9,6 +9,7 @@ import { loadRoutes } from './routes.ts';
 import { createTraffic, type Traffic } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
 import { createWalkers } from './walkers.ts';
+import { createWelder } from './welder.ts';
 
 export interface Life extends Moving {
   /** Where the boats will be, so many seconds from now: at sea there are turns. */
@@ -39,6 +40,7 @@ export async function createLife(
     fleet,
     createWalkers(people, routes),
     createGulls(),
+    createWelder(),
     ...(turbinesLayer ? [createTurbines(turbinesLayer)] : []),
   ];
   return {

@@ -106,13 +106,30 @@ class Works:
         ]
         self.solid(rings, colour, ends)
 
-    def beam(self, start: Point, end: Point, wide: float, tall: float, colour: Colour) -> None:
-        """A straight piece from one point to another."""
+    def beam(
+        self,
+        start: Point,
+        end: Point,
+        wide: float,
+        tall: float,
+        colour: Colour,
+        is_open: bool = False,
+    ) -> None:
+        """A straight piece from one point to another. `is_open` if nobody sees where it ends."""
         start, end = Vector(start), Vector(end)
         along = end - start
         turn = math.atan2(-along.z, along.x)
         roll = math.atan2(along.y, math.hypot(along.x, along.z))
-        self.box((start + end) / 2, (along.length, tall, wide), colour, turn, roll=roll)
+        if not is_open:
+            self.box((start + end) / 2, (along.length, tall, wide), colour, turn, roll=roll)
+            return
+        aside = Vector((math.sin(turn), 0, math.cos(turn))) * wide / 2
+        up = along.cross(aside).normalized() * tall / 2
+        rings = [
+            [spot + a * aside + b * up for a, b in ((1, -1), (1, 1), (-1, 1), (-1, -1))]
+            for spot in (start, end)
+        ]
+        self.solid(rings, colour, "none")
 
     def post(
         self,

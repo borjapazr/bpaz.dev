@@ -12,7 +12,7 @@ import {
 } from 'three';
 
 import type { Point3 } from '../../domain/camera.ts';
-import { hoseEnd } from '../../domain/life/brothers.ts';
+import { hoseEnd, hosePlace } from '../../domain/life/brothers.ts';
 
 const drops = 240;
 /** Metres per second of the water when it leaves the hose. */
@@ -70,14 +70,19 @@ export function createWater() {
 }
 
 /** From where it lies on the cement to the hands of who has found it. */
+/** From the ground to his hands, counted from his feet. */
+const bends = [
+  [1.1, 0.03, 0.28],
+  [0.6, 0.03, -0.12],
+  [0.1, 0.29, -0.17],
+  [-0.05, 0.64, 0.23],
+] as const;
+
 export function createHose(): Mesh {
   const shape = new TubeGeometry(
     new CatmullRomCurve3([
       new Vector3(hoseEnd.x, hoseEnd.y + 0.015, hoseEnd.z),
-      new Vector3(51.05, 4.69, -9.95),
-      new Vector3(50.75, 4.69, -10.2),
-      new Vector3(50.45, 4.95, -10.12),
-      new Vector3(50.3, 5.3, -9.72),
+      ...bends.map(([x, y, z]) => new Vector3(hosePlace.x + x, hosePlace.y + y, hosePlace.z + z)),
     ]),
     30,
     0.017,
