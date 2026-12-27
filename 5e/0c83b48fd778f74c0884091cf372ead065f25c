@@ -1,0 +1,37 @@
+apps/web/public/world/routes.json
+  s_92ffe1b6ef2284::t_edabfafdf92320 1
+apps/web/src/world/domain/life/stroll.test.ts
+  s_92ffe1b6ef2284::t_f17ea33623c555 1-24
+apps/web/src/world/domain/life/stroll.ts
+  s_92ffe1b6ef2284::t_2bd5168cf187aa 1-20
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_8449b1238fa236 25,46
+apps/web/src/world/scene/life/create-life.ts
+  s_92ffe1b6ef2284::t_e25ead5a2df5f7 10,22,26,32
+apps/web/src/world/scene/life/routes.ts
+  s_92ffe1b6ef2284::t_e7ce23bf66baad 12-13
+apps/web/src/world/scene/life/shade.ts
+  s_92ffe1b6ef2284::t_57b13ec2394fe7 1-25
+apps/web/src/world/scene/life/traffic.ts
+  s_92ffe1b6ef2284::t_a859e9799e1cf8 20,57
+apps/web/src/world/scene/life/walkers.ts
+  s_92ffe1b6ef2284::t_cc82d3a5ec3052 1-196
+tools/world/src/optimise.ts
+  s_92ffe1b6ef2284::t_99f4749328cdf2 54-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5e0c83b48fd778f74c0884091cf372ead065f25c",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
