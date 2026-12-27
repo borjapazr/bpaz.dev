@@ -1,0 +1,57 @@
+apps/web/src/world/domain/soundscape.test.ts
+  s_92ffe1b6ef2284::t_0eb4194ec6d6cb 1-65
+apps/web/src/world/scene/moods.ts
+  s_92ffe1b6ef2284::t_5ef4466aff0d1c 34,168,224
+apps/web/src/world/sound/animals.ts
+  s_92ffe1b6ef2284::t_7973d885c7f5bb 1-99
+apps/web/src/world/sound/noise.ts
+  s_92ffe1b6ef2284::t_50b1eb77ab72df 1-39
+apps/web/src/world/sound/people.ts
+  s_92ffe1b6ef2284::t_258e5edf25dfbd 1-206
+apps/web/src/world/sound/tools.ts
+  s_92ffe1b6ef2284::t_66d2346a2f3adf 1-72
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_b22460ef0897fd 134-138
+apps/web/src/shared/stage/sound-switch.ts
+  s_92ffe1b6ef2284::t_f19d68a23b5065 1-23
+apps/web/src/shared/top-bar/SoundButton.tsx
+  s_92ffe1b6ef2284::t_ae4d3f76905a31 1-39
+apps/web/src/shared/top-bar/TopBar.tsx
+  s_92ffe1b6ef2284::t_c5e9515d9966f4 6,25
+apps/web/src/world/domain/soundscape.ts
+  s_92ffe1b6ef2284::t_e4ab31b8c4de98 1-118
+apps/web/src/world/scene/hearing.ts
+  s_92ffe1b6ef2284::t_51cb54bc0372ec 1-43
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_64929f7d677064 40,121-122,142,614-631,685-691,694
+apps/web/src/world/sound/create-sound.ts
+  s_92ffe1b6ef2284::t_c2e05275940319 1-94
+apps/web/src/world/sound/weather.ts
+  s_92ffe1b6ef2284::t_bb8f31ddb4cff8 1-160
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_64730657941c0b 16,194,212-219
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_451cc7721ebcd8 231
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_ea11eb4357cf1b 232
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_49c9f4af7f1460 230
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_7ea0872f15f1d3 138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4ed717a04b78646cc9db0ce55eea1b988910d5ac",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
