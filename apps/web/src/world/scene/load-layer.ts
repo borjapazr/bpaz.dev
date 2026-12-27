@@ -14,7 +14,7 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import type { Layer } from '../layers.ts';
+import { type Layer, ownLayer } from '../layers.ts';
 import { bakedLight } from './baked-light.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
@@ -136,6 +136,12 @@ async function loadLayer(
     object.receiveShadow = true;
   });
   return scene;
+}
+
+/** Null on every computer but the one where it is being made. */
+export async function loadOwnLayer(loading: Loading): Promise<Group | null> {
+  const { status } = await fetch('/world/own.glb', { method: 'HEAD' });
+  return status === 200 ? loadOrSkip(ownLayer, loading) : null;
 }
 
 /** A model with its own materials, for what does not belong to any layer. */

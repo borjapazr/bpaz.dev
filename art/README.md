@@ -7,7 +7,7 @@ art/
 ├── pieces/      models. Each script writes the GLB next to it
 ├── textures/    pictures that repeat without a seam
 ├── world/       the whole map, to light it and to take pictures of it
-├── lib/         what the pieces share: paint, export, and shapes sculpted as volumes
+├── lib/         what the pieces share, see below
 └── build/       what is left on the way. Not in Git
 ```
 
@@ -36,6 +36,22 @@ flowchart LR
 `world:amend` starts from the raw pieces of the sketch, which are not in this repository. Everybody else starts from what is already packed, and does not need it.
 
 It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Applications`, say where in the variable `BLENDER`.
+
+## What is already made
+
+| In `lib/`      | Has                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `piece.py`     | Paint, export, and joining parts                                                                                                 |
+| `works.py`     | Straight things: boxes, beams, walls stone by stone, paving, and the ground of the map                                           |
+| `homestead.py` | A house of the countryside: curved tiles, windows, quoins, railings, corrugated sheets, pots in bloom, a tractor, bales of grass |
+| `living.py`    | Cows and people, sculpted as volumes. A person is three colours and a `Pose`                                                     |
+| `solid.py`     | How to sculpt a volume                                                                                                           |
+
+A piece of `homestead.py` is built round its own origin, and `put` takes it to its place, turned.
+
+## A layer of your own
+
+A GLB in `.private/world/own.glb` is one more layer of the map with `pnpm dev`, in the coordinates of the map. It is for what is being made, and for what is not going to be published: Git does not see it, and the build does not have it.
 
 ## A new piece
 

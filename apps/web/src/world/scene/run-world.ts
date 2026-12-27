@@ -29,7 +29,7 @@ import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters
 import { createHeightMap } from '../domain/height-map.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { createPace } from '../domain/pace.ts';
-import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
+import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
 import { createCopita } from './copita.ts';
@@ -42,7 +42,7 @@ import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { lightLetters } from './letters.ts';
-import { loadOrSkip, nightMaterials } from './load-layer.ts';
+import { loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
@@ -624,6 +624,11 @@ export function runWorld({
       weight += layer.weight;
       onProgress(Math.round((weight / total) * 100));
       if (index + 1 === layersToStart) onState('ready');
+    }
+    if (import.meta.env.DEV) {
+      const own = await loadOwnLayer({ water: sea.rivers, isBuilding });
+      if (stopped) return;
+      if (own) settle(own, ownLayer);
     }
     isAllHere = true;
     // The shadows that were waiting for the last piece

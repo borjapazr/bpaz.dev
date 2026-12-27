@@ -34,7 +34,8 @@ export type LayerFile =
   | 'seller'
   | 'lp45'
   | 'lp45-lot'
-  | 'grass';
+  | 'grass'
+  | 'own';
 
 /**
  * The world by layers, in order of arrival. With the first ones the map can already be explored;
@@ -67,6 +68,14 @@ export const layers: readonly Layer[] = [
   { file: 'lp45-lot', weight: 37, arrives: 'at-once', castsShadow: true, only: 'day' },
   { file: 'grass', weight: 113, arrives: 'at-once', castsShadow: false },
 ];
+
+/** One that is only on the computer of who works on the map. See `build/serve-own-layer.ts`. */
+export const ownLayer: Layer = {
+  file: 'own',
+  weight: 0,
+  arrives: 'from-above',
+  castsShadow: true,
+};
 
 /** With these on screen the visitor can start moving. */
 export const layersToStart = 4;

@@ -161,6 +161,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Things that share a space need turns.** At sea, a small reservation system ended all collisions.
 - **Never leave a transition half way.** If scrolling can stop anywhere, every point must look finished.
 
+## Blender
+
+- **A picture from above is not a plan if something covers the page.** A piece went eight metres to the west because the card of the map moves what is looked at, and the lines of metres were drawn from the middle of the screen. A tree that was next to it said so. Measure from something whose place is known.
+- **Shade baked in the corners is for small faces.** A plaster wall is one face, its corners are its darkest points, and all of it came out brown. Big faces take a fifth of the shade that small ones do.
+
 ## Fingers
 
 - **A map that slips from the finger looks stuck.** On a phone, dragging folded the card, and folding the card moved the map down half a screen, against the finger that went up. Each part was right by itself. Now what is touched is a point of the ground, and everything else works to keep it there.
