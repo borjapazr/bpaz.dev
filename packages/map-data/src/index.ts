@@ -46,8 +46,30 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
       [42, -20, 7],
       [32, -8, 5],
     ],
-    wide: { x: 47.7, y: 5.3, z: -13.2, distance: 46, azimuth: -0.31, elevation: 0.4 },
+    wide: { x: 45.9, y: 7.8, z: -7.5, distance: 39.5, azimuth: -0.31, elevation: 0.4 },
     tall: { x: 44.4, y: 5.3, z: -16, distance: 76, azimuth: -0.36, elevation: 0.42 },
+  },
+  house: {
+    reach: 2.6,
+    also: [[45.4, -12.4, 2.5]],
+    wide: { x: 45, y: 5.75, z: -10.9, distance: 12.8, azimuth: 0.06, elevation: 0.24 },
+    tall: { x: 45, y: 5.75, z: -10.9, distance: 26, azimuth: 0.06, elevation: 0.24 },
+  },
+  hairdressers: {
+    reach: 2.8,
+    also: [[38.8, -25.6, 3]],
+    wide: { x: 38.8, y: 5.8, z: -24, distance: 11, azimuth: -0.3, elevation: 0.24 },
+    tall: { x: 38.8, y: 5.8, z: -24, distance: 23, azimuth: -0.26, elevation: 0.3 },
+  },
+  farm: {
+    reach: 2.2,
+    also: [
+      [40.4, -16.2, 2.6],
+      [36.3, -15.5, 2],
+      [50, -13.4, 2.9],
+    ],
+    wide: { x: 39, y: 5.5, z: -12.7, distance: 12, azimuth: -0.12, elevation: 0.3 },
+    tall: { x: 39, y: 5.7, z: -12.9, distance: 24, azimuth: -0.12, elevation: 0.34 },
   },
   horreo: {
     reach: 3,
