@@ -49,6 +49,7 @@ import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { lightLetters } from './letters.ts';
 import { loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
+import { layDown } from './picture.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
 import { createSea } from './sea.ts';
@@ -194,6 +195,8 @@ export function runWorld({
       alpha: building !== null,
       powerPreference: 'high-performance',
     });
+    // Asking the card if each shader is right stops everything until it answers. While working, it is worth it
+    renderer.debug.checkShaderErrors = import.meta.env.DEV;
   } catch {
     onState('failed');
     return noWorld;
@@ -648,7 +651,7 @@ export function runWorld({
       if (stopped) return;
       if (group) {
         // eslint-disable-next-line no-await-in-loop
-        await renderer.compileAsync(group, camera, scene);
+        await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
         if (stopped) return;
         settle(group, layer);
       } else if (index === 0) {

@@ -1,8 +1,9 @@
 import { groundArea } from '@bpaz/map-data';
-import { DataTexture, LinearFilter, type Texture, TextureLoader, Vector4 } from 'three';
+import { DataTexture, LinearFilter, type Texture, Vector4 } from 'three';
 
 import type { Extension } from './extend-material.ts';
 import type { Mood } from './moods.ts';
+import { loadPicture } from './picture.ts';
 
 const { west, east, north, south } = groundArea;
 /** Until the picture arrives, everything is as dark as before. */
@@ -52,7 +53,7 @@ export const streetLight: Extension = {
 };
 
 export async function loadStreetLight(): Promise<void> {
-  const picture = await new TextureLoader().loadAsync('/world/lamps.avif');
+  const picture = await loadPicture('/world/lamps.avif');
   picture.magFilter = LinearFilter;
   picture.minFilter = LinearFilter;
   picture.generateMipmaps = false;
