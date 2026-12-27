@@ -6,4 +6,4 @@ import { site as gl } from './gl.ts';
 import type { SiteText } from './site-text.ts';
 
 export const siteTexts: Localised<SiteText> = { es, gl, en };
-export type { CareerStage, CuriosityFact, Project, SiteText } from './site-text.ts';
+export type { CareerStage, CuriosityFact, Project, SiteText, SourceKind } from './site-text.ts';

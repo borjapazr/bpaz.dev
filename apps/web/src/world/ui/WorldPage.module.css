@@ -35,6 +35,32 @@
   visibility: visible;
 }
 
+.tours {
+  display: grid;
+  gap: 8px;
+}
+
+.tours a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px 10px 14px;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+
+.tours a:hover {
+  background: var(--line);
+}
+
+.tours svg {
+  color: var(--ink);
+}
+
 .places {
   margin-block-start: 26px;
   padding-block-start: 18px;

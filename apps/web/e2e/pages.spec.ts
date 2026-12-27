@@ -1,7 +1,8 @@
 import { AxeBuilder } from '@axe-core/playwright';
+import { surfaceWith } from '@bpaz/contracts';
 import { expect, type Page, test } from '@playwright/test';
 
-import { openJen } from './ask-jen.ts';
+import { answerWith, askJen, openJen } from './ask-jen.ts';
 
 async function accessibilityErrorsOf(page: Page): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page })
@@ -10,7 +11,7 @@ async function accessibilityErrorsOf(page: Page): Promise<string[]> {
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
 }
 
-const pages = ['/es', '/gl/escritos', '/en/about', '/es/mundo/antenna'];
+const pages = ['/es', '/gl/escritos', '/en/about', '/es/mundo/antenna', '/gl/como-esta-feita'];
 
 for (const path of pages) {
   test(`${path} has no accessibility errors (A11-01)`, async ({ page }) => {
@@ -31,7 +32,19 @@ for (const path of pages) {
 test('the conversation with Jen has no accessibility errors (A11-01)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es');
-  await openJen(page);
+  const conversation = await openJen(page);
+  expect(await accessibilityErrorsOf(page)).toEqual([]);
+  await answerWith(page, {
+    text: 'Así fue.',
+    citations: [{ id: 'stage:Inditex', title: 'Inditex', href: '/es/quien-soy' }],
+    surface: surfaceWith('one', {
+      component: 'Timeline',
+      stages: [{ title: 'Inditex', when: 'Desde 2026', place: 'arteixo' }],
+    }),
+    next: ['¿Y antes?'],
+  });
+  await askJen(page, 'cuéntame su trayectoria');
+  await expect(conversation.getByRole('button', { name: '¿Y antes?' })).toBeVisible();
   expect(await accessibilityErrorsOf(page)).toEqual([]);
 });
 

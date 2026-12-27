@@ -1,42 +1,228 @@
-import type { Answer } from '@bpaz/contracts';
+import type { Answer, AskRequest } from '@bpaz/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AnswerQuestion } from '../answer-question/application/answer-question.ts';
+import { contentLibrary } from '../answer-question/adapters/content-library.ts';
+import type { AnswerQuestion, Progress } from '../answer-question/application/answer-question.ts';
 import { createApp } from './app.ts';
+import { createMcpDoor } from './mcp.ts';
 
-const answer: Answer = { text: 'Hola.', citations: [], source: 'search' };
+const answer: Answer = {
+  text: 'Estudió en Vigo.',
+  citations: [{ id: 'place:vigo', title: 'Vigo', href: '/es/mundo/vigo' }],
+  source: 'model',
+};
 
-function setUp() {
-  const answerQuestion = vi.fn<AnswerQuestion>(async () => answer);
-  const app = createApp({ answerQuestion, model: null });
-  const ask = (body: string, headers = {}) =>
-    app.request('/api/ask', { method: 'POST', body, headers });
-  return { answerQuestion, app, ask };
+function setUp(...before: Progress[]) {
+  const asked = vi.fn<(request: AskRequest, visitor: string) => void>();
+  const answerQuestion: AnswerQuestion = async function* answerQuestion(request, visitor) {
+    asked(request, visitor);
+    yield* before;
+    yield { type: 'answer', answer };
+  };
+  const mcp = createMcpDoor({ library: contentLibrary, answerQuestion });
+  const app = createApp({ answerQuestion, mcp, model: null });
+  const post = (path: string, body: unknown, headers = {}) =>
+    app.request(path, {
+      method: 'POST',
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        ...headers,
+      },
+    });
+  return { asked, app, post };
 }
 
-describe('the doors of the assistant', () => {
+describe('one question, one answer', () => {
   it('passes the question and who asks', async () => {
-    const { answerQuestion, ask } = setUp();
+    const { asked, post } = setUp();
     const question = { question: '¿Quién eres?', locale: 'es' };
-    const response = await ask(JSON.stringify(question), { 'x-visitor-address': '203.0.113.7' });
+    const response = await post('/api/ask', question, { 'x-visitor-address': '203.0.113.7' });
     expect(await response.json()).toEqual(answer);
-    expect(answerQuestion).toHaveBeenCalledWith(question, '203.0.113.7');
+    expect(asked).toHaveBeenCalledWith(question, '203.0.113.7');
   });
 
   it.each(['', '{}', '{"question":"x","locale":"fr"}'])('refuses %j', async (body) => {
-    const { answerQuestion, ask } = setUp();
-    expect((await ask(body)).status).toBe(400);
-    expect(answerQuestion).not.toHaveBeenCalled();
+    const { asked, post } = setUp();
+    expect((await post('/api/ask', body)).status).toBe(400);
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('refuses a body that is too long', async () => {
-    const { ask } = setUp();
-    const response = await ask('x'.repeat(5000), { 'content-length': '5000' });
+    const { post } = setUp();
+    const response = await post('/api/ask', 'x'.repeat(20_000), { 'content-length': '20000' });
     expect(response.status).toBe(413);
+  });
+
+  it('tells who arrives how to talk to it', async () => {
+    const { app } = setUp();
+    const response = await app.request('/.well-known/ai-catalog.json');
+    expect(response.headers.get('content-type')).toBe('application/ai-catalog+json');
+    expect(response.headers.get('access-control-allow-origin')).toBe('*');
   });
 
   it('keeps the doors of Mastra closed', async () => {
     const { app } = setUp();
     expect((await app.request('/api/agents')).status).toBe(404);
+  });
+});
+
+describe('AG-UI: the answer while it is written (AGT-02)', () => {
+  const run = {
+    threadId: 't',
+    runId: 'r',
+    state: {},
+    tools: [],
+    forwardedProps: {},
+    messages: [
+      { id: '1', role: 'user', content: '¿Qué hizo en Vigo?' },
+      { id: '2', role: 'assistant', content: 'Estudió.' },
+      { id: '3', role: 'user', content: '¿Y después?' },
+    ],
+    context: [
+      { description: 'locale', value: 'es' },
+      { description: 'page', value: '/es/mundo/vigo' },
+    ],
+  };
+
+  it('reads the talk, and tells every step in order', async () => {
+    const { asked, post } = setUp(
+      { type: 'looking-for', words: 'vigo' },
+      { type: 'text', delta: 'Estudió' },
+    );
+    const response = await post('/api/agent', run);
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    const events = (await response.text())
+      .split('\n\n')
+      .filter(Boolean)
+      .map((line): { type: string; delta?: string; result?: unknown } =>
+        JSON.parse(line.replace('data: ', '')),
+      );
+    expect(events.map(({ type }) => type)).toEqual([
+      'RUN_STARTED',
+      'TOOL_CALL_START',
+      'TOOL_CALL_ARGS',
+      'TOOL_CALL_END',
+      'TEXT_MESSAGE_START',
+      'TEXT_MESSAGE_CONTENT',
+      'TEXT_MESSAGE_CONTENT',
+      'TEXT_MESSAGE_END',
+      'RUN_FINISHED',
+    ]);
+    expect(
+      events.filter(({ type }) => type === 'TEXT_MESSAGE_CONTENT').map(({ delta }) => delta),
+    ).toEqual(['Estudió', ' en Vigo.']);
+    expect(events.at(-1)?.result).toEqual(answer);
+    expect(asked).toHaveBeenCalledWith(
+      {
+        question: '¿Y después?',
+        locale: 'es',
+        path: '/es/mundo/vigo',
+        history: [{ question: '¿Qué hizo en Vigo?', answer: 'Estudió.' }],
+      },
+      'local',
+    );
+  });
+
+  it('starts another message when what was being said was wrong', async () => {
+    const { post } = setUp({ type: 'text', delta: 'He won a Nobel' });
+    const text = await (await post('/api/agent', run)).text();
+    expect(text.match(/TEXT_MESSAGE_START/g)).toHaveLength(2);
+  });
+
+  it('refuses a run that does not end with a question', async () => {
+    const { post } = setUp();
+    const messages = run.messages.slice(0, 2);
+    expect((await post('/api/agent', { ...run, messages })).status).toBe(400);
+  });
+});
+
+describe('MCP: the site for the agents of others (AGT-03)', () => {
+  const headers = { 'mcp-protocol-version': '2025-06-18' };
+  const call = async (post: ReturnType<typeof setUp>['post'], method: string, params = {}) => {
+    const response = await post('/api/mcp', { jsonrpc: '2.0', id: 1, method, params }, headers);
+    const text = await response.text();
+    const json: { result: Record<string, unknown> } = JSON.parse(
+      text.startsWith('{') ? text : (/^data: (.*)$/m.exec(text)?.[1] ?? 'null'),
+    );
+    return json.result;
+  };
+
+  it('offers only things that read', async () => {
+    const { post } = setUp();
+    const { tools } = await call(post, 'tools/list');
+    expect(tools).toMatchObject([
+      { name: 'search', annotations: { readOnlyHint: true } },
+      { name: 'read', annotations: { readOnlyHint: true } },
+      { name: 'ask_jen', annotations: { readOnlyHint: true } },
+    ]);
+  });
+
+  it('searches, and gives whole addresses', async () => {
+    const { post } = setUp();
+    const result = await call(post, 'tools/call', {
+      name: 'search',
+      arguments: { query: 'furancho', language: 'es' },
+    });
+    expect(result['structuredContent']).toMatchObject({
+      results: [{ title: 'El furancho', url: 'https://bpaz.dev/es/mundo/furancho' }],
+    });
+  });
+
+  it('reads a page, and says when there is none', async () => {
+    const { post } = setUp();
+    const read = (url: string) => call(post, 'tools/call', { name: 'read', arguments: { url } });
+    expect(await read('https://bpaz.dev/en/about')).toMatchObject({
+      content: [{ text: expect.stringContaining('Plexus Tech') }],
+    });
+    expect(await read('/en/nope')).toMatchObject({ isError: true });
+  });
+
+  it('asks Jen with the same limits as the website', async () => {
+    const { asked, post } = setUp();
+    const result = await call(post, 'tools/call', {
+      name: 'ask_jen',
+      arguments: { question: 'What did he study?' },
+    });
+    expect(result['structuredContent']).toEqual({
+      answer: answer.text,
+      sources: [{ title: 'Vigo', url: 'https://bpaz.dev/es/mundo/vigo' }],
+    });
+    expect(asked).toHaveBeenCalledWith(expect.objectContaining({ locale: 'en' }), 'local');
+  });
+});
+
+const send = async (method: string, params: unknown) =>
+  (await setUp().post('/api/a2a', { jsonrpc: '2.0', id: 7, method, params })).json();
+
+describe('A2A: an agent talks to Jen (AGT-04)', () => {
+  const message = { messageId: 'm', role: 'ROLE_USER', parts: [{ text: 'What did he study?' }] };
+
+  it('answers in version 1.0', async () => {
+    expect(await send('SendMessage', { message })).toMatchObject({
+      jsonrpc: '2.0',
+      id: 7,
+      result: {
+        message: {
+          role: 'ROLE_AGENT',
+          parts: [{ text: answer.text }, { data: { sources: [{}] } }],
+        },
+      },
+    });
+  });
+
+  it('answers in the version before', async () => {
+    expect(await send('message/send', { message })).toMatchObject({
+      result: { kind: 'message', role: 'agent', parts: [{ kind: 'text', text: answer.text }, {}] },
+    });
+  });
+
+  it.each([
+    ['GetTask', { id: 'x' }, -32_001],
+    ['Dance', {}, -32_601],
+    ['SendMessage', { message: { parts: [] } }, -32_602],
+  ])('says what is wrong with %s', async (method, params, code) => {
+    expect(await send(method, params)).toMatchObject({ error: { code } });
   });
 });

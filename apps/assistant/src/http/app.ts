@@ -1,25 +1,65 @@
+import { RunAgentInputSchema } from '@ag-ui/core/schemas';
 import { askRequestSchema } from '@bpaz/contracts';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 
-import type { AnswerQuestion } from '../answer-question/application/answer-question.ts';
+import {
+  type AnswerQuestion,
+  wholeAnswer,
+} from '../answer-question/application/answer-question.ts';
+import { answerAgent } from './a2a.ts';
+import { eventsOf, eventStream, requestIn } from './ag-ui.ts';
+import { discoveryDocuments } from './discovery.ts';
 
 interface Dependencies {
   readonly answerQuestion: AnswerQuestion;
+  readonly mcp: (request: Request) => Promise<Response>;
   readonly model: string | null;
 }
 
-/** The only two doors of the assistant. Mastra has many more, and none of them is public. */
-export function createApp({ answerQuestion, model }: Dependencies) {
-  return new Hono()
-    .use(secureHeaders())
+const longestTalk = 16_384;
+
+/** Caddy always writes this header itself. Without Caddy, everybody is the same visitor. */
+const visitorIn = (context: Context) => context.req.header('x-visitor-address') ?? 'local';
+
+/**
+ * Every door of the assistant. Behind all of them is the same question with the same limits, and
+ * none leads to anything that can be changed. Mastra has many more doors, and none is public.
+ */
+export function createApp({ answerQuestion, mcp, model }: Dependencies) {
+  const app = new Hono()
+    .use(secureHeaders({ crossOriginResourcePolicy: 'cross-origin' }))
+    .use(bodyLimit({ maxSize: longestTalk }))
+    // An agent may live in the page of somebody else. There are no cookies here to protect
+    .use(cors({ origin: '*', maxAge: 86_400 }))
     .get('/api/health', (context) => context.json({ status: 'ok', model }))
-    .post('/api/ask', bodyLimit({ maxSize: 4096 }), async (context) => {
+
+    // One question, one answer. The simplest one
+    .post('/api/ask', async (context) => {
       const request = askRequestSchema.safeParse(await context.req.json().catch(() => null));
       if (!request.success) return context.json({ error: 'invalid-question' }, 400);
-      // Caddy always writes this header itself. Without Caddy, everybody is the same visitor
-      const visitor = context.req.header('x-visitor-address') ?? 'local';
-      return context.json(await answerQuestion(request.data, visitor));
-    });
+      return context.json(await wholeAnswer(answerQuestion(request.data, visitorIn(context))));
+    })
+
+    // The website: the answer as it is written, with what she looks for and what she draws
+    .post('/api/agent', async (context) => {
+      const input = RunAgentInputSchema.safeParse(await context.req.json().catch(() => null));
+      const request = input.success ? requestIn(input.data) : null;
+      if (!input.success || !request) return context.json({ error: 'invalid-run' }, 400);
+      return eventStream(eventsOf(answerQuestion(request, visitorIn(context)), input.data));
+    })
+
+    // Other agents and the applications where they live
+    .all('/api/mcp', (context) => mcp(context.req.raw))
+    .post('/api/a2a', async (context) =>
+      context.json(await answerAgent(await context.req.text(), answerQuestion, visitorIn(context))),
+    );
+  for (const { path, type, body } of discoveryDocuments) {
+    app.get(path, (context) =>
+      context.body(body, 200, { 'content-type': type, 'cache-control': 'public, max-age=3600' }),
+    );
+  }
+  return app;
 }

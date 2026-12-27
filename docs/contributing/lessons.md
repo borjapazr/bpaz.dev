@@ -45,6 +45,18 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The shadows are the hidden half of every drawing.** They draw the whole map again, and each piece that landed asked for them. With twice the triangles, CI never finished loading. A machine that cannot keep up now waits for the last piece and draws them once.
 - **One layer that fails must not stop the rest.** The first version stopped at the first error and called it finished.
 
+## Jen and other agents
+
+- **Try her with the real model as soon as you can.** Every test was green with one that follows a script. The first real afternoon found that she spoke as if she were Borja, that she answered in Galician to whoever wrote in Spanish, and that she wrote the word "null" where there was no action.
+- **A field that can be missing gets forgotten.** With `nullable` and always there, a small model fills in every one. It costs four words.
+- **What is at the end weighs more.** The language of the answer goes in the last line of the question, next to what she is going to write. In the instructions, fifty lines above, she forgot it one time out of five.
+- **If the answer is strange, read what the model read.** She answered the question before the last one, and it was not her: the text had the whole talk in it and nowhere said who was speaking.
+- **Check before speaking, not after.** An answer that is written in front of somebody cannot be taken back. Asking first for the sources and then for the words made both possible: to see her write, and to never show what stands on nothing.
+- **"And after that?" finds nothing in a search.** What was being talked about has to go along, and what most questions are about, too.
+- **Read the specification, not the guide.** Of ten guides about cards for MCP, four told the shape of last year. The final text had been out for two months, at another address.
+- **A thing that throws inside WebMCP arrives as "something went wrong".** Give the reason back as an answer, with what to do next.
+- **She was covering what she was showing.** An assistant that takes you to a place has to step aside when it arrives.
+
 ## Tools and the computer
 
 - **Which tool answers depends on the order of the `PATH`.** Hooks worked here and failed in Borja's terminal, where asdf found an old pnpm first. Writing the path of each program was a patch; running them inside mise is the solution. _Try the instructions in a clean terminal, not in the one where you prepared everything._

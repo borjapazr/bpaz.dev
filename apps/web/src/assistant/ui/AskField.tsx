@@ -7,13 +7,15 @@ import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import styles from './AskField.module.css';
 
 interface AskFieldProps {
+  /** She is answering: what is written stays there until she finishes. */
+  readonly isBusy: boolean;
   readonly onAsk: (question: string) => void;
   readonly onFocus?: () => void;
 }
 
 const shortestQuestion = 2;
 
-export function AskField({ onAsk, onFocus }: AskFieldProps) {
+export function AskField({ isBusy, onAsk, onFocus }: AskFieldProps) {
   const { jen } = useSiteText();
   const [question, setQuestion] = useState('');
 
@@ -40,7 +42,7 @@ export function AskField({ onAsk, onFocus }: AskFieldProps) {
             setQuestion(event.target.value);
           }}
         />
-        <button type="submit" aria-label={jen.send}>
+        <button type="submit" disabled={isBusy} aria-label={jen.send}>
           <LineIcon name="arrow" />
         </button>
       </form>

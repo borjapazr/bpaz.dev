@@ -1,4 +1,8 @@
+# Search engines and assistants are welcome to read this and to quote it with a link.
+# https://contentsignals.org
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
+# For agents: https://bpaz.dev/llms.txt
 Sitemap: https://bpaz.dev/sitemap.xml

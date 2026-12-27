@@ -11,15 +11,16 @@ const sourceSchema = z.object({
   href: z.string(),
 });
 
+export const searchInputSchema = z.object({
+  query: z.string().describe('A few words, not a sentence'),
+});
 export const searchResultSchema = z.object({ sources: z.array(sourceSchema) });
 
 export const searchContent = createTool({
   id: 'search-content',
   description:
-    'Searches everything Borja has published: articles, places on the map and his career. Use it with other words when the sources you were given do not answer.',
-  inputSchema: z.object({
-    query: z.string().min(2).max(120).describe('A few words, not a sentence'),
-  }),
+    'Searches everything on this site: articles, places on the map, his career, his projects, what he works with and how the site is made. Use it with other words when the sources you were given do not answer.',
+  inputSchema: searchInputSchema,
   outputSchema: searchResultSchema,
   execute: async ({ query }, { requestContext }) => {
     const locale = localeSchema.catch(defaultLocale).parse(requestContext?.get('locale'));

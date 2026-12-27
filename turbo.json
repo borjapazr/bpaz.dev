@@ -10,6 +10,7 @@
       "outputs": ["dist/**", ".output/**", "generated/**"]
     },
     "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true },
+    "dev:claude": { "dependsOn": ["^build"], "cache": false, "persistent": true },
     "start": { "dependsOn": ["build"], "cache": false, "persistent": true },
     "studio": { "dependsOn": ["^build"], "cache": false, "persistent": true },
     "evals": {

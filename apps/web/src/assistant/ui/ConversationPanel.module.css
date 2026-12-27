@@ -72,10 +72,12 @@
 .talk {
   flex: 1;
   min-height: 0;
-  padding: 6px 20px 20px;
+  padding: 12px 20px 20px;
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  /* What has gone up fades under her name, instead of being cut by nothing */
+  mask: linear-gradient(transparent, #000 12px);
 }
 
 .hello {
@@ -134,12 +136,11 @@
   border-radius: 12px 12px 3px;
 }
 
-.thinking {
-  margin: 0;
+.said[data-unfinished='true'] {
   color: var(--text-soft);
 }
 
-.said ul {
+.sources {
   display: grid;
   gap: 8px;
   margin: 10px 0 0;
@@ -147,7 +148,7 @@
   list-style: none;
 }
 
-.said a {
+.sources a {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 10px;
@@ -161,28 +162,82 @@
   transition: border-color 0.15s;
 }
 
-.said a:hover {
+.sources a:hover {
   border-color: var(--ink);
 }
 
-.said a strong {
+.sources strong {
   color: var(--ink);
 }
 
-.said a small {
+.sources small {
   color: var(--text-soft);
   font-size: 14px;
 }
 
-.said a span {
+.sources span {
   flex-basis: 100%;
   font-size: 15px;
   line-height: 1.45;
 }
 
 /* Only the best source shows how it begins. The others are there in case it was not that one */
-.said li + li a span {
+.sources li + li span {
   display: none;
+}
+
+.sources[data-brief='true'] {
+  display: block;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.sources[data-brief='true']::before {
+  content: attr(aria-label) ': ';
+}
+
+.sources[data-brief='true'] li {
+  display: inline;
+}
+
+.sources[data-brief='true'] li:not(:last-child)::after {
+  content: ', ';
+}
+
+.sources[data-brief='true'] a {
+  display: inline;
+  padding: 0;
+  text-decoration: underline var(--line) 2px;
+  text-underline-offset: 3px;
+  border: 0;
+}
+
+.sources[data-brief='true'] a:hover {
+  text-decoration-color: var(--ink);
+}
+
+.next {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next button {
+  padding: 6px 14px 7px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: 12px 12px 3px;
+}
+
+.next button:hover {
+  background: var(--line);
 }
 
 @media (width <= 760px) {

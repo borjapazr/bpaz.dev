@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "dev:claude": "node --watch --env-file-if-exists=.env dev/main.ts",
     "studio": "mastra dev",
     "build": "rolldown --config",
     "start": "node --env-file-if-exists=.env dist/main.mjs",
@@ -13,10 +14,12 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@ag-ui/core": "1.0.5",
     "@bpaz/content": "workspace:*",
     "@bpaz/contracts": "workspace:*",
     "@hono/node-server": "2.1.13",
     "@mastra/core": "1.91.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "hono": "5.0.3",
     "zod": "catalog:"
   },

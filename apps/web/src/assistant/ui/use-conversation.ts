@@ -1,8 +1,14 @@
-import type { Action, Citation } from '@bpaz/contracts';
+import {
+  type Action,
+  type Answer,
+  type Citation,
+  rememberedTurns,
+  type Surface,
+} from '@bpaz/contracts';
 import { useRouter } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { useLocale } from '../../shared/i18n/use-locale.ts';
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { setTheme } from '../../shared/theme/theme.ts';
 import { addressOfAction } from '../address-of-action.ts';
 import { askJen } from '../ask-jen.ts';
@@ -12,50 +18,101 @@ export interface Message {
   readonly id: number;
   readonly from: 'visitor' | 'jen';
   readonly text: string;
-  readonly citations: readonly Citation[];
+  readonly citations?: readonly Citation[];
+  readonly surface?: Surface | undefined;
+  /** What could be asked next. */
+  readonly next?: readonly string[];
+  /** She is still at it, and `text` may be only what she is doing. */
+  readonly isUnfinished?: boolean;
 }
 
 const talkingTime = 1200;
+const longestRemembered = 900;
 
-/** What has been said, and what Jen does about it. `onAction` gets what she says when she acts. */
-export function useConversation(onAction: (said: string) => void) {
+/** Pairs of question and answer, as the assistant wants them. Nothing of this leaves the page. */
+function turnsIn(messages: readonly Message[]) {
+  return messages
+    .flatMap(({ from, text }, index) => {
+      const answer = messages[index + 1];
+      return from === 'visitor' && answer?.from === 'jen'
+        ? [{ question: text, answer: answer.text.slice(0, longestRemembered) }]
+        : [];
+    })
+    .slice(-rememberedTurns);
+}
+
+/** What has been said, and what Jen does about it. `onAction` gets what she did and what she said. */
+export function useConversation(onAction: (action: Action, said: string | null) => void) {
   const locale = useLocale();
   const router = useRouter();
+  const { jen } = useSiteText();
   const [messages, setMessages] = useState<readonly Message[]>([]);
   const [mood, setMood] = useState<Mood>('calm');
+  const [isAnswering, setAnswering] = useState(false);
+  const last = useRef(0);
+  const leaving = useRef(new AbortController());
 
-  function say(message: Omit<Message, 'id'>) {
-    setMessages((before) => [...before, { ...message, id: before.length }]);
+  function say(message: Omit<Message, 'id'>): number {
+    last.current++;
+    const id = last.current;
+    setMessages((before) => [...before, { ...message, id }]);
+    return id;
   }
 
-  function act(action: Action) {
+  function change(id: number, to: Omit<Message, 'id' | 'from'>) {
+    setMessages((before) =>
+      before.map((message) => (message.id === id ? { id, from: 'jen', ...to } : message)),
+    );
+  }
+
+  /** Done when the visitor can see it. */
+  async function act(action: Action, said: string | null = null): Promise<void> {
     if (action.type === 'set-theme') setTheme(action.theme);
     const href = addressOfAction(action, locale, router.state.location.pathname);
-    if (href !== null) void router.navigate({ href });
+    onAction(action, said);
+    if (href !== null) await router.navigate({ href });
   }
 
-  async function ask(question: string): Promise<void> {
-    if (mood === 'thinking') return;
+  /** Null when she is busy, or when nobody waited for her. */
+  async function ask(question: string): Promise<Answer | null> {
+    if (isAnswering) return null;
+    setAnswering(true);
     setMood('thinking');
-    say({ from: 'visitor', text: question, citations: [] });
-    const { text, citations, action } = await askJen({
-      question,
-      locale,
-      path: router.state.location.pathname,
-    });
-    say({ from: 'jen', text, citations });
-    setMood('talking');
-    setTimeout(() => {
-      setMood('calm');
-    }, talkingTime);
-    if (!action) return;
-    act(action);
-    onAction(text);
+    const history = turnsIn(messages);
+    say({ from: 'visitor', text: question });
+    const answerId = say({ from: 'jen', text: jen.thinking, isUnfinished: true });
+    const path = router.state.location.pathname;
+    const { signal } = leaving.current;
+    for await (const step of askJen({ question, locale, path, history }, signal)) {
+      if (signal.aborted) return null;
+      if (step.type === 'looking-for') {
+        change(answerId, { text: jen.searching(step.words), isUnfinished: true });
+      } else if (step.type === 'text') {
+        setMood('talking');
+        change(answerId, { text: step.text });
+      } else {
+        const { text, citations, surface, next = [], action } = step.answer;
+        change(answerId, { text, citations, surface, next });
+        setAnswering(false);
+        setMood('talking');
+        setTimeout(() => {
+          setMood('calm');
+        }, talkingTime);
+        if (action) void act(action, text);
+        return step.answer;
+      }
+    }
+    return null;
   }
 
-  const startOver = () => {
+  /** Also in the middle of an answer, which then has nobody to listen to it. */
+  function startOver() {
+    leaving.current.abort();
+    leaving.current = new AbortController();
+    setAnswering(false);
+    setMood('calm');
     setMessages([]);
-  };
+  }
 
-  return { messages, mood, ask, startOver };
+  return { messages, mood, isAnswering, ask, act, startOver };
 }

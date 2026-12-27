@@ -13,7 +13,8 @@ What works today, what comes next and in which order. Order matters more than da
 | **Website** | Home, writing, article, about and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA, a bar made for a phone. `curl bpaz.dev`                                                                       | WEB-01, 05, 10, 13, 14, 16 to 18, 20, 21 · CNT-02, 04 · A11-01 · PRF-03 |
 | **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world. It stays alive between pages                                                                                                           | WEB-02, 03, 04, 19                                                      |
 | **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines | WLD-01 to 10, 12 to 14, 16 to 23 · NAV-01, 02, 05 to 08, 10, 11         |
-| **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model, answers with checked sources, with limits. Without it, search                                                                                       | AST-01 to 05, 08 to 12 · SEC-03                                         |
+| **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model she talks, remembers, draws and guides, with checked sources and limits: 53 out of 53 in her exam. Without it, search                                | AST-01 to 06, 08 to 16 · SEC-03                                         |
+| **Agents**  | Markdown, `llms.txt`, MCP, A2A, AG-UI, A2UI, WebMCP and the documents to find them                                                                                                                                                     | AGT-01 to 07                                                            |
 | **Project** | Checks, hooks, CI, images for the server, skills, rules and these documents                                                                                                                                                            | PRJ-01, 02, 05 · SEC-01                                                 |
 
 ## What comes next
@@ -33,8 +34,8 @@ The world can wait for its pieces; the blog should not wait for the world.
 
 ### 2. Jen speaks
 
-- [ ] An account and a key with a monthly limit
-- [ ] The [forty questions](../architecture/assistant.md#before-she-goes-out-forty-questions), as evals of Mastra that run on demand
+- [x] The [exam](../architecture/assistant.md#the-exam), passed with the model she will have, on the computer of Borja
+- [ ] An account and a key with a monthly limit, and the exam again with it
 - [ ] Something against robots before the first question, if they come
 
 **Decision:** Haiku 5.5, or the next one in the table if her Galician is not good.
@@ -74,7 +75,7 @@ One month of the smallest plan of ElevenLabs that allows commercial use should b
 
 ### Later
 
-AG-UI, A2UI and WebMCP for Jen, an MCP server of the site, the final trailer with the new pieces, and driving the tractor. Jen remembers the conversation on the screen, but each question reaches the model alone: sending the last ones would let her understand "and in Vigo?".
+The final trailer with the new pieces, and driving the tractor. For other agents: a card of the map inside the assistant of somebody else ([MCP Apps](https://modelcontextprotocol.io)), and A2A while she writes.
 
 ## What is missing from the sketch
 

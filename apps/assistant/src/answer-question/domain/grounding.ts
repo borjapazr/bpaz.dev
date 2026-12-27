@@ -1,26 +1,78 @@
-import type { Findable } from '@bpaz/content';
-import type { Action, Answer } from '@bpaz/contracts';
+import { drawingOf, type Findable } from '@bpaz/content';
+import { type Action, type Answer, type Locale, surfaceWith } from '@bpaz/contracts';
 
-import type { Draft } from './draft.ts';
+import type { Draft, UnfinishedDraft } from './draft.ts';
+
+/** What somebody asked, and what she was given to answer it. */
+export interface Given {
+  readonly question: string;
+  readonly locale: Locale;
+  readonly sources: readonly Findable[];
+}
+
+const longestText = 600;
+const longestSuggestion = 90;
+const mostSuggestions = 2;
 
 /**
- * Turns a draft into an answer only if it stands on something. A model can be wrong or be
- * tricked, so what it says about its sources is checked here, with no model involved.
+ * Whether a draft stands on something: a source that was really given, something to do, or a
+ * drawing that is filled in here. A model can be wrong or be tricked, so it is checked with no
+ * model involved. It needs no text, so it is known before the first word goes out.
  */
-export function groundedAnswer(draft: Draft, given: readonly Findable[]): Answer | null {
-  const citations = given
-    .filter((source) => draft.sourceIds.includes(source.id))
-    .map(({ id, title, href }) => ({ id, title, href }));
-  if (citations.length === 0 && !draft.action) return null;
-  if (draft.action && !isKnown(draft.action, given)) return null;
+export function standsOnSomething(draft: UnfinishedDraft, { sources }: Given): boolean {
+  if (draft.action && !isKnown(draft.action, sources)) return false;
+  const named = draft.sourceIds ?? [];
+  return (
+    sources.some(({ id }) => named.includes(id)) || Boolean(draft.action) || Boolean(draft.show)
+  );
+}
+
+/** Turns a draft into an answer, or into nothing if it cannot be trusted. */
+export function groundedAnswer(draft: Draft, given: Given): Answer | null {
+  if (draft.action && !isKnown(draft.action, given.sources)) return null;
+  if (!standsOnSomething(draft, given) && !isModest(draft.text, given)) return null;
+  // A tour that starts is seen on the map, so it is not drawn too
+  const isLeaving = draft.action?.type === 'start-tour';
+  const drawing =
+    draft.show && !isLeaving ? drawingOf(draft.show, given.locale, { drafts: false }) : null;
+  const next = draft.next
+    .filter((question) => question.length <= longestSuggestion)
+    .slice(0, mostSuggestions);
   return {
-    text: draft.text,
-    citations,
+    text: draft.text.slice(0, longestText),
+    citations: given.sources
+      .filter(({ id }) => draft.sourceIds.includes(id))
+      .map(({ id, title, href }) => ({ id, title, href })),
     source: 'model',
     ...(draft.action ? { action: draft.action } : {}),
+    ...(drawing ? { surface: surfaceWith(crypto.randomUUID(), drawing) } : {}),
+    ...(next.length > 0 ? { next } : {}),
   };
 }
 
-function isKnown(action: Action, given: readonly Findable[]): boolean {
-  return action.type !== 'open-article' || given.some(({ id }) => id === `article:${action.slug}`);
+function isKnown(action: Action, sources: readonly Findable[]): boolean {
+  return (
+    action.type !== 'open-article' || sources.some(({ id }) => id === `article:${action.slug}`)
+  );
+}
+
+const longestModest = 320;
+const yes = /^(?:s[ií]|yes|yep|claro|por supuesto|desde luego|of course|sure)(?!\p{L})/iu;
+const namesInside = /(?<=[\p{Ll},;:»”] )\p{Lu}\p{L}+/gu;
+const familiar = new Set(
+  'Borja Paz Jen Galicia Mr Mars Copita English Spanish Galician Castelán'.split(' '),
+);
+
+/**
+ * With no source she may say that she does not know, or talk about herself. No figures, no yes, and
+ * no name that is not in the question or in what she was given: those would be made up.
+ */
+function isModest(text: string, { question, sources }: Given): boolean {
+  if (text.length > longestModest || /\d/.test(text) || yes.test(text)) return false;
+  const mentioned = [question, ...sources.map(({ title, text: what }) => `${title} ${what}`)]
+    .join(' ')
+    .toLowerCase();
+  return [...text.matchAll(namesInside)].every(
+    ([name]) => familiar.has(name) || mentioned.includes(name.toLowerCase()),
+  );
 }

@@ -11,6 +11,8 @@ interface WorldCardProps {
   readonly isFolded: boolean;
   readonly onFold: (isFolded: boolean) => void;
   readonly children: ReactNode;
+  /** What stays in sight when the card is folded. */
+  readonly footer?: ReactNode;
 }
 
 const swipe = 28;
@@ -19,7 +21,14 @@ const swipe = 28;
  * What a place has to say. Folded it is only its title, and the map has the screen for itself. On
  * a phone it is a sheet: it goes down and up with a finger too.
  */
-export function WorldCard({ ref, title, isFolded, onFold, children }: WorldCardProps) {
+export function WorldCard({
+  ref,
+  title,
+  isFolded,
+  onFold,
+  children,
+  footer = null,
+}: WorldCardProps) {
   const { controls } = useSiteText().world;
   const from = useRef<number | null>(null);
 
@@ -32,7 +41,12 @@ export function WorldCard({ ref, title, isFolded, onFold, children }: WorldCardP
   }
 
   return (
-    <aside ref={ref} className={styles['card']} data-folded={isFolded}>
+    <aside
+      ref={ref}
+      className={styles['card']}
+      data-folded={isFolded}
+      data-footer={footer !== null}
+    >
       <header
         onPointerDown={({ pointerType, clientY }) => {
           if (pointerType === 'touch') from.current = clientY;
@@ -60,6 +74,7 @@ export function WorldCard({ ref, title, isFolded, onFold, children }: WorldCardP
       <div className={styles['body']} key={title} inert={isFolded}>
         {children}
       </div>
+      {footer}
     </aside>
   );
 }

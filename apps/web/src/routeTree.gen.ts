@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale.about'
+import { Route as LocaleMakingRouteImport } from './routes/$locale.making'
 import { Route as LocaleWorldChar123PlaceChar125RouteImport } from './routes/$locale.world.{-$place}'
 import { Route as LocaleWritingIndexRouteImport } from './routes/$locale.writing.index'
 import { Route as LocaleWritingSlugRouteImport } from './routes/$locale.writing.$slug'
@@ -37,6 +38,11 @@ const LocaleAboutRoute = LocaleAboutRouteImport.update({
   path: '/about',
   getParentRoute: () => LocaleRoute,
 } as any)
+const LocaleMakingRoute = LocaleMakingRouteImport.update({
+  id: '/making',
+  path: '/making',
+  getParentRoute: () => LocaleRoute,
+} as any)
 const LocaleWorldChar123PlaceChar125Route =
   LocaleWorldChar123PlaceChar125RouteImport.update({
     id: '/world/{-$place}',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/$locale/about': typeof LocaleAboutRoute
+  '/$locale/making': typeof LocaleMakingRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$locale/about': typeof LocaleAboutRoute
+  '/$locale/making': typeof LocaleMakingRoute
   '/$locale': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/$locale/about': typeof LocaleAboutRoute
+  '/$locale/making': typeof LocaleMakingRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/$locale/about'
+    | '/$locale/making'
     | '/$locale/'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$locale/about'
+    | '/$locale/making'
     | '/$locale'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/$locale/about'
+    | '/$locale/making'
     | '/$locale/'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -145,6 +157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAboutRouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/$locale/making': {
+      id: '/$locale/making'
+      path: '/making'
+      fullPath: '/$locale/making'
+      preLoaderRoute: typeof LocaleMakingRouteImport
+      parentRoute: typeof LocaleRoute
+    }
     '/$locale/world/{-$place}': {
       id: '/$locale/world/{-$place}'
       path: '/world/{-$place}'
@@ -171,6 +190,7 @@ declare module '@tanstack/react-router' {
 
 interface LocaleRouteChildren {
   LocaleAboutRoute: typeof LocaleAboutRoute
+  LocaleMakingRoute: typeof LocaleMakingRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleWorldChar123PlaceChar125Route: typeof LocaleWorldChar123PlaceChar125Route
   LocaleWritingSlugRoute: typeof LocaleWritingSlugRoute
@@ -179,6 +199,7 @@ interface LocaleRouteChildren {
 
 const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleAboutRoute: LocaleAboutRoute,
+  LocaleMakingRoute: LocaleMakingRoute,
   LocaleIndexRoute: LocaleIndexRoute,
   LocaleWorldChar123PlaceChar125Route: LocaleWorldChar123PlaceChar125Route,
   LocaleWritingSlugRoute: LocaleWritingSlugRoute,

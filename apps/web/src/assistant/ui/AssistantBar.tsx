@@ -1,5 +1,5 @@
-import { type Page, pageSchema, toInternalPath } from '@bpaz/contracts';
-import { Link, type LinkProps, useLocation } from '@tanstack/react-router';
+import { type Action, type Page, pageSchema, toInternalPath } from '@bpaz/contracts';
+import { Link, type LinkProps, useLocation, useRouter } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
@@ -11,46 +11,58 @@ import { PenStroke } from '../../shared/ui/PenStroke.tsx';
 import { AskField } from './AskField.tsx';
 import { ConversationPanel } from './ConversationPanel.tsx';
 import { Magpie } from './Magpie.tsx';
+import { useBrowserTools } from './use-browser-tools.ts';
 import { useConversation } from './use-conversation.ts';
 import { useLeaving } from './use-leaving.ts';
 
 import styles from './AssistantBar.module.css';
 
-const asideTime = 4000;
+/** Long enough to read it: a moment to notice it, and then its letters. */
+const asideTime = (said: string) => 2500 + said.length * 45;
 
 /** Always at hand: the pages of the site and Jen, who can take you to any of them. */
 export function AssistantBar() {
   const locale = useLocale();
   const { jen, navigation } = useSiteText();
   const page = usePage();
+  const router = useRouter();
   const bar = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [aside, setAside] = useState<string | null>(null);
   const close = useCallback(() => {
     setOpen(false);
   }, []);
-  const { messages, mood, ask, startOver } = useConversation((said) => {
-    // On a phone the sheet covers what she has just done
-    if (!onPhone()) return;
+  const stepAside = (action: Action, said: string | null) => {
+    // On a phone the sheet covers what she has just done, and on the map she covers the place
+    if (!onPhone() && !isOnTheMap(action)) return;
     close();
     setAside(said);
-  });
+  };
+  const { messages, mood, isAnswering, ask, act, startOver } = useConversation(stepAside);
   useLeaving(bar, open, close);
 
   useEffect(() => {
     if (aside === null) return;
     const timer = setTimeout(() => {
       setAside(null);
-    }, asideTime);
+    }, asideTime(aside));
     return () => {
       clearTimeout(timer);
     };
   }, [aside]);
 
-  function askAndShow(question: string) {
+  async function askAndShow(question: string) {
     setOpen(true);
-    void ask(question);
+    return ask(question);
   }
+
+  const onAsk = (question: string) => void askAndShow(question);
+  useBrowserTools({
+    locale,
+    act,
+    ask: askAndShow,
+    open: async (address) => router.navigate({ href: address }),
+  });
 
   return (
     // In the world the card is on the right, so Jen moves to the other end of the bar
@@ -62,7 +74,8 @@ export function AssistantBar() {
     >
       <div className={styles['field']}>
         <AskField
-          onAsk={askAndShow}
+          isBusy={isAnswering}
+          onAsk={onAsk}
           onFocus={() => {
             setOpen(true);
           }}
@@ -72,8 +85,10 @@ export function AssistantBar() {
         open={open}
         messages={messages}
         mood={mood}
+        isAnswering={isAnswering}
         suggestions={jen.suggestions[page]}
-        onAsk={askAndShow}
+        onAsk={onAsk}
+        onAct={(action) => void act(action)}
         onStartOver={startOver}
         onClose={close}
       />
@@ -113,6 +128,14 @@ export function AssistantBar() {
         {aside}
       </output>
     </div>
+  );
+}
+
+function isOnTheMap(action: Action): boolean {
+  return (
+    action.type === 'go-to-place' ||
+    action.type === 'start-tour' ||
+    (action.type === 'open-page' && action.page === 'world')
   );
 }
 

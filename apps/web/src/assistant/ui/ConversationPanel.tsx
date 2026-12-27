@@ -1,4 +1,4 @@
-import type { Citation } from '@bpaz/contracts';
+import type { Action, Citation } from '@bpaz/contracts';
 import { useRouter } from '@tanstack/react-router';
 import { type MouseEvent, useEffect, useRef } from 'react';
 
@@ -7,6 +7,7 @@ import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
+import { JenDrawing } from './JenDrawing.tsx';
 import { Magpie, type Mood } from './Magpie.tsx';
 import type { Message } from './use-conversation.ts';
 
@@ -16,25 +17,34 @@ interface ConversationPanelProps {
   readonly open: boolean;
   readonly messages: readonly Message[];
   readonly mood: Mood;
+  readonly isAnswering: boolean;
   readonly suggestions: readonly string[];
   readonly onAsk: (question: string) => void;
+  readonly onAct: (action: Action) => void;
   readonly onStartOver: () => void;
   readonly onClose: () => void;
 }
+
+/** Between the question and the top, once it has gone up. */
+const margin = 14;
 
 /** What Jen and the visitor say. Over the bar on a computer; on a phone, a sheet with its own field. */
 export function ConversationPanel({
   open,
   messages,
   mood,
+  isAnswering,
   suggestions,
   onAsk,
+  onAct,
   onStartOver,
   onClose,
 }: ConversationPanelProps) {
   const { jen } = useSiteText();
+  const next = messages.at(-1)?.next ?? [];
   const panel = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const talk = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const dialog = panel.current;
@@ -62,6 +72,16 @@ export function ConversationPanel({
     };
   }, [open]);
 
+  // It grows while she talks: the end has to be seen, but not at the price of losing the question
+  useEffect(() => {
+    const box = messages.length > 0 ? talk.current : null;
+    const questions = box?.querySelectorAll<HTMLElement>('[data-from="visitor"]');
+    const last = questions?.[questions.length - 1];
+    if (box && last) {
+      box.scrollTo({ top: last.offsetTop - box.offsetTop - margin, behavior: 'smooth' });
+    }
+  }, [messages]);
+
   return (
     <dialog ref={panel} className={styles['panel']} aria-label={jen.name} onClose={onClose}>
       <div className={styles['perch']}>
@@ -85,13 +105,28 @@ export function ConversationPanel({
           <LineIcon name="close" />
         </button>
       </header>
-      <div className={styles['talk']}>
-        <div role="log" className={styles['messages']}>
+      <div ref={talk} className={styles['talk']}>
+        <div role="log" aria-busy={isAnswering} className={styles['messages']}>
           {messages.map((message) => (
-            <Said key={message.id} message={message} onLeave={onClose} />
+            <Said key={message.id} message={message} onLeave={onClose} onAct={onAct} />
           ))}
-          {mood === 'thinking' ? <p className={styles['thinking']}>{jen.thinking}</p> : null}
         </div>
+        {next.length > 0 ? (
+          <ul className={styles['next']}>
+            {next.map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAsk(question);
+                  }}
+                >
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {messages.length === 0 ? (
           <>
             <p className={styles['hello']}>{jen.hello}</p>
@@ -114,24 +149,30 @@ export function ConversationPanel({
         ) : null}
       </div>
       <div className={styles['field']}>
-        <AskField onAsk={onAsk} />
+        <AskField isBusy={isAnswering} onAsk={onAsk} />
       </div>
     </dialog>
   );
 }
 
-function Said({ message, onLeave }: Readonly<{ message: Message; onLeave: () => void }>) {
+interface SaidProps {
+  readonly message: Message;
+  readonly onLeave: () => void;
+  readonly onAct: (action: Action) => void;
+}
+
+function Said({ message, onLeave, onAct }: SaidProps) {
   const { jen } = useSiteText();
-  const said = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    said.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, []);
+  const { from, text, citations = [], surface, isUnfinished = false } = message;
+  // When she has already told it, the sources are only where it comes from
+  const isBrief = citations.every(({ excerpt }) => !excerpt);
   return (
-    <div ref={said} className={styles['said']} data-from={message.from}>
-      <p>{message.text}</p>
-      {message.citations.length > 0 ? (
-        <ul aria-label={jen.sources}>
-          {message.citations.map((citation) => (
+    <div className={styles['said']} data-from={from} data-unfinished={isUnfinished}>
+      <p>{text}</p>
+      {surface ? <JenDrawing surface={surface} onAct={onAct} /> : null}
+      {citations.length > 0 ? (
+        <ul className={styles['sources']} aria-label={jen.sources} data-brief={isBrief}>
+          {citations.map((citation) => (
             <li key={citation.id}>
               <Source citation={citation} onLeave={onLeave} />
             </li>
@@ -146,19 +187,24 @@ function Source({ citation, onLeave }: Readonly<{ citation: Citation; onLeave: (
   const { jen } = useSiteText();
   const router = useRouter();
   const kind = Object.entries(jen.kinds).find(([id]) => citation.id.startsWith(`${id}:`))?.[1];
+  const { title, href, excerpt } = citation;
 
   function open(event: MouseEvent) {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     onLeave();
-    void router.navigate({ href: citation.href });
+    void router.navigate({ href });
   }
 
   return (
-    <a href={citation.href} onClick={open}>
-      <strong>{citation.title}</strong>
-      {kind ? <small>{kind}</small> : null}
-      {citation.excerpt ? <span>{citation.excerpt}</span> : null}
+    <a href={href} onClick={open}>
+      <strong>{title}</strong>
+      {excerpt ? (
+        <>
+          <small>{kind}</small>
+          <span>{excerpt}</span>
+        </>
+      ) : null}
     </a>
   );
 }

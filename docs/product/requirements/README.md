@@ -6,7 +6,7 @@ Four documents, one for each part of the product:
 | ------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
 | [Website](website.md)     | `WEB-` `TRN-` `CNT-`                      | The front door, how it turns into the world, and its texts |
 | [World](world.md)         | `WLD-` `NAV-` `LIF-` `SND-`               | The map, moving around, life and sound                     |
-| [Assistant](assistant.md) | `AST-`                                    | Jen                                                        |
+| [Assistant](assistant.md) | `AST-` `AGT-`                             | Jen, and the agents of other people                        |
 | [Quality](quality.md)     | `PRF-` `DEV-` `A11-` `SEC-` `OPS-` `PRJ-` | What every part has to respect                             |
 
 ## How to read the tables

@@ -1,5 +1,8 @@
 import type { Page, PlaceId } from '@bpaz/contracts';
 
+/** What a source can be. It is the first half of its id: `place:vigo`. */
+export type SourceKind = 'article' | 'place' | 'stage' | 'project' | 'tool' | 'fact' | 'making';
+
 interface Titled {
   readonly title: string;
   readonly text: string;
@@ -89,6 +92,15 @@ export interface SiteText {
     readonly close: string;
     readonly hint: string;
     readonly hintTouch: string;
+    readonly tour: {
+      readonly name: string;
+      readonly career: string;
+      readonly best: string;
+      readonly stop: (number: number, total: number) => string;
+      readonly next: string;
+      readonly previous: string;
+      readonly leave: string;
+    };
     readonly controls: {
       readonly label: string;
       /** What the compass says of itself. The direction comes from `headings`. */
@@ -129,10 +141,14 @@ export interface SiteText {
     readonly suggestions: Readonly<Record<Page, readonly string[]>>;
     readonly going: (where: string) => string;
     readonly done: string;
-    readonly kinds: Readonly<Record<'article' | 'place' | 'stage', string>>;
+    readonly kinds: Readonly<Record<SourceKind, string>>;
+    /** While she looks for something else. */
+    readonly searching: (words: string) => string;
+    readonly tour: { readonly start: string; readonly stops: (count: number) => string };
     readonly startOver: string;
     readonly close: string;
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
   readonly credits: string;
+  readonly making: string;
 }

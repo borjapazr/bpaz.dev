@@ -9,7 +9,7 @@ import { placeIdSchema } from './place-id.ts';
  * Buttons, Jen, URLs and WebMCP all go through these definitions, and that is what makes
  * "whatever Jen can do, you can do by hand" true. The descriptions are read by the model.
  */
-export const pageSchema = z.enum(['home', 'writing', 'about', 'world']);
+export const pageSchema = z.enum(['home', 'writing', 'about', 'world', 'making']);
 export type Page = z.infer<typeof pageSchema>;
 
 export const actionSchema = z.discriminatedUnion('type', [
@@ -22,6 +22,12 @@ export const actionSchema = z.discriminatedUnion('type', [
   z
     .object({ type: z.literal('go-to-place'), place: placeIdSchema })
     .describe('Takes the visitor to a place on the map and opens its card'),
+  z
+    .object({
+      type: z.literal('start-tour'),
+      stops: z.array(placeIdSchema).describe('From two to eight places, in the order of the visit'),
+    })
+    .describe('Takes the visitor through several places of the map, one after another'),
   z
     .object({ type: z.literal('set-theme'), theme: z.enum(['light', 'dark']) })
     .describe('Changes between the light and the dark theme'),

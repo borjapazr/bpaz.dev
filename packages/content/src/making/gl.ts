@@ -1,0 +1,43 @@
+import type { MakingText } from './making-text.ts';
+
+export const making: MakingText = {
+  title: 'Como está feita',
+  lead: 'Son dous sitios nun: unha web que se le axiña e unha Galicia en miniatura que só se descarga se entras. Está todo aberto, para quen queira mirar.',
+  sections: {
+    website: {
+      title: 'A web',
+      text: 'TanStack Start, React 19 e TypeScript. Cada páxina escríbese unha soa vez, ao construíla, en galego, castelán e inglés, e lese tamén sen JavaScript. Mentres les non se descarga nin un triángulo do mapa: hai unha proba que o vixía.',
+    },
+    drawing: {
+      title: 'O debuxo',
+      text: 'O plano da portada son once mil trazos sacados do propio mapa, en 76 KB. Debúxase só, comezando polo faro, e onde cae a súa luz asoma o mundo de verdade.',
+    },
+    world: {
+      title: 'O mapa',
+      text: 'A costa, os ríos, o relevo e as estradas saen de datos abertos: OpenStreetMap e Terrain Tiles. As distancias fan un pouco de trampa; os rumbos, non. Móveo Three.js, e chega por capas: con 1,5 MB xa podes pasear mentres o resto vai aterrando.',
+    },
+    models: {
+      title: 'As pezas',
+      text: 'A cova, os cantís, as árbores, Copita e a señora dos grelos son programas en Python que Blender executa. Tamén calcula a luz: canto ceo ve cada recuncho, para toda Galicia, nun minuto.',
+    },
+    jen: {
+      title: 'Jen',
+      text: 'É unha axente feita con Mastra. Antes de contestar busca en todo o que hai escrito aquí, e se non nomea unha fonte que de verdade lle desen, a súa resposta non sae: compróbao o código, non unha petición educada ao modelo. Sen modelo tamén traballa, co seu buscador.',
+    },
+    agents: {
+      title: 'Para outros axentes',
+      text: 'Esta web tamén se deixa usar por máquinas. Fala MCP, A2A, AG-UI e WebMCP, debuxa con A2UI, e cada páxina ten a súa versión en Markdown. Se tes un axente, pode vir preguntarlle a Jen.',
+    },
+    sketches: {
+      title: 'Dezanove bosquexos',
+      text: 'Antes da primeira liña houbo dezanove versións de proba e 188 comentarios numerados. Comezou sendo un faro e acabou sendo un país.',
+    },
+    help: {
+      title: 'Con axuda',
+      text: 'A idea e as decisións son miñas. O código escríbeo comigo un axente, Claude Code, e o que aprendemos polo camiño queda apuntado no repositorio.',
+    },
+  },
+  code: 'O código, en GitHub',
+  story: 'Como se fixo',
+  lessons: 'O que saíu mal',
+};

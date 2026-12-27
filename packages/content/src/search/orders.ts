@@ -1,7 +1,9 @@
 import { type Action, type Locale, locales, type Page, placeIds } from '@bpaz/contracts';
 
+import { makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { siteTexts } from '../site/index.ts';
+import { tours } from '../tours.ts';
 import { plain } from './plain.ts';
 
 /**
@@ -30,12 +32,21 @@ const languages: readonly (readonly [Locale, RegExp])[] = [
 
 const pages: readonly (readonly [Page, RegExp])[] = [
   ['home', /\b(?:inicio|portada|home|start)\b/],
+  ['making', /\b(?:como esta hecha|como esta feita|how (?:it|this) is made)\b/],
   ['writing', /\b(?:escritos|articulos|artigos|articles|writing|blog|posts)\b/],
   [
     'about',
     /\b(?:quien (?:es|eres|soy)|quen (?:e|es|son)|sobre (?:el|ti|borja)|about (?:him|you|borja)|curriculum|cv|trayectoria|traxectoria|career)\b/,
   ],
 ];
+/** Only when nothing else is asked: a tour "of the places about AI" is for somebody who thinks. */
+const wantsTour =
+  /^(?:(?:hazme|dame|quiero|empieza|empezar|vamos de|faime|dame|quero|comeza|give me|take me on|start) )?(?:(?:la|una|un|a|unha|the) )?(?:ruta|tour|paseo|recorrido|percorrido|visita guiada|guided tour)$|^(?:show me around|ensename esto|ensiname isto)$/;
+
+/** And the short way of asking for it: "show me the best", but not "the best he has written". */
+const wantsTheBest =
+  /\b(?:lo mejor|o mellor|the best|the highlights)(?: (?:del|de la|do|da|of the|of this) (?:mapa|mundo|web|sitio|map|world|site))?$/;
+
 const wholeMap = /\b(?:mundo|mapa|world|map)\b/;
 
 const article = /^(?:el|la|los|las|o|a|os|as|the) /;
@@ -65,7 +76,9 @@ export function orderIn(question: string): Action | null {
   if (language) return { type: 'set-language', language };
   const theme = themeIn(text);
   if (theme) return { type: 'set-theme', theme };
+  if (wantsTour.test(text)) return { type: 'start-tour', stops: [...tours.best] };
   if (!wantsToGo.test(text)) return null;
+  if (wantsTheBest.test(text)) return { type: 'start-tour', stops: [...tours.best] };
   const page = pages.find(([, name]) => name.test(text))?.[0];
   if (page) return { type: 'open-page', page };
   const words = ` ${text} `;
@@ -77,9 +90,18 @@ export function orderIn(question: string): Action | null {
 /** What Jen says while she does it. */
 export function answerToOrder(action: Action, locale: Locale): string {
   const { jen, navigation, world } = siteTexts[locale];
-  if (action.type === 'go-to-place') return jen.going(placeTexts[locale][action.place].name);
-  if (action.type === 'open-page') {
-    return jen.going(action.page === 'world' ? world.title : navigation[action.page]);
+  switch (action.type) {
+    case 'go-to-place':
+      return jen.going(placeTexts[locale][action.place].name);
+    case 'start-tour':
+      return jen.going(jen.tour.stops(action.stops.length));
+    case 'open-page':
+      if (action.page === 'world') return jen.going(world.title);
+      if (action.page === 'making') return jen.going(makingTexts[locale].title);
+      return jen.going(navigation[action.page]);
+    case 'open-article':
+    case 'set-language':
+    case 'set-theme':
+      return jen.done;
   }
-  return jen.done;
 }
