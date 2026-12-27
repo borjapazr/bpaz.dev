@@ -32,6 +32,7 @@ export function createBoats(parts: Group, { boats }: Routes): Boats {
   const light = new MeshBasicMaterial({ color: '#000' });
   const fleet = boats.map(({ kind, speed, points }, index) => {
     const boat = new Object3D();
+    boat.name = `${kind}-${index}`;
     boat.add(new Mesh(shapeOf(parts, `move_${kind}`), material));
     boat.add(createWake(wakeLength[kind], foam, clock));
     const bulb = new Mesh(new SphereGeometry(0.09, 8, 6), light);

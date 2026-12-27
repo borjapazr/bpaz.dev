@@ -36,7 +36,7 @@ import { type Borja, createBorja } from './borja.ts';
 import { createCopita } from './copita.ts';
 import { createDust } from './dust.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
-import { openFilmSet } from './film-set.ts';
+import { openFilmSet, type Operator } from './film-set.ts';
 import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
@@ -350,6 +350,8 @@ export function runWorld({
     onSecret,
   });
   scene.add(halo.group, dust.cloud, fireworks.sky);
+  /** Only while a film is being made. */
+  let operator: Operator | null = null;
   const pointing = createPointing({
     canvas,
     camera,
@@ -357,7 +359,8 @@ export function runWorld({
     tops,
     buoys: () => inhabitants?.afloat ?? [],
     toys: (eye, way) => (entrance ? null : secrets.find(eye, way)),
-    isQuiet: () => complete && !calm && !isAtPlace && !entrance && !document.hidden,
+    isQuiet: () =>
+      complete && !calm && !isAtPlace && !entrance && !document.hidden && !operator?.isFilming,
     free: () => ({
       right: canvas.clientWidth - covered.right,
       bottom: canvas.clientHeight - covered.bottom,
@@ -538,6 +541,10 @@ export function runWorld({
       camera.position.set(x, y, z);
       camera.lookAt(view.x, view.y, view.z);
     }
+    if (import.meta.env.DEV && operator?.isFilming) {
+      operator.hold(camera);
+      halo.group.visible = false;
+    }
     if (!entrance) {
       camera.updateMatrixWorld();
       pointing.update(Math.min(0.1, passed));
@@ -676,22 +683,28 @@ export function runWorld({
   tell();
 
   if (import.meta.env.DEV) {
-    openFilmSet({
-      look(view) {
-        helm.flyTo(view, true);
+    operator = openFilmSet(
+      {
+        look(view) {
+          helm.flyTo(view, true);
+        },
+        sky(choice) {
+          hours.choose(choice);
+          changed = true;
+        },
+        press(at) {
+          const eye = camera.position;
+          const way = add(at, eye, -1);
+          const touch = secrets.find(eye, scale(way, 1 / lengthOf(way)));
+          touch?.();
+          return touch !== null;
+        },
+        brothers(plan) {
+          secrets.askBrothers(plan);
+        },
       },
-      sky(choice) {
-        hours.choose(choice);
-        changed = true;
-      },
-      press(at) {
-        const eye = camera.position;
-        const way = add(at, eye, -1);
-        const touch = secrets.find(eye, scale(way, 1 / lengthOf(way)));
-        touch?.();
-        return touch !== null;
-      },
-    });
+      scene,
+    );
   }
 
   return {

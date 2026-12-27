@@ -45,6 +45,7 @@ export function createGranary(
   extendMaterial(skin, [streetLight]);
   const lit = new MeshBasicMaterial({ vertexColors: true });
   const body = new Group();
+  body.name = 'granary';
   body.rotation.order = 'YXZ';
   body.add(new Mesh(shapeOf(file, 'move_granary'), skin));
   const eyes = new Mesh(shapeOf(file, 'move_granary-eyes'), lit);

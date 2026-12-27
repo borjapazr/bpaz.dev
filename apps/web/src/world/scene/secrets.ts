@@ -3,6 +3,7 @@ import type { Group, Vector3 } from 'three';
 
 import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
+import type { Plan } from '../domain/life/brothers.ts';
 import type { NightGuestId } from '../domain/life/night.ts';
 import type { CreatureId } from '../domain/life/sea-creatures.ts';
 import type { Borja } from './borja.ts';
@@ -49,6 +50,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
   /** Mauro, who is not always there. */
   bringBrothers(isStill: boolean): Promise<Moving>;
+  /** What they do from now on, for whoever makes a film. */
+  askBrothers(plan: Plan): void;
   /** What some films left on the map. */
   bringWinks(isStill: boolean, onArrival: () => void): Moving;
   /** Who is on the road: cars wait for them. */
@@ -189,6 +192,9 @@ export function createSecrets({
       toys.add(...brothers.toys);
       tellThem();
       return brothers;
+    },
+    askBrothers(plan) {
+      brothers?.begin(plan);
     },
     bringWinks(isStill, onArrival) {
       winks = createWinks({
