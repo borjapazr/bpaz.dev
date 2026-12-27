@@ -3,6 +3,7 @@ import { type Locale, placeIds, toPublicPath } from '@bpaz/contracts';
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
 import { placeTexts } from '../places/index.ts';
 import { siteTexts } from '../site/index.ts';
+import { otherWords } from './other-words.ts';
 import type { Findable } from './search.ts';
 
 /** Everything Jen can bring, with its address in the language of the visitor. */
@@ -26,5 +27,7 @@ export function libraryFor(locale: Locale, options: LibraryOptions): Findable[] 
     text: `${stage.when}. ${stage.text}`,
     href: toPublicPath(`/${locale}/about`),
   }));
-  return [...articles, ...places, ...career];
+  return [...articles, ...places, ...career].map((entry) =>
+    Object.assign(entry, { otherWords: otherWords[entry.id]?.[locale] ?? '' }),
+  );
 }

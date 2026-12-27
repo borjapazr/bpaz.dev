@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { actionSchema } from './action.ts';
 import { localeSchema } from './locale.ts';
 
-/** What the website sends to the guardian. Short on purpose: long texts are an attack or a mistake. */
+/** What the website sends to the assistant. Short on purpose: long texts are an attack or a mistake. */
 export const maximumQuestionLength = 400;
 
 export const askRequestSchema = z.object({

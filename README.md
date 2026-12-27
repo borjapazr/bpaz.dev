@@ -25,7 +25,7 @@ with a magpie who has read everything and tells you where to look.</b></p>
   <a href="#-what-is-this">What is this</a> ·
   <a href="#-have-a-look">Have a look</a> ·
   <a href="#-run-it">Run it</a> ·
-  <a href="#%EF%B8%8F-how-it-is-built">How it is built</a> ·
+  <a href="#-how-it-is-built">How it is built</a> ·
   <a href="#-documentation">Documentation</a> ·
   <a href="#-where-it-is-going">Roadmap</a>
 </p>
@@ -70,13 +70,12 @@ curl https://bpaz.dev
 
 ## 🚀 Run it
 
-You need Node.js 24. Corepack, which comes with it, brings the right pnpm.
+You only need [mise](https://mise.jdx.dev). It brings everything else, in the exact version.
 
 ```sh
 git clone https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev
-corepack enable
-pnpm install
-pnpm dev          # website on :3000, Jen's server on :3001
+mise trust && mise run setup
+mise exec -- pnpm dev     # website on :3000, assistant on :3001
 ```
 
 | Command         | Does                                                                |
@@ -85,26 +84,26 @@ pnpm dev          # website on :3000, Jen's server on :3001
 | `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
 | `pnpm build`    | The 75 pages and the server                                         |
 
-Jen needs no key to work: without one she uses her own search. More in [Getting started](docs/contributing/getting-started.md).
+`pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search. More in [Getting started](docs/contributing/getting-started.md).
 
-## 🏗️ How it is built
+## 🧱 How it is built
 
 ```mermaid
 flowchart LR
   you([You]) --> caddy[Cloudflare<br/>and Caddy]
   caddy --> web["<b>apps/web</b><br/>TanStack Start · Three.js"]
-  caddy -->|a question| guardian["<b>apps/guardian</b><br/>Hono · Mastra"]
-  guardian --> model[(Language<br/>model)]
-  guardian --> limits[(SQLite<br/>limits)]
+  caddy -->|a question| assistant["<b>apps/assistant</b><br/>Hono · Mastra"]
+  assistant --> model[(Language<br/>model)]
+  assistant --> limits[(SQLite<br/>limits)]
   web --- packages["<b>packages</b><br/>content · contracts · map-data"]
-  guardian --- packages
+  assistant --- packages
 ```
 
 A monorepo that says what it is about before what it is made with:
 
 ```
 apps/web/src/        home · writing · about · blueprint · world · assistant · terminal
-apps/guardian/src/   answer-question · limit-usage         (domain · application · adapters)
+apps/assistant/src/   answer-question · limit-usage         (domain · application · adapters)
 packages/            contracts · content · map-data
 tools/               world · pictures · guard
 ```

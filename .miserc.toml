@@ -1,0 +1,2 @@
+# asdf keeps its own list in the home folder. It is not about this project
+ignored_config_paths = ["~/.tool-versions"]

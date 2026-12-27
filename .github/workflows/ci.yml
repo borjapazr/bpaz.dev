@@ -13,10 +13,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
-  TURBO_TELEMETRY_DISABLED: 1
-
 jobs:
   check:
     name: Check
@@ -25,14 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version-file: .node-version }
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: $/.github/actions/setup
       - run: pnpm check
         env:
           PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
-      - run: pnpm unused
 
   browser:
     name: Browser (${{ matrix.project }})
@@ -48,10 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version-file: .node-version }
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: $/.github/actions/setup
       - run: pnpm exec playwright install --with-deps "$ENGINE"
         env:
           ENGINE: ${{ matrix.engine }}
@@ -72,7 +61,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        target: [web, guardian]
+        target: [web, assistant]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -90,7 +79,7 @@ jobs:
         env:
           IMAGE: bpaz-${{ matrix.target }}
         run: |
-          docker run --detach --name app --read-only --tmpfs /tmp --tmpfs /data:uid=1000 --cap-drop ALL "$IMAGE"
+          docker run --detach --name app --read-only --tmpfs /tmp --tmpfs /data:uid=65532 --cap-drop ALL "$IMAGE"
           for _ in $(seq 30); do
             state=$(docker inspect --format '{{.State.Health.Status}}' app)
             [ "$state" = healthy ] && exit 0

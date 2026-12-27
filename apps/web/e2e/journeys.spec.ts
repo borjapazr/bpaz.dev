@@ -89,7 +89,7 @@ test('a piece that does not arrive leaves a gap, not a broken world', async ({ p
 });
 
 test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
-  // What the guardian answers when a model takes part
+  // What the assistant answers when a model takes part
   await page.route('**/api/ask', (route) =>
     route.fulfill({
       json: {

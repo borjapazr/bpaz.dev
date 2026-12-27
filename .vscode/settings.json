@@ -1,0 +1,9 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.codeActionsOnSave": { "source.fixAll.oxc": "explicit" },
+  "oxc.typeAware": true,
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "files.exclude": { "**/.turbo": true, "**/.output": true, "**/.mastra": true },
+  "search.exclude": { "pnpm-lock.yaml": true, "mise.lock": true, ".agents": true }
+}

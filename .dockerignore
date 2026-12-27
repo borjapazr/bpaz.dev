@@ -1,21 +1,24 @@
-# Only what the images need. Everything private stays out of the build
+# Nothing goes in unless it is listed, so a private file can never end up in an image
 *
+!.npmrc
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
-!.npmrc
 !turbo.json
 !apps/
 !packages/
 !tools/*/package.json
-**/node_modules
+
+**/.env*
+**/*.sqlite*
+**/.mastra
 **/.output
 **/.turbo
-**/.env
-**/.env.*
-**/*.sqlite*
-**/test-results
+**/coverage
+**/dist
+**/node_modules
 **/playwright-report
+**/test-results
 apps/web/e2e
 apps/web/public/world/private
 packages/content/generated

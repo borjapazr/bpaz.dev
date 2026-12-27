@@ -1,0 +1,32 @@
+min_version = "2026.12.0"
+
+[settings]
+lockfile = true
+# The same wait as `minimumReleaseAge` in pnpm-workspace.yaml
+minimum_release_age = "7d"
+# These win over the ones of asdf or of the system, also inside scripts and hooks
+activate_aggressive = true
+
+[tools]
+node = "24.24.0"
+pnpm = "12.30.1"
+# Blender's MCP server is a Python program
+uv = "0.14.0"
+
+# Checks of what is not TypeScript
+actionlint = "1.7.12"
+caddy = "2.11.9"
+hadolint = "2.17.0"
+lychee = "0.24.2"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+zizmor = "1.33.1"
+
+[env]
+DO_NOT_TRACK = "1"
+MASTRA_TELEMETRY_DISABLED = "1"
+TURBO_TELEMETRY_DISABLED = "1"
+
+[tasks.setup]
+description = "Everything a new computer needs, after `mise trust`"
+run = ["mise install", "pnpm install", "pnpm exec playwright install chromium webkit"]

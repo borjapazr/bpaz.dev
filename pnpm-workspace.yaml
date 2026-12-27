@@ -3,6 +3,10 @@ packages:
   - packages/*
   - tools/*
 
+# One version for everybody who uses it. They write `catalog:`
+catalog:
+  zod: 4.6.7
+
 # Exact versions only: an update is always a visible change in Git
 savePrefix: ''
 
@@ -15,4 +19,5 @@ linkWorkspacePackages: true
 
 # Install scripts do not run unless they are listed here with `true`
 allowBuilds:
+  esbuild: false
   lefthook: false

@@ -4,10 +4,10 @@
 
 ```
 Cloudflare ── Caddy ─┬─ web       pages, drawing and world       port 3000, inside only
-                     └─ guardian  Jen and her limits             port 3001, inside only
+                     └─ assistant  Jen and her limits             port 3001, inside only
 ```
 
-Everything is in [`infra/`](../../infra): one `Dockerfile` for two images, `compose.yaml` and `Caddyfile`. CI builds both images on every pull request and checks that they start without permissions to write or to do anything special.
+Everything is in [`infra/`](../../infra): one `Dockerfile` for two images, `compose.yaml` and `Caddyfile`. The images only carry Node.js and one program: no shell, no package manager and no `node_modules`. CI builds both on every pull request and checks that they start without permission to write or to do anything special.
 
 ## Before the first time
 
@@ -17,7 +17,7 @@ Everything is in [`infra/`](../../infra): one `Dockerfile` for two images, `comp
 - [ ] In Cloudflare: SSL in "Full (strict)", and the firewall of the server accepting web traffic **only from Cloudflare**
 - [ ] A key for Jen with a monthly limit, if she is going to talk
 
-If the server already has a Caddy, use its own: copy the block of `bpaz.dev` and the options at the top of our `Caddyfile`, and start only `web` and `guardian`.
+If the server already has a Caddy, use its own: copy the block of `bpaz.dev` and the options at the top of our `Caddyfile`, and start only `web` and `assistant`.
 
 ## Publish
 
@@ -50,7 +50,7 @@ And open it on a phone.
 
 - **Caddy writes the address of the visitor**, taking it from Cloudflare and from nobody else. Without that, everybody would share the same limit, or anybody could skip it.
 - **Files with a hash in their name are cached for a year; the ones of the world, for a day.** If a piece of the world changes, purge `/world/*` in Cloudflare.
-- **The only thing with memory is the volume `guardian-data`**, with counters of the day. It can be lost.
+- **The only thing with memory is the volume `assistant-data`**, with counters of the day. It can be lost.
 
 ## Later
 

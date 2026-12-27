@@ -1,47 +1,47 @@
-# Two small images from one file:
-#   docker build -f infra/Dockerfile --target web .
-#   docker build -f infra/Dockerfile --target guardian .
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+# check=error=true
 
-FROM node:24-slim AS base
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 TURBO_TELEMETRY_DISABLED=1
+# Two images from one file: `--target web` and `--target assistant`
+
+# --- Everything needed to build ---------------------------------------------------------------
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS build
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 DO_NOT_TRACK=1 TURBO_TELEMETRY_DISABLED=1
 WORKDIR /repo
-RUN corepack enable
+# An empty folder with the right owner, for the volume of the assistant
+RUN corepack enable && mkdir /data
 
-# The store only depends on the lockfile, so it is downloaded again only when that changes
-FROM base AS source
+# Packages are downloaded again only when the lockfile changes
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm fetch
+
 COPY . .
+RUN pnpm install --frozen-lockfile --offline --ignore-scripts && pnpm exec turbo run build
 
-FROM source AS build
-RUN pnpm install --frozen-lockfile --offline --ignore-scripts
-RUN pnpm exec turbo run build
-
-# The guardian runs its TypeScript as it is. It only needs its own dependencies
-FROM source AS guardian-files
-RUN pnpm install --frozen-lockfile --offline --ignore-scripts --prod --filter @bpaz/guardian...
-COPY --from=build /repo/packages/content/generated packages/content/generated
-
-FROM node:24-slim AS web
-ENV NODE_ENV=production PORT=3000
+# --- What runs: Node.js, without a shell or a package manager ---------------------------------
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe AS runtime
+LABEL org.opencontainers.image.source="https://github.com/borjapazr/bpaz.dev" \
+      org.opencontainers.image.licenses="MIT"
+ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=build --chown=node:node /repo/apps/web/.output ./
-USER node
-EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD ["node", "-e", "fetch('http://localhost:3000/es').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-CMD ["node", "server/index.mjs"]
 
-FROM node:24-slim AS guardian
-ENV NODE_ENV=production PORT=3001 DATABASE_FILE=/data/guardian.sqlite
-WORKDIR /repo
-RUN mkdir /data && chown node:node /data
-COPY --from=guardian-files --chown=node:node /repo/node_modules node_modules
-COPY --from=guardian-files --chown=node:node /repo/packages packages
-COPY --from=guardian-files --chown=node:node /repo/apps/guardian apps/guardian
-USER node
+# --- The website ------------------------------------------------------------------------------
+FROM runtime AS web
+LABEL org.opencontainers.image.description="bpaz.dev, the website"
+ENV PORT=3000
+COPY --from=build /repo/apps/web/.output ./
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --start-interval=1s \
+  CMD ["/nodejs/bin/node", "-e", "fetch('http://localhost:3000/es').then(({ ok }) => process.exit(ok ? 0 : 1), () => process.exit(1))"]
+CMD ["server/index.mjs"]
+
+# --- The assistant ----------------------------------------------------------------------------
+FROM runtime AS assistant
+LABEL org.opencontainers.image.description="Jen, the assistant of bpaz.dev"
+ENV PORT=3001 DATABASE_FILE=/data/assistant.sqlite
+COPY --from=build /repo/apps/assistant/dist ./
+COPY --from=build --chown=nonroot:nonroot /data /data
 VOLUME /data
 EXPOSE 3001
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD ["node", "-e", "fetch('http://localhost:3001/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-CMD ["node", "apps/guardian/src/server.ts"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --start-interval=1s \
+  CMD ["/nodejs/bin/node", "-e", "fetch('http://localhost:3001/api/health').then(({ ok }) => process.exit(ok ? 0 : 1), () => process.exit(1))"]
+CMD ["main.mjs"]

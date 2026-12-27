@@ -22,6 +22,8 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0014 | [SQLite from Node, without an ORM](0014-node-sqlite-without-an-orm.md)                     | Accepted               |
 | 0015 | [Exact versions that wait a week](0015-exact-versions-that-wait-a-week.md)                 | Accepted               |
 | 0016 | [Private material outside the repository](0016-private-material-outside-the-repository.md) | Accepted [B]           |
+| 0017 | [mise for every tool](0017-mise-for-every-tool.md)                                         | Accepted [B]           |
+| 0018 | [Mastra behind our own server](0018-mastra-behind-our-own-server.md)                       | Accepted               |
 
 ## Template
 

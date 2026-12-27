@@ -16,7 +16,7 @@ bpaz.dev {
 	}
 
 	handle /api/* {
-		reverse_proxy guardian:3001 {
+		reverse_proxy assistant:3001 {
 			# Always written here, so nobody can send their own and skip the limits
 			header_up X-Visitor-Address {client_ip}
 		}

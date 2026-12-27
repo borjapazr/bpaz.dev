@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security
+    url: https://github.com/borjapazr/bpaz.dev/security/advisories/new
+    about: Please report it in private

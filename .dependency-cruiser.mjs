@@ -1,6 +1,8 @@
 /** The architecture, written as rules that fail. See docs/architecture/README.md. */
 const slices = ['home', 'writing', 'about', 'blueprint', 'world', 'assistant', 'terminal'];
 
+const anyPackageButZod = ['node_modules/(?!\\.pnpm/|zod/)', 'node_modules/\\.pnpm/(?!zod@)'];
+
 export default {
   forbidden: [
     { name: 'no-cycles', severity: 'error', from: {}, to: { circular: true } },
@@ -39,13 +41,23 @@ export default {
       comment: 'The domain does not know frameworks, Node or the network.',
       severity: 'error',
       from: { path: '/domain/', pathNot: '\\.test\\.ts$' },
-      to: { path: ['/(application|adapters|ui|scene)/', '^node:', 'node_modules/(?!zod)'] },
+      to: { path: ['/(application|adapters|ui|scene)/', '^node:', ...anyPackageButZod] },
     },
     {
       name: 'application-knows-only-ports',
       severity: 'error',
       from: { path: '/application/', pathNot: '\\.test\\.ts$' },
-      to: { path: ['/adapters/', '^node:', 'node_modules/(?!zod)'] },
+      to: { path: ['/adapters/', '^node:', ...anyPackageButZod] },
+    },
+    {
+      name: 'mastra-stays-at-the-edge',
+      comment: 'Changing the agent framework must not touch a single rule.',
+      severity: 'error',
+      from: {
+        path: '^apps/assistant/src/',
+        pathNot: ['^apps/assistant/src/mastra/', '/adapters/', '\\.test\\.ts$'],
+      },
+      to: { path: 'node_modules/(\\.pnpm/)?@mastra' },
     },
     {
       name: 'packages-know-no-app',
@@ -56,7 +68,15 @@ export default {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['routeTree\\.gen\\.ts$', '\\.output/', '/generated/'] },
+    exclude: {
+      path: [
+        'routeTree\\.gen\\.ts$',
+        '\\.output/',
+        '\\.mastra/',
+        '^apps/[^/]+/dist/',
+        '^packages/[^/]+/generated/',
+      ],
+    },
     tsPreCompilationDeps: 'specify',
     enhancedResolveOptions: { exportsFields: ['exports'], conditionNames: ['import', 'types'] },
   },

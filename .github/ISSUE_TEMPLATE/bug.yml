@@ -1,0 +1,21 @@
+name: Something does not work
+description: A page, a place on the map or an answer of Jen that is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what you expected. A picture helps.
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: https://bpaz.dev/en/world/vigo
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 17, Safari 27

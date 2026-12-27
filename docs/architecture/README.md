@@ -1,16 +1,16 @@
 # Architecture
 
-A TypeScript monorepo with two applications: the **website** and the **guardian**, the server behind Jen. Screaming architecture, vertical slices and, where there are business rules, hexagonal. [B]
+A TypeScript monorepo with two applications: the **website** and the **assistant**, the server behind Jen. Screaming architecture, vertical slices and, where there are business rules, hexagonal. [B]
 
 ```mermaid
 flowchart LR
   visitor([Visitor]) --> cloudflare[Cloudflare] --> caddy[Caddy]
   caddy -->|pages, drawing, world| web[apps/web<br/>TanStack Start]
-  caddy -->|/api/ask| guardian[apps/guardian<br/>Hono + Mastra]
-  guardian --> model[(Language model)]
-  guardian --> sqlite[(SQLite<br/>limits only)]
+  caddy -->|/api/ask| assistant[apps/assistant<br/>Hono + Mastra]
+  assistant --> model[(Language model)]
+  assistant --> sqlite[(SQLite<br/>limits only)]
   web --- content[packages/content]
-  guardian --- content
+  assistant --- content
   web --- map[packages/map-data]
   content --- contracts[packages/contracts]
 ```
@@ -31,10 +31,12 @@ apps/
 │   ├── assistant/       the bar and Jen
 │   ├── terminal/        what `curl bpaz.dev` gets
 │   └── shared/          languages, theme, styles, headers and small pieces of interface
-└── guardian/src/
+└── assistant/src/
+    ├── main.ts          the only place where ports and adapters meet
+    ├── http/            the two public addresses
     ├── answer-question/ domain · application · adapters
     ├── limit-usage/     domain · adapters
-    └── server.ts        the only place where ports and adapters meet
+    └── mastra/          Jen, her tools and her scorers
 packages/
 ├── contracts/           languages, places, actions, questions and addresses
 ├── content/             every text in three languages, the articles and the search
@@ -43,6 +45,7 @@ packages/
 tools/
 ├── world/               makes the pieces of the world light enough for the web
 ├── pictures/            takes the pictures of the README and of shared links
+├── agents/              proves that MCP servers and skills work
 └── guard/               stops private data
 infra/                   Dockerfile, compose and Caddyfile
 ```
@@ -50,13 +53,15 @@ infra/                   Dockerfile, compose and Caddyfile
 ## Rules
 
 1. **A slice can be deleted without breaking the others.** They never import each other. What two of them share goes to `shared/` or to a package.
-2. **Hexagonal where there are rules**, which is the guardian. `domain` imports nothing but `zod` and packages of this repository. `application` defines the ports. `adapters` talk to Mastra and SQLite.
+2. **Hexagonal where there are rules**, which is the assistant. `domain` imports nothing but `zod` and packages of this repository. `application` defines the ports. `adapters` talk to Mastra and SQLite, and nothing else imports Mastra.
 3. **The 3D world is not hexagonal.** A port for each tree adds nothing. Its rules (camera, nearest place) are pure functions in `world/domain`, tested without a browser.
 4. **One action, one definition.** Going to a place, opening an article or changing the theme is defined once in `contracts`, with a Zod schema and a description for the model. Buttons, addresses and Jen use it.
 5. **The website never loads the world.** It arrives through one `import()` from the page of the world. A test fails if reading an article downloads any of it.
 6. **Positions live in one file**, `packages/map-data`. Nobody types a coordinate anywhere else.
 
-`pnpm boundaries` checks 1, 2 and 5. It has been tried with a forbidden import to be sure that it fails.
+`pnpm boundaries` checks 1, 2 and 5. After touching its rules, try a forbidden import and see it fail.
+
+Each part has its own page: [apps](../../apps/README.md), [packages](../../packages/README.md) and [tools](../../tools/README.md).
 
 ## One stage for the whole site
 
@@ -87,9 +92,9 @@ What changes every frame lives outside React, in plain objects moved by one loop
 1. The bar sends the question, the language and the page to `/api/ask`.
 2. `limit-usage` says whether this visitor, and everybody together, can still ask.
 3. The search of `packages/content` picks the sources.
-4. The model writes one or two sentences and names its sources by id.
+4. Jen writes one or two sentences and names her sources by id. If they are not enough, she searches again with other words.
 5. `domain/grounding.ts` throws the answer away if it stands on nothing, or if it wants to open something that was not found.
-6. If anything fails, the visitor gets what the search found. If the whole guardian is down, the browser searches by itself.
+6. If anything fails, the visitor gets what the search found. If the whole assistant is down, the browser searches by itself.
 
 More in [Assistant](assistant.md).
 

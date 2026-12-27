@@ -1,0 +1,28 @@
+{
+  "name": "@bpaz/assistant",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Jen: a Mastra agent behind a small Hono server, with sources and a budget",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "studio": "mastra dev",
+    "build": "rolldown --config",
+    "start": "node --env-file-if-exists=.env dist/main.mjs",
+    "evals": "node --env-file-if-exists=.env evals/main.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@bpaz/content": "workspace:*",
+    "@bpaz/contracts": "workspace:*",
+    "@hono/node-server": "2.1.13",
+    "@mastra/core": "1.91.0",
+    "hono": "5.0.3",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@bpaz/config": "workspace:*",
+    "mastra": "1.44.1",
+    "rolldown": "1.5.1"
+  }
+}

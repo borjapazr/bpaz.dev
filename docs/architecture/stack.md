@@ -12,7 +12,7 @@ Versions installed on 27 December 2026. They are exact: an update is always a vi
 | 3D              | Three.js, without a wrapper        | 0.187       | [0012](decisions/0012-three-without-react-three-fiber.md)                                                         | [P] |
 | Articles        | Markdown with unified and Shiki    | 11.0, 4.6   | [0011](decisions/0011-own-article-compiler.md)                                                                    | [P] |
 | Styles          | CSS modules and custom properties  |             | The identity is very specific: Tailwind adds little here                                                          | [P] |
-| Assistant       | Mastra                             | 1.91        | Behind one adapter                                                                                                | [B] |
+| Assistant       | Mastra                             | 1.91        | The agent, her tools, Studio and the evals. [0018](decisions/0018-mastra-behind-our-own-server.md)                | [B] |
 | Small server    | Hono                               | 5.0         | Two routes, web standards                                                                                         | [P] |
 | Model           | Claude Haiku 5.5                   |             | Cheap and good with structure. [0008](decisions/0008-small-model-behind-a-port.md)                                | [P] |
 | Limits          | `node:sqlite`                      |             | [0014](decisions/0014-node-sqlite-without-an-orm.md)                                                              | [P] |
@@ -21,17 +21,19 @@ Versions installed on 27 December 2026. They are exact: an update is always a vi
 
 ## What helps to build
 
-| For                 | Tool                                   | Version         | Why                                                                                |     |
-| ------------------- | -------------------------------------- | --------------- | ---------------------------------------------------------------------------------- | --- |
-| Monorepo            | pnpm, Turborepo                        | 12.30, 2.11     | [0015](decisions/0015-exact-versions-that-wait-a-week.md)                          | [P] |
-| Types               | TypeScript, native compiler            | 7.1             | As strict as it gets                                                               | [B] |
-| Lint and format     | Oxc: oxlint with type rules, oxfmt     | 1.98, 0.83      | The whole repository in under a second. [0013](decisions/0013-oxc-and-lefthook.md) | [B] |
-| Git hooks           | lefthook, commitlint                   | 2.3, 21.3       | In parallel, and only over what changed                                            | [B] |
-| Tests               | Vitest, Playwright, axe                | 5.1, 1.66, 4.14 | Playwright also runs the engine of Safari                                          | [P] |
-| Borders             | dependency-cruiser                     | 18.9            | Nobody skips the architecture without noticing                                     | [P] |
-| Unused code         | knip                                   | 6.57            |                                                                                    | [P] |
-| Pieces of the world | Blender, glTF-Transform, meshoptimizer | 5.3             | [Blender](../design/blender.md)                                                    | [B] |
-| Trailer             | Bloodshot                              | 0.1.1           | [Trailer](../design/trailer.md)                                                    | [B] |
+| For                               | Tool                                                    | Version         | Why                                                                                    |     |
+| --------------------------------- | ------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------- | --- |
+| Tools                             | mise                                                    | 2026.12         | One file for every tool, with checksums. [0017](decisions/0017-mise-for-every-tool.md) | [B] |
+| Monorepo                          | pnpm, Turborepo                                         | 12.30, 2.11     | [0015](decisions/0015-exact-versions-that-wait-a-week.md)                              | [P] |
+| Types                             | TypeScript, native compiler                             | 7.1             | As strict as it gets                                                                   | [B] |
+| Lint and format                   | Oxc: oxlint with type rules, oxfmt                      | 1.98, 0.83      | The whole repository in under a second. [0013](decisions/0013-oxc-and-lefthook.md)     | [B] |
+| Git hooks                         | lefthook, commitlint                                    | 2.3, 21.3       | In parallel, and only over what changed                                                | [B] |
+| Tests                             | Vitest, Playwright, axe                                 | 5.1, 1.66, 4.14 | Playwright also runs the engine of Safari                                              | [P] |
+| Borders                           | dependency-cruiser                                      | 18.9            | Nobody skips the architecture without noticing                                         | [P] |
+| Unused code                       | knip                                                    | 6.57            |                                                                                        | [P] |
+| Workflows, images, scripts, links | actionlint, zizmor, hadolint, shellcheck, shfmt, lychee |                 | What is not TypeScript is checked too                                                  | [P] |
+| Pieces of the world               | Blender, glTF-Transform, meshoptimizer                  | 5.3             | [Blender](../design/blender.md)                                                        | [B] |
+| Trailer                           | Bloodshot                                               | 0.1.1           | [Trailer](../design/trailer.md)                                                        | [B] |
 
 ## Still to come
 

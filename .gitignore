@@ -3,6 +3,7 @@ node_modules/
 .output/
 .nitro/
 .tanstack/
+.mastra/
 dist/
 coverage/
 playwright-report/

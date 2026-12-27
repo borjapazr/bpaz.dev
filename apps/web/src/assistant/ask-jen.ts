@@ -5,7 +5,7 @@ import { showDrafts } from '../shared/show-drafts.ts';
 
 const patience = 20_000;
 
-/** Asks the guardian. If it is off, slow or out of budget, Jen looks in her own notes. */
+/** Asks the assistant. If it is off, slow or out of budget, Jen looks in her own notes. */
 export async function askJen(request: AskRequest): Promise<Answer> {
   try {
     const response = await fetch('/api/ask', {

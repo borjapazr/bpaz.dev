@@ -13,10 +13,10 @@ About a hundred lines in `packages/content/build` with unified and Shiki, the pa
 ## Consequences
 
 - The browser receives finished HTML. No Markdown and no highlighter travel
-- The website and the guardian read the same module, with no plugin of any bundler
+- The website and the assistant read the same module, with no plugin of any bundler
 - An article cannot carry a live component. When one needs it, this decision is reviewed
 - The HTML is trusted because we write it. It must never accept text from outside
 
 ## Alternatives
 
-**Content Collections with MDX:** tied to the bundler, so the guardian would need its own way in, and it sends every article as code. **A CMS:** see [0007](0007-content-as-files.md).
+**Content Collections with MDX:** tied to the bundler, so the assistant would need its own way in, and it sends every article as code. **A CMS:** see [0007](0007-content-as-files.md).

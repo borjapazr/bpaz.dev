@@ -5,6 +5,8 @@ export interface Findable {
   readonly title: string;
   readonly text: string;
   readonly href: string;
+  /** They help to find it and are never shown. */
+  readonly otherWords?: string;
 }
 
 /** Words that say nothing about what is being asked, in the three languages and without accents. */
@@ -38,7 +40,7 @@ export function search(question: string, library: readonly Findable[], limit = 3
   return library
     .map((entry) => {
       const title = wordsOf(entry.title);
-      const text = wordsOf(entry.text);
+      const text = wordsOf(`${entry.text} ${entry.otherWords ?? ''}`);
       const score = words.reduce((total, word) => {
         const inTitle = title.some((candidate) => matches(word, candidate)) ? 5 : 0;
         const inText = text.filter((candidate) => matches(word, candidate)).length;
