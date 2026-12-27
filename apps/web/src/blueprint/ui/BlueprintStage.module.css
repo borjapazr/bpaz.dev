@@ -21,8 +21,17 @@
   }
 }
 
+/* On a phone the drawing shows through a window, and is only a hint behind the other texts */
 @media (width <= 760px) {
   .stage {
-    opacity: 0.42;
+    --around: rgb(0 0 0 / calc(0.4 * (1 - var(--window, 0))));
+    --inside: rgb(0 0 0 / calc(0.4 + 0.6 * var(--window, 0)));
+
+    mask: linear-gradient(
+      var(--around) calc(var(--window-centre) - var(--window-half) - 18px),
+      var(--inside) calc(var(--window-centre) - var(--window-half) + 26px)
+        calc(var(--window-centre) + var(--window-half) - 26px),
+      var(--around) calc(var(--window-centre) + var(--window-half) + 18px)
+    );
   }
 }

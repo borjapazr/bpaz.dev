@@ -1,12 +1,17 @@
 .name {
-  margin: 0 0 26px;
+  /* The height of a line. Everything else follows */
+  --line: clamp(84px, min(12.6vw, 21.5svh), 230px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 0 calc(var(--line) * 0.16);
 }
 
 .name svg {
   display: block;
-  width: clamp(230px, min(36vw, 64svh), 640px);
-  height: auto;
-  margin-inline-start: -0.5%;
+  width: auto;
+  height: var(--line);
   overflow: visible;
 }
 
@@ -38,8 +43,14 @@
   }
 }
 
-@media (width <= 760px) {
-  .name svg {
-    width: min(66vw, 44svh);
+/* On a phone both words share a line, and the drawing gets the space that this leaves */
+@media (width <= 760px) and (orientation: portrait) {
+  .name {
+    /* Both words are five times wider than high, and they keep the margins of the page */
+    --line: calc((100vw - 44px) / 5.05);
+
+    flex-direction: row;
+    gap: calc(var(--line) * 0.21);
+    margin-block-end: 6px;
   }
 }

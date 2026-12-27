@@ -7,6 +7,7 @@ import {
   isViewName,
   type Milestone,
   mixViews,
+  type Opening,
   type Placement,
   placeSheet,
   type View,
@@ -50,8 +51,10 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   let startedAt = 0;
   let finished = false;
   let milestones = readMilestones();
+  let gap = readGap();
   let view: View = viewAt(milestones, middleOfScreen());
   let drawnView: View | null = null;
+  let drawnGap = Number.NaN;
   let frame = 0;
   let before = 0;
 
@@ -68,29 +71,40 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     before = now;
     const target = viewAt(milestones, middleOfScreen());
     view = calm ? target : approach(view, target, elapsed);
-    const placement = placeSheet(papers.lines.width, papers.lines.height, view);
+    const opening = gap && { ...gap, centre: gap.centre - scrollY };
+    const placement = placeSheet(papers.lines.width, papers.lines.height, view, opening);
+    // The window moves with the page, so scrolling is enough to draw again
+    const moved = view !== drawnView || (view.window > 0 && opening?.centre !== drawnGap);
 
     const seconds = (now - startedAt) / 1000;
-    if (view !== drawnView) {
-      veil(lines, view);
+    if (moved) {
+      veil(lines, view, opening);
       clearPaper(papers.lines);
       growth.fill(0);
     }
     if (calm || seconds >= drawingSeconds) {
-      if (view !== drawnView || !finished) drawFinished(papers.lines, paths, placement);
+      if (moved || !finished) drawFinished(papers.lines, paths, placement);
       finished = true;
     } else {
       drawGrowth(papers.lines, strokes, placement, seconds, growth);
     }
     drawnView = view;
+    drawnGap = opening?.centre ?? Number.NaN;
 
-    if (seconds > 1.75 || calm) moveLight(now, elapsed, placement);
+    if (seconds > 1.75 || calm) moveLight(now, elapsed, placement, opening);
   };
 
-  const moveLight = (now: number, elapsed: number, placement: Placement): void => {
+  const moveLight = (
+    now: number,
+    elapsed: number,
+    placement: Placement,
+    opening: Opening | null,
+  ): void => {
     const guided = (now - pointer.at) / 1000 < secondsUntilItWanders;
     const { width, height } = papers.light;
-    const goal = guided ? pointer : nextStop(now, placement, width, height);
+    const band =
+      opening && view.window > 0.5 ? opening : { centre: height * 0.45, height: height * 0.7 };
+    const goal = guided ? pointer : nextStop(now, placement, width, band);
     if (!pool.placed) {
       Object.assign(pool, { x: goal.x, y: goal.y, placed: true });
     }
@@ -98,7 +112,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     pool.x += (goal.x - pool.x) * speed;
     pool.y += (goal.y - pool.y) * speed;
     pool.strength += (1 - pool.strength) * (calm ? 1 : 1 - Math.exp(-elapsed * 2.4));
-    const radius = Math.min(236, Math.max(96, Math.min(width, height) * 0.215));
+    const radius = Math.min(236, Math.max(108, Math.min(width, height) * 0.215));
     const light: Light = {
       source: toScreen(lantern, placement),
       pool,
@@ -108,12 +122,14 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   };
 
   const onPointer = (event: PointerEvent): void => {
-    if (event.pointerType !== 'mouse') return;
+    // A finger is also moving the page: only touching guides the light
+    if (event.pointerType !== 'mouse' && event.type !== 'pointerdown') return;
     Object.assign(pointer, { x: event.clientX, y: event.clientY, at: performance.now() });
   };
   const measure = (): void => {
     papers = resize(lines, lightCanvas, linePaper, lightPaper);
     milestones = readMilestones();
+    gap = readGap();
     drawnView = null;
   };
   const repaint = (): void => {
@@ -122,6 +138,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   };
 
   addEventListener('pointermove', onPointer, { passive: true, signal: abort.signal });
+  addEventListener('pointerdown', onPointer, { passive: true, signal: abort.signal });
   addEventListener('resize', measure, { signal: abort.signal });
   // A new page brings new sections and a new height
   const pages = new ResizeObserver(measure);
@@ -183,9 +200,13 @@ function inkColour(): string {
 }
 
 /** Paper comes back on the side where the text goes. The style sheet turns this into a mask. */
-function veil(canvas: HTMLCanvasElement, { veilStart, veilEnd }: View): void {
-  canvas.style.setProperty('--veil-start', veilStart.toFixed(3));
-  canvas.style.setProperty('--veil-end', veilEnd.toFixed(3));
+function veil(canvas: HTMLCanvasElement, view: View, opening: Opening | null): void {
+  const { style } = canvas.parentElement ?? canvas;
+  style.setProperty('--veil-start', view.veilStart.toFixed(3));
+  style.setProperty('--veil-end', view.veilEnd.toFixed(3));
+  style.setProperty('--window', opening ? view.window.toFixed(3) : '0');
+  style.setProperty('--window-centre', `${opening?.centre.toFixed(1) ?? 0}px`);
+  style.setProperty('--window-half', `${((opening?.height ?? 0) / 2).toFixed(1)}px`);
 }
 
 function middleOfScreen(): number {
@@ -201,12 +222,21 @@ function readMilestones(): Milestone[] {
   });
 }
 
+/** Pages can leave a gap for the drawing. It only has a height on a phone. */
+function readGap(): Opening | null {
+  const box = document.querySelector('[data-window]')?.getBoundingClientRect();
+  return box && box.height > 0
+    ? { centre: box.top + scrollY + box.height / 2, height: box.height }
+    : null;
+}
+
 /** The light only visits what is on the screen, away from the text. */
-function nextStop(now: number, placement: Placement, width: number, height: number): Point {
+function nextStop(now: number, placement: Placement, width: number, band: Opening): Point {
   const visible = walk
     .map((point) => toScreen(point, placement))
     .filter(
-      ({ x, y }) => x > width * 0.12 && x < width * 0.92 && y > height * 0.1 && y < height * 0.8,
+      ({ x, y }) =>
+        x > width * 0.12 && x < width * 0.92 && Math.abs(y - band.centre) < band.height / 2,
     );
   const stop = visible[Math.floor(now / 1000 / secondsPerPlace) % Math.max(1, visible.length)];
   return stop ?? toScreen(lantern, placement);

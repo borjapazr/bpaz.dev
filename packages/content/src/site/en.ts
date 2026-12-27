@@ -20,7 +20,11 @@ export const site: SiteText = {
   theme: { toDark: 'Dark theme', toLight: 'Light theme' },
   home: {
     lead: 'It all starts with curiosity. Sometimes it ends in software. Once, in a decoded alien message.',
-    trade: 'Software architect and AI builder. From Frades, Galicia.',
+    trade: {
+      role: 'Software architect and AI builder',
+      at: 'at',
+      from: 'From Frades, Galicia',
+    },
     enter: 'Enter my world',
     read: 'Read what I write',
     latest: 'The latest I have put to sea',

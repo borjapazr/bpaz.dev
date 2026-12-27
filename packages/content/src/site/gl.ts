@@ -20,7 +20,11 @@ export const site: SiteText = {
   theme: { toDark: 'Ver en escuro', toLight: 'Ver en claro' },
   home: {
     lead: 'Todo empeza por curiosidade. Ás veces acaba en software. Unha vez, nunha mensaxe extraterrestre descifrada.',
-    trade: 'Arquitecto de software e AI builder. De Frades, Galicia.',
+    trade: {
+      role: 'Arquitecto de software e AI builder',
+      at: 'en',
+      from: 'De Frades, Galicia',
+    },
     enter: 'Entrar no meu mundo',
     read: 'Ler o que escribo',
     latest: 'O último que botei ao mar',

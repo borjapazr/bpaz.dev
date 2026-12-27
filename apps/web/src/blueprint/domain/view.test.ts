@@ -30,4 +30,21 @@ describe('placing the sheet', () => {
     const { scale, x } = placeSheet(1440, 900, views.overview);
     expect(x + views.overview.focus.x * scale).toBeCloseTo(1440 * 0.64);
   });
+
+  it('shows from the lighthouse to the cathedral through the window of a phone', () => {
+    const opening = { centre: 300, height: 220 };
+    const { scale, x, y } = placeSheet(390, 660, views.overview, opening);
+    const lighthouse = { x: x + 837 * scale, y: y + 496 * scale };
+    const cathedral = { x: x + 1400 * scale, y: y + 330 * scale };
+    for (const place of [lighthouse, cathedral]) {
+      expect(place.x).toBeGreaterThan(20);
+      expect(place.x).toBeLessThan(370);
+      expect(Math.abs(place.y - opening.centre)).toBeLessThan(opening.height / 2);
+    }
+  });
+
+  it('forgets the window in the rest of the sections', () => {
+    const opening = { centre: 300, height: 220 };
+    expect(placeSheet(390, 660, views.sea, opening)).toEqual(placeSheet(390, 660, views.sea));
+  });
 });
