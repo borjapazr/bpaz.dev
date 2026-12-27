@@ -4,6 +4,7 @@ import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
 import { AssistantBar } from '../assistant/ui/AssistantBar.tsx';
 import { BlueprintStage } from '../blueprint/ui/BlueprintStage.tsx';
 import { useSiteText } from '../shared/i18n/use-locale.ts';
+import { TopBar } from '../shared/top-bar/TopBar.tsx';
 
 /**
  * The one stage of the site. The drawing and Jen live here, outside the pages, so they stay
@@ -26,6 +27,7 @@ function Stage() {
       <a className="skip-link" href="#content">
         {text.navigation.skip}
       </a>
+      <TopBar />
       <BlueprintStage />
       <main id="content" tabIndex={-1}>
         <Outlet />

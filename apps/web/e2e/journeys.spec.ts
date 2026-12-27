@@ -106,3 +106,18 @@ test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
   await expect(page).toHaveURL(/\/es\/quien-soy$/);
   await expect(page.getByText('Vamos.')).toBeVisible();
 });
+
+test('changing language stays on the same page (WEB-18)', async ({ page }) => {
+  await page.goto('/gl/quen-son');
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await page.goto('/es/mundo/vigo');
+  await page.getByRole('link', { name: 'Galego' }).click();
+  await expect(page).toHaveURL(/\/gl\/mundo\/vigo$/);
+});
+
+test('the first view says what he does and where he works (WEB-17)', async ({ page }) => {
+  await page.goto('/en');
+  const trade = page.getByText('Software architect and AI builder at Inditex');
+  await expect(trade).toBeInViewport({ ratio: 1 });
+});

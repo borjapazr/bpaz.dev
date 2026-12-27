@@ -3,7 +3,7 @@
   position: relative;
   box-sizing: border-box;
   max-width: 704px;
-  margin-block-start: 46px;
+  margin-block-start: var(--top-space);
   padding: 0 var(--edge) 48px;
   overflow: hidden;
   background: var(--paper-raised);
@@ -22,7 +22,7 @@
 
 @media (width <= 760px) {
   .sheet {
-    margin-block-start: 14px;
+    margin-block-start: var(--top-space);
   }
 
   .border {
