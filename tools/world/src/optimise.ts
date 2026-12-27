@@ -66,6 +66,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'explorer.glb': { ratio: 0.3, error: 0.003 },
   'fighter.glb': { ratio: 0.3, error: 0.003 },
   'sums.glb': { ratio: 0.42, error: 0.004 },
+  // Her spots are painted on her points, so she keeps more of them
+  'milker.glb': { ratio: 0.62, error: 0.004 },
   'mr-mars.glb': { ratio: 0.18, error: 0.01 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
