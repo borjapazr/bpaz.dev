@@ -34,8 +34,8 @@ export const overview: Views = {
 export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   borja: {
     reach: 4.5,
-    wide: { x: 38.4, y: 5.4, z: -2.4, distance: 16, azimuth: -0.3, elevation: 0.32 },
-    tall: { x: 38.4, y: 5.4, z: -2.4, distance: 26, azimuth: -0.3, elevation: 0.32 },
+    wide: { x: 37, y: 5.2, z: 0, distance: 5.4, azimuth: -0.3, elevation: 0.17 },
+    tall: { x: 37.15, y: 5.15, z: 0.2, distance: 8.6, azimuth: -0.3, elevation: 0.2 },
   },
   lighthouse: {
     reach: 7,
@@ -84,8 +84,8 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   greens: {
     reach: 3,
-    wide: { x: 17.73, y: 5.28, z: 2.33, distance: 8.6, azimuth: -0.98, elevation: 0.2 },
-    tall: { x: 17.73, y: 5.28, z: 2.33, distance: 9.57, azimuth: -0.98, elevation: 0.2 },
+    wide: { x: 17.9, y: 5.05, z: 2.2, distance: 5.8, azimuth: -0.6, elevation: 0.26 },
+    tall: { x: 17.75, y: 5, z: 2.33, distance: 6.3, azimuth: -0.6, elevation: 0.27 },
   },
   lp45: {
     reach: 3.5,
@@ -144,3 +144,22 @@ export const groundArea = { west: -62, east: 98, north: -112, south: 104 } as co
 /** The sea around it, a bit wider: the lighthouse is almost on the edge of the ground. */
 export const shoreArea = { west: -82, east: 98, north: -126, south: 112 } as const;
 export const beyondArea = { west: -90, east: 620, north: -150, south: 620 } as const;
+
+/** Where Copita runs: round the fountain, past the trees and back to Borja. A closed loop. */
+export const copitaRun = {
+  height: 4.61,
+  path: [
+    [37.3, 0.95],
+    [35.3, 0.35],
+    [34.5, -2.4],
+    [32.6, -4.1],
+    [32, -5.6],
+    [33.7, -6.1],
+    [36.5, -5.2],
+    [38.7, -4.9],
+    [40.8, -3.7],
+    [41, -1.7],
+    [39.7, -0.75],
+    [38.4, -0.5],
+  ],
+} as const satisfies { height: number; path: readonly (readonly [number, number])[] };

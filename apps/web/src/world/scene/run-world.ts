@@ -17,6 +17,7 @@ import { cameraPosition } from '../domain/camera.ts';
 import { nearestPlace } from '../domain/nearest-place.ts';
 import { createPace } from '../domain/pace.ts';
 import { type Layer, layers, layersToStart } from '../layers.ts';
+import { createCopita } from './copita.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
 import { moods } from './moods.ts';
 import { createSea } from './sea.ts';
@@ -102,13 +103,18 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     return hit ? nearestPlace(hit.point.x, hit.point.z) : null;
   }
 
+  /** What is only there by day, or by night. */
+  const timed: { group: Group; only: Layer['only'] }[] = [];
+  let copita: ReturnType<typeof createCopita> | null = null;
+
   const pace = createPace(Math.min(2, devicePixelRatio || 1));
   let changed = true;
   let shadowsAreOld = true;
 
   function paint(): void {
     changed = true;
-    const mood = moods[document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light'];
+    const isNight = document.documentElement.dataset['theme'] === 'dark';
+    const mood = moods[isNight ? 'dark' : 'light'];
     sun.color.set(mood.sunColour);
     sun.intensity = mood.sunPower;
     sun.position.fromArray(mood.sun).add(sun.target.position);
@@ -118,7 +124,10 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     scene.fog = new Fog(mood.skyLow, 320, 1150);
     sky.paint(mood);
     sea.paint(mood);
-    for (const material of nightMaterials) material.emissiveIntensity = mood.nightLights;
+    for (const { group, only } of timed) group.visible = (only === 'night') === isNight;
+    for (const [material, glow] of nightMaterials) {
+      material.emissiveIntensity = mood.nightLights * glow;
+    }
     shadowsAreOld = true;
   }
 
@@ -172,7 +181,10 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     camera.position.set(x, y, z);
     camera.lookAt(view.x, view.y, view.z);
     sky.mesh.position.copy(camera.position);
-    if (!calm) sea.move(now / 1000);
+    if (!calm) {
+      sea.move(now / 1000);
+      copita?.run(now / 1000);
+    }
     // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
     if (shadowsAreOld && (complete || !pace.overwhelmed)) {
       renderer.shadowMap.needsUpdate = true;
@@ -181,7 +193,13 @@ export function runWorld({ canvas, place, onState, onProgress, onPlace }: Option
     renderer.render(scene, camera);
   });
 
-  function settle(group: Group, { arrives }: Layer): void {
+  function settle(group: Group, { file, arrives, only }: Layer): void {
+    if (file === 'copita') {
+      copita = createCopita(group);
+      scene.add(copita.group);
+      return;
+    }
+    if (only) timed.push({ group, only });
     group.traverse((object) => {
       object.matrixAutoUpdate = false;
     });

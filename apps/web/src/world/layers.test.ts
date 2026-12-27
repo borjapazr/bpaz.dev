@@ -35,6 +35,6 @@ describe('the layers of the world', () => {
   it('let the visitor start with a light download, and stay within budget', () => {
     expect(total(0, layersToStart)).toBeLessThan(1500);
     // The pieces of the sketch. With the ones from Blender this has to come down to 5,000
-    expect(total(0)).toBeLessThan(6500);
+    expect(total(0)).toBeLessThan(6200);
   });
 });

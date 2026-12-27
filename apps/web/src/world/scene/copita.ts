@@ -1,0 +1,81 @@
+import { copitaRun } from '@bpaz/map-data';
+import {
+  CatmullRomCurve3,
+  CircleGeometry,
+  Float32BufferAttribute,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  type Object3D,
+  Vector3,
+} from 'three';
+
+import { runAndRest } from '../domain/run-and-rest.ts';
+
+const size = 0.82;
+const speed = 2.5;
+const stride = 1.05;
+const wag = 13;
+
+/** How far ahead each leg goes, in parts of a stride. A gallop: the front ones and then the back ones. */
+const legs = {
+  'move_leg-front-left': 0,
+  'move_leg-front-right': 0.1,
+  'move_leg-back-left': 0.52,
+  'move_leg-back-right': 0.62,
+};
+
+/** The shadow of the map is not drawn again for her. She brings her own: a dark spot that fades. */
+function createShadow(): Mesh {
+  const geometry = new CircleGeometry(1, 20).rotateX(-Math.PI / 2);
+  const points = geometry.getAttribute('position').count;
+  const colours = new Float32Array(points * 4);
+  colours[3] = 0.55;
+  geometry.setAttribute('color', new Float32BufferAttribute(colours, 4));
+  const shadow = new Mesh(
+    geometry,
+    new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
+  );
+  shadow.scale.set(0.3, 1, 0.56);
+  shadow.position.y = 0.03;
+  return shadow;
+}
+
+/** Copita: always running, except when she comes back to see if Borja is still there. */
+export function createCopita(parts: Group): { group: Group; run(seconds: number): void } {
+  const part = (name: string): Object3D => parts.getObjectByName(name) ?? new Group();
+  const head = part('move_head');
+  const tail = part('move_tail');
+  const limbs = Object.entries(legs).map(([name, ahead]) => ({ limb: part(name), ahead }));
+  const group = new Group();
+  group.scale.setScalar(size);
+  group.add(createShadow(), parts);
+
+  const path = new CatmullRomCurve3(
+    copitaRun.path.map(([x, z]) => new Vector3(x, copitaRun.height, z)),
+    true,
+  );
+  const laps = { lap: path.getLength(), speed, start: 0.7, rest: 6 };
+  const way = new Vector3();
+
+  function run(seconds: number): void {
+    const { distance, effort } = runAndRest(seconds, laps);
+    const along = distance / laps.lap;
+    path.getPointAt(along, group.position);
+    path.getTangentAt(along, way);
+    group.rotation.y = Math.atan2(way.x, way.z);
+    const step = (distance / (stride * size)) * Math.PI * 2;
+    for (const { limb, ahead } of limbs) {
+      limb.rotation.x = Math.sin(step + ahead * Math.PI * 2) * 0.8 * effort;
+    }
+    parts.position.y = Math.abs(Math.sin(step / 2)) * 0.075 * effort;
+    parts.rotation.x = Math.sin(step + 0.6) * 0.09 * effort;
+    tail.rotation.z = Math.sin(seconds * wag) * 0.45;
+    // At rest she looks at whoever is looking at her
+    head.rotation.y = (1 - effort) * 1.05;
+    head.rotation.x = Math.sin(step) * 0.07 * effort - (1 - effort) * 0.08;
+  }
+
+  run(0);
+  return { group, run };
+}

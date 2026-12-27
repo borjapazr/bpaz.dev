@@ -12,6 +12,7 @@ import {
 } from 'three';
 
 import type { Mood } from './moods.ts';
+import { createWaves } from './waves.ts';
 
 /** How far each spot of the sea is from land: 0 at the shore and 1 from six metres on. */
 const shore = new TextureLoader().load('/world/shore.avif');
@@ -36,10 +37,12 @@ export function createSea(): {
       foam: { value: new Color() },
       sun: { value: new Vector3() },
       shore: { value: null },
+      waves: { value: null },
     },
   ]);
   // Added afterwards: `merge` makes copies, and a picture that is still travelling cannot be copied
   uniforms['shore'] = { value: shore };
+  uniforms['waves'] = { value: createWaves() };
   const { west, east, north, south } = shoreArea;
   const material = new ShaderMaterial({
     uniforms,
@@ -60,21 +63,24 @@ export function createSea(): {
     }`,
     fragmentShader: `#include <fog_pars_fragment>
     uniform float seconds; uniform vec3 deep; uniform vec3 shine; uniform vec3 foam;
-    uniform vec3 sun; uniform sampler2D shore; varying vec3 place;
-    vec2 slope(vec2 p, vec2 way, float size, float speed) {
-      return way * cos(dot(p, way) * size + seconds * speed);
+    uniform vec3 sun; uniform sampler2D shore; uniform sampler2D waves; varying vec3 place;
+    // The same waves at three sizes, each one turned and going its own way
+    vec2 lean(vec2 p, float size, float turn, vec2 drift) {
+      mat2 turned = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+      return (texture2D(waves, turned * p / size + drift * seconds).rg * 2.0 - 1.0) * turned;
     }
     void main() {
       vec3 eye = normalize(cameraPosition - place);
       float distance = length(cameraPosition - place);
-      vec2 p = place.xz + 0.6 * vec2(sin(place.z * 0.21), sin(place.x * 0.17));
-      vec2 waves = slope(p, vec2(0.80, 0.60), 0.9, 1.1) + slope(p, vec2(-0.40, 0.92), 1.7, 1.5)
-        + slope(p, vec2(0.96, -0.28), 2.9, 2.1) + slope(p, vec2(-0.70, -0.71), 4.7, 2.6);
+      vec2 p = place.xz;
+      vec2 swell = lean(p, 61.0, 0.4, vec2(0.004, 0.003));
+      vec2 leaning = swell + lean(p, 19.0, 0.0, vec2(-0.013, -0.009))
+        + lean(p, 7.3, 1.1, vec2(0.021, -0.028));
       float calm = exp(-distance * 0.0065);
-      vec3 normal = normalize(vec3(waves.x * 0.07 * calm, 1.0, waves.y * 0.07 * calm));
+      vec3 normal = normalize(vec3(leaning.x * 0.13 * calm, 1.0, leaning.y * 0.13 * calm));
       float rim = pow(1.0 - max(dot(normal, eye), 0.0), 4.0);
       float glint = pow(max(dot(normal, normalize(eye + sun)), 0.0), 260.0) * calm;
-      vec3 colour = mix(deep, shine, clamp(rim * 0.75 + 0.06 * waves.x * calm, 0.0, 1.0)) + glint * 0.8;
+      vec3 colour = mix(deep, shine, clamp(rim * 0.75 + 0.1 * leaning.x * calm + 0.05 * swell.y, 0.0, 1.0)) + glint * 0.8;
       vec2 onMap = vec2((place.x - WEST) / (EAST - WEST), (SOUTH - place.z) / (SOUTH - NORTH));
       // Rivers run above the level of the sea, and they have no shore of their own
       bool river = place.y > 0.02;
@@ -83,9 +89,9 @@ export function createSea(): {
       if (river) colour = mix(colour, foam, 0.12);
       // Over sand and stone the water is lighter, and where it ends it breaks
       colour = mix(colour, mix(colour, foam, 0.42), exp(-land * 7.0));
-      float swell = land * 26.0 - seconds * 0.55 + 0.9 * sin(p.x * 0.8) + 0.9 * sin(p.y * 0.9);
+      float beat = land * 26.0 - seconds * 0.55 + 0.9 * sin(p.x * 0.8) + 0.9 * sin(p.y * 0.9);
       float broken = 0.5 + 0.5 * sin(p.x * 5.3 + sin(p.y * 4.1) * 1.7) * sin(p.y * 5.9 + p.x);
-      float line = smoothstep(0.72, 1.0, sin(swell)) * exp(-land * 9.0) * broken;
+      float line = smoothstep(0.72, 1.0, sin(beat)) * exp(-land * 9.0) * broken;
       float edge = 1.0 - smoothstep(0.0, 0.045 + 0.02 * broken, land);
       colour = mix(colour, foam, clamp(line * 0.8 + edge * 0.75, 0.0, 0.9) * calm);
       gl_FragColor = vec4(colour, 1.0);

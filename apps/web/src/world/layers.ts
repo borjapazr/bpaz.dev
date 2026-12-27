@@ -5,6 +5,8 @@ export interface Layer {
   /** Pieces that come down from the sky when they arrive. The ground never moves. */
   readonly arrives: 'at-once' | 'from-above';
   readonly castsShadow: boolean;
+  /** There are things that are only there by day, or by night. */
+  readonly only?: 'day' | 'night';
 }
 
 /**
@@ -12,24 +14,30 @@ export interface Layer {
  * the rest arrive while the visitor looks around.
  */
 export const layers: readonly Layer[] = [
-  { file: 'ground', weight: 875, arrives: 'at-once', castsShadow: true },
+  { file: 'ground', weight: 858, arrives: 'at-once', castsShadow: true },
   { file: 'rivers', weight: 17, arrives: 'at-once', castsShadow: false },
-  { file: 'beyond', weight: 202, arrives: 'at-once', castsShadow: false },
-  { file: 'roads', weight: 370, arrives: 'at-once', castsShadow: true },
+  { file: 'beyond', weight: 165, arrives: 'at-once', castsShadow: false },
+  { file: 'roads', weight: 364, arrives: 'at-once', castsShadow: true },
   { file: 'lighthouse', weight: 91, arrives: 'from-above', castsShadow: true },
-  { file: 'letters', weight: 188, arrives: 'from-above', castsShadow: true },
+  { file: 'letters', weight: 156, arrives: 'from-above', castsShadow: true },
   { file: 'cave', weight: 79, arrives: 'from-above', castsShadow: true },
-  { file: 'nature', weight: 377, arrives: 'at-once', castsShadow: true },
+  { file: 'nature', weight: 137, arrives: 'at-once', castsShadow: true },
   { file: 'santiago', weight: 554, arrives: 'from-above', castsShadow: true },
-  { file: 'arteixo', weight: 421, arrives: 'from-above', castsShadow: true },
-  { file: 'vigo', weight: 917, arrives: 'from-above', castsShadow: true },
-  { file: 'coruna', weight: 269, arrives: 'from-above', castsShadow: true },
-  { file: 'ordes', weight: 318, arrives: 'from-above', castsShadow: true },
-  { file: 'stones', weight: 350, arrives: 'from-above', castsShadow: true },
+  { file: 'arteixo', weight: 415, arrives: 'from-above', castsShadow: true },
+  { file: 'vigo', weight: 916, arrives: 'from-above', castsShadow: true },
+  { file: 'coruna', weight: 266, arrives: 'from-above', castsShadow: true },
+  { file: 'ordes', weight: 317, arrives: 'from-above', castsShadow: true },
+  { file: 'stones', weight: 286, arrives: 'from-above', castsShadow: true },
   { file: 'fiesta', weight: 246, arrives: 'from-above', castsShadow: true },
   { file: 'antenna', weight: 72, arrives: 'from-above', castsShadow: true },
-  { file: 'details', weight: 561, arrives: 'from-above', castsShadow: true },
-  { file: 'grass', weight: 573, arrives: 'at-once', castsShadow: false },
+  { file: 'details', weight: 553, arrives: 'from-above', castsShadow: true },
+  { file: 'borja', weight: 87, arrives: 'from-above', castsShadow: true },
+  { file: 'copita', weight: 53, arrives: 'at-once', castsShadow: false },
+  { file: 'grelos', weight: 109, arrives: 'from-above', castsShadow: true },
+  { file: 'seller', weight: 48, arrives: 'from-above', castsShadow: true },
+  { file: 'lp45', weight: 128, arrives: 'at-once', castsShadow: true, only: 'night' },
+  { file: 'lp45-lot', weight: 37, arrives: 'at-once', castsShadow: true, only: 'day' },
+  { file: 'grass', weight: 128, arrives: 'at-once', castsShadow: false },
 ];
 
 /** With these on screen the visitor can start moving. */
