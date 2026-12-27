@@ -19,6 +19,10 @@
   height: var(--folded);
 }
 
+.card[data-folded='true'][data-footer='true'] {
+  height: calc(var(--folded) + 58px);
+}
+
 .card header {
   display: flex;
   flex: none;

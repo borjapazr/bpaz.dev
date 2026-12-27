@@ -8,7 +8,7 @@ import styles from './AboutPage.module.css';
 
 export function AboutPage() {
   const locale = useLocale();
-  const { about } = useSiteText();
+  const { about, making } = useSiteText();
   return (
     <div className={styles['about']} data-view="land">
       <Sheet>
@@ -62,6 +62,11 @@ export function AboutPage() {
           <ExternalLink href="https://github.com/borjapazr">GitHub</ExternalLink>
           {' · '}
           <ExternalLink href="https://x.com/borjapazr">X</ExternalLink>
+        </p>
+        <p className="note">
+          <Link to="/$locale/making" params={{ locale }}>
+            {making}
+          </Link>
         </p>
       </Sheet>
     </div>

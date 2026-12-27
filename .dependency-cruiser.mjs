@@ -1,5 +1,15 @@
 /** The architecture, written as rules that fail. See docs/architecture/README.md. */
-const slices = ['home', 'writing', 'about', 'blueprint', 'world', 'assistant', 'terminal'];
+const slices = [
+  'home',
+  'writing',
+  'about',
+  'making',
+  'blueprint',
+  'world',
+  'assistant',
+  'agents',
+  'terminal',
+];
 
 const anyPackageButZod = ['node_modules/(?!\\.pnpm/|zod/)', 'node_modules/\\.pnpm/(?!zod@)'];
 

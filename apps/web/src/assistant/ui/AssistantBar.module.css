@@ -62,11 +62,28 @@
   display: none;
 }
 
-.aside {
-  display: none;
+/* What she says while she does it, once she has stepped aside */
+.aside:not([hidden]) {
+  position: absolute;
+  inset: auto 0 calc(100% + 14px);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 9px 16px 10px;
+  font-weight: 600;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  animation: hop 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
 }
 
 @media (width > 760px) {
+  /* Next to her, who is at this end of the bar when there is a map */
+  .aside:not([hidden]) {
+    inset-inline: 146px auto;
+    max-width: 54%;
+  }
+
   .page > svg,
   .jen > span {
     display: none;
@@ -171,25 +188,26 @@
     height: 26px;
   }
 
+  /* Over the map there is a card. What she says goes on the other side, over the sky */
+  .bar[data-jen='start'] .aside:not([hidden]) {
+    position: fixed;
+    inset: 126px 14px auto;
+  }
+
+  /* Closing the sheet leaves the focus here. A word underlined says it with less noise than a box */
+  .jen:focus-visible {
+    outline: none;
+  }
+
+  .jen:focus-visible > span {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+
   /* She stands on the line of the words, and her head goes over the bar */
   .jen svg {
     width: 62px;
     height: 47px;
     margin-block-end: -3px;
-  }
-
-  .aside:not([hidden]) {
-    position: absolute;
-    inset: auto 0 calc(100% + 14px);
-    display: block;
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto;
-    padding: 9px 16px 10px;
-    font-weight: 600;
-    background: var(--paper-raised);
-    border: 2px solid var(--ink);
-    border-radius: 12px;
-    animation: hop 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
   }
 }

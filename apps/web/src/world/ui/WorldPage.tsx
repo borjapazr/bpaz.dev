@@ -1,5 +1,5 @@
-import { placeTexts } from '@bpaz/content';
-import { type PlaceId, placeIds } from '@bpaz/contracts';
+import { placeTexts, tours } from '@bpaz/content';
+import { type PlaceId, placeIds, writeTour } from '@bpaz/contracts';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -7,19 +7,27 @@ import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
+import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import type { World, WorldState } from '../scene/run-world.ts';
 import { coverOf } from './cover-of.ts';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
+import { TourBar } from './TourBar.tsx';
 import { WorldCard } from './WorldCard.tsx';
 
 import styles from './WorldPage.module.css';
+
+interface WorldPageProps {
+  readonly place: PlaceId | undefined;
+  /** The stops of the tour that the visitor is following, if there is one. */
+  readonly tour: readonly PlaceId[] | null;
+}
 
 /**
  * The world, with its text. The text is in the HTML from the start; the 3D arrives on top of it,
  * by layers, and nothing is lost if it never does.
  */
-export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
+export function WorldPage({ place, tour }: WorldPageProps) {
   const locale = useLocale();
   const navigate = useNavigate();
   const { world: text } = useSiteText();
@@ -39,6 +47,7 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
       void navigate({
         to: '/$locale/world/{-$place}',
         params: id ? { locale, place: id } : wholeMap(locale),
+        search: {},
         resetScroll: false,
       });
     },
@@ -139,6 +148,7 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
         title={placeText ? placeText.name : text.title}
         isFolded={isFolded}
         onFold={setIsFolded}
+        footer={place && tour?.includes(place) ? <TourBar stops={tour} place={place} /> : null}
       >
         {placeText ? (
           <>
@@ -168,6 +178,20 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
                 </>
               ) : null}
             </p>
+            <nav aria-label={text.tour.name} className={styles['tours']}>
+              {(['career', 'best'] as const).map((name) => (
+                <Link
+                  key={name}
+                  to="/$locale/world/{-$place}"
+                  params={{ locale, place: tours[name][0] }}
+                  search={{ tour: writeTour(tours[name]) }}
+                  resetScroll={false}
+                >
+                  {text.tour[name]}
+                  <LineIcon name="arrow" />
+                </Link>
+              ))}
+            </nav>
           </>
         )}
         <nav aria-label={text.places} className={styles['places']}>
@@ -177,6 +201,7 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
               <Link
                 to="/$locale/world/{-$place}"
                 params={wholeMap(locale)}
+                search={{}}
                 activeOptions={{ exact: true }}
                 resetScroll={false}
                 onClick={() => {
@@ -191,6 +216,7 @@ export function WorldPage({ place }: Readonly<{ place: PlaceId | undefined }>) {
                 <Link
                   to="/$locale/world/{-$place}"
                   params={{ locale, place: id }}
+                  search={{}}
                   resetScroll={false}
                 >
                   {placeTexts[locale][id].name}

@@ -52,8 +52,12 @@
   border-radius: 6px;
 }
 
-.field button:hover {
+.field button:hover:enabled {
   background: var(--line);
+}
+
+.field button:disabled {
+  color: var(--text-soft);
 }
 
 @media (width <= 760px) {

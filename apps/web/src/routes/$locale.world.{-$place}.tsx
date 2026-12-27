@@ -1,6 +1,6 @@
 import { placeTexts, siteTexts } from '@bpaz/content';
-import { placeIdSchema } from '@bpaz/contracts';
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { placeIdSchema, readTour } from '@bpaz/contracts';
+import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
@@ -15,6 +15,8 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       return { place: known.data };
     },
   },
+  validateSearch: ({ tour }: Record<string, unknown>): { tour?: string } =>
+    typeof tour === 'string' ? { tour } : {},
   head: ({ params }) => {
     const place = params.place && placeTexts[params.locale][params.place];
     const { title, lead } = siteTexts[params.locale].world;
@@ -30,5 +32,8 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
 
 function World() {
   const { place } = Route.useParams();
-  return <WorldPage place={place} />;
+  const { tour } = Route.useSearch();
+  // The page was written without knowing about tours, so the first drawing has to agree with it
+  const stops = useHydrated() ? readTour(tour) : null;
+  return <WorldPage place={place} tour={stops} />;
 }

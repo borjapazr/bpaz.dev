@@ -10,6 +10,10 @@ test('each action leads to the same address as its button (AST-04)', () => {
   expect(from({ type: 'open-page', page: 'about' })).toBe('/gl/quen-son');
   expect(from({ type: 'open-article', slug: 'x' })).toBe('/gl/escritos/x');
   expect(from({ type: 'go-to-place', place: 'vigo' })).toBe('/gl/mundo/vigo');
+  expect(from({ type: 'start-tour', stops: ['frades', 'vigo'] })).toBe(
+    '/gl/mundo/frades?tour=frades.vigo',
+  );
+  expect(from({ type: 'start-tour', stops: ['vigo'] })).toBe('/gl/mundo');
 });
 
 test('changing language stays on the same page', () => {
