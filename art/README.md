@@ -46,7 +46,7 @@ It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Appl
 | `homestead.py` | A house of the countryside: curved tiles, windows, quoins, railings, corrugated sheets, pots in bloom, a tractor, bales of grass |
 | `frades/`      | The village, building by building: the house, the red one, the stable, the yard with its barn and the hairdresser's              |
 | `somebody.py`  | People with joints, as Borja has them: a face, hair, arms with sleeves, trousers, and how to sew something on a surface          |
-| `wardrobe.py`  | What they wear when it is not a uniform: jeans, sneakers, a tee, an overshirt, a hoodie                                          |
+| `wardrobe.py`  | What they wear when it is not a uniform: jeans, sneakers, a sweatshirt, a hoodie, a rain hood                                    |
 | `portrait.py`  | The head of Borja                                                                                                                |
 | `living.py`    | Cows and people, sculpted as volumes. A person is three colours and a `Pose`                                                     |
 | `solid.py`     | How to sculpt a volume                                                                                                           |
