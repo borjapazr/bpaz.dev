@@ -50,7 +50,8 @@ Press one button and you are inside. **The land is who I am**: the village I com
 | 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                      |
 | 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.  |
 | 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model.                                       |
-| 🤫  | **The map keeps secrets.** There are thirteen, and nobody on the map will tell you. And each place leaves its stamp, as on the Camino.                                                     |
+| 🧭  | **Somebody shows you around.** Fourteen stops round the map, in three minutes: it begins at noon, the evening falls on the way and it has an end.                                          |
+| 🤫  | **The map keeps secrets.** There are thirteen, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                 |
 | 🤝  | **Other agents are welcome.** MCP, A2A, AG-UI and WebMCP, every page in Markdown, and a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp` |
 | 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                 |
 
@@ -77,6 +78,10 @@ Press one button and you are inside. **The land is who I am**: the village I com
   <tr>
     <td><img alt="The name on the hill at sunset. Somebody has pushed three of its stone letters, and Jen says: it weighs twelve tons and falls with one finger, like some systems in production" src="docs/media/letters.jpg"></td>
     <td><img alt="An octopus comes up in the ría, in front of the lighthouse. Jen says: eight arms and a single main thread, that is why it blocks" src="docs/media/sea.jpg"></td>
+  </tr>
+  <tr>
+    <td><img alt="A stop of the guided visit at sunset: a stone tavern with its vines, and a card that says what it is and why it is on the map" src="docs/media/visit.jpg"></td>
+    <td><img alt="An old parchment over the map, with a riddle for each secret and the answer on its back" src="docs/media/parchment.jpg"></td>
   </tr>
   <tr>
     <td><img alt="Christmas in Vigo at night: a tree of lights, arches over the street and a big wheel" src="docs/media/christmas.jpg"></td>
@@ -114,7 +119,7 @@ mise exec -- pnpm dev     # website on :3000, assistant on :3001
 | --------------- | ------------------------------------------------------------------- |
 | `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds |
 | `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
-| `pnpm build`    | The 81 pages, the feeds and the server                              |
+| `pnpm build`    | The 105 pages, the feeds and the server                             |
 
 `pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 

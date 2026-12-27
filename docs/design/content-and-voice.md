@@ -95,4 +95,6 @@ One Markdown file per article and language, in `packages/content/articles/<slug>
 title, summary, published, topic, emblem, draft
 ```
 
+**Drawings and pictures.** A drawing goes in the text as SVG, inside a `<figure>` with its caption, and takes its ink from the page: `yes`, `no`, `way` and the rest are in `ArticlePage.module.css`. Pictures are AVIF of 1400 pixels in `apps/web/public/articles/<slug>/`, with no words in them: the same one is for the three languages.
+
 Every article needs an emblem for its buoy, a summary of one sentence and its sources. Sample articles in the sketch are invented and must not be published.

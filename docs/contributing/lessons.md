@@ -164,6 +164,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 ## Words
 
 - **His own résumé knew more than we did.** For weeks his path was four lines, and in two public documents of his there were three stages of Plexus, a team of six, a table of courses and a template with more than five hundred stars. Before writing about somebody, read everything that they have already written about themselves, also the old versions.
+- **Half a premise is still a premise.** The first article was going to say that many breaches are found thanks to models with no brakes. The sources said something else: flaws are found by the thousand with AI, but mostly by commercial models with their brakes on, and nobody knows how many breaches began with one. The article says that, and it is better for it. _Look for what contradicts the title before writing the text._
+- **Two summaries of the same page did not agree.** One said that Spain had 1,771 notifications in eleven months, and the other that those were the ones of November. The page said 8,861. A figure is read where it is, not where somebody tells it.
+- **Chrome does not know Galician.** `Intl` wrote the dates in English in the middle of a Galician page, and the server, which does know it, wrote them well: the page changed under the eyes of the reader. The months are ours now.
 - **A dead link is a fact that is no longer true.** Two of his projects had lost their domain, and the website went on sending people there. A link has to be opened, not only written.
 - **"Where does he work" and "how does he work" are the same words for a search.** It threw away the small ones, and the answer to both was the same. The words that ask say what kind of answer is wanted: they are a clue now, not noise.
 
