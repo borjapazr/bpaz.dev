@@ -110,6 +110,8 @@ Tambre, Ulla and the others come from real data. They are born as a thread and g
 
 The village is laid out as it is, and as the eighteenth sketch had it: the house with its palm tree and the stable against it; to its right, a red house with six windows over four windows and two doors, and a wall of white lattice; to its left the barn, its two silos and the roof where iron is mended; and behind, at the end of the lane, the hairdresser's. Between the square and the river there is a meadow with nothing on it: when the two brothers play, two jumpers are the goal.
 
+**Stone is old.** The cathedral, the palaces of its square and the paving of the old town have materials of their own, [`old-stone.ts`](../../apps/web/src/world/scene/old-stone.ts): courses of blocks, none of them of the same colour, water that has come down from each ledge, a dark crust on what looks up, golden lichen and moss between the slabs. It is drawn by the graphics card from the one picture of granite that was already there, so it weighs nothing. At night they are lit from the ground, as in Santiago.
+
 **Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
 
 ## What moves
