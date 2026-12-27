@@ -10,7 +10,7 @@ import { momentSchema, weatherIdSchema } from './weather.ts';
  * Buttons, Jen, URLs and WebMCP all go through these definitions, and that is what makes
  * "whatever Jen can do, you can do by hand" true. The descriptions are read by the model.
  */
-export const pageSchema = z.enum(['home', 'writing', 'about', 'world', 'making']);
+export const pageSchema = z.enum(['home', 'writing', 'about', 'world', 'making', 'privacy']);
 export type Page = z.infer<typeof pageSchema>;
 
 export const actionSchema = z.discriminatedUnion('type', [

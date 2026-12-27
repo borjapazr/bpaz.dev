@@ -1,8 +1,8 @@
 import type { Action, Citation } from '@bpaz/contracts';
-import { useRouter } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import { type MouseEvent, useEffect, useRef } from 'react';
 
-import { useSiteText } from '../../shared/i18n/use-locale.ts';
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
@@ -40,7 +40,8 @@ export function ConversationPanel({
   onStartOver,
   onClose,
 }: ConversationPanelProps) {
-  const { jen } = useSiteText();
+  const locale = useLocale();
+  const { jen, privacy } = useSiteText();
   const next = messages.at(-1)?.next ?? [];
   const panel = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -145,6 +146,12 @@ export function ConversationPanel({
                 </li>
               ))}
             </ul>
+            <p className={styles['keeps']}>
+              {jen.keepsNothing}{' '}
+              <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
+                {privacy}
+              </Link>
+            </p>
           </>
         ) : null}
       </div>

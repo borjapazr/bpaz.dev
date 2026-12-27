@@ -7,7 +7,7 @@ import styles from './SiteFooter.module.css';
 
 export function SiteFooter() {
   const locale = useLocale();
-  const { credits, making } = useSiteText();
+  const { credits, making, privacy } = useSiteText();
   return (
     <footer className={styles['footer']}>
       <ExternalLink href="https://github.com/borjapazr">GitHub</ExternalLink>
@@ -15,6 +15,9 @@ export function SiteFooter() {
       <ExternalLink href="https://x.com/borjapazr">X</ExternalLink>
       <Link to="/$locale/making" params={{ locale }}>
         {making}
+      </Link>
+      <Link to="/$locale/privacy" params={{ locale }}>
+        {privacy}
       </Link>
       <p className="note">
         {credits}{' '}

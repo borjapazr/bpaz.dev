@@ -116,6 +116,12 @@
   transform: translateX(4px);
 }
 
+.keeps {
+  margin-block: 14px 4px;
+  color: var(--text-soft);
+  font-size: 14.5px;
+}
+
 .messages {
   display: flex;
   flex-direction: column;

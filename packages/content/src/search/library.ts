@@ -11,6 +11,7 @@ import {
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
 import { makingIds, makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
+import { privacyIds, privacyTexts } from '../privacy/index.ts';
 import { siteTexts } from '../site/index.ts';
 import { otherWords } from './other-words.ts';
 import type { Findable } from './search.ts';
@@ -73,6 +74,16 @@ function makingEntries(locale: Locale): Entry[] {
   }));
 }
 
+function privacyEntries(locale: Locale): Entry[] {
+  const { sections } = privacyTexts[locale];
+  return privacyIds.map((id) => ({
+    id: `privacy:${id}`,
+    title: sections[id].title,
+    text: sections[id].text,
+    href: toPublicPath(`/${locale}/privacy`),
+  }));
+}
+
 const withOtherWords = (entry: Entry, locale: Locale): Findable => ({
   ...entry,
   otherWords: otherWords[entry.id]?.[locale] ?? '',
@@ -85,6 +96,7 @@ export function libraryFor(locale: Locale, options: LibraryOptions): Findable[] 
     ...placeIds.map((id) => placeEntry(locale, id)),
     ...aboutEntries(locale),
     ...makingEntries(locale),
+    ...privacyEntries(locale),
   ].map((entry) => withOtherWords(entry, locale));
 }
 

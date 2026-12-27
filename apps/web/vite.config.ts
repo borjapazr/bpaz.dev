@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 
 import { compressWorld } from './build/compress-world.ts';
 import { cacheAndSecurity } from './src/shared/headers.ts';
-import { prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
+import { feeds, prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
 
 export default defineConfig({
   plugins: [
@@ -18,7 +18,10 @@ export default defineConfig({
         // It would add `/`, which is not a page
         autoStaticPathsDiscovery: false,
       },
-      pages: prerenderedPages.map((path) => ({ path })),
+      pages: [
+        ...prerenderedPages.map((path) => ({ path })),
+        ...feeds.map((path) => ({ path, sitemap: { exclude: true } })),
+      ],
       sitemap: { enabled: true, host: 'https://bpaz.dev' },
       importProtection: { behavior: 'error' },
     }),

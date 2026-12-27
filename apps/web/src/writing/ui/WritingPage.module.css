@@ -1,0 +1,41 @@
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.topics legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.topics button {
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.topics button:hover {
+  color: var(--ink);
+  background: var(--line);
+}
+
+.topics button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: underline 3px var(--sun);
+  text-underline-offset: 6px;
+}

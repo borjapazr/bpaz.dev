@@ -16,6 +16,7 @@ const sections: Record<Section, Localised<string>> = {
   about: { es: 'quien-soy', gl: 'quen-son', en: 'about' },
   world: { es: 'mundo', gl: 'mundo', en: 'world' },
   making: { es: 'como-esta-hecha', gl: 'como-esta-feita', en: 'how-it-is-made' },
+  privacy: { es: 'privacidad', gl: 'privacidade', en: 'privacy' },
 };
 
 function translate(

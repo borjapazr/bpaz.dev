@@ -12,6 +12,7 @@ import { articleSources } from '../../generated/article-sources.ts';
 import { findArticle, type LibraryOptions, listArticles } from '../articles/library.ts';
 import { makingIds, makingTexts, repository } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
+import { privacyIds, privacyTexts } from '../privacy/index.ts';
 import { profile } from '../profile/profile.ts';
 import { siteTexts } from '../site/index.ts';
 
@@ -44,6 +45,7 @@ function home(locale: Locale, options: LibraryOptions): string {
       link(navigation.writing, page(locale, '/writing')),
       link(siteTexts[locale].world.title, page(locale, '/world')),
       link(makingTexts[locale].title, page(locale, '/making')),
+      link(privacyTexts[locale].title, page(locale, '/privacy')),
     ]),
   );
 }
@@ -74,6 +76,15 @@ function making(locale: Locale): string {
     lead,
     ...makingIds.map((id) => `## ${sections[id].title}\n\n${sections[id].text}`),
     link(code, repository),
+  );
+}
+
+function privacy(locale: Locale): string {
+  const { title, lead, sections } = privacyTexts[locale];
+  return lines(
+    `# ${title}`,
+    lead,
+    ...privacyIds.map((id) => `## ${sections[id].title}\n\n${sections[id].text}`),
   );
 }
 
@@ -137,6 +148,8 @@ export function markdownOf(address: string, options: LibraryOptions): string | n
       return about(locale);
     case 'making':
       return making(locale);
+    case 'privacy':
+      return privacy(locale);
     case 'writing':
       return writing(locale, options);
     case 'world':
@@ -162,6 +175,7 @@ export function indexForAgents(options: LibraryOptions): string {
       `${link('Writing', markdown('/writing'))}: every article`,
       `${link('How it is made', markdown('/making'))}: the site itself, from the map to the assistant`,
       `${link('The world', markdown('/world'))}: the places of his miniature Galicia`,
+      `${link('Privacy', markdown('/privacy'))}: what happens with the data of a visitor`,
     ]),
     articles.length > 0 && '## Articles',
     articles.length > 0 &&

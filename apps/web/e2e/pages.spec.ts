@@ -11,7 +11,14 @@ async function accessibilityErrorsOf(page: Page): Promise<string[]> {
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
 }
 
-const pages = ['/es', '/gl/escritos', '/en/about', '/es/mundo/antenna', '/gl/como-esta-feita'];
+const pages = [
+  '/es',
+  '/gl/escritos',
+  '/en/about',
+  '/es/mundo/antenna',
+  '/gl/como-esta-feita',
+  '/en/privacy',
+];
 
 for (const path of pages) {
   test(`${path} has no accessibility errors (A11-01)`, async ({ page }) => {
