@@ -8,7 +8,7 @@ minimum_release_age = "7d"
 activate_aggressive = true
 
 [tools]
-node = "24.24.0"
+node = "26.15.1"
 pnpm = "12.30.1"
 # Blender's MCP server is a Python program
 uv = "0.14.0"

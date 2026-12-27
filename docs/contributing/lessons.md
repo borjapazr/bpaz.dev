@@ -72,6 +72,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The first page can take a second more in a test browser.** It looks for a proxy before connecting. Compare `connectStart` with the paint, not with zero.
 - **One more test browser is not free.** Without a graphics card each world uses eight cores. Two at a time.
 - **Hundreds of them are not free either, even one by one.** After a night of opening a browser with the graphics card for each picture, journeys began to fail at random and everything was slow. No process was to blame: the system itself was holding more than a hundred gigabytes of compressed memory, and only a restart gave them back. We cannot prove that it was the browsers, but it costs little to act as if it was: one browser for a whole round of pictures, and the complete journeys in CI. _When everything fails at once, look at the machine before looking at the code._
+- **An image that changes only its first line does not go up a major.** Dependabot moved the image to Node 26 alone and it broke: Corepack left Node in version 25. The version of Node lives in `mise.toml`, the two stages of the image and `@types/node`, and the four go up together.
+- **A hole in a tool is also a hole, but it is not the site's.** The eleven alerts of GitHub came from the documentation server and the command line of Mastra, which never leave the computer. `pnpm why -r` says it in a second. `overrides` closes them until who asks for the old version stops doing it.
 
 ## Performance
 
