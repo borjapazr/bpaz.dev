@@ -1,0 +1,37 @@
+apps/web/src/world/domain/run-and-rest.test.ts
+  s_92ffe1b6ef2284::t_b2181fa2c6fc61 1-21
+apps/web/src/world/domain/run-and-rest.ts
+  s_92ffe1b6ef2284::t_11f6ad1b2f1bce 1-26
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_2943a31ef34f3d 38
+apps/web/src/world/layers.ts
+  s_92ffe1b6ef2284::t_2d18cb746f2c11 8-9,17,19-20,22,24,26-30,33-40
+apps/web/src/world/scene/copita.ts
+  s_92ffe1b6ef2284::t_16c98c41d46360 1-81
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_f39dee0de77c2d 26-35,52-57,84
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_ad53a4f98b5b56 20,106-109,116-117,127-130,184-187,196-202
+apps/web/src/world/scene/sea.ts
+  s_92ffe1b6ef2284::t_38a964d01701d7 15,40,45,66-70,75-78,80,83,92,94
+apps/web/src/world/scene/waves.ts
+  s_92ffe1b6ef2284::t_fcc5f613441fba 1-72
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_cf4d1ebc40409c 37-38,87-88,147-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "89c486bda315a1465f31be45e1b6f8464bb2fc64",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
