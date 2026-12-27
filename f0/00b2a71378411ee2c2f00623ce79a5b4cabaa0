@@ -1,0 +1,23 @@
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_7616e45dc4606b 37-41,79
+docs/design/blender.md
+  s_92ffe1b6ef2284::t_605bd734aa3fdb 33,36
+docs/product/requirements/world.md
+  s_92ffe1b6ef2284::t_c8c6b6b6e67e04 32-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f000b2a71378411ee2c2f00623ce79a5b4cabaa0",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
