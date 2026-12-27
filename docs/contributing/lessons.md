@@ -167,6 +167,10 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The first touch of the general view was a jump.** The view of the phone was farther than the limit of the zoom, so the first movement pulled it back. Every view that the site chooses has to fit in the limits that the visitor has: there is a test for it.
 - **A straight cut looks like a mistake in the margins.** The text of the cards ended against the border, half a line inside and half outside. The padding was there, but at the end of a text that nobody had reached. It fades out now.
 
+## Cards
+
+- **Folded is a state to design, not what is left.** The card of the map was a whole column, and folded it was the same column with its text taken away: a wide empty bar, which in the guided visit cut a button in half. Its height was a number that somebody had measured once. Now what it says decides how high it is.
+
 ## Words
 
 - **His own résumé knew more than we did.** For weeks his path was four lines, and in two public documents of his there were three stages of Plexus, a team of six, a table of courses and a template with more than five hundred stars. Before writing about somebody, read everything that they have already written about themselves, also the old versions.

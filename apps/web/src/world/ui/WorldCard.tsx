@@ -10,10 +10,12 @@ interface WorldCardProps {
   readonly title: string;
   readonly isFolded: boolean;
   readonly onFold: (isFolded: boolean) => void;
+  /** The way back to the card of the whole map. */
+  readonly back?: ReactNode;
   readonly children: ReactNode;
   /** What stays in sight when the card is folded. */
   readonly footer?: ReactNode;
-  /** As high as what it says, and not the whole side of the screen. */
+  /** It leaves the map free under it, so the map does not have to step aside for all of it. */
   readonly isShort?: boolean;
 }
 
@@ -28,6 +30,7 @@ export function WorldCard({
   title,
   isFolded,
   onFold,
+  back = null,
   children,
   footer = null,
   isShort = false,
@@ -63,6 +66,7 @@ export function WorldCard({
           from.current = null;
         }}
       >
+        {isFolded ? null : back}
         <h1>{title}</h1>
         <button
           type="button"
@@ -75,7 +79,7 @@ export function WorldCard({
           <LineIcon name="fold" />
         </button>
       </header>
-      <div className={styles['body']} key={title} inert={isFolded}>
+      <div className={styles['body']} data-part="text" key={title} inert={isFolded}>
         {children}
       </div>
       {footer}

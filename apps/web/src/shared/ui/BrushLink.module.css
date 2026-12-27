@@ -100,6 +100,31 @@
   transform: translateX(5px);
 }
 
+/* Out of the world: the other side is the drawing, on its paper */
+.brush[data-way='out'] {
+  --drawing: url('/blueprint/way-out-light.avif');
+
+  color: var(--ink) !important;
+}
+
+:global(html[data-theme='dark']) .brush[data-way='out'] {
+  --drawing: url('/blueprint/way-out-dark.avif');
+}
+
+.brush[data-way='out'] .window {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--paper) 86%, transparent),
+      color-mix(in srgb, var(--paper) 62%, transparent)
+    ),
+    var(--drawing) 50% 50% / cover;
+}
+
+.brush[data-way='out'] .text {
+  text-shadow: 0 0 6px var(--paper);
+}
+
 /* In the bar of a phone the window is the icon, and the text goes under it like the others */
 @media (width <= 760px) {
   .brush[data-size='small'] {
@@ -121,6 +146,12 @@
     width: 46px;
     height: 28px;
     background: url('/blueprint/button.avif') 50% 42% / cover;
+  }
+
+  .brush[data-size='small'][data-way='out'] .window {
+    /* The lighthouse, close enough to know it */
+    background: var(--drawing) 25% 20% / 400%;
+    filter: contrast(1.9);
   }
 
   .brush[data-size='small'] .edge {

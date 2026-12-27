@@ -14,6 +14,8 @@ export const site: SiteText = {
     about: 'About',
     world: 'Enter my world',
     worldShort: 'My world',
+    back: 'Back to the site',
+    backShort: 'The site',
     language: 'Language',
     skip: 'Skip to content',
     newTab: 'opens in a new tab',
@@ -319,13 +321,14 @@ export const site: SiteText = {
     hint: 'Drag to move, zoom with the wheel or two fingers, and press any place.',
     hintTouch: 'Drag with one finger to move, zoom with two, and tap any place.',
     credential: {
-      title: (stamps, total) => `The credential: ${stamps} of ${total}`,
+      title: 'The credential',
       lead: 'Every place you visit leaves its stamp, as on the Camino. There is no order and no hurry. Three of them I will not tell you.',
       stamp: (name) => `Stamp: ${name}`,
       hidden: 'I will not tell you this one',
     },
+    some: (count, total) => `${count} of ${total}`,
     secrets: {
-      title: (found, total) => `Notebook of secrets: ${found} of ${total}`,
+      title: 'Notebook of secrets',
       found: (found, total) => `Secret\u00A0${found}\u00A0of\u00A0${total}.`,
     },
     tour: {

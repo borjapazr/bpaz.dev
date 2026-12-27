@@ -92,6 +92,7 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   });
   await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  await page.locator('summary', { hasText: 'Los sitios del mapa' }).click();
   await page
     .getByRole('navigation', { name: 'Los sitios del mapa' })
     .getByRole('link', { name: 'Vigo' })
@@ -101,6 +102,16 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
   expect(problems, browserName).toEqual([]);
+});
+
+test('the bar of the map leads back to the page where they were (NAV-15)', async ({ page }) => {
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/about');
+  await page.getByRole('link', { name: /Entrar en mi mundo|Mi mundo/ }).click();
+  await expect(page).toHaveURL(/\/es\/world$/);
+  await page.getByRole('link', { name: /Volver a la web|La web/ }).click();
+  await expect(page).toHaveURL(/\/es\/about$/);
 });
 
 // Apart from the one above: with no graphics card, each thing that moves the map takes seconds
@@ -159,11 +170,11 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   else await page.mouse.click(575, 85);
   await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
-  await page.getByText(/^Cuaderno de secretos: 1 de/).click();
+  await page.getByText('Cuaderno de secretos').click();
   const name = isMobile ? 'Cuatro bicis' : 'Las letras';
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Cuaderno de secretos' })).toContainText('1 de');
 });
 
 test('an old code, typed on the map, is a secret too (LIF-06)', async ({ page }) => {
@@ -178,7 +189,7 @@ test('an old code, typed on the map, is a secret too (LIF-06)', async ({ page })
   // eslint-disable-next-line no-await-in-loop
   for (const key of oldCode.split(' ')) await page.keyboard.press(key);
   await expect(page.getByText(/^\+30 vidas/)).toBeVisible();
-  await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Cuaderno de secretos' })).toContainText('1 de');
 });
 
 test('each place leaves its stamp on the credential, and stays there', async ({ page }) => {
@@ -188,11 +199,11 @@ test('each place leaves its stamp on the credential, and stays there', async ({ 
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   await expect(page.getByRole('img', { name: 'Sello: Santiago' })).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
-  await page.getByText(/^La credencial: 1 de/).click();
+  await page.locator('summary', { hasText: /La credencial\s*1 de/ }).click();
   await page.getByRole('link', { name: 'Sello: Santiago' }).click();
   await expect(page).toHaveURL(/\/es\/world\/santiago$/);
   await page.goto('/gl/world');
-  await expect(page.getByText(/^A credencial: 1 de/)).toBeVisible();
+  await expect(page.locator('summary', { hasText: /A credencial\s*1 de/ })).toBeVisible();
 });
 
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
