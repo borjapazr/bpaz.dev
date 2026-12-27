@@ -6,6 +6,7 @@ Scripts that prepare or check files. The apps never import them.
 | -------------------------------------- | -------------------------------------------------------------------------------- |
 | [`world`](world)                       | Makes the pieces of the map light enough for the web, and ready for Blender      |
 | [`pictures`](pictures)                 | Takes the pictures of the README and the one of shared links                     |
+| [`film`](film)                         | Films, plays and edits the [trailer](../docs/design/trailer.md)                  |
 | [`agents`](agents)                     | Proves that every MCP server answers and every skill is where agents look for it |
 | [`guard`](guard)                       | Stops private data before it gets into Git                                       |
 | [`lint-infra.sh`](lint-infra.sh)       | Workflows, images, server, scripts and links                                     |

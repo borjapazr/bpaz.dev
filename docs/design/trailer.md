@@ -1,61 +1,62 @@
 # Trailer
 
-A short film of the world, made with [Bloodshot](https://github.com/anomalyco/bloodshot), the code-first film studio by Anomaly, the makers of OpenCode. [B] Requirement `PRJ-03`.
+A film of one minute, with sound: [`docs/media/trailer.mp4`](../media/trailer.mp4). Filmed on the site itself and edited with [Bloodshot](https://github.com/anomalyco/bloodshot), the film studio in code by Anomaly, the makers of OpenCode. [B] Requirement `PRJ-03`.
 
-**There is a first one:** [`docs/media/trailer.mp4`](../media/trailer.mp4), 37 seconds, 720p, with sound. It is a cut of the proof made on sketch v18, which lasts 42 seconds and weighs 39 MB. It still shows the first LP45 and the first Inditex sign, and shots that wait for consent are not in it. The README shows a preview without sound, because GitHub does not play videos kept in the repository.
+The README shows a preview of 14 seconds without sound, because GitHub does not play the videos that are kept in a repository.
 
 ## What it is for
 
-- The share image and video of bpaz.dev, and the post that presents the site.
-- Trying cameras and rhythm before building them.
+- The post that presents the site, and whoever arrives at the repository.
+- Finding what the eye does not. The test of flashes found two things that were wrong on the site, and both are fixed there: see [what it taught us](#what-it-taught-us).
 
-## Script of the proof
+## The script
 
-Everything falls on a 120 BPM grid: every cut is on a beat.
+Everything falls on a grid of 120 beats a minute: a beat is half a second, a bar is two seconds, and every cut is on a beat. The words are the ones of the site.
 
-| Time | Shot                                                                       | Text                         |
-| ---- | -------------------------------------------------------------------------- | ---------------------------- |
-| 0.0  | The drawing spreads from the lighthouse                                    | Todo empieza por curiosidad. |
-| 3.5  | Five agents build Galicia. The lighthouse lights up at 9.0, with the music |                              |
-| 10.5 | The cathedral at sunset                                                    |                              |
-| 13.5 | Rande bridge                                                               |                              |
-| 21.0 | Plexus                                                                     | Lo que hago.                 |
-| 23.0 | Inditex, with the letters behind                                           |                              |
-| 25.5 | The fiesta                                                                 | Y lo que se me ocurre.       |
-| 28.5 | LP45 builds itself                                                         |                              |
-| 31.5 | Mr. Mars waves                                                             |                              |
-| 33.5 | The bikes cross the moon                                                   |                              |
-| 37.0 | The whole country, and the light goes round                                | bpaz.dev. Entra en mi mundo  |
+| Time | Shot                                                                                                                      | Words                       | Music                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------ |
+| 0.0  | The home page draws itself. The light looks for something, and somebody presses the button. Five agents build the country |                             | A harp and a pencil. It grows with each piece          |
+| 12.0 | The lighthouse lights up, in the same take                                                                                |                             | A breath, and then everybody                           |
+| 13.5 | The lighthouse at sunset                                                                                                  | Galicia en miniatura.       | The tune                                               |
+| 17.5 | The square of Santiago                                                                                                    |                             |                                                        |
+| 20.0 | Borja says hello, and Copita passes                                                                                       | La tierra cuenta quién soy. |                                                        |
+| 23.0 | The cows, in autumn                                                                                                       |                             |                                                        |
+| 25.5 | Three letters of the name fall                                                                                            |                             | They fall                                              |
+| 28.5 | The tail of a whale                                                                                                       | El mar, lo que escribo.     | The drum rests, the sea comes                          |
+| 32.0 | Somebody asks Jen what he did at Plexus                                                                                   |                             | Only the harp. The keys, and three notes for an answer |
+| 37.0 | The night falls on the whole country                                                                                      |                             | It goes up                                             |
+| 40.0 | LP45 builds itself                                                                                                        | Y lo que se me ocurre.      | The tune again, higher and with everybody              |
+| 43.0 | The fiesta                                                                                                                |                             |                                                        |
+| 45.5 | The tractor reaches 88                                                                                                    |                             | Fire                                                   |
+| 49.0 | Four bikes in front of the sun                                                                                            |                             | The bell of a bike                                     |
+| 54.0 | The whole country at night                                                                                                | bpaz.dev. Entra en mi mundo | An open chord, and the sea                             |
 
-## How the proof was made
+## How it is made
 
-1. **Shots** come from the sketch itself, frame by frame, with a fixed time step. The same script always gives the same pixels.
-2. **Music and sound are ours**, synthesised by a script: sea, chords, a soft pulse and the light of the lighthouse. No licence to clear.
-3. **Bloodshot edits**: a JSON project with cuts, markers and sound, that anyone can change by hand.
-4. **Bloodshot checks**: loudness at −16 LUFS and the flash safety test of WCAG 2.3.1. That test found that the camera passed too fast near the coast in the entrance of the site. It is fixed there too.
+`mise run film` does the four steps. They are in [`tools/film`](../../tools/film), and what they leave is in `art/build/film`, out of Git.
 
-## What we learnt about the tool
+1. **[`shoot.ts`](../../tools/film/shoot.ts) films the site**, frame by frame, with the script of [`shots.ts`](../../tools/film/shots.ts). The page has a clock, a date and a chance that are ours, so the same script always gives the same film, on a fast computer and on a slow one. The site does not know that it is on a set: the first shot is one take of the real page, with a real pointer. `--proof` takes three small pictures of each shot, to find the camera in seconds.
+2. **[`score.py`](../../tools/film/score.py) plays the music.** It is a muiñeira, in 6/8, with a tune of our own: harp, flute, pandeireta, bass and drum, all of them numbers. There is no licence to clear. Python and numpy come from Blender.
+3. **[`edit.ts`](../../tools/film/edit.ts) edits with Bloodshot**: it writes a project with the shots, the words letter by letter, the yellow line of the menu under them, a bit of contrast and the score, asks how loud it is, and renders. Anybody can open `trailer.json` and change it by hand.
+4. **[`publish.ts`](../../tools/film/publish.ts)** makes the copy of the repository, 18 MB at 1080p, and the preview.
 
-Version 0.1.1, 26 December 2026.
+Bloodshot is built from source, once, outside of the repository: `git clone`, `./scripts/bloodshot setup` as its [guide](https://github.com/anomalyco/bloodshot/blob/main/docs/setup.md) says, and its folder in `BLOODSHOT`. Version 0.1.1 is the one that works with these scripts. Titles and colour need it built: the binary that can be downloaded only cuts and exports.
 
-| Works with the standalone binary                                          | Needs a build from source                                                                |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Cuts, sound, fades, H.264 export, loudness, flash check, frame inspection | Titles, colour, grain and any effect: the Metal renderer is not in the standalone binary |
-|                                                                           | 3D scenes, path tracing and simulation: films are programs written in Blood              |
+## Before it goes out
 
-- It is days old and warns that everything will change before 1.0. **Pin the version.**
-- In the proof, titles were burnt into the shots beforehand.
-- The binary was installed in a temporary folder. Nothing was left on the system.
+- [x] No flash that WCAG 2.3.1 forbids: `bloodshot qa` finds none. It warns of small patches, such as the lights of the fiesta, far below the limit.
+- [x] −16 LUFS, and never above −1 dBTP. The test of sound complains about one thing, that the noise drops at 11.8 seconds. It is the breath before the light, and it is on purpose.
+- [x] No fact that the site does not say.
+- [x] Nobody and nowhere that waits for consent. The set closes the door to the layers that are only on one computer.
+- [x] No logo in the foreground. The signs of the companies are seen from far, as on the map.
+- [ ] Borja listens to it with headphones.
 
-## The real trailer
+## What it taught us
 
-After the Blender style test. It should be path traced: that is the point of using Bloodshot.
+- The end of the entrance went back too fast, and the white walls of the coast were flashes. Now it takes a second more, on the site too.
+- The flames of the tractor trembled too fast. Now they burn slower.
+- A page can be photographed before it is painted. Chrome has to be told to finish: `--run-all-compositor-stages-before-draw`.
 
-1. Build Bloodshot from source, with its pinned toolchain, in its own folder.
-2. Import the GLB files of the world. It reads glTF.
-3. Keep the script and the beat grid of the proof.
-4. Three hero shots path traced: lighthouse at dusk, the cathedral and the fiesta. The rest, captured from the site.
-5. Titles and colour inside Bloodshot.
-6. Versions: 40 s horizontal, 20 s vertical, and a 6 s loop with no sound.
+## Later
 
-**Accepted when** it passes the flash and loudness checks, no invented fact appears, everybody who appears agrees, and logos are cleared or removed.
+A vertical one of 20 seconds, for phones, with the same shots. `shots.ts` has them, and only the cameras change.

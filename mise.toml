@@ -83,3 +83,12 @@ run = [
   '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- close-ups 1200 96',
   "node tools/pictures/publish-home.ts",
 ]
+
+[tasks.film]
+description = "Films, plays, edits and publishes the trailer. It needs `pnpm dev`, ffmpeg and BLOODSHOT. See docs/design/trailer.md"
+run = [
+  "node tools/film/shoot.ts",
+  '"$BLENDER" --background --factory-startup --python-exit-code 1 --python tools/film/score.py -- art/build/film/score.wav',
+  "node tools/film/edit.ts",
+  "node tools/film/publish.ts",
+]

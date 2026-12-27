@@ -10,9 +10,12 @@ export const moments = {
   gather: 5.05,
   /** It lights up, and its light brings everything else. */
   ignite: 5.6,
-  /** The camera goes back with the light. */
+  /**
+   * The camera goes back with the light, and takes its time: faster than this, the white walls of the
+   * coast go by like flashes. The test of WCAG 2.3.1 saw it in the trailer.
+   */
   turnsBack: 5.86,
-  end: 8.2,
+  end: 9.4,
 } as const;
 
 /** What a piece takes to come down. */

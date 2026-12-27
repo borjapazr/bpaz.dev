@@ -39,11 +39,11 @@ Budgets in [Performance and loading](../../architecture/performance.md).
 
 ## Project
 
-| Id     | Requirement                                                                           | Accepted when                                               | Priority | From    | Sketch     |
-| ------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- | ------- | ---------- |
-| PRJ-01 | Monorepo, hexagonal, screaming architecture, vertical slices                          | A check stops forbidden imports                             | Must     | [B]     | –          |
-| PRJ-02 | Public repository, tidy and easy to maintain                                          |                                                             | Must     | [B]     | –          |
-| PRJ-03 | A trailer of the world, made with Bloodshot                                           | See [Trailer](../../design/trailer.md)                      | Should   | N124    | proof done |
-| PRJ-04 | Copita is remodelled in Blender                                                       |                                                             | Should   | N172    | noted      |
-| PRJ-06 | Every tool the project needs comes from mise, and it is written down as a requirement | One command prepares a new computer; CI uses the same tools | Must     | [B]     | –          |
-| PRJ-05 | Data attribution for OpenStreetMap and Terrain Tiles                                  | In the footer                                               | Must     | licence | ✓          |
+| Id     | Requirement                                                                           | Accepted when                                               | Priority | From    | Sketch |
+| ------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- | ------- | ------ |
+| PRJ-01 | Monorepo, hexagonal, screaming architecture, vertical slices                          | A check stops forbidden imports                             | Must     | [B]     | –      |
+| PRJ-02 | Public repository, tidy and easy to maintain                                          |                                                             | Must     | [B]     | –      |
+| PRJ-03 | A trailer of the world, made with Bloodshot                                           | See [Trailer](../../design/trailer.md)                      | Should   | N124    | ✓      |
+| PRJ-04 | Copita is remodelled in Blender                                                       |                                                             | Should   | N172    | noted  |
+| PRJ-06 | Every tool the project needs comes from mise, and it is written down as a requirement | One command prepares a new computer; CI uses the same tools | Must     | [B]     | –      |
+| PRJ-05 | Data attribution for OpenStreetMap and Terrain Tiles                                  | In the footer                                               | Must     | licence | ✓      |

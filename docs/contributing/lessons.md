@@ -4,7 +4,7 @@ Mistakes already paid for. **Read this before you start, and add yours in the sa
 
 How to write one: what happened in a sentence, why, and what to do from now on. If a check can catch it, write the check and say which one it is. A lesson that no longer applies is deleted.
 
-- [Building the website](#building-the-website) · [The world on the web](#the-world-on-the-web) · [Tools and this computer](#tools-and-the-computer) · [Performance](#performance) · [Looks](#looks) · [Movement](#movement) · [Working method](#working-method)
+- [Building the website](#building-the-website) · [The world on the web](#the-world-on-the-web) · [Tools and this computer](#tools-and-the-computer) · [Performance](#performance) · [Looks](#looks) · [Movement](#movement) · [Life](#life) · [Blender](#blender) · [Film](#film) · [Fingers](#fingers) · [Cards](#cards) · [Words](#words) · [Working method](#working-method)
 
 ## Building the website
 
@@ -174,6 +174,13 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 - **A picture from above is not a plan if something covers the page.** A piece went eight metres to the west because the card of the map moves what is looked at, and the lines of metres were drawn from the middle of the screen. A tree that was next to it said so. Measure from something whose place is known.
 - **Shade baked in the corners is for small faces.** A plaster wall is one face, its corners are its darkest points, and all of it came out brown. Big faces take a fifth of the shade that small ones do.
+
+## Film
+
+- **A film sees what an eye forgives.** The trailer went through a test of flashes and it failed twice, and both were faults of the site: the camera of the entrance ran past white walls, and some flames trembled six times in a second. Both are slower now, for everybody. _Pass the site through the tests of a film from time to time._
+- **Whoever films has to own the clock.** Frames, `performance.now`, dates, chance and animations: with the five in our hands, the same script gives the same pixels on any computer, and one take can last fourteen seconds. With one of them loose, December came into a summer evening.
+- **A proof has to be the same page, only smaller.** Half of the window was the phone layout, and what was framed there had nothing to do with the film. Now the window is the same and what changes is its density.
+- **What a set shows is public.** Working copies have layers that are only on one computer. The set closes the door to them before opening the page: it does not depend on who is filming remembering it.
 
 ## Fingers
 
