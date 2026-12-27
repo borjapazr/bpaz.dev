@@ -22,7 +22,7 @@ export interface Message {
   readonly surface?: Surface | undefined;
   /** What could be asked next. */
   readonly next?: readonly string[];
-  /** She is still at it, and `text` may be only what she is doing. */
+  /** She is still at it, and `text` is only what she is looking for, if it is known. */
   readonly isUnfinished?: boolean;
 }
 
@@ -80,7 +80,7 @@ export function useConversation(onAction: (action: Action, said: string | null) 
     setMood('thinking');
     const history = turnsIn(messages);
     say({ from: 'visitor', text: question });
-    const answerId = say({ from: 'jen', text: jen.thinking, isUnfinished: true });
+    const answerId = say({ from: 'jen', text: '', isUnfinished: true });
     const path = router.state.location.pathname;
     const { signal } = leaving.current;
     for await (const step of askJen({ question, locale, path, history }, signal)) {

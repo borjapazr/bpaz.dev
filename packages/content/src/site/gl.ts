@@ -423,7 +423,14 @@ export const site: SiteText = {
     hello: 'Ola, son Jen. Que che traio?',
     placeholder: 'Pregúntalle a Jen',
     send: 'Preguntar',
-    thinking: 'Vou mirar…',
+    thinking: [
+      'Vou mirar…',
+      'Revolvo no niño…',
+      'Algo brilla por aquí…',
+      'Miro enriba do hórreo…',
+      'Pregunto no furancho…',
+      'Está no fondo de todo. Un momento…',
+    ],
     nothing: 'Diso non teño nada gardado. Proba con outra palabra.',
     notMine: [
       'Iso queda fóra do meu niño: eu só sei desta web. Pregúntame por Borja, polo mapa ou polo que escribe.',

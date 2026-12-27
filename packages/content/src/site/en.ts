@@ -424,7 +424,14 @@ export const site: SiteText = {
     hello: 'Hi, I am Jen. What can I bring you?',
     placeholder: 'Ask Jen',
     send: 'Ask',
-    thinking: 'Let me look…',
+    thinking: [
+      'Let me look…',
+      'Going through my nest…',
+      'Something shines over here…',
+      'Looking on top of the hórreo…',
+      'Asking in the furancho…',
+      'It is at the very bottom. One moment…',
+    ],
     nothing: 'I have nothing about that. Try another word.',
     notMine: [
       'That is outside my nest: I only know about this site. Ask me about Borja, the map or what he writes.',

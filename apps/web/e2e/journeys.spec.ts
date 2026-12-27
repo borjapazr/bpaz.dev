@@ -240,6 +240,18 @@ test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
   await expect(page.getByText('Vamos.').filter({ visible: true })).toBeVisible();
 });
 
+test('while she looks, Jen says what she is doing, and then answers (AST-18)', async ({ page }) => {
+  const { promise: isReady, resolve: answer } = Promise.withResolvers<void>();
+  await answerWith(page, { text: 'En Gradiant.', citations: [] }, isReady);
+  await page.goto('/es');
+  await askJen(page, '¿qué hizo en su primer trabajo?');
+  const conversation = page.getByRole('dialog', { name: 'Jen, la urraca' });
+  await expect(conversation.getByText('Revuelvo en el nido…')).toBeVisible();
+  answer();
+  await expect(conversation.getByText('En Gradiant.')).toBeVisible();
+  await expect(conversation.getByText('Revuelvo en el nido…')).toHaveCount(0);
+});
+
 test('Jen remembers what was said, and it goes with the next question (AST-13)', async ({
   page,
 }) => {

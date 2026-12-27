@@ -9,6 +9,7 @@ import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { JenDrawing } from './JenDrawing.tsx';
 import { Magpie, type Mood } from './Magpie.tsx';
+import { Thinking } from './Thinking.tsx';
 import type { Message } from './use-conversation.ts';
 
 import styles from './ConversationPanel.module.css';
@@ -174,8 +175,8 @@ function Said({ message, onLeave, onAct }: SaidProps) {
   // When she has already told it, the sources are only where it comes from
   const isBrief = citations.every(({ excerpt }) => !excerpt);
   return (
-    <div className={styles['said']} data-from={from} data-unfinished={isUnfinished}>
-      <p>{text}</p>
+    <div className={styles['said']} data-from={from}>
+      {isUnfinished ? <Thinking key={text} clue={text} /> : <p>{text}</p>}
       {surface ? <JenDrawing surface={surface} onAct={onAct} /> : null}
       {citations.length > 0 ? (
         <ul className={styles['sources']} aria-label={jen.sources} data-brief={isBrief}>

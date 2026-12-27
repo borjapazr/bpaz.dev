@@ -207,7 +207,8 @@ export interface SiteText {
     readonly hello: string;
     readonly placeholder: string;
     readonly send: string;
-    readonly thinking: string;
+    /** What she does while the answer comes, one thing after another. The last one is for when it takes long. */
+    readonly thinking: readonly string[];
     readonly nothing: string;
     /** What she says to who asks for something that is not about the site. Never always the same. */
     readonly notMine: readonly string[];

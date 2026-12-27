@@ -142,10 +142,6 @@
   border-radius: 12px 12px 3px;
 }
 
-.said[data-unfinished='true'] {
-  color: var(--text-soft);
-}
-
 .sources {
   display: grid;
   gap: 8px;
