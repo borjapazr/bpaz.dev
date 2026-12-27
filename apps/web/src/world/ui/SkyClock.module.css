@@ -1,0 +1,191 @@
+.clock {
+  position: absolute;
+  inset: calc(100% + 15px) auto auto 50%;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px 1px 9px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 17px;
+  translate: -50%;
+}
+
+.clock:hover {
+  background: color-mix(in srgb, var(--paper-raised), var(--ink) 12%);
+}
+
+.clock svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Somebody has moved the hands */
+.clock[data-real='false']::after {
+  width: 7px;
+  height: 7px;
+  margin-inline-end: -2px;
+  background: var(--sun);
+  border-radius: 50%;
+  content: '';
+}
+
+.panel {
+  position: fixed;
+  inset: 284px auto auto 20px;
+  width: 326px;
+  max-width: calc(100vw - 20px);
+  margin: 0;
+  padding: 16px 20px 18px;
+  color: var(--text);
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.18s,
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1),
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+}
+
+.panel:popover-open {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .panel:popover-open {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.panel p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.hour {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.hour span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.hour strong {
+  color: var(--ink);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hour input {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  outline-offset: 3px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.hour input::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  background: var(--paper-raised);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  appearance: none;
+}
+
+.hour input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--paper-raised);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.panel fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.panel legend {
+  margin-block-end: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.panel fieldset button,
+.now {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 10px 5px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+  background: none;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+.panel fieldset button:hover,
+.panel fieldset button[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+
+.panel svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ink);
+}
+
+.now {
+  width: 100%;
+  margin-block-start: 12px;
+  color: var(--paper-raised);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.now svg {
+  color: inherit;
+}
+
+@media (width <= 760px), (height <= 520px) {
+  .clock {
+    inset-block-start: calc(100% + 11px);
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .panel {
+    inset: 158px 10px auto auto;
+  }
+}

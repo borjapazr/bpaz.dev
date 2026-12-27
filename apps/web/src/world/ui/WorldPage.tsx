@@ -1,5 +1,11 @@
 import { placeTexts, tours } from '@bpaz/content';
-import { type PlaceId, placeIds, writeTour } from '@bpaz/contracts';
+import {
+  type MomentOfDay,
+  type PlaceId,
+  placeIds,
+  type WeatherId,
+  writeTour,
+} from '@bpaz/contracts';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -9,13 +15,16 @@ import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
 import { farewell } from '../../shared/stage/farewell.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
+import { currentTheme, type Theme } from '../../shared/theme/theme.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
+import type { SkyNow } from '../scene/hours.ts';
 import type { World, WorldState } from '../scene/run-world.ts';
 import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
+import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
 import { WorldCard } from './WorldCard.tsx';
 
@@ -25,13 +34,19 @@ interface WorldPageProps {
   readonly place: PlaceId | undefined;
   /** The stops of the tour that the visitor is following, if there is one. */
   readonly tour: readonly PlaceId[] | null;
+  /** A sky that somebody has asked for in the address. */
+  readonly moment: MomentOfDay | undefined;
+  readonly weather: WeatherId | undefined;
 }
+
+/** The middle of the day and of the night: what each theme of the page asks for. */
+const hourOf = (theme: Theme) => (theme === 'dark' ? 23 : 13);
 
 /**
  * The world, with its text. The text is in the HTML from the start; the 3D arrives on top of it,
  * by layers, and nothing is lost if it never does.
  */
-export function WorldPage({ place, tour }: WorldPageProps) {
+export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
   const locale = useLocale();
   const navigate = useNavigate();
   const { world: text } = useSiteText();
@@ -45,6 +60,7 @@ export function WorldPage({ place, tour }: WorldPageProps) {
   const [isAway, setIsAway] = useState(place !== undefined);
   const firstPlace = useRef(place);
   const [isBuilding, setIsBuilding] = useState(false);
+  const [sky, setSky] = useState<SkyNow | null>(null);
   const builders = useRef<BuildersHandle>(null);
   const [visit, setVisit] = useState(0);
   const [wasBuilt, setWasBuilt] = useState(false);
@@ -114,6 +130,7 @@ export function WorldPage({ place, tour }: WorldPageProps) {
           instrument.current?.show(view);
           setIsAway(away);
         },
+        onSky: setSky,
         onState: (next) => {
           setState(next);
           if (next === 'failed') onBuilt();
@@ -123,6 +140,7 @@ export function WorldPage({ place, tour }: WorldPageProps) {
         building: isBuilt
           ? null
           : {
+              hour: hourOf(currentTheme()),
               drawing: stageDrawing,
               letters,
               onBuilders: (poses, flight) => {
@@ -153,6 +171,26 @@ export function WorldPage({ place, tour }: WorldPageProps) {
     world.current?.goTo(place);
   }, [place]);
 
+  const isHere = state === 'ready' || state === 'complete';
+  useEffect(() => {
+    if (!isHere || (!moment && !weather)) return;
+    world.current?.chooseSky({
+      ...(moment ? { moment } : {}),
+      ...(weather ? { weather } : {}),
+    });
+  }, [isHere, moment, weather]);
+
+  useEffect(() => {
+    // Who asks for a dark page here is asking for the night, and the other way round
+    const theme = new MutationObserver(() => {
+      world.current?.chooseSky({ hour: hourOf(currentTheme()) });
+    });
+    theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    return () => {
+      theme.disconnect();
+    };
+  }, []);
+
   useEffect(() => {
     if (!card.current) return;
     // While the card folds, the map follows it step by step
@@ -168,7 +206,8 @@ export function WorldPage({ place, tour }: WorldPageProps) {
   useEffect(() => {
     const leave = (event: KeyboardEvent) => {
       const isWriting = event.target instanceof HTMLInputElement && event.target.type !== 'range';
-      if (event.defaultPrevented || isWriting || document.querySelector('dialog[open]')) return;
+      const isBusy = document.querySelector('dialog[open], :popover-open') !== null;
+      if (event.defaultPrevented || isWriting || isBusy) return;
       if (event.key !== 'Escape' && event.key !== '0') return;
       if (document.documentElement.dataset['entrance']) world.current?.skip();
       else goToOverview();
@@ -213,6 +252,9 @@ export function WorldPage({ place, tour }: WorldPageProps) {
           onPlace={open}
           onOverview={goToOverview}
         />
+        {sky ? (
+          <SkyClock now={sky} onChoose={(choice) => world.current?.chooseSky(choice)} />
+        ) : null}
       </div>
       <WorldCard
         ref={card}

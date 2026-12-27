@@ -120,6 +120,16 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
     await page.getByRole('button', { name: 'Vista general' }).click();
     await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
   });
+  await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
+    const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
+    await clock.click();
+    await page.getByRole('button', { name: 'Lluvia' }).click();
+    await expect(clock).toHaveAccessibleName(/Lluvia$/);
+    await page.getByRole('button', { name: 'Volver a ahora' }).click();
+    await expect(page.getByRole('button', { name: 'Volver a ahora' })).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/es\/mundo$/);
+  });
   expect(problems, browserName).toEqual([]);
 });
 
