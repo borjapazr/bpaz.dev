@@ -1,0 +1,182 @@
+import type { FestivalId } from '@bpaz/contracts';
+import type { Group, Scene } from 'three';
+
+import type { HeightMap } from '../domain/height-map.ts';
+import { galicianTime } from '../domain/hours.ts';
+import type { Buoy } from '../domain/life/buoys.ts';
+import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
+import { createBuoys } from './buoys.ts';
+import { createFestival } from './festivals/create-festival.ts';
+import { createFields, type Fields } from './fields.ts';
+import type { Hours } from './hours.ts';
+import { createLife, type Life } from './life/create-life.ts';
+import type { Moving } from './life/moving.ts';
+import type { Mood } from './moods.ts';
+
+/** When each time of the year looks its best. */
+const bestHour: Readonly<Record<FestivalId, number>> = {
+  carnival: 12.5,
+  'san-juan': 23.4,
+  corn: 19.5,
+  'grape-harvest': 11,
+  samain: 20.5,
+  magosto: 19.5,
+  christmas: 21,
+};
+
+interface Options {
+  readonly scene: Scene;
+  readonly ground: HeightMap;
+  readonly hours: Hours;
+  readonly buoys: readonly Buoy[];
+  readonly calm: boolean;
+  /** Too slow to show anything that moves. */
+  readonly isOverwhelmed: () => boolean;
+  /** Something has come or gone: the light, the shadows and the picture are old. */
+  readonly onArrival: () => void;
+}
+
+/** Layers that somebody lives on. */
+export interface Homes {
+  readonly vines: Group | null;
+  readonly turbines: Group | null;
+}
+
+export interface Inhabitants {
+  /** What is on the map today, or on the day that somebody has asked for. */
+  readonly festival: FestivalId | null;
+  /** The articles, once they are on the water. */
+  readonly afloat: readonly Buoy[];
+  /** The map is complete, and there is ground to stand on. */
+  come(homes: Homes): void;
+  /** To the day of a festival, at its best hour. With null, back to the one that it is. */
+  goToDay(festival: FestivalId | null): void;
+  paint(mood: Mood): void;
+  move(elapsed: number, seconds: number): void;
+  /** The corn is on its way from one season to another. */
+  readonly isGrowing: boolean;
+  leave(): void;
+}
+
+/**
+ * Who lives on the map: the articles afloat, the fields, the festival of the day and everything that
+ * moves on its own. They come when the last layer is here, each one by itself, and the map is still a
+ * map without any of them.
+ */
+export function createInhabitants({
+  scene,
+  ground,
+  hours,
+  buoys,
+  calm,
+  isOverwhelmed,
+  onArrival,
+}: Options): Inhabitants {
+  const { day } = galicianTime(new Date());
+  const today = festivalOn(day);
+  const festivals = new Map<FestivalId, Promise<Moving>>();
+  let sea: Moving | null = null;
+  let fields: Fields | null = null;
+  let life: Life | null = null;
+  let celebrated: Moving | null = null;
+  let celebrating: FestivalId | null = null;
+  /** The one that somebody wants to see, whatever day it is. */
+  let asked: FestivalId | null = null;
+  let isTime = false;
+  let hasLeft = false;
+
+  /** Nobody is missed: whoever does not arrive leaves a line for who looks for the reason. */
+  async function bring(who: string, arrive: () => Promise<void>): Promise<void> {
+    try {
+      await arrive();
+      if (!hasLeft) onArrival();
+    } catch (error) {
+      console.warn(`The map goes on without ${who}`, error);
+    }
+  }
+
+  function settle(one: Moving): void {
+    if (hasLeft) return;
+    one.paint(hours.mood);
+    for (const object of one.objects) scene.add(object);
+  }
+
+  const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
+
+  async function celebrate(): Promise<void> {
+    const id = asked ?? today;
+    if (id === celebrating) return;
+    celebrating = id;
+    for (const object of celebrated?.objects ?? []) scene.remove(object);
+    celebrated = null;
+    onArrival();
+    if (!id) return;
+    await bring(id, async () => {
+      const coming = festivals.get(id) ?? createFestival(id, ground);
+      festivals.set(id, coming);
+      try {
+        const next = await coming;
+        // Somebody may have asked for another one meanwhile
+        if (id !== celebrating) return;
+        celebrated = next;
+        settle(next);
+      } catch (error) {
+        festivals.delete(id);
+        celebrating = null;
+        throw error;
+      }
+    });
+  }
+
+  return {
+    get festival() {
+      return celebrating;
+    },
+    get afloat() {
+      return sea ? buoys : [];
+    },
+    get isGrowing() {
+      return fields?.isGrowing ?? false;
+    },
+    come({ vines, turbines }) {
+      isTime = true;
+      const isStill = calm || isOverwhelmed();
+      // The articles are content: they are there also when nothing moves
+      void bring('its buoys', async () => {
+        sea = await createBuoys(buoys, isStill);
+        settle(sea);
+      });
+      void bring('its crops', async () => {
+        fields = await createFields(vines, isStill);
+        fields.goTo(dayOnTheMap());
+        settle(fields);
+      });
+      void celebrate();
+      if (isStill) return;
+      void bring('its traffic', async () => {
+        life = await createLife(scene, turbines);
+        life.paint(hours.mood);
+      });
+    },
+    goToDay(festival) {
+      if (festival === asked) return;
+      asked = festival;
+      hours.choose(
+        festival
+          ? { hour: bestHour[festival], weather: 'clear', day: dayFor(festival, day) }
+          : { hour: null, weather: null, day: null },
+      );
+      fields?.goTo(dayOnTheMap());
+      if (isTime) void celebrate();
+    },
+    paint(mood) {
+      for (const one of [sea, fields, life, celebrated]) one?.paint(mood);
+    },
+    move(elapsed, seconds) {
+      for (const one of [sea, fields, life, celebrated]) one?.move(elapsed, seconds);
+    },
+    leave() {
+      hasLeft = true;
+    },
+  };
+}

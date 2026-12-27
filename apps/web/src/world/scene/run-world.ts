@@ -25,24 +25,18 @@ import { distanceOf } from '../domain/dial.ts';
 import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
 import { createHeightMap } from '../domain/height-map.ts';
-import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { createPace } from '../domain/pace.ts';
-import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
 import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
-import { createBuoys } from './buoys.ts';
 import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
-import { createFestival } from './festivals/create-festival.ts';
-import { createFields, type Fields } from './fields.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
 import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
-import { createLife, type Life } from './life/create-life.ts';
-import type { Moving } from './life/moving.ts';
+import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
@@ -147,16 +141,6 @@ const noWorld: World = {
 
 /** With this much room, the general view goes from the last buoy to the campus of Vigo. */
 const roomForTheCountry = 1.34;
-/** When each festival looks its best. */
-const bestHour: Readonly<Record<FestivalId, number>> = {
-  carnival: 12.5,
-  'san-juan': 23.4,
-  corn: 19.5,
-  'grape-harvest': 11,
-  samain: 20.5,
-  magosto: 19.5,
-  christmas: 21,
-};
 const secondsToLand = 1.3;
 const heightOfArrival = 16;
 
@@ -229,9 +213,7 @@ export function runWorld({
       {
         paint(mood) {
           paintStreetLight(mood);
-          life?.paint(mood);
-          afloat?.paint(mood);
-          celebrated?.paint(mood);
+          inhabitants?.paint(mood);
           borja?.paint(mood);
         },
       },
@@ -308,7 +290,7 @@ export function runWorld({
     camera,
     halo,
     tops,
-    buoys: () => (afloat ? buoys : []),
+    buoys: () => inhabitants?.afloat ?? [],
     isQuiet: () => complete && !calm && !isAtPlace && !entrance && !document.hidden,
     free: () => ({
       right: canvas.clientWidth - covered.right,
@@ -324,102 +306,11 @@ export function runWorld({
   let borja: Borja | null = null;
   let lp45: Lp45 | null = null;
 
-  /** The articles are content: they are there also when nothing moves. */
-  let afloat: Moving | null = null;
-  async function bringBuoys(): Promise<void> {
-    try {
-      afloat = await createBuoys(buoys, calm || pace.overwhelmed);
-      if (stopped) return;
-      afloat.paint(hours.mood);
-      scene.add(...afloat.objects);
-      changed = true;
-    } catch (error) {
-      console.warn('The sea has no buoys', error);
-    }
-  }
-
-  /** What the year brings: the festival of today, or the one that somebody has asked for. */
-  const { day } = galicianTime(new Date());
-  const today = festivalOn(day);
-  const festivals = new Map<FestivalId, Promise<Moving>>();
-  let celebrated: Moving | null = null;
-  let celebrating: FestivalId | null = null;
-  /** The one that somebody wants to see, whatever day it is. */
-  let asked: FestivalId | null = null;
-  async function celebrate(id: FestivalId | null): Promise<void> {
-    if (id === celebrating) return;
-    celebrating = id;
-    for (const object of celebrated?.objects ?? []) scene.remove(object);
-    celebrated = null;
-    paint();
-    if (!id) return;
-    try {
-      const coming = festivals.get(id) ?? createFestival(id, ground);
-      festivals.set(id, coming);
-      const next = await coming;
-      // Somebody may have asked for another one meanwhile
-      if (stopped || id !== celebrating) return;
-      celebrated = next;
-      next.paint(hours.mood);
-      for (const object of next.objects) scene.add(object);
-      paint();
-    } catch (error) {
-      festivals.delete(id);
-      celebrating = null;
-      console.warn(`Without ${id}`, error);
-    }
-  }
-  /** The corn and the vines, as they are on that day of the year. */
-  let fields: Fields | null = null;
-  let natureLayer: Group | null = null;
-  const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
-  async function bringFields(): Promise<void> {
-    try {
-      fields = await createFields(natureLayer, calm || pace.overwhelmed);
-      if (stopped) return;
-      fields.goTo(dayOnTheMap());
-      scene.add(...fields.objects);
-      paint();
-    } catch (error) {
-      console.warn('The fields stay as they were', error);
-    }
-  }
-
-  /** Another day, at its best hour. With null, back to the one of today. */
-  function goToDay(festival: FestivalId | null): void {
-    if (festival === asked) return;
-    asked = festival;
-    hours.choose(
-      festival
-        ? { hour: bestHour[festival], weather: 'clear', day: dayFor(festival, day) }
-        : { hour: null, weather: null, day: null },
-    );
-    fields?.goTo(dayOnTheMap());
-    // Before that there is no ground to stand on
-    if (complete) void celebrate(asked ?? today);
-  }
-  goToDay(dayOf(goal));
-
-  /** Cars, boats and everything that moves on its own. It comes when the map is complete. */
-  let life: Life | null = null;
-  let turbinesLayer: Group | null = null;
-  async function bringLife(): Promise<void> {
-    // Who asks for less movement, or cannot see it step by step, has a still map
-    if (calm || pace.overwhelmed) return;
-    try {
-      life = await createLife(scene, turbinesLayer);
-      life.paint(hours.mood);
-    } catch (error) {
-      console.warn('The map stays still', error);
-    }
-  }
-
-  function bringTheRest(): void {
-    void bringBuoys();
-    void bringLife();
-    void bringFields();
-    void celebrate(asked ?? today);
-  }
+  /** Who lives on the map, and comes when it is complete. */
+  let inhabitants: Inhabitants | null = null;
+  /** Layers where some of them live. */
+  let vines: Group | null = null;
+  let turbines: Group | null = null;
 
   const pace = createPace(Math.min(2, devicePixelRatio || 1));
   let changed = true;
@@ -432,6 +323,17 @@ export function runWorld({
     hours.repaint();
     for (const { group, only } of timed) group.visible = (only === 'night') === isNight();
   }
+
+  inhabitants = createInhabitants({
+    scene,
+    ground,
+    hours,
+    buoys,
+    calm,
+    isOverwhelmed: () => pace.overwhelmed,
+    onArrival: paint,
+  });
+  inhabitants.goToDay(dayOf(goal));
 
   /** What matters goes in the middle of what nothing covers. */
   function centre(): void {
@@ -482,7 +384,7 @@ export function runWorld({
     changed = true;
     tell();
     building?.onBuilt();
-    if (complete) bringTheRest();
+    if (complete) inhabitants?.come({ vines, turbines });
   }
 
   const landing: { group: Group; seconds: number }[] = [];
@@ -560,13 +462,11 @@ export function runWorld({
       beam.move(seconds);
       rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
       sea.move(seconds);
-      life?.move(Math.min(0.1, passed), seconds);
-      afloat?.move(Math.min(0.1, passed), seconds);
-      celebrated?.move(Math.min(0.1, passed), seconds);
-      if (fields?.isGrowing) {
-        fields.move(Math.min(0.1, passed), seconds);
+      const wasGrowing = inhabitants?.isGrowing ?? false;
+      inhabitants?.move(Math.min(0.1, passed), seconds);
+      if (wasGrowing) {
         changed = true;
-        if (!fields.isGrowing) shadowsAreOld = true;
+        shadowsAreOld ||= !inhabitants?.isGrowing;
       }
       copita?.run(seconds);
       borja?.live(Math.min(0.1, passed), seconds, camera.position);
@@ -610,8 +510,8 @@ export function runWorld({
     }
     scene.add(group);
     if (file === 'ground') measure(group, ground);
-    if (file === 'antenna') turbinesLayer = group;
-    if (file === 'nature') natureLayer = group;
+    if (file === 'antenna') turbines = group;
+    if (file === 'nature') vines = group;
     if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') measure(group, tops);
     paint();
   }
@@ -649,7 +549,7 @@ export function runWorld({
     // The shadows that were waiting for the last piece
     changed = true;
     onState('complete');
-    if (!entrance) bringTheRest();
+    if (!entrance) inhabitants?.come({ vines, turbines });
   })();
 
   let hearing: Hearing | null = null;
@@ -665,7 +565,7 @@ export function runWorld({
         rain: mood.rain,
         wind: mood.wind,
         mist: mood.mist,
-        festival: celebrating,
+        festival: inhabitants?.festival ?? null,
       },
     };
   }
@@ -702,7 +602,7 @@ export function runWorld({
     goTo(next) {
       if (entrance) finishEntrance();
       isAtPlace = next !== undefined;
-      goToDay(dayOf(next));
+      inhabitants?.goToDay(dayOf(next));
       if (next) {
         before ??= helm.view;
         helm.flyTo(viewFor(next));
@@ -713,7 +613,7 @@ export function runWorld({
     },
     goToOverview() {
       isAtPlace = false;
-      goToDay(null);
+      inhabitants?.goToDay(null);
       before = null;
       helm.flyTo(viewFor(undefined));
     },
@@ -732,6 +632,7 @@ export function runWorld({
     },
     stop() {
       stopped = true;
+      inhabitants?.leave();
       hearing?.stop();
       entrance?.finish();
       renderer.setAnimationLoop(null);
