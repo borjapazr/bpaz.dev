@@ -1,8 +1,6 @@
-import { beamTouches, type Light, poolEdge } from './domain/light.ts';
-import type { Point } from './domain/sheet.ts';
-import { dotsIn, solid } from './domain/stipple.ts';
+import type { Light } from './domain/light.ts';
 import type { Placement } from './domain/view.ts';
-import type { LinePaper } from './draw-lines.ts';
+import { fragmentShader, mostPictures, vertexShader } from './light-shader.ts';
 
 /** A piece of the coloured world, with the place it takes on the sheet. */
 export interface Picture {
@@ -13,139 +11,159 @@ export interface Picture {
   readonly height: number;
 }
 
-const beamWidths = [1, 0.9, 0.8, 0.68, 0.54] as const;
-
-/**
- * Paints the light on its own canvas. The circle where it lands shows the coloured world, and on the
- * way there the drawing turns into it dot by dot: next to the lantern there is only warm light. `from` is where the paper of the
- * page ends: a beam that came out on its other side would be a stain on the margin.
- */
-export function drawLight(
-  paper: LinePaper,
-  light: Light,
-  placement: Placement,
-  pictures: readonly Picture[],
-  strength: number,
-  seconds: number,
-  from: number,
-): void {
-  const { context, width, height, density } = paper;
-  context.setTransform(density, 0, 0, density, 0, 0);
-  context.clearRect(0, 0, width, height);
-  if (strength <= 0.01) return;
-  context.save();
-  context.beginPath();
-  context.rect(from, 0, width - from, height);
-  context.clip();
-
-  const showsWorld = pictures.length > 0;
-  if (showsWorld) paintWorld(paper, light, placement, pictures, strength, seconds);
-  paintBeam(context, light, strength, showsWorld);
-  context.restore();
+interface Scene {
+  readonly light: Light;
+  readonly placement: Placement;
+  readonly pictures: readonly Picture[];
+  /** From 0, off, to 1. */
+  readonly strength: number;
+  readonly seconds: number;
+  /** Where the paper of the page ends: a light that came out on its other side would be a stain. */
+  readonly from: number;
 }
 
-/** What the light opens, in black. The world is seen through it. */
-const mask = { canvas: null as OffscreenCanvas | null };
-/** The dots are round anyway: with this they are, and cost half. */
-const maskDensity = 1.5;
-
-function maskOf(width: number, height: number): OffscreenCanvasRenderingContext2D | null {
-  mask.canvas ??= new OffscreenCanvas(1, 1);
-  const [wide, high] = [Math.round(width * maskDensity), Math.round(height * maskDensity)];
-  if (mask.canvas.width !== wide || mask.canvas.height !== high) {
-    Object.assign(mask.canvas, { width: wide, height: high });
-  }
-  return mask.canvas.getContext('2d');
+/** The light on its own canvas. */
+export interface LightPainter {
+  resize(width: number, height: number, density: number): void;
+  /** The colours of the page: they change with its theme. */
+  dress(): void;
+  draw(scene: Scene): void;
 }
 
-/** From the lantern to the farthest edge of the circle: nothing else has to be painted. */
-function frameOf({ source, pool, radius }: Light) {
-  const reach = radius * 1.25;
-  return {
-    left: Math.min(source.x, pool.x - reach),
-    top: Math.min(source.y, pool.y - reach),
-    right: Math.max(source.x, pool.x + reach),
-    bottom: Math.max(source.y, pool.y + reach),
+/** Null when there is no graphics card to ask: the drawing is complete without its light. */
+export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | null {
+  const gl = canvas.getContext('webgl2', { antialias: false, depth: false, stencil: false });
+  const program = gl && build(gl);
+  if (!gl || !program) return null;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(gl.getAttribLocation(program, 'corner'));
+  gl.vertexAttribPointer(gl.getAttribLocation(program, 'corner'), 2, gl.FLOAT, false, 0, 0);
+
+  const at = (name: string) => gl.getUniformLocation(program, name);
+  const uniforms = {
+    screen: at('screen'),
+    density: at('density'),
+    seconds: at('seconds'),
+    strength: at('strength'),
+    source: at('source'),
+    pool: at('pool'),
+    paper: at('paper'),
+    sun: at('sun'),
+    ink: at('ink'),
+    places: at('places'),
   };
+  gl.uniform1iv(
+    at('pictures'),
+    Array.from({ length: mostPictures }, (_, index) => index),
+  );
+  const textures = new Map<ImageBitmap, WebGLTexture>();
+  const places = new Float32Array(mostPictures * 4);
+  let size = { width: 0, height: 0, density: 1 };
+  let isClean = true;
+
+  function hang({ image }: Picture, index: number): void {
+    if (!gl) return;
+    gl.activeTexture(gl.TEXTURE0 + index);
+    const known = textures.get(image);
+    const texture = known ?? gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    if (known) return;
+    textures.set(image, texture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+
+  const painter: LightPainter = {
+    resize(width, height, density) {
+      size = { width, height, density };
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uniforms.screen, width, height);
+      gl.uniform1f(uniforms.density, density);
+      isClean = true;
+    },
+    dress() {
+      const style = getComputedStyle(document.documentElement);
+      for (const name of ['paper', 'sun', 'ink'] as const) {
+        gl.uniform3fv(uniforms[name], colourOf(style.getPropertyValue(`--${name}`)));
+      }
+    },
+    draw({ light, placement, pictures, strength, seconds, from }) {
+      const isOut = strength <= 0.01 || pictures.length === 0;
+      if (isOut && isClean) return;
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      isClean = isOut;
+      if (isOut) return;
+      const { source, pool, radius } = light;
+      // From the lantern to the farthest edge: nothing else has to be calculated
+      const reach = radius * 1.12;
+      const left = Math.max(from, 0, Math.min(source.x - 4, pool.x - reach));
+      const right = Math.min(size.width, Math.max(source.x + 4, pool.x + reach));
+      const top = Math.max(0, Math.min(source.y - 4, pool.y - reach));
+      const bottom = Math.min(size.height, Math.max(source.y + 4, pool.y + reach));
+      if (right <= left || bottom <= top) return;
+      const pixels = (value: number) => Math.round(value * size.density);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(
+        pixels(left),
+        pixels(size.height - bottom),
+        pixels(right - left),
+        pixels(bottom - top),
+      );
+      places.fill(0);
+      for (const [index, picture] of pictures.slice(-mostPictures).entries()) {
+        hang(picture, index);
+        const { scale } = placement;
+        places.set(
+          [
+            placement.x + picture.x * scale,
+            placement.y + picture.y * scale,
+            picture.width * scale,
+            picture.height * scale,
+          ],
+          index * 4,
+        );
+      }
+      gl.uniform4fv(uniforms.places, places);
+      gl.uniform2f(uniforms.source, source.x, source.y);
+      gl.uniform3f(uniforms.pool, pool.x, pool.y, radius);
+      gl.uniform1f(uniforms.seconds, seconds);
+      gl.uniform1f(uniforms.strength, strength);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+  };
+  painter.dress();
+  return painter;
 }
 
-function paintWorld(
-  { context, width, height }: LinePaper,
-  light: Light,
-  placement: Placement,
-  pictures: readonly Picture[],
-  strength: number,
-  seconds: number,
-): void {
-  const holes = maskOf(width, height);
-  if (!holes) return;
-  holes.setTransform(maskDensity, 0, 0, maskDensity, 0, 0);
-  holes.clearRect(0, 0, width, height);
-  holes.beginPath();
-  for (const { x, y, radius } of dotsIn(light, placement, { width, height }, strength)) {
-    holes.moveTo(x + radius, y);
-    holes.arc(x, y, radius, 0, Math.PI * 2);
+function build(gl: WebGL2RenderingContext): WebGLProgram | null {
+  const program = gl.createProgram();
+  for (const [kind, source] of [
+    [gl.VERTEX_SHADER, vertexShader],
+    [gl.FRAGMENT_SHADER, fragmentShader],
+  ] as const) {
+    const shader = gl.createShader(kind);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
   }
-  // The heart of the circle opens at once, when most of the dots are there
-  const heart = light.radius * solid * Math.min(1, Math.max(0, (strength - 0.35) / 0.5));
-  for (const [index, point] of poolEdge({ ...light, radius: heart }, seconds).entries()) {
-    if (index === 0) holes.moveTo(point.x, point.y);
-    else holes.lineTo(point.x, point.y);
-  }
-  holes.closePath();
-  holes.fill();
-
-  const { left, top, right, bottom } = frameOf(light);
-  context.save();
-  context.beginPath();
-  context.rect(left, top, right - left, bottom - top);
-  context.clip();
-  for (const { image, x, y, width: wide, height: high } of pictures) {
-    context.drawImage(
-      image,
-      placement.x + x * placement.scale,
-      placement.y + y * placement.scale,
-      wide * placement.scale,
-      high * placement.scale,
-    );
-  }
-  context.restore();
-  context.globalCompositeOperation = 'destination-in';
-  context.drawImage(holes.canvas, 0, 0, width, height);
-  context.globalCompositeOperation = 'source-over';
+  gl.linkProgram(program);
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+  console.warn('The lighthouse stays off', gl.getProgramInfoLog(program));
+  return null;
 }
 
-function paintBeam(
-  context: CanvasRenderingContext2D,
-  light: Light,
-  strength: number,
-  withPool: boolean,
-): void {
-  const touches = beamTouches(light);
-  if (!touches) return;
-  const { source, pool } = light;
-  const glow = context.createLinearGradient(source.x, source.y, pool.x, pool.y);
-  glow.addColorStop(0, `rgb(255 205 46 / ${0.17 * strength})`);
-  glow.addColorStop(withPool ? 0.72 : 1, `rgb(255 205 46 / ${0.07 * strength})`);
-  glow.addColorStop(1, 'rgb(255 205 46 / 0)');
-  // Behind what is already painted: the light never tints the world that it reveals
-  context.globalCompositeOperation = 'destination-over';
-  context.fillStyle = glow;
-  // Several beams, one inside another: the sides fade instead of being cut with a knife
-  const middle = { x: (touches[0].x + touches[1].x) / 2, y: (touches[0].y + touches[1].y) / 2 };
-  for (const width of beamWidths) {
-    const side = (touch: Point): Point => ({
-      x: middle.x + (touch.x - middle.x) * width,
-      y: middle.y + (touch.y - middle.y) * width,
-    });
-    const [left, right] = [side(touches[0]), side(touches[1])];
-    context.beginPath();
-    context.moveTo(source.x, source.y);
-    context.lineTo(left.x, left.y);
-    context.lineTo(pool.x, pool.y);
-    context.lineTo(right.x, right.y);
-    context.closePath();
-    context.fill();
-  }
-  context.globalCompositeOperation = 'source-over';
+/** `#rrggbb` as three numbers from 0 to 1. */
+function colourOf(hex: string): [number, number, number] {
+  const value = Number.parseInt(hex.trim().slice(1), 16);
+  return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
