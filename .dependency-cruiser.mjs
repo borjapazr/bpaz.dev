@@ -56,7 +56,9 @@ export default {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['routeTree\\.gen\\.ts$', '\\.output/', '/generated/'] },
+    exclude: {
+      path: ['routeTree\\.gen\\.ts$', '\\.output/', '\\.mastra/', '/dist/', '/generated/'],
+    },
     tsPreCompilationDeps: 'specify',
     enhancedResolveOptions: { exportsFields: ['exports'], conditionNames: ['import', 'types'] },
   },

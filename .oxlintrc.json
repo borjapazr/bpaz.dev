@@ -41,7 +41,7 @@
   },
   "overrides": [
     {
-      "files": ["tools/**", "**/*.config.ts"],
+      "files": ["tools/**", "**/evals/main.ts", "**/*.config.ts"],
       "rules": {
         "eslint/no-console": "off",
         "eslint/no-await-in-loop": "off"

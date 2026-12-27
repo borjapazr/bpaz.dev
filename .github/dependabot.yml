@@ -18,6 +18,7 @@ updates:
     groups:
       actions: { patterns: ['*'] }
   - package-ecosystem: docker
-    directories: [/infra]
+    directory: /infra
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     commit-message: { prefix: 'build(deps)' }

@@ -1,6 +1,9 @@
 #!/bin/sh
 # Keys are not read, not even by mistake
-file=$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).tool_input?.file_path??""))')
+set -eu
+
+file=$(node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).tool_input?.file_path ?? ""')
+
 case "$file" in
   *.env.example) exit 0 ;;
   *.env | *.env.* | *.pem | */.npmrc | *pip.conf)

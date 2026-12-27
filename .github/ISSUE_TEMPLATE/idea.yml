@@ -1,0 +1,10 @@
+name: An idea
+description: Something that would make it better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What a visitor would notice, and why it is worth it
+    validations: { required: true }

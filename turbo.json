@@ -1,13 +1,31 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
+  "globalDependencies": ["mise.lock", "packages/config/typescript/*.json"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!e2e/**", "!evals/**", "!README.md"],
+      "env": ["VITE_*"],
       "outputs": ["dist/**", ".output/**", "generated/**"]
     },
-    "dev": { "cache": false, "persistent": true, "dependsOn": ["^build"] },
+    "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true },
+    "start": { "dependsOn": ["build"], "cache": false, "persistent": true },
+    "studio": { "dependsOn": ["^build"], "cache": false, "persistent": true },
+    "evals": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["JEN_MODEL", "*_API_KEY"]
+    },
     "typecheck": { "dependsOn": ["^build"] },
-    "test:e2e": { "dependsOn": ["build"], "outputs": ["playwright-report/**"], "cache": false }
+    "test:e2e": { "dependsOn": ["build"], "cache": false },
+
+    "//#format:check": {},
+    "//#lint": { "dependsOn": ["@bpaz/content#build"] },
+    "//#lint:infra": {},
+    "//#boundaries": { "dependsOn": ["@bpaz/content#build"] },
+    "//#unused": { "dependsOn": ["@bpaz/content#build"] },
+    "//#test": { "dependsOn": ["@bpaz/content#build"] },
+    "//#guard": { "cache": false, "passThroughEnv": ["PRIVATE_PATTERNS"] }
   }
 }
