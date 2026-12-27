@@ -207,7 +207,7 @@ export const site: SiteText = {
     },
     secrets: {
       title: (found, total) => `Caderno de segredos: ${found} de ${total}`,
-      found: (found, total) => `Segredo ${found} de ${total}.`,
+      found: (found, total) => `Segredo\u00A0${found}\u00A0de\u00A0${total}.`,
     },
     tour: {
       name: 'Rutas',
