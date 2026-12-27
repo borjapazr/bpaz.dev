@@ -44,6 +44,14 @@ On 27 December the sketch was closed and its code left behind. What came over is
 
 The first evening of the real project left its own [lessons](../contributing/lessons.md). The best one: seventy-five pages carefully made beforehand, that the server never used.
 
+## A night with Blender
+
+"Work all night." So the map went into Blender, whole, and the first thing that came out of it was light: how much sky each corner sees, worked out once and carried by every wall. Then the cave stopped being a pile of triangles and became granite, Vigo stretched to the east until its streets could breathe, and the sea started to break on the shore.
+
+Then came the living. Copita was modelled as a volume, bone by bone, and got a wavy coat and somewhere to run. She was so much better than the woman of the grelos next door that the woman had to be made again the same night, headscarf included.
+
+The phone stopped being a narrow computer: five buttons, and Jen in the middle with her head over the edge.
+
 ## What stays
 
 - **Show it, do not explain it.** Each decision was taken looking at something that moved.

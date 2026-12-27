@@ -6,15 +6,15 @@ What works today, what comes next and in which order. Order matters more than da
 
 ## What works today
 
-27 December 2026, in the branch of the first pull request. **Not deployed.**
+27 December 2026, in a stack of pull requests that start at the first one. **Not deployed.**
 
-| Part        | Works                                                                                                                                                       | Requirements                                              |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **Website** | Home, writing, article, about and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA. `curl bpaz.dev`                    | WEB-01, 05, 10, 13, 14, 16 · CNT-02, 04 · A11-01 · PRF-03 |
-| **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world. It stays alive between pages                                | WEB-02, 03, 04                                            |
-| **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. It gives way on slow machines | WLD-01 to 10, 12 to 14, 16, 17 · NAV-01, 02, 05, 08       |
-| **Jen**     | Finds, links and carries out actions. With a model, answers with checked sources, with limits. Without it, search                                           | AST-01 to 05, 08 · SEC-03                                 |
-| **Project** | Checks, hooks, CI, images for the server, skills, rules and these documents                                                                                 | PRJ-01, 02, 05 · SEC-01                                   |
+| Part        | Works                                                                                                                                                                                                                                  | Requirements                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Website** | Home, writing, article, about and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA, a bar made for a phone. `curl bpaz.dev`                                                                       | WEB-01, 05, 10, 13, 14, 16 to 18, 20, 21 · CNT-02, 04 · A11-01 · PRF-03 |
+| **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world. It stays alive between pages                                                                                                           | WEB-02, 03, 04, 19                                                      |
+| **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines | WLD-01 to 10, 12 to 14, 16 to 23 · NAV-01, 02, 05, 08                   |
+| **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model, answers with checked sources, with limits. Without it, search                                                                                       | AST-01 to 05, 08 to 12 · SEC-03                                         |
+| **Project** | Checks, hooks, CI, images for the server, skills, rules and these documents                                                                                                                                                            | PRJ-01, 02, 05 · SEC-01                                                 |
 
 ## What comes next
 
@@ -39,11 +39,16 @@ The world can wait for its pieces; the blog should not wait for the world.
 
 **Decision:** Haiku 5.5, or the next one in the table if her Galician is not good.
 
-### 3. The style test in Blender
+### 3. More of Blender
 
-Four pieces: lighthouse, hórreo, Borja and Jen. See [Blender](../design/blender.md). Nothing else is modelled until he likes them.
+The way of working is proved: cave, cliffs, boulders, trees, Copita and the seller are scripts, and look better than what they replaced. See [Blender](../design/blender.md). Next, by how much they are seen up close:
 
-**Decision:** Blender with an agent, by hand, or with a 3D artist for the great pieces. **It is the biggest unknown of the project.**
+- [ ] Lighthouse, hórreo and the fountain of the square
+- [ ] The cathedral, with its granite
+- [ ] Borja and Jen in 3D, reviewed by him from the front and from behind
+- [ ] Copita with her real ears, tail and coat, when there are photos
+
+**Decision:** does he like the style of these pieces? The great ones would follow it.
 
 ### 4. The way in
 
@@ -58,7 +63,7 @@ By weight, each one within the budget:
 - [ ] One buoy for each article, with its emblem (`WEB-09`, `11`)
 - [ ] People, traffic, boats and animals, with turns at sea (`LIF-04`, `05`)
 - [ ] Real hour, weather, Moon and seasons (`LIF-01`, `02`)
-- [ ] LP45 building itself at night, wind turbines (`WLD-11`, `15`)
+- [ ] LP45 building itself piece by piece at nightfall, instead of just being there (`WLD-11`), wind turbines (`WLD-15`)
 - [ ] The secrets (`LIF-06`)
 - [ ] The [sweeps](../architecture/testing.md#world-sweeps), before anything starts to move
 
@@ -70,11 +75,11 @@ One month of the smallest plan of ElevenLabs that allows commercial use should b
 
 ### Later
 
-AG-UI, A2UI and WebMCP for Jen, an MCP server of the site, the final trailer with the new pieces, and driving the tractor.
+AG-UI, A2UI and WebMCP for Jen, an MCP server of the site, the final trailer with the new pieces, and driving the tractor. Jen remembers the conversation on the screen, but each question reaches the model alone: sending the last ones would let her understand "and in Vigo?".
 
 ## What is missing from the sketch
 
-Nobody should miss these without knowing: the entrance with the agents, everything that moves on the map, hours, weather and seasons, the outlines, the compass, the buoys, the stamps, the falling letters and the secrets. All of them are above.
+Nobody should miss these without knowing: the entrance with the agents, everything that moves on the map except Copita and the sea, hours, weather and seasons, the outlines, the compass, the buoys, the stamps, the falling letters and the secrets. All of them are above.
 
 ## Risks
 
