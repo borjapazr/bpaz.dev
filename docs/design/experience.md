@@ -121,7 +121,7 @@ When the visitor does nothing, every few seconds **one place at random lights up
 
 ### Pointing at something
 
-A line goes round the place, drawn by a pen over the ground, a light comes up from it and a plate says its name, as the signs where a village starts. No icons over the landscape.
+A line goes round the place, drawn by a pen, like a hoop laid on the ground, a light comes up from it and a plate says its name, as the signs where a village starts. No icons over the landscape.
 
 A place is more than its centre: pointing at the Tower lights up A Coruña. Small places inside big ones win: the hórreo is the hórreo, not Frades.
 
@@ -160,6 +160,7 @@ Each place you visit leaves its stamp, like on the Camino. 27 stamps, no order a
 - **The year is under the weather.** Six festivals, each on its own days. What is on now is on the map without asking, and any of them can be seen whenever one wants: the map goes to that day, at its best hour. "Back to now" undoes it.
 - **The fields go with the calendar.** The corn of Frades is sown in May, is over your head in August and is picked in September, from one side of the field to the other. In winter the land has turnips, and in March their greens are in flower. The vines lose their leaves in November. The card of the cornfield says what is going on today.
 - **To go to another day is to go to all of it:** its festival, its fields and its sun, which in August goes down four hours later than at Christmas.
+- **The year begins with fireworks.** The first quarter of an hour of 1 January, on the clocks of Galicia, over whatever the visitor is looking at.
 - Still to come: the colours of the woods, and watching a day in two minutes.
 
 ### How the light is made
@@ -202,11 +203,17 @@ Never announced. Pressing something that keeps one makes it answer, and Jen has 
 
 The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and what each one says in [`secrets`](../../packages/content/src/secrets/es.ts), in the three languages. The notebook counts only what is on the map.
 
-| Secret                                                                                                                                                          | On the map |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| The letters of the hill, which fall. Copita, who jumps. The four bikes                                                                                          | ✓          |
-| In the sea: the whale, the dolphins, the octopus, the Nautilus and a bottle with a message, which is not always the same                                        | ✓          |
-| The cow and the saucer, a bike across the moon, the tractor at 88, the stone that moves if you tell the truth, the trasno, the seven lights and the Konami code | To come    |
+| Secret                                                                                                                        | When                      |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| The letters of the hill, which fall. Copita, who jumps. The four bikes. A bottle with a message, which is not always the same | Always                    |
+| The whale, the dolphins, the octopus and the Nautilus                                                                         | When they come up         |
+| A saucer that takes a cow of Frades, and brings it back a while later                                                         | Clear nights              |
+| A bike that crosses the moon, for who is looking at it                                                                        | Clear nights              |
+| Seven lights that cross the footbridge of the lighthouse on their own. Nobody knows who carries them, and it stays that way   | Some nights, if it is dry |
+| The trasno, the goblin of the houses of Galicia. He waits in a corner of Frades and changes places when nobody looks          | Every night               |
+| An old code from a game of 1986, typed on the map. There are fireworks                                                        | With a keyboard           |
+
+Still to come from the sketch: the tractor at 88 and the stone that moves if you tell the truth.
 
 **The name falls as stone does.** Each letter weighs twelve tons and falls with one finger, away from whoever pushes it. It hits the real ground, slides, raises dust and lies there; the others tremble. A while later it stands up on its own. For who asks for less movement it is up or down, and nobody sees it fall. At night the name is lit from below, as it was in the sketch.
 
