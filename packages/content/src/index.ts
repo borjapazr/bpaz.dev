@@ -17,6 +17,7 @@ export * from './privacy/index.ts';
 export { profile } from './profile/profile.ts';
 export { articleData, profileData, siteData } from './profile/structured-data.ts';
 export { drawingOf, type Show, showSchema } from './search/drawings.ts';
+export { isErrand, looksLikeCode, turnedDown } from './search/errands.ts';
 export { languageOf } from './search/language.ts';
 export { careerFor, entryAt, libraryFor } from './search/library.ts';
 export { answerToOrder, orderIn } from './search/orders.ts';

@@ -425,6 +425,11 @@ export const site: SiteText = {
     send: 'Preguntar',
     thinking: 'Vou mirar…',
     nothing: 'Diso non teño nada gardado. Proba con outra palabra.',
+    notMine: [
+      'Iso queda fóra do meu niño: eu só sei desta web. Pregúntame por Borja, polo mapa ou polo que escribe.',
+      'As pegas collemos o que brilla, pero non facemos recados. De Borja e da súa Galicia en miniatura, o que queiras.',
+      'Para iso hai outros paxaros. Eu conto quen é Borja, que fixo e que hai no mapa.',
+    ],
     found: 'Isto é o que atopei:',
     sources: 'De onde sae',
     tap: 'As pegas gardamos o que brilla. Eu gardo artigos.',

@@ -427,6 +427,11 @@ export const site: SiteText = {
     send: 'Preguntar',
     thinking: 'Voy a mirar…',
     nothing: 'De eso no tengo nada guardado. Prueba con otra palabra.',
+    notMine: [
+      'Eso queda fuera de mi nido: yo solo sé de esta web. Pregúntame por Borja, por el mapa o por lo que escribe.',
+      'Las urracas cogemos lo que brilla, pero no hacemos recados. De Borja y de su Galicia en miniatura, lo que quieras.',
+      'Para eso hay otros pájaros. Yo cuento quién es Borja, qué ha hecho y qué hay en el mapa.',
+    ],
     found: 'Esto es lo que he encontrado:',
     sources: 'De dónde sale',
     tap: 'Las urracas guardamos lo que brilla. Yo guardo artículos.',

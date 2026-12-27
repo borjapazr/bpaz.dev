@@ -426,6 +426,11 @@ export const site: SiteText = {
     send: 'Ask',
     thinking: 'Let me look…',
     nothing: 'I have nothing about that. Try another word.',
+    notMine: [
+      'That is outside my nest: I only know about this site. Ask me about Borja, the map or what he writes.',
+      'Magpies pick up what shines, but we do not run errands. About Borja and his miniature Galicia, ask away.',
+      'There are other birds for that. I tell who Borja is, what he has done and what is on the map.',
+    ],
     found: 'This is what I found:',
     sources: 'Where it comes from',
     tap: 'Magpies keep what shines. I keep articles.',

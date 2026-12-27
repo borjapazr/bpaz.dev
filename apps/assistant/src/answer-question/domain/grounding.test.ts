@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Draft } from './draft.ts';
-import { type Given, groundedAnswer, standsOnSomething } from './grounding.ts';
+import { type Given, groundedAnswer, leavesTheSite, standsOnSomething } from './grounding.ts';
 
 const given: Given = {
   question: 'What does he think of Rust?',
@@ -16,6 +16,7 @@ const given: Given = {
   ],
 };
 const draft = (change: Partial<Draft>): Draft => ({
+  about: 'site',
   sourceIds: [],
   action: null,
   show: null,
@@ -81,6 +82,13 @@ describe('answers need something to stand on (AST-03)', () => {
 });
 
 describe('while it is being written', () => {
+  it('leaves the site when it says so, writes a program or has not said it yet (AST-17)', () => {
+    expect(leavesTheSite({ about: 'site', text: 'He studied in Vigo.' })).toBe(false);
+    expect(leavesTheSite({ about: 'other' })).toBe(true);
+    expect(leavesTheSite({ about: 'site', text: 'Sure: ```python' })).toBe(true);
+    expect(leavesTheSite({ sourceIds: ['place:vigo'] })).toBe(true);
+  });
+
   it('is known what it stands on before the first word', () => {
     expect(standsOnSomething({}, given)).toBe(false);
     expect(standsOnSomething({ sourceIds: ['place:oslo'] }, given)).toBe(false);

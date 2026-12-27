@@ -64,6 +64,7 @@ function jenWith(...script: ReturnType<typeof turn>[]) {
 
 const vigo = { id: 'place:vigo', title: 'Vigo', text: 'Universidade de Vigo', href: '/x' };
 const draft: Draft = {
+  about: 'site',
   sourceIds: [vigo.id],
   action: null,
   show: null,

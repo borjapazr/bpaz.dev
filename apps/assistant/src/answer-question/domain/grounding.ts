@@ -1,4 +1,4 @@
-import { drawingOf, type Findable } from '@bpaz/content';
+import { drawingOf, type Findable, looksLikeCode } from '@bpaz/content';
 import { type Action, type Answer, type Locale, surfaceWith } from '@bpaz/contracts';
 
 import type { Draft, UnfinishedDraft } from './draft.ts';
@@ -13,6 +13,14 @@ export interface Given {
 const longestText = 600;
 const longestSuggestion = 90;
 const mostSuggestions = 2;
+
+/**
+ * Whether a draft leaves the site: the model says so itself, or has begun to write a program. Until
+ * it has said what the question is about, it counts as leaving, so nothing of it is read.
+ */
+export function leavesTheSite({ about, text = '' }: UnfinishedDraft): boolean {
+  return about !== 'site' || looksLikeCode(text);
+}
 
 /**
  * Whether a draft stands on something: a source that was really given, something to do, or a

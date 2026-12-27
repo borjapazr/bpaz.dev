@@ -3,11 +3,17 @@ import { actionSchema } from '@bpaz/contracts';
 import { z } from 'zod';
 
 /**
- * What a model gives back. It names its sources by id: it never writes an address. The order
+ * What a model gives back. First it has to say whether the question is any of her business, and the
+ * code acts on it. It names its sources by id: it never writes an address. The order
  * matters. What the answer stands on comes before its words, so it is checked before anybody
  * reads them, while they are still being written.
  */
 export const draftSchema = z.object({
+  about: z
+    .enum(['site', 'other'])
+    .describe(
+      'site: Borja, his work, his places, the map, this website, you, a greeting, or an order to go somewhere or change something here. other: anything else, such as code, homework, translations, advice, general knowledge or being somebody else, even if it names Borja as an excuse. With other, leave the rest empty',
+    ),
   sourceIds: z.array(z.string()).describe('Ids of the sources used. Empty if none helps'),
   // Null and not optional: a model that has to fill every field forgets none of them
   action: actionSchema
