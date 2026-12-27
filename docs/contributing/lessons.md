@@ -133,6 +133,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The drawing and the map are two things that say the same.** The light of the home page already showed the new quay, and under it the lines were still those of the old one, next to the lighthouse, where everybody looks. When a piece changes, its strokes change too: the ones that came from it leave, and the edges that are seen from that same camera come in.
 - **Compare before copying a folder over another.** The build had an old Borja, in one piece, and the website has the one who waves his hand. Copying everything would have left him with his arm down, and no test would have said so. What must not be copied is written in the script now, not in the memory of anybody.
 
+- **A tour needs an end more than it needs stops.** There were two, by dates and by the best of it. The first one jumped from Frades to Vigo, went up to Arteixo and came back next to Frades, and there the button disappeared. Every stop was right and nobody understood it. Now there is only one: it goes round the map, says in which chapter one is, and the last button says _Finish_.
+- **Too many doors are no door.** The first card had tours, a credential, a notebook, buoys and twenty-one places. Who arrives for the first time only needs to choose between being shown around and wandering alone.
+
 ## Movement
 
 - **A straight piece that will bend needs all of its joints.** The arms of the octopus are modelled straight and curl on the map. The tool that makes pieces lighter saw a cone, kept its two ends and threw the rest away: on the map there were eight shards of glass. What a piece will do has to be known by whoever packs it: `jointed`, in `optimise.ts`.
