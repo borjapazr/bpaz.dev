@@ -14,8 +14,8 @@ import {
 } from './pose.ts';
 
 /**
- * At night, with two pieces of pipe and a lot of imagination. The marks are from the middle of the back
- * line of the court, as in the game.
+ * At night, with two pieces of pipe and a lot of imagination. The marks are from the middle of the
+ * meadow, as in the game.
  */
 
 /** A pose, and how much the wrist bends the sword: 0 across the forearm, and more along it. */
@@ -76,7 +76,6 @@ const guards = {
 } as const satisfies Record<string, Guard>;
 type GuardName = keyof typeof guards;
 
-const middle = [0, 2.4] as const;
 const mark = (
   at: number,
   x: number,
@@ -85,8 +84,8 @@ const mark = (
   faces: Mark['faces'] = 'other',
 ): Mark & { readonly guard: GuardName } => ({
   at,
-  x: middle[0] + x,
-  z: middle[1] + z,
+  x,
+  z,
   pose: guards[guard],
   guard,
   faces,

@@ -20,7 +20,7 @@ export const secrets: SecretTexts['en'] = {
     name: 'Mauro',
     riddle:
       'I have a brother. Some days he plays with me, some days he is up to something, and some days he is not there.',
-    how: 'In Frades, by day and if it is not raining. He may be at the hoop with me, behind me in the square or with the hose of the stable. He is not always there.',
+    how: 'In Frades, by day and if it is not raining. He may be playing football with me on the meadow, behind me in the square or with the hose of the stable. He is not always there.',
     says: [
       'Mauro, Borja’s brother. He says that he is winning.',
       'Mauro, Borja’s brother. Borja has not noticed yet.',
@@ -127,8 +127,8 @@ export const secrets: SecretTexts['en'] = {
   },
   swords: {
     name: 'A duel of brothers',
-    riddle: 'Some nights, two lights argue under the hoop.',
-    how: 'At night and with no rain, on the court of Frades. They are two pipes from the workshop and a lot of imagination. Either of them will do.',
+    riddle: 'Some nights, two lights argue on the meadow, next to the square.',
+    how: 'At night and with no rain, on the meadow of Frades. They are two pipes from the workshop and a lot of imagination. Either of them will do.',
     says: [
       'No, he is not his father. He is his brother.',
       'A long time ago, in a village far, far away. Or tonight, in Frades.',

@@ -218,19 +218,24 @@ def bring_neighbours(wheel: dict, mars: dict) -> None:
             thing.location = (wheel["x"], -wheel["z"], wheel["y"])
         elif thing.name != "move_busy":
             bpy.data.objects.remove(thing)
-    bpy.ops.import_scene.gltf(filepath=str(folder / "mr-mars.glb"))
-    him = bpy.data.objects.new("mr-mars", None)
-    bpy.context.collection.objects.link(him)
+    # His glass would be a white ball: only the website sees through it
+    bring_somebody("mr-mars", mars, without=("move_glass",))
+
+
+def bring_somebody(name: str, place: dict, without: tuple[str, ...]) -> None:
+    """Somebody with joints, standing with their arms down as they were modelled."""
+    bpy.ops.import_scene.gltf(filepath=str(REPOSITORY / "art/pieces" / f"{name}.glb"))
+    body = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(body)
     for thing in list(bpy.context.selected_objects):
-        # Its glass would be a white ball: only the website sees through it
-        if thing.name == "move_glass":
+        if thing.name.startswith(without):
             bpy.data.objects.remove(thing)
         elif thing.parent is None:
-            thing.parent = him
-    him.matrix_world = (
-        Matrix.Translation((mars["x"], -mars["z"], mars["y"]))
-        @ Matrix.Rotation(mars["turn"], 4, "Z")
-        @ Matrix.Scale(mars["tall"], 4)
+            thing.parent = body
+    body.matrix_world = (
+        Matrix.Translation((place["x"], -place["z"], place["y"]))
+        @ Matrix.Rotation(place["turn"], 4, "Z")
+        @ Matrix.Scale(place["tall"], 4)
     )
 
 

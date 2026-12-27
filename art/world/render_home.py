@@ -21,9 +21,11 @@ width, samples = int(width), int(samples)
 
 plan = json.loads((world.BUILD / "close-ups.json").read_text())
 world.start()
-world.bring_pieces()
+world.bring_pieces(without=("borja",))
 world.bring_herd(plan["herd"])
 world.bring_neighbours(plan["wheel"], plan["mars"])
+# In this picture it does not rain
+world.bring_somebody("borja", plan["borja"], without=("move_coat", "move_sleeve", "move_cuff"))
 world.paint(night=False)
 world.sea()
 world.light((14, 56, 92), power=5.4, warmth=(1, 0.88, 0.7))

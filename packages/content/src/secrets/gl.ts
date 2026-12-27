@@ -19,7 +19,7 @@ export const secrets: SecretTexts['gl'] = {
   mauro: {
     name: 'Mauro',
     riddle: 'Teño un irmán. Uns días xoga comigo, outros fai das súas e outros non aparece.',
-    how: 'En Frades, de día e se non chove. Pode estar na canastra comigo, detrás de min na praza ou coa mangueira da corte. Non sempre está.',
+    how: 'En Frades, de día e se non chove. Pode estar xogando ao fútbol comigo no prado, detrás de min na praza ou coa mangueira da corte. Non sempre está.',
     says: [
       'Mauro, o irmán de Borja. Di que vai gañando.',
       'Mauro, o irmán de Borja. Borja aínda non se decatou.',
@@ -122,8 +122,8 @@ export const secrets: SecretTexts['gl'] = {
   },
   swords: {
     name: 'Duelo de irmáns',
-    riddle: 'Algunhas noites, dúas luces discuten debaixo da canastra.',
-    how: 'De noite e sen chuvia, na cancha de Frades. Son dous tubos do taller e moita imaxinación. Vale calquera dos dous.',
+    riddle: 'Algunhas noites, dúas luces discuten no prado, a carón da praza.',
+    how: 'De noite e sen chuvia, no prado de Frades. Son dous tubos do taller e moita imaxinación. Vale calquera dos dous.',
     says: [
       'Non, non é seu pai. É seu irmán.',
       'Hai moito tempo, nunha aldea moi, moi afastada. Ou esta noite, en Frades.',

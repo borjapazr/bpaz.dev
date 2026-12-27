@@ -101,6 +101,20 @@ export function handOf(
   return add({ x, y: y + up, z }, rotate(turnAround(upwards, turn), standing), size);
 }
 
+/** Where the instep of a foot is: what a ball is kicked with. */
+export function footOf(
+  { x, y, z, up, turn, pose }: Stance,
+  side: 'left' | 'right',
+  size: number,
+): Point3 {
+  const [leftHip, leftKnee, rightHip, rightKnee] = legsOf(pose);
+  const [hip, knee] = side === 'left' ? [leftHip, leftKnee] : [rightHip, rightKnee];
+  const shin = rotate(turnAround(east, knee), { x: 0, y: 0.075 - body.knee, z: 0.075 });
+  const leg = rotate(turnAround(east, -hip), add(shin, { x: 0, y: body.knee - body.hip, z: 0 }));
+  const foot = add(leg, { x: side === 'left' ? 0.057 : -0.057, y: body.hip - drop(pose), z: 0 });
+  return add({ x, y: y + up, z }, rotate(turnAround(upwards, turn), foot), size);
+}
+
 /** What somebody does at a moment of a scene. */
 export interface Mark {
   readonly at: number;

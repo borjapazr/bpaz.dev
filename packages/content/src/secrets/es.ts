@@ -20,7 +20,7 @@ export const secrets: SecretTexts['es'] = {
     name: 'Mauro',
     riddle:
       'Tengo un hermano. Unos días juega conmigo, otros hace de las suyas y otros no aparece.',
-    how: 'En Frades, de día y si no llueve. Puede estar en la canasta conmigo, detrás de mí en la plaza o con la manguera del establo. No siempre está.',
+    how: 'En Frades, de día y si no llueve. Puede estar jugando al fútbol conmigo en el prado, detrás de mí en la plaza o con la manguera del establo. No siempre está.',
     says: [
       'Mauro, el hermano de Borja. Dice que va ganando.',
       'Mauro, el hermano de Borja. Borja todavía no se ha enterado.',
@@ -129,8 +129,8 @@ export const secrets: SecretTexts['es'] = {
   },
   swords: {
     name: 'Duelo de hermanos',
-    riddle: 'Algunas noches, dos luces discuten debajo de la canasta.',
-    how: 'De noche y sin lluvia, en la cancha de Frades. Son dos tubos del taller y mucha imaginación. Vale cualquiera de los dos.',
+    riddle: 'Algunas noches, dos luces discuten en el prado, al lado de la plaza.',
+    how: 'De noche y sin lluvia, en el prado de Frades. Son dos tubos del taller y mucha imaginación. Vale cualquiera de los dos.',
     says: [
       'No, no es su padre. Es su hermano.',
       'Hace mucho tiempo, en una aldea muy, muy lejana. O esta noche, en Frades.',

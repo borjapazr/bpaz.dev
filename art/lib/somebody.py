@@ -101,6 +101,14 @@ def hair(points: Points) -> np.ndarray:
     return solid - 0.0022 * np.sin(points[0] * 230) * np.sin(points[2] * 170)
 
 
+def short_hair(points: Points) -> np.ndarray:
+    """With nothing on it."""
+    solid = ellipsoid(points, (0, 0.012, 0.802), (0.0955, 0.1, 0.108))
+    window = ellipsoid(points, (0, -0.11, 0.77), (0.08, 0.1, 0.088))
+    solid = np.maximum(np.maximum(solid, -window), 0.72 - points[2])
+    return solid - 0.003 * np.sin(points[0] * 170 + points[1] * 60)
+
+
 def eyes(brows, up: tuple[float, float] = (0.8265, 0.8265)) -> list[bpy.types.Object]:
     """With their eyebrows, that say what somebody is thinking. `up` is how high each one is."""
     parts = []
