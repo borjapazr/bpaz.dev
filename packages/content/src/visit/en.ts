@@ -50,7 +50,7 @@ export const visit: VisitTexts['en'] = {
   finish: 'Finish',
   end: {
     title: 'Now it is all yours',
-    text: 'There are places left to see and things that are on no card: the map changes with the hour, the weather and the day of the year, and it hides fifteen secrets.',
+    text: 'There are places left to see and things that are on no card: the map changes with the hour, the weather and the day of the year, and it hides more secrets than you will find today.',
     explore: 'Explore the map',
   },
 };

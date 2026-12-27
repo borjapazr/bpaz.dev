@@ -28,8 +28,8 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     en: 'mother hairdresser hair María Jesús',
   },
   'place:farm': {
-    es: 'padre ganadero soldador soldadura hierro escultura vacas silo',
-    gl: 'pai gandeiro soldador soldadura ferro escultura vacas silo',
+    es: 'padre ganadero suelda soldando soldador soldadura hierro escultura vacas silo',
+    gl: 'pai gandeiro solda soldando soldador soldadura ferro escultura vacas silo',
     en: 'father farmer welder welding iron sculpture cows silo',
   },
   'stage:Inditex': {
