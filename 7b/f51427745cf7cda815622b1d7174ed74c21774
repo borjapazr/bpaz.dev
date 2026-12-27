@@ -1,0 +1,31 @@
+docs/architecture/decisions/0019-models-as-code-and-baked-light.md
+  s_92ffe1b6ef2284::t_1778f7ae6a21d5 1-26
+docs/architecture/decisions/README.md
+  s_92ffe1b6ef2284::t_75ef5819ad6f31 27
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_8be518f4fccd50 10-11,30,51-57
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_43fa871eeb801a 32-36
+docs/design/blender.md
+  s_92ffe1b6ef2284::t_e3b14744313171 1,3,5-15
+docs/product/requirements/website.md
+  s_92ffe1b6ef2284::t_60f66b164ee6b1 9-26
+docs/product/requirements/world.md
+  s_92ffe1b6ef2284::t_02753b92b9cde2 29-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7bf51427745cf7cda815622b1d7174ed74c21774",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
