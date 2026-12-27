@@ -1,7 +1,8 @@
 """Copita: white, medium size, and always running. Each part that moves is an object of its own.
 
-Her coat is made of tufts that lie one over another, as tiles do: longer on the chest, the thighs
-and the tail, and nearly flat on the face, or it would cover what makes her look at you.
+Her body is smooth, with hair so fine that it is only drawn on it. Where a dog has long hair, on the
+chest, the cheeks, the elbows, the thighs, the belly and the tail, there are locks: each one has a
+root, a way to fall and a point.
 
 Usage: blender --background --python art/pieces/copita.py
 """
@@ -31,7 +32,7 @@ NOISE = Noise(5)
 NECK, TAIL = (0, -0.3, 0.57), (0, 0.29, 0.465)
 HIP = {"front": (0.07, -0.195, 0.34), "back": (0.072, 0.2, 0.35)}
 KNEE = {"front": (0.07, -0.165, 0.215), "back": (0.072, 0.15, 0.225)}
-EAR = (0.055, -0.352, 0.722)
+EAR = (0.06, -0.345, 0.732)
 COLLAR = (0, -0.283, 0.545)
 
 Shape = Callable[[Points], np.ndarray]
@@ -49,76 +50,100 @@ def _chain(points: Points, spots: list[Place], thick: tuple[float, ...], soft: f
     return solid
 
 
-def tufts(along: np.ndarray, across: np.ndarray, long: float, wide: float) -> np.ndarray:
-    """From 0, where a tuft is born, to 1, at its tip. `along` grows as the hair does."""
-    row = np.floor(along / long)
-    side = across / wide + 0.5 * (row % 2)
-    # Each one ends in a point: its middle goes farther than its sides
-    point = np.abs(side % 1 * 2 - 1)
-    return (along / long + 0.55 * point) % 1
-
-
 # What she is made of ------------------------------------------------------------
+
+
+def lock(points: Points, spots: list[Place], wide: float) -> np.ndarray:
+    """A lock of hair: thick where it leaves the body, and it ends in nothing."""
+    parts = len(spots) - 1
+    thick = tuple(wide * (1 - (step / parts) ** 1.6) + 0.0022 for step in range(parts + 1))
+    return _chain(points, spots, thick, 0.01)
+
+
+def grown(solid: np.ndarray, points: Points, locks: list, soft: float = 0.012) -> np.ndarray:
+    for spots, wide in locks:
+        solid = join(solid, lock(points, spots, wide), soft)
+    return solid
+
+
+# On one side, and the other is the same. Root, middle and point of each, and how thick it is
+CHEST = [
+    ([(0, -0.292, 0.45), (0, -0.322, 0.41), (0, -0.322, 0.355)], 0.03),
+    ([(0.034, -0.282, 0.455), (0.042, -0.309, 0.415), (0.038, -0.315, 0.362)], 0.027),
+    ([(0.062, -0.255, 0.46), (0.072, -0.276, 0.42), (0.07, -0.288, 0.372)], 0.025),
+    ([(0.017, -0.284, 0.395), (0.021, -0.306, 0.355), (0.019, -0.298, 0.3)], 0.028),
+    ([(0.05, -0.262, 0.4), (0.057, -0.281, 0.36), (0.053, -0.279, 0.31)], 0.026),
+    ([(0, -0.248, 0.345), (0, -0.258, 0.31), (0, -0.24, 0.262)], 0.028),
+]
+FLANKS = [
+    *(
+        (
+            [(0.05, y, 0.345), (0.053, y + 0.014, 0.322), (0.047, y + 0.034, 0.292 + abs(y) * 0.1)],
+            0.024,
+        )
+        for y in (-0.12, -0.07, -0.02, 0.03, 0.08)
+    ),
+    # Over the shoulders and the back of the neck, a bit of a mane
+    ([(0.05, -0.2, 0.54), (0.079, -0.172, 0.5), (0.086, -0.142, 0.45)], 0.03),
+    ([(0.0, -0.2, 0.585), (0.0, -0.165, 0.545), (0.0, -0.12, 0.515)], 0.034),
+    # What she sits on
+    ([(0.05, 0.285, 0.45), (0.055, 0.318, 0.41), (0.048, 0.328, 0.36)], 0.028),
+    ([(0.066, 0.27, 0.37), (0.067, 0.296, 0.335), (0.06, 0.3, 0.29)], 0.026),
+    ([(0.016, 0.292, 0.43), (0.018, 0.322, 0.385), (0.015, 0.324, 0.335)], 0.026),
+]
 
 
 def body(points: Points) -> np.ndarray:
     side = _mirror(points)
-    solid = ellipsoid(points, (0, -0.15, 0.395), (0.096, 0.155, 0.122))
-    solid = join(solid, ellipsoid(points, (0, 0.05, 0.42), (0.08, 0.19, 0.085)), 0.06)
-    solid = join(solid, ellipsoid(points, (0, 0.2, 0.415), (0.088, 0.105, 0.098)), 0.05)
-    solid = join(solid, capsule(points, (0, -0.2, 0.44), (0, -0.315, 0.6), 0.08, 0.06), 0.05)
-    # What she is proud of
-    solid = join(solid, ellipsoid(points, (0, -0.275, 0.43), (0.066, 0.06, 0.105)), 0.04)
-    solid = join(solid, ellipsoid(side, (0.066, -0.185, 0.37), (0.042, 0.066, 0.09)), 0.03)
-    return join(solid, ellipsoid(side, (0.06, 0.195, 0.375), (0.052, 0.085, 0.095)), 0.03)
+    solid = ellipsoid(points, (0, -0.15, 0.4), (0.097, 0.155, 0.118))
+    solid = join(solid, ellipsoid(points, (0, 0.05, 0.415), (0.085, 0.2, 0.09)), 0.07)
+    solid = join(solid, ellipsoid(points, (0, 0.205, 0.415), (0.092, 0.105, 0.1)), 0.06)
+    solid = join(solid, capsule(points, (0, -0.19, 0.45), (0, -0.305, 0.585), 0.092, 0.07), 0.06)
+    solid = join(solid, ellipsoid(side, (0.06, -0.185, 0.38), (0.048, 0.072, 0.09)), 0.04)
+    solid = join(solid, ellipsoid(side, (0.056, 0.2, 0.385), (0.055, 0.088, 0.095)), 0.04)
+    return grown(solid, side, [*CHEST, *FLANKS])
 
 
 def coat(points: Points) -> np.ndarray:
-    """How thick it is at each point: it falls backwards and down."""
+    """So short that it is only a drawing: lines that go backwards and down."""
     x, y, z = points
-    bent = 0.03 * NOISE(points, 0.12, 2)
-    turn = np.arctan2(x, z - 0.36) * 0.1
-    on_back = tufts(y * 0.8 - z * 0.5 + bent, turn + bent, 0.062, 0.05)
-    on_chest = tufts(-z + bent, x + bent * 0.6, 0.055, 0.042)
-    chest = np.clip((-0.2 - y) / 0.05, 0, 1)
-    low = np.clip((0.42 - z) / 0.12, 0, 1)
-    long = 0.007 + 0.009 * chest + 0.007 * low
-    # Flat under the collar
-    collar = np.abs((y - COLLAR[1]) * -0.58 + (z - COLLAR[2]) * 0.81)
-    long = long * np.clip(collar / 0.035, 0.1, 1)
-    return long * (on_back * (1 - chest) + on_chest * chest) ** 1.4
+    line = NOISE((x * 1.0 + z * 0.3, y * 0.22, z * 0.55 + y * 0.2), 0.016, 2)
+    return 0.0028 * line
+
+
+CHEEKS = [
+    ([(0.05, -0.375, 0.655), (0.078, -0.352, 0.63), (0.087, -0.328, 0.592)], 0.028),
+    ([(0.048, -0.39, 0.625), (0.066, -0.364, 0.592), (0.067, -0.342, 0.556)], 0.026),
+    ([(0.024, -0.4, 0.605), (0.034, -0.378, 0.574), (0.032, -0.36, 0.542)], 0.024),
+]
+CROWN = [
+    ([(0.0, -0.355, 0.738), (0.004, -0.39, 0.7535), (0.009, -0.428, 0.744)], 0.0125),
+    ([(-0.02, -0.345, 0.736), (-0.024, -0.375, 0.75), (-0.026, -0.41, 0.741)], 0.0115),
+    ([(0.02, -0.34, 0.736), (0.03, -0.37, 0.748), (0.037, -0.404, 0.738)], 0.0115),
+]
 
 
 def skull(points: Points) -> np.ndarray:
     side = _mirror(points)
-    solid = ellipsoid(points, (0, -0.365, 0.668), (0.076, 0.08, 0.07))
-    solid = join(solid, ellipsoid(side, (0.04, -0.385, 0.632), (0.038, 0.052, 0.038)), 0.03)
-    # The muzzle, with a step between it and the forehead
-    solid = join(
-        solid, capsule(points, (0, -0.42, 0.642), (0, -0.503, 0.636), 0.041, 0.0285), 0.022
-    )
-    solid = join(solid, ellipsoid(side, (0.017, -0.492, 0.624), (0.019, 0.03, 0.0165)), 0.012)
-    solid = join(solid, ellipsoid(side, (0.029, -0.42, 0.7), (0.023, 0.02, 0.014)), 0.02)
-    solid = join(solid, ellipsoid(points, (0, -0.345, 0.728), (0.04, 0.05, 0.022)), 0.03)
-    socket = ellipsoid(side, (0.036, -0.449, 0.68), (0.017, 0.016, 0.015))
+    solid = ellipsoid(points, (0, -0.36, 0.672), (0.086, 0.086, 0.078))
+    solid = join(solid, ellipsoid(side, (0.044, -0.382, 0.634), (0.04, 0.054, 0.04)), 0.035)
+    # A short muzzle, with a step between it and the forehead
+    solid = join(solid, capsule(points, (0, -0.42, 0.643), (0, -0.487, 0.637), 0.046, 0.034), 0.022)
+    solid = join(solid, ellipsoid(side, (0.0185, -0.482, 0.624), (0.0215, 0.03, 0.0185)), 0.012)
+    solid = join(solid, ellipsoid(side, (0.03, -0.425, 0.707), (0.026, 0.02, 0.013)), 0.02)
+    socket = ellipsoid(side, (0.039, -0.452, 0.684), (0.018, 0.015, 0.0165))
     solid = carve(solid, socket, 0.012)
     # She laughs: the mouth is open, and under it there is a jaw
-    gap = np.maximum(
-        np.abs(points[2] - 0.6085 - (points[1] + 0.5) * 0.12) - 0.0055, points[1] + 0.432
-    )
-    solid = np.maximum(solid, -gap)
-    jaw = capsule(points, (0, -0.4, 0.606), (0, -0.487, 0.5945), 0.028, 0.0175)
-    return join(solid, jaw, 0.006)
+    gap = np.abs(points[2] - 0.6065 - (points[1] + 0.48) * 0.16) - 0.006
+    solid = np.maximum(solid, -np.maximum(gap, points[1] + 0.425))
+    jaw = capsule(points, (0, -0.4, 0.606), (0, -0.473, 0.592), 0.03, 0.0195)
+    solid = join(solid, jaw, 0.006)
+    return grown(grown(solid, side, CHEEKS), points, CROWN, 0.012)
 
 
 def face_coat(points: Points) -> np.ndarray:
-    """Flat until the eyes, and from there backwards it opens on the cheeks."""
-    x, y, z = points
-    bent = 0.02 * NOISE(points, 0.09, 2)
-    behind = np.clip((y + 0.42) / 0.05, 0, 1)
-    lies = tufts(y + (0.7 - z) * 0.7 + bent, np.arctan2(x, z - 0.6) * 0.07 + bent, 0.05, 0.04)
-    crown = np.clip((z - 0.715) / 0.02, 0, 1) * np.clip(1 - np.abs(x) / 0.05, 0, 1)
-    return 0.012 * behind * lies**1.4 + 0.009 * crown * tufts(y + bent, x, 0.034, 0.03)
+    """Nothing until the eyes, and from there backwards, the same lines."""
+    return coat(points) * np.clip((points[1] + 0.42) / 0.04, 0.12, 1)
 
 
 def leaf(points: Points, one: Place, other: Place, first: float, last: float) -> np.ndarray:
@@ -127,38 +152,70 @@ def leaf(points: Points, one: Place, other: Place, first: float, last: float) ->
     thin = np.cross(along, (0, 1, 0))
     thin = thin / np.linalg.norm(thin)
     away = sum((axis - start) * way for axis, start, way in zip(points, one, thin, strict=True))
-    flat = tuple(axis + away * way * 1.9 for axis, way in zip(points, thin, strict=True))
+    flat = tuple(axis + away * way * 1.7 for axis, way in zip(points, thin, strict=True))
     return capsule(flat, one, other, first, last)
 
 
 def ear(points: Points) -> np.ndarray:
-    """It hangs next to the cheek, wide in its middle."""
-    root, middle, tip = (0.056, -0.35, 0.724), (0.096, -0.364, 0.688), (0.107, -0.386, 0.618)
-    solid = leaf(points, root, middle, 0.024, 0.036)
-    return join(solid, leaf(points, middle, tip, 0.036, 0.014), 0.022)
+    """It hangs next to the cheek, wide in its middle, and ends in a few hairs."""
+    root, middle, tip = (0.064, -0.345, 0.737), (0.102, -0.359, 0.692), (0.121, -0.379, 0.618)
+    solid = leaf(points, root, middle, 0.028, 0.041)
+    solid = join(solid, leaf(points, middle, tip, 0.041, 0.02), 0.03)
+    hairs = [
+        ([(0.116, -0.384, 0.64), (0.121, -0.394, 0.61), (0.122, -0.398, 0.585)], 0.013),
+        ([(0.116, -0.367, 0.64), (0.122, -0.37, 0.606), (0.122, -0.368, 0.578)], 0.013),
+    ]
+    return grown(solid, points, hairs, 0.008)
 
 
 def plume(points: Points) -> np.ndarray:
-    spots = [TAIL, (0, 0.36, 0.525), (0, 0.4, 0.61), (0, 0.375, 0.695), (0, 0.315, 0.735)]
-    return _chain(points, spots, (0.03, 0.036, 0.05, 0.042, 0.012), 0.025)
+    """It goes up and over her back, and opens as a fan."""
+    spots = [TAIL, (0, 0.352, 0.53), (0, 0.375, 0.615), (0, 0.345, 0.69), (0, 0.285, 0.722)]
+    solid = _chain(points, spots, (0.03, 0.03, 0.034, 0.03, 0.014), 0.025)
+    locks = []
+    for step in range(9):
+        part = step / 8
+        turn = 0.35 + part * 2.75
+        root = (0, 0.3 + 0.072 * math.sin(turn), 0.615 - 0.1 * math.cos(turn))
+        out = (0, math.sin(turn + 0.35), -math.cos(turn + 0.35))
+        long = 0.062 + 0.03 * math.sin(part * math.pi)
+        for aside in (-1, 1) if step % 2 else (0,):
+            middle = tuple(a + b * long * 0.55 for a, b in zip(root, out, strict=True))
+            tip = tuple(a + b * long for a, b in zip(root, out, strict=True))
+            droops = (0, 0.004, -0.014)
+            locks.append(
+                (
+                    [
+                        (aside * 0.012, root[1], root[2]),
+                        (aside * 0.03, middle[1], middle[2]),
+                        (aside * 0.034, tip[1] + droops[1], tip[2] + droops[2]),
+                    ],
+                    0.027,
+                )
+            )
+    return grown(solid, points, locks, 0.012)
 
 
-def plume_coat(points: Points) -> np.ndarray:
-    """It opens as a fan, away from her back."""
-    x, y, z = points
-    bent = 0.02 * NOISE(points, 0.08, 2)
-    along = np.arctan2(z - 0.6, 0.3 - y) * -0.13
-    return 0.02 * tufts(along + bent, x + bent, 0.055, 0.036) ** 1.3
+ELBOW = [
+    ([(0.07, -0.16, 0.27), (0.072, -0.128, 0.24), (0.07, -0.116, 0.195)], 0.022),
+    ([(0.07, -0.158, 0.225), (0.071, -0.138, 0.19), (0.07, -0.134, 0.15)], 0.018),
+]
+BREECHES = [
+    ([(0.07, 0.24, 0.33), (0.073, 0.276, 0.29), (0.07, 0.282, 0.235)], 0.028),
+    ([(0.071, 0.2, 0.27), (0.074, 0.235, 0.235), (0.071, 0.243, 0.19)], 0.026),
+]
 
 
 def thigh(front: bool) -> Shape:
-    hip, knee = (HIP["front"], KNEE["front"]) if front else (HIP["back"], KNEE["back"])
-
     def shape(points: Points) -> np.ndarray:
         if front:
-            return capsule(points, hip, knee, 0.046, 0.03)
-        solid = capsule(points, hip, knee, 0.056, 0.036)
-        return join(solid, ellipsoid(points, (0.068, 0.205, 0.31), (0.038, 0.062, 0.075)), 0.02)
+            shoulder = (0.058, HIP["front"][1], HIP["front"][2] + 0.012)
+            solid = capsule(points, shoulder, KNEE["front"], 0.05, 0.036)
+            return grown(solid, points, ELBOW)
+        hip = (0.06, HIP["back"][1], HIP["back"][2] + 0.01)
+        solid = capsule(points, hip, KNEE["back"], 0.058, 0.041)
+        solid = join(solid, ellipsoid(points, (0.062, 0.205, 0.315), (0.041, 0.066, 0.078)), 0.02)
+        return grown(solid, points, BREECHES)
 
     return shape
 
@@ -166,33 +223,24 @@ def thigh(front: bool) -> Shape:
 def shin(front: bool) -> Shape:
     x, knee = (HIP["front"][0], KNEE["front"]) if front else (HIP["back"][0], KNEE["back"])
     bones = (
-        ([knee, (x, -0.178, 0.12), (x, -0.186, 0.045)], (0.0285, 0.0225, 0.022))
+        ([knee, (x, -0.178, 0.12), (x, -0.186, 0.045)], (0.034, 0.0275, 0.0265))
         if front
-        else ([knee, (x, 0.246, 0.128), (x, 0.236, 0.045)], (0.033, 0.0215, 0.0205))
+        else ([knee, (x, 0.246, 0.128), (x, 0.236, 0.045)], (0.038, 0.026, 0.0255))
     )
     paw = -0.2 if front else 0.219
+    heel = [([(x, paw + 0.036, 0.09), (x, paw + 0.052, 0.07), (x, paw + 0.05, 0.045)], 0.014)]
 
     def shape(points: Points) -> np.ndarray:
-        solid = _chain(points, *bones, 0.014)
-        solid = join(solid, ellipsoid(points, (x, paw, 0.024), (0.0285, 0.038, 0.0235)), 0.014)
+        solid = grown(_chain(points, *bones, 0.016), points, heel, 0.008)
+        solid = join(solid, ellipsoid(points, (x, paw, 0.026), (0.0325, 0.041, 0.0255)), 0.014)
         # Four fingers
         for finger in range(4):
-            across = (finger - 1.5) * 0.0135
-            toe = (x + across, paw - 0.031 + abs(finger - 1.5) * 0.005, 0.0165)
-            solid = join(solid, ellipsoid(points, toe, (0.0085, 0.0135, 0.0145)), 0.004)
+            across = (finger - 1.5) * 0.0152
+            toe = (x + across, paw - 0.033 + abs(finger - 1.5) * 0.005, 0.018)
+            solid = join(solid, ellipsoid(points, toe, (0.0094, 0.0145, 0.016)), 0.0035)
         return np.maximum(solid, 0.002 - points[2])
 
     return shape
-
-
-def leg_coat(points: Points) -> np.ndarray:
-    """Longer behind, as feathers, and nothing on the paws."""
-    x, y, z = points
-    bent = 0.02 * NOISE(points, 0.07, 2)
-    front = y < 0
-    behind = np.clip((y - np.where(front, -0.18, 0.2)) / 0.03, 0, 1)
-    long = (0.0015 + 0.014 * behind) * np.clip((z - 0.07) / 0.05, 0, 1)
-    return long * tufts(-z + bent, x + y * 0.5 + bent, 0.05, 0.032) ** 1.4
 
 
 # How it is put together -----------------------------------------------------------
@@ -209,10 +257,8 @@ def furry(
 ) -> bpy.types.Object:
     thing = to_mesh(name, lambda points: shape(points) - hair(points), *box, step, triangles)
     where = points_of(thing)
-    # Under each tip there is some shade, and under the belly a bit more
-    thick = hair(where)
-    lit = np.clip(0.35 + thick / max(1e-6, float(thick.max())) * 0.9, 0, 1)
-    lit = np.where(thick < 0.0015, 1, lit) * np.clip(0.8 + where[2] * 0.6, 0, 1)
+    # A bit of shade in each line, and more under her
+    lit = np.clip(0.86 + hair(where) * 110, 0.45, 1) * np.clip(0.8 + where[2] * 0.55, 0, 1)
     white, shade = np.asarray(WHITE), np.asarray(SHADE)
     colour = shade + (white - shade) * lit[:, None]
     if tint is not None:
@@ -237,7 +283,7 @@ def collar() -> list[bpy.types.Object]:
     bpy.ops.mesh.primitive_torus_add(
         location=COLLAR,
         rotation=(math.radians(54), 0, 0),
-        major_radius=0.084,
+        major_radius=0.094,
         minor_radius=0.0135,
         major_segments=22,
         minor_segments=6,
@@ -246,23 +292,23 @@ def collar() -> list[bpy.types.Object]:
     # A neck is deeper than it is wide
     ring.scale = (0.88, 1.04, 1)
     bpy.ops.object.transform_apply()
-    return [finish(ring, RED), bead((0, -0.358, 0.466), (0.0165, 0.0065, 0.0165), GOLD, 8)]
+    return [finish(ring, RED), bead((0, -0.366, 0.459), (0.0175, 0.0065, 0.0175), GOLD, 8)]
 
 
 def look() -> list[bpy.types.Object]:
     """Eyes, nose, mouth and tongue."""
     parts = [
         # Her nose, that is wet, so it shines
-        bead((0, -0.53, 0.65), (0.0175, 0.0125, 0.0128), BLACK, 9),
-        bead((0.0055, -0.5405, 0.6555), (0.0042, 0.002, 0.0028), ink("#8d8a88"), 5),
+        bead((0, -0.5165, 0.6575), (0.0195, 0.0135, 0.0142), BLACK, 9),
+        bead((0.0055, -0.5285, 0.6635), (0.0042, 0.002, 0.0028), ink("#8d8a88"), 5),
         # The tongue goes out to one side
         thread(
             "tongue",
             [
-                (0.004, -0.455, 0.607),
-                (0.006, -0.497, 0.606),
-                (0.009, -0.513, 0.594),
-                (0.01, -0.516, 0.575),
+                (0.004, -0.44, 0.608),
+                (0.006, -0.484, 0.604),
+                (0.009, -0.501, 0.591),
+                (0.01, -0.504, 0.571),
             ],
             0.0105,
             PINK,
@@ -270,34 +316,34 @@ def look() -> list[bpy.types.Object]:
         ),
     ]
     for side in SIDES:
-        x, y, z = reach(skull, (side * 0.036, -0.6, 0.679), (0, 1, 0), 0.4)
+        x, y, z = reach(skull, (side * 0.039, -0.6, 0.684), (0, 1, 0), 0.4)
         parts += [
-            bead((x, y + 0.004, z), (0.0148, 0.0115, 0.0158), BROWN, 9),
-            bead((x - side * 0.001, y - 0.0032, z), (0.0102, 0.0062, 0.0112), BLACK, 8),
-            bead((x + 0.0035, y - 0.0088, z + 0.005), (0.0034, 0.0018, 0.0036), (1, 1, 1), 5),
-            bead((x - 0.0035, y - 0.0084, z - 0.0045), (0.0017, 0.001, 0.0017), (1, 1, 1), 4),
+            bead((x, y + 0.004, z), (0.0168, 0.013, 0.018), BROWN, 9),
+            bead((x - side * 0.001, y - 0.0032, z), (0.0122, 0.0075, 0.0134), BLACK, 8),
+            bead((x + 0.004, y - 0.0102, z + 0.0056), (0.004, 0.002, 0.0042), (1, 1, 1), 5),
+            bead((x - 0.004, y - 0.0098, z - 0.0052), (0.002, 0.0012, 0.002), (1, 1, 1), 4),
         ]
         lid = [
-            (x + across * 0.0165, y - 0.0015 + across**2 * 0.006, z + 0.0125 - across**2 * 0.011)
+            (x + across * 0.0185, y - 0.0015 + across**2 * 0.006, z + 0.0145 - across**2 * 0.0125)
             for across in np.linspace(-1, 1, 7)
         ]
         parts.append(thread("lid", lid, 0.0028, ink("#3b2a22"), 60))
     # What is seen between her lips
-    parts.append(bead((0, -0.462, 0.6095), (0.0245, 0.05, 0.0062), ink("#5a2a2a"), 8))
+    parts.append(bead((0, -0.447, 0.6085), (0.027, 0.05, 0.0068), ink("#5a2a2a"), 8))
     return parts
 
 
 def copita() -> list[bpy.types.Object]:
-    trunk = furry("trunk", body, coat, ((-0.17, -0.4, 0.22), (0.17, 0.36, 0.68)), 0.0062, 3000)
+    trunk = furry("trunk", body, coat, ((-0.17, -0.4, 0.22), (0.17, 0.37, 0.69)), 0.0058, 3000)
     head = furry(
-        "head", skull, face_coat, ((-0.12, -0.56, 0.54), (0.12, -0.24, 0.79)), 0.0042, 2600
+        "head", skull, face_coat, ((-0.13, -0.56, 0.51), (0.13, -0.24, 0.81)), 0.0042, 2600
     )
-    fan = furry("fan", plume, plume_coat, ((-0.1, 0.22, 0.4), (0.1, 0.5, 0.8)), 0.0062, 800)
+    fan = furry("fan", plume, coat, ((-0.09, 0.18, 0.4), (0.09, 0.5, 0.84)), 0.0058, 1000)
     left = furry(
         "ear",
         ear,
-        lambda points: 0.0035 * tufts(-points[2], points[1], 0.045, 0.03),
-        ((0.02, -0.45, 0.58), (0.17, -0.29, 0.78)),
+        coat,
+        ((0.02, -0.45, 0.55), (0.18, -0.28, 0.79)),
         0.0042,
         460,
         tint=lambda points: (0.74 - points[2]) / 0.09 * 0.8,
@@ -325,7 +371,7 @@ def copita() -> list[bpy.types.Object]:
             (
                 "shin",
                 shin(front),
-                leg_coat,
+                coat,
                 KNEE[where],
                 ((0.0, y - 0.13, -0.01), (0.16, y + 0.13, 0.28)),
                 520,
