@@ -19,7 +19,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Long words break phones.** One button in the bar pushed the whole page sideways at 360 px. Two journeys check that nothing scrolls sideways, and there is a short version of the text for phones.
 - **Something fixed at the bottom ends up on top of something else.** Jen covered the card of the world. She now has a perch in each layout. After moving anything fixed, look at the world on a phone, and at 810 px of height on a computer.
 - **A simple search needs a list of empty words.** Jen found nothing for a question about agents, because the words around it weighed as much as the one that mattered. Empty words are dropped in the three languages, and words of up to three letters have to match exactly.
-- **Names of the inside in English, addresses in each language.** One pair of functions, in `contracts`, translates them. No link writes a translated address by hand.
+- **Addresses are part of the code, so they are in English.** For a while each language had its own, `/es/quien-soy` and `/gl/quen-son`, with two functions in the middle of everything that wrote a link. They were right and nobody had asked for them. Without them there is one name for each page, and a language is changed by changing two letters.
 
 - **The router fills what you do not say.** An optional part of an address that is missing takes the value of the current page, so "the whole map", seen from Vigo, led to Vigo. `wholeMap` says it, and a journey presses it.
 - **A name that has to be explained is the wrong name.** The backend was called `guardian`, and Borja could not tell what it did or where Mastra was. It is `assistant` now, and everything of Mastra is in the folder of its documentation.

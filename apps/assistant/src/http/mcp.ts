@@ -14,7 +14,6 @@ import {
   localeSchema,
   maximumQuestionLength,
   placeIds,
-  toPublicPath,
 } from '@bpaz/contracts';
 import { createMcpHandler, McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -45,13 +44,13 @@ const pages = (locale: Locale) => [
     { path: '/writing', title: 'writing' },
     { path: '/making', title: makingTexts[locale].title },
     { path: '/privacy', title: privacyTexts[locale].title },
-  ].map(({ path, title }) => ({ path: toPublicPath(`/${locale}${path}`), title })),
+  ].map(({ path, title }) => ({ path: `/${locale}${path}`, title })),
   ...listArticles(locale, published).map(({ slug, title }) => ({
-    path: toPublicPath(`/${locale}/writing/${slug}`),
+    path: `/${locale}/writing/${slug}`,
     title,
   })),
   ...placeIds.map((id) => ({
-    path: toPublicPath(`/${locale}/world/${id}`),
+    path: `/${locale}/world/${id}`,
     title: placeTexts[locale][id].name,
   })),
 ];
@@ -213,7 +212,7 @@ export function createMcpDoor({ library, answerQuestion }: Dependencies) {
             content: {
               type: 'text',
               text: `Take me through these places of the map of bpaz.dev, one paragraph each, reading its page first and linking it: ${visitStops
-                .map((id) => origin + toPublicPath(`/${language}/world/${id}`))
+                .map((id) => origin + `/${language}/world/${id}`)
                 .join(', ')}. Answer in ${language}.`,
             },
           },

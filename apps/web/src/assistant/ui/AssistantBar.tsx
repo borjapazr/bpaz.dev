@@ -1,4 +1,4 @@
-import { type Action, type Page, pageSchema, toInternalPath } from '@bpaz/contracts';
+import { type Action, type Page, pageSchema } from '@bpaz/contracts';
 import { Link, type LinkProps, useLocation, useRouter } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
@@ -151,7 +151,7 @@ function isOnTheMap(action: Action): boolean {
 
 function usePage(): Page {
   const { pathname } = useLocation();
-  return pageSchema.catch('home').parse(toInternalPath(pathname).split('/')[2]);
+  return pageSchema.catch('home').parse(pathname.split('/')[2]);
 }
 
 interface PageLinkProps extends Pick<LinkProps, 'to' | 'params' | 'activeOptions'> {

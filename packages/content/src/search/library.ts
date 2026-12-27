@@ -5,8 +5,6 @@ import {
   type PlaceId,
   placeIds,
   placeIdSchema,
-  toInternalPath,
-  toPublicPath,
 } from '@bpaz/contracts';
 
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
@@ -31,7 +29,7 @@ function placeEntry(locale: Locale, id: PlaceId): Entry {
       ...(list?.rows ?? []).map(({ term, text }) => `${term}: ${text}`),
       ...links.flatMap(({ label, text }) => (text ? [`${label}: ${text}`] : [])),
     ].join(' '),
-    href: toPublicPath(`/${locale}/world/${id}`),
+    href: `/${locale}/world/${id}`,
   };
 }
 
@@ -40,13 +38,13 @@ function articleEntries(locale: Locale, options: LibraryOptions): Entry[] {
     id: `article:${slug}`,
     title,
     text: summary,
-    href: toPublicPath(`/${locale}/writing/${slug}`),
+    href: `/${locale}/writing/${slug}`,
   }));
 }
 
 function aboutEntries(locale: Locale): Entry[] {
   const { about, home } = siteTexts[locale];
-  const href = toPublicPath(`/${locale}/about`);
+  const href = `/${locale}/about`;
   return [
     ...about.stages.map(({ title, when, text, did = [], tools = [] }) => ({
       id: `stage:${title}`,
@@ -81,7 +79,7 @@ function aboutEntries(locale: Locale): Entry[] {
       id: `fact:${year}`,
       title,
       text: `${year}. ${text}`,
-      href: toPublicPath(`/${locale}`),
+      href: `/${locale}`,
     })),
   ];
 }
@@ -92,7 +90,7 @@ function makingEntries(locale: Locale): Entry[] {
     id: `making:${id}`,
     title: sections[id].title,
     text: sections[id].text,
-    href: toPublicPath(`/${locale}/making`),
+    href: `/${locale}/making`,
   }));
 }
 
@@ -101,7 +99,7 @@ function festivalEntries(locale: Locale): Entry[] {
     id: `festival:${id}`,
     title: festivalTexts[locale][id].name,
     text: festivalTexts[locale][id].text,
-    href: `${toPublicPath(`/${locale}/world`)}?festival=${id}`,
+    href: `/${locale}/world?festival=${id}`,
   }));
 }
 
@@ -115,7 +113,7 @@ function guideEntry(locale: Locale): Entry {
       `${siteTexts[locale].jen.kinds.guide}: ${lead}`,
       ...noteIds.map((id) => `${notes[id].title}: ${notes[id].text}`),
     ].join(' '),
-    href: `${toPublicPath(`/${locale}/world`)}?open=parchment`,
+    href: `/${locale}/world?open=parchment`,
   };
 }
 
@@ -125,7 +123,7 @@ function privacyEntries(locale: Locale): Entry[] {
     id: `privacy:${id}`,
     title: sections[id].title,
     text: sections[id].text,
-    href: toPublicPath(`/${locale}/privacy`),
+    href: `/${locale}/privacy`,
   }));
 }
 
@@ -154,7 +152,7 @@ export function careerFor(locale: Locale, options: LibraryOptions): Findable[] {
 
 /** What a page is about, if it is about one thing: so that "this" and "here" mean something. */
 export function entryAt(address: string, options: LibraryOptions): Findable | null {
-  const [, locale, section, name] = toInternalPath(address).split('/');
+  const [, locale, section, name] = address.split('/');
   if (!isLocale(locale) || name === undefined) return null;
   if (section === 'world') {
     const place = placeIdSchema.safeParse(name);

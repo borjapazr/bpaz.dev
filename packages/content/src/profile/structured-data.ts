@@ -1,4 +1,4 @@
-import { type Locale, toPublicPath } from '@bpaz/contracts';
+import { type Locale } from '@bpaz/contracts';
 
 import type { ArticleSummary } from '../articles/article.ts';
 import { siteTexts } from '../site/index.ts';
@@ -45,7 +45,7 @@ export function profileData(locale: Locale): object {
   return {
     '@context': context,
     '@type': 'ProfilePage',
-    url: origin + toPublicPath(`/${locale}/about`),
+    url: origin + `/${locale}/about`,
     inLanguage: locale,
     mainEntity: person,
   };
@@ -55,7 +55,7 @@ export function articleData(
   { slug, title, summary, published, topic, locale }: ArticleSummary,
   reader: Locale,
 ): object {
-  const address = origin + toPublicPath(`/${reader}/writing/${slug}`);
+  const address = origin + `/${reader}/writing/${slug}`;
   return {
     '@context': context,
     '@type': 'BlogPosting',

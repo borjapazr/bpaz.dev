@@ -59,7 +59,7 @@ The agent of the visitor uses the page in front of them, and they see it happen.
 ```sh
 pnpm dev:claude                                          # the site, with Jen on your own Claude
 claude mcp add --transport http bpaz http://localhost:3001/api/mcp
-curl http://localhost:3000/es/mundo/vigo.md
+curl http://localhost:3000/es/world/vigo.md
 curl http://localhost:3000/.well-known/ai-catalog.json
 ```
 

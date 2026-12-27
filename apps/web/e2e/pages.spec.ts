@@ -13,12 +13,12 @@ async function accessibilityErrorsOf(page: Page): Promise<string[]> {
 
 const pages = [
   '/es',
-  '/gl/escritos',
+  '/gl/writing',
   '/en/about',
-  '/es/mundo/antenna',
-  '/es/mundo/vigo?tour=guided',
-  '/es/mundo?open=parchment',
-  '/gl/como-esta-feita',
+  '/es/world/antenna',
+  '/es/world/vigo?tour=guided',
+  '/es/world?open=parchment',
+  '/gl/making',
   '/en/privacy',
 ];
 
@@ -45,7 +45,7 @@ test('the conversation with Jen has no accessibility errors (A11-01)', async ({ 
   expect(await accessibilityErrorsOf(page)).toEqual([]);
   await answerWith(page, {
     text: 'Así fue.',
-    citations: [{ id: 'stage:Inditex', title: 'Inditex', href: '/es/quien-soy' }],
+    citations: [{ id: 'stage:Inditex', title: 'Inditex', href: '/es/about' }],
     surface: surfaceWith('one', {
       component: 'Timeline',
       stages: [{ title: 'Inditex', when: 'Desde 2026', place: 'arteixo' }],
@@ -60,14 +60,14 @@ test('the conversation with Jen has no accessibility errors (A11-01)', async ({ 
 test('a page is complete without JavaScript (WEB-14)', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/es/mundo/santiago');
+  await page.goto('/es/world/santiago');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santiago');
   await expect(page.getByText('Plexus Tech, de 2016 a 2026')).toBeVisible();
   await context.close();
 });
 
 test('every page says where it is in the other languages', async ({ page }) => {
-  await page.goto('/gl/quen-son');
+  await page.goto('/gl/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'gl');
   await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
     'href',
@@ -75,11 +75,11 @@ test('every page says where it is in the other languages', async ({ page }) => {
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://bpaz.dev/gl/quen-son',
+    'https://bpaz.dev/gl/about',
   );
 });
 
 test('an address that does not exist says so', async ({ page }) => {
-  await page.goto('/es/mundo/atlantis');
+  await page.goto('/es/world/atlantis');
   await expect(page.getByRole('heading', { name: 'Aquí no hay nada' })).toBeVisible();
 });

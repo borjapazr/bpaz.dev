@@ -35,16 +35,16 @@ test('the agent of the browser finds something, reads it and shows it (AGT-05)',
 
   const found: unknown = expect.objectContaining({
     title: 'El hórreo',
-    address: '/es/mundo/horreo',
+    address: '/es/world/horreo',
   });
   expect(await use('search_site', { query: 'hórreo' })).toEqual({
     results: expect.arrayContaining([found]) as unknown,
   });
-  expect(await use('read_page', { page: '/es/mundo/horreo' })).toMatchObject({ goOnFrom: null });
+  expect(await use('read_page', { page: '/es/world/horreo' })).toMatchObject({ goOnFrom: null });
   expect(await use('go_to_place', { place: 'atlantis' })).toHaveProperty('error');
-  expect(await use('open_page', { page: 'about' })).toEqual({ nowAt: '/es/quien-soy' });
+  expect(await use('open_page', { page: 'about' })).toEqual({ nowAt: '/es/about' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola, soy Borja');
   await use('change_display', { language: 'gl', theme: 'dark' });
-  await expect(page).toHaveURL(/\/gl\/quen-son$/);
+  await expect(page).toHaveURL(/\/gl\/about$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });

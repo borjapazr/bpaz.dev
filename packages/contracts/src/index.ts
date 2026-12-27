@@ -6,7 +6,6 @@ export * from './field-state.ts';
 export * from './locale.ts';
 export * from './place-id.ts';
 export * from './secret-id.ts';
-export * from './site-path.ts';
 export * from './spot-id.ts';
 export * from './stamp-id.ts';
 export * from './surface.ts';

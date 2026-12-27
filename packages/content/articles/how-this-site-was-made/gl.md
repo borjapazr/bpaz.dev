@@ -115,4 +115,4 @@ Os axentes dos demais tamén son benvidos. Cada páxina ten a súa versión en M
 2. **Un límite que comproba unha máquina vale máis ca dez promesas.** O peso da web, os valos entre módulos e as fontes de Jen teñen cadanseu exame.
 3. **O que non está escrito pérdese.** Un axente empeza cada día de cero, e só sabe o que o repositorio lle conta. Coas persoas pasa algo parecido, pero nótase máis tarde.
 
-O código está en [GitHub](https://github.com/borjapazr/bpaz.dev), coas súas decisións e os seus erros. E a porta ao resto está no [mapa](/gl/mundo).
+O código está en [GitHub](https://github.com/borjapazr/bpaz.dev), coas súas decisións e os seus erros. E a porta ao resto está no [mapa](/gl/world).

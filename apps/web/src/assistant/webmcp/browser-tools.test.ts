@@ -63,7 +63,7 @@ describe('tools for the agent of the browser (AGT-05)', () => {
       text: 'a'.repeat(1200),
       goOnFrom: 1200,
     });
-    expect(fetched.mock.lastCall?.[0]).toBe('/es/quien-soy.md');
+    expect(fetched.mock.lastCall?.[0]).toBe('/es/about.md');
     expect(await use('read_page', { page: 'about', from: 1200 })).toEqual({
       text: 'a'.repeat(300),
       goOnFrom: null,
@@ -81,7 +81,7 @@ describe('tools for the agent of the browser (AGT-05)', () => {
   });
 
   it('uses the same actions as the buttons', async () => {
-    vi.stubGlobal('location', { pathname: '/es/mundo/vigo', search: '' });
+    vi.stubGlobal('location', { pathname: '/es/world/vigo', search: '' });
     const { site, use } = setUp();
     await use('go_to_place', { place: 'vigo' });
     await use('change_display', { theme: 'dark', language: 'gl' });

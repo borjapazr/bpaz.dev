@@ -7,7 +7,7 @@ const visit = (path: string, headers = {}) =>
 
 describe('pages for agents (AGT-01)', () => {
   it('gives a page as Markdown when its address ends in .md', async () => {
-    const response = visit('/es/mundo/vigo.md');
+    const response = visit('/es/world/vigo.md');
     expect(response?.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
     expect(await response?.text()).toMatch(/^# Vigo\n/);
   });
