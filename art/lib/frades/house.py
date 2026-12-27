@@ -28,6 +28,9 @@ from lib.homestead import (
 )
 from lib.works import Works, ink
 
+# In front of the house, on the left of its door. `domain/life/neighbours.ts` knows who sits there
+BENCH, SEAT = (-1.15, 1.56), 0.24
+
 
 def house() -> tuple[Works, Works]:
     w, glow = Works(21), Works(22)
@@ -89,6 +92,15 @@ def house() -> tuple[Works, Works]:
     return w, glow
 
 
+def bench(w: Works) -> None:
+    """Of granite, against the wall and next to the door: from here one sees who goes by."""
+    x, z = BENCH
+    for side in (-1, 1):
+        w.box((x + side * 0.4, 0.08, z), (0.2, 0.2, 0.27), w.uneven(GRANITE, 0.12))
+    for slab, wide in ((-0.29, 0.6), (0.3, 0.58)):
+        w.box((x + slab, SEAT - 0.035, z), (wide, 0.07, 0.36), w.uneven(GRANITE, 0.1))
+
+
 def garden(w: Works) -> None:
     """In front of the house, round the palm tree: iron, hydrangeas, a path and the old plough."""
     left, right, south, wall = -4.35, 1.95, 3.0, 0.15
@@ -103,8 +115,7 @@ def garden(w: Works) -> None:
             w.uneven(ink("#b9b2a4"), 0.1),
         )
     for x, z, size, bloom in (
-        (-1.55, 1.75, 0.3, BLUE),
-        (-0.85, 1.72, 0.26, PINK),
+        (-2.15, 1.72, 0.26, BLUE),
         (-4.0, 0.55, 0.3, BLUE),
         (1.6, 2.6, 0.24, PINK),
         (-3.95, 2.6, 0.28, PINK),
@@ -112,15 +123,15 @@ def garden(w: Works) -> None:
     ):
         bush(w, x, 0.12, z, size, bloom)
     iron = ink("#54585b")
-    w.beam((-2.6, 0.26, 2.35), (-1.35, 0.36, 2.2), 0.045, 0.05, iron)
+    w.beam((-3.35, 0.26, 2.35), (-2.1, 0.36, 2.2), 0.045, 0.05, iron)
     for z in (-0.14, 0.14):
-        w.beam((-1.4, 0.36, 2.2), (-0.98, 0.66, 2.2 + z), 0.03, 0.035, ink("#7b5f45"))
-    w.box((-1.9, 0.16, 2.3), (0.3, 0.2, 0.035), iron, 0.3, tilt=0.35, roll=-0.4)
+        w.beam((-2.15, 0.36, 2.2), (-1.73, 0.66, 2.2 + z), 0.03, 0.035, ink("#7b5f45"))
+    w.box((-2.65, 0.16, 2.3), (0.3, 0.2, 0.035), iron, 0.3, tilt=0.35, roll=-0.4)
     for spoke in range(12):
         a, b = spoke / 12 * math.tau, (spoke + 1) / 12 * math.tau
         w.beam(
-            (-2.55 + 0.16 * math.cos(a), 0.17 + 0.16 * math.sin(a), 2.36),
-            (-2.55 + 0.16 * math.cos(b), 0.17 + 0.16 * math.sin(b), 2.36),
+            (-3.3 + 0.16 * math.cos(a), 0.17 + 0.16 * math.sin(a), 2.36),
+            (-3.3 + 0.16 * math.cos(b), 0.17 + 0.16 * math.sin(b), 2.36),
             0.03,
             0.025,
             iron,

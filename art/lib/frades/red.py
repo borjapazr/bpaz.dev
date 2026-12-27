@@ -15,7 +15,9 @@ WIDE, DEEP, FIRST, EAVES, RISE = 6.6, 2.9, 1.26, 2.52, 0.86
 X, FRONT = WIDE / 2, DEEP / 2
 # The part on its right, of one floor: its middle and its size
 ANNEX, ANNEX_WIDE, ANNEX_DEEP = 4.45, 2.2, 2.5
-DOORS = (-2.0, 0.75)
+# Six of each on the front, one over another. On the ground floor, two of them are doors
+AXES = tuple((one - 2.5) * 1.07 for one in range(6))
+DOORS = (AXES[1], AXES[4])
 STREET = 2.18
 
 
@@ -71,15 +73,14 @@ def _doors(w: Works, glow: Works) -> None:
         w.ball((x + 0.18, 0.5, FRONT + 0.065), (0.02, 0.02, 0.02), ink("#c9a24a"), 4)
         w.box((x, 0.02, FRONT + 0.16), (0.84, 0.09, 0.32), ink("#b9bab4"))
         lantern(w, glow, x, FIRST + 0.2, FRONT + 0.17)
-    for x, size in ((-1.56, 1.0), (0.28, 0.9), (1.2, 1.0), (2.2, 1.1)):
+    for x, size in ((-1.12, 1.0), (1.12, 0.9), (2.12, 1.1)):
         pot(w, x, 0.0, FRONT + 0.27, size, ink("#d8463a") if size > 0.95 else None)
 
 
 def _windows(w: Works, glow: Works) -> None:
-    for one in range(7):
-        x = -X + 0.55 + one * (WIDE - 1.1) / 6
-        _opening(w, glow, x, FIRST + 0.68, FRONT + 0.02, 0.56, 0.2 if one % 3 == 1 else 0.6)
-    for x, blind in ((-2.78, 0.3), (-1.2, 0.15), (-0.35, 0.5), (1.7, 0.5), (2.75, 0.2)):
+    for x, blind in zip(AXES, (0.6, 0.2, 0.6, 0.6, 0.2, 0.6), strict=True):
+        _opening(w, glow, x, FIRST + 0.68, FRONT + 0.02, 0.56, blind)
+    for x, blind in ((AXES[0], 0.6), (AXES[2], 0.15), (AXES[3], 0.5), (AXES[5], 0.2)):
         _opening(w, glow, x, 0.71, FRONT + 0.02, 0.6, blind)
     side_window(w, glow, X + 0.03, EAVES + 0.3, 0, 0.24, 0.3, 0.3, False)
     side_window(w, glow, -X - 0.02, FIRST + 0.62, 0.3, 0.34, 0.5, 0.4)
@@ -124,8 +125,7 @@ def _annex(w: Works, glow: Works) -> None:
                 w.face([lower[part], lower[part + 1], upper[part + 1], upper[part]], shade)
             w.face(lower, tuple(value * 0.5 for value in shade))
     w.box((x, front + 0.0, z + 0.2), (ANNEX_WIDE + 0.26, 0.06, 0.075), ink("#55605e"))
-    _opening(w, glow, x - 0.35, 0.74, z + 0.02, 0.66, 0.1)
-    _opening(w, glow, x + 0.45, 0.74, z + 0.02, 0.66, 0.6)
+    _opening(w, glow, x - 0.1, 0.74, z + 0.02, 0.66, 0.1)
 
 
 def _lattice(w: Works, start: tuple[float, float], end: tuple[float, float]) -> None:
@@ -176,9 +176,9 @@ def red_house() -> tuple[Works, Works]:
     _annex(w, glow)
     left, right = -X - 0.05, ANNEX + 1.35
     for start, end in (
-        ((left, STREET), (-2.4, STREET)),
-        ((-1.6, STREET), (0.35, STREET)),
-        ((1.15, STREET), (right - 0.3, STREET - 0.1)),
+        ((left, STREET), (DOORS[0] - 0.4, STREET)),
+        ((DOORS[0] + 0.4, STREET), (DOORS[1] - 0.4, STREET)),
+        ((DOORS[1] + 0.4, STREET), (right - 0.3, STREET - 0.1)),
         ((right - 0.3, STREET - 0.1), (right + 0.1, STREET - 1.2)),
         ((right + 0.1, STREET - 1.2), (right + 0.1, -1.1)),
     ):

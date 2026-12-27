@@ -45,6 +45,9 @@ const looks = { ratio: 0.6, error: 0.0004 };
 const looksOf: Readonly<Record<string, typeof looks>> = {
   'grelos.glb': { ratio: 0.5, error: 0.00012 },
   'lp45.glb': { ratio: 0.4, error: 0.0015 },
+  // The two cities are where the whole map weighs. Nobody is closer to them than thirty metres
+  'vigo.glb': { ratio: 0.52, error: 0.0005 },
+  'santiago.glb': { ratio: 0.55, error: 0.00045 },
   // Thousands of flat stones and tiles, and three people who stand still
   'village.glb': { ratio: 0.38, error: 0.0013 },
   // Round people, who are seen from a few metres at most
@@ -62,6 +65,7 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'mauro.glb': { ratio: 0.24, error: 0.004 },
   'explorer.glb': { ratio: 0.3, error: 0.003 },
   'fighter.glb': { ratio: 0.3, error: 0.003 },
+  'sums.glb': { ratio: 0.42, error: 0.004 },
   'mr-mars.glb': { ratio: 0.18, error: 0.01 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
