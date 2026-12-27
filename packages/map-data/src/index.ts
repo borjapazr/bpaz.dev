@@ -98,6 +98,8 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   ordes: {
     reach: 9,
+    // The cathedral
+    farthest: 38,
     wide: { x: 15.75, y: 5.79, z: -19.18, distance: 31, azimuth: -0.42, elevation: 0.36 },
     tall: { x: 15.75, y: 5.79, z: -19.18, distance: 44.95, azimuth: -0.42, elevation: 0.36 },
   },
@@ -108,7 +110,9 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   greens: {
     reach: 3,
-    wide: { x: 17.9, y: 5.05, z: 2.2, distance: 5.8, azimuth: -0.6, elevation: 0.26 },
+    // The roof of the workshop
+    farthest: 9,
+    wide: { x: 17.8, y: 5.05, z: 2.3, distance: 5.8, azimuth: -1, elevation: 0.26 },
     tall: { x: 17.7, y: 5, z: 2.33, distance: 9, azimuth: -1, elevation: 0.27 },
   },
   lp45: {
@@ -169,8 +173,8 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   rande: {
     reach: 6.5,
-    wide: { x: -1, y: 6, z: 29, distance: 31, azimuth: 1.3, elevation: 0.26 },
-    tall: { x: -1, y: 6, z: 29, distance: 54, azimuth: 1.3, elevation: 0.3 },
+    wide: { x: -2.4, y: 5.6, z: 34, distance: 31, azimuth: 1.3, elevation: 0.26 },
+    tall: { x: -2.4, y: 5.6, z: 34, distance: 50, azimuth: 1.3, elevation: 0.3 },
   },
   cies: {
     reach: 8,
@@ -179,7 +183,9 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   furancho: {
     reach: 4.5,
-    wide: { x: -8.62, y: 2.84, z: 28.64, distance: 10.4, azimuth: -0.3, elevation: 0.14 },
+    // The big wheel of Vigo
+    farthest: 14,
+    wide: { x: -9.6, y: 2.84, z: 28.64, distance: 10.4, azimuth: -0.3, elevation: 0.14 },
     tall: { x: -9.4, y: 3.2, z: 28.64, distance: 19, azimuth: -0.3, elevation: 0.14 },
   },
   hillfort: {
