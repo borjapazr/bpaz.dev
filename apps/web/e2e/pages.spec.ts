@@ -60,8 +60,8 @@ test('the conversation with Jen has no accessibility errors (A11-01)', async ({ 
 test('a page is complete without JavaScript (WEB-14)', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/es/world/santiago');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santiago');
+  await page.goto('/es/world/plexus');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plexus');
   await expect(page.getByText('Plexus Tech, de 2016 a 2026')).toBeVisible();
   await context.close();
 });
