@@ -79,8 +79,11 @@ const baked = z
   .record(z.string(), z.record(z.string(), z.string()))
   .parse(JSON.parse(await readFile(path.join(light, 'points.json'), 'utf8')));
 
-/** The website moves the buoys itself, one per article. These are only for the pictures. */
-const onlyForPictures = new Set(['buoys-at-sea.glb']);
+/**
+ * The website moves the buoys itself, one per article, and its Borja has joints to say hello. These
+ * two stand still, and they are only for the pictures.
+ */
+const onlyForPictures = new Set(['borja.glb', 'buoys-at-sea.glb']);
 
 await mkdir(output, { recursive: true });
 const files = (await readdir(pieces)).filter((file) => !onlyForPictures.has(file));

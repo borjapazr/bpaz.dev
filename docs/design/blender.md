@@ -6,13 +6,14 @@ Everything is done by script and can be repeated: [`art/README.md`](../../art/RE
 
 ## What is already made
 
-| Piece                            | How                                                                                                  |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Trees, woods, eucalyptus, bushes | A dark heart and loose leaves that look outwards, so light falls softly. 4,900 plants, one tiny file |
-| The cave of As Furnas            | Sculpted as a volume: beds of stone, a tunnel and a well in the roof that lets light in              |
-| Boulders                         | Three stones cut by planes and worn by the sea, repeated along the coast                             |
-| Granite                          | A picture that repeats without a seam, with cracks and lichen. Covers stones and every steep slope   |
-| Light                            | How much sky each point sees. Houses, walls and trees touch the ground                               |
+| Piece                            | How                                                                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trees, woods, eucalyptus, bushes | A dark heart and loose leaves that look outwards, so light falls softly. 4,900 plants, one tiny file                                                 |
+| The cave of As Furnas            | Sculpted as a volume: beds of stone, a tunnel and a well in the roof that lets light in                                                              |
+| Boulders                         | Three stones cut by planes and worn by the sea, repeated along the coast                                                                             |
+| Granite                          | A picture that repeats without a seam, with cracks and lichen. Covers stones and every steep slope                                                   |
+| Quays, bridges, squares, stairs  | Stone by stone and plank by plank, over the real ground: [`works.py`](../../art/lib/works.py). See [What is at the end](world.md#what-is-at-the-end) |
+| Light                            | How much sky each point sees. Houses, walls and trees touch the ground                                                                               |
 
 ## What to model, in order
 

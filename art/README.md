@@ -15,8 +15,9 @@ art/
 
 ```mermaid
 flowchart LR
-  sketch[Pieces of the sketch] --> optimise
+  sketch[Pieces of the sketch] --> amend[amend<br/>puts the map right] --> optimise
   own[art/pieces] --> optimise
+  amend <-->|the ground, and what is built on it| ways[ways.py]
   optimise -->|what moves, or is only there at night| web
   optimise -->|light enough| plain[art/build/plain]
   plain --> bake[bake_light.py<br/>in Blender]
@@ -27,9 +28,12 @@ flowchart LR
 | Command                | Does                                                                                        | Takes |
 | ---------------------- | ------------------------------------------------------------------------------------------- | ----- |
 | `mise run world:model` | Models every piece again                                                                    | 10 s  |
+| `mise run world:amend` | Digs rivers, takes away what was in the way and models what each road leads to: `ways.py`   | 30 s  |
 | `mise run world:pack`  | Makes them light enough for the web. `world:light` runs it first                            | 5 s   |
 | `mise run world:light` | Bakes the light of the whole map, dresses the pieces and writes their weight in `layers.ts` | 1 min |
 | `mise run world:home`  | Renders what the light of the lighthouse reveals on the website, from far and from near     | 6 min |
+
+`world:amend` starts from the raw pieces of the sketch, which are not in this repository. Everybody else starts from what is already packed, and does not need it.
 
 It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Applications`, say where in the variable `BLENDER`.
 

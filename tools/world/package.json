@@ -5,6 +5,7 @@
   "description": "Turns the pieces of the world, from Blender or from the sketch, into light files for the web",
   "type": "module",
   "scripts": {
+    "amend": "node src/amend.ts",
     "optimise": "node src/optimise.ts",
     "typecheck": "tsc -p .",
     "for-blender": "node src/for-blender.ts",

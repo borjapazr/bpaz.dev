@@ -587,7 +587,7 @@ export function runWorld({
       onTheWay.push(
         ...layers
           .slice(onTheWay.length, index + 3)
-          .map((next) => loadOrSkip(next, { water: sea.material, isBuilding })),
+          .map((next) => loadOrSkip(next, { water: sea.rivers, isBuilding })),
       );
       // eslint-disable-next-line no-await-in-loop
       const group = await onTheWay[index];
