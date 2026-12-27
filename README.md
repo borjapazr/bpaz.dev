@@ -1,28 +1,30 @@
 <div align="center">
 
-<h1>🗺️ bpaz.dev</h1>
-
-<p><b>A fast personal website with a blog that turns into a 3D model of Galicia,<br/>
-with a magpie who has read everything and tells you where to look.</b></p>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.webp">
+    <img alt="There is a country inside this website. The land is who I am. The sea is what I write. A magpie stands on the words, and a brush stroke over a blue drawing lets a miniature Galicia through" src="docs/media/banner-light.webp">
+  </picture>
+</h1>
 
 <p>
-  <a href="https://github.com/borjapazr/bpaz.dev/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/borjapazr/bpaz.dev/ci.yml?branch=main&style=flat-square&label=CI"></a>
-  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-15389b?style=flat-square"></a>
+  <b><a href="https://bpaz.dev">bpaz.dev</a></b>, the website of <a href="https://github.com/borjapazr">Borja Paz</a>.<br/>
+  A quick blog that turns into a 3D model of Galicia, with a magpie who has read everything.
+</p>
+
+<p>
+  <a href="https://github.com/borjapazr/bpaz.dev/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/borjapazr/bpaz.dev/ci.yml?branch=main&style=flat-square&label=CI&color=15389b"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-15389b?style=flat-square&logo=typescript&logoColor=white">
   <img alt="TanStack Start" src="https://img.shields.io/badge/TanStack-Start-15389b?style=flat-square">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-WebGL_2-15389b?style=flat-square&logo=threedotjs&logoColor=white">
+  <img alt="Blender" src="https://img.shields.io/badge/Blender-as_code-15389b?style=flat-square&logo=blender&logoColor=white">
   <img alt="Mastra" src="https://img.shields.io/badge/agent-Mastra-15389b?style=flat-square">
-  <img alt="Oxc" src="https://img.shields.io/badge/lint_&_format-Oxc-15389b?style=flat-square">
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-15389b?style=flat-square"></a>
 </p>
 
-<a href="docs/media/trailer.mp4">
-  <img alt="Trailer: a drawing of Galicia builds itself and becomes a coloured 3D model. Press to see it with sound" src="docs/media/trailer-preview.webp" width="760">
-</a>
-
-<p><sub>🔊 Press it to watch the whole trailer, with sound. Edited with <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a>.</sub></p>
-
 <p>
-  <a href="#-what-is-this">What is this</a> ·
+  <a href="#-the-idea">The idea</a> ·
+  <a href="#-the-film">The film</a> ·
   <a href="#-have-a-look">Have a look</a> ·
   <a href="#-run-it">Run it</a> ·
   <a href="#-how-it-is-built">How it is built</a> ·
@@ -35,32 +37,52 @@ with a magpie who has read everything and tells you where to look.</b></p>
 > [!NOTE]
 > Under construction, in the open. The website and the map work; the first version is not published yet.
 
-## 🐦 What is this
+## 🐦 The idea
 
-It is **two sites in one**.
+You arrive at a normal website: quick, easy to read, in Spanish, Galician and English. Behind the words, a blueprint draws itself, and wherever the light of the lighthouse falls, the drawing becomes a real place.
 
-You arrive at a normal website: quick, easy to read, in Spanish, Galician and English. The background is a blueprint that draws itself, and wherever the light of the lighthouse falls, the drawing becomes a real place.
+Press one button and you are inside. **The land is who I am**: the village I come from, the university, the companies. **The sea is what I write.** The lighthouse joins both, and on its railing lives **Jen**, a magpie. She finds things, says where she took them from, takes you there, and admits it when she does not know.
 
-Press one button and you are inside. **The land is who I am**: the village I come from, the university, the companies. **The sea is what I write.** The lighthouse joins both, and on its railing lives **Jen**, a magpie. She finds things, answers with sources, takes you there, and says so when she does not know.
+|     |                                                                                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                |
+| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look.                                                              |
+| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                     |
+| 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different. |
+| 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model.                                      |
+| 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                |
 
-- ⚡ **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.
-- 🧩 **The world arrives by layers.** With 1.4 MB you can already move around the map. The towns keep landing while you look.
-- 🌍 **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.
-- 🧾 **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model.
-- 🪶 **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.
+## 🎬 The film
+
+<div align="center">
+<a href="docs/media/trailer.mp4">
+  <img alt="Trailer: a drawing of Galicia builds itself and becomes a coloured 3D model. Press to see it with sound" src="docs/media/trailer-preview.webp" width="820">
+</a>
+<p><sub>🔊 Press it to watch it whole, with sound. Edited with <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a>.</sub></p>
+</div>
 
 ## 👀 Have a look
 
 <table>
   <tr>
-    <td width="50%"><img alt="Home page by day: a blue drawing on white paper, with a circle where the world is coloured" src="docs/media/home-day.jpg"></td>
-    <td width="50%"><img alt="Home page by night, on blue paper" src="docs/media/home-night.jpg"></td>
+    <td width="50%"><img alt="The home page: a blue drawing on white paper, with a circle of light where the world is coloured" src="docs/media/home.jpg"></td>
+    <td width="50%"><img alt="The whole map from the southwest, with the list of its places" src="docs/media/world.jpg"></td>
   </tr>
   <tr>
-    <td><img alt="The world by day, from the southwest" src="docs/media/world-day.jpg"></td>
-    <td><img alt="The world by night, with its windows lit" src="docs/media/world-night.jpg"></td>
+    <td><img alt="Borja in his square, next to a stone fountain, with Copita, his white dog" src="docs/media/square.jpg"></td>
+    <td><img alt="LP45, the nightclub of Ordes, lit in pink. It is only there at night" src="docs/media/night.jpg"></td>
   </tr>
 </table>
+
+<div align="center">
+<table>
+  <tr>
+    <td><img alt="The home page on a phone, with a bar of five buttons" src="docs/media/phone-home.jpg" width="230"></td>
+    <td><img alt="A conversation with Jen on a phone: a question, and the source that answers it" src="docs/media/phone-jen.jpg" width="230"></td>
+    <td><img alt="Vigo at night on a phone, with its card" src="docs/media/phone-world.jpg" width="230"></td>
+  </tr>
+</table>
+</div>
 
 And from a terminal:
 
@@ -106,6 +128,7 @@ apps/web/src/        home · writing · about · blueprint · world · assistant
 apps/assistant/src/   answer-question · limit-usage         (domain · application · adapters)
 packages/            contracts · content · map-data
 tools/               world · pictures · guard
+art/                 pieces · textures · world                   (Blender, in Python)
 ```
 
 - **Vertical slices.** Each folder is something a visitor can do. They do not import each other, and the build breaks if they try.
@@ -136,9 +159,9 @@ tools/               world · pictures · guard
 
 - [x] Website in three languages, the drawing and its light
 - [x] The whole map, by layers, day and night
-- [x] Jen, with search, sources and limits
+- [x] Jen, with search, sources, plain orders and limits
+- [x] The first pieces made in Blender, and the light of the whole map
 - [ ] First article and first version on the air
-- [ ] New pieces made in Blender
 - [ ] The way in: five agents that build Galicia over the drawing
 - [ ] People, boats, weather, seasons, sounds and a few secrets
 

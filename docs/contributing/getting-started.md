@@ -11,7 +11,7 @@ echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
 
 The second line is optional. With it, entering the folder is enough. Without it, write `mise exec --` before each command. **It lives in peace with asdf**: here the versions of `mise.toml` win, and outside nothing changes.
 
-Two more things, only if you are going to need them: Chrome for `pnpm pictures`, and [Blender](../design/blender.md) 5.3 to model.
+Two more things, only if you are going to need them: Chrome for `pnpm pictures` and `pnpm banner`, and [Blender](../design/blender.md) 5.3 to model.
 
 ## First time
 
@@ -37,7 +37,8 @@ If you work with private material, create `.private-patterns` with one expressio
 | `pnpm test:e2e`   | Builds and runs the journeys. A bit over a minute                               |
 | `pnpm test:watch` | Rules, while you write them                                                     |
 | `pnpm lint:fix`   | Fixes what can be fixed alone                                                   |
-| `pnpm pictures`   | Takes the pictures of the README and of shared links again                      |
+| `pnpm pictures`   | Takes the pictures of the README again                                          |
+| `pnpm banner`     | Makes its banner again, and the picture of shared links                         |
 
 ### Jen, from the inside
 

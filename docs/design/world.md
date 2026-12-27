@@ -2,7 +2,7 @@
 
 What is on the map, where it is and how true it is. Sources for each place are in [References](references.md).
 
-![The world by day](../media/world-day.jpg)
+![The world by day](../media/world.jpg)
 
 ## The shape
 
