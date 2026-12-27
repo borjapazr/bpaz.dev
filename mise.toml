@@ -59,6 +59,7 @@ run = [
   "node tools/world/src/for-blender.ts art/build/plain art/build/pieces",
   '"$BLENDER" --background --factory-startup --python art/world/bake_light.py',
   "node tools/world/src/dress.ts art/build/plain art/build/light apps/web/public/world",
+  "node tools/world/src/light-streets.ts apps/web/public/world apps/web/public/world/lamps.avif",
   "node tools/world/src/weigh.ts",
 ]
 

@@ -2,6 +2,7 @@ import { DataTexture, LinearFilter, MeshLambertMaterial, RedFormat, RepeatWrappi
 
 import { type Extension, extendMaterial } from './extend-material.ts';
 import { reveal, spreadingColour } from './reveal.ts';
+import { streetLight } from './street-light.ts';
 
 /** Fine noise that repeats: gravel, stains and worn paint all come from it. */
 function createGrain(size = 256): DataTexture {
@@ -57,6 +58,7 @@ export function createRoadMaterial(isBuilding: boolean): MeshLambertMaterial {
       }`,
       fragmentBody: paint,
     },
+    streetLight,
     ...(isBuilding ? [drawnOnTheGround] : []),
   ]);
   return material;

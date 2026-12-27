@@ -50,6 +50,7 @@ import { createRain } from './rain.ts';
 import { createSea } from './sea.ts';
 import { createSky } from './sky.ts';
 import { createHelm } from './steer.ts';
+import { loadStreetLight, paintStreetLight } from './street-light.ts';
 
 export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 
@@ -227,6 +228,7 @@ export function runWorld({
       rain,
       {
         paint(mood) {
+          paintStreetLight(mood);
           life?.paint(mood);
           afloat?.paint(mood);
           celebrated?.paint(mood);
@@ -265,6 +267,17 @@ export function runWorld({
     if ('place' in what) return viewOf(placesOnMap[what.place]);
     return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
   }
+
+  /** The streets light up when their picture arrives. Without it they are dark, and that is all. */
+  async function lightStreets(): Promise<void> {
+    try {
+      await loadStreetLight();
+      changed = true;
+    } catch (error) {
+      console.warn('The streets stay dark', error);
+    }
+  }
+  void lightStreets();
 
   const helm = createHelm({
     canvas,
