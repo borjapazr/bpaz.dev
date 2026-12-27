@@ -457,6 +457,7 @@ export const site: SiteText = {
       making: 'How it is made',
       privacy: 'Privacy',
       festival: 'Time of the year',
+      guide: 'Parchment',
     },
     searching: (words) => `Let me see if there is anything about “${words}”…`,
     tour: { start: 'Start the tour', stops: (count) => `${count} stops` },

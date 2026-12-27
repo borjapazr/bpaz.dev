@@ -4,6 +4,7 @@ export const secrets: SecretTexts['en'] = {
   letters: {
     name: 'The letters',
     riddle: 'The eight stones on the hill look solid. Push them.',
+    how: 'On the hill, above Arteixo. Press a letter and it falls away from you. After a while they stand up on their own.',
     says: [
       'It weighs twelve tons and falls with one finger. Like some systems in production.',
       'All of them down. Now you lift them. Just kidding: they stand up on their own.',
@@ -12,11 +13,13 @@ export const secrets: SecretTexts['en'] = {
   copita: {
     name: 'Copita',
     riddle: 'She is white, she runs a lot and she is never where you left her.',
+    how: 'She runs around me in the square of Frades. Press her as she goes by, and she jumps.',
     says: ['Look at her. This is Copita. She never stops.'],
   },
   bikes: {
     name: 'Four bikes',
     riddle: 'Somebody left four bikes lying next to the hillfort.',
+    how: 'By the gate of the hillfort, where the road ends. Any of the four will do.',
     says: [
       'Four bikes: the ones of Skape Squad, Borja and three friends who lock themselves up for fun. Something is breathing in a basket.',
     ],
@@ -24,26 +27,31 @@ export const secrets: SecretTexts['en'] = {
   whale: {
     name: 'The whale',
     riddle: 'It breathes three times and says goodbye with its tail.',
+    how: 'Out at sea, off the lighthouse. She comes up to breathe when there are no boats around. Press her before she says goodbye.',
     says: ['A whale. It fits neither in the ría nor in memory.'],
   },
   dolphins: {
     name: 'The dolphins',
     riddle: 'They go three by three and jump without warning.',
+    how: 'In the water, between the lighthouse and the Cíes. Five jumps and they are gone, so be quick.',
     says: ['Dolphins. They have always come to the ría, and never asked for an API.'],
   },
   octopus: {
     name: 'The octopus',
     riddle: 'If the sea boils in front of the lighthouse, it is not the water.',
+    how: 'In front of the lighthouse. First the water boils, then it comes up and stays for some twenty seconds.',
     says: ['Eight arms and a single main thread. That is why it blocks.'],
   },
   nautilus: {
     name: 'The Nautilus',
     riddle: 'Verne sent it to the ría of Vigo for gold.',
+    how: 'It comes up between the hillfort and the lighthouse, on its way out of the ría, and heads for the open sea. Press it while it sails.',
     says: ['The Nautilus. Verne brought it to the ría of Vigo for the gold of Rande.'],
   },
   bottle: {
     name: 'Message in a bottle',
     riddle: 'Something small floats off the beach.',
+    how: 'It floats by the beach of the lighthouse, always. Each time there is a different note inside.',
     says: [
       'There is a note inside: “If you are reading this, the wifi of the island does not reach.”',
       'There is another note inside: “Three months waiting for a code review. Castaway.”',
@@ -54,6 +62,7 @@ export const secrets: SecretTexts['en'] = {
   saucer: {
     name: 'The cow and the saucer',
     riddle: 'On clear nights, some cow sleeps badly.',
+    how: 'It comes down to the meadow of the cows, in Frades, if the sky is clear. Press it while it takes one, and again when it brings it back.',
     says: [
       'They are not looking for intelligent life. They are looking for cheese.',
       'The cow is back. With a new ear tag.',
@@ -62,21 +71,25 @@ export const secrets: SecretTexts['en'] = {
   moon: {
     name: 'A bike in the sky',
     riddle: 'At night, with no clouds, keep an eye on the moon.',
+    how: 'At night with no clouds, turn the map until the moon is in front of you and keep your eyes on it. It crosses only once.',
     says: ['Did you see that? A bike. With a basket.'],
   },
   lights: {
     name: 'The seven lights',
     riddle: 'Some nights, seven lanterns cross the footbridge of the lighthouse on their own.',
+    how: 'At night, if it is not raining, on the footbridge of the lighthouse. Any of the seven lanterns will do.',
     says: ['Seven lights. Nobody knows who carries them.'],
   },
   trasno: {
     name: 'The trasno',
     riddle: 'At night, a red hat changes places when you are not looking.',
+    how: 'At night, in some corner of Frades. He wears a red hat and moves somewhere else as soon as you look away.',
     says: ['The trasno, the goblin of the house. If something fails on this site, it was him.'],
   },
   konami: {
     name: 'Up, up',
     riddle: 'A code from 1986 still works here. With the arrows.',
+    how: 'With the map in front of you and a keyboard: up, up, down, down, left, right, left, right, B and A.',
     says: ['+30 lives. Shared out among the cows.'],
   },
 };

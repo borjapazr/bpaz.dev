@@ -4,6 +4,7 @@ export const secrets: SecretTexts['es'] = {
   letters: {
     name: 'Las letras',
     riddle: 'Las ocho piedras del alto parecen firmes. Empújalas.',
+    how: 'En el alto, encima de Arteixo. Pulsa una letra y se cae para el otro lado. Al rato se levantan solas.',
     says: [
       'Pesa doce toneladas y se cae con un dedo. Como algunos sistemas en producción.',
       'Todas al suelo. Ahora las levantas tú. Es broma: se levantan solas.',
@@ -12,11 +13,13 @@ export const secrets: SecretTexts['es'] = {
   copita: {
     name: 'Copita',
     riddle: 'Es blanca, corre mucho y nunca está donde la dejaste.',
+    how: 'Da vueltas a mi alrededor en la plaza de Frades. Púlsala cuando pase y salta.',
     says: ['Mírala. Esta es Copita. No para quieta.'],
   },
   bikes: {
     name: 'Cuatro bicis',
     riddle: 'Al lado del castro alguien dejó cuatro bicis tiradas.',
+    how: 'Junto a la puerta del castro, donde termina la carretera. Vale cualquiera de las cuatro.',
     says: [
       'Cuatro bicis: las de Skape Squad, Borja y tres amigos que se encierran por gusto. Algo respira en una cesta.',
     ],
@@ -24,26 +27,31 @@ export const secrets: SecretTexts['es'] = {
   whale: {
     name: 'La ballena',
     riddle: 'Respira tres veces y se despide con la cola.',
+    how: 'Mar adentro, frente al faro. Sube a respirar cuando no hay barcos cerca. Púlsala antes de que se despida.',
     says: ['Una ballena. No cabe en la ría, ni en memoria.'],
   },
   dolphins: {
     name: 'Los arroaces',
     riddle: 'Van de tres en tres y saltan sin avisar.',
+    how: 'En el agua, entre el faro y las Cíes. Dan cinco saltos y se van, así que hay que ser rápido.',
     says: ['Arroaces. Vienen a la ría desde siempre y nunca han pedido una API.'],
   },
   octopus: {
     name: 'El pulpo',
     riddle: 'Si el mar hierve delante del faro, no es el agua.',
+    how: 'Delante del faro. Primero hierve el agua, luego asoma y se queda unos veinte segundos.',
     says: ['Ocho brazos y un solo hilo principal. Por eso se bloquea.'],
   },
   nautilus: {
     name: 'El Nautilus',
     riddle: 'Verne lo mandó a la ría de Vigo a por oro.',
+    how: 'Asoma entre el castro y el faro, al salir de la ría, y se va mar adentro. Púlsalo mientras navega.',
     says: ['El Nautilus. Verne lo trajo a la ría de Vigo a por el oro de Rande.'],
   },
   bottle: {
     name: 'Mensaje en una botella',
     riddle: 'Algo pequeño flota delante de la playa.',
+    how: 'Flota junto a la playa del faro, siempre. Lleva un papel distinto cada vez.',
     says: [
       'Dentro hay un papel: «Si lees esto, el wifi de la isla no llega.»',
       'Dentro hay otro papel: «Llevo tres meses esperando un code review. Náufrago.»',
@@ -54,26 +62,31 @@ export const secrets: SecretTexts['es'] = {
   saucer: {
     name: 'La vaca y el ovni',
     riddle: 'En las noches despejadas, alguna vaca duerme mal.',
+    how: 'Baja al prado de las vacas, en Frades, si el cielo está despejado. Púlsalo mientras se lleva una, y otra vez cuando la devuelve.',
     says: ['No buscan vida inteligente. Buscan queso.', 'La vaca ha vuelto. Con un crotal nuevo.'],
   },
   moon: {
     name: 'Una bici en el cielo',
     riddle: 'De noche y sin nubes, no pierdas de vista la luna.',
+    how: 'De noche y sin nubes, gira el mapa hasta tener la luna delante y no la pierdas de vista. Cruza una sola vez.',
     says: ['¿Has visto eso? Una bici. Con cesta.'],
   },
   lights: {
     name: 'Las siete luces',
     riddle: 'Algunas noches, siete faroles cruzan solos la pasarela del faro.',
+    how: 'De noche y sin lluvia, en la pasarela del faro. Vale cualquiera de los siete faroles.',
     says: ['Son siete luces. Nadie sabe quién las lleva.'],
   },
   trasno: {
     name: 'El trasno',
     riddle: 'De noche, un gorro rojo cambia de sitio cuando no miras.',
+    how: 'De noche, en un rincón de Frades. Lleva un gorro rojo y cambia de sitio en cuanto dejas de mirarlo.',
     says: ['El trasno. Si algo falla en esta web, fue él.'],
   },
   konami: {
     name: 'Arriba, arriba',
     riddle: 'Un código de 1986 todavía funciona aquí. Con las flechas.',
+    how: 'Con el mapa delante y un teclado: arriba, arriba, abajo, abajo, izquierda, derecha, izquierda, derecha, B y A.',
     says: ['+30 vidas. Repartidas entre las vacas.'],
   },
 };

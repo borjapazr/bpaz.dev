@@ -82,6 +82,11 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     gl: 'quen programou escribiu código autor Claude Code',
     en: 'who wrote programmed code author Claude Code',
   },
+  'guide:secrets': {
+    es: 'secreto secretos escondido esconde huevos pascua easter eggs trucos pista pistas pergamino tesoro ballena ovni trasno',
+    gl: 'segredo segredos agochado agocha ovos pascua easter eggs trucos pista pistas pergameo tesouro balea ovni trasno',
+    en: 'secret secrets hidden hides easter eggs tricks clue clues parchment treasure whale ufo saucer goblin',
+  },
   'privacy:nothing': {
     es: 'privacidad cookies rastreo seguimiento anuncios analítica usa web',
     gl: 'privacidade cookies rastrexo seguimento anuncios analítica usa web',

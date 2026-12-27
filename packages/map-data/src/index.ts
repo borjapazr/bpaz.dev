@@ -1,6 +1,6 @@
-import type { Emblem, LandmarkId, PlaceId } from '@bpaz/contracts';
+import type { Emblem, LandmarkId, PlaceId, SecretId } from '@bpaz/contracts';
 
-import type { PointOnMap, Views } from './view.ts';
+import type { CameraView, PointOnMap, Views } from './view.ts';
 
 export { coastline } from './coastline.ts';
 export { carnivalWay, festivalsOnMap, fires, pumpkins } from './festivals.ts';
@@ -217,4 +217,34 @@ export const visitViews: Partial<Readonly<Record<PlaceId, Views>>> = {
     wide: { x: 12, y: 6, z: 9, distance: 41, azimuth: 0.1, elevation: 0.38 },
     tall: { x: 18.6, y: 6, z: 9, distance: 80, azimuth: 0.12, elevation: 0.5 },
   },
+};
+
+/** A view for the wide screens, and the same from farther for the tall ones. */
+const both = (view: CameraView, farther: number): Views => ({
+  wide: view,
+  tall: { ...view, distance: view.distance * farther },
+});
+
+/** From where each secret is seen, for who asks to be taken there. */
+export const secretViews: Readonly<Record<SecretId, Views>> = {
+  letters: both({ x: -4, y: 11, z: -55, distance: 36, azimuth: -0.2, elevation: 0.16 }, 2.1),
+  copita: both({ x: 37, y: 4.8, z: 0.4, distance: 8.5, azimuth: -0.3, elevation: 0.24 }, 1),
+  bikes: both({ x: -22.8, y: 4.2, z: 20.4, distance: 8, azimuth: 0.35, elevation: 0.42 }, 1.5),
+  whale: {
+    wide: { x: -80, y: 1, z: 17, distance: 47, azimuth: -1, elevation: 0.17 },
+    tall: { x: -79.5, y: 1, z: 17.5, distance: 60, azimuth: -1, elevation: 0.17 },
+  },
+  dolphins: both({ x: -57.4, y: 0.8, z: 14.5, distance: 20, azimuth: -1, elevation: 0.17 }, 1.7),
+  octopus: both({ x: -71, y: 2, z: 16, distance: 32, azimuth: -0.9, elevation: 0.2 }, 1.6),
+  nautilus: both({ x: -63.5, y: 1, z: 20, distance: 36, azimuth: -0.42, elevation: 0.2 }, 1.7),
+  bottle: both({ x: -45.5, y: 0.2, z: -5, distance: 7, azimuth: -0.9, elevation: 0.34 }, 1.5),
+  saucer: both({ x: 64, y: 8, z: 1, distance: 25, azimuth: -0.4, elevation: 0.12 }, 1.7),
+  // The moon is low, to the northeast, and the antenna is looking at it too
+  moon: {
+    wide: { x: 78.2, y: 18.7, z: 42.4, distance: 26, azimuth: -0.32, elevation: -0.04 },
+    tall: { x: 82.6, y: 17, z: 44.6, distance: 44, azimuth: -0.47, elevation: -0.03 },
+  },
+  lights: both({ x: -46.5, y: 2.5, z: 5.6, distance: 21, azimuth: 0.3, elevation: 0.2 }, 1.7),
+  trasno: both({ x: 48, y: 5.6, z: -9, distance: 9, azimuth: -0.3, elevation: 0.3 }, 1.5),
+  konami: overview,
 };

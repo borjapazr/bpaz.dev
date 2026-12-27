@@ -448,6 +448,7 @@ export const site: SiteText = {
       making: 'Como está feita',
       privacy: 'Privacidade',
       festival: 'Época do ano',
+      guide: 'Pergameo',
     },
     searching: (words) => `Vou mirar se hai algo de «${words}»…`,
     tour: { start: 'Comezar a ruta', stops: (count) => `${count} paradas` },

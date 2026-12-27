@@ -12,7 +12,8 @@ export type SourceKind =
   | 'fact'
   | 'making'
   | 'privacy'
-  | 'festival';
+  | 'festival'
+  | 'guide';
 
 interface Titled {
   readonly title: string;
