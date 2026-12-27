@@ -23,8 +23,16 @@ import { createRoadMaterial } from './road-material.ts';
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const pictures = new TextureLoader();
 
-/** Windows and lamps: they shine only at night. */
-export const nightMaterials = new Set<MeshLambertMaterial>();
+/** Windows and lamps, and how much each one shines. Only at night. */
+export const nightMaterials = new Map<MeshLambertMaterial, number>();
+
+/** A sign that is lit has to be read. As bright as a window, it is a white rectangle. */
+const signGlow = 0.42;
+/** Lamps are painted with one colour each, and too much light would leave them flat. */
+const lampGlow = 0.75;
+
+/** Letters are stretched on their signs, and most are seen from one side. */
+const sharpness = 8;
 
 /** Light per vertex: on models like these it looks the same and costs a fraction. */
 function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
@@ -41,7 +49,12 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     material.emissive = source.emissive;
     material.emissiveMap = source.emissiveMap;
     material.emissiveIntensity = 0;
-    nightMaterials.add(material);
+    const isSign = source.map !== null && source.map.source === source.emissiveMap?.source;
+    const isLamp = source.name.startsWith('Palette');
+    nightMaterials.set(material, isSign ? signGlow : isLamp ? lampGlow : 1);
+  }
+  for (const picture of [material.map, material.emissiveMap]) {
+    if (picture) picture.anisotropy = sharpness;
   }
   return material;
 }
@@ -68,7 +81,7 @@ function layPicture(
 async function groundPicture(name: string): Promise<Texture> {
   const picture = await pictures.loadAsync(`/world/${name}.avif`);
   picture.colorSpace = SRGBColorSpace;
-  picture.anisotropy = 8;
+  picture.anisotropy = sharpness;
   return picture;
 }
 

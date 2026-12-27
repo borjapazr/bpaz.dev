@@ -30,9 +30,10 @@ Everything is done by script and can be repeated: [`art/README.md`](../../art/RE
 
 ## Noted by Borja
 
-- **Copita needs a much better model.** [B] White, medium size, always running. The sketch has a placeholder made of balls. Wanted: real dog anatomy, soft ears, wavy coat with volume but few triangles, run and wag animations. Photos needed. See [Open questions](../product/open-questions.md#to-make-it-better).
+- **Copita has her model.** [B] White, medium size, wavy coat, and always running: [`copita.py`](../../art/pieces/copita.py) sculpts her and [`copita.ts`](../../apps/web/src/world/scene/copita.ts) makes her gallop round the square. No photos yet: ears, tail and coat are a guess. See [Open questions](../product/open-questions.md#to-make-it-better).
 - The trasno does not convince him. Redo it. [B]
 - Buildings that can be compared with a real one: as much detail as the budget allows. [B]
+- The women who sell grelos are nobody in particular: [`seller.py`](../../art/pieces/seller.py). Headscarf, cardigan, apron and wheelbarrow.
 - His own avatar must be recognisable: short hair upwards, short beard, dark T-shirt with Mars on it. [B]
 
 ## What the sketch already gives

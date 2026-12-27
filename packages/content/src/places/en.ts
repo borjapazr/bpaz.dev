@@ -7,6 +7,7 @@ export const places: PlaceTexts = {
       'Software architect and AI builder. I speak Galician, Spanish and English, and in all three I ask the same thing before starting: what problem are we solving?',
       'Curiosity moves me. First understand, then choose, and in the end take AI from the experiment to a product that somebody really uses.',
       'This map tells both stories at once: where I come from and what I do.',
+      'The one who never stops is Copita. She comes back every now and then, to check that I am still here.',
     ],
   },
   lighthouse: {

@@ -7,6 +7,7 @@ export const places: PlaceTexts = {
       'Arquitecto de software y AI Builder. Hablo gallego, español e inglés, y en los tres pregunto lo mismo antes de empezar: ¿qué problema estamos resolviendo?',
       'Me mueve la curiosidad. Primero entender, después elegir, y al final llevar la IA del experimento a un producto que alguien use de verdad.',
       'Este mapa cuenta las dos cosas a la vez: de dónde vengo y a qué me dedico.',
+      'La que no para quieta es Copita. Vuelve cada poco, por si sigo aquí.',
     ],
   },
   lighthouse: {
