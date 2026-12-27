@@ -1,0 +1,21 @@
+apps/web/src/world/domain/loop.test.ts
+  s_92ffe1b6ef2284::t_b10b1bd3a13a69 28-34
+apps/web/src/world/domain/loop.ts
+  s_92ffe1b6ef2284::t_e5b31ad3292a88 6-7,15-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "61b958e882d5609ac7aa70ec1cc7fe49dfda9371",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
