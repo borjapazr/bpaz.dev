@@ -1,0 +1,43 @@
+apps/web/src/assistant/ask-jen.ts
+  s_92ffe1b6ef2284::t_593148d2097537 1,8-11,13-17
+packages/content/src/index.ts
+  s_92ffe1b6ef2284::t_dca1ca4e3a8ae4 12
+packages/content/src/search/orders.test.ts
+  s_92ffe1b6ef2284::t_2bc61e41662b19 1-56
+packages/content/src/search/orders.ts
+  s_92ffe1b6ef2284::t_685be60fddff19 1-85
+packages/content/src/search/other-words.ts
+  s_92ffe1b6ef2284::t_3eea145760db2d 6-7,20-24
+packages/content/src/search/plain.ts
+  s_92ffe1b6ef2284::t_f114822756ddc4 1-12
+packages/content/src/search/search.test.ts
+  s_92ffe1b6ef2284::t_0259c2f5daaf13 33-45
+packages/content/src/search/search.ts
+  s_92ffe1b6ef2284::t_a392e23cc21271 3-4,23-25,29-32,35,39-42,44-49,67-75,87,91
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_0b1ac72f809dde 186,198-208
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_c685d25c8e635b 187,199-209
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_00a4a93650f2a8 186,198-208
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_085e6cf54dbc29 1,91,103-109
+packages/contracts/src/conversation.ts
+  s_92ffe1b6ef2284::t_70fc101b3426e2 22-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ad28a92a34fc4c3bdcf70386b8adb25162eaebbe",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
