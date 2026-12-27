@@ -1,0 +1,181 @@
+import type { PlaceTexts } from './place-text.ts';
+
+export const places: PlaceTexts = {
+  borja: {
+    name: 'Borja',
+    paragraphs: [
+      'Arquitecto de software y AI Builder. Hablo gallego, español e inglés, y en los tres pregunto lo mismo antes de empezar: ¿qué problema estamos resolviendo?',
+      'Me mueve la curiosidad. Primero entender, después elegir, y al final llevar la IA del experimento a un producto que alguien use de verdad.',
+      'Este mapa cuenta las dos cosas a la vez: de dónde vengo y a qué me dedico.',
+    ],
+  },
+  lighthouse: {
+    name: 'El faro',
+    paragraphs: [
+      'Cada baliza es un artículo. La luz las va recorriendo una a una, de la más nueva a la más antigua: elige la que quieras y vamos.',
+      'Aquí vive Jen, la urraca que se ha leído todo lo que he escrito.',
+    ],
+  },
+  harbour: {
+    name: 'El puerto',
+    paragraphs: [
+      'Amarra cuando quieras: para hablar de arquitectura, de agentes o de una idea a medio hacer. Las mejores suelen llegar así, a medio hacer.',
+      'La lancha trae pescado fresco y paquetes con versión. Todo con su etiqueta.',
+    ],
+    links: [
+      { label: 'LinkedIn', href: 'https://linkedin.com/in/borjapazr' },
+      { label: 'GitHub', href: 'https://github.com/borjapazr' },
+      { label: 'X', href: 'https://x.com/borjapazr' },
+    ],
+  },
+  frades: {
+    name: 'Frades',
+    paragraphs: [
+      'De aquí soy. Frades está tierra adentro, en la comarca de Ordes, con el Tambre haciendo de linde. Para salir hacia Santiago se cruza en Ponte Carreira, por un puente de piedra.',
+      'Aquí nada se tira. Un somier viejo cierra el prado y una bañera da de beber a las vacas. Reutilizar componentes se inventó en el rural, muchos años antes que npm.',
+    ],
+  },
+  horreo: {
+    name: 'El hórreo',
+    paragraphs: [
+      'Siempre ha guardado la cosecha lejos de la humedad y de los ratones: va sobre pies de piedra, con una losa redonda en cada uno para que no suba nadie. Control de acceso, versión granito.',
+      'Este guarda código, y por eso parpadea.',
+    ],
+    links: [
+      {
+        label: 'express-typescript-skeleton',
+        href: 'https://github.com/borjapazr/express-typescript-skeleton',
+      },
+      { label: 'mars-server', href: 'https://github.com/borjapazr/mars-server' },
+      { label: 'angular-skeleton', href: 'https://github.com/borjapazr/angular-skeleton' },
+      { label: 'dotfiles', href: 'https://github.com/borjapazr/dotfiles' },
+    ],
+  },
+  cornfield: {
+    name: 'El maizal',
+    paragraphs: [
+      'El maíz se siembra entre abril y mayo y se recoge en septiembre. Aquí crece al ritmo del calendario, así que cada vez que vuelvas estará distinto.',
+      'Vino de América, y en Galicia empezó a contar a principios del siglo XVII. Desde entonces el hórreo no ha tenido un día libre.',
+    ],
+  },
+  stones: {
+    name: 'Las piedras',
+    paragraphs: [
+      'Mis redes, grabadas en granito y con vistas a la ría. Pesan bastante, pero no caducan ni piden que aceptes las cookies.',
+    ],
+    links: [
+      { label: 'GitHub', href: 'https://github.com/borjapazr' },
+      { label: 'LinkedIn', href: 'https://linkedin.com/in/borjapazr' },
+      { label: 'X', href: 'https://x.com/borjapazr' },
+    ],
+  },
+  fiesta: {
+    name: 'La verbena',
+    paragraphs: [
+      'La orquesta es un camión que se abre y se convierte en escenario. Esta se llama Latencia Cero y toca de nueve y media a tres: todas las noches en verano y los sábados el resto del año.',
+      'Si llueve, se suspende. Alta disponibilidad, pero no tanta.',
+    ],
+  },
+  ordes: {
+    name: 'Ordes',
+    paragraphs: [
+      'Donde vivo ahora. La plaza del ayuntamiento, la Alameda con sus plátanos podados, la fuente y, por las paredes, murales.',
+      'Desde 2008 se celebra aquí DesOrdes Creativas, el festival que ha ido pintando el pueblo: más de cien obras. Pasear por Ordes es hacer scroll, pero con los pies.',
+      'Los murales de la maqueta son inventados: ninguno copia uno real.',
+    ],
+  },
+  workshop: {
+    name: 'El taller',
+    paragraphs: [
+      'Aquí se construyen los agentes. El cable que sale del tejado va soterrado por el pueblo, cruza el valle del Tambre y llega hasta el faro: cuando preguntas algo desde la barra, ves pasar los datos.',
+      'En la mesa hay un poco de todo: modelos, herramientas, protocolos y café. El robot aún no sabe hacer café. Está en la lista.',
+    ],
+  },
+  greens: {
+    name: 'Los grelos',
+    paragraphs: [
+      'Entre Ordes y Santiago, por la N-550, hay señoras con una carretilla en el arcén. En invierno, grelos: el manojo, a dos euros o poco más. En verano, lo que dé la huerta.',
+      'No tienen web, ni app, ni reseñas. Paran los coches igual. Es el comercio de proximidad con mejor tasa de conversión que conozco.',
+    ],
+  },
+  lp45: {
+    name: 'LP45',
+    paragraphs: [
+      'La discoteca de Ordes. Abrió en 1997, con dos plantas, cuatro barras y techos de diez metros, y de aquí salió media comarca bailada.',
+      'Ya no existe. Por eso en este mapa se monta sola cuando cae la noche y empieza la verbena. De día queda el solar, con un trozo de pista entre la hierba. Despliegue efímero, le llaman ahora.',
+    ],
+  },
+  santiago: {
+    name: 'Santiago',
+    paragraphs: [
+      'Plexus Tech, de 2016 a 2026. Casi diez años: entré de ingeniero, salí de arquitecto y pasé por el equipo de I+D. Microservicios, diseño dirigido por el dominio, Java y Spring, y buena parte del tiempo en proyectos para Inditex.',
+      'Aquí acaba el Camino. El peregrino tumbado no está mal: es lo que hace todo el mundo al llegar. Y las dos señoras de colores son las Dos Marías, que salían a pasear a las dos en punto.',
+    ],
+  },
+  arteixo: {
+    name: 'Arteixo',
+    paragraphs: [
+      'Inditex, desde 2026. Software Architect y AI Builder: llevar la IA del experimento al producto.',
+      'Arteixo ya era famoso antes de la ropa: a sus aguas calientes se venía a curarse desde el siglo XVIII. Y en la costa, un catalejo de acero de quince metros mira al mar desde 2006. Se llama el Mirón, y nadie se ha quejado a protección de datos.',
+    ],
+  },
+  coruna: {
+    name: 'A Coruña',
+    paragraphs: [
+      'No es parada de la línea 1, pero está donde tiene que estar: al norte, al lado de Arteixo y con el mar por tres lados.',
+      'La Torre es el faro romano más antiguo que sigue encendido: 234 escalones y cuatro destellos cada veinte segundos. Casi dos mil años en producción y ni una nota de versión.',
+    ],
+  },
+  vigo: {
+    name: 'Vigo',
+    paragraphs: [
+      'Universidade de Vigo, de 2011 a 2016. Ingeniería de Tecnologías de Telecomunicación, en la Escuela de Teleco del CUVI. Allí estudié sistemas multiagente, bastantes años antes de que estuvieran de moda.',
+      'Gradiant, de 2015 a 2016, en el mismo campus. Análisis de redes y calidad de servicio en Linux, y herramientas web para visualizar grandes volúmenes de datos.',
+      'El dinosaurio es el Dinoseto. En 2015 acabó en la calle equivocada por un error, y la ciudad lo adoptó. Hay bugs que se convierten en funcionalidad.',
+    ],
+  },
+  furancho: {
+    name: 'El furancho',
+    paragraphs: [
+      'Hay una rama de laurel en la puerta: está abierto. Un furancho es una casa que vende el vino que le sobra, con un puñado de tapas. La norma le deja abrir tres meses al año y servir cinco tapas como mucho. Alcance cerrado: así salen las cosas buenas.',
+      'De la casa: ingeniería de IA, agentes, MCP y A2A. De toda la vida: Java y Spring Boot, DDD, sistemas distribuidos. Para compartir: TypeScript y Node.js, Python, React y Angular. De la bodega: Docker y Kubernetes, cloud native, plataforma.',
+    ],
+  },
+  hillfort: {
+    name: 'El castro',
+    paragraphs: [
+      'Dos mil años en producción. Nadie recuerda quién lo escribió, no hay documentación y nadie se atreve a tocarlo. Todo proyecto tiene uno.',
+      'De piedras antiguas algo sé: con un equipo de historiadores puse en internet las inscripciones romanas de la provincia de Ourense, con base de datos, mapa y visor 3D.',
+    ],
+    links: [{ label: 'Epigraphica 3.0', href: 'https://epigraphica30.marsmachine.space' }],
+  },
+  terraces: {
+    name: 'Los bancales',
+    paragraphs: [
+      'En la Ribeira Sacra la viña sube desde el río por terrazas, en laderas tan empinadas que todo se hace a mano. Lo llaman viticultura heroica, y se quedan cortos.',
+      'Mi camino también ha ido por niveles: Universidade de Vigo, Gradiant, Plexus Tech y, desde 2026, Inditex.',
+    ],
+  },
+  antenna: {
+    name: 'La antena',
+    paragraphs: [
+      'En 2016 el astrofísico René Heller, del Instituto Max Planck, publicó un supuesto mensaje extraterrestre y retó a cualquiera a descifrarlo. Solo lo consiguieron 66 personas o equipos. Entregué mi solución el 14 de mayo: soy el número 53 de la lista.',
+      'La antena está en Trevinca, que tiene uno de los cielos más oscuros de Galicia. Si alguien contesta, que nos pille mirando.',
+    ],
+    links: [
+      {
+        label: 'Lista oficial de los 66',
+        href: 'http://www2.mps.mpg.de/homes/heller/downloads/files/SETI_crackers.txt',
+      },
+      { label: 'El artículo científico', href: 'https://arxiv.org/abs/1706.00653' },
+    ],
+  },
+  'mr-mars': {
+    name: 'Mr. Mars',
+    paragraphs: [
+      'Mi alter ego. Vive al pie de la antena, en el único trozo de Marte con licencia de obra en Galicia, y firma los proyectos que salen de noche.',
+      'Suyos son mars-server, el servidor de casa, y marsmachine.space, donde aterrizan los experimentos. El vehículo es suyo. Seis ruedas, cero multas.',
+    ],
+    links: [{ label: 'mars-server', href: 'https://github.com/borjapazr/mars-server' }],
+  },
+};

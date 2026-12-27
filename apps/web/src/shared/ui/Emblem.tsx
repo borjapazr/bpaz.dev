@@ -1,0 +1,21 @@
+import type { Article } from '@bpaz/content';
+
+const drawings: Record<Article['emblem'], string> = {
+  lamp: 'M14 38h20M17 38l2-20M31 38l-2-20M16 18h16M18 18c0-8 12-8 12 0M24 11V7M24 25c5 3 3 9 9 11s4 6 1 8M20 27l3-4M28 27l-3-4',
+  graph:
+    'M24 6a4 4 0 1 0 0 8 4 4 0 1 0 0-8M10 20a4 4 0 1 0 0 8 4 4 0 1 0 0-8M38 18a4 4 0 1 0 0 8 4 4 0 1 0 0-8M17 35a4 4 0 1 0 0 8 4 4 0 1 0 0-8M33 34a4 4 0 1 0 0 8 4 4 0 1 0 0-8M21 13l-8 8M27 13l8 6M12 28l4 7M21 39h8M34 34l3-8M14 24h20',
+  windows: 'M6 10h27v20H6zM6 15h27M10 20h12M10 24h8M21 23h21v16H21zM21 28h21M25 33h10',
+  hexagon:
+    'M24 5l16 9.5v19L24 43 8 33.500v-19zM24 15l8 4.600v9L24 33l-8-4.400v-9zM24 5v10M40 33.500L32 28.600M8 33.500l8-4.900',
+  rack: 'M11 6h26v36H11zM11 15h26M11 24h26M11 33h26M16 10.500h2M22 10.500h10M16 19.500h2M22 19.500h10M16 28.500h2M22 28.500h10M16 37.500h2M22 37.500h10',
+  cursor: 'M13 6l6 32 7-12 13-4zM26 26l9 14M6 42c4-3 7-3 11 0s7 3 11 0',
+};
+
+/** The sign an article carries on its buoy, in the list and on its page. */
+export function Emblem({ name }: Readonly<{ name: Article['emblem'] }>) {
+  return (
+    <svg className="emblem" viewBox="0 0 48 48" aria-hidden="true">
+      <path d={drawings[name]} />
+    </svg>
+  );
+}

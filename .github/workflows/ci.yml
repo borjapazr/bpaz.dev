@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push makes the previous run of the same branch useless
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .node-version }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm check
+        env:
+          PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
+      - run: pnpm unused
+
+  browser:
+    name: Browser (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: computer, engine: chromium }
+          - { project: phone, engine: chromium }
+          - { project: safari, engine: webkit }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .node-version }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps "$ENGINE"
+        env:
+          ENGINE: ${{ matrix.engine }}
+      - run: pnpm build
+      - run: pnpm --filter @bpaz/web exec playwright test --project "$PROJECT"
+        env:
+          PROJECT: ${{ matrix.project }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ matrix.project }}
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  images:
+    name: Image (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        target: [web, guardian]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/Dockerfile
+          target: ${{ matrix.target }}
+          load: true
+          tags: bpaz-${{ matrix.target }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: It starts and says it is healthy
+        env:
+          IMAGE: bpaz-${{ matrix.target }}
+        run: |
+          docker run --detach --name app --read-only --tmpfs /tmp --tmpfs /data:uid=1000 --cap-drop ALL "$IMAGE"
+          for _ in $(seq 30); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' app)
+            [ "$state" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1

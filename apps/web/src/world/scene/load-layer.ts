@@ -1,0 +1,103 @@
+import { beyondArea, groundArea } from '@bpaz/map-data';
+import {
+  Float32BufferAttribute,
+  type Group,
+  Mesh,
+  MeshLambertMaterial,
+  type MeshStandardMaterial,
+  SRGBColorSpace,
+  type Texture,
+  TextureLoader,
+  Vector3,
+} from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+import type { Layer } from '../layers.ts';
+import { createRoadMaterial } from './road-material.ts';
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const pictures = new TextureLoader();
+
+/** Windows and lamps: they shine only at night. */
+export const nightMaterials = new Set<MeshLambertMaterial>();
+
+/** Light per vertex: on models like these it looks the same and costs a fraction. */
+function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
+  const material = new MeshLambertMaterial({
+    color: source.color,
+    map: source.map,
+    vertexColors: source.vertexColors,
+    side: source.side,
+    transparent: source.transparent,
+    opacity: source.opacity,
+    alphaTest: source.alphaTest,
+  });
+  if (source.emissiveMap || source.emissive.getHex() !== 0) {
+    material.emissive = source.emissive;
+    material.emissiveMap = source.emissiveMap;
+    material.emissiveIntensity = 0;
+    nightMaterials.add(material);
+  }
+  return material;
+}
+
+/**
+ * The ground is painted with a picture taken from above, so its place is its coordinate. The
+ * mesh itself is not touched: it comes packed in small integers, and its node unpacks it.
+ */
+function layPicture(
+  mesh: Mesh,
+  { west, east, north, south }: typeof groundArea | typeof beyondArea,
+): void {
+  const position = mesh.geometry.getAttribute('position');
+  const uv = new Float32Array(position.count * 2);
+  const point = new Vector3();
+  for (let index = 0; index < position.count; index++) {
+    point.fromBufferAttribute(position, index).applyMatrix4(mesh.matrixWorld);
+    uv[index * 2] = (point.x - west) / (east - west);
+    uv[index * 2 + 1] = 1 - (point.z - north) / (south - north);
+  }
+  mesh.geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+}
+
+async function groundPicture(name: string): Promise<Texture> {
+  const picture = await pictures.loadAsync(`/world/${name}.avif`);
+  picture.colorSpace = SRGBColorSpace;
+  picture.anisotropy = 8;
+  return picture;
+}
+
+async function loadLayer({ file, castsShadow }: Layer): Promise<Group> {
+  const [{ scene }, picture] = await Promise.all([
+    loader.loadAsync(`/world/${file}.glb`),
+    file === 'ground' || file === 'beyond' ? groundPicture(file) : null,
+  ]);
+  scene.updateMatrixWorld(true);
+  scene.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    if (picture) {
+      layPicture(object, file === 'ground' ? groundArea : beyondArea);
+      object.material = new MeshLambertMaterial({ map: picture });
+    } else if (object.geometry.hasAttribute('_road')) {
+      object.material = createRoadMaterial();
+    } else if (file === 'rivers') {
+      object.material = new MeshLambertMaterial({ color: '#2f9bb5' });
+    } else {
+      object.material = plainMaterial(object.material);
+    }
+    object.castShadow = castsShadow;
+    object.receiveShadow = true;
+  });
+  return scene;
+}
+
+/** Networks fail: each layer gets a second chance, and then the world goes on without it. */
+export async function loadOrSkip(layer: Layer): Promise<Group | null> {
+  try {
+    return await loadLayer(layer).catch(() => loadLayer(layer));
+  } catch (error) {
+    console.warn(`The world goes on without ${layer.file}`, error);
+    return null;
+  }
+}

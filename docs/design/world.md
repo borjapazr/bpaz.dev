@@ -1,0 +1,90 @@
+# World
+
+What is on the map, where it is and how true it is. Sources for each place are in [References](references.md).
+
+![The world by day](../media/world-day.jpg)
+
+## The shape
+
+The map has the shape of Galicia. Coast, rivers, relief and borders come from real data. **It is distorted on purpose:** what matters for Borja's story grows and gets closer; the rest shrinks. Frades and Ordes, which are really far apart, keep open country between them. Buildings keep their proportions, distances do not. Order and bearings are kept.
+
+- **Data:** OpenStreetMap for coast, rivers and borders; Terrain Tiles for relief. Both must be credited.
+- **Scale:** one unit is roughly a model metre. `x` grows to the east, `z` to the south.
+- **Outside Galicia** the land looks like the home page drawing: white and blue, with contour lines and an irregular coast.
+
+## Places with a card
+
+| Place                    | Area                              | On the site it is                 | The wink                                                             |
+| ------------------------ | --------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
+| Lighthouse               | Islet off Fisterra                | Jen and the articles              | A guardian is a daemon                                               |
+| Harbour                  | Fisterra                          | Contact                           | Fish and versioned packages                                          |
+| Frades: the square       | Ordes area                        | Where Borja is from               | Reusing components, before npm                                       |
+| The hórreo               | Frades                            | Open source                       | Access control, granite edition                                      |
+| The cornfield            | Frades                            | The passing of the year           | Grows with the calendar                                              |
+| The stones               | By the Ulla, next to the furancho | GitHub, LinkedIn and X            | They do not ask you to accept cookies                                |
+| The fiesta               | Next to a chapel                  | Fun                               | The band is called Latencia Cero                                     |
+| Ordes                    | Ordes                             | Where he lives                    | Walking there is scrolling with your feet                            |
+| The workshop             | Ordes                             | How the agents are made           | A cable leaves the roof, runs under Ordes and reaches the lighthouse |
+| Santiago and Plexus      | Santiago                          | 2016 to 2026                      | The model has continuous deployment                                  |
+| Arteixo and Inditex      | Arteixo                           | Since 2026                        |                                                                      |
+| A Coruña                 | A Coruña                          | Off the route, on its own         | Almost two thousand years in production                              |
+| Vigo and the CUVI campus | Vigo                              | 2011 to 2016                      | The Dinoseto: a bug that became a feature                            |
+| The furancho             | O Salnés                          | Skills, as a menu                 | Closed scope                                                         |
+| The hillfort             | Barbanza                          | Legacy code, and Epigraphica      | Two thousand years in production                                     |
+| The terraces             | Ribeira Sacra                     | Career summary                    | Each terrace, a stage                                                |
+| The antenna              | Trevinca                          | The SETI challenge                | You can decode the message too                                       |
+| Grelos                   | N-550, Ordes to Santiago          | Local trade                       | Best conversion rate around                                          |
+| LP45                     | Ordes                             | A nightclub that no longer exists | Ephemeral deployment                                                 |
+| Mr. Mars                 | Next to the antenna               | Borja's alter ego                 | Six wheels, zero fines                                               |
+
+## Places without a card
+
+Ponte Carreira and the mill, the letters, the Cíes, the cave, Rande bridge, San Antón castle, the spa and O Mirón in Arteixo, the fountain in Ordes, the bikes, the old bridge of Ourense, the wind farm and the stone that moves. Clicking them gives a line of text or moves the camera.
+
+## The stage of the career: the line 1 bus
+
+Frades, Vigo, Santiago, Arteixo. The bus stops at each one, and each card shows the whole line and leads to the next stop.
+
+## Roads
+
+One connected network. Each road follows a real one:
+
+| Road                               | Joins                                                 |
+| ---------------------------------- | ----------------------------------------------------- |
+| N-550                              | A Coruña, Ordes, Santiago and, from Vigo, Portugal    |
+| AP-9                               | Santiago and Vigo, over Rande                         |
+| AC-552                             | A Coruña, Arteixo and Fisterra                        |
+| AC-543, PO-548, N-525              | Santiago to the hillfort coast, O Salnés and Trevinca |
+| SC-20                              | Santiago ring road, past Plexus                       |
+| Avenida da Ponte and da Deputación | Around the Inditex campus                             |
+| Avenida do Balneario               | Arteixo town                                          |
+| Clara Campoamor and A-55           | The two entrances to the CUVI                         |
+| Ordes to Ponte Carreira            | Ordes and Frades                                      |
+
+Straight lines joined by constant radius curves, 23 % maximum slope, complete roundabouts, traffic in its lane and a turning area wherever a road ends.
+
+## How true each place is
+
+| Place                   | Based on                                                                | Known simplifications                                         |
+| ----------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Inditex campus          | OpenStreetMap plan, IGN aerial photos, architects' pages, official logo | 76 % of its scale in plan; services buildings left out        |
+| Arteixo town            | Street map and photos of the spa and O Mirón                            | Four apartment blocks stand for the town                      |
+| Plexus                  | Cadastre photo of the building; logo of December 2026                   | The façade sign with the new logo is ours: no photo of it yet |
+| CITEXVI                 | Photos, plan and architect's page                                       | The word Gradiant on the glass is ours                        |
+| Teleco school           | School dossier, architects' photos, IGN plan                            |                                                               |
+| Miralles square         | Aerial photo and street photos                                          | Shop signs are generic                                        |
+| Cathedral and Obradoiro | Photos of the four sides                                                | No crosses on top                                             |
+| Rande bridge            | Real measurements and photos                                            | 6 stays per fan instead of 20, so they do not shimmer         |
+| A Coruña                | Photos of the Tower, Riazor, the promenade and the harbour              | No club crest                                                 |
+| Ordes                   | Photos of the town hall, the Alameda and the terraces                   | Murals are our own drawings                                   |
+| LP45                    | Venue descriptions and one interior photo                               | The outside is our own: no photo found                        |
+
+**Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
+
+## Rules for any new piece
+
+1. If it exists, it goes in its area. If it is made up, it goes where that kind of thing really is.
+2. It stands on the ground at its lowest corner and touches nothing else.
+3. It leaves free ground around it.
+4. It has a reason.
+5. It looks right from the general view, by day and by night.

@@ -1,0 +1,42 @@
+/**
+ * Only this site can run code here, send data from here or put itself inside a frame.
+ *
+ * `unsafe-inline`: pages are files made beforehand, so their small scripts cannot carry a nonce.
+ * `wasm-unsafe-eval` and `blob:`: the decoder of the pieces of the world.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const day = 86_400;
+
+const cachedForever = { headers: { 'cache-control': `public, max-age=${365 * day}, immutable` } };
+const cachedForADay = {
+  headers: { 'cache-control': `public, max-age=${day}, stale-while-revalidate=${7 * day}` },
+};
+
+export const cacheAndSecurity = {
+  '/**': {
+    headers: {
+      'content-security-policy': contentSecurityPolicy,
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'permissions-policy': 'camera=(), geolocation=(), microphone=(), payment=()',
+      'cross-origin-opener-policy': 'same-origin',
+    },
+  },
+  // Their names carry a hash of what is inside
+  '/assets/**': cachedForever,
+  // These keep their name when they change
+  '/world/**': cachedForADay,
+  '/blueprint/**': cachedForADay,
+} as const;

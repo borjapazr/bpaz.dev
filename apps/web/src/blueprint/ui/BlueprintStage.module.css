@@ -1,0 +1,28 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (width > 760px) {
+  .lines {
+    mask:
+      linear-gradient(90deg, rgb(0 0 0 / calc(1 - 0.94 * var(--veil-start, 1))) 30%, #000 54%),
+      linear-gradient(270deg, rgb(0 0 0 / calc(1 - 0.94 * var(--veil-end, 0))) 30%, #000 54%);
+    mask-composite: intersect;
+  }
+}
+
+@media (width <= 760px) {
+  .stage {
+    opacity: 0.42;
+  }
+}

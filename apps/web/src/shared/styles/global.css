@@ -1,0 +1,153 @@
+@import url('@fontsource-variable/bricolage-grotesque/wght.css');
+@import url('@fontsource-variable/piazzolla/wght.css');
+
+:root {
+  color-scheme: light;
+
+  --paper: #f1f5fb;
+  --paper-raised: #fff;
+  --ink: #15389b;
+  --text: #0e2256;
+  --text-soft: #46578c;
+  --line: #15389b2e;
+  --sun: #ffcd2e;
+  --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --display: 'Piazzolla Variable', 'Bricolage Grotesque Variable', serif;
+  --bar-space: 132px;
+  --card-height: 48svh;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #0e2b7c;
+  --paper-raised: #143591;
+  --ink: #f3f7ff;
+  --text: #f3f7ff;
+  --text-soft: #c3d2fb;
+  --line: #ffffff3a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  scrollbar-color: var(--ink) transparent;
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 17px/1.55 var(--body);
+  -webkit-text-size-adjust: 100%;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  padding: 0 clamp(20px, 5vw, 76px) var(--bar-space);
+  /* The paper behind each text goes a little over the edge */
+  overflow-x: clip;
+  outline: none;
+}
+
+h1,
+h2 {
+  margin: 0 0 22px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(36px, 4.7vw, 60px);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0 0 18px;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.lead {
+  max-width: 44ch;
+  margin-block-end: 28px;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.note {
+  color: var(--text-soft);
+  font-size: 15px;
+}
+
+.emblem {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.skip-link {
+  position: fixed;
+  inset: 10px auto auto 10px;
+  z-index: 20;
+  padding: 10px 16px;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 4px;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (width <= 760px) {
+  :root {
+    --bar-space: 170px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,76 @@
+/** Below this the world looks blurred. */
+export const lowestSharpness = 0.75;
+
+const lateFrame = 0.12;
+const slowFrame = 0.024;
+const quickFrame = 0.0175;
+
+export interface Situation {
+  /** Pieces are still arriving. */
+  readonly loading: boolean;
+  /** Something on the screen is different from the last drawing: camera, pieces, theme or size. */
+  readonly changed: boolean;
+}
+
+export interface Pace {
+  readonly sharpness: number;
+  /** Too slow to show a movement step by step: it is better to arrive. */
+  readonly overwhelmed: boolean;
+  /** Called on every turn with the seconds since the last one. Says if it is worth drawing. */
+  shouldDraw(elapsed: number, situation: Situation): boolean;
+}
+
+/**
+ * What gives way when a machine struggles is first the sharpness and then how often it draws.
+ * Never what is on the map, and never the answer to a click.
+ */
+export function createPace(sharpest: number): Pace {
+  let sharpness = sharpest;
+  let drew = false;
+  let sinceDrawn = 0;
+  let slow = 0;
+  let quick = 0;
+  let late = 0;
+  let onTime = 0;
+  let overwhelmed = false;
+
+  /** The time after drawing is what the drawing cost. */
+  function learn(cost: number, loading: boolean): void {
+    // The bill of a drawing may come one or two turns later, so one on time proves nothing
+    onTime = cost > lateFrame ? 0 : onTime + 1;
+    if (onTime === 0) late++;
+    else if (onTime > 2) late = 0;
+    quick = cost < quickFrame ? quick + 1 : 0;
+    if (late >= 5) {
+      overwhelmed = true;
+      sharpness = Math.min(sharpest, lowestSharpness);
+    } else if (quick > 60) overwhelmed = false;
+    // While pieces arrive there are stalls that say nothing about the machine
+    if (loading) return;
+    // A very late frame counts as several, or the slowest machines would wait the longest
+    slow = cost > slowFrame ? slow + Math.min(5, cost / slowFrame) : Math.max(0, slow - 2);
+    if (slow > 30) {
+      sharpness = Math.min(sharpest, Math.max(lowestSharpness, sharpness * 0.8));
+      slow = 0;
+    } else if (quick > 600) {
+      sharpness = Math.min(sharpest, sharpness * 1.15);
+      quick = 0;
+    }
+  }
+
+  return {
+    get sharpness() {
+      return sharpness;
+    },
+    get overwhelmed() {
+      return overwhelmed;
+    },
+    shouldDraw(elapsed, { loading, changed }) {
+      sinceDrawn += elapsed;
+      if (drew) learn(elapsed, loading);
+      drew = !overwhelmed || (loading ? sinceDrawn > 0.5 : changed);
+      if (drew) sinceDrawn = 0;
+      return drew;
+    },
+  };
+}

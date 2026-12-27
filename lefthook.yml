@@ -1,0 +1,29 @@
+# Fast checks on what changed; the whole suite runs before pushing and in CI.
+# Nothing here trusts the `pnpm` of the computer: it may be an old one that cannot start ours
+pre-commit:
+  parallel: true
+  jobs:
+    - name: private data
+      run: node tools/guard/private-data.ts {staged_files}
+    - name: format
+      glob: '*.{ts,tsx,js,mjs,json,jsonc,css,md,yml,yaml,html}'
+      run: node_modules/.bin/oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{ts,tsx,js,mjs}'
+      run: node_modules/.bin/oxlint --type-aware --no-error-on-unmatched-pattern {staged_files}
+
+commit-msg:
+  jobs:
+    - name: conventional commit
+      run: node_modules/.bin/commitlint --edit {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: types
+      run: corepack pnpm typecheck
+    - name: tests
+      run: corepack pnpm test
+    - name: boundaries
+      run: corepack pnpm boundaries

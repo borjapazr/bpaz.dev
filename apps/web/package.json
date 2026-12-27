@@ -1,0 +1,35 @@
+{
+  "name": "@bpaz/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The website: writing, about, the living drawing, the world and the way into the assistant",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 3000",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "tsc -p .",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@bpaz/content": "workspace:*",
+    "@bpaz/contracts": "workspace:*",
+    "@bpaz/map-data": "workspace:*",
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@fontsource-variable/piazzolla": "5.3.1",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@bpaz/config": "workspace:*",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "nitro": "3.0.261211-rc",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,31 @@
+.sheet {
+  --edge: clamp(20px, 4.2vw, 54px);
+  position: relative;
+  box-sizing: border-box;
+  max-width: 704px;
+  margin-block-start: 46px;
+  padding: 0 var(--edge) 48px;
+  overflow: hidden;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+.border {
+  height: 26px;
+  margin: 0 calc(-1 * var(--edge)) 40px;
+  color: var(--ink);
+  background: currentColor;
+  border-block-end: 2px solid var(--ink);
+  mask: url('./pottery-border.svg') left / 52px 26px repeat-x;
+}
+
+@media (width <= 760px) {
+  .sheet {
+    margin-block-start: 14px;
+  }
+
+  .border {
+    margin-block-end: 26px;
+  }
+}

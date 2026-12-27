@@ -1,0 +1,48 @@
+# PRD 4. Quality and operations
+
+What every part has to respect.
+
+How to read the tables: [Requirements](README.md).
+
+## Performance and loading
+
+Budgets in [Performance and loading](../../architecture/performance.md).
+
+| Id     | Requirement                                        | Accepted when                                                             | Priority | From | Sketch                             |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
+| PRF-01 | Runs on almost any modern PC                       | 60 fps on a laptop with integrated graphics, lowering sharpness if needed | Must     | N118 | ✓ on M5; integrated GPU not tested |
+| PRF-02 | Loading is progressive, designed for slow networks | Readable text on slow 3G in under 3 s; the world arrives in stages        | Must     | N146 | ~                                  |
+| PRF-03 | Reading never loads the world                      | Under 250 KB for an article                                               | Must     | [P]  | –                                  |
+| PRF-04 | No visible regressions between versions            | Effects compared side by side                                             | Must     | N157 | ✓                                  |
+| PRF-05 | Drawing stops when the tab is hidden               |                                                                           | Must     | [P]  | ✓                                  |
+
+## Devices and accessibility
+
+| Id     | Requirement                                        | Accepted when              | Priority | From | Sketch      |
+| ------ | -------------------------------------------------- | -------------------------- | -------- | ---- | ----------- |
+| DEV-01 | Works from 360 px phones to 2560 px screens        | Nine sizes pass            | Must     | [B]  | ✓ simulated |
+| DEV-02 | Tested on a real iPhone, a real Android and Safari |                            | Must     | [P]  | –           |
+| A11-01 | Keyboard and screen reader reach everything        | WCAG 2.2 AA on the website | Must     | [P]  | ~           |
+| A11-02 | Reduced motion: no entrance, no camera flights     |                            | Must     | [P]  | ✓           |
+| A11-03 | Everything in the world also exists on the website |                            | Must     | [P]  | ~           |
+
+## Privacy, security and operations
+
+| Id     | Requirement                                                       | Accepted when                                        | Priority | From | Sketch |
+| ------ | ----------------------------------------------------------------- | ---------------------------------------------------- | -------- | ---- | ------ |
+| SEC-01 | No private address appears in code, content, metadata or commits  | CI fails if it does                                  | Must     | [B]  | ✓      |
+| SEC-02 | People who are not public appear only with their written consent  | Written OK before publishing                         | Must     | [B]  | –      |
+| SEC-03 | Jen reads public content only, and cannot write or browse outside |                                                      | Must     | [B]  | –      |
+| SEC-04 | No analytics cookies. Privacy page in three languages             |                                                      | Must     | [P]  | –      |
+| OPS-01 | Hetzner VPS, Caddy and Cloudflare                                 | Deploys from GitHub Actions, rollback in one command | Must     | [B]  | –      |
+| OPS-02 | Daily backup of the database, restore tested                      |                                                      | Must     | [P]  | –      |
+
+## Project
+
+| Id     | Requirement                                                  | Accepted when                          | Priority | From    | Sketch     |
+| ------ | ------------------------------------------------------------ | -------------------------------------- | -------- | ------- | ---------- |
+| PRJ-01 | Monorepo, hexagonal, screaming architecture, vertical slices | A check stops forbidden imports        | Must     | [B]     | –          |
+| PRJ-02 | Public repository, tidy and easy to maintain                 |                                        | Must     | [B]     | –          |
+| PRJ-03 | A trailer of the world, made with Bloodshot                  | See [Trailer](../../design/trailer.md) | Should   | N124    | proof done |
+| PRJ-04 | Copita is remodelled in Blender                              |                                        | Should   | N172    | noted      |
+| PRJ-05 | Data attribution for OpenStreetMap and Terrain Tiles         | In the footer                          | Must     | licence | ✓          |

@@ -1,0 +1,21 @@
+{
+  "name": "@bpaz/world-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Turns the pieces of the world, from Blender or from the sketch, into light files for the web",
+  "type": "module",
+  "scripts": {
+    "optimise": "node src/optimise.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@bpaz/config": "workspace:*"
+  }
+}

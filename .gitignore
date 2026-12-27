@@ -1,0 +1,31 @@
+node_modules/
+.turbo/
+.output/
+.nitro/
+.tanstack/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+packages/content/generated/
+
+.env
+.env.*
+!.env.example
+*.pem
+*.sqlite*
+
+.DS_Store
+*.blend1
+
+# Patterns that must never be published. Each person keeps this file; CI has it as a secret
+.private-patterns
+# Pieces and references waiting for consent
+art/private/
+apps/web/public/world/private/
+
+.claude/settings.local.json
+
+# Sketches, voice notes, references and family matters. Only on this computer
+.private/

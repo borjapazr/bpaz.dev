@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.glb binary
+*.strokes binary
+*.heights binary
+.agents/skills/** linguist-vendored
+docs/** linguist-documentation
+pnpm-lock.yaml linguist-generated
+**/routeTree.gen.ts linguist-generated

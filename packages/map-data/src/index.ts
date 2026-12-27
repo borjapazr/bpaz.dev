@@ -1,0 +1,144 @@
+import type { PlaceId } from '@bpaz/contracts';
+
+/** A way of looking: the point in the centre, how far, and from where. Angles in radians. */
+export interface CameraView {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly distance: number;
+  /** 0 looks from the south. Grows to the east. */
+  readonly azimuth: number;
+  /** 0 is at ground level, π/2 straight from above. */
+  readonly elevation: number;
+}
+
+export interface Views {
+  readonly wide: CameraView;
+  /** Upright phones, where the card covers the lower half. */
+  readonly tall: CameraView;
+}
+
+export interface PlaceOnMap extends Views {
+  /** Pressing the map this close to the place, in model metres, opens it. */
+  readonly reach: number;
+}
+
+/** One unit is about a model metre. `x` grows to the east and `z` to the south. */
+export const fieldOfView = 30;
+
+export const overview: Views = {
+  wide: { x: 0, y: 15, z: 10, distance: 206, azimuth: -0.54, elevation: 0.28 },
+  tall: { x: 6, y: 0, z: -7.5, distance: 486.19, azimuth: -0.14, elevation: 1.02 },
+};
+
+export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
+  borja: {
+    reach: 4.5,
+    wide: { x: 38.4, y: 5.4, z: -2.4, distance: 16, azimuth: -0.3, elevation: 0.32 },
+    tall: { x: 38.4, y: 5.4, z: -2.4, distance: 26, azimuth: -0.3, elevation: 0.32 },
+  },
+  lighthouse: {
+    reach: 7,
+    wide: { x: -49.2, y: 6.5, z: 6.3, distance: 32, azimuth: 0.56, elevation: 0.13 },
+    tall: { x: -54, y: 4.6, z: -0.1, distance: 84.1, azimuth: 0.5, elevation: 0.24 },
+  },
+  harbour: {
+    reach: 5,
+    wide: { x: -38.5, y: 1.3, z: 9.75, distance: 18, azimuth: -0.4, elevation: 0.22 },
+    tall: { x: -38.5, y: 1.3, z: 9.75, distance: 26.1, azimuth: -0.4, elevation: 0.22 },
+  },
+  frades: {
+    reach: 9,
+    wide: { x: 49.6, y: 5.29, z: -8.4, distance: 35, azimuth: -0.3, elevation: 0.4 },
+    tall: { x: 49.6, y: 5.29, z: -8.4, distance: 50.75, azimuth: -0.3, elevation: 0.4 },
+  },
+  horreo: {
+    reach: 3,
+    wide: { x: 66.1, y: 5.7, z: -12.8, distance: 9.6, azimuth: -0.52, elevation: 0.2 },
+    tall: { x: 66.1, y: 5.7, z: -12.8, distance: 13.92, azimuth: -0.52, elevation: 0.2 },
+  },
+  cornfield: {
+    reach: 6,
+    wide: { x: 54.75, y: 5.51, z: -1.6, distance: 20, azimuth: -0.46, elevation: 0.32 },
+    tall: { x: 54.75, y: 5.51, z: -1.6, distance: 29, azimuth: -0.46, elevation: 0.32 },
+  },
+  stones: {
+    reach: 8,
+    wide: { x: -18.2, y: 3.7, z: 33.3, distance: 23, azimuth: 0, elevation: 0.17 },
+    tall: { x: -18.2, y: 3.7, z: 33.3, distance: 52.2, azimuth: 0.12, elevation: 0.36 },
+  },
+  fiesta: {
+    reach: 10,
+    wide: { x: 78.7, y: 6.5, z: -25.6, distance: 25, azimuth: -0.44, elevation: 0.3 },
+    tall: { x: 78.7, y: 6.5, z: -25.6, distance: 36.25, azimuth: -0.44, elevation: 0.3 },
+  },
+  ordes: {
+    reach: 9,
+    wide: { x: 15.75, y: 5.79, z: -19.18, distance: 31, azimuth: -0.42, elevation: 0.36 },
+    tall: { x: 15.75, y: 5.79, z: -19.18, distance: 44.95, azimuth: -0.42, elevation: 0.36 },
+  },
+  workshop: {
+    reach: 3,
+    wide: { x: 23.32, y: 5.47, z: -8.88, distance: 11.5, azimuth: -0.32, elevation: 0.17 },
+    tall: { x: 23.32, y: 5.47, z: -8.88, distance: 16.68, azimuth: -0.32, elevation: 0.17 },
+  },
+  greens: {
+    reach: 3,
+    wide: { x: 17.73, y: 5.28, z: 2.33, distance: 8.6, azimuth: -0.98, elevation: 0.2 },
+    tall: { x: 17.73, y: 5.28, z: 2.33, distance: 9.57, azimuth: -0.98, elevation: 0.2 },
+  },
+  lp45: {
+    reach: 3.5,
+    wide: { x: 26.13, y: 6.01, z: -20.34, distance: 9.8, azimuth: 0.36, elevation: 0.33 },
+    tall: { x: 26.13, y: 6.01, z: -20.34, distance: 23.2, azimuth: 0.36, elevation: 0.33 },
+  },
+  santiago: {
+    reach: 14,
+    wide: { x: 6.6, y: 6.7, z: 10.4, distance: 41, azimuth: -0.4, elevation: 0.33 },
+    tall: { x: 6.6, y: 6.7, z: 10.4, distance: 59.45, azimuth: -0.4, elevation: 0.33 },
+  },
+  arteixo: {
+    reach: 16,
+    wide: { x: -17.9, y: 4.2, z: -30, distance: 50, azimuth: -0.74, elevation: 0.46 },
+    tall: { x: -17.9, y: 4.2, z: -30, distance: 72.5, azimuth: -0.74, elevation: 0.46 },
+  },
+  coruna: {
+    reach: 16,
+    wide: { x: 36.4, y: 3.4, z: -72.6, distance: 62, azimuth: 0.3, elevation: 0.46 },
+    tall: { x: 36.4, y: 3.4, z: -72.6, distance: 89.9, azimuth: 0.3, elevation: 0.46 },
+  },
+  vigo: {
+    reach: 15,
+    wide: { x: -1.6, y: 6, z: 62.5, distance: 66, azimuth: -0.98, elevation: 0.42 },
+    tall: { x: -1.6, y: 6, z: 62.5, distance: 95.7, azimuth: -0.98, elevation: 0.42 },
+  },
+  furancho: {
+    reach: 4.5,
+    wide: { x: -8.62, y: 2.84, z: 28.64, distance: 10.4, azimuth: -0.3, elevation: 0.14 },
+    tall: { x: -8.62, y: 2.84, z: 28.64, distance: 15.08, azimuth: -0.3, elevation: 0.14 },
+  },
+  hillfort: {
+    reach: 7,
+    wide: { x: -29, y: 4.6, z: 18.4, distance: 20, azimuth: -1.05, elevation: 0.38 },
+    tall: { x: -29, y: 4.6, z: 18.4, distance: 29, azimuth: -1.05, elevation: 0.38 },
+  },
+  terraces: {
+    reach: 9,
+    wide: { x: 66.6, y: 8.18, z: 31, distance: 27, azimuth: -0.72, elevation: 0.42 },
+    tall: { x: 66.6, y: 8.18, z: 31, distance: 39.15, azimuth: -0.72, elevation: 0.42 },
+  },
+  antenna: {
+    reach: 7,
+    wide: { x: 78.2, y: 18.7, z: 42.4, distance: 22, azimuth: -0.24, elevation: -0.06 },
+    tall: { x: 78.2, y: 18.7, z: 42.4, distance: 43.06, azimuth: 0.2, elevation: -0.06 },
+  },
+  'mr-mars': {
+    reach: 3.5,
+    wide: { x: 79.5, y: 14.72, z: 48.3, distance: 8.4, azimuth: -0.86, elevation: 0.15 },
+    tall: { x: 79.5, y: 14.72, z: 48.3, distance: 20.3, azimuth: -0.86, elevation: 0.15 },
+  },
+};
+
+/** Corners of the picture of the ground, seen from above. */
+export const groundArea = { west: -62, east: 98, north: -112, south: 104 } as const;
+export const beyondArea = { west: -90, east: 620, north: -150, south: 620 } as const;

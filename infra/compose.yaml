@@ -1,0 +1,49 @@
+# Everything bpaz.dev needs on the server. See docs/contributing/deployment.md
+name: bpaz-dev
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  logging: { driver: local, options: { max-size: 10m, max-file: '3' } }
+
+services:
+  caddy:
+    <<: *hardened
+    image: caddy:2-alpine
+    cap_add: [NET_BIND_SERVICE]
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [inside]
+    depends_on:
+      web: { condition: service_healthy }
+
+  web:
+    <<: *hardened
+    image: ghcr.io/borjapazr/bpaz.dev-web:${VERSION:-latest}
+    build: { context: .., dockerfile: infra/Dockerfile, target: web }
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    networks: [inside]
+
+  guardian:
+    <<: *hardened
+    image: ghcr.io/borjapazr/bpaz.dev-guardian:${VERSION:-latest}
+    build: { context: .., dockerfile: infra/Dockerfile, target: guardian }
+    env_file: [{ path: .env, required: false }]
+    tmpfs: [/tmp]
+    volumes: [guardian-data:/data]
+    mem_limit: 384m
+    networks: [inside]
+
+networks:
+  inside:
+
+volumes:
+  caddy-data:
+  caddy-config:
+  guardian-data:

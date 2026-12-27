@@ -1,0 +1,35 @@
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
+import react from '@vitejs/plugin-react';
+import { nitro } from 'nitro/vite';
+import { defineConfig } from 'vite';
+
+import { compressWorld } from './build/compress-world.ts';
+import { cacheAndSecurity } from './src/shared/headers.ts';
+import { prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
+
+export default defineConfig({
+  plugins: [
+    tanstackStart({
+      // Pages are plain HTML files, made once. Only `/` needs a server, to choose the language
+      prerender: {
+        enabled: true,
+        crawlLinks: true,
+        failOnError: true,
+        // It would add `/`, which is not a page
+        autoStaticPathsDiscovery: false,
+      },
+      pages: prerenderedPages.map((path) => ({ path })),
+      sitemap: { enabled: true, host: 'https://bpaz.dev' },
+      importProtection: { behavior: 'error' },
+    }),
+    nitro({
+      preset: 'node-server',
+      routeRules: cacheAndSecurity,
+      devProxy: { '/api/**': 'http://localhost:3001' },
+      compressPublicAssets: { brotli: true, gzip: true },
+      hooks: { 'vite:compile:before': ({ options }) => compressWorld(options.output.publicDir) },
+    }),
+    react(),
+  ],
+  build: { target: 'es2024' },
+});

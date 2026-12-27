@@ -1,0 +1,61 @@
+# bpaz.dev
+
+Personal site of Borja Paz: a fast website with a blog that turns into a 3D model of Galicia, with
+an assistant called Jen. This file is the way in for any agent. The detail lives in `docs/`.
+
+## Before you touch anything
+
+1. Read [docs/README.md](docs/README.md): it says which document answers each question.
+2. Read [docs/contributing/lessons.md](docs/contributing/lessons.md): mistakes already paid for.
+3. Find the requirement you are working on in [docs/product/requirements](docs/product/requirements/README.md)
+   and use its id in the branch, the tests and the commit.
+
+## Commands
+
+|                                                       |                                                                                  |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `corepack pnpm install`                               | Install. Corepack is needed: pnpm 10 cannot start pnpm 12 by itself              |
+| `pnpm dev`                                            | Website on 3000 and guardian on 3001                                             |
+| `pnpm check`                                          | Everything CI checks, except the browser. Run it before saying something is done |
+| `pnpm test:e2e`                                       | Journeys in a real browser                                                       |
+| `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                           |
+
+## Where things go
+
+|                             |                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `apps/web/src/<slice>`      | What a visitor can do: `home`, `writing`, `about`, `blueprint`, `world`, `assistant`, `terminal` |
+| `apps/guardian/src/<slice>` | The server behind Jen, hexagonal: `domain`, `application`, `adapters`                            |
+| `packages/contracts`        | Languages, places, actions and addresses shared by everybody                                     |
+| `packages/content`          | Every text in three languages, the articles and the search                                       |
+| `packages/map-data`         | Where each place is and how the camera looks at it                                               |
+| `tools/`                    | Scripts that prepare files. Never imported by the apps                                           |
+| `infra/`                    | Images, compose and Caddy                                                                        |
+
+Slices do not import each other. `domain` imports nothing but `zod` and packages of this repository.
+`pnpm boundaries` fails if you break it.
+
+## Tools for agents
+
+Skills are in `.agents/skills`: use the one about what you touch. TanStack ships its own inside its
+packages: `pnpm dlx @tanstack/intent list`. MCP servers, rules and hooks are explained in
+[docs/contributing/agent-tooling.md](docs/contributing/agent-tooling.md).
+
+## Never
+
+- Publish a private address, or anything about people who are not public, without their written consent.
+  This repository is public: that includes documents, commits and issues.
+- Invent a fact about Borja. Every one needs a source.
+- Load the world, or Three.js, from a page that is not the world.
+- Create objects, lights or passes inside the render loop.
+- Touch what is listed in [docs/product/vision.md](docs/product/vision.md#what-must-not-be-touched) without asking.
+- Push to `main`, deploy or publish without being asked.
+
+## Always
+
+- Code, comments, documentation and commits in English. Talk to Borja in Spanish.
+- One language per text on the site, and the three languages at once.
+- Look at what you changed, with a picture: by day and by night, on a computer and on a phone.
+- Measure before and after touching the world.
+- A decision that is hard to undo gets an [ADR](docs/architecture/decisions/README.md).
+- **When something teaches you a lesson, write it in `docs/contributing/lessons.md` in the same commit.**

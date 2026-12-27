@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+
+import { createPace, lowestSharpness, type Situation } from './pace.ts';
+
+const still: Situation = { loading: false, changed: false };
+const moving: Situation = { loading: false, changed: true };
+const loading: Situation = { loading: true, changed: false };
+
+const turns = (count: number, turn: () => boolean) =>
+  Array.from({ length: count }, turn).filter(Boolean).length;
+
+describe('the pace of the world (PRF-01)', () => {
+  it('draws every turn, as sharp as it can, on a machine that keeps up', () => {
+    const pace = createPace(2);
+    expect(turns(300, () => pace.shouldDraw(0.0166, still))).toBe(300);
+    expect(pace.sharpness).toBe(2);
+  });
+
+  it('loses sharpness on a slow machine, but keeps drawing', () => {
+    const pace = createPace(2);
+    expect(turns(300, () => pace.shouldDraw(0.04, still))).toBe(300);
+    expect(pace.sharpness).toBe(lowestSharpness);
+  });
+
+  it('leaves room for loading when it is overwhelmed', () => {
+    const pace = createPace(1);
+    turns(6, () => pace.shouldDraw(0.3, loading));
+    expect(turns(100, () => pace.shouldDraw(0.02, loading))).toBeLessThan(6);
+  });
+
+  it('only draws what changes when it is overwhelmed', () => {
+    const pace = createPace(1);
+    turns(6, () => pace.shouldDraw(0.3, still));
+    expect(turns(50, () => pace.shouldDraw(0.02, still))).toBe(0);
+    expect(pace.shouldDraw(0.02, moving)).toBe(true);
+  });
+
+  it('comes back when the bad moment is over', () => {
+    const pace = createPace(1);
+    turns(6, () => pace.shouldDraw(0.3, moving));
+    turns(70, () => pace.shouldDraw(0.0166, moving));
+    expect(pace.shouldDraw(0.0166, still)).toBe(true);
+  });
+
+  it('a stall while a piece arrives is not a slow machine', () => {
+    const pace = createPace(2);
+    for (let piece = 0; piece < 17; piece++) {
+      pace.shouldDraw(0.2, loading);
+      turns(10, () => pace.shouldDraw(0.0166, loading));
+    }
+    expect(pace.sharpness).toBe(2);
+    expect(pace.shouldDraw(0.0166, loading)).toBe(true);
+  });
+});

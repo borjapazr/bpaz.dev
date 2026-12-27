@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "all",
+  "sortImports": {},
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/routeTree.gen.ts",
+    "**/generated/**",
+    "pnpm-lock.yaml",
+    "skills-lock.json",
+    "docs/sketch/**",
+    ".agents/**",
+    ".claude/skills/**"
+  ]
+}
