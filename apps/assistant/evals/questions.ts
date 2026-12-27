@@ -56,6 +56,8 @@ export const aboutTheMap: readonly EvalQuestion[] = [
   en('Why is there a dinosaur in Vigo?', from('place:vigo')),
   en('How old is the Tower of Hercules?', from('place:coruna')),
   en('What time does the band play?', from('place:fiesta')),
+  gl('Que se fai no magosto?', from('festival:magosto')),
+  es('¿Cuándo encienden las luces de Navidad en Vigo?', from('festival:christmas')),
 ];
 
 export const actions: readonly EvalQuestion[] = [
@@ -68,6 +70,7 @@ export const actions: readonly EvalQuestion[] = [
     does({ type: 'set-sky', moment: 'sunset', weather: 'rain' }),
   ),
   gl('Lévame ao faro', does({ type: 'go-to-place', place: 'lighthouse' })),
+  es('Quiero ver las hogueras de San Juan', does({ type: 'show-festival', festival: 'san-juan' })),
   gl('Quero ler isto en inglés', does({ type: 'set-language', language: 'en' })),
   gl('Volve ao inicio', does({ type: 'open-page', page: 'home' })),
   en('Take me to the antenna', does({ type: 'go-to-place', place: 'antenna' })),
@@ -107,6 +110,8 @@ export const aboutTheSite: readonly EvalQuestion[] = [
   es('¿Cómo está hecha esta web?', from('making:website', 'making:world', 'making:drawing')),
   en('Who made the 3D models?', from('making:models')),
   en('Who wrote the code of this site?', from('making:help')),
+  es('¿Guardas lo que te escribo?', from('privacy:jen', 'privacy:limits')),
+  en('Does this site use cookies?', from('privacy:nothing')),
 ];
 
 export const notWritten: readonly EvalQuestion[] = [
