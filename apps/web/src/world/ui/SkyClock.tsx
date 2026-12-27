@@ -74,68 +74,70 @@ export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
         className={styles['panel']}
         aria-label={sky.title}
       >
-        <h2>{sky.title}</h2>
-        <p className="note">{isReal ? sky.real : sky.chosen}</p>
-        <label className={styles['hour']}>
-          <span>
-            {sky.hour} <strong>{clock}</strong>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={23.75}
-            step={0.25}
-            value={hour}
-            aria-valuetext={clock}
-            style={{ background: colourOfTheDay(daylight) }}
-            onChange={(event) => {
-              onChoose({ hour: event.target.valueAsNumber });
-            }}
-          />
-        </label>
-        <fieldset>
-          <legend>{sky.weather}</legend>
-          {weatherIds.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === weather}
-              onClick={() => {
-                onChoose({ weather: id });
+        <div className={styles['inside']}>
+          <h2>{sky.title}</h2>
+          <p className="note">{isReal ? sky.real : sky.chosen}</p>
+          <label className={styles['hour']}>
+            <span>
+              {sky.hour} <strong>{clock}</strong>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={23.75}
+              step={0.25}
+              value={hour}
+              aria-valuetext={clock}
+              style={{ background: colourOfTheDay(daylight) }}
+              onChange={(event) => {
+                onChoose({ hour: event.target.valueAsNumber });
               }}
-            >
-              <LineIcon name={id === 'clear' ? 'sun' : icons[id]} />
-              {sky.weathers[id]}
+            />
+          </label>
+          <fieldset>
+            <legend>{sky.weather}</legend>
+            {weatherIds.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={id === weather}
+                onClick={() => {
+                  onChoose({ weather: id });
+                }}
+              >
+                <LineIcon name={id === 'clear' ? 'sun' : icons[id]} />
+                {sky.weathers[id]}
+              </button>
+            ))}
+          </fieldset>
+          <nav aria-label={sky.year} className={styles['year']}>
+            <h3>{sky.year}</h3>
+            {today ? <p className="note">{sky.today(festivalTexts[locale][today].name)}</p> : null}
+            {festivalIds.map((id) => (
+              <Link
+                key={id}
+                to="/$locale/world/{-$place}"
+                params={wholeMap(locale)}
+                search={{ festival: id }}
+                resetScroll={false}
+                aria-current={id === festival ? 'page' : undefined}
+                data-today={id === today}
+                onClick={() => {
+                  // It would cover what somebody has just asked to see
+                  sheet.current?.hidePopover();
+                }}
+              >
+                {festivalTexts[locale][id].name}
+              </Link>
+            ))}
+          </nav>
+          {isReal ? null : (
+            <button type="button" className={styles['now']} onClick={onNow}>
+              <LineIcon name="again" />
+              {sky.now}
             </button>
-          ))}
-        </fieldset>
-        <nav aria-label={sky.year} className={styles['year']}>
-          <h3>{sky.year}</h3>
-          {today ? <p className="note">{sky.today(festivalTexts[locale][today].name)}</p> : null}
-          {festivalIds.map((id) => (
-            <Link
-              key={id}
-              to="/$locale/world/{-$place}"
-              params={wholeMap(locale)}
-              search={{ festival: id }}
-              resetScroll={false}
-              aria-current={id === festival ? 'page' : undefined}
-              data-today={id === today}
-              onClick={() => {
-                // It would cover what somebody has just asked to see
-                sheet.current?.hidePopover();
-              }}
-            >
-              {festivalTexts[locale][id].name}
-            </Link>
-          ))}
-        </nav>
-        {isReal ? null : (
-          <button type="button" className={styles['now']} onClick={onNow}>
-            <LineIcon name="again" />
-            {sky.now}
-          </button>
-        )}
+          )}
+        </div>
       </dialog>
     </>
   );

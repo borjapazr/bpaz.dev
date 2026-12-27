@@ -177,7 +177,7 @@ export function MapInstrument({
             })}
             {place ? <circle className={styles['here']} cx={here.x} cy={here.y} r="3" /> : null}
           </g>
-          <g ref={sight} className={styles['sight']}>
+          <g ref={sight} data-part="sight" className={styles['sight']}>
             <path ref={slice} />
             <circle r="2.600" />
           </g>

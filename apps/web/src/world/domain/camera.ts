@@ -7,7 +7,8 @@ export interface Point3 {
 }
 
 export const limits = {
-  distance: [5, 420],
+  // The general view of a phone is the farthest of all, and has to fit
+  distance: [5, 500],
   elevation: [0.06, 1.5],
   east: [-66, 104],
   south: [-110, 100],
@@ -110,4 +111,37 @@ export function flightSeconds(from: CameraView, to: CameraView): number {
   const travel = Math.hypot(to.x - from.x, to.z - from.z);
   const zoom = Math.abs(Math.log(to.distance / from.distance));
   return Math.min(3, 0.9 + travel / 90 + zoom * 0.35);
+}
+
+/**
+ * A point of the screen, from the one where the camera looks: to the right and up, as many times as
+ * the distance to it.
+ */
+export interface OnScreen {
+  readonly right: number;
+  readonly up: number;
+}
+interface OnGround {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Near the horizon a finger would move whole counties. From here on, the ground is this far. */
+const farthestGrip = 2.5;
+
+/** What part of the ground is under a point of the screen, at the height of what is looked at. */
+export function groundUnder(view: CameraView, { right, up }: OnScreen): OnGround {
+  const [sinA, cosA] = [Math.sin(view.azimuth), Math.cos(view.azimuth)];
+  const [sinE, cosE] = [Math.sin(view.elevation), Math.cos(view.elevation)];
+  const fall = Math.max(sinE - up * cosE, sinE / farthestGrip);
+  const reach = (view.distance * sinE) / fall;
+  const ahead = reach * (cosE + up * sinE) - view.distance * cosE;
+  const aside = reach * right;
+  return { x: view.x + aside * cosA - ahead * sinA, z: view.z - aside * sinA - ahead * cosA };
+}
+
+/** The same view, moved until that part of the ground is under that point of the screen. */
+export function holdGround(view: CameraView, ground: OnGround, point: OnScreen): CameraView {
+  const now = groundUnder(view, point);
+  return { ...view, x: view.x + ground.x - now.x, z: view.z + ground.z - now.z };
 }

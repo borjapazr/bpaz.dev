@@ -53,6 +53,7 @@ The full list of places is in [World](../../design/world.md).
 | NAV-11 | The card of a place folds. On a phone it does it by itself when the map is dragged                                                                    | The place stays centred in what is left                                                                                                        | Must     | [P]        | –      |
 | NAV-12 | Tours: a few places in order, at the pace of the visitor. They have their own address                                                                 | Any of them from Jen, with an end                                                                                                              | Should   | [P]        | –      |
 | NAV-13 | A guided visit of the whole map that says what each thing is. It is offered to who comes for the first time, and there is always a button to start it | It has a beginning, chapters and an end, and never comes back to where it started. One can leave at any stop, look at something else and go on | Must     | [B]        | –      |
+| NAV-14 | The map goes with the finger: what is touched stays under it. Two fingers come closer where they are, turn, and tilt                                  | Also while the card folds, and from the general view of a phone                                                                                | Must     | [B]        | –      |
 
 ## Life
 

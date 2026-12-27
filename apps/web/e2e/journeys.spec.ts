@@ -377,3 +377,50 @@ test('the first view says what he does and where he works (WEB-17)', async ({ pa
   const trade = page.getByText('Software Architect & AI Builder at Inditex');
   await expect(trade).toBeInViewport({ ratio: 1 });
 });
+
+test('on a phone the map goes with the finger, and comes closer with two (NAV-14)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'phone', 'Only there are there fingers');
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/mundo');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  const fingers = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
+    fingers.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+    });
+  // Where the camera is on the small map, and how close
+  const sight = page.locator('[data-part="sight"]');
+  const zoom = page.getByRole('slider', { name: 'Zoom' });
+  const heightOnDial = async () =>
+    Number(/ (-?[\d.]+)\)/.exec((await sight.getAttribute('transform')) ?? '')?.[1]);
+
+  const before = await heightOnDial();
+  await touch('touchStart', [[200, 260]]);
+  await touch('touchMove', [[200, 220]]);
+  await touch('touchMove', [[200, 180]]);
+  await touch('touchMove', [[200, 120]]);
+  await touch('touchEnd', []);
+  // Up with the finger is south on the map, also while the card is folding
+  await expect.poll(heightOnDial).toBeGreaterThan(before + 3);
+  await expect(page.getByRole('button', { name: 'Abrir la ficha' })).toBeVisible();
+
+  const far = Number(await zoom.inputValue());
+  await touch('touchStart', [
+    [170, 300],
+    [230, 300],
+  ]);
+  await touch('touchMove', [
+    [140, 300],
+    [260, 300],
+  ]);
+  await touch('touchMove', [
+    [90, 300],
+    [310, 300],
+  ]);
+  await touch('touchEnd', []);
+  await expect.poll(async () => Number(await zoom.inputValue())).toBeGreaterThan(far);
+});
