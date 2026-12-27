@@ -29,12 +29,14 @@ import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters
 import { createHeightMap } from '../domain/height-map.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { createPace } from '../domain/pace.ts';
+import { add, lengthOf, scale } from '../domain/vector.ts';
 import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
 import { createCopita } from './copita.ts';
 import { createDust } from './dust.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
+import { openFilmSet } from './film-set.ts';
 import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
@@ -663,6 +665,25 @@ export function runWorld({
   paint();
   resize();
   tell();
+
+  if (import.meta.env.DEV) {
+    openFilmSet({
+      look(view) {
+        helm.flyTo(view, true);
+      },
+      sky(choice) {
+        hours.choose(choice);
+        changed = true;
+      },
+      press(at) {
+        const eye = camera.position;
+        const way = add(at, eye, -1);
+        const touch = secrets.find(eye, scale(way, 1 / lengthOf(way)));
+        touch?.();
+        return touch !== null;
+      },
+    });
+  }
 
   return {
     steering: {

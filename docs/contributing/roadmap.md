@@ -87,7 +87,7 @@ By weight, each one within the budget:
 
 ### Later
 
-The final trailer with the new pieces, and driving the tractor. For other agents: a card of the map inside the assistant of somebody else ([MCP Apps](https://modelcontextprotocol.io)), and A2A while she writes.
+A vertical [trailer](../design/trailer.md) for phones, and driving the tractor. For other agents: a card of the map inside the assistant of somebody else ([MCP Apps](https://modelcontextprotocol.io)), and A2A while she writes.
 
 ## What is missing from the sketch
 

@@ -12,6 +12,6 @@ caddy validate --config infra/Caddyfile 2> /dev/null
 shellcheck $scripts
 # shellcheck disable=SC2086
 shfmt --diff $scripts
-ruff check --quiet art
-ruff format --check --quiet art
+ruff check --quiet art tools
+ruff format --check --quiet art tools
 lychee --offline --include-fragments --no-progress --quiet '*.md' 'docs/**/*.md' 'apps/*/README.md' 'packages/*/README.md' 'art/README.md'

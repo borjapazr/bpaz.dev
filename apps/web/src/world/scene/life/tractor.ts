@@ -73,7 +73,7 @@ function createFire(count: number) {
         void main() {
           // It is born under the wheels, sways as it goes up and comes apart at the tip
           float up = max(0.0, at.y - 0.12) / 0.88;
-          float sway = sin(seconds * 9.0 + own * 40.0 + up * 6.0) * 0.17 * up;
+          float sway = sin(seconds * 5.0 + own * 40.0 + up * 6.0) * 0.17 * up;
           float side = abs(at.x - 0.5 + sway) * 2.0;
           float body = 1.0 - smoothstep(0.0, 0.62 * (1.0 - up * 0.86), side);
           float foot = smoothstep(0.0, 0.26, at.y);
