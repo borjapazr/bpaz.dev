@@ -4,6 +4,8 @@ import { flightSeconds, flyBetween, keepInside } from '../domain/camera.ts';
 
 export interface Helm {
   readonly view: CameraView;
+  /** The camera is where it has to be. Until then, nobody else may correct it. */
+  readonly isStill: boolean;
   flyTo(view: CameraView, atOnce?: boolean): void;
   /** Turns around what is in the centre, in radians. */
   readonly turn: (azimuth: number, elevation: number) => void;
@@ -21,6 +23,8 @@ interface Options {
   readonly onPress: (x: number, y: number) => void;
   readonly onLeave: () => void;
 }
+
+const parts = ['x', 'y', 'z', 'distance', 'azimuth', 'elevation'] as const;
 
 /** Moves like any map: drag, wheel, pinch, right button or two fingers to turn, and keyboard. */
 export function createHelm({ canvas, start, calm, onPress, onLeave }: Options): Helm {
@@ -158,6 +162,9 @@ export function createHelm({ canvas, start, calm, onPress, onLeave }: Options): 
   return {
     get view() {
       return view;
+    },
+    get isStill() {
+      return flight === null && parts.every((part) => view[part] === goal[part]);
     },
     flyTo(to, atOnce = false) {
       goal = to;
