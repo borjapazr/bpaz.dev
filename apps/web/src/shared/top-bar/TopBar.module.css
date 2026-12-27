@@ -1,0 +1,42 @@
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--top-space);
+  padding-inline: clamp(20px, 5vw, 76px);
+}
+
+.name {
+  margin-inline-end: auto;
+  font: 900 24px/1 var(--display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* Over the map it carries its own paper, on the side where there is no card */
+.bar[data-over='world'] {
+  position: fixed;
+  inset: 20px auto auto 20px;
+  height: 48px;
+  padding-inline: 18px 6px;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+
+.bar[data-over='world'] .name {
+  margin-inline-end: 6px;
+  font-size: 20px;
+}
+
+@media (width <= 760px) {
+  .bar[data-over='world'] {
+    inset: 10px auto auto 10px;
+    height: 44px;
+    padding-inline-start: 14px;
+  }
+}

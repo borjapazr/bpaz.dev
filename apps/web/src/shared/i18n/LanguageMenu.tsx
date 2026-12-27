@@ -16,14 +16,15 @@ export function LanguageMenu() {
       {locales.map((locale) => (
         <Link
           key={locale}
-          from="/$locale"
           to="."
           params={(previous) => ({ ...previous, locale })}
           hrefLang={locale}
           lang={locale}
           aria-current={locale === current}
+          aria-label={names[locale]}
+          title={names[locale]}
         >
-          {names[locale]}
+          {locale.toUpperCase()}
         </Link>
       ))}
     </nav>

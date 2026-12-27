@@ -17,8 +17,16 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
     <>
       <section className={styles['hero']} data-view="overview">
         <TracedName />
+        <p className={styles['trade']}>
+          <strong>{home.trade.role}</strong> {home.trade.at}{' '}
+          <Link to="/$locale/world/{-$place}" params={{ locale, place: 'arteixo' }}>
+            Inditex
+          </Link>
+          <span>{home.trade.from}</span>
+        </p>
+        {/* On a phone the drawing shows here. See `readGap` in the blueprint */}
+        <div className={styles['window']} data-window />
         <p className={`lead ${styles['lead']}`}>{home.lead}</p>
-        <p className={styles['trade']}>{home.trade}</p>
         <div className={styles['ways']}>
           <BrushLink to="/$locale/world/{-$place}" params={{ locale }}>
             {home.enter}

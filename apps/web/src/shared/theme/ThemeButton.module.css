@@ -1,8 +1,25 @@
 .button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
   padding: 0;
   color: var(--ink);
-  text-decoration: underline 2px;
-  text-underline-offset: 4px;
   background: none;
   border: 0;
+  border-radius: 8px;
+}
+
+.button:hover {
+  background: var(--line);
+}
+
+.button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

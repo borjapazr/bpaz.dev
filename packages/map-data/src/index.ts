@@ -141,4 +141,6 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
 
 /** Corners of the picture of the ground, seen from above. */
 export const groundArea = { west: -62, east: 98, north: -112, south: 104 } as const;
+/** The sea around it, a bit wider: the lighthouse is almost on the edge of the ground. */
+export const shoreArea = { west: -82, east: 98, north: -126, south: 112 } as const;
 export const beyondArea = { west: -90, east: 620, north: -150, south: 620 } as const;

@@ -21,7 +21,7 @@ import scene as world
 
 LIGHT = world.BUILD / "light"
 GROUND_WIDTH = 2048
-SHORE_WIDTH = 640
+SHORE_WIDTH = 720
 REACH = 3.2
 SHORE_REACH = 6.0
 WEST, EAST, NORTH, SOUTH = world.GROUND
@@ -127,21 +127,37 @@ def bake_points() -> None:
     (LIGHT / "points.json").write_text(json.dumps(points))
 
 
+def is_inside(rock: bpy.types.Object, place: Vector) -> bool:
+    """Going up from inside a solid, its surface is crossed an odd number of times."""
+    to_own = rock.matrix_world.inverted()
+    start, up = to_own @ place, to_own.to_3x3() @ Vector((0, 0, 1))
+    crossings = 0
+    while crossings < 20:
+        hit, reached, *_ = rock.ray_cast(start, up)
+        if not hit:
+            break
+        crossings += 1
+        start = reached + up * 0.001
+    return crossings % 2 == 1
+
+
 def measure_shore() -> None:
-    height = round(SHORE_WIDTH * (SOUTH - NORTH) / (EAST - WEST))
+    west, east, north, south = world.SHORE
+    height = round(SHORE_WIDTH * (south - north) / (east - west))
     for thing in meshes:
-        thing.hide_set(thing["piece"] not in ("ground", "cave"))
+        thing.hide_set(thing["piece"] != "ground")
+    cave = next(thing for thing in meshes if thing["piece"] == "cave")
     bpy.context.view_layer.update()
     graph = bpy.context.evaluated_depsgraph_get()
     land = np.zeros((height, SHORE_WIDTH), dtype=bool)
     down = Vector((0, 0, -1))
     for row in range(height):
-        y = -SOUTH + (row + 0.5) * (SOUTH - NORTH) / height
+        y = -south + (row + 0.5) * (south - north) / height
         for column in range(SHORE_WIDTH):
-            x = WEST + (column + 0.5) * (EAST - WEST) / SHORE_WIDTH
+            x = west + (column + 0.5) * (east - west) / SHORE_WIDTH
             hit, place, *_ = scene.ray_cast(graph, Vector((x, y, 90)), down)
-            land[row, column] = hit and place.z > 0.02
-    pixels = SHORE_WIDTH / (EAST - WEST)
+            land[row, column] = (hit and place.z > 0.02) or is_inside(cave, Vector((x, y, 0.05)))
+    pixels = SHORE_WIDTH / (east - west)
     reach = round(SHORE_REACH * pixels)
     distance = np.where(land, 0.0, np.inf)
     padded = np.pad(land, reach)

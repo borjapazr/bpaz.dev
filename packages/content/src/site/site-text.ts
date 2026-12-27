@@ -38,7 +38,8 @@ export interface SiteText {
   readonly theme: { readonly toDark: string; readonly toLight: string };
   readonly home: {
     readonly lead: string;
-    readonly trade: string;
+    /** What he does, for whom, and where he comes from. */
+    readonly trade: { readonly role: string; readonly at: string; readonly from: string };
     readonly enter: string;
     readonly read: string;
     readonly latest: string;

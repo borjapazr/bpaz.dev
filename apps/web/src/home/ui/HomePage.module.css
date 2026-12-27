@@ -15,7 +15,7 @@
 .lead {
   position: relative;
   max-width: 32ch;
-  margin-block-end: 12px;
+  margin-block-end: 26px;
 }
 
 /* Each text carries its own paper behind, so it reads well wherever the drawing is */
@@ -29,7 +29,7 @@
 }
 
 .lead::before {
-  inset: -36px -34px -110px -30px;
+  inset: -96px -34px -84px -30px;
   mask:
     linear-gradient(90deg, transparent, #000 8% 88%, transparent),
     linear-gradient(transparent, #000 18% 88%, transparent);
@@ -46,10 +46,26 @@
 
 .trade {
   position: relative;
-  margin-block-end: 30px;
-  color: var(--text-soft);
-  font-size: 18px;
+  margin-block-end: 20px;
+  font-size: clamp(18px, 1.75vw, 22px);
   font-weight: 500;
+  line-height: 1.35;
+}
+
+.trade strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.trade a {
+  font-weight: 750;
+  text-decoration-color: var(--sun);
+}
+
+.trade span {
+  display: block;
+  color: var(--text-soft);
+  font-size: 0.84em;
 }
 
 .ways {
@@ -156,7 +172,23 @@
 @media (width <= 760px) {
   .hero {
     justify-content: flex-start;
-    padding-block-start: 46px;
+    padding-block: var(--top-space) calc(var(--bar-space) - 46px);
+  }
+
+  .window {
+    flex: 1;
+    width: 100%;
+    min-height: 190px;
+  }
+
+  .lead {
+    max-width: none;
+    margin-block-end: 16px;
+  }
+
+  .lead::before,
+  .read {
+    display: none;
   }
 
   .facts a {
