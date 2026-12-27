@@ -1,0 +1,23 @@
+package.json
+  s_92ffe1b6ef2284::t_a826a0da000489 33
+tools/pictures/make-banner.ts
+  s_92ffe1b6ef2284::t_272874f467a40e 1-159
+tools/pictures/take-pictures.ts
+  s_92ffe1b6ef2284::t_01cd41ae7f1f63 2,9-10,13,16,22,25,28-33,39,50-60,62-70,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "694786c11c6cac03a56d307a9b6580edd97a8074",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
