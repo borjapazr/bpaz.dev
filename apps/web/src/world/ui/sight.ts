@@ -23,6 +23,7 @@ export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
   mauro: 'midday',
   granary: 'sunset',
   crane: 'sunset',
+  speedboat: 'midday',
   whale: 'midday',
   dolphins: 'midday',
   octopus: 'midday',

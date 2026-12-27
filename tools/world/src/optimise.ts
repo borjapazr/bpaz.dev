@@ -60,6 +60,7 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'explorer.glb': { ratio: 0.3, error: 0.003 },
   'fighter.glb': { ratio: 0.3, error: 0.003 },
   'mr-mars.glb': { ratio: 0.18, error: 0.01 },
+  'speedboat.glb': { ratio: 0.34, error: 0.003 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
   'neighbours.glb': { ratio: 0.2, error: 0.00006 },
   // Seen from the shore. An arm of the octopus is mostly suckers

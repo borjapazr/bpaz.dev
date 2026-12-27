@@ -43,7 +43,11 @@ interface Options {
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
   readonly bringToys: (isRoadFree: () => boolean, isStill: boolean) => Promise<Moving>;
   readonly bringBrothers: (isStill: boolean) => Promise<Moving>;
-  readonly bringWinks: (isStill: boolean, onArrival: () => void) => Moving;
+  readonly bringWinks: (
+    isStill: boolean,
+    onArrival: () => void,
+    boatsIn: Life['boatsIn'],
+  ) => Moving;
   readonly bringNight: () => Promise<Moving>;
   /** Who is on the road without a car. */
   readonly onFoot: () => readonly Point3[];
@@ -141,6 +145,7 @@ export function createInhabitants({
     for (const object of one.objects) scene.add(object);
   }
 
+  const boatsIn: Life['boatsIn'] = (seconds) => life?.boatsIn(seconds) ?? [];
   const isStraightFree = () => life?.isRoadFree(straight.x, straight.z, straight.radius) ?? true;
   const everybody = () => [
     sea,
@@ -211,14 +216,14 @@ export function createInhabitants({
         settle(cows);
       });
       void bring('what lives in the sea', async () => {
-        creatures = await ready(bringCreatures((seconds) => life?.boatsIn(seconds) ?? [], isStill));
+        creatures = await ready(bringCreatures(boatsIn, isStill));
         settle(creatures);
       });
       void bring('its toys', async () => {
         toys = await ready(bringToys(isStraightFree, isStill));
         settle(toys);
       });
-      winks = bringWinks(isStill, onArrival);
+      winks = bringWinks(isStill, onArrival, boatsIn);
       settle(winks);
       void bring('his brother', async () => {
         brothers = await ready(bringBrothers(isStill));

@@ -26,7 +26,7 @@ const moving = ['boats', 'buoys', 'herd', 'mr-mars', 'neighbours', 'people', 've
 /** Who lives in the sea, who comes at night, and Mauro, who is not always there. */
 const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 /** What some films left. Each one comes when somebody is near, and the dinosaur always. */
-const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'granary'];
+const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'granary', 'speedboat'];
 
 /** The corn is always there: it is part of the fields, that go with the year. */
 const seasonal = festivalIds.filter((id) => id !== 'corn');

@@ -62,6 +62,8 @@ export interface Brothers extends Moving {
   readonly toys: readonly Toy[];
   /** Somebody has come only to see this. Null when they have gone. */
   summon(who: BrotherSecret | null): void;
+  /** Starts something now, without asking anybody. */
+  begin(plan: Plan): void;
 }
 
 const standing: Pose = {
@@ -128,6 +130,7 @@ export function createBrothers(
   });
   const figure = createFigure(file);
   const mauro = new Group();
+  mauro.name = 'mauro';
   mauro.scale.setScalar(tall.mauro);
   mauro.add(file);
   if (fingers) figure.hands.left.attach(fingers);
@@ -387,6 +390,10 @@ export function createBrothers(
     ],
     summon(who) {
       called = who;
+    },
+    begin(next) {
+      isFirst = false;
+      begin(next);
     },
     paint({ night, rain }) {
       outside = { night, rain };

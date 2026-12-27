@@ -128,6 +128,7 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 - **Copita**, who was there from before.
 - **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat.
 - **Mauro**, his brother, some days. By day they play at the hoop, or he makes horns behind Borja's head, or he has found the hose of the stable. On clear nights they have a duel with two pipes from the workshop. If somebody opens the card of Borja while he plays, both of them run home.
+- **The speedboat**, next to the mussel rafts. If somebody presses it, it goes round the lighthouse and through the buoys at sixteen metres per second, jumps four waves and comes back. Before leaving it looks at where the other boats are going to be, and goes faster or slower, or waits. All that it carries is an empanada.
 - **What the films left**: each one waits for a press, does its thing and goes back to its place when nobody looks. They travel when somebody comes near, except the dinosaur, which is seen from the whole city.
 - **Who welds**, under his roof: a cow of iron that is never finished. He does a stretch, looks at it and goes on. The arc trembles, the sparks jump on the floor, and by night it is seen from the road.
 - **The fields**, slowly: corn from May to September, turnips in winter, and vines with leaves from April to November. It is what the day of the year says.
