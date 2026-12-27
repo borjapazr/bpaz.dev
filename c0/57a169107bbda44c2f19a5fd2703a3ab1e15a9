@@ -1,0 +1,29 @@
+apps/web/src/world/scene/load-layer.ts
+  s_92ffe1b6ef2284::t_5c840b953c340e 89-99,111-114,116,123,135,137
+apps/web/src/world/scene/road-material.ts
+  s_92ffe1b6ef2284::t_462cbb35326c3e 3,35,46,60,65-74
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_a75748e0db79f6 121-122,137-139,361-363
+apps/web/src/world/scene/sea.ts
+  s_92ffe1b6ef2284::t_fee5025d9f0779 25,56,68,70,106,112
+apps/web/src/world/scene/sky.ts
+  s_92ffe1b6ef2284::t_2f95c09dfa1555 7,15,24,26,31-33
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_8617001fb6eeae 73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c057a169107bbda44c2f19a5fd2703a3ab1e15a9",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
