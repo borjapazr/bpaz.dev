@@ -3,6 +3,10 @@
 from pathlib import Path
 
 import bpy
+import numpy as np
+
+Colour = tuple[float, float, float]
+Place = tuple[float, float, float]
 
 PIECES = Path(__file__).resolve().parents[1] / "pieces"
 
@@ -36,6 +40,47 @@ def colour_corners(mesh: bpy.types.Mesh, by_vertex: list[tuple[float, float, flo
     layer = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
     for loop in mesh.loops:
         layer.data[loop.index].color = (*by_vertex[loop.vertex_index], 1)
+
+
+def points_of(thing: bpy.types.Object) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Where its points are, as three lists: the shapes of `solid` understand them like that."""
+    places = np.empty(len(thing.data.vertices) * 3, dtype=np.float32)
+    thing.data.vertices.foreach_get("co", places)
+    return tuple(places.reshape(-1, 3).T)
+
+
+def finish(thing: bpy.types.Object, colours: np.ndarray | Colour) -> bpy.types.Object:
+    """Smooth, and painted: one colour for each point, or one for everything."""
+    for polygon in thing.data.polygons:
+        polygon.use_smooth = True
+    each = np.broadcast_to(np.asarray(colours, dtype=float), (len(thing.data.vertices), 3))
+    colour_corners(thing.data, [tuple(row) for row in np.clip(each, 0, 1)])
+    thing.data.materials.append(paint_material())
+    return thing
+
+
+def bead(place: Place, size: Place, colour: Colour, detail: int = 8) -> bpy.types.Object:
+    """A small ball: eyes, noses, buttons."""
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=detail + 2, ring_count=detail, radius=1)
+    thing = bpy.context.object
+    thing.scale, thing.location = size, place
+    bpy.ops.object.transform_apply()
+    return finish(thing, colour)
+
+
+def together(name: str, pivot: Place, parts: list[bpy.types.Object]) -> bpy.types.Object:
+    """One object that turns around its pivot."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    thing = bpy.context.object
+    thing.name = thing.data.name = name
+    bpy.context.scene.cursor.location = pivot
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    return thing
 
 
 def export(name: str, things: list[bpy.types.Object]) -> None:

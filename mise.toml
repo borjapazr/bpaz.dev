@@ -42,8 +42,19 @@ for piece in art/pieces/*.py art/textures/*.py; do
 done
 """
 
+[tasks."world:pack"]
+description = "Makes the pieces modelled here light enough. Copita moves, so she goes straight to the website"
+run = """
+mkdir -p art/build/still art/build/moving
+cp art/pieces/cave.glb art/pieces/seller.glb art/build/still
+cp art/pieces/copita.glb art/build/moving
+node tools/world/src/optimise.ts art/build/still art/build/plain
+node tools/world/src/optimise.ts art/build/moving apps/web/public/world
+"""
+
 [tasks."world:light"]
 description = "Bakes the light of the whole map and dresses every piece with it"
+depends = ["world:pack"]
 run = [
   "node tools/world/src/for-blender.ts art/build/plain art/build/pieces",
   '"$BLENDER" --background --factory-startup --python art/world/bake_light.py',

@@ -52,6 +52,23 @@ def ellipsoid(points: Points, centre: tuple[float, ...], radii: tuple[float, ...
     return (np.sqrt(sum(axis**2 for axis in scaled)) - 1) * min(radii)
 
 
+def capsule(
+    points: Points,
+    start: tuple[float, ...],
+    end: tuple[float, ...],
+    first: float,
+    last: float | None = None,
+) -> np.ndarray:
+    """A bone: from one point to another, and as thick as it says at each end."""
+    bone = np.subtract(end, start)
+    away = [axis - place for axis, place in zip(points, start, strict=True)]
+    along = sum(axis * length for axis, length in zip(away, bone, strict=True)) / np.dot(bone, bone)
+    along = np.clip(along, 0, 1)
+    gaps = [axis - along * length for axis, length in zip(away, bone, strict=True)]
+    thick = first + ((first if last is None else last) - first) * along
+    return np.sqrt(sum(gap**2 for gap in gaps)) - thick
+
+
 def join(first: np.ndarray, second: np.ndarray, soft: float) -> np.ndarray:
     blend = np.clip(0.5 + 0.5 * (second - first) / soft, 0, 1)
     return second * (1 - blend) + first * blend - soft * blend * (1 - blend)
