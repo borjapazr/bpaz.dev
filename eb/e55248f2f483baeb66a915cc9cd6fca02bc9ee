@@ -1,0 +1,21 @@
+apps/web/src/world/scene/inhabitants.ts
+  s_92ffe1b6ef2284::t_bc7756c91c18e1 1-182
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_2161ce832785d3 39,216,293,309-313,327-337,387,465-467,469,513-514,552,568,605,616,635
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ebe55248f2f483baeb66a915cc9cd6fca02bc9ee",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
