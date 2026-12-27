@@ -1,4 +1,4 @@
-import { locales, placeIds, toPublicPath } from '@bpaz/contracts';
+import { locales, placeIds } from '@bpaz/contracts';
 import { describe, expect, it, test } from 'vitest';
 
 import { indexForAgents, markdownOf } from './markdown-of.ts';
@@ -16,9 +16,7 @@ describe('every page as Markdown (AGT-01)', () => {
     '/world',
     ...placeIds.map((id) => `/world/${id}`),
   ];
-  const addresses = locales.flatMap((locale) =>
-    paths.map((path) => toPublicPath(`/${locale}${path}`)),
-  );
+  const addresses = locales.flatMap((locale) => paths.map((path) => `/${locale}${path}`));
 
   it.each(addresses)('%s has one title and nothing undefined', (address) => {
     const text = markdownOf(address, published);
@@ -28,12 +26,12 @@ describe('every page as Markdown (AGT-01)', () => {
   });
 
   it('gives an article as it was written, without what only the site needs', () => {
-    const text = markdownOf('/es/escritos/abliterated-models', drafts);
+    const text = markdownOf('/es/writing/abliterated-models', drafts);
     expect(text).toContain('```python');
     expect(text).not.toContain('emblem:');
   });
 
-  it.each(['/', '/fr', '/es/nope', '/es/mundo/atlantis', '/es/mundo/vigo/more'])(
+  it.each(['/', '/fr', '/es/nope', '/es/world/atlantis', '/es/world/vigo/more'])(
     'says that %s does not exist',
     (address) => {
       expect(markdownOf(address, published)).toBeNull();

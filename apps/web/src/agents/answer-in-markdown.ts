@@ -8,7 +8,7 @@ const wantsMarkdown = /\btext\/markdown\b/;
 
 const anHour = 'public, max-age=3600';
 
-/** The page of an address, whether it is asked for as `/es/mundo/vigo.md` or with a header. */
+/** The page of an address, whether it is asked for as `/es/world/vigo.md` or with a header. */
 function addressIn({ url, headers }: Request): string | null {
   const { pathname } = new URL(url);
   if (extension.test(pathname)) return pathname.replace(extension, '');

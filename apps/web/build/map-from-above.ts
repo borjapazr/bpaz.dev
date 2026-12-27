@@ -16,7 +16,7 @@ const [output = path.join(import.meta.dirname, '../../../art/build/top.jpg')] =
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] });
 const page = await browser.newPage();
-await page.goto('http://localhost:3000/es/mundo');
+await page.goto('http://localhost:3000/es/world');
 await page.waitForSelector('[data-state=complete]', { state: 'attached' });
 
 const picture = await page.evaluate(async ({ west, east, north, south }) => {

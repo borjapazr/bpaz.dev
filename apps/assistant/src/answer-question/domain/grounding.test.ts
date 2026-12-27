@@ -11,7 +11,7 @@ const given: Given = {
       id: 'place:vigo',
       title: 'Vigo',
       text: 'Universidade de Vigo. Java and Spring',
-      href: '/es/mundo/vigo',
+      href: '/es/world/vigo',
     },
   ],
 };
@@ -29,7 +29,7 @@ describe('answers need something to stand on (AST-03)', () => {
   it('keeps an answer that names a source it was given', () => {
     const answer = groundedAnswer(draft({ sourceIds: ['place:vigo'] }), given);
     expect(answer?.citations).toEqual([
-      { id: 'place:vigo', title: 'Vigo', href: '/es/mundo/vigo' },
+      { id: 'place:vigo', title: 'Vigo', href: '/es/world/vigo' },
     ]);
   });
 

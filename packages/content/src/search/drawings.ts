@@ -1,11 +1,4 @@
-import {
-  type Drawing,
-  type Locale,
-  type PlaceId,
-  placeIdSchema,
-  toPublicPath,
-  tourOf,
-} from '@bpaz/contracts';
+import { type Drawing, type Locale, type PlaceId, placeIdSchema, tourOf } from '@bpaz/contracts';
 import { z } from 'zod';
 
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
@@ -67,7 +60,7 @@ export function drawingOf(show: Show, locale: Locale, options: LibraryOptions): 
         // Without an address of its own, the way in is this website
         links: about.projects.map(({ title, href, text }) => ({
           title,
-          href: href ?? toPublicPath(`/${locale}/about`),
+          href: href ?? `/${locale}/about`,
           text,
         })),
       };
@@ -77,7 +70,7 @@ export function drawingOf(show: Show, locale: Locale, options: LibraryOptions): 
       const links = listArticles(locale, options).map(({ slug, title, summary }) => ({
         title,
         text: summary,
-        href: toPublicPath(`/${locale}/writing/${slug}`),
+        href: `/${locale}/writing/${slug}`,
       }));
       return links.length === 0 ? null : { component: 'Links', links };
     }

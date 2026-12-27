@@ -63,7 +63,7 @@ const agentCard = {
   version: identity.version,
   provider: { organization: 'Borja Paz', url: origin },
   iconUrl: `${origin}/favicon.svg`,
-  documentationUrl: `${origin}/en/how-it-is-made`,
+  documentationUrl: `${origin}/en/making`,
   supportedInterfaces: ['1.0', '0.3'].map((protocolVersion) => ({
     url: `${origin}/api/a2a`,
     protocolBinding: 'JSONRPC',

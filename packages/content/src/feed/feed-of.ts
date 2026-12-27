@@ -1,4 +1,4 @@
-import { type Locale, toPublicPath } from '@bpaz/contracts';
+import { type Locale } from '@bpaz/contracts';
 
 import { findArticle, type LibraryOptions, listArticles } from '../articles/library.ts';
 import { siteTexts } from '../site/index.ts';
@@ -23,11 +23,11 @@ const day = (date: string) => new Date(date).toUTCString();
 /** The articles of a language as RSS, complete: whoever reads with an RSS reader reads them there. */
 export function feedOf(locale: Locale, options: LibraryOptions): string {
   const { title, lead, topics } = siteTexts[locale].writing;
-  const home = origin + toPublicPath(`/${locale}/writing`);
+  const home = origin + `/${locale}/writing`;
   const items = listArticles(locale, options)
     .toSorted((one, other) => other.published.localeCompare(one.published))
     .map((article) => {
-      const address = origin + toPublicPath(`/${locale}/writing/${article.slug}`);
+      const address = origin + `/${locale}/writing/${article.slug}`;
       const html = findArticle(article.slug, locale, options)?.html ?? '';
       return `
     <item>

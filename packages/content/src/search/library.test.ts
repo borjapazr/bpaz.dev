@@ -22,10 +22,10 @@ describe('what Jen knows', () => {
   });
 
   it('knows what the page of a place is about, in the language of its address', () => {
-    expect(entryAt('/gl/mundo/furancho', published)?.title).toBe('O furancho');
+    expect(entryAt('/gl/world/furancho', published)?.title).toBe('O furancho');
     expect(entryAt('/en/world/vigo', published)?.id).toBe('place:vigo');
-    expect(entryAt('/es/quien-soy', published)).toBeNull();
-    expect(entryAt('/es/mundo/atlantis', published)).toBeNull();
+    expect(entryAt('/es/about', published)).toBeNull();
+    expect(entryAt('/es/world/atlantis', published)).toBeNull();
   });
 });
 

@@ -103,7 +103,7 @@ describe('Jen, with a model that follows a script', () => {
     expect(steps).toContainEqual({ type: 'looking-for', words: 'tapas' });
     const found = steps.flatMap((step) => (step.type === 'found' ? step.sources : []));
     expect(found).toContainEqual(
-      expect.objectContaining({ id: 'place:furancho', href: '/gl/mundo/furancho' }),
+      expect.objectContaining({ id: 'place:furancho', href: '/gl/world/furancho' }),
     );
     expect(steps.at(-1)).toMatchObject({ usage: { inputTokens: 1800 } });
   });

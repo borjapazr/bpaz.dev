@@ -239,7 +239,7 @@ The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and w
 | The trasno, the goblin of the houses of Galicia. He waits in a corner of Frades and changes places when nobody looks          | Every night               |
 | An old code from a game of 1986, typed on the map. There are fireworks                                                        | With a keyboard           |
 
-**The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/mundo?open=parchment`.
+**The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/world?open=parchment`.
 
 - **Riddles in sight, and the answer on the back of each one**: where it is, when it comes out and what to do. Whoever only wants a clue does not find out more than that. One line turns them all over.
 - **It takes there, and what hides comes out.** Whoever goes to see the whale does not wait for its turn: `?secret=whale` calls it, with the hour and the sky that it needs, and if it leaves before anybody presses it, it comes back.

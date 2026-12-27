@@ -1,5 +1,5 @@
 import { siteTexts } from '@bpaz/content';
-import { defaultLocale, type Locale, locales, toPublicPath } from '@bpaz/contracts';
+import { defaultLocale, type Locale, locales } from '@bpaz/contracts';
 
 const origin = 'https://bpaz.dev';
 
@@ -15,7 +15,7 @@ interface PageHead {
 }
 
 function addressOf(locale: Locale, path: string): string {
-  return `${origin}${toPublicPath(`/${locale}${path}`)}`;
+  return `${origin}/${locale}${path}`;
 }
 
 /** Title, description and the address of the same page in the other languages. */
