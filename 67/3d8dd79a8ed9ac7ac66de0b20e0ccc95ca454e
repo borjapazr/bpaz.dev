@@ -1,0 +1,53 @@
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_7e3cff43fdf247 123-132
+apps/web/src/shared/ui/LineIcon.tsx
+  s_92ffe1b6ef2284::t_7553bc82aba38f 13-22
+apps/web/src/world/domain/entrance/entrance.test.ts
+  s_92ffe1b6ef2284::t_34a3790fd1c4e3 6,125
+apps/web/src/world/domain/hours.ts
+  s_92ffe1b6ef2284::t_3abb8728701b5e 1-138
+apps/web/src/world/domain/sky.test.ts
+  s_92ffe1b6ef2284::t_57003ba69e8afd 1-87
+apps/web/src/world/domain/weather.ts
+  s_92ffe1b6ef2284::t_2f0ad45f47dbce 1-66
+apps/web/src/world/scene/beam.ts
+  s_92ffe1b6ef2284::t_7eb0d2fc44b045 1-59
+apps/web/src/world/scene/entrance.ts
+  s_92ffe1b6ef2284::t_04d762ada7b9b7 69-70,211-213
+apps/web/src/world/scene/hours.ts
+  s_92ffe1b6ef2284::t_a9fac26037108f 1-170
+apps/web/src/world/scene/moods.ts
+  s_92ffe1b6ef2284::t_a009a272d8d23f 1-6,8-26,28-36,39-56,60-65,70,74,76-79,84-232
+apps/web/src/world/scene/noise.ts
+  s_92ffe1b6ef2284::t_de89860a78c8d9 1-71
+apps/web/src/world/scene/rain.ts
+  s_92ffe1b6ef2284::t_2062bf87695559 1-68
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_9fa77a0771c29d 23,26,28,45-46,53,80-81,100,120,146-147,161-170,218,222-224,266-267,269,294,302-308,314,337-341,431-434
+apps/web/src/world/scene/sea.ts
+  s_92ffe1b6ef2284::t_1076db648d172e 110,115-119
+apps/web/src/world/scene/sky.ts
+  s_92ffe1b6ef2284::t_1ab91a6aa72665 1-9,12,15-27,31-42,44,50-51,54-58,60-95,97-135,141,146-161
+apps/web/src/world/ui/SkyClock.module.css
+  s_92ffe1b6ef2284::t_f38ec90cf7c6f1 1-191
+apps/web/src/world/ui/SkyClock.tsx
+  s_92ffe1b6ef2284::t_cd9ffd6d8e9cf1 1-109
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_eb1e151d431ce1 2-8,18,22,27,37-39,42-44,49,63,133,143,174-193,209-210,255-257
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "673d8dd79a8ed9ac7ac66de0b20e0ccc95ca454e",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
