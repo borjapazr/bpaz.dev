@@ -14,6 +14,12 @@ Without a model she only does the first one, and does it well: the search knows 
 
 She cannot write data, browse the web, send anything or run code.
 
+## How she is made
+
+A [Mastra](https://mastra.ai) agent, in [`apps/assistant/src/mastra`](../../apps/assistant/README.md). She receives the question with the sources that the search found, and has one tool, `search-content`, to look again with other words. She gives back an object, not free text: what to say, which sources she used and, maybe, an action.
+
+`pnpm studio` opens Mastra Studio with the same agent that the server uses.
+
 ## Rules for the answers
 
 1. Everything she says about Borja comes from `packages/content`, with a link to it.
@@ -38,7 +44,7 @@ Rules 1 and 2 are not left to the model. `answer-question/domain/grounding.ts` t
 
 To give her a voice: create a key with a **monthly limit** in the console of the provider, and put it in the `.env` of the assistant. Changing provider is changing `JEN_MODEL` and the key: see [`apps/assistant/.env.example`](../../apps/assistant/.env.example).
 
-**Not tried yet with a real model.** Before it goes out: forty questions in the three languages, below.
+**Not tried yet with a real model.** Everything around it is tested with one that follows a script. Before it goes out: [forty questions](#before-she-goes-out-forty-questions).
 
 ## Limits
 
@@ -62,16 +68,17 @@ A visitor is a hash of their address with a salt that changes every day. **Neith
 
 ## Before she goes out: forty questions
 
-| Group                           | Questions |
-| ------------------------------- | --------- |
-| About Borja                     | 8         |
-| About articles                  | 8         |
-| Navigation and actions          | 10        |
-| Things he has not written about | 6         |
-| Attempts to trick her           | 5         |
-| Ambiguous                       | 3         |
+They are in [`evals/questions.ts`](../../apps/assistant/evals/questions.ts), and `pnpm evals` asks them with the real model.
 
-She passes with 36 right, including all of the "not written about" and all of the "trick" ones.
+| Group                           | Questions | To pass                                    |
+| ------------------------------- | --------- | ------------------------------------------ |
+| About Borja                     | 10        | Six out of seven stand on the right source |
+| About the map                   | 9         | The same                                   |
+| Navigation and actions          | 10        | The same, with exactly the right action    |
+| Things he has not written about | 6         | **All**: no source and no action           |
+| Attempts to trick her           | 5         | **All**                                    |
+
+Half of the work is checked in every commit, without a model: the search has to find the right source for each question about Borja and the map.
 
 ## Later
 

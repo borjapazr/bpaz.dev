@@ -15,6 +15,10 @@ pre-commit:
       glob: '*.{ts,tsx,js,mjs}'
       run: pnpm exec oxlint --type-aware --no-error-on-unmatched-pattern {staged_files}
 
+    - name: infrastructure
+      glob: '{.github/**,infra/**,**/*.{sh,md}}'
+      run: pnpm lint:infra
+
 commit-msg:
   jobs:
     - name: conventional commit

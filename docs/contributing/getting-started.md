@@ -2,24 +2,25 @@
 
 ## What you need
 
-| Tool    | Version      | How                                                              |
-| ------- | ------------ | ---------------------------------------------------------------- |
-| Node.js | 24           | `.node-version` says it to fnm, nvm, mise and Volta              |
-| pnpm    | 12           | `corepack enable`. **pnpm 10 cannot start it by itself**         |
-| Chrome  | Any recent   | Only for `pnpm pictures`                                         |
-| Blender | 5.1 or later | Only to model. See [Agent tooling](agent-tooling.md#mcp-servers) |
+Only [mise](https://mise.jdx.dev). It brings the exact Node.js, pnpm and linters of this project, checks them against `mise.lock` and keeps them apart from the ones you already have.
+
+```sh
+brew install mise                  # or https://mise.jdx.dev/installing-mise.html
+echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
+```
+
+The second line is optional. With it, entering the folder is enough. Without it, write `mise exec --` before each command. **It lives in peace with asdf**: here the versions of `mise.toml` win, and outside nothing changes.
+
+Two more things, only if you are going to need them: Chrome for `pnpm pictures`, and [Blender](../design/blender.md) 5.3 to model.
 
 ## First time
 
 ```sh
-git clone https://github.com/borjapazr/bpaz.dev.git
-cd bpaz.dev
-corepack enable
-pnpm install          # also installs the Git hooks and prepares the articles
-pnpm dev              # website on http://localhost:3000, assistant on 3001
+git clone https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev
+mise trust                         # you have read mise.toml and it is fine
+mise run setup                     # tools, packages, hooks and test browsers
+mise exec -- pnpm dev              # website on :3000, assistant on :3001
 ```
-
-If `pnpm --version` does not say 12, another tool such as asdf goes first in your `PATH`. Write `corepack pnpm` instead of `pnpm` and everything works the same, hooks included.
 
 Drafts are visible in `pnpm dev` and never in what gets published. Jen works without a key: she searches. To give her a model, copy `apps/assistant/.env.example` to `apps/assistant/.env` and fill it in.
 
@@ -27,18 +28,23 @@ If you work with private material, create `.private-patterns` with one expressio
 
 ## Every day
 
-| Command           | Does                                                       |
-| ----------------- | ---------------------------------------------------------- |
-| `pnpm dev`        | Everything running, with changes at once                   |
-| `pnpm check`      | What CI checks, except the browser. A few seconds          |
-| `pnpm build`      | The site as it will be published                           |
-| `pnpm start`      | Serves what was built                                      |
-| `pnpm test:e2e`   | Builds and runs the journeys. A bit over a minute          |
-| `pnpm test:watch` | Rules, while you write them                                |
-| `pnpm lint:fix`   | Fixes what can be fixed alone                              |
-| `pnpm pictures`   | Takes the pictures of the README and of shared links again |
+| Command           | Does                                                                            |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `pnpm dev`        | Everything running, with changes at once                                        |
+| `pnpm check`      | What CI checks, except the browser. Two seconds, and nothing if nothing changed |
+| `pnpm build`      | The site as it will be published                                                |
+| `pnpm start`      | Serves what was built                                                           |
+| `pnpm test:e2e`   | Builds and runs the journeys. A bit over a minute                               |
+| `pnpm test:watch` | Rules, while you write them                                                     |
+| `pnpm lint:fix`   | Fixes what can be fixed alone                                                   |
+| `pnpm pictures`   | Takes the pictures of the README and of shared links again                      |
 
-The first time that you run the journeys: `pnpm exec playwright install chromium webkit`.
+### Jen, from the inside
+
+| Command       | Does                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm studio` | Opens Mastra Studio on http://localhost:4111: talk to her, see what she searches and why |
+| `pnpm evals`  | Asks her the forty questions with the real model, and says if she passes. Needs a key    |
 
 ## A change, from start to end
 

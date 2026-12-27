@@ -45,22 +45,24 @@ Some propose sending a report to their authors. **Not from here:** nothing about
 
 ## MCP servers
 
-In [`.mcp.json`](../../.mcp.json), with fixed versions. Each agent asks for permission the first time.
+In [`.mcp.json`](../../.mcp.json). The ones from npm are pinned in the lockfile, all of them start inside mise, and each agent asks for permission the first time.
 
-| Server              | For                                                         | State                                    |
-| ------------------- | ----------------------------------------------------------- | ---------------------------------------- |
-| **Chrome DevTools** | Recording frames, memory and network of a real page         | Ready. Empty profile, no statistics sent |
-| **Blender**         | Modelling the pieces of the world. Official, by Blender Lab | **Half ready**, see below                |
+| Server              | For                                                                |
+| ------------------- | ------------------------------------------------------------------ |
+| **Blender**         | Modelling and rendering the world. Official, by Blender Lab        |
+| **Chrome DevTools** | Recording frames, memory and network of a real page                |
+| **Mastra**          | Its documentation, for the exact version, and its migration guides |
+
+`pnpm agents:check` starts the three of them and asks for their tools. TanStack has one too, but it needs an account and its skills already come with the packages.
 
 ### Blender
 
-It has two halves. The add-on, v1.0.3, is installed and enabled in Blender 5.3.1. The server that agents talk to is a Python program, and the package index configured on that computer refuses one of its dependencies (`mcp`). That setting is there for a reason, so it was not avoided. Ways out, for Borja to choose:
+Two halves. The server is in `.mcp.json`. The add-on goes inside Blender, once: _Preferences → Get Extensions_, with the repository of [Blender Lab](https://www.blender.org/lab/mcp-server/).
 
-1. Get that package allowed in the index.
-2. Model on another computer, where `.mcp.json` works as it is.
-3. Work with Blender by script, which works today: `/Applications/Blender.app/Contents/MacOS/Blender --background --python <script>`. No conversation with an open window, but it models, checks and exports.
+- **To explore**, with the window open: the server looks at the scene and changes it.
+- **To produce**, always by script, so that it can be repeated: see [Blender](../design/blender.md).
 
-It runs code with the permissions of Blender: only locally, with a copy of the file, and reading each step before accepting it. Do not install the community server with a similar name next to it.
+It runs code with the permissions of Blender. Only locally, with a copy of the file, and reading each step before accepting it. Do not install the community server with a similar name next to it.
 
 ## Rules
 

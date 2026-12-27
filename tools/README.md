@@ -1,0 +1,12 @@
+# Tools
+
+Scripts that prepare or check files. The apps never import them.
+
+| Tool                                   | Does                                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
+| [`world`](world)                       | Makes the pieces of the map light enough for the web, and ready for Blender      |
+| [`pictures`](pictures)                 | Takes the pictures of the README and the one of shared links                     |
+| [`agents`](agents)                     | Proves that every MCP server answers and every skill is where agents look for it |
+| [`guard`](guard)                       | Stops private data before it gets into Git                                       |
+| [`lint-infra.sh`](lint-infra.sh)       | Workflows, images, server, scripts and links                                     |
+| [`versions.test.ts`](versions.test.ts) | The same versions in mise, in the images and in `package.json`                   |

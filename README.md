@@ -70,13 +70,12 @@ curl https://bpaz.dev
 
 ## 🚀 Run it
 
-You need Node.js 24. Corepack, which comes with it, brings the right pnpm.
+You only need [mise](https://mise.jdx.dev). It brings everything else, in the exact version.
 
 ```sh
 git clone https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev
-corepack enable
-pnpm install
-pnpm dev          # website on :3000, Jen's server on :3001
+mise trust && mise run setup
+mise exec -- pnpm dev     # website on :3000, assistant on :3001
 ```
 
 | Command         | Does                                                                |
@@ -85,7 +84,7 @@ pnpm dev          # website on :3000, Jen's server on :3001
 | `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
 | `pnpm build`    | The 75 pages and the server                                         |
 
-Jen needs no key to work: without one she uses her own search. More in [Getting started](docs/contributing/getting-started.md).
+`pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search. More in [Getting started](docs/contributing/getting-started.md).
 
 ## 🧱 How it is built
 

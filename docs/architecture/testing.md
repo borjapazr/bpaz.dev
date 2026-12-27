@@ -2,18 +2,20 @@
 
 ## What each check is for
 
-| Check           | Tool                          | Runs                                | Stops                                                                  |
-| --------------- | ----------------------------- | ----------------------------------- | ---------------------------------------------------------------------- |
-| Private data    | `tools/guard`                 | Every commit, CI                    | Keys, private addresses, folders of a computer                         |
-| Format and lint | oxfmt, oxlint with type rules | Every commit, over what changed; CI | Forgotten promises, `any`, hooks used badly, accessibility slips       |
-| Types           | TypeScript                    | Push, CI                            | A missing translation, a place without a position                      |
-| Rules           | Vitest                        | Push, CI                            | Broken search, camera, limits, answers without a source, a heavy world |
-| Borders         | dependency-cruiser            | Push, CI                            | A slice that imports another, a `domain` that touches the outside      |
-| Unused code     | knip                          | CI                                  | Files and packages nobody uses                                         |
-| Journeys        | Playwright                    | CI, and by hand with `test:e2e`     | See below                                                              |
-| Images          | Docker                        | CI                                  | A server that does not start, or needs more permissions than it has    |
+| Check           | Tool                                             | Runs                                       | Stops                                                                  |
+| --------------- | ------------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------- |
+| Private data    | `tools/guard`                                    | Every commit, CI                           | Keys, private addresses, folders of a computer                         |
+| Format and lint | oxfmt, oxlint with type rules                    | Every commit, over what changed; CI        | Forgotten promises, `any`, hooks used badly, accessibility slips       |
+| Types           | TypeScript                                       | Push, CI                                   | A missing translation, a place without a position                      |
+| Rules           | Vitest                                           | Push, CI                                   | Broken search, camera, limits, answers without a source, a heavy world |
+| Borders         | dependency-cruiser                               | Push, CI                                   | A slice that imports another, a `domain` that touches the outside      |
+| Unused code     | knip                                             | CI                                         | Files and packages nobody uses                                         |
+| Infrastructure  | actionlint, zizmor, hadolint, shellcheck, lychee | Commit of any of it, CI                    | Unsafe workflows, bad images, broken links                             |
+| Agents          | `tools/agents`                                   | CI for skills, `pnpm agents:check` for MCP | A skill that no agent can find, a server that does not answer          |
+| Journeys        | Playwright                                       | CI, and by hand with `test:e2e`            | See below                                                              |
+| Images          | Docker                                           | CI                                         | A server that does not start, or needs more permissions than it has    |
 
-Everything but the last two is `pnpm check`, and takes a few seconds.
+Everything but the last two is `pnpm check`. Turborepo runs it in parallel and remembers what has not changed: two seconds the first time, a fifth of a second the next.
 
 ## Journeys
 

@@ -7,7 +7,7 @@ Cloudflare ── Caddy ─┬─ web       pages, drawing and world       port 
                      └─ assistant  Jen and her limits             port 3001, inside only
 ```
 
-Everything is in [`infra/`](../../infra): one `Dockerfile` for two images, `compose.yaml` and `Caddyfile`. CI builds both images on every pull request and checks that they start without permissions to write or to do anything special.
+Everything is in [`infra/`](../../infra): one `Dockerfile` for two images, `compose.yaml` and `Caddyfile`. The images only carry Node.js and one program: no shell, no package manager and no `node_modules`. CI builds both on every pull request and checks that they start without permission to write or to do anything special.
 
 ## Before the first time
 

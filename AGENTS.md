@@ -14,18 +14,23 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 
 |                                                       |                                                                                  |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `corepack pnpm install`                               | Install. Corepack is needed: pnpm 10 cannot start pnpm 12 by itself              |
+| `mise run setup`                                      | Tools, packages, hooks and test browsers                                         |
 | `pnpm dev`                                            | Website on 3000 and assistant on 3001                                            |
+| `pnpm studio`                                         | Mastra Studio on 4111: talk to Jen and see how she thinks                        |
+| `pnpm agents:check`                                   | Starts every MCP server and asks for its tools                                   |
 | `pnpm check`                                          | Everything CI checks, except the browser. Run it before saying something is done |
 | `pnpm test:e2e`                                       | Journeys in a real browser                                                       |
 | `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                           |
+
+**Every tool comes from [mise.toml](mise.toml).** If mise is not active in your shell, write `mise exec -- pnpm …`.
+Never install a tool globally, and never add one anywhere else: put it there and run `mise lock`.
 
 ## Where things go
 
 |                              |                                                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ |
 | `apps/web/src/<slice>`       | What a visitor can do: `home`, `writing`, `about`, `blueprint`, `world`, `assistant`, `terminal` |
-| `apps/assistant/src/<slice>` | The server behind Jen, hexagonal: `domain`, `application`, `adapters`                            |
+| `apps/assistant/src/<slice>` | The backend: Jen, a Mastra agent behind Hono. Hexagonal, with Mastra in `src/mastra`             |
 | `packages/contracts`         | Languages, places, actions and addresses shared by everybody                                     |
 | `packages/content`           | Every text in three languages, the articles and the search                                       |
 | `packages/map-data`          | Where each place is and how the camera looks at it                                               |

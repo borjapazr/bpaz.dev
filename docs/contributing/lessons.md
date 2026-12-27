@@ -18,6 +18,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A simple search needs a list of empty words.** Jen found nothing for a question about agents, because the words around it weighed as much as the one that mattered. Empty words are dropped in the three languages, and words of up to three letters have to match exactly.
 - **Names of the inside in English, addresses in each language.** One pair of functions, in `contracts`, translates them. No link writes a translated address by hand.
 
+- **A name that has to be explained is the wrong name.** The backend was called `guardian`, and Borja could not tell what it did or where Mastra was. It is `assistant` now, and everything of Mastra is in the folder of its documentation.
+- **Try the questions of real people against the search.** Forty of them showed that nobody says "I live in", they ask "where does he live". `other-words.ts` keeps what they say.
+
 ## The world on the web
 
 - **The guard of private data does not read binaries.** The pieces of the world went out with the names that whoever modelled them had given to each house. `tools/world` removes them now. Pictures and films have metadata too: look at it before adding one.
@@ -32,9 +35,10 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Tools and the computer
 
-- **pnpm 10 cannot start pnpm 12.** The new one is a native program. Use `corepack enable`, or `corepack pnpm` when asdf puts its own first, as on Borja's computer. Hooks never call `pnpm` directly for that reason. _Try the instructions in a clean terminal, not in the one where you prepared everything._
+- **Which tool answers depends on the order of the `PATH`.** Hooks worked here and failed in Borja's terminal, where asdf found an old pnpm first. Writing the path of each program was a patch; running them inside mise is the solution. _Try the instructions in a clean terminal, not in the one where you prepared everything._
+- **A check that suddenly takes minutes is reading something it should not.** The one of borders was going through the 14 MB bundle of the assistant. Excluding every `dist` hid `node_modules/hono/dist` too, and the rules stopped biting without a word. Generated folders are excluded with their whole path.
 - **`minimumReleaseAge` hides the newest version.** If the documentation shows an option that does not exist here, compare versions before looking for a mistake.
-- **If an index refuses a package, do not go around it.** The one for Python on Borja's computer refuses what the Blender server needs. Somebody put that rule there: ask. See [Agent tooling](agent-tooling.md#mcp-servers).
+- **If something refuses a package, do not go around it.** Somebody put that rule there. The one that stopped the server of Blender was gone the next day: ask, wait and try again.
 - **Never print the settings of a package manager.** They carry credentials, and hiding them with a pattern fails on the day that matters. Ask for the one value you need. A hook now blocks reading those files.
 - **Zsh does not overwrite with `>` here.** It says "file exists" and goes on, and the old file stays. Check that the change is there.
 - **The first page can take a second more in a test browser.** It looks for a proxy before connecting. Compare `connectStart` with the paint, not with zero.
