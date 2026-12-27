@@ -234,6 +234,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Chrome does not know Galician.** `Intl` wrote the dates in English in the middle of a Galician page, and the server, which does know it, wrote them well: the page changed under the eyes of the reader. The months are ours now.
 - **A dead link is a fact that is no longer true.** Two of his projects had lost their domain, and the website went on sending people there. A link has to be opened, not only written.
 - **"Where does he work" and "how does he work" are the same words for a search.** It threw away the small ones, and the answer to both was the same. The words that ask say what kind of answer is wanted: they are a clue now, not noise.
+- **A number written by hand gets old without a noise.** The parchment said fifteen secrets when there were already twenty-two, next to a card that counts them. If the code knows it, the code says it; if not, the text does without it.
 
 ## Working method
 
