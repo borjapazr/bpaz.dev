@@ -57,6 +57,10 @@ export const blows: readonly (readonly [at: number, strength: number])[] = [
 /** While it rolls over the wall it is heard all the time. */
 export const isRolling = (seconds: number) => seconds > stone.onWall && seconds < stone.ends;
 
+/** From when he falls on it until he has walked away with his hat. */
+export const isOnTheRoad = (seconds: number) =>
+  seconds > beats.leaps - 1.5 && seconds < beats.walks + 1.6;
+
 const perched: Point3 = { x: -26.35, y: 8.02, z: 25.05 };
 const edge: Point3 = { x: -26.95, y: 7.86, z: 23.75 };
 /** Where the wall opens, after its last stones, which are on the ground. */

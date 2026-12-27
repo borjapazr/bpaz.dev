@@ -1,6 +1,7 @@
 import type { FestivalId } from '@bpaz/contracts';
 import type { Group, Object3D, Scene, Vector3 } from 'three';
 
+import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
@@ -42,6 +43,8 @@ interface Options {
   readonly bringBrothers: (isStill: boolean) => Promise<Moving>;
   readonly bringWinks: (isStill: boolean, onArrival: () => void) => Moving;
   readonly bringNight: () => Promise<Moving>;
+  /** Who is on the road without a car. */
+  readonly onFoot: () => readonly Point3[];
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
   /** Something has come or gone: the light, the shadows and the picture are old. */
@@ -88,6 +91,7 @@ export function createInhabitants({
   bringBrothers,
   bringWinks,
   bringNight,
+  onFoot,
   prepare,
   onArrival,
 }: Options): Inhabitants {
@@ -217,7 +221,7 @@ export function createInhabitants({
       void celebrate();
       if (isStill) return;
       void bring('its traffic', async () => {
-        life = await ready(createLife(turbines));
+        life = await ready(createLife(turbines, onFoot));
         settle(life);
       });
       void bring('what happens at night', async () => {

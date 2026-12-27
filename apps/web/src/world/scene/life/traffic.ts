@@ -9,6 +9,7 @@ import {
   PlaneGeometry,
 } from 'three';
 
+import type { Point3 } from '../../domain/camera.ts';
 import { createBus } from '../../domain/life/bus.ts';
 import { speedsOf } from '../../domain/life/keep-distance.ts';
 import { createRoute, type Route } from '../../domain/life/route.ts';
@@ -44,7 +45,11 @@ export interface Traffic extends Moving {
 }
 
 /** Everything with wheels, on its own side of the road and round the roundabouts as the code says. */
-export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes): Traffic {
+export function createTraffic(
+  parts: Group,
+  { cars, bus, trucks, van }: Routes,
+  onFoot: () => readonly Pick<Point3, 'x' | 'z'>[],
+): Traffic {
   const material = new MeshLambertMaterial({ vertexColors: true });
   extendMaterial(material, [streetLight]);
   const lights = new MeshBasicMaterial({ color: '#000' });
@@ -65,6 +70,7 @@ export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes):
     lights,
     drivers.length,
   );
+  fleet.name = 'cars';
   fleet.frustumCulled = false;
   lamps.frustumCulled = false;
   fleet.receiveShadow = true;
@@ -76,6 +82,7 @@ export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes):
   const place = new Object3D();
   const heavy = (name: string) => {
     const mesh = new Mesh(shapeOf(parts, name), material);
+    mesh.name = name.replace('move_', '');
     mesh.receiveShadow = true;
     return mesh;
   };
@@ -109,7 +116,10 @@ export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes):
       lamps.visible = night > 0.05;
     },
     move(elapsed) {
-      const speeds = speedsOf(everybody().map(({ way, metres }) => way.at(metres)));
+      const speeds = speedsOf(
+        everybody().map(({ way, metres }) => way.at(metres)),
+        onFoot(),
+      );
       for (const [index, driver] of drivers.entries()) {
         const pace = driver.speed * (speeds[index] ?? 1);
         // Nobody stops dead, and nobody leaves as a rocket
