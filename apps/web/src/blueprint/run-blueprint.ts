@@ -5,6 +5,7 @@ import { stageDrawing } from '../shared/stage/stage-drawing.ts';
 import { type Attention, followAttention } from './attention.ts';
 import { createCamera } from './camera.ts';
 import { createCountry } from './country.ts';
+import { roomForLight } from './domain/light-room.ts';
 import {
   type Free,
   type Opening,
@@ -93,6 +94,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
       prepared = attended.spot.id;
       country.prepare(attended.spot);
     }
+    const paperEnds = page.paper?.right ?? 0;
     // Over the paper there is nothing to light, and the cursor may have been there since before
     const isOnPaper = page.paper && cursor.x > page.paper.left && cursor.x < page.paper.right;
     const isResting = (now - cursor.at) / 1000 > secondsUntilItWanders;
@@ -105,13 +107,10 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
         placement,
         width,
         height,
-        from: Math.max(width * 0.12, page.paper ? page.paper.right + 120 : 0),
-        band:
-          opening && view.window > 0.5 ? opening : { centre: height * 0.45, height: height * 0.7 },
+        room: roomForLight(view, { width, height, paperEnds, opening }),
       },
     );
     const pictures = isLightReady ? country.picturesFor(attended?.spot ?? null) : [];
-    const paperEnds = page.paper?.right ?? 0;
     drawLight(papers.light, light, placement, pictures, pool.strength, now / 1000, paperEnds);
   };
 
