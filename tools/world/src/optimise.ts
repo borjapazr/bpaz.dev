@@ -26,7 +26,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 import sharp from 'sharp';
 
 import { roundInstances } from './instances.ts';
-import { keepRockApart, layBoulders, plantFoliage } from './stand-ins.ts';
+import { keepStoneApart, layBoulders, plantFoliage } from './stand-ins.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: optimise <input folder> <output folder>');
@@ -145,7 +145,7 @@ async function optimiseModel(name: string): Promise<void> {
       .setRequired(true)
       .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   } else {
-    await keepRockApart(document, () => document.transform(dedup(), palette({ min: 2 })));
+    await keepStoneApart(document, () => document.transform(dedup(), palette({ min: 2 })));
     await document.transform(flatten(), join({ keepNamed: moves }), weld());
     for (const node of document.getRoot().listNodes()) {
       const own = looksOfPart[`${name} ${node.getName()}`];

@@ -28,7 +28,7 @@ picture.anisotropy = 8;
  * Granite seen from three sides at once, so it never stretches. Grey is neutral in the picture:
  * 4.6 takes it back to one.
  */
-const granite = (name: string, paint: string): Extension => ({
+export const granite = (name: string, paint: string): Extension => ({
   name,
   uniforms: { rock: { value: picture } },
   shared: 'varying vec3 rockPlace; varying vec3 rockFace;',

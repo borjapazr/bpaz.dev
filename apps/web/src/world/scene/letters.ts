@@ -37,16 +37,28 @@ const betweenShadows = 1 / 15;
 
 const footLight = { value: 0 };
 
-/** Lamps on the ground light the name at night, and what they give fades with the height. */
-export const litFromBelow: Extension = {
-  name: 'lit from below',
+/** Lamps on the ground, at a height. What they give fades with the metres, and it is all lost at `up`. */
+const lampsAt = (
+  name: string,
+  ground: number,
+  up: number,
+  power: number,
+  fades: number,
+): Extension => ({
+  name,
   uniforms: { footLight },
   fragmentHead: 'uniform float footLight;',
   fragmentGlow: `{
-    float low = clamp(1.0 - (lampPlace.y - 8.8) / 5.6, 0.0, 1.0);
-    totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.6, 0.24) * footLight * pow(low, 1.7);
+    float low = clamp(1.0 - (lampPlace.y - ${ground.toFixed(1)}) / ${up.toFixed(1)}, 0.0, 1.0);
+    totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.6, 0.24) * footLight
+      * ${power.toFixed(2)} * pow(low, ${fades.toFixed(1)});
   }`,
-};
+});
+
+/** The name, at night. */
+export const litFromBelow = lampsAt('lit from below', 8.8, 5.6, 1, 1.7);
+/** The cathedral and the palaces of its square: softer, and up to the crosses. */
+export const floodlit = lampsAt('floodlit', 4.0, 17.0, 0.78, 1.1);
 
 export function lightLetters({ nightLights }: Mood): void {
   footLight.value = nightLights;
