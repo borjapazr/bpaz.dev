@@ -1,0 +1,623 @@
+"""Ways that lead somewhere: what is at the end of each road, and how one gets to each quay.
+
+Before, roads ended in a bare circle of asphalt, the gangways of the marina went against a railing
+with no gate, and the kerb of the old quay was a wall between the lane, the ramp and the steps.
+What was in the way is taken out by `tools/world/src/amend.ts`; here is what comes instead.
+
+Usage: blender --background --python art/pieces/ways.py
+"""
+
+import math
+import sys
+from itertools import pairwise
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).parents[1]))
+from lib.piece import export, new_scene, rock_material
+from lib.works import Ground, Works, ink, lamp_material
+
+GROUND = Path(__file__).parents[1] / "build/raw/ground.glb"
+
+GRANITE = ink("#b7b0a0")
+OLD_GRANITE = ink("#99958a")
+SLAB = ink("#c9c3b4")
+DARK_SLAB = ink("#8f8c84")
+KERB = ink("#d2ccbd")
+ASPHALT = ink("#57585b")
+TURF = ink("#6f9a48")
+LEAF = ink("#3f6b36")
+WOOD = ink("#9a7a55")
+GREY_WOOD = ink("#a69a86")
+DARK_WOOD = ink("#6b5138")
+IRON = ink("#2a3237")
+STEEL = ink("#aeb6bb")
+WHITE = ink("#f3f3ec")
+BLUE = ink("#2f6fa8")
+RED = ink("#c4392c")
+ORANGE = ink("#e2662c")
+YELLOW = ink("#e8b93a")
+TEAL = ink("#3f6f6a")
+WATER = ink("#5f97a6")
+
+works, stone, lamps = Works(5), Works(9), Works(3)
+
+
+def lamp(x: float, y: float, z: float, tall: float = 1.6) -> None:
+    works.post((x, y, z), tall, 0.05, IRON, 0.035)
+    works.post((x, y + tall, z), 0.03, 0.09, IRON)
+    lamps.ball((x, y + tall + 0.13, z), (0.1, 0.11, 0.1), ink("#ffe9c2"), 5)
+
+
+def bench(x: float, y: float, z: float, turn: float, colour=WOOD) -> None:
+    """Whoever sits looks to where `turn` says: to the south with none."""
+    cos, sin = math.cos(turn), math.sin(turn)
+
+    def at(east: float, up: float, south: float):
+        return (x + east * cos + south * sin, y + up, z - east * sin + south * cos)
+
+    for south in (-0.08, 0.06):
+        works.box(at(0, 0.27, south), (1.0, 0.04, 0.12), colour, turn)
+    works.box(at(0, 0.45, -0.18), (1.0, 0.14, 0.035), colour, turn, tilt=-0.2)
+    for east in (-0.4, 0.4):
+        works.box(at(east, 0.13, 0), (0.06, 0.26, 0.28), IRON, turn)
+        works.box(at(east, 0.36, -0.17), (0.05, 0.3, 0.04), IRON, turn, tilt=-0.2)
+
+
+def board(x: float, y: float, z: float, turn: float, colour=BLUE) -> None:
+    """A panel to read, on two posts."""
+    cos, sin = math.cos(turn), math.sin(turn)
+    for east in (-0.3, 0.3):
+        works.post((x + east * cos, y, z - east * sin), 0.62, 0.025, DARK_WOOD, sides=5)
+    works.box((x, y + 0.66, z), (0.8, 0.04, 0.5), DARK_WOOD, turn, tilt=0.9)
+    front = (x + 0.02 * sin, y + 0.685, z + 0.02 * cos)
+    works.box(front, (0.72, 0.02, 0.42), WHITE, turn, tilt=0.9)
+    works.box((front[0], front[1] + 0.012, front[2]), (0.3, 0.02, 0.36), colour, turn, tilt=0.9)
+
+
+def rail_fence(posts: list[tuple[float, float, float]], tall: float = 0.55, colour=WOOD) -> None:
+    for x, y, z in posts:
+        works.box((x, y + tall / 2, z), (0.08, tall, 0.08), colour, ends="last")
+    for (x1, y1, z1), (x2, y2, z2) in pairwise(posts):
+        for level in (0.92, 0.5):
+            works.beam((x1, y1 + tall * level, z1), (x2, y2 + tall * level, z2), 0.04, 0.05, colour)
+
+
+def life_ring(x: float, y: float, z: float, turn: float) -> None:
+    """On its stand, where somebody may fall."""
+    works.post((x, y, z), 0.7, 0.03, WHITE, sides=5)
+    for part in range(8):
+        angle = part / 8 * math.tau
+        works.box(
+            (
+                x + math.cos(angle) * 0.16 * math.cos(turn) + 0.05 * math.sin(turn),
+                y + 0.72 + math.sin(angle) * 0.16,
+                z - math.cos(angle) * 0.16 * math.sin(turn) + 0.05 * math.cos(turn),
+            ),
+            (0.07, 0.13, 0.06),
+            RED if part % 2 else WHITE,
+            turn,
+            roll=angle,
+        )
+
+
+def quay() -> None:
+    """The quay by the lighthouse: from the roundabout to the boats without jumping anything."""
+    west, east, north, south, top = -42.2, -37.0, 4.95, 8.4, 1.32
+    works.masonry((west, south), (east, south), -1.3, top - 0.02, OLD_GRANITE)
+    works.masonry((east, south), (east, north), -1.3, top - 0.02, OLD_GRANITE)
+    works.masonry((west, north), (west, south), -1.3, top - 0.02, OLD_GRANITE)
+    works.paving((west, north), (east - west, south - north), top, DARK_SLAB)
+    # A kerb for the wheels, open where the steps and the ramp are
+    edges = [
+        ((-41.4, south - 0.13), (-39.86, south - 0.13)),
+        ((-38.34, south - 0.13), (east, south - 0.13)),
+        ((east - 0.13, south - 0.3), (east - 0.13, 6.2)),
+        ((west + 0.13, 6.2), (west + 0.13, south - 0.75)),
+    ]
+    for (x1, z1), (x2, z2) in edges:
+        length = math.hypot(x2 - x1, z2 - z1)
+        count = max(1, round(length / 0.75))
+        for step in range(count):
+            part = (step + 0.5) / count
+            works.box(
+                (x1 + (x2 - x1) * part, top + 0.06, z1 + (z2 - z1) * part),
+                (length / count - 0.02, 0.15, 0.26),
+                works.uneven(SLAB),
+                math.atan2(-(z2 - z1), x2 - x1),
+                ends="last",
+            )
+    # From the roundabout, down a ramp of slabs with a kerb at each side
+    works.paving((-41.2, 4.5), (2.4, 1.5), (1.79, 1.34), SLAB)
+    for x in (-41.26, -38.74):
+        works.beam((x, 1.8, 4.5), (x, 1.36, 6), 0.13, 0.16, KERB)
+    for step in range(6):
+        height = top - 0.23 * (step + 1)
+        works.box(
+            (-41.8, height - 0.25, south + 0.13 + step * 0.26),
+            (0.74, 0.5, 0.27),
+            works.uneven(SLAB, 0.08),
+        )
+    ramp()
+    jetty()
+    for x in (-41.0, -40.1, -38.0):
+        works.post((x, top, south - 0.42), 0.2, 0.1, IRON, 0.08, sides=9)
+        works.post((x, top + 0.2, south - 0.42), 0.06, 0.13, IRON, 0.12, sides=9)
+    # A hand crane, to take the fish out
+    works.post((-37.5, top, 7.5), 1.75, 0.08, BLUE, 0.06, sides=8)
+    works.beam((-37.5, 2.95, 7.5), (-36.7, 3.2, 8.75), 0.07, 0.09, BLUE)
+    works.beam((-37.5, 2.2, 7.5), (-37.0, 3.02, 8.3), 0.05, 0.06, BLUE)
+    works.beam((-36.72, 3.16, 8.72), (-36.72, 1.9, 8.72), 0.015, 0.015, IRON)
+    works.box((-36.72, 1.85, 8.72), (0.08, 0.12, 0.08), YELLOW)
+    fishing_tackle(top)
+    lamp(-41.95, top, 6.3)
+    life_ring(-39.9, top, 7.55, 0.2)
+    bench(-41.7, top, 7.0, math.pi / 2)
+
+
+def ramp() -> None:
+    """From the quay to the jetty, with a rope at each side."""
+    middle, length = -39.1, math.hypot(2.1, 0.66)
+    slope = math.atan2(0.66, 2.1)
+    for plank in range(11):
+        part = (plank + 0.5) / 11
+        place = (middle, 1.35 - 0.66 * part, 8.34 + 2.1 * part)
+        works.box(place, (1.2, 0.05, length / 11 - 0.025), works.uneven(WOOD), tilt=slope)
+        if plank % 2:
+            works.box(
+                (place[0], place[1] + 0.035, place[2]), (1.1, 0.025, 0.04), DARK_WOOD, tilt=slope
+            )
+    for side in (-0.6, 0.6):
+        spots = [(8.55, 1.29), (9.5, 0.99), (10.5, 0.7)]
+        for z, y in spots:
+            works.post((middle + side, y, z), 0.5, 0.022, IRON, sides=5)
+        for (z1, y1), (z2, y2) in pairwise(spots):
+            works.beam(
+                (middle + side, y1 + 0.47, z1), (middle + side, y2 + 0.47, z2), 0.03, 0.03, SLAB
+            )
+
+
+def jetty() -> None:
+    middle = -39.1
+    for plank in range(21):
+        works.box((middle, 0.67, 10.54 + plank * 0.2), (1.2, 0.05, 0.175), works.uneven(WOOD))
+    for side in (-0.5, 0.5):
+        works.beam((middle + side, 1.25, 8.4), (middle + side, 0.6, 10.45), 0.09, 0.12, DARK_WOOD)
+        works.beam((middle + side, 0.58, 10.4), (middle + side, 0.58, 14.65), 0.09, 0.12, DARK_WOOD)
+    for z in (10.5, 11.85, 13.2, 14.5):
+        for side in (-0.66, 0.66):
+            works.post((middle + side, -1.5, z), 2.52, 0.075, DARK_WOOD, 0.065)
+    for side in (-0.14, 0.14):
+        works.beam((middle + side, 0.95, 14.68), (middle + side, -0.5, 14.68), 0.03, 0.03, STEEL)
+    for rung in range(4):
+        works.box((middle, 0.62 - rung * 0.28, 14.68), (0.28, 0.025, 0.03), STEEL)
+    lamp(-38.62, 0.69, 14.35, 1.35)
+
+
+def fishing_tackle(top: float) -> None:
+    for x, z, level in ((-41.7, 5.65, 0), (-41.2, 5.6, 0), (-41.45, 5.63, 1)):
+        y = top + level * 0.25
+        works.post((x, y, z), 0.22, 0.23, TEAL, sides=10)
+        works.ring((x, y + 0.2, z), 0.2, 0.25, ORANGE, tall=0.04, each=0.16)
+    crates = [
+        (-37.5, 0, 6.3, BLUE),
+        (-37.5, 1, 6.3, WHITE),
+        (-37.5, 0, 6.75, ORANGE),
+        (-38, 0, 6.35, WHITE),
+        (-37.48, 2, 6.32, BLUE),
+    ]
+    for x, level, z, colour in crates:
+        works.box((x, top + 0.09 + level * 0.17, z), (0.44, 0.16, 0.32), colour, 0.06 * level)
+    works.ball((-38.2, top + 0.02, 5.75), (0.55, 0.22, 0.36), ink("#2f7f6f"), 5)
+    for x, z, colour in ((-37.6, 5.6, ORANGE), (-37.35, 5.85, YELLOW), (-37.75, 5.9, RED)):
+        works.ball((x, top + 0.14, z), (0.15, 0.15, 0.15), colour, 5)
+
+
+def footbridge_gate() -> None:
+    """Two pillars where the footbridge of the lighthouse starts."""
+    for x, z in ((-42.6, 2.81), (-41.85, 4.37)):
+        stone.box((x, 1.95, z), (0.28, 0.95, 0.28), GRANITE, 0.45)
+        stone.box((x, 2.46, z), (0.38, 0.08, 0.38), SLAB, 0.45)
+        stone.ball((x, 2.62, z), (0.13, 0.13, 0.13), GRANITE, 5)
+
+
+def gangway(z: float, gate: tuple[float, float], ends: tuple[tuple[float, float], ...]) -> None:
+    """From the promenade of A Coruña down to the boats, with its gate in the railing."""
+    top, low, start, end = 2.43, 0.45, 42.18, 44.9
+    slope = math.atan2(low - top, end - start)
+    works.box((42.12, top + 0.012, z), (0.42, 0.03, 0.74), STEEL, ends="last")
+    works.beam((start, top, z), (end, low, z), 0.56, 0.05, STEEL)
+    for step in range(9):
+        part = (step + 0.6) / 9.4
+        works.box(
+            (start + (end - start) * part, top + (low - top) * part + 0.035, z),
+            (0.03, 0.02, 0.5),
+            WHITE,
+            roll=slope,
+        )
+    for side in (-0.29, 0.29):
+        works.beam((start, top + 0.4, z + side), (end, low + 0.4, z + side), 0.03, 0.035, WHITE)
+        for step in range(5):
+            part = step / 4
+            works.box(
+                (start + (end - start) * part, top + (low - top) * part + 0.2, z + side),
+                (0.03, 0.42, 0.03),
+                WHITE,
+                ends="last",
+            )
+    for side in gate:
+        works.box((42.08, top + 0.29, side), (0.07, 0.58, 0.07), WHITE, ends="last")
+        # Open, and out of the way of whoever walks along the promenade
+        leaf = side - 0.03 if side < z else side + 0.03
+        works.box((41.86, top + 0.27, leaf), (0.36, 0.34, 0.025), WHITE)
+    for (x, end_of_rail), side in zip(ends, gate, strict=True):
+        for level, thick in ((0.4, 0.045), (0.17, 0.028)):
+            works.beam(
+                (x, top + level, end_of_rail), (42.08, top + level, side), 0.045, thick, WHITE
+            )
+    life_ring(41.7, top, gate[1] + 0.35, math.pi / 2)
+    works.box((42.02, top + 0.72, gate[0]), (0.03, 0.26, 0.34), BLUE)
+
+
+def castle_bridge() -> None:
+    """San Antón was an island for centuries. Now it has a bridge of one arch from the promenade."""
+    start, end = (48.36, 2.43, -57.6), (50.88, 1.42, -59.76)
+    along = (end[0] - start[0], end[2] - start[2])
+    length = math.hypot(*along)
+    ahead = (along[0] / length, along[1] / length)
+    aside = (-ahead[1], ahead[0])
+    half, radius = 0.6, 0.85
+
+    def spot(far: float, level: float, side: float):
+        return (
+            start[0] + ahead[0] * far + aside[0] * side,
+            level,
+            start[2] + ahead[1] * far + aside[1] * side,
+        )
+
+    def deck(far: float) -> float:
+        return start[1] + (end[1] - start[1]) * min(1, max(0, far / length))
+
+    middle = length * 0.47
+    arch = [
+        (
+            middle - radius * math.cos(step / 10 * math.pi),
+            0.1 + radius * math.sin(step / 10 * math.pi),
+        )
+        for step in range(11)
+    ]
+    outline = [(-0.35, -1.6), (arch[0][0], -1.6), *arch, (arch[-1][0], -1.6), (length + 0.2, -1.6)]
+    outline += [(length + 0.2, deck(length)), (-0.35, deck(0))]
+    stone.face([spot(far, level, half) for far, level in outline], GRANITE)
+    stone.face([spot(far, level, -half) for far, level in outline][::-1], GRANITE)
+    for (far1, level1), (far2, level2) in pairwise(arch):
+        stone.face(
+            [
+                spot(far1, level1, -half),
+                spot(far1, level1, half),
+                spot(far2, level2, half),
+                spot(far2, level2, -half),
+            ],
+            OLD_GRANITE,
+        )
+    turn = math.atan2(ahead[0], ahead[1])
+    corner = spot(-0.35, 0, half)
+    works.paving(
+        (corner[0], corner[2]),
+        (2 * half, length + 0.55),
+        (deck(0) + 0.02, deck(length) + 0.02),
+        SLAB,
+        turn=turn,
+    )
+    for side in (-half + 0.07, half - 0.07):
+        stone.beam(
+            spot(0.15, deck(0.15) + 0.17, side),
+            spot(length, deck(length) + 0.17, side),
+            0.14,
+            0.32,
+            GRANITE,
+        )
+        for far in (0.12, length + 0.02):
+            x, _, z = spot(far, 0, side)
+            stone.box((x, deck(far) + 0.3, z), (0.22, 0.62, 0.22), GRANITE, turn)
+            stone.box((x, deck(far) + 0.63, z), (0.28, 0.06, 0.28), SLAB, turn)
+    castle_gate(spot, length, deck(length) + 0.02, turn)
+
+
+def castle_gate(spot, far: float, floor: float, turn: float) -> None:
+    """There was no way in, and a bridge to a wall is not a bridge."""
+    sandstone = ink("#b39f78")
+    x, _, z = spot(far + 0.48, 0, 0)
+    works.box((x, floor + 0.3, z), (0.94, 0.94, 0.6), sandstone, turn)
+    works.box((x, floor + 0.8, z), (1.04, 0.07, 0.7), works.uneven(SLAB, 0.05), turn)
+    for side in (-0.4, 0, 0.4):
+        x, _, z = spot(far + 0.32, 0, side)
+        works.box((x, floor + 0.9, z), (0.2, 0.14, 0.2), sandstone, turn)
+    front = far + 0.176
+    wide, tall = 0.24, 0.32
+    curve = [
+        (-wide * math.cos(step / 8 * math.pi), tall + wide * math.sin(step / 8 * math.pi))
+        for step in range(9)
+    ]
+    inside = [(-wide, 0), *curve, (wide, 0)]
+    # It is always open: you look in, and it is dark
+    works.face([spot(front, floor + up, side) for side, up in inside[::-1]], ink("#17130f"))
+    for (side1, up1), (side2, up2) in pairwise(inside):
+        out1, out2 = (
+            (side * 1.34, tall + (up - tall) * 1.34 if up > tall else up)
+            for side, up in ((side1, up1), (side2, up2))
+        )
+        works.face(
+            [
+                spot(front - 0.012, floor + up, side)
+                for side, up in ((side1, up1), (side2, up2), out2, out1)
+            ],
+            works.uneven(SLAB, 0.12),
+        )
+
+
+def spa_square() -> None:
+    """The avenue of the spa ends in a small square that goes round its spring."""
+    middle, x, z = (-26.7, 3.58, -0.7), -26.7, -0.7
+    works.ring((x, 3.58, z), 0.85, 1.96, ASPHALT, tall=0.065, each=0.4)
+    works.ring((x, 3.62, z), 0.76, 0.88, KERB, tall=0.13, uneven=0.08, gap=0.006)
+    for low, high, wide, narrow in ((0.12, 0.2, 0.77, 0.6), (0.2, 0.24, 0.6, 0.3)):
+        steps = 18
+        for step in range(steps):
+            one, other = (value / steps * math.tau for value in (step, step + 1))
+            works.face(
+                [
+                    (x + math.cos(angle) * far, 3.62 + level, z - math.sin(angle) * far)
+                    for angle, far, level in (
+                        (one, wide, low),
+                        (other, wide, low),
+                        (other, narrow, high),
+                        (one, narrow, high),
+                    )
+                ],
+                TURF,
+            )
+    # The spring: warm water has come out of here since the eighteenth century
+    works.post((x, 3.78, z), 0.28, 0.36, SLAB, 0.4, sides=10)
+    works.ring((x, 4.04, z), 0, 0.31, WATER, each=0.25)
+    stone.box((x, 4.3, z), (0.2, 0.7, 0.2), GRANITE, 0.4)
+    stone.box((x, 4.67, z), (0.28, 0.06, 0.28), SLAB, 0.4)
+    flowers = (ink("#6f86d6"), ink("#d883b4"), ink("#f2f0ea"))
+    for index in range(9):
+        angle = index / 9 * math.tau + 0.2
+        place = (x + math.cos(angle) * 0.6, 3.84, z - math.sin(angle) * 0.6)
+        works.ball(place, (0.13, 0.12, 0.13), flowers[index % 3] if index % 2 else LEAF, 4)
+    # The road comes in from the north, and there the pavement opens
+    opening, wide = 1.77, 0.62
+    from_, to = opening + wide, opening - wide + math.tau
+    works.ring(middle, 1.96, 2.05, KERB, tall=0.17, start=from_, end=to, uneven=0.08, gap=0.006)
+    works.ring(
+        middle, 2.05, 2.62, SLAB, tall=0.16, start=from_, end=to, each=0.42, uneven=0.12, gap=0.008
+    )
+    # The hill, held by a wall
+    works.ring(
+        (x, 3.45, z),
+        2.64,
+        2.86,
+        OLD_GRANITE,
+        tall=0.62,
+        start=-1.25,
+        end=1.15,
+        each=0.4,
+        uneven=0.2,
+        gap=0.01,
+    )
+    works.ring(
+        (x, 4.07, z),
+        2.62,
+        2.9,
+        SLAB,
+        tall=0.08,
+        start=-1.25,
+        end=1.15,
+        each=0.6,
+        uneven=0.1,
+        gap=0.006,
+    )
+    for angle, turn in ((-0.55, -math.pi / 2 - 0.55), (0.45, -math.pi / 2 + 0.45)):
+        bench(x + math.cos(angle) * 2.4, 3.74, z - math.sin(angle) * 2.4, turn)
+    for angle in (-2.1, 3.3):
+        lamp(x + math.cos(angle) * 2.3, 3.74, z - math.sin(angle) * 2.3)
+    # Both ends of the wall
+    for angle in (-1.27, 1.17):
+        far = (x + math.cos(angle) * 2.76, z - math.sin(angle) * 2.76)
+        stone.box((far[0], 3.86, far[1]), (0.36, 0.86, 0.36), GRANITE, angle)
+        stone.box((far[0], 4.32, far[1]), (0.44, 0.07, 0.44), SLAB, angle)
+    # The ground went down when the square was made, and the post of the line goes down with it
+    works.post((-26.4, 3.6, 1.6), 0.9, 0.062, ink("#b99a7c"), 0.058)
+
+
+def hillfort_stop(ground: Ground) -> None:
+    middle, z0 = -24.9, 19.6
+    for index in range(8):
+        angle = -2.35 + index * 0.42
+        x, z = middle + math.cos(angle) * 1.95, z0 - math.sin(angle) * 1.95
+        works.box((x, ground.at(x, z) + 0.17, z), (0.13, 0.42, 0.13), GREY_WOOD, angle, ends="last")
+    board(-26.35, ground.at(-26.35, 17.95), 17.95, 0.7, ORANGE)
+
+
+def furancho_wall(ground: Ground) -> None:
+    """A low wall of loose stones, where the land ends."""
+    edge = (
+        (-11.6, 32.6),
+        (-10.95, 32.3),
+        (-10.45, 31.93),
+        (-9.9, 31.82),
+        (-7.05, 31.82),
+        (-6.55, 32.2),
+        (-6.3, 32.65),
+        (-5.1, 32.55),
+        (-4.55, 32.15),
+        (-4.15, 31.45),
+    )
+    works.dry_wall([(x, ground.at(x, z), z) for x, z in edge], OLD_GRANITE)
+    # And under it, the one that holds the car park over the rocks
+    top = ground.at(-8.6, 31.4)
+    works.masonry((-10.35, 32.06), (-6.72, 32.06), -0.7, top + 0.03, OLD_GRANITE)
+    works.box((-8.53, top + 0.05, 31.99), (3.7, 0.08, 0.3), SLAB)
+    for x, turn in ((-10.35, -1), (-6.72, 1)):
+        works.masonry(*((x, z) for z in (31.5, 32.06)[::turn]), -0.7, top, OLD_GRANITE)
+
+
+def observatory(ground: Ground) -> None:
+    """A fence round the dish, and what it listens to, explained."""
+    x0, z0, radius = 76.9, 41.2, 3.35
+    count = 20
+    posts = []
+    for index in range(count + 1):
+        # Open to the south, where the road ends
+        angle = -math.pi / 2 + 0.26 + (math.tau - 0.52) * index / count
+        x, z = x0 + math.cos(angle) * radius, z0 - math.sin(angle) * radius
+        posts.append((x, ground.at(x, z), z))
+    for x, y, z in posts:
+        works.box((x, y + 0.42, z), (0.05, 0.9, 0.05), STEEL, ends="last")
+    for (x1, y1, z1), (x2, y2, z2) in pairwise(posts):
+        for level in (0.84, 0.46, 0.12):
+            works.beam((x1, y1 + level, z1), (x2, y2 + level, z2), 0.018, 0.022, STEEL)
+    board(78.55, ground.at(78.55, 45.35), 45.35, -0.5)
+
+
+def letters_viewpoint(ground: Ground) -> None:
+    x0, z0 = -7.2, -52.9
+    posts = []
+    for index in range(8):
+        angle = math.pi + 0.35 + index * 0.35
+        x, z = x0 + math.cos(angle) * 1.65, z0 - math.sin(angle) * 1.65
+        posts.append((x, ground.at(x, z) - 0.02, z))
+    rail_fence(posts)
+    bench(-7.5, ground.at(-7.5, -53.7), -53.7, 0.15)
+    board(-6.0, ground.at(-6.0, -53.35), -53.35, -0.9)
+    # Somebody has to look at the sea with it
+    y = ground.at(-7.3, -51.75)
+    works.post((-7.3, y, -51.75), 0.62, 0.06, IRON, 0.04)
+    works.box((-7.3, y + 0.72, -51.75), (0.24, 0.17, 0.34), BLUE, tilt=0.12)
+
+
+def campus_landing(ground: Ground) -> None:
+    """The stairs of the campus end in a few slabs, and from there one walks to the square."""
+    ahead = (0.548, -0.836)
+    corner = (16.02 - ahead[1] * 0.95, 67.08 + ahead[0] * 0.95)
+    far = (16.02 + ahead[0] * 1.3, 67.08 + ahead[1] * 1.3)
+    works.paving(
+        corner,
+        (1.9, 1.3),
+        (10.93, ground.at(*far) + 0.03),
+        SLAB,
+        slab=(0.95, 0.43),
+        turn=math.atan2(ahead[0], ahead[1]),
+    )
+
+
+def beach_boardwalk(ground: Ground) -> None:
+    """From the roundabout to the walkway that was already on the dune."""
+    start, end = (-33.86, -43.3), (-34.38, -47.55)
+    turn = math.atan2(end[0] - start[0], end[1] - start[1])
+    planks = 21
+    for plank in range(planks + 1):
+        part = plank / planks
+        x, z = start[0] + (end[0] - start[0]) * part, start[1] + (end[1] - start[1]) * part
+        y = ground.at(x, z)
+        works.box((x, y + 0.09, z), (0.78, 0.04, 0.175), works.uneven(WOOD), turn)
+        if plank % 5 == 0:
+            for side in (-0.42, 0.42):
+                works.post((x + side, y - 0.05, z), 0.52, 0.028, DARK_WOOD, sides=5)
+    x, z = -33.05, -44.6
+    y = ground.at(x, z)
+    works.post((x, y, z), 2.3, 0.035, WHITE, 0.022)
+    works.box((x + 0.3, y + 2.1, z), (0.56, 0.34, 0.012), BLUE, 0.2)
+    board(-32.9, ground.at(-32.9, -43.9), -43.9, 0.1)
+
+
+def table(x: float, y: float, z: float, turn: float) -> None:
+    cos, sin = math.cos(turn), math.sin(turn)
+
+    def at(east: float, up: float, south: float):
+        return (x + east * cos + south * sin, y + up, z - east * sin + south * cos)
+
+    for south in (-0.18, 0, 0.18):
+        works.box(at(0, 0.44, south), (1.3, 0.04, 0.165), works.uneven(WOOD, 0.08), turn)
+    for south in (-0.52, 0.52):
+        works.box(at(0, 0.27, south), (1.3, 0.04, 0.2), works.uneven(WOOD, 0.08), turn)
+    for east in (-0.42, 0.42):
+        works.box(at(east, 0.25, 0), (0.06, 0.05, 1.16), DARK_WOOD, turn)
+        for south, lean in ((-0.27, 0.45), (0.27, -0.45)):
+            works.box(at(east, 0.2, south), (0.06, 0.5, 0.06), DARK_WOOD, turn, tilt=lean)
+
+
+def rest_area(ground: Ground) -> None:
+    """In Frades, at the end of the lane: tables under the oaks, a grill, water and two swings."""
+    for x, z, turn in ((35.6, -23.4, 0.1), (38.1, -22.9, -0.1), (40.2, -22.6, 0.05)):
+        table(x, ground.at(x, z) + 0.02, z, turn)
+    x, z = 34.7, -24.7
+    y = ground.at(x, z)
+    stone.box((x, y + 0.27, z), (1.1, 0.56, 0.6), GRANITE)
+    works.box((x, y + 0.57, z + 0.02), (0.9, 0.04, 0.44), IRON)
+    stone.box((x, y + 0.86, z - 0.24), (1.1, 0.66, 0.14), GRANITE)
+    stone.box((x, y + 1.4, z - 0.2), (0.4, 0.6, 0.3), GRANITE)
+    x, z = 41.6, -21.3
+    y = ground.at(x, z)
+    stone.box((x, y + 0.5, z), (0.34, 1.0, 0.3), GRANITE, 0.2)
+    stone.box((x, y + 1.03, z), (0.42, 0.08, 0.38), SLAB, 0.2)
+    works.post((x + 0.03, y, z + 0.4), 0.3, 0.26, SLAB, 0.3, sides=8)
+    works.ring((x + 0.03, y + 0.27, z + 0.4), 0, 0.24, WATER, each=0.25)
+    works.beam((x, y + 0.62, z + 0.14), (x + 0.02, y + 0.6, z + 0.32), 0.04, 0.04, IRON)
+    swings(38.2, -16.4, ground)
+
+
+def swings(x0: float, z0: float, ground: Ground) -> None:
+    y = ground.at(x0, z0)
+    for east in (-1.05, 1.05):
+        for south in (-0.5, 0.5):
+            works.beam((x0 + east, y, z0 + south), (x0 + east, y + 1.55, z0), 0.07, 0.07, RED)
+    works.beam((x0 - 1.15, y + 1.55, z0), (x0 + 1.15, y + 1.55, z0), 0.07, 0.07, RED)
+    for east, swing in ((-0.5, 0.12), (0.5, -0.2)):
+        for side in (-0.16, 0.16):
+            works.beam(
+                (x0 + east + side, y + 1.53, z0),
+                (x0 + east + side, y + 0.42, z0 + swing),
+                0.012,
+                0.012,
+                IRON,
+            )
+        works.box((x0 + east, y + 0.4, z0 + swing), (0.4, 0.035, 0.17), DARK_WOOD, tilt=swing)
+
+
+def fiesta_field(ground: Ground) -> None:
+    """Where to leave the car: two ropes on some posts, and somebody will tell you to go on."""
+    for z in (-15.5, -11.7):
+        spots = [(74.6 + step * 1.62, z) for step in range(7)]
+        posts = [(x, ground.at(x, z), z) for x, z in spots]
+        for x, y, post_z in posts:
+            works.box((x, y + 0.24, post_z), (0.06, 0.5, 0.06), GREY_WOOD, ends="last")
+        for (x1, y1, z1), (x2, y2, z2) in pairwise(posts):
+            works.beam((x1, y1 + 0.42, z1), (x2, y2 + 0.42, z2), 0.02, 0.02, SLAB)
+
+
+new_scene()
+land = Ground(GROUND)
+quay()
+footbridge_gate()
+gangway(-66.0, (-66.42, -65.58), ((42.07, -67.04), (42.02, -65.3)))
+gangway(-71.75, (-72.15, -71.35), ((42.34, -72.25), (41.98, -70.87)))
+castle_bridge()
+spa_square()
+hillfort_stop(land)
+furancho_wall(land)
+observatory(land)
+letters_viewpoint(land)
+campus_landing(land)
+beach_boardwalk(land)
+rest_area(land)
+fiesta_field(land)
+export(
+    "ways",
+    [
+        works.to_object("ways"),
+        stone.to_object("ways-stone", rock_material()),
+        lamps.to_object("ways-lamps", lamp_material()),
+    ],
+)
