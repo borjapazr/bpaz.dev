@@ -1,13 +1,29 @@
+import { showSchema } from '@bpaz/content';
 import { actionSchema } from '@bpaz/contracts';
 import { z } from 'zod';
 
-/** What a model gives back. It names its sources by id: it never writes an address. */
+/**
+ * What a model gives back. It names its sources by id: it never writes an address. The order
+ * matters. What the answer stands on comes before its words, so it is checked before anybody
+ * reads them, while they are still being written.
+ */
 export const draftSchema = z.object({
-  text: z.string().max(600).describe('One or two sentences, in the language of the question'),
   sourceIds: z.array(z.string()).describe('Ids of the sources used. Empty if none helps'),
+  // Null and not optional: a model that has to fill every field forgets none of them
   action: actionSchema
-    .optional()
-    .describe('Only if the visitor asks to go somewhere or change something'),
+    .nullable()
+    .describe('Null unless the visitor asks to go somewhere or to change something'),
+  show: showSchema
+    .nullable()
+    .describe('Null unless one of our drawings says it better than words. The text introduces it'),
+  text: z.string().describe('One to three sentences, in the language of the question'),
+  next: z
+    .array(z.string())
+    .describe('Up to two short questions that the visitor could ask now and the sources answer'),
 });
 
 export type Draft = z.infer<typeof draftSchema>;
+
+/** A draft while it is being written: whatever there is so far. */
+export const unfinishedDraftSchema = draftSchema.partial();
+export type UnfinishedDraft = z.infer<typeof unfinishedDraftSchema>;

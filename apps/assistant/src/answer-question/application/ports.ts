@@ -1,26 +1,37 @@
 import type { Findable } from '@bpaz/content';
 import type { AskRequest, Locale } from '@bpaz/contracts';
 
-import type { Draft } from '../domain/draft.ts';
+import type { Draft, UnfinishedDraft } from '../domain/draft.ts';
 
 export interface Usage {
   readonly inputTokens: number;
   readonly outputTokens: number;
 }
 
-export interface Written {
-  readonly draft: Draft;
-  /** What the writer looked up by itself, on top of what it was given. */
-  readonly found: readonly Findable[];
-  readonly usage: Usage;
+/** What a writer tells while it works. The last thing is always what it has written. */
+export type WriterStep =
+  | { readonly type: 'looking-for'; readonly words: string }
+  | { readonly type: 'found'; readonly sources: readonly Findable[] }
+  | { readonly type: 'writing'; readonly draft: UnfinishedDraft }
+  | { readonly type: 'written'; readonly draft: Draft; readonly usage: Usage };
+
+export interface Material {
+  /** The ones that look best first. */
+  readonly sources: readonly Findable[];
+  /** The place or the article that the visitor is looking at. */
+  readonly here: Findable | null;
 }
 
 export interface Writer {
-  write(request: AskRequest, sources: readonly Findable[]): Promise<Written>;
+  write(request: AskRequest, material: Material): AsyncIterable<WriterStep>;
 }
 
 export interface Library {
   find(question: string, locale: Locale): readonly Findable[];
+  /** His path, stage by stage: most questions are about it, however they are asked. */
+  career(locale: Locale): readonly Findable[];
+  /** What the page of an address is about, if it is about one thing. */
+  at(address: string): Findable | null;
 }
 
 export interface Allowance {

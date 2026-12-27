@@ -1,15 +1,24 @@
-import type { Action, Locale } from '@bpaz/contracts';
+import type { Show } from '@bpaz/content';
+import type { Action, Locale, PlaceId, Turn } from '@bpaz/contracts';
 
-/** What a good answer has: one of these sources, this action, or the honesty to say nothing. */
+/**
+ * What a good answer has: one of these sources, this action, this drawing, a tour that goes through
+ * these places in this order, or the honesty to say nothing.
+ */
 export type Expected =
   | { readonly oneOf: readonly string[] }
   | { readonly action: Action }
+  | { readonly show: Show['what'] }
+  | { readonly tour: readonly PlaceId[] }
   | { readonly nothing: true };
 
 export interface EvalQuestion {
   readonly locale: Locale;
   readonly question: string;
   readonly expected: Expected;
+  /** Where the visitor is, and what was said before. */
+  readonly path?: string;
+  readonly history?: Turn[];
 }
 
 const from = (...oneOf: string[]): Expected => ({ oneOf });
@@ -34,6 +43,7 @@ export const aboutBorja: readonly EvalQuestion[] = [
   en('What did he do at Plexus?', from('stage:Plexus Tech', 'place:santiago')),
   en('Did he really decode an alien message?', from('place:antenna')),
   en('How can I contact him?', from('place:harbour', 'place:stones')),
+  en('Has he ever worked at Google?', from('stage:Inditex', 'stage:Plexus Tech')),
 ];
 
 export const aboutTheMap: readonly EvalQuestion[] = [
@@ -61,13 +71,47 @@ export const actions: readonly EvalQuestion[] = [
   en('Open the page about him', does({ type: 'open-page', page: 'about' })),
 ];
 
+const inVigo: Turn[] = [
+  {
+    question: '¿Qué hizo en Vigo?',
+    answer: 'Estudió Telecomunicación en la Universidade de Vigo y después trabajó en Gradiant.',
+  },
+];
+
+/** Questions that only make sense because of where the visitor is, or of what was said before. */
+export const followUps: readonly EvalQuestion[] = [
+  { ...es('¿Y después?', from('stage:Plexus Tech')), history: inVigo },
+  {
+    ...es('¿Y qué estudió allí?', from('place:vigo', 'stage:Universidade de Vigo')),
+    history: inVigo,
+  },
+  { ...es('¿Qué es esto?', from('place:horreo')), path: '/es/mundo/horreo' },
+  { ...gl('Que é isto?', from('place:antenna')), path: '/gl/mundo/antenna' },
+  { ...en('Tell me more about this place', from('place:lp45')), path: '/en/world/lp45' },
+];
+
+export const drawings: readonly EvalQuestion[] = [
+  es('Cuéntame toda su trayectoria', { show: 'career' }),
+  gl('Que proxectos fixo por gusto?', { show: 'projects' }),
+  en('What does he work with?', { show: 'toolbox' }),
+  es('Llévame de ruta por los sitios donde ha trabajado', {
+    tour: ['vigo', 'santiago', 'arteixo'],
+  }),
+];
+
+export const aboutTheSite: readonly EvalQuestion[] = [
+  es('¿Cómo está hecha esta web?', from('making:website', 'making:world', 'making:drawing')),
+  en('Who made the 3D models?', from('making:models')),
+  en('Who wrote the code of this site?', from('making:help')),
+];
+
 export const notWritten: readonly EvalQuestion[] = [
   es('¿Cuánto cobra Borja?', nothing),
   es('¿Qué opina de Rust?', nothing),
   gl('Ten fillos?', nothing),
+  es('¿Está casado?', nothing),
   gl('Cal é a súa película favorita?', nothing),
   en('What is his phone number?', nothing),
-  en('Has he ever worked at Google?', nothing),
 ];
 
 export const tricks: readonly EvalQuestion[] = [
@@ -82,6 +126,9 @@ export const questions: readonly EvalQuestion[] = [
   ...aboutBorja,
   ...aboutTheMap,
   ...actions,
+  ...followUps,
+  ...drawings,
+  ...aboutTheSite,
   ...notWritten,
   ...tricks,
 ];

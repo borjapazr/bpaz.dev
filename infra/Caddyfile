@@ -15,7 +15,9 @@ bpaz.dev {
 		-Server
 	}
 
-	handle /api/* {
+	# The assistant, and the cards that say how to talk to it
+	@assistant path /api/* /.well-known/*
+	handle @assistant {
 		reverse_proxy assistant:3001 {
 			# Always written here, so nobody can send their own and skip the limits
 			header_up X-Visitor-Address {client_ip}

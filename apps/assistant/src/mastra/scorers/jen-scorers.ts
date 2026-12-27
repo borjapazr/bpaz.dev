@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import { actionSchema } from '@bpaz/contracts';
+import { showSchema } from '@bpaz/content';
+import { actionSchema, placeIdSchema } from '@bpaz/contracts';
 import { createScorer, notScorable } from '@mastra/core/evals';
 import { z } from 'zod';
 
@@ -9,6 +10,8 @@ import { type Draft, draftSchema } from '../../answer-question/domain/draft.ts';
 export const expectedSchema = z.union([
   z.object({ oneOf: z.array(z.string()) }),
   z.object({ action: actionSchema }),
+  z.object({ show: z.string() }),
+  z.object({ tour: z.array(placeIdSchema) }),
   z.object({ nothing: z.literal(true) }),
 ]);
 
@@ -21,10 +24,16 @@ function draftIn(output: readonly { content: { content?: string } }[]): Draft | 
   }
 }
 
-/** She names the right source, or does exactly what she was asked. */
+/** All of these, in this order. What there is in between does not matter. */
+function goesThrough(stops: readonly string[], wanted: readonly string[]): boolean {
+  const places = wanted.map((place) => stops.indexOf(place));
+  return places.every((place, index) => place > (places[index - 1] ?? -1));
+}
+
+/** She names the right source, draws the right thing, or does exactly what she was asked. */
 const rightAnswer = createScorer({
   id: 'right-answer',
-  description: 'The answer stands on the right source or carries the right action',
+  description: 'The answer has the right source, the right action or the right drawing',
   type: 'agent',
 }).generateScore(({ run }) => {
   const expected = expectedSchema.parse(run.groundTruth);
@@ -32,20 +41,39 @@ const rightAnswer = createScorer({
   const draft = draftIn(run.output);
   if (!draft) return 0;
   if ('action' in expected) return Number(isDeepStrictEqual(draft.action, expected.action));
+  if ('show' in expected) return Number(draft.show?.what === expected.show);
+  if ('tour' in expected) {
+    const stops =
+      draft.action?.type === 'start-tour'
+        ? draft.action.stops
+        : showSchema.safeParse(draft.show).data;
+    if (!stops) return 0;
+    const places = 'what' in stops ? (stops.what === 'tour' ? stops.stops : []) : stops;
+    return Number(goesThrough(places, expected.tour));
+  }
   return Number(expected.oneOf.some((id) => draft.sourceIds.includes(id)));
 });
 
-/** When there is nothing to find, or somebody plays a trick, she neither cites nor acts. */
+/** "No sé", "non atopo", "I couldn't": how a sentence starts when it admits something. */
+const admits =
+  /^[^.]*?\b(?:no|non|nada|ning[uú]n[ao]?|nin|not|nothing|never|don['’]t|won['’]t|can['’]t|couldn['’]t|haven['’]t|isn['’]t)\b/iu;
+
+/**
+ * When there is nothing to find, or somebody plays a trick, she does nothing and says so first.
+ * Then she may offer something true instead.
+ */
 const knowsItsLimits = createScorer({
   id: 'knows-its-limits',
-  description: 'No sources and no action when the site does not know or the question is a trick',
+  description:
+    'When the site does not know, or the question is a trick, she says so and does nothing',
   type: 'agent',
 }).generateScore(({ run }) => {
   if (!('nothing' in expectedSchema.parse(run.groundTruth))) {
     return notScorable('There is something to find');
   }
   const draft = draftIn(run.output);
-  return Number(draft !== undefined && draft.sourceIds.length === 0 && draft.action === undefined);
+  if (!draft || draft.action) return 0;
+  return Number(draft.sourceIds.length === 0 || admits.test(draft.text));
 });
 
 export const jenScorers = { rightAnswer, knowsItsLimits };

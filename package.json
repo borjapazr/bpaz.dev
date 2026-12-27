@@ -13,6 +13,7 @@
   "type": "module",
   "scripts": {
     "dev": "turbo run dev",
+    "dev:claude": "turbo run @bpaz/web#dev @bpaz/assistant#dev:claude",
     "build": "turbo run build",
     "start": "turbo run start",
     "studio": "turbo run studio",
