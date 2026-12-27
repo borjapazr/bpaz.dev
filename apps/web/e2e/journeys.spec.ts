@@ -101,6 +101,17 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vigo');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
+  expect(problems, browserName).toEqual([]);
+});
+
+// Apart from the one above: with no graphics card, each thing that moves the map takes seconds
+test('the map is steered by hand, and so is its sky', async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => {
+    localStorage.setItem('entrance', 'seen');
+  });
+  await page.goto('/es/mundo');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
 
   await test.step('the card folds and leaves the map alone', async () => {
     await page.getByRole('button', { name: 'Recoger la ficha' }).click();
@@ -130,7 +141,6 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/es\/mundo$/);
   });
-  expect(problems, browserName).toEqual([]);
 });
 
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
