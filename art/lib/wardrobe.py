@@ -1,22 +1,33 @@
-"""What people with joints wear when it is not a uniform: jeans, sneakers and open shirts.
+"""What people with joints wear when it is not a uniform: jeans, sneakers and thick cotton.
 
 It goes over the bodies of `somebody.py`, so everything bends where they do.
 """
 
 import math
-from collections.abc import Callable
 
 import bpy
 import numpy as np
 
 from lib.piece import Place, bead, finish, points_of, together
-from lib.solid import Points, capsule, ellipsoid, join, to_mesh
-from lib.somebody import ELBOW, SHOULDER, SIDES, hem, mix, neck, reach, stripe, thread
+from lib.solid import Noise, Points, capsule, ellipsoid, join, to_mesh
+from lib.somebody import (
+    ELBOW,
+    SHOULDER,
+    SIDES,
+    Shape,
+    hem,
+    mix,
+    neck,
+    on_front,
+    reach,
+    stripe,
+    thread,
+)
 from lib.works import ink
 
 Cloth = tuple[float, float, float]
 
-GUM, RUBBER = ink("#b67a43"), ink("#f1eee4")
+RUBBER = ink("#f1eee4")
 
 
 # From the hips down ---------------------------------------------------------
@@ -86,7 +97,7 @@ def _around(side: int) -> tuple[tuple, tuple]:
     return (min(x, 0) - 0.06, -0.14, 0.0), (max(x, 0) + 0.06, 0.09, 0.13)
 
 
-def sneakers(upper: Cloth, accent: Cloth, sole: Cloth = GUM) -> list[bpy.types.Object]:
+def sneakers(upper: Cloth, accent: Cloth, sole: Cloth) -> list[bpy.types.Object]:
     """Low ones, of another decade: a rubber sole, a toe cap, laces and a heel of another colour."""
     parts = []
     for side in SIDES:
@@ -134,156 +145,60 @@ def torso(points: Points) -> np.ndarray:
     return join(solid, yoke, 0.045)
 
 
-def tee(cloth: Cloth, skin: Cloth) -> list[bpy.types.Object]:
-    """Of the heavy ones, with its ribbed neck."""
+def _loose(points: Points) -> np.ndarray:
+    """Of thick cotton: it falls straight, and folds a bit over the hips."""
+    folds = 0.0018 * np.sin(points[2] * 80 + np.abs(points[0]) * 50)
+    return np.maximum(torso(points) - 0.009 - folds, 0.352 - points[2])
+
+
+def _round_neck(shape: Shape, wide: float, deep: float) -> list[Place]:
+    """Where a collar is sewn: a ring that falls on the shoulders."""
+    turns = np.linspace(0, math.tau, 21)
+    spots = [(wide * math.cos(a), -0.012 + deep * math.sin(a), 0.8) for a in turns]
+    return [tuple(reach(shape, spot, (0, 0, -1))) for spot in spots]
+
+
+def sweatshirt(cloth: Cloth, ribs: Cloth, under: Cloth, skin: Cloth) -> list[bpy.types.Object]:
+    """With nothing written on it. A tee shows at the neck and under the hem."""
 
     def body(points: Points) -> np.ndarray:
-        solid = np.maximum(torso(points), 0.35 - points[2])
-        return np.maximum(solid, -ellipsoid(points, (0, -0.024, 0.672), (0.044, 0.062, 0.047)))
+        hole = ellipsoid(points, (0, -0.02, 0.674), (0.05, 0.065, 0.049))
+        return np.maximum(_loose(points), -hole)
 
-    collar = []
-    for step in range(21):
-        a = step / 20 * math.tau
-        x, y = 0.041 * math.cos(a), -0.012 + 0.04 * math.sin(a)
-        collar.append(tuple(reach(body, (x, y, 0.8), (0, 0, -1))))
-    low, high = (-0.18, -0.12, 0.33), (0.18, 0.12, 0.68)
-    ribs = tuple(channel * 0.88 for channel in cloth)
+    def tail(points: Points) -> np.ndarray:
+        solid = np.maximum(torso(points) - 0.003, 0.337 - points[2])
+        return np.maximum(solid, points[2] - 0.37)
+
+    low, high = (-0.18, -0.13, 0.32), (0.18, 0.13, 0.72)
+    whole = to_mesh("sweatshirt", body, low, high, 0.0065, 1900)
+    # The triangle under the collar comes from when it was there for the sweat
+    x, y, z = where = points_of(whole)
+    inside = (z - 0.588) * 0.8 - np.abs(x)
+    vee = np.clip(inside / 0.004 + 0.5, 0, 1) * (y < -0.03) * (z > 0.58)
+    seam = [(-0.028, 0.623), (-0.014, 0.6055), (0, 0.588), (0.014, 0.6055), (0.028, 0.623)]
     return [
-        finish(to_mesh("tee", body, low, high, 0.0075, 1300), cloth),
+        finish(whole, mix(marl(cloth, where), ribs, vee * 0.7)),
+        finish(to_mesh("tee", tail, low, (0.18, 0.13, 0.4), 0.0065, 300), under),
         finish(to_mesh("neck", neck, (-0.12, -0.07, 0.55), (0.12, 0.07, 0.68), 0.008, 260), skin),
-        thread("collar", collar, 0.0056, ribs, 220),
+        thread("collar", _round_neck(body, 0.05, 0.053), 0.0078, ribs, 300),
+        thread("under", _round_neck(body, 0.041, 0.042), 0.0058, under, 200),
+        thread("vee", on_front(body, seam), 0.002, ribs, 60),
+        thread("rib", hem(body, (0, 0.002), 0.364, 26), 0.0092, ribs, 320),
     ]
 
 
-BUTTONS = (0.375, 0.43, 0.485, 0.54)
-
-
-def _wide(height: np.ndarray | float) -> np.ndarray | float:
-    """What is left open at the front: narrow at the chest, wider at the neck and at the hem."""
-    return 0.026 + np.clip(height - 0.54, 0, 1) * 0.2 + np.clip(0.44 - height, 0, 1) * 0.14
-
-
-def _opening(points: Points) -> np.ndarray:
-    return np.maximum(np.abs(points[0]) - _wide(points[2]), points[1])
-
-
-def _shirt(points: Points) -> np.ndarray:
-    """An overshirt does not follow the body: it falls from the shoulders."""
-    folds = 0.0016 * np.sin(points[2] * 85 + np.abs(points[0]) * 60)
-    neckline = ellipsoid(points, (0, -0.012, 0.69), (0.058, 0.07, 0.056))
-    solid = np.maximum(torso(points) - 0.012 - folds, -neckline)
-    return np.maximum(np.maximum(solid, -_opening(points)), 0.338 - points[2])
-
-
-def _placket(points: Points) -> np.ndarray:
-    """The edge of the opening is of two cloths."""
-    edge = _opening((np.abs(points[0]) - 0.011, points[1], points[2]))
-    solid = np.maximum(np.maximum(_shirt(points) - 0.0034, edge), -_opening(points))
-    return np.maximum(np.maximum(solid, 0.336 - points[2]), points[2] - 0.62)
-
-
-def _pocket(points: Points) -> np.ndarray:
-    across, height = np.abs(points[0]) - 0.07, points[2] - 0.52
-    # It ends in a point, as an envelope
-    point = np.abs(across) * 0.4 - (height + 0.036)
-    solid = np.maximum(np.maximum(np.abs(across) - 0.021, height - 0.03), point)
-    return np.maximum(np.maximum(solid, _shirt(points) - 0.0044), points[1])
-
-
-def _flap(points: Points) -> np.ndarray:
-    across, height = np.abs(points[0]) - 0.07, points[2] - 0.546
-    solid = np.maximum(np.abs(across) - 0.0235, np.abs(height) - 0.0095)
-    return np.maximum(np.maximum(solid, _shirt(points) - 0.0074), points[1])
-
-
-def _bend(spots: list[Place], count: int) -> np.ndarray:
-    """A smooth line through some points."""
-    known = np.asarray(spots)
-    known = np.vstack([2 * known[0] - known[1], known, 2 * known[-1] - known[-2]])
-    line = []
-    for at in np.linspace(0, len(spots) - 1 - 1e-6, count):
-        step, part = int(at), at % 1
-        before, one, other, after = known[step : step + 4]
-        line.append(
-            one
-            + 0.5 * part * (other - before)
-            + part**2 * (before - 2.5 * one + 2 * other - 0.5 * after)
-            + part**3 * (1.5 * (one - other) + 0.5 * (after - before))
-        )
-    return np.array(line)
-
-
-def _collar(cloth: Cloth) -> bpy.types.Object:
-    """It goes round the neck and lies down on the chest, in two points. One strip, folded."""
-    half = [(0, 0.056, 0.668), (0.045, 0.036, 0.667), (0.056, -0.008, 0.66), (0.036, -0.056, 0.63)]
-    falls = [(0, 0.08, 0.63), (0.07, 0.05, 0.64), (0.082, -0.02, 0.636), (0.056, -0.08, 0.588)]
-
-    def both(side: list[Place]) -> list[Place]:
-        return [(-x, y, z) for x, y, z in reversed(side[1:])] + side
-
-    count, rows = 33, 5
-    fold, hem_ = _bend(both(half), count), _bend(both(falls), count)
-    outside, inside = [], []
-    heart = np.array((0, 0, 0.55))
-    for top, end in zip(fold, hem_, strict=True):
-        for row in range(rows):
-            part = row / (rows - 1)
-            spot = top + (end - top) * part
-            way = (spot - heart) / np.linalg.norm(spot - heart)
-            on_it = reach(_shirt, tuple(heart + way * 0.25), tuple(-way), 0.25)
-            # It stands at the fold, and lies on the shirt from there on
-            lies = 1 - (1 - part) ** 3
-            place = top + (on_it - top) * lies if row else top
-            outside.append(tuple(place + way * 0.0085))
-            inside.append(tuple(place + way * 0.001))
-    points, faces = [*outside, *inside], []
-    much = len(outside)
-
-    def quad(a: int, b: int, c: int, d: int) -> None:
-        faces.append((a, b, c, d))
-
-    for step in range(count - 1):
-        for row in range(rows - 1):
-            a, b = step * rows + row, (step + 1) * rows + row
-            quad(a, b, b + 1, a + 1)
-            quad(much + a, much + a + 1, much + b + 1, much + b)
-        a, b = step * rows, (step + 1) * rows
-        quad(b, a, much + a, much + b)
-        quad(a + rows - 1, b + rows - 1, much + b + rows - 1, much + a + rows - 1)
-    for step, way in ((0, 1), (count - 1, -1)):
-        for row in range(rows - 1):
-            a = step * rows + row
-            quad(*(a, a + 1, much + a + 1, much + a)[::way])
-    mesh = bpy.data.meshes.new("collar")
-    mesh.from_pydata(points, [], faces)
-    thing = bpy.data.objects.new("collar", mesh)
-    bpy.context.scene.collection.objects.link(thing)
-    return finish(thing, cloth)
-
-
-def overshirt(cloth: Cloth, darker: Cloth, buttons: Cloth) -> list[bpy.types.Object]:
-    """Open over the tee, with its collar, two pockets and the buttons that nobody closes."""
-    low, high = (-0.19, -0.14, 0.32), (0.19, 0.14, 0.7)
-    front = (0.19, 0.0, 0.7)
-    places = (reach(_placket, (_wide(z) + 0.0055, -0.2, z), (0, 1, 0)) for z in BUTTONS)
-    return [
-        *(bead(tuple(place), (0.0052, 0.0034, 0.0052), buttons, 6) for place in places),
-        finish(to_mesh("overshirt", _shirt, low, high, 0.0065, 2300), cloth),
-        finish(to_mesh("placket", _placket, low, front, 0.004, 800), darker),
-        finish(to_mesh("pocket", _pocket, low, front, 0.0035, 420), cloth),
-        finish(to_mesh("flap", _flap, low, front, 0.0035, 320), darker),
-        _collar(darker),
-        thread("hem", hem(_shirt, (0, 0.02), 0.346, 26), 0.0042, darker, 260),
-    ]
+def marl(cloth: Cloth, where: Points) -> np.ndarray:
+    """Of two threads, one lighter than the other: that is what grey is on a sweatshirt."""
+    lighter = tuple(min(1, channel * 1.25) for channel in cloth)
+    return mix(cloth, lighter, 0.5 + 0.6 * Noise(3)(where, 0.016, 2))
 
 
 def hoodie(cloth: Cloth, darker: Cloth, cords: Cloth, skin: Cloth) -> list[bpy.types.Object]:
     """With its hood down, the pocket for both hands and two cords, never of the same length."""
 
     def body(points: Points) -> np.ndarray:
-        folds = 0.0018 * np.sin(points[2] * 80 + np.abs(points[0]) * 50)
-        solid = np.maximum(torso(points) - 0.009 - folds, 0.352 - points[2])
-        return np.maximum(solid, -ellipsoid(points, (0, -0.018, 0.672), (0.05, 0.064, 0.05)))
+        hole = ellipsoid(points, (0, -0.018, 0.672), (0.05, 0.064, 0.05))
+        return np.maximum(_loose(points), -hole)
 
     def hood(points: Points) -> np.ndarray:
         """Empty, on the back, and round the neck until the cords."""
@@ -349,33 +264,32 @@ def rain_hood(cloth: Cloth) -> list[bpy.types.Object]:
 
 
 def sleeve(side: int, cloth: Cloth) -> bpy.types.Object:
-    """Down to the elbow. What is under it belongs to the forearm: `rolled`."""
+    """Down to the elbow. What is under it belongs to the forearm: `pushed_up`."""
     x = side * SHOULDER[0]
 
     def shape(points: Points) -> np.ndarray:
-        solid = ellipsoid(points, (x - side * 0.006, 0, 0.6), (0.052, 0.054, 0.053))
-        down = capsule(points, (x, 0, 0.59), (x, 0, ELBOW[2]), 0.045, 0.039)
+        solid = ellipsoid(points, (x - side * 0.006, 0, 0.6), (0.05, 0.053, 0.052))
+        down = capsule(points, (x, 0, 0.59), (x, 0, ELBOW[2]), 0.0435, 0.039)
         folds = np.sin(points[2] * 170 + points[1] * 60) * np.clip((0.54 - points[2]) / 0.06, 0, 1)
         return join(solid, down, 0.02) - 0.0018 * folds
 
     low, high = (min(x, 0) - 0.09, -0.09, 0.38), (max(x, 0) + 0.09, 0.09, 0.68)
-    thing = finish(to_mesh("sleeve", shape, low, high, 0.0065, 560), cloth)
+    thing = to_mesh("sleeve", shape, low, high, 0.0065, 560)
+    finish(thing, marl(cloth, points_of(thing)))
     return together(f"move_arm-{'left' if side > 0 else 'right'}", (x, 0, SHOULDER[2]), [thing])
 
 
-def rolled(side: int, cloth: Cloth, inside: Cloth) -> list[bpy.types.Object]:
-    """A sleeve with two turns, under the elbow. It bends with the forearm."""
+def pushed_up(side: int, cloth: Cloth, ribs: Cloth) -> list[bpy.types.Object]:
+    """The rest of a sleeve, that stops before the watch and folds there."""
     x = side * SHOULDER[0]
-    low, high = (min(x, 0) - 0.07, -0.07, 0.36), (max(x, 0) + 0.07, 0.07, 0.5)
 
-    def tube(first: float, last: float, thick: float) -> Callable[[Points], np.ndarray]:
-        def shape(points: Points) -> np.ndarray:
-            solid = capsule(points, (x, 0, ELBOW[2]), (x, 0, 0.35), thick, thick - 0.002)
-            return np.maximum(np.maximum(solid, first - points[2]), points[2] - last)
+    def shape(points: Points) -> np.ndarray:
+        solid = capsule(points, (x, 0, ELBOW[2]), (x, 0, 0.36), 0.0388, 0.034)
+        gathers = np.sin(points[2] * 230 + points[0] * 50)
+        gathers *= np.clip((0.44 - points[2]) / 0.05, 0, 1)
+        return np.maximum(solid - 0.0022 * gathers, 0.358 - points[2])
 
-        return shape
-
-    return [
-        finish(to_mesh("rolled", tube(0.405, 0.5, 0.0385), low, high, 0.006, 220), cloth),
-        finish(to_mesh("turn", tube(0.392, 0.424, 0.0425), low, high, 0.0045, 260), inside),
-    ]
+    low, high = (min(x, 0) - 0.07, -0.07, 0.3), (max(x, 0) + 0.07, 0.07, 0.51)
+    rest = to_mesh("pushed-up", shape, low, high, 0.006, 460)
+    finish(rest, marl(cloth, points_of(rest)))
+    return [rest, thread("cuff", [(x, 0, 0.349), (x, 0, 0.363)], 0.0325, ribs, 200)]

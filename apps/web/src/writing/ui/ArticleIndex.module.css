@@ -1,0 +1,82 @@
+.index {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  pointer-events: auto;
+  font-size: 16px;
+  line-height: 1.35;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+.index strong {
+  color: var(--ink);
+}
+
+.index ol {
+  --read: 0px;
+  position: relative;
+  margin: 14px 0 0;
+  padding: 0 0 0 20px;
+  list-style: none;
+}
+
+/* What is left, and what has been read already */
+.index ol::before,
+.index ol::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 2px;
+  content: '';
+}
+
+.index ol::before {
+  background: var(--line);
+}
+
+.index ol::after {
+  bottom: auto;
+  height: var(--read);
+  background: var(--ink);
+}
+
+.index li {
+  padding-block: 5px;
+}
+
+.index li:first-child {
+  padding-block-start: 0;
+}
+
+.index li:last-child {
+  padding-block-end: 0;
+}
+
+.index a {
+  color: var(--text-soft);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.index a[data-read='true'] {
+  color: var(--text);
+}
+
+.index a[aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.index a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index a {
+    transition: none;
+  }
+}

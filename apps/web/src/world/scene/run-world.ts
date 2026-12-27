@@ -5,6 +5,7 @@ import {
   groundArea,
   overview,
   placesOnMap,
+  buoysFromLand,
   secretViews,
   sheetView,
   type CameraView,
@@ -48,6 +49,7 @@ import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { lightLetters } from './letters.ts';
 import { loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
+import { layDown } from './picture.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
 import { createSea } from './sea.ts';
@@ -62,6 +64,7 @@ export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 export type Goal =
   | { readonly place: PlaceId; readonly isGuided?: boolean }
   | { readonly buoy: Buoy }
+  | { readonly buoys: 'all' }
   /** On its own day and at its best hour, whatever day it is today. */
   | { readonly festival: FestivalId }
   /** Something that hides. It comes out for who comes to see it. */
@@ -192,6 +195,8 @@ export function runWorld({
       alpha: building !== null,
       powerPreference: 'high-performance',
     });
+    // Asking the card if each shader is right stops everything until it answers. While working, it is worth it
+    renderer.debug.checkShaderErrors = import.meta.env.DEV;
   } catch {
     onState('failed');
     return noWorld;
@@ -287,6 +292,7 @@ export function runWorld({
       // The old code is typed anywhere
       return viewOf(what.secret === 'konami' ? overview : secretViews[what.secret]);
     }
+    if ('buoys' in what) return viewOf(buoysFromLand);
     return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
   }
   function viewFor(what: Goal | undefined): CameraView {
@@ -645,7 +651,7 @@ export function runWorld({
       if (stopped) return;
       if (group) {
         // eslint-disable-next-line no-await-in-loop
-        await renderer.compileAsync(group, camera, scene);
+        await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
         if (stopped) return;
         settle(group, layer);
       } else if (index === 0) {

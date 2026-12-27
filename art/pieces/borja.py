@@ -1,4 +1,4 @@
-"""Borja, dressed to go out: an open overshirt, a white tee, dark jeans and retro sneakers.
+"""Borja, dressed as he likes: a grey sweatshirt over a white tee, jeans and white sneakers.
 
 His head is in `lib/portrait.py` and what he wears in `lib/wardrobe.py`. His forearms, with the
 watch, and the yellow raincoat come from the sketch, already packed, in `borja-himself.glb`.
@@ -16,14 +16,12 @@ sys.path.append(str(Path(__file__).parents[1]))
 from lib.piece import PIECES, export, new_scene, paint_material, together
 from lib.portrait import head
 from lib.somebody import ELBOW, SIDES, SKIN
-from lib.wardrobe import jeans, overshirt, rain_hood, rolled, sleeve, sneakers, tee
+from lib.wardrobe import jeans, pushed_up, rain_hood, sleeve, sneakers, sweatshirt
 from lib.works import ink
 
-TOBACCO, TOBACCO_DARK, LINING = ink("#94643a"), ink("#744a28"), ink("#c79b6c")
-ECRU = ink("#f2ede1")
-INDIGO, SELVEDGE = ink("#26324a"), ink("#8593a6")
-PINE = ink("#24503f")
-HORN = ink("#3b2618")
+GREY, GREY_DARK = ink("#8f9296"), ink("#7b7e83")
+WHITE, OFF_WHITE, PALE = ink("#f6f5f1"), ink("#d3d3cd"), ink("#c3c8ce")
+DENIM, DENIM_INSIDE = ink("#2f4568"), ink("#93a5bb")
 YELLOW = ink("#f2c01e")
 
 
@@ -53,9 +51,9 @@ def raincoat(coat: bpy.types.Object) -> bpy.types.Object:
 
 
 def forearm(side: int, bare: bpy.types.Object) -> bpy.types.Object:
-    """His own, with the hand and the watch, and the sleeve rolled up over it."""
+    """His own, with the hand and the watch, and the sleeve pushed up over it."""
     pivot = (side * ELBOW[0], 0, ELBOW[2])
-    return together(bare.name, pivot, [*rolled(side, TOBACCO, LINING), bare])
+    return together(bare.name, pivot, [*pushed_up(side, GREY, GREY_DARK), bare])
 
 
 if __name__ == "__main__":
@@ -65,9 +63,9 @@ if __name__ == "__main__":
     parts["move_coat"] = raincoat(parts["move_coat"])
     for side, name in zip(SIDES, ("right", "left"), strict=True):
         parts[f"move_forearm-{name}"] = forearm(side, parts[f"move_forearm-{name}"])
-        parts[f"move_arm-{name}"] = sleeve(side, TOBACCO)
-    clothes = [*tee(ECRU, SKIN), *overshirt(TOBACCO, TOBACCO_DARK, HORN)]
+        parts[f"move_arm-{name}"] = sleeve(side, GREY)
+    clothes = sweatshirt(GREY, GREY_DARK, WHITE, SKIN)
     parts["move_shirt"] = together("move_shirt", (0, 0, 0), clothes)
-    below = [*jeans(INDIGO, SELVEDGE), *sneakers(ECRU, PINE)]
+    below = [*jeans(DENIM, DENIM_INSIDE), *sneakers(WHITE, PALE, OFF_WHITE)]
     parts["move_body"] = together("move_body", (0, 0, 0), below)
     export("borja", list(parts.values()))

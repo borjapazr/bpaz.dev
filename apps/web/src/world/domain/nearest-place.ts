@@ -18,7 +18,7 @@ export function mainSpot(place: PlaceId): Spot {
   return { place, x: wide.x, z: wide.z, reach };
 }
 
-/** What each place is about, and what else is part of it: pressing the Tower opens A Coruña. */
+/** What each place is about, and what else is part of it: pressing the barn opens the farm. */
 const spots = placeIds.map(mainSpot);
 for (const place of placeIds) {
   for (const [x, z, reach] of placesOnMap[place].also ?? []) spots.push({ place, x, z, reach });

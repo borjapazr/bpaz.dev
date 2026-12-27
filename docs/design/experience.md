@@ -32,7 +32,7 @@ List with emblem, title, summary and date. Every buoy is in sight, and pointing 
 
 ### Article
 
-An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. Notes and captions go to the margin on wide screens. The bottom bar moves out of the way while reading down.
+An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. On a computer the sheet takes the width that the index and the buoy leave, up to 1040 px. The index begins at the height of the sheet and stays beside it; a line of ink goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
 
 ### About
 
@@ -57,6 +57,17 @@ Six short chapters, in the same voice as the rest: what there is not, what stays
 ### The bar
 
 One bar at the bottom, the same in both modes. Nothing else on screen in web mode.
+
+**The site has two sides, and both say the same.** A section takes to that thing on the side where one is, and only the last button changes side. It keeps what was being seen:
+
+| Section    | On the website | In the world                  |
+| ---------- | -------------- | ----------------------------- |
+| Home       | The front page | The whole country             |
+| Writing    | The list       | The six buoys, seen from land |
+| An article | Its page       | Its buoy                      |
+| About me   | His page       | Him, in his square            |
+
+A town, a festival or a secret have no page: from there one goes back to where they were. The rule is in [`two-sides.ts`](../../apps/web/src/shared/stage/two-sides.ts), and the name on the top bar follows it too.
 
 |                  | On a computer                                                     | On a phone                                            |
 | ---------------- | ----------------------------------------------------------------- | ----------------------------------------------------- |

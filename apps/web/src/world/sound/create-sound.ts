@@ -10,7 +10,13 @@ import {
 import { createBirds, createCows, createCrickets, createGulls } from './animals.ts';
 import { moments } from './moments.ts';
 import { createNoises } from './noise.ts';
-import { createBagpipe, createClub, createCowbells, createParty } from './people.ts';
+import {
+  createBagpipe,
+  createChristmas,
+  createClub,
+  createCowbells,
+  createParty,
+} from './people.ts';
 import {
   createAntenna,
   createFurancho,
@@ -62,6 +68,7 @@ const voices: Readonly<Record<SoundId, readonly [create: CreateVoice, loud: numb
   antenna: [createAntenna, 0.36],
   salon: [createSalon, 1.7],
   workshop: [createWorkshop, 5],
+  christmas: [createChristmas, 1.6],
 };
 const master = 0.7;
 /** What goes on and off at once needs a hand as fast as itself, in seconds. */

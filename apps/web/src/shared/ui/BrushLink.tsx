@@ -11,7 +11,7 @@ const stroke =
 const secondStroke =
   'M2 28C7 7 22 9 33 8C47 5 58 5 71 7C85 2 97 10 99 29C99 44 98.500 56 98 73C99 88 89 96 73 97C61 96 49 98 35 95C23 97 11 97 4 86C.5 74 2 63 2 49C1 39 0 34 2 28Z';
 
-interface BrushLinkProps extends Pick<LinkProps, 'to' | 'params'> {
+interface BrushLinkProps extends Pick<LinkProps, 'to' | 'params' | 'search'> {
   readonly size?: 'large' | 'small';
   /** Through it you see where it leads: the coloured map, or the drawing of the website. */
   readonly way?: 'in' | 'out';

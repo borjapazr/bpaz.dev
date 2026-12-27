@@ -108,7 +108,11 @@ Tambre, Ulla and the others come from real data. They are born as a thread and g
 | Ordes                   | Photos of the town hall, the Alameda and the terraces                   | Murals are our own drawings                                                                                                               |
 | LP45                    | Venue descriptions and one interior photo                               | The outside is our own: no photo found                                                                                                    |
 
-The village is laid out as it is, and as the eighteenth sketch had it: the house with its palm tree and the stable against it; to its right, a red house with a wall of white lattice; to its left the barn, its two silos and the roof where iron is mended; and behind, at the end of the lane, the hairdresser's. Between the square and the river there is a meadow with nothing on it: when the two brothers play, two jumpers are the goal.
+The village is laid out as it is, and as the eighteenth sketch had it: the house with its palm tree and the stable against it; to its right, a red house with six windows over four windows and two doors, and a wall of white lattice; to its left the barn, its two silos and the roof where iron is mended; and behind, at the end of the lane, the hairdresser's. Between the square and the river there is a meadow with nothing on it: when the two brothers play, two jumpers are the goal.
+
+**Stone is old.** The cathedral, the palaces of its square and the paving of the old town have materials of their own, [`old-stone.ts`](../../apps/web/src/world/scene/old-stone.ts): courses of blocks, none of them of the same colour, water that has come down from each ledge, a dark crust on what looks up, golden lichen and moss between the slabs. It is drawn by the graphics card from the one picture of granite that was already there, so it weighs nothing. At night they are lit from the ground, as in Santiago.
+
+**The Tower of Hercules** is modelled in [`tower.py`](../../art/pieces/tower.py), and `world:amend` puts it inside A Coruña: four façades with the band that climbs where the ramp of the Romans was, a cornice, two bodies of eight sides and the lantern. Next to it, the little house that covers the rock where its architect left his name, and the rose of the winds, where no car turns round.
 
 **Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
 
@@ -123,13 +127,24 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 - **At night**, now and then: a saucer over the meadow of Frades, a bike across the moon, seven lights on the footbridge of the lighthouse and a goblin with a red hat. See [Secrets](experience.md#secrets).
 - **Five wind turbines**, with the wind that there is: half a minute for a turn, and three times faster in a storm.
 - **Seagulls** over the lighthouse, Vigo and the Tower. At night they sleep, and in a storm too.
-- **Mr. Mars**, on his piece of Mars. He looks around until somebody comes, and then he waves, with the slow arms of who lives with less gravity.
+- **Mr. Mars**, on his piece of Mars. He is the alter ego of Borja, so he has his face, inside a suit with its panel, its hoses and a helmet of glass. He looks around until somebody comes, and then he waves, with the slow arms of who lives with less gravity. He travels when somebody comes near, as who does sums.
 - **Who is busy**: four customers in the furancho, somebody who fishes from the jetty and a scarecrow in the orchard. The wheel of the mill turns with the river, a boat goes up and down the canyons of the Sil, three surfers wait for a wave in the Orzán and there is a match in Riazor. When it rains hard, neither match nor surf.
-- **Copita**, who was there from before.
-- **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat. His head is sculpted from a portrait that he chose, in `art/lib/portrait.py`, and he dresses as he likes: an open overshirt, a white tee, dark jeans with a turn-up and white sneakers.
-- **Mauro**, his brother, some days. By day they play football on the meadow, in the clothes that they had on: he puts the ball between his brother's legs and scores, Borja shows him some keep-ups, and he tries. Or he makes horns behind Borja's head, or has found the hose of the stable. On clear nights they have a duel with two pipes from the workshop. If somebody opens the card of Borja while he plays, both of them run home.
+- **Copita**, white and never still. She gallops round the square with her ears in the air, folds each leg to bring it forward, and when she comes back she sits next to Borja and looks at whoever is there.
+- **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat. His head is sculpted from a portrait that he chose, in `art/lib/portrait.py`, and he dresses as he likes: a grey sweatshirt over a white tee, jeans and white sneakers.
+- **Mauro**, his brother, some days. What he does depends on the hour, on the weather and on chance, always in the clothes that he had on. If somebody opens the card of Borja while they play, both of them run home.
+
+  | When             | What                                                                                                                                          |
+  | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+  | By day, dry      | Football with Borja, a duel with two pipes from the workshop, a kite over the road, horns behind his brother's head or the hose of the stable |
+  | By day, raining  | A puddle, with both feet, while Borja looks at him from inside his raincoat                                                                   |
+  | On a clear night | The duel, with its light on the grass, or both of them lying on the meadow, pointing at stars                                                 |
+  | Now and then     | Nobody knows where he is                                                                                                                      |
+
 - **The speedboat**, next to the mussel rafts. If somebody presses it, it goes round the lighthouse and through the buoys at sixteen metres per second, jumps four waves and comes back. Before leaving it looks at where the other boats are going to be, and goes faster or slower, or waits. All that it carries is an empanada.
 - **What the films left**: each one waits for a press, does its thing and goes back to its place when nobody looks. They travel when somebody comes near, except the dinosaur, which is seen from the whole city.
+- **The harvest**, in September or when somebody asks for it: grapes on every vine, four people with a basket who go along their row, and one more who takes the boxes down the stairs to the jetty, until the boat takes them.
+- **Who does sums**, on the stone bench in front of the house of the palm tree, with a notebook and a pencil. He writes for a while, looks up to think, and if somebody is near he looks at them. When it rains, or when there is no light to see the figures, he goes in. He travels only when somebody comes to the village.
+- **The cow at the door of the stable**, black and white, for milk. She chews, a fly bothers her ears and she looks at who comes, as far as the door lets her. She has a file of her own, as who does sums.
 - **Who welds**, under his roof: a cow of iron that is never finished. He does a stretch, looks at it and goes on. The arc trembles, the sparks jump on the floor, and by night it is seen from the road.
 - **The fields**, slowly: corn from May to September, turnips in winter, and vines with leaves from April to November. It is what the day of the year says.
 - **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.

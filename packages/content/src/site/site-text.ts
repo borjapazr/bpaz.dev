@@ -1,4 +1,12 @@
-import type { BuiltId, FieldState, Page, PlaceId, SpotId, WeatherId } from '@bpaz/contracts';
+import type {
+  BuiltId,
+  FieldState,
+  Page,
+  PlaceId,
+  SpotId,
+  WeatherId,
+  ZoneId,
+} from '@bpaz/contracts';
 
 import type { Topic } from '../articles/article.ts';
 
@@ -126,6 +134,9 @@ export interface SiteText {
     readonly title: string;
     readonly lead: string;
     readonly places: string;
+    /** The parts of the country, and what else there is in the one where a place is. */
+    readonly zones: Readonly<Record<ZoneId, string>>;
+    readonly near: string;
     readonly loading: (percent: number) => string;
     readonly failed: string;
     readonly overview: string;
@@ -157,7 +168,12 @@ export interface SiteText {
     readonly field: Readonly<Record<FieldState, string>>;
     readonly sound: { readonly on: string; readonly off: string };
     /** Each article is one, and the ones that nobody has written yet wait. */
-    readonly buoys: { readonly title: string; readonly waiting: string; readonly read: string };
+    readonly buoys: {
+      readonly title: string;
+      readonly others: string;
+      readonly waiting: string;
+      readonly read: string;
+    };
     /** A stamp for each place, as on the Camino. */
     readonly credential: {
       readonly title: string;
@@ -234,7 +250,16 @@ export interface SiteText {
     readonly keepsNothing: string;
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
-  readonly credits: string;
+  readonly footer: {
+    readonly who: string;
+    readonly find: string;
+    readonly feed: string;
+    readonly inside: string;
+    readonly code: string;
+    readonly noCookies: string;
+    /** What goes before the names of whoever made the data. */
+    readonly map: string;
+  };
   readonly making: string;
   readonly privacy: string;
 }

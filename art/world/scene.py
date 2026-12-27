@@ -222,13 +222,13 @@ def bring_neighbours(wheel: dict, mars: dict) -> None:
     bring_somebody("mr-mars", mars, without=("move_glass",))
 
 
-def bring_somebody(name: str, place: dict, without: tuple[str, ...]) -> None:
-    """Somebody with joints, standing with their arms down as they were modelled."""
+def bring_somebody(name: str, place: dict, without: tuple[str, ...] = ()) -> None:
+    """Somebody with joints, as they were modelled."""
     bpy.ops.import_scene.gltf(filepath=str(REPOSITORY / "art/pieces" / f"{name}.glb"))
     body = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(body)
     for thing in list(bpy.context.selected_objects):
-        if thing.name.startswith(without):
+        if without and thing.name.startswith(without):
             bpy.data.objects.remove(thing)
         elif thing.parent is None:
             thing.parent = body
@@ -255,7 +255,7 @@ def paint(night: bool) -> None:
             if key in by_name:
                 mesh.materials[index] = by_name[key]
     for material in list(bpy.data.materials):
-        if material.name.partition(".")[0] == "rock":
+        if material.name.partition(".")[0] in ("rock", "old-stone", "old-paving"):
             make_rock(material)
         shader = material.node_tree and material.node_tree.nodes.get("Principled BSDF")
         if shader and not shader.inputs["Emission Color"].is_linked:

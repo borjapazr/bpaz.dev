@@ -26,7 +26,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 import sharp from 'sharp';
 
 import { roundInstances } from './instances.ts';
-import { keepRockApart, layBoulders, plantFoliage } from './stand-ins.ts';
+import { keepStoneApart, layBoulders, plantFoliage } from './stand-ins.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: optimise <input folder> <output folder>');
@@ -45,22 +45,31 @@ const looks = { ratio: 0.6, error: 0.0004 };
 const looksOf: Readonly<Record<string, typeof looks>> = {
   'grelos.glb': { ratio: 0.5, error: 0.00012 },
   'lp45.glb': { ratio: 0.4, error: 0.0015 },
+  // The two cities are where the whole map weighs. Nobody is closer to them than thirty metres
+  'vigo.glb': { ratio: 0.52, error: 0.0005 },
+  'santiago.glb': { ratio: 0.55, error: 0.00045 },
   // Thousands of flat stones and tiles, and three people who stand still
   'village.glb': { ratio: 0.38, error: 0.0013 },
   // Round people, who are seen from a few metres at most
   'carnival.glb': { ratio: 0.3, error: 0.003 },
   'san-juan.glb': { ratio: 0.2, error: 0.004 },
   'magosto.glb': { ratio: 0.22, error: 0.004 },
-  'grape-harvest.glb': { ratio: 0.25, error: 0.004 },
   'samain.glb': { ratio: 0.35, error: 0.004 },
   // Neighbours who walk, and are never seen from closer than a few metres
   'people.glb': { ratio: 0.14, error: 0.014 },
+  // Her tufts are what is seen of her
+  'copita.glb': { ratio: 0.6, error: 0.006 },
   // The two brothers, who are seen from closer than anybody
   'borja.glb': { ratio: 0.26, error: 0.005 },
   'mauro.glb': { ratio: 0.24, error: 0.004 },
   'explorer.glb': { ratio: 0.3, error: 0.003 },
   'fighter.glb': { ratio: 0.3, error: 0.003 },
-  'mr-mars.glb': { ratio: 0.18, error: 0.01 },
+  'sums.glb': { ratio: 0.42, error: 0.004 },
+  // Her spots are painted on her points, so she keeps more of them
+  'milker.glb': { ratio: 0.62, error: 0.004 },
+  // Seen from some metres, and there are several of them
+  'grape-harvest.glb': { ratio: 0.18, error: 0.01 },
+  'mr-mars.glb': { ratio: 0.2, error: 0.0095 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
   'neighbours.glb': { ratio: 0.2, error: 0.00006 },
@@ -72,6 +81,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
 const looksOfPart: Readonly<Record<string, typeof looks>> = {
   'mauro.glb move_jumper-one': { ratio: 0.5, error: 0.02 },
   'mauro.glb move_jumper-other': { ratio: 0.5, error: 0.02 },
+  // His face is the one of Borja, with a beard that is painted on its points
+  'mr-mars.glb move_head': { ratio: 0.47, error: 0.0026 },
   'neighbours.glb move_surfer': { ratio: 0.16, error: 0.012 },
 };
 
@@ -137,7 +148,7 @@ async function optimiseModel(name: string): Promise<void> {
       .setRequired(true)
       .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   } else {
-    await keepRockApart(document, () => document.transform(dedup(), palette({ min: 2 })));
+    await keepStoneApart(document, () => document.transform(dedup(), palette({ min: 2 })));
     await document.transform(flatten(), join({ keepNamed: moves }), weld());
     for (const node of document.getRoot().listNodes()) {
       const own = looksOfPart[`${name} ${node.getName()}`];

@@ -1,4 +1,4 @@
-import type { PlaceId } from '@bpaz/contracts';
+import { type PlaceId, placeIds } from '@bpaz/contracts';
 import { placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
@@ -19,6 +19,11 @@ const square: Listener = { x: 38, y: 7, z: 6, ...facingNorth };
 const loudest = (listener: Listener, now: SoundOfNow) => {
   const heard = listenFrom(listener, now);
   return soundIds.toSorted((one, other) => heard[other].volume - heard[one].volume)[0];
+};
+
+const seaAt = (place: PlaceId): number => {
+  const view = placesOnMap[place].wide;
+  return listenFrom({ ...earOf(cameraPosition(view), view), ...facingNorth }, calmDay).sea.volume;
 };
 
 describe('what is heard on the map (SND-01)', () => {
@@ -104,11 +109,38 @@ describe('what is heard on the map (SND-01)', () => {
       expect(heardFrom(place, now, true).slice(0, 2)).toContain(sound);
     });
 
+    it.each<[PlaceId, SoundId]>([
+      ['riazor', 'stadium'],
+      ['san-anton', 'harbour'],
+      ['cuvi', 'people'],
+      ['rande', 'traffic'],
+      ['santiago', 'bagpipe'],
+      ['farm', 'welding'],
+    ])('%s has its %s in front of the rest', (place, sound) => {
+      expect(heardFrom(place, works)[0]).toBe(sound);
+    });
+
+    it('and never more than two things at once, besides the air', () => {
+      const crowded = placeIds.filter((place) =>
+        [works, night].some((now) => heardFrom(place, now).length > 2),
+      );
+      expect(crowded).toEqual([]);
+    });
+
+    it('has the sea on the coast, and not in a village of the interior', () => {
+      const inland = ['frades', 'farm', 'house', 'ordes', 'santiago', 'antenna'] as const;
+      expect(Math.max(...inland.map(seaAt))).toBeLessThan(0.02);
+      expect(Math.min(...(['lighthouse', 'tower', 'cies'] as const).map(seaAt))).toBeGreaterThan(
+        0.18,
+      );
+    });
+
     it('and cities are heard by their people and their streets', () => {
       expect(heardFrom('santiago', calmDay)).toContain('people');
       expect(heardFrom('santiago', calmDay)).toContain('bagpipe');
-      expect(heardFrom('ordes', calmDay)).toContain('traffic');
-      expect(heardFrom('coruna', calmDay)).toContain('stadium');
+      expect(heardFrom('ordes', calmDay)).toContain('people');
+      expect(heardFrom('coruna', calmDay)).toContain('people');
+      expect(heardFrom('vigo', { ...calmDay, festival: 'christmas' })).toContain('christmas');
     });
   });
 

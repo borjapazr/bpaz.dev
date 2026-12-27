@@ -30,6 +30,7 @@ export const soundIds = [
   'antenna',
   'salon',
   'workshop',
+  'christmas',
 ] as const;
 export type SoundId = (typeof soundIds)[number];
 
@@ -66,47 +67,59 @@ const at = (x: number, y: number, z: number, reach: number): Source => ({ x, y, 
 /** Where each one is born. The sea is heard from the whole coast, and these are some of its beaches. */
 const sources: Readonly<Partial<Record<SoundId, readonly Source[]>>> = {
   sea: [
-    at(-60, 0, 6, 95),
-    at(-48, 0, -30, 80),
-    at(-44, 0, 26, 80),
-    at(-24, 0, 44, 75),
-    at(33, 0, -88, 80),
-    at(-14, 0, 60, 70),
+    at(-56, 0, 4, 78),
+    at(-48, 0, -30, 52),
+    at(-44, 0, 26, 50),
+    at(-38, 0, 50, 46),
+    at(48, 0, -94, 46),
+    at(24, 0, -76, 40),
+    at(-14, 0, 66, 40),
   ],
-  gulls: [at(-54, 10, 9, 90), at(-11, 6, 46, 70), at(36, 4, -80, 75)],
+  gulls: [at(-54, 10, 9, 54), at(-36, 5, 48, 42), at(46, 10, -84, 46)],
   birds: [at(50, 6, -8, 60), at(20, 6, 0, 45), at(70, 9, 30, 55), at(28, 10, 60, 50)],
   crickets: [at(54, 5, -2, 55), at(70, 9, 30, 55), at(10, 5, -14, 45)],
-  fountain: [at(38.4, 5.4, -2.4, 26)],
+  fountain: [at(38.4, 5.4, -2.4, 20)],
   party: [at(80, 7, -26, 85)],
   club: [at(26.1, 6, -20.3, 34)],
   welding: [at(joint.x, joint.y, joint.z, 36)],
   cows: [at(50, 5.5, -11.4, 34), at(64, 5.2, -1.6, 46), at(-6, 5, 5, 30)],
   // Water against the stone, ropes, and the tackle of the sailing boats. Also where the boat of the Sil ties up
   harbour: [
-    at(-39.5, 0.8, 11.5, 40),
-    at(38, 1, -69, 46),
-    at(-30, 0.5, 40, 34),
+    at(-39.5, 0.8, 11.5, 25),
+    at(46, 1, -67, 40),
+    at(-30, 0.5, 40, 24),
     at(66, 5.2, 35.7, 28),
   ],
-  shipyard: [at(-24, 3, 51, 44)],
+  shipyard: [at(-24, 3, 51, 29)],
   traffic: [
-    at(18, 5, -24, 34),
-    at(-7, 3.5, 57, 38),
-    at(33, 3.5, -57, 34),
-    at(17.5, 4.5, 4.8, 30),
-    at(1, 7, 33, 40),
+    at(18, 5, -24, 30),
+    at(-7, 3.5, 57, 32),
+    at(35, 3.5, -57, 24),
+    at(17.5, 4.5, 4.8, 26),
+    at(1, 7, 33, 34),
     at(-26, 5, -13, 34),
   ],
-  // The Obradoiro, the square of Ordes, María Pita, and the centre of Vigo
-  people: [at(8, 6.4, 16, 32), at(15.5, 5.6, -20, 26), at(37, 4, -61, 24), at(-14, 3, 57, 28)],
+  // The Obradoiro, the square of Ordes, María Pita, the centre of Vigo, its campus and the door of Plexus
+  people: [
+    at(8, 6.4, 16, 32),
+    at(15.5, 5.6, -20, 28),
+    at(37, 4, -61, 24),
+    at(-14, 3, 57, 28),
+    at(9.5, 9, 69, 38),
+    at(27, 4.6, 10, 22),
+  ],
   furancho: [at(-9.4, 2.6, 29.4, 28)],
   bagpipe: [at(4.6, 6.6, 15.2, 34)],
-  stadium: [at(24.9, 3, -60.5, 34)],
+  stadium: [at(24.9, 3, -60.5, 48)],
   mill: [at(52.2, 4.6, 9.3, 16)],
   antenna: [at(77, 16, 42.6, 40)],
   salon: [at(38.8, 5.6, -24.8, 30)],
   workshop: [at(23.5, 5, -8.6, 20)],
+  christmas: [at(-11.5, 5, 52, 46)],
 };
+
+/** Those who pick grapes talk from one row to another. */
+const harvesters = [at(66, 8, 30.5, 34)];
 
 /**
  * Where the ear is: between the eye and what is looked at. A phone looks at the same thing from farther,
@@ -162,8 +175,51 @@ export const hearOnce = (listener: Listener, moment: MomentId, { x, y, z }: Poin
 
 const everywhere = (volume: number): Heard => ({ volume: Math.min(1, volume), side: 0 });
 
+/** What is between one thing and another. The rest says where one is. */
+const air: ReadonlySet<SoundId> = new Set(['sea', 'wind', 'gulls', 'birds', 'crickets']);
+/** These two are for warning, and nobody lowers them. */
+const warnings: ReadonlySet<SoundId> = new Set(['rain', 'foghorn']);
+const isVoice = (id: SoundId) => !air.has(id) && !warnings.has(id);
+/** As many as can be told from each other. */
+const voicesAtOnce = 2;
+
+type Heards = Readonly<Record<SoundId, Heard>>;
+
+const soft = (value: number) => {
+  const amount = Math.min(1, Math.max(0, value));
+  return amount * amount * (3 - 2 * amount);
+};
+
+/**
+ * Everything at once is noise. What is nearest leads, one more goes with it if it is nearly as near, and
+ * the air goes down to let them be heard. Where nothing happens, the air is all that there is.
+ *
+ * `could` is how loud each one would be if it did not stop: who welds stops to look, and the cows do not
+ * come and go with his arc.
+ */
+export function mix(heard: Heards, could: Heards = heard): Heards {
+  const voices = soundIds
+    .filter((id) => isVoice(id) && could[id].volume > 0)
+    .toSorted((one, other) => could[other].volume - could[one].volume);
+  const lead = voices[0] ? could[voices[0]].volume : 0;
+  const shareOf = (id: SoundId): number => {
+    if (warnings.has(id)) return 1;
+    if (!isVoice(id)) return 1 - 0.74 * soft(lead / 0.55);
+    if (voices.indexOf(id) >= voicesAtOnce) return 0;
+    return soft((could[id].volume / lead - 0.36) / 0.4);
+  };
+  const mixed: Record<SoundId, Heard> = { ...heard };
+  for (const id of soundIds) {
+    mixed[id] = { ...heard[id], volume: heard[id].volume * shareOf(id) };
+  }
+  return mixed;
+}
+
+/** From this height the whole country is seen, and what is heard is the sea round it. */
+const high = { from: 45, to: 110 } as const;
+
 /** What is heard from a place, at this hour and with this weather. */
-export function listenFrom(listener: Listener, now: SoundOfNow): Readonly<Record<SoundId, Heard>> {
+export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
   const { night, rain, wind, mist, festival, arc } = now;
   const day = 1 - night;
   const quiet = 1 - Math.min(1, rain + Math.max(0, wind - 0.4));
@@ -176,9 +232,9 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Readonly<Record
       ? fires[festival].map(([x, y, z, size]) => at(x, y, z, 34 * size))
       : [];
   const sea = of('sea', 0.75 + wind * 0.5);
-  return {
-    // There is sea on three sides: from high above it is still there, very far away
-    sea: { ...sea, volume: Math.max(sea.volume, 0.16) },
+  const all: Heards = {
+    // There is sea on three sides, and it is heard on its coast and from very high
+    sea: { ...sea, volume: Math.max(sea.volume, 0.3 * soft((listener.y - high.from) / high.to)) },
     // The higher, the more wind there is
     wind: everywhere(0.05 + wind * 0.75 + Math.min(0.3, listener.y / 420)),
     rain: everywhere(rain),
@@ -197,7 +253,10 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Readonly<Record
     harbour: of('harbour', 0.7 + wind * 0.5),
     shipyard: of('shipyard', day),
     traffic: of('traffic', 0.35 + day * 0.65),
-    people: of('people', day * (1 - rain)),
+    people:
+      festival === 'grape-harvest' && hear(listener, harvesters).volume > 0
+        ? hear(listener, harvesters)
+        : of('people', day * (1 - rain)),
     furancho: of('furancho', 0.55 + day * 0.45),
     bagpipe: of('bagpipe', day * (1 - Math.min(1, rain * 2))),
     stadium: of('stadium', rain < 0.8 ? 0.4 + day * 0.6 : 0),
@@ -205,5 +264,7 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Readonly<Record
     antenna: of('antenna', 0.6 + night * 0.4),
     salon: of('salon', day),
     workshop: of('workshop'),
+    christmas: of('christmas', festival === 'christmas' ? 0.7 + night * 0.3 : 0),
   };
+  return mix(all, { ...all, welding: of('welding') });
 }

@@ -28,8 +28,8 @@ interface WorldSearch {
   festival?: FestivalId;
   /** Something that hides: the map takes there, and it comes out. */
   secret?: SecretId;
-  /** What tells where everything is. */
-  open?: 'parchment';
+  /** What tells where everything is, or the buoys of all the articles. */
+  open?: 'parchment' | 'buoys';
   /** `guided`, `finished`, or the stops of one that somebody has made. */
   tour?: string;
   moment?: MomentOfDay;
@@ -65,7 +65,7 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       ...(typeof article === 'string' ? { article } : {}),
       ...(day ? { festival: day } : {}),
       ...(hidden ? { secret: hidden } : {}),
-      ...(open === 'parchment' ? { open } : {}),
+      ...(open === 'parchment' || open === 'buoys' ? { open } : {}),
       ...(typeof tour === 'string' ? { tour } : {}),
       ...(sky.moment ? { moment: sky.moment } : {}),
       ...(sky.weather ? { weather: sky.weather } : {}),
@@ -99,10 +99,15 @@ function World() {
     () =>
       sightOf(
         place,
-        { article: articles.find(({ slug }) => slug === article), festival, secret },
+        {
+          article: articles.find(({ slug }) => slug === article),
+          festival,
+          secret,
+          areBuoys: open === 'buoys',
+        },
         isGuided,
       ),
-    [place, articles, article, festival, secret, isGuided],
+    [place, articles, article, festival, secret, open, isGuided],
   );
   return (
     <WorldPage

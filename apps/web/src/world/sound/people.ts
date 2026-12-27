@@ -270,3 +270,34 @@ export const createCowbells: CreateVoice = (studio) => {
     },
   };
 };
+
+/** The streets of Vigo in December: a strap of small bells that somebody shakes, trotting. */
+export const createChristmas: CreateVoice = (studio) => {
+  let next = 0;
+  let step = 0;
+  return {
+    turn(now) {
+      while (next < now + 0.15) {
+        next = Math.max(next, now) + 0.235;
+        step++;
+        // Four steps and a rest, or it would be a machine
+        if (step % 16 > 12) continue;
+        const loud = (step % 2 ? 0.05 : 0.09) * between(0.8, 1.15);
+        for (const pitch of [4180, 5230, 6120, 7350]) {
+          const bell = new OscillatorNode(studio.context, {
+            frequency: pitch * between(0.985, 1.015),
+          });
+          const hit = gainOf(studio, 0);
+          const at = next + between(0, 0.02);
+          shape(hit.gain, at, [
+            [0.003, loud],
+            [between(0.1, 0.2), 0.0001],
+          ]);
+          bell.start(at);
+          bell.stop(at + 0.22);
+          chain(bell, hit, studio.out);
+        }
+      }
+    },
+  };
+};

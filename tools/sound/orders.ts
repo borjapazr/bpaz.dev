@@ -77,6 +77,12 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     close: 0.5,
     loudness: -24,
   },
+  christmas: {
+    text: 'A shopping street in December at night: sleigh bells that trot, a small fairground organ far away that plays Jingle Bells, a big wheel and happy people without any word that can be understood.',
+    seconds: 30,
+    close: 0.5,
+    loudness: -24,
+  },
   cowbells: {
     text: 'Traditional carnival masks running with big copper cowbells round the waist, dry and uneven clanging, outdoors in a village square. No music, no voices.',
     seconds: 22,

@@ -1,4 +1,4 @@
-"""Who was in the sketch and had not arrived yet: Mr. Mars, and people and things that are busy.
+"""Who was in the sketch and had not arrived yet: people and things that are busy.
 
 `neighbours.glb` is for the ones who do one thing: the customers of the furancho, who fishes from
 the jetty, the scarecrow, the wheel of the mill, the boat of the Sil and the surfers of the Orzán.
@@ -12,30 +12,13 @@ from itertools import pairwise
 from pathlib import Path
 
 import bpy
-import numpy as np
 from mathutils import Matrix
 
 sys.path.append(str(Path(__file__).parents[1]))
 from lib.frades.walls import writing
 from lib.homestead import put
 from lib.living import Pose, person
-from lib.piece import bead, export, finish, new_scene, together
-from lib.solid import Points, ellipsoid, join, to_mesh
-from lib.somebody import (
-    NECK,
-    SKIN,
-    arm,
-    chest,
-    eyes,
-    face,
-    hem,
-    neck,
-    short_hair,
-    skin_of_face,
-    smile,
-    thread,
-    trousers,
-)
+from lib.piece import export, new_scene, together
 from lib.works import Works, ink
 
 WHITE, GREY = ink("#eceae3"), ink("#c9c6bc")
@@ -43,118 +26,6 @@ MARS, RUST = ink("#d9582f"), ink("#b03f20")
 BEARD = ink("#4a3224")
 WOOD, OLD_WOOD = ink("#8a6a48"), ink("#5b4530")
 STRAW = ink("#d8b765")
-
-
-# Mr. Mars -----------------------------------------------------------------
-
-
-def suit(points: Points) -> np.ndarray:
-    solid = chest(points) - 0.02
-    solid = join(solid, ellipsoid(points, (0, 0.002, 0.4), (0.138, 0.1, 0.06)), 0.03)
-    # It is full of air: it folds where it bends
-    return np.maximum(solid - 0.003 * np.sin(points[2] * 150), 0.36 - points[2])
-
-
-def beard(points: Points) -> np.ndarray:
-    solid = face(points) - 0.008
-    mouth = ellipsoid(points, (0, -0.1, 0.738), (0.036, 0.04, 0.013))
-    ears = np.abs(points[0]) - 0.083
-    solid = np.maximum(np.maximum(np.maximum(solid, -mouth), ears), points[1] - 0.03)
-    edge = 0.752 + np.clip(np.abs(points[0]) - 0.03, 0, 1) * 0.75
-    return np.maximum(solid, points[2] - edge) - 0.0016 * np.sin(points[0] * 260)
-
-
-def backpack() -> bpy.types.Object:
-    works = Works(3)
-    works.box((0, 0.53, -0.145), (0.2, 0.24, 0.1), GREY)
-    works.box((0, 0.66, -0.145), (0.17, 0.03, 0.085), WHITE)
-    works.box((-0.045, 0.56, -0.2), (0.07, 0.06, 0.02), ink("#3f97a8"))
-    for tube in (0.03, 0.07):
-        works.post((tube, 0.43, -0.2), 0.16, 0.017, WHITE, sides=7)
-    works.beam((0.07, 0.66, -0.15), (0.075, 0.86, -0.15), 0.008, 0.008, GREY)
-    works.ball((0.075, 0.87, -0.15), (0.017, 0.017, 0.017), MARS, 6)
-    return works.to_object("backpack")
-
-
-def mr_mars() -> list[bpy.types.Object]:
-    """White, with an orange planet on the chest and a beard that needs some room in the helmet."""
-    low, high = (-0.2, -0.16, 0.33), (0.2, 0.16, 0.7)
-
-    def ring(shape, middle: tuple[float, float], height: float, thick: float) -> bpy.types.Object:
-        return thread("ring", hem(shape, middle, height, 20), thick, MARS, 260)
-
-    torso = [
-        finish(to_mesh("suit", suit, low, high, 0.007, 1500), WHITE),
-        finish(to_mesh("neck", neck, (-0.12, -0.07, 0.55), (0.12, 0.07, 0.68), 0.009, 160), SKIN),
-        thread(
-            "collar",
-            [
-                (0.092 * math.cos(a), 0.092 * math.sin(a), 0.655)
-                for a in np.linspace(0, math.tau, 25)
-            ],
-            0.016,
-            GREY,
-            420,
-        ),
-        bead((0, -0.102, 0.545), (0.036, 0.012, 0.036), MARS, 10),
-        bead((-0.012, -0.112, 0.555), (0.01, 0.004, 0.01), RUST, 6),
-        bead((0.013, -0.112, 0.536), (0.007, 0.004, 0.007), RUST, 6),
-        ring(suit, (0, 0), 0.415, 0.009),
-        backpack(),
-    ]
-    head = [
-        skin_of_face(),
-        finish(
-            to_mesh("hair", short_hair, (-0.13, -0.14, 0.68), (0.13, 0.14, 0.95), 0.006, 800),
-            BEARD,
-        ),
-        finish(
-            to_mesh("beard", beard, (-0.12, -0.13, 0.66), (0.12, 0.05, 0.82), 0.0055, 700), BEARD
-        ),
-        smile(1.2),
-        *eyes(BEARD),
-    ]
-    # The glass goes with the head. The website makes it transparent
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=1)
-    glass = bpy.context.object
-    glass.scale, glass.location = (0.142, 0.148, 0.152), (0, 0.004, 0.79)
-    bpy.ops.object.transform_apply()
-    glass = together("move_glass", NECK, [finish(glass, (1, 1, 1))])
-
-    def cuff(side: int) -> bpy.types.Object:
-        x = side * 0.128
-        return thread("cuff", [(x, 0, 0.318), (x, 0, 0.33)], 0.034, MARS, 160)
-
-    def knee(side: int) -> bpy.types.Object:
-        x = side * 0.056
-        spots = [
-            (x + 0.047 * math.cos(a), 0.047 * math.sin(a), 0.17) for a in np.linspace(0, 6.28, 15)
-        ]
-        return thread("knee", spots, 0.008, MARS, 180)
-
-    legs = trousers(WHITE, GREY, MARS)
-    legs = together("move_body", (0, 0, 0), [legs, knee(-1), knee(1)])
-    arms = []
-    for side in (-1, 1):
-        upper, lower, hand = arm(side, WHITE, WHITE, 0.012)
-        name, pivot = lower.name, lower.matrix_world.translation.copy()
-        lower = together(name, (pivot.x, pivot.y, pivot.z), [lower, cuff(side)])
-        finish_glove(hand)
-        arms += [upper, lower, hand]
-    return [
-        together("move_head", NECK, head),
-        glass,
-        together("move_shirt", (0, 0, 0), torso),
-        legs,
-        *arms,
-    ]
-
-
-def finish_glove(hand: bpy.types.Object) -> None:
-    """The same fingers, inside a glove."""
-    layer = hand.data.color_attributes["Color"]
-    for corner in layer.data:
-        corner.color = (*GREY, 1)
 
 
 # People who are busy --------------------------------------------------------
@@ -448,8 +319,6 @@ def surfer() -> bpy.types.Object:
     return together("move_surfer", (0, 0, 0), [who, deck])
 
 
-new_scene()
-export("mr-mars", mr_mars())
 new_scene()
 crowd = Busy()
 customers(crowd)

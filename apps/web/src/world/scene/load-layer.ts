@@ -8,7 +8,6 @@ import {
   type MeshStandardMaterial,
   SRGBColorSpace,
   type Texture,
-  TextureLoader,
   Vector3,
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -18,15 +17,16 @@ import { type Layer, ownLayer } from '../layers.ts';
 import { bakedLight } from './baked-light.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
-import { litFromBelow } from './letters.ts';
+import { floodlit, litFromBelow } from './letters.ts';
 import { buildsItself } from './lp45.ts';
+import { oldPaving, oldStone, pavedTown } from './old-stone.ts';
+import { loadPicture } from './picture.ts';
 import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
 import { streetLight } from './street-light.ts';
 import { autumn, isWood } from './woods.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const pictures = new TextureLoader();
 
 /** Windows and lamps, and how much each one shines. Only at night. */
 export const nightMaterials = new Map<MeshLambertMaterial, number>();
@@ -84,7 +84,7 @@ function layPicture(
 }
 
 async function groundPicture(name: string): Promise<Texture> {
-  const picture = await pictures.loadAsync(`/world/${name}.avif`);
+  const picture = await loadPicture(`/world/${name}.avif`);
   picture.colorSpace = SRGBColorSpace;
   picture.anisotropy = sharpness;
   return picture;
@@ -113,7 +113,7 @@ async function loadLayer(
       layPicture(object, file === 'ground' ? groundArea : beyondArea);
       object.material = new MeshLambertMaterial({ map: picture });
       extendMaterial(object.material, [
-        ...(file === 'ground' ? [stoneWalls, streetLight] : []),
+        ...(file === 'ground' ? [stoneWalls, pavedTown, streetLight] : []),
         ...(isBuilding ? [takesColour] : []),
       ]);
     } else if (object.geometry.hasAttribute('_road')) {
@@ -123,11 +123,15 @@ async function loadLayer(
     } else {
       const extensions = [
         ...(object.material.name === 'rock' ? [stonePiece] : []),
+        ...(object.material.name === 'old-stone' ? [oldStone] : []),
+        ...(object.material.name === 'old-paving' ? [oldPaving] : []),
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
         ...(isWood(object.name) || isWood(object.parent?.name ?? '') ? [autumn] : []),
         // Its walls are for its own neon, and a street lamp would wash it out
         ...(file === 'lp45' ? [] : [streetLight]),
         ...(file === 'letters' && object.material.name !== 'rock' ? [litFromBelow] : []),
+        // As it is lit in Santiago: from the ground, and golden
+        ...(object.material.name === 'old-stone' ? [floodlit] : []),
         ...(isBuilding ? [comesDown] : []),
         ...(file === 'lp45' ? [buildsItself] : []),
       ];

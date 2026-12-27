@@ -137,15 +137,31 @@ export async function plantFoliage(document: Document, io: NodeIO): Promise<void
   }
 }
 
-/** The palette would mix the stone with everything else, and the website looks for its name. */
-export async function keepRockApart(document: Document, pack: () => Promise<unknown>) {
+/** What the website paints on its own, and how it is told from the rest while they are packed. */
+const ownStone = [
+  { name: 'rock', cutoff: 0.5 },
+  { name: 'old-stone', cutoff: 0.25 },
+] as const;
+
+/**
+ * Packing the colours makes one material of many, and takes their names. The stones that the website
+ * recognises go through it with a mark that nobody else has.
+ */
+export async function keepStoneApart(
+  document: Document,
+  pack: () => Promise<unknown>,
+): Promise<void> {
   const materials = () => document.getRoot().listMaterials();
   for (const material of materials()) {
-    if (material.getName() === 'rock') material.setAlphaMode('MASK');
+    const own = ownStone.find(({ name }) => name === material.getName());
+    if (own) material.setAlphaMode('MASK').setAlphaCutoff(own.cutoff);
   }
   await pack();
   for (const material of materials()) {
-    if (material.getAlphaMode() === 'MASK') material.setAlphaMode('OPAQUE').setName('rock');
+    if (material.getAlphaMode() !== 'MASK') continue;
+    const own = ownStone.find(({ cutoff }) => Math.abs(cutoff - material.getAlphaCutoff()) < 0.01);
+    material.setAlphaMode('OPAQUE').setAlphaCutoff(0.5);
+    if (own) material.setName(own.name);
   }
 }
 

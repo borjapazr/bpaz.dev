@@ -13,8 +13,10 @@ describe('pressing the map', () => {
   });
 
   it.each([
-    ['the Tower of Hercules', 47.4, -88.2, 'coruna'],
-    ['Plexus', 27.1, 6.5, 'santiago'],
+    ['the Tower of Hercules', 47.4, -88.2, 'tower'],
+    ['the stadium of A Coruña', 25, -60.5, 'riazor'],
+    ['the bridge over the ría', -1, 29, 'rande'],
+    ['Plexus', 27.1, 6.5, 'plexus'],
     ['the stadium of Vigo', -17.9, 63.6, 'vigo'],
     ['a village house', 60.8, -12.1, 'frades'],
   ] as const)('opens a place from any of its parts: %s', (_, x, z, place) => {

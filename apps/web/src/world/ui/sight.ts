@@ -8,6 +8,8 @@ import type { Goal } from '../scene/run-world.ts';
 export type Sight =
   | { readonly kind: 'place'; readonly id: PlaceId; readonly isGuided: boolean }
   | { readonly kind: 'article'; readonly id: string; readonly article: ArticleSummary }
+  /** Everything that he has written, afloat. */
+  | { readonly kind: 'buoys'; readonly id: 'buoys' }
   | { readonly kind: 'festival'; readonly id: FestivalId }
   | { readonly kind: 'secret'; readonly id: SecretId };
 
@@ -16,6 +18,7 @@ interface Asked {
   readonly article?: ArticleSummary | undefined;
   readonly festival?: FestivalId | undefined;
   readonly secret?: SecretId | undefined;
+  readonly areBuoys?: boolean;
 }
 
 /** At what time each secret comes out, if it is not always there. */
@@ -37,11 +40,12 @@ export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
 
 export function sightOf(
   place: PlaceId | undefined,
-  { article, festival, secret }: Asked,
+  { article, festival, secret, areBuoys = false }: Asked,
   isGuided = false,
 ): Sight | null {
   if (place) return { kind: 'place', id: place, isGuided };
   if (article) return { kind: 'article', id: article.slug, article };
+  if (areBuoys) return { kind: 'buoys', id: 'buoys' };
   if (secret) return { kind: 'secret', id: secret };
   return festival ? { kind: 'festival', id: festival } : null;
 }
@@ -51,6 +55,8 @@ export function goalOf(sight: Sight | null, buoys: readonly Buoy[]): Goal | unde
   switch (sight?.kind) {
     case 'place':
       return { place: sight.id, isGuided: sight.isGuided };
+    case 'buoys':
+      return { buoys: 'all' };
     case 'festival':
       return { festival: sight.id };
     case 'secret':

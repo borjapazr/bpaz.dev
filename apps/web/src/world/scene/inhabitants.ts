@@ -11,11 +11,14 @@ import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
 import { createFields, type Fields } from './fields.ts';
 import type { Hours } from './hours.ts';
+import { createAtTheDoor } from './life/at-the-door.ts';
 import { createLife, type Life } from './life/create-life.ts';
 import { createHerd } from './life/herd.ts';
+import { cowAtTheDoor } from './life/milker.ts';
 import type { Moving } from './life/moving.ts';
-import { createMrMars } from './life/mr-mars.ts';
+import { mrMars } from './life/mr-mars.ts';
 import { createNeighbours } from './life/neighbours.ts';
+import { whoDoesSums } from './life/sitter.ts';
 import { loadModel } from './load-layer.ts';
 import type { Mood } from './moods.ts';
 
@@ -112,13 +115,15 @@ export function createInhabitants({
   let toys: Moving | null = null;
   let brothers: Moving | null = null;
   let neighbours: Moving | null = null;
-  let mrMars: Moving | null = null;
+  let atTheirDoor: readonly Moving[] = [];
   let winks: Moving | null = null;
   let night: Moving | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
   let asked: FestivalId | null = null;
+  /** What grows on the map: the vines are in it. */
+  let nature: Group | null = null;
   let isTime = false;
   let hasLeft = false;
 
@@ -156,7 +161,7 @@ export function createInhabitants({
     toys,
     brothers,
     neighbours,
-    mrMars,
+    ...atTheirDoor,
     winks,
     night,
     celebrated,
@@ -172,7 +177,7 @@ export function createInhabitants({
     onArrival();
     if (!id) return;
     await bring(id, async () => {
-      const coming = festivals.get(id) ?? ready(createFestival(id, ground));
+      const coming = festivals.get(id) ?? ready(createFestival(id, ground, nature));
       festivals.set(id, coming);
       try {
         const next = await coming;
@@ -200,6 +205,7 @@ export function createInhabitants({
     },
     come({ vines, turbines }) {
       isTime = true;
+      nature = vines;
       const isStill = calm || isOverwhelmed();
       // The articles are content: they are there also when nothing moves
       void bring('its buoys', async () => {
@@ -225,6 +231,12 @@ export function createInhabitants({
       });
       winks = bringWinks(isStill, onArrival, boatsIn);
       settle(winks);
+      atTheirDoor = [
+        createAtTheDoor(whoDoesSums, eye, isStill, onArrival),
+        createAtTheDoor(cowAtTheDoor, eye, isStill, onArrival),
+        createAtTheDoor(mrMars, eye, isStill, onArrival),
+      ];
+      for (const one of atTheirDoor) settle(one);
       void bring('his brother', async () => {
         brothers = await ready(bringBrothers(isStill));
         settle(brothers);
@@ -234,10 +246,6 @@ export function createInhabitants({
           loadModel('neighbours').then((file) => createNeighbours(file, isStill)),
         );
         settle(neighbours);
-      });
-      void bring('Mr. Mars', async () => {
-        mrMars = await ready(loadModel('mr-mars').then((file) => createMrMars(file, eye, isStill)));
-        settle(mrMars);
       });
       void celebrate();
       if (isStill) return;

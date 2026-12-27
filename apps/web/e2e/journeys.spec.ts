@@ -44,7 +44,7 @@ test('Jen suggests what to ask on each page, and Escape closes her (AST-12)', as
   await page.goto('/es/about');
   const conversation = await openJen(page);
   await conversation.getByRole('button', { name: '¿Qué hizo en Plexus?' }).click();
-  await expect(conversation.getByRole('link', { name: 'Plexus Tech' })).toBeVisible();
+  await expect(conversation.getByRole('link', { name: 'Plexus Tech' }).first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(conversation).toBeHidden();
 });
@@ -95,7 +95,7 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   await page.locator('summary', { hasText: 'Los sitios del mapa' }).click();
   await page
     .getByRole('navigation', { name: 'Los sitios del mapa' })
-    .getByRole('link', { name: 'Vigo' })
+    .getByRole('link', { name: 'Vigo', exact: true })
     .click();
   await expect(page).toHaveURL(/\/es\/world\/vigo$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vigo');
@@ -104,14 +104,34 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   expect(problems, browserName).toEqual([]);
 });
 
-test('the bar of the map leads back to the page where they were (NAV-15)', async ({ page }) => {
+test('the last button of the bar changes side and keeps what was being seen (NAV-15)', async ({
+  page,
+}) => {
   test.slow();
   await comesBack(page);
   await page.goto('/es/about');
   await page.getByRole('link', { name: /Entrar en mi mundo|Mi mundo/ }).click();
-  await expect(page).toHaveURL(/\/es\/world$/);
+  await expect(page).toHaveURL(/\/es\/world\/borja$/);
   await page.getByRole('link', { name: /Volver a la web|La web/ }).click();
   await expect(page).toHaveURL(/\/es\/about$/);
+});
+
+test('the sections of the bar stay on the side where one is (NAV-17)', async ({ page }) => {
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/world/vigo');
+  const bar = page.getByRole('navigation', { name: 'Principal' });
+  async function goes(section: string, address: RegExp): Promise<void> {
+    const link = bar.getByRole('link', { name: section, exact: true });
+    await link.click();
+    await expect(page).toHaveURL(address);
+    await expect(link).toHaveAttribute('aria-current', 'page');
+  }
+  await goes('Escritos', /\/es\/world\?open=buoys$/);
+  await goes('Quién soy', /\/es\/world\/borja$/);
+  await goes('Inicio', /\/es\/world$/);
+  await page.goto('/es/writing');
+  await goes('Quién soy', /\/es\/about$/);
 });
 
 // Apart from the one above: with no graphics card, each thing that moves the map takes seconds

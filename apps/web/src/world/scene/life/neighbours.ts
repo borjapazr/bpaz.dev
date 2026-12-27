@@ -116,11 +116,11 @@ export function createNeighbours(file: Group, isStill: boolean): Moving {
   wake.visible = !isStill;
   return {
     objects: [busy, mill, boat, surfers, match.field],
-    paint({ rain, seaFoam }) {
+    paint({ night, rain, seaFoam }) {
       foam.value.copy(seaFoam);
       // Nobody plays, nor waits for a wave, under a storm
       match.field.visible = rain < 0.8;
-      surfers.visible = rain < 0.8;
+      surfers.visible = rain < 0.8 && night < 0.6;
     },
     move(_, seconds) {
       if (isStill) return;

@@ -134,13 +134,25 @@
   @supports (bottom: anchor(top)) {
     .bar[data-open='true'] .jen {
       inset: auto calc(anchor(right) + 10px) calc(anchor(top) - 9px) auto;
-      animation: hop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
       position-anchor: --panel;
     }
 
     .bar[data-open='true'] .jen svg {
       transform: scaleX(-1);
     }
+  }
+
+  /* A bird looks where she flies. She turns round once she has landed */
+  .bar .jen[data-flies] svg {
+    transition-duration: 0.12s;
+  }
+
+  .bar .jen[data-flies='left'] svg {
+    transform: scaleX(-1);
+  }
+
+  .bar .jen[data-flies='right'] svg {
+    transform: none;
   }
 }
 

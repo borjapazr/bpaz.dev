@@ -22,6 +22,8 @@ const goesAway = 24;
 const getsWet = 0.3;
 /** Metres of two steps. */
 const stride = 1.02;
+/** How thick he is, lying on his back. */
+const onTheGrass = 0.13;
 /** On which side of him Copita goes: the one of the fountain, where there is nothing in her way. */
 const besideHim = 0.62;
 
@@ -96,9 +98,10 @@ export function createBorja(parts: Group): Borja {
   }
 
   /** What he does with his brother comes said, from the feet to where he looks. */
-  function perform({ x, y, z, up, turn, pose: said, stride: phase, effort }: Stance): void {
-    group.position.set(x, y + up, z);
-    group.rotation.y = turn;
+  function perform(stance: Stance): void {
+    const { x, y, z, up, turn, pose: said, stride: phase, effort, lies = false } = stance;
+    group.position.set(x, y + up + (lies ? onTheGrass : 0), z);
+    group.rotation.set(lies ? -Math.PI / 2 : 0, turn, 0, 'YXZ');
     place.set(x, y + eyes, z);
     figure.take(said, phase, effort);
     parts.scale.y = 1;
@@ -106,6 +109,7 @@ export function createBorja(parts: Group): Borja {
     head.rotation.set(-said.pitch, said.yaw, 0);
     // The shade stays on the ground when he jumps
     shade.position.y = -up / size;
+    shade.visible = !lies;
     facing = turn;
     turned = 0;
     beside = null;
@@ -154,6 +158,7 @@ export function createBorja(parts: Group): Borja {
       if (!stance && together) {
         // Back in his place, and with nobody waiting for his hand to go up
         group.position.set(spot.x, spot.y, spot.z);
+        group.rotation.set(0, spot.turn, 0);
         place.set(spot.x, spot.y + eyes, spot.z);
         shade.position.y = 0;
         near = 0;
