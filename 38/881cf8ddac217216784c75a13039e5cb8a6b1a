@@ -1,0 +1,27 @@
+apps/web/src/world/scene/inhabitants.ts
+  s_92ffe1b6ef2284::t_838d115a249a0b 2,12,35-36,75,83,101-107,125,156,160,167-168
+apps/web/src/world/scene/life/create-life.ts
+  s_92ffe1b6ef2284::t_f1747e25eab5a7 1,15,28
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_a79241a584896b 227-230,337-338,410-416,424,457,487-488,493,562
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_2223828bef20f6 52,55
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_33d1bdc92368c6 77-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "38881cf8ddac217216784c75a13039e5cb8a6b1a",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
