@@ -16,6 +16,14 @@ test('each action leads to the same address as its button (AST-04)', () => {
   expect(from({ type: 'start-tour', stops: ['vigo'] })).toBe('/gl/mundo');
 });
 
+test('the sky changes where the visitor is, or takes them to the map', () => {
+  const rain: Action = { type: 'set-sky', moment: 'sunset', weather: 'rain' };
+  expect(from(rain)).toBe('/gl/mundo?moment=sunset&weather=rain');
+  expect(addressOfAction({ ...rain, moment: null }, 'es', '/es/mundo/vigo')).toBe(
+    '/es/mundo/vigo?weather=rain',
+  );
+});
+
 test('changing language stays on the same page', () => {
   expect(from({ type: 'set-language', language: 'en' })).toBe('/en/writing/x');
 });

@@ -6,9 +6,11 @@ import {
   type Locale,
   localeSchema,
   maximumQuestionLength,
+  momentSchema,
   type Page,
   pageSchema,
   placeIdSchema,
+  weatherIdSchema,
 } from '@bpaz/contracts';
 import { z } from 'zod';
 
@@ -195,19 +197,24 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
     }),
     define({
       name: 'change_display',
-      title: 'Change the light or the language',
+      title: 'Change the light, the sky or the language',
       description:
-        'Changes between day and night, or the language the site is written in. Use it when the user finds it too bright or too dark, or prefers to read in another language.',
+        'Changes between day and night, the hour and the weather of the 3D map, or the language of the site. Use it when the user finds it too bright or too dark, wants to see a sunset or a storm, or prefers to read in another language.',
       input: z.object({
         theme: z.enum(['light', 'dark']).optional(),
         language: localeSchema.optional().describe('Spanish, Galician or English'),
+        moment: momentSchema.optional().describe('Of the day, on the map'),
+        weather: weatherIdSchema.optional().describe('Over the map'),
       }),
       output: z.object({ changed: z.array(z.string()) }),
-      run: async ({ theme, language }) => {
+      run: async ({ theme, language, moment = null, weather = null }) => {
         if (theme) await site().act({ type: 'set-theme', theme });
         if (language) await site().act({ type: 'set-language', language });
-        const changed = [theme, language].filter((value) => value !== undefined);
-        return changed.length > 0 ? { changed } : { error: 'Say a theme, a language or both.' };
+        if (moment || weather) await site().act({ type: 'set-sky', moment, weather });
+        const changed = [theme, language, moment, weather].filter(
+          (value) => typeof value === 'string',
+        );
+        return changed.length > 0 ? { changed } : { error: 'Say at least one thing to change.' };
       },
     }),
     define({

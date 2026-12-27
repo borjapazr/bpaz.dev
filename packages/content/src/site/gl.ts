@@ -193,6 +193,23 @@ export const site: SiteText = {
       previous: 'Anterior',
       leave: 'Deixar a ruta',
     },
+    sky: {
+      label: (hour, weather) => `Son as ${hour} no mapa. ${weather}`,
+      title: 'O ceo',
+      real: 'A hora de Galicia, agora mesmo. O tempo é inventado, pero igual para todos.',
+      chosen: 'Cambiáchelo ti.',
+      hour: 'Hora',
+      weather: 'Tempo',
+      weathers: {
+        clear: 'Despexado',
+        clouds: 'Nubes',
+        drizzle: 'Orballo',
+        rain: 'Chuvia',
+        fog: 'Néboa',
+        storm: 'Temporal',
+      },
+      now: 'Volver a agora',
+    },
     entrance: {
       label: 'Cinco axentes constrúen Galicia enriba do debuxo',
       skip: 'Saltar',

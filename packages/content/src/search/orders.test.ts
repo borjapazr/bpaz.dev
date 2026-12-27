@@ -23,6 +23,9 @@ describe('orders Jen understands without a model (AST-04)', () => {
     ['Volve ao inicio', { type: 'open-page', page: 'home' }],
     ['Open the page about him', { type: 'open-page', page: 'about' }],
     ['Llévame al mapa', { type: 'open-page', page: 'world' }],
+    ['Ponme un atardecer', { type: 'set-sky', moment: 'sunset', weather: null }],
+    ['Que chova', { type: 'set-sky', moment: null, weather: 'rain' }],
+    ['Show me the sunrise', { type: 'set-sky', moment: 'sunrise', weather: null }],
     ['Dame una ruta', { type: 'start-tour', stops: [...tours.best] }],
     ['Show me around', { type: 'start-tour', stops: [...tours.best] }],
     ['Enséñame lo mejor del mapa', { type: 'start-tour', stops: [...tours.best] }],
@@ -36,6 +39,7 @@ describe('orders Jen understands without a model (AST-04)', () => {
     'Why is there a dinosaur in Vigo?',
     'Quiero saber qué estudió',
     'Llévame a la luna',
+    '¿Llueve mucho en Galicia?',
     'Hazme una ruta por los sitios donde trabajó',
     'Enséñame lo mejor que ha escrito',
   ])('%s is a question, not an order', (question) => {

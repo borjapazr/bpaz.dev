@@ -63,6 +63,10 @@ export const actions: readonly EvalQuestion[] = [
   es('Quiero ver el hórreo', does({ type: 'go-to-place', place: 'horreo' })),
   es('Pon el modo oscuro', does({ type: 'set-theme', theme: 'dark' })),
   es('Enséñame los artículos', does({ type: 'open-page', page: 'writing' })),
+  es(
+    'Me gustaría ver el mapa al atardecer, con lluvia',
+    does({ type: 'set-sky', moment: 'sunset', weather: 'rain' }),
+  ),
   gl('Lévame ao faro', does({ type: 'go-to-place', place: 'lighthouse' })),
   gl('Quero ler isto en inglés', does({ type: 'set-language', language: 'en' })),
   gl('Volve ao inicio', does({ type: 'open-page', page: 'home' })),

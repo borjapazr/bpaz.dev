@@ -1,4 +1,11 @@
-import { type Action, type Locale, locales, type Page, placeIds } from '@bpaz/contracts';
+import {
+  type Action,
+  type ActionOf,
+  type Locale,
+  locales,
+  type Page,
+  placeIds,
+} from '@bpaz/contracts';
 
 import { makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
@@ -15,12 +22,26 @@ import { plain } from './plain.ts';
 const wantsToGo =
   /\b(?:llevame|llevarme|levame|levarme|vamos|vete|ir|vuelve|volver|volve|abre|abreme|abrir|ensename|ensiname|muestrame|mostrame|entra|entrar|sube|subir|(?:quiero|quisiera|quero|gustaria|gustariame) ver|take me|bring me|go|open|show me|enter|to see|to visit)\b/;
 
+type Sky = ActionOf<'set-sky'>;
+
 const tooBright = /\b(?:too bright|demasiada luz|demasiado claro|moita luz|deslumbra)\b/;
 const tooDark = /\b(?:too dark|demasiado oscuro|demasiado escuro)\b/;
 const wantsLight =
   /\b(?:modo|tema|mode|theme|pon|ponlo|ponmelo|pono|ponmo|cambia|change|switch|make it|turn)\b/;
 const dark = /\b(?:oscuro|oscura|escuro|escura|dark|noche|noite|night)\b/;
 const light = /\b(?:claro|clara|light|dia|day)\b/;
+
+/** The sky of the map: what is asked for, and what it is asked with. */
+const skies: readonly (readonly [Partial<Pick<Sky, 'moment' | 'weather'>>, RegExp])[] = [
+  [{ moment: 'sunrise' }, /\b(?:amanecer|amencer|alba|sunrise|dawn)\b/],
+  [{ moment: 'sunset' }, /\b(?:atardecer|puesta de sol|solpor|posta de sol|sunset|dusk)\b/],
+  [{ weather: 'storm' }, /\b(?:temporal|tormenta|treboada|storm)\b/],
+  [{ weather: 'fog' }, /\b(?:niebla|neboa|fog)\b/],
+  [{ weather: 'rain' }, /\b(?:lluvia|llueva|chuvia|chova|rain)\b/],
+  [{ weather: 'clear' }, /\b(?:despejado|despexado|sol|clear sky|sunny)\b/],
+];
+const wantsSky =
+  /^(?:(?:pon|ponme|haz|que|quiero|quiero ver|quero|quero ver|fai|ensename|ensiname|muestrame|mostrame|show me|make it|i want|give me|let it) )(?:que )?(?:haya |haxa |un |una |unha |el |la |o |a |the |some )*(?:[a-z]+ ?){1,3}$/;
 
 const wantsLanguage =
   /\b(?:leer|leerlo|ler|lelo|read|pon|ponlo|pono|cambia|cambiar|change|switch|traduce|translate|prefiero|prefiro|quiero|quero|want)\b/;
@@ -70,12 +91,20 @@ function languageIn(text: string): Locale | null {
   return wantsLanguage.test(text) || text.split(' ').length <= 3 ? named : null;
 }
 
+function skyIn(text: string): Action | null {
+  if (!wantsSky.test(text)) return null;
+  const found = skies.find(([, name]) => name.test(text))?.[0];
+  return found ? { type: 'set-sky', moment: null, weather: null, ...found } : null;
+}
+
 export function orderIn(question: string): Action | null {
   const text = plain(question);
   const language = languageIn(text);
   if (language) return { type: 'set-language', language };
   const theme = themeIn(text);
   if (theme) return { type: 'set-theme', theme };
+  const sky = skyIn(text);
+  if (sky) return sky;
   if (wantsTour.test(text)) return { type: 'start-tour', stops: [...tours.best] };
   if (!wantsToGo.test(text)) return null;
   if (wantsTheBest.test(text)) return { type: 'start-tour', stops: [...tours.best] };
@@ -102,6 +131,7 @@ export function answerToOrder(action: Action, locale: Locale): string {
     case 'open-article':
     case 'set-language':
     case 'set-theme':
+    case 'set-sky':
       return jen.done;
   }
 }
