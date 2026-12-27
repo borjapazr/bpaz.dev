@@ -12,7 +12,7 @@ How each page, transition and gesture behaves. The last sketch, v19, is the refe
    On a phone the name takes one line and the drawing gets a window of its own between the texts. Touching it moves the light.
 
 1. **A drawing that draws itself.** Thin blue lines on white paper, stroke by stroke, starting at the lighthouse. About three seconds. While it draws, the 3D gets ready behind it. When it is ready it takes over in the same place, so nobody notices.
-2. **The light of the lighthouse.** The beam follows the cursor. **The circle where it lands becomes the real world**: coloured, with cars and wind. On the way there it is just light, warm and see-through, over the drawing: the closer to the lighthouse, the less world. Beam and circle are one single shape. With no mouse, or when idle, it wanders from place to place.
+2. **The light of the lighthouse.** The beam follows the cursor. **The circle where it lands becomes the real world**: coloured, with cars and wind. It behaves like light: the lantern burns, the sides of the beam blur as they go away, there are rays inside it, and what is near the lighthouse is warmer. The world takes shape along the way, and the edge of the circle is a stain of watercolour that moves as slowly as wet paint. It began as the light of sketch v18, and it is a small shader of our own. It only visits what no text covers, and it goes out while two sections change places. Beam and circle are one single shape. With no mouse, or when idle, it wanders from place to place.
 3. **The title is traced and then filled**, like someone marking stone. Then the text comes in.
 4. **One main button**, "Enter my world": an irregular brush stroke with a window onto the coloured map. The button in the bar is the same thing, smaller.
 
