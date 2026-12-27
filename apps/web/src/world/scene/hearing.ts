@@ -1,10 +1,15 @@
-import type { Listener, SoundOfNow } from '../domain/soundscape.ts';
+import type { Point3 } from '../domain/camera.ts';
+import { hearOnce, type Listener, type SoundOfNow } from '../domain/soundscape.ts';
 import type { Sound } from '../sound/create-sound.ts';
 
 /** How often the sound asks where the visitor is, in milliseconds. An ear does not need more. */
 const every = 100;
 
+/** From how far a stone that falls can be heard, in metres. */
+const blowReach = 130;
+
 export interface Hearing {
+  dropStone(at: Point3, strength: number): void;
   stop(): void;
 }
 
@@ -32,6 +37,9 @@ export function startHearing(
   };
   document.addEventListener('visibilitychange', rest);
   return {
+    dropStone(at, strength) {
+      sound?.dropStone(hearOnce(where().listener, at, blowReach), strength);
+    },
     stop() {
       stopped = true;
       clearInterval(timer);

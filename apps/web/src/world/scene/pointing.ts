@@ -14,6 +14,11 @@ export interface AfloatSpot extends Round {
 /** What can be pressed: a place of the map, or a buoy with its article. */
 export type Target = Spot | AfloatSpot;
 
+/** Something to play with. It has no name and no light: whoever finds it, finds it. */
+export interface Secret {
+  touch(): void;
+}
+
 /** The name of what is lit up, and where it goes on the screen. */
 export interface PlateOnScreen {
   readonly target: Target;
@@ -28,6 +33,7 @@ interface Options {
   readonly tops: HeightMap;
   /** None until they are on the water. */
   readonly buoys: () => readonly Buoy[];
+  readonly toys: (eye: Point3, way: Point3) => (() => void) | null;
   /** Whether a place may introduce itself: nobody is doing anything, and there is no card. */
   readonly isQuiet: () => boolean;
   /** Pixels of the canvas that nothing covers. */
@@ -37,7 +43,7 @@ interface Options {
 
 export interface Pointing {
   /** What is under a point of the canvas. */
-  find(x: number, y: number): Target | null;
+  find(x: number, y: number): Target | Secret | null;
   update(elapsed: number): void;
   /** Something has moved: whoever was introducing themselves goes. */
   disturb(): void;
@@ -55,6 +61,7 @@ export function createPointing({
   halo,
   tops,
   buoys,
+  toys,
   isQuiet,
   free,
   onPlate,
@@ -63,7 +70,7 @@ export function createPointing({
   const eye = new Vector3();
   const point = new Vector3();
   let mouse: { x: number; y: number } | null = null;
-  let pointed: Target | null = null;
+  let pointed: Target | Secret | null = null;
   let hinted: Target | null = null;
   let sinceLooked = 0;
   let waiting: number = patience.first;
@@ -107,7 +114,7 @@ export function createPointing({
     return null;
   }
 
-  function find(x: number, y: number): Target | null {
+  function find(x: number, y: number): Target | Secret | null {
     const floating = findBuoy(x, y);
     if (floating) return floating;
     eye.setFromMatrixPosition(camera.matrixWorld);
@@ -116,6 +123,8 @@ export function createPointing({
       .unproject(camera)
       .sub(eye)
       .normalize();
+    const touch = toys(eye, point);
+    if (touch) return { touch };
     const hit = tops.hit(eye, point);
     return hit && spotAt(hit.x, hit.z);
   }
@@ -193,7 +202,7 @@ export function createPointing({
           waiting = hinted ? patience.shown : patience.between;
         }
       }
-      const shown = pointed ?? hinted;
+      const shown = pointed && 'touch' in pointed ? null : (pointed ?? hinted);
       halo.show(shown);
       if (!shown) {
         onPlate(null);

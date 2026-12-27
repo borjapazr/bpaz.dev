@@ -140,6 +140,12 @@ export interface SiteText {
     readonly sound: { readonly on: string; readonly off: string };
     /** Each article is one, and the ones that nobody has written yet wait. */
     readonly buoys: { readonly title: string; readonly waiting: string; readonly read: string };
+    /** The notebook only appears when somebody has found the first one. */
+    readonly secrets: {
+      readonly title: (found: number, total: number) => string;
+      /** Jen says it after what she has to say about the secret itself. */
+      readonly found: (found: number, total: number) => string;
+    };
     /** Five agents build the map in front of the visitor, the first time. */
     readonly entrance: {
       readonly label: string;

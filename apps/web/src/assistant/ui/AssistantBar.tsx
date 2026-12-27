@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
+import { remarks } from '../../shared/stage/remarks.ts';
 import { BrushLink } from '../../shared/ui/BrushLink.tsx';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
@@ -50,6 +51,15 @@ export function AssistantBar() {
       clearTimeout(timer);
     };
   }, [aside]);
+
+  useEffect(
+    () =>
+      remarks.subscribe((said) => {
+        // In the middle of a conversation it would be an interruption
+        if (!open) setAside(said);
+      }),
+    [open],
+  );
 
   async function askAndShow(question: string) {
     setOpen(true);

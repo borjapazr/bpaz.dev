@@ -67,7 +67,8 @@ By weight, each one within the budget:
 - [x] LP45 builds itself piece by piece at nightfall, and goes with the day (`WLD-11`)
 - [x] Borja looks at whoever comes, says hello, and puts on his raincoat when it rains (`LIF-04`)
 - [ ] Borja takes a walk (`LIF-04`)
-- [ ] The secrets (`LIF-06`)
+- [x] The letters of the name fall and stand up again, and the notebook of secrets (`LIF-06`)
+- [ ] The rest of the secrets: the ones of the sea, the ones of the night and the Konami code (`LIF-06`)
 - [ ] The [sweeps](../architecture/testing.md#world-sweeps), before anything starts to move
 
 ### Sound
@@ -82,7 +83,7 @@ The final trailer with the new pieces, and driving the tractor. For other agents
 
 ## What is missing from the sketch
 
-Nobody should miss these without knowing: everything that moves on the map except Copita and the sea, hours, weather and seasons, the outlines, the stamps, the falling letters and the secrets. All of them are above.
+Nobody should miss these without knowing: people and animals that walk, the creatures of the sea, the stamps and most of the secrets. All of them are above.
 
 ## Risks
 

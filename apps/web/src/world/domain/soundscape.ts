@@ -83,6 +83,10 @@ function hear(listener: Listener, from: readonly Source[]): Heard {
   return { volume, side: side * 0.7 };
 }
 
+/** How something is heard that happens once, at a place. */
+export const hearOnce = (listener: Listener, place: Point3, reach: number): Heard =>
+  hear(listener, [{ ...place, reach }]);
+
 const everywhere = (volume: number): Heard => ({ volume: Math.min(1, volume), side: 0 });
 
 /** What is heard from a place, at this hour and with this weather. */

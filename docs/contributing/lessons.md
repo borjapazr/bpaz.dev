@@ -148,6 +148,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Working method
 
+- **The list of what must not be touched is also the list of what must be there.** For days it was only read before changing something. Read from the other side, it said that the eight letters of the name fall, and that they were lit at night, and in the real map they did neither. What somebody loves is missed before what they asked for.
+
 - **What you cannot hear, you can see.** An agent has no ears. A spectrogram of each place told what was wrong: the horn hidden under the rumble of the sea, a square with no level at all, and gulls that did fall as gulls do. It does not tell if it is pleasant: that needs somebody.
 
 - **A commit that is refused leaves its files waiting, and the next one takes them.** The title started with a name, the check said no, and all the work of an afternoon went out as `docs`. Titles start in lower case, also when the first word is a person: _"say hello when somebody comes"_. And commands that depend on each other go with `&&`.

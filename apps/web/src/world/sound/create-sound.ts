@@ -1,4 +1,5 @@
 import {
+  type Heard,
   type Listener,
   listenFrom,
   type SoundId,
@@ -6,6 +7,7 @@ import {
   type SoundOfNow,
 } from '../domain/soundscape.ts';
 import { createBirds, createCrickets, createGulls } from './animals.ts';
+import { dropStone } from './blows.ts';
 import { createNoises } from './noise.ts';
 import { createClub, createCowbells, createParty } from './people.ts';
 import type { CreateVoice, Voice } from './tools.ts';
@@ -40,6 +42,8 @@ const silence = 0.004;
 export interface Sound {
   /** Where the visitor is, and what is happening there. A few times a second is enough. */
   listen(listener: Listener, now: SoundOfNow): void;
+  /** A stone has hit the ground: how it is heard from here, and how hard it was. */
+  dropStone(heard: Heard, strength: number): void;
   /** Goes quiet little by little, and leaves nothing working. */
   stop(): void;
 }
@@ -83,6 +87,12 @@ export function createSound(context: AudioContext): Sound {
         one.side.pan.setTargetAtTime(side, currentTime, 0.35);
         if (volume >= silence) one.voice.turn?.(currentTime, volume);
       }
+    },
+    dropStone({ volume, side }, strength) {
+      if (volume < silence) return;
+      const place = new StereoPannerNode(context, { pan: side });
+      place.connect(out);
+      dropStone({ context, noises, out: place }, Math.min(1, volume * strength * 1.4));
     },
     stop() {
       out.gain.setTargetAtTime(0, context.currentTime, 0.18);

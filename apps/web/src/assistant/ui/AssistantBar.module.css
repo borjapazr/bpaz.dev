@@ -197,10 +197,10 @@
     height: 26px;
   }
 
-  /* Over the map there is a card. What she says goes on the other side, over the sky */
+  /* Over the map there is a card. What she says goes just over it, and leaves the clock alone */
   .bar[data-jen='start'] .aside:not([hidden]) {
     position: fixed;
-    inset: 126px 14px auto;
+    inset: auto 14px calc(var(--bar-room) + var(--card-height) + 14px);
   }
 
   /* Closing the sheet leaves the focus here. A word underlined says it with less noise than a box */

@@ -18,6 +18,7 @@ import type { Layer } from '../layers.ts';
 import { bakedLight } from './baked-light.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
+import { litFromBelow } from './letters.ts';
 import { buildsItself } from './lp45.ts';
 import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
@@ -124,6 +125,7 @@ async function loadLayer(
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
         // Its walls are for its own neon, and a street lamp would wash it out
         ...(file === 'lp45' ? [] : [streetLight]),
+        ...(file === 'letters' && object.material.name !== 'rock' ? [litFromBelow] : []),
         ...(isBuilding ? [comesDown] : []),
         ...(file === 'lp45' ? [buildsItself] : []),
       ];

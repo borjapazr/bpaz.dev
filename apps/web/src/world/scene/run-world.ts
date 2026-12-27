@@ -1,4 +1,4 @@
-import type { FestivalId, PlaceId } from '@bpaz/contracts';
+import type { FestivalId, PlaceId, SecretId } from '@bpaz/contracts';
 import {
   type CameraView,
   festivalsOnMap,
@@ -31,17 +31,20 @@ import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts'
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
 import { createCopita } from './copita.ts';
+import { createDust } from './dust.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
 import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createInhabitants, type Inhabitants } from './inhabitants.ts';
+import { lightLetters } from './letters.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
 import { createSea } from './sea.ts';
+import { createSecrets } from './secrets.ts';
 import { createSky } from './sky.ts';
 import { createHelm } from './steer.ts';
 import { loadStreetLight, paintStreetLight } from './street-light.ts';
@@ -65,6 +68,8 @@ interface Options {
   readonly onProgress: (percent: number) => void;
   readonly onPlace: (place: PlaceId) => void;
   readonly onBuoy: (buoy: Buoy) => void;
+  /** Somebody has found something that nobody announces. Some have more than one thing to say. */
+  readonly onSecret: (secret: SecretId, saying: number) => void;
   /** The visitor has taken the map in their hands. */
   readonly onExplore: () => void;
   /** On every drawing in which the camera has moved. Away means not in the general view. */
@@ -153,6 +158,7 @@ export function runWorld({
   onProgress,
   onPlace,
   onBuoy,
+  onSecret,
   onExplore,
   onView,
   onPlate,
@@ -200,6 +206,7 @@ export function runWorld({
   sun.shadow.normalBias = 0.12;
   sun.target.position.set(18, 0, -4);
   scene.add(sky.mesh, sea.mesh, beam.mesh, rain.lines, sun, sun.target, ambient);
+  const dust = createDust();
   const hours = createHours({
     scene,
     sun,
@@ -213,6 +220,8 @@ export function runWorld({
       {
         paint(mood) {
           paintStreetLight(mood);
+          lightLetters(mood);
+          dust.paint(mood);
           inhabitants?.paint(mood);
           borja?.paint(mood);
         },
@@ -271,7 +280,8 @@ export function runWorld({
     onPress: (x, y) => {
       const found = pointing.find(x, y);
       if (!found) return;
-      if ('buoy' in found) onBuoy(found.buoy);
+      if ('touch' in found) found.touch();
+      else if ('buoy' in found) onBuoy(found.buoy);
       else onPlace(found.place);
     },
     onLeave: onExplore,
@@ -286,7 +296,16 @@ export function runWorld({
   const ground = createHeightMap(groundArea);
   const tops = createHeightMap(groundArea);
   const halo = createHalo(ground);
-  scene.add(halo.group);
+  let hearing: Hearing | null = null;
+  const secrets = createSecrets({
+    ground,
+    tops,
+    dust,
+    calm,
+    hearing: () => hearing,
+    onSecret,
+  });
+  scene.add(halo.group, dust.cloud);
   let isAtPlace = goal !== undefined;
   const pointing = createPointing({
     canvas,
@@ -294,6 +313,7 @@ export function runWorld({
     halo,
     tops,
     buoys: () => inhabitants?.afloat ?? [],
+    toys: (eye, way) => (entrance ? null : secrets.find(eye, way)),
     isQuiet: () => complete && !calm && !isAtPlace && !entrance && !document.hidden,
     free: () => ({
       right: canvas.clientWidth - covered.right,
@@ -451,6 +471,9 @@ export function runWorld({
       land(elapsed);
       changed = true;
     }
+    const stones = secrets.move(elapsed);
+    if (stones.picture) changed = true;
+    if (stones.shadows) shadowsAreOld = true;
     const works = lp45?.build(calm ? 99 : elapsed, isNight());
     if (works?.moved) changed = true;
     if (works?.shadow) shadowsAreOld = true;
@@ -481,6 +504,7 @@ export function runWorld({
         changed = true;
         shadowsAreOld ||= !inhabitants?.isGrowing;
       }
+      if (dust.move(seconds)) changed = true;
       copita?.run(seconds);
       borja?.live(Math.min(0.1, passed), seconds, camera.position);
     }
@@ -497,6 +521,7 @@ export function runWorld({
     if (file === 'copita') {
       copita = createCopita(group);
       copita.group.visible = !entrance;
+      secrets.bringCopita(copita);
       scene.add(copita.group);
       return;
     }
@@ -524,6 +549,7 @@ export function runWorld({
     }
     scene.add(group);
     if (file === 'ground') measure(group, ground);
+    if (file === 'letters') secrets.bringLetters(group);
     if (file === 'antenna') turbines = group;
     if (file === 'nature') vines = group;
     if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') measure(group, tops);
@@ -564,7 +590,6 @@ export function runWorld({
     changed = true;
   })();
 
-  let hearing: Hearing | null = null;
   /** Where the visitor is and what is happening there, for the ear. */
   function here() {
     const { x, y, z } = camera.position;

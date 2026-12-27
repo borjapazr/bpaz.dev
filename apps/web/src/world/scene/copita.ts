@@ -44,8 +44,17 @@ function createShadow(): Mesh {
   return shadow;
 }
 
+/** Two jumps, when somebody touches her. */
+const hop = { lasts: 0.38, times: 2, height: 0.34 } as const;
+
+export interface Copita {
+  readonly group: Group;
+  run(seconds: number): void;
+  jump(): void;
+}
+
 /** Copita: always running, except when she comes back to see if Borja is still there. */
-export function createCopita(parts: Group): { group: Group; run(seconds: number): void } {
+export function createCopita(parts: Group): Copita {
   // Round her own middle: from the neck, her collar comes out of her chest
   const head = parts.getObjectByName('move_head') ?? new Group();
   const tail = hinge(parts, [0, 0.47, -0.31], 'move_tail');
@@ -60,8 +69,17 @@ export function createCopita(parts: Group): { group: Group; run(seconds: number)
   );
   const laps = { lap: path.getLength(), speed, start: 0.7, rest: 6 };
   const way = new Vector3();
+  let now = 0;
+  let jumpedAt = -Infinity;
+
+  /** How high she is, from 0 to 1. */
+  function heightAt(seconds: number): number {
+    const jumps = (seconds - jumpedAt) / hop.lasts;
+    return jumps < hop.times ? Math.abs(Math.sin(jumps * Math.PI)) : 0;
+  }
 
   function run(seconds: number): void {
+    now = seconds;
     const { distance, effort } = runAndRest(seconds, laps);
     const along = distance / laps.lap;
     path.getPointAt(along, group.position);
@@ -71,7 +89,8 @@ export function createCopita(parts: Group): { group: Group; run(seconds: number)
     for (const { limb, ahead } of limbs) {
       limb.rotation.x = Math.sin(step + ahead * Math.PI * 2) * 0.8 * effort;
     }
-    parts.position.y = Math.abs(Math.sin(step / 2)) * 0.075 * effort;
+    parts.position.y =
+      Math.abs(Math.sin(step / 2)) * 0.075 * effort + heightAt(seconds) * hop.height;
     parts.rotation.x = Math.sin(step + 0.6) * 0.09 * effort;
     tail.rotation.z = Math.sin(seconds * wag) * 0.45;
     // At rest she looks at whoever is looking at her
@@ -80,5 +99,11 @@ export function createCopita(parts: Group): { group: Group; run(seconds: number)
   }
 
   run(0);
-  return { group, run };
+  return {
+    group,
+    run,
+    jump() {
+      jumpedAt = now;
+    },
+  };
 }

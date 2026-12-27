@@ -1,7 +1,14 @@
 import { type Locale, locales, placeIds } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { festivalTexts, makingTexts, placeTexts, privacyTexts, siteTexts } from './index.ts';
+import {
+  festivalTexts,
+  makingTexts,
+  placeTexts,
+  privacyTexts,
+  secretTexts,
+  siteTexts,
+} from './index.ts';
 
 /**
  * Words that only one of the three languages has. Spanish and Galician are so close that a lost
@@ -50,6 +57,7 @@ describe('one language at a time (CNT-01)', () => {
       ...textsOf(makingTexts[locale], 'making'),
       ...textsOf(privacyTexts[locale], 'privacy'),
       ...textsOf(festivalTexts[locale], 'festival'),
+      ...textsOf(secretTexts[locale], 'secret'),
       ...placeIds.flatMap((id) => textsOf(placeTexts[locale][id], id)),
     ];
     const strangers = all.flatMap(({ path, text }) =>
