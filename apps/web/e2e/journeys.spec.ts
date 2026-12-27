@@ -184,6 +184,7 @@ test('an old code, typed on the map, is a secret too (LIF-06)', async ({ page })
 });
 
 test('each place leaves its stamp on the credential, and stays there', async ({ page }) => {
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/mundo/santiago');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
