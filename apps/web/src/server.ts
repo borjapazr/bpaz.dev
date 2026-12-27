@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import handler, { createServerEntry } from '@tanstack/react-start/server-entry';
 
+import { answerInMarkdown, linksForAgents } from './agents/answer-in-markdown.ts';
+
 /**
  * Pages are written once, when building, but the server does not look for them by itself: it
  * would draw each one again on every visit. This reads them all when it starts.
@@ -21,10 +23,18 @@ const pages = await readPages(path.join(path.dirname(process.argv[1] ?? ''), '..
 
 export default createServerEntry({
   fetch(request, options) {
-    const page = request.method === 'GET' ? pages.get(new URL(request.url).pathname) : undefined;
+    const markdown = answerInMarkdown(request);
+    if (markdown) return markdown;
+    const { pathname } = new URL(request.url);
+    const page = request.method === 'GET' ? pages.get(pathname) : undefined;
     if (page === undefined) return handler.fetch(request, options);
     return new Response(page, {
-      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' },
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-cache',
+        link: linksForAgents(pathname),
+        vary: 'accept',
+      },
     });
   },
 });

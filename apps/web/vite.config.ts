@@ -25,7 +25,11 @@ export default defineConfig({
     nitro({
       preset: 'node-server',
       routeRules: cacheAndSecurity,
-      devProxy: { '/api/**': 'http://localhost:3001' },
+      // What Caddy does in production
+      devProxy: {
+        '/api/**': 'http://localhost:3001',
+        '/.well-known/**': 'http://localhost:3001',
+      },
       compressPublicAssets: { brotli: true, gzip: true },
       hooks: { 'vite:compile:before': ({ options }) => compressWorld(options.output.publicDir) },
     }),

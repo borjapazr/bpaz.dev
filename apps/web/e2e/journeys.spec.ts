@@ -1,6 +1,7 @@
+import { surfaceWith } from '@bpaz/contracts';
 import { expect, test } from '@playwright/test';
 
-import { askJen, openJen } from './ask-jen.ts';
+import { answerWith, askJen, openJen } from './ask-jen.ts';
 
 test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
   const heavy: string[] = [];
@@ -31,7 +32,7 @@ test('Jen finds things without any server behind (AST-08)', async ({ page }) => 
 });
 
 test('Jen follows a plain order without asking any server (AST-04)', async ({ page }) => {
-  await page.route('**/api/ask', (route) => route.abort());
+  await page.route('**/api/**', (route) => route.abort());
   await page.goto('/es');
   await askJen(page, 'llévame a los escritos');
   await expect(page).toHaveURL(/\/es\/escritos$/);
@@ -126,21 +127,72 @@ test('a piece that does not arrive leaves a gap, not a broken world', async ({ p
 });
 
 test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
-  // What the assistant answers when a model takes part
-  await page.route('**/api/ask', (route) =>
-    route.fulfill({
-      json: {
-        text: 'Vamos.',
-        citations: [],
-        source: 'model',
-        action: { type: 'open-page', page: 'about' },
-      },
-    }),
-  );
+  await answerWith(page, {
+    text: 'Vamos.',
+    citations: [],
+    action: { type: 'open-page', page: 'about' },
+  });
   await page.goto('/es');
   await askJen(page, 'me gustaría conocer mejor a quien hizo esto');
   await expect(page).toHaveURL(/\/es\/quien-soy$/);
   await expect(page.getByText('Vamos.').filter({ visible: true })).toBeVisible();
+});
+
+test('Jen remembers what was said, and it goes with the next question (AST-13)', async ({
+  page,
+}) => {
+  const asked = await answerWith(page, {
+    text: 'En Gradiant.',
+    citations: [],
+    next: ['¿Y luego?'],
+  });
+  await page.goto('/es');
+  await askJen(page, '¿qué hizo en su primer trabajo?');
+  await page.getByRole('dialog').getByRole('button', { name: '¿Y luego?' }).click();
+  await expect.poll(() => asked.length).toBe(2);
+  expect(asked[1]?.postDataJSON()).toMatchObject({
+    messages: [
+      { role: 'user', content: '¿qué hizo en su primer trabajo?' },
+      { role: 'assistant', content: 'En Gradiant.' },
+      { role: 'user', content: '¿Y luego?' },
+    ],
+    context: [
+      { description: 'locale', value: 'es' },
+      { description: 'page', value: '/es' },
+    ],
+  });
+});
+
+test('Jen draws a tour, and the visitor follows it (AST-06, NAV-12)', async ({ page }) => {
+  await answerWith(page, {
+    text: 'De Vigo a Santiago.',
+    citations: [],
+    surface: surfaceWith('one', {
+      component: 'Tour',
+      stops: [
+        { place: 'vigo', name: 'Vigo', text: '' },
+        { place: 'santiago', name: 'Santiago', text: '' },
+      ],
+    }),
+  });
+  await page.goto('/es');
+  await askJen(page, 'recomiéndame un paseo por donde trabajó');
+  await page.getByRole('button', { name: 'Empezar la ruta 2 paradas' }).click();
+  await expect(page).toHaveURL(/\/es\/mundo\/vigo\?tour=vigo\.santiago$/);
+  await page.getByRole('link', { name: 'Siguiente' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santiago');
+  await page.getByRole('link', { name: 'Dejar la ruta' }).click();
+  await expect(page).toHaveURL(/\/es\/mundo\/santiago$/);
+});
+
+test('every page is also Markdown, for whoever asks (AGT-01)', async ({ request }) => {
+  const page = await request.get('/es/quien-soy');
+  expect(page.headers()['link']).toContain('</es/quien-soy.md>; rel="alternate"');
+  const byAddress = await request.get('/es/quien-soy.md');
+  const byHeader = await request.get('/es/quien-soy', { headers: { accept: 'text/markdown' } });
+  expect(await byAddress.text()).toMatch(/^# Hola, soy Borja/);
+  expect(await byHeader.text()).toBe(await byAddress.text());
+  expect(await (await request.get('/llms.txt')).text()).toContain('/en/about.md');
 });
 
 test('changing language stays on the same page (WEB-18)', async ({ page }) => {
