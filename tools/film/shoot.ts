@@ -4,7 +4,8 @@
  *
  * Usage: start `pnpm dev`, then `node tools/film/shoot.ts [--proof] [--tall] [--part 1/2] [shots…]`.
  *
- * - `--proof`: three small pictures of each shot, to see whether the camera is where it has to be.
+ * - `--proof`: four small pictures of each shot, to see whether the camera is where it has to be.
+ * - `--draft`: every frame, small and fast, for the test of flashes. It goes to `draft`.
  * - `--tall`: for phones. Only the shots that are in that film.
  * - `--part 1/2`: the first half of them, for two of these at the same time.
  */
@@ -16,19 +17,21 @@ import { type FilmPage, openSet, type Part } from './set.ts';
 import { type Frame, type Shot, shots } from './shots.ts';
 
 const run = promisify(execFile);
-const [isProof, isTall] = ['--proof', '--tall'].map((word) => process.argv.includes(word));
+const [isProof, isTall, isDraft] = ['--proof', '--tall', '--draft'].map((word) =>
+  process.argv.includes(word),
+);
 const [part = 1, parts = 1] = (process.argv[process.argv.indexOf('--part') + 1] ?? '')
   .split('/')
   .map((word) => Number(word) || 1);
 const known = new Set(shots.map(({ name }) => name));
 const names = process.argv.slice(2).filter((word) => known.has(word));
 const site = process.env['SITE'] ?? 'http://localhost:3000';
-const folder = `art/build/film${isTall ? '/tall' : ''}`;
+const folder = `art/build/film${isTall ? '/tall' : ''}${isDraft ? '/draft' : ''}`;
 const framesPerSecond = 30;
 const size = isTall ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 };
 /** Half of the frame, as in the cinema, and in how many moments it is seen. */
 const shutter = 0.55;
-const moments = isProof ? 6 : 12;
+const moments = isProof || isDraft ? 6 : 12;
 
 /** On the map there is only map. On the website, everything that a visitor sees. */
 const onlyTheMap = `header, aside, output, [class*="bar"], [class*="instrument"], [class*="card"],
@@ -38,7 +41,7 @@ const set = await openSet({
   site,
   size,
   framesPerSecond,
-  density: isProof ? 0.5 : 1,
+  density: isProof || isDraft ? 0.5 : 1,
 });
 
 /** Where the page is looked at, between one frame of the script and the next. */
@@ -108,7 +111,7 @@ async function shoot(shot: Shot): Promise<void> {
   await mkdir(stills, { recursive: true });
   const frames = await takeFrames(film, shot, stills);
   await film.close();
-  if (!isProof) await join(stills, `${folder}/${name}.mp4`);
+  if (!isProof && !isDraft) await join(stills, `${folder}/${name}.mp4`);
   console.warn(`${name}: ${String(frames)} frames`);
 }
 

@@ -89,11 +89,23 @@ const even = (value: number) => Math.round(value / 2) * 2;
 
 const onPhones = ['phone-home', 'phone-map', 'phone-jen'];
 
-function placeShots(): void {
-  for (const { name, seconds, at } of cuts) {
-    if (onPhones.includes(name)) continue;
-    media[name] = isTall ? `tall/${name}.mp4` : `${name}.mp4`;
-    clips.push({ id: name, src: name, track: 0, audio: false, ...during(at, at + seconds) });
+/**
+ * One film with every shot after another, as they came out of the camera. Bloodshot takes 32 films at
+ * once, and there are more shots than that: each one is a piece of this.
+ */
+async function placeShots(): Promise<void> {
+  const onScreen = cuts.filter(({ name }) => !onPhones.includes(name));
+  const list = path.join(takes, 'reel.txt');
+  await writeFile(list, onScreen.map(({ name }) => `file '${name}.mp4'`).join('\n'));
+  const reel = path.join(takes, 'reel.mp4');
+  const input = ['-y', '-loglevel', 'error', '-f', 'concat', '-i', list];
+  await run('ffmpeg', [...input, '-c', 'copy', reel]);
+  media['reel'] = path.relative(folder, reel);
+  let from = 0;
+  for (const { name, seconds, at } of onScreen) {
+    const span = during(at, at + seconds);
+    clips.push({ id: name, src: 'reel', track: 0, audio: false, ...span, in: from });
+    from += span.duration;
   }
 }
 
@@ -342,7 +354,7 @@ function placeColour(): void {
 }
 
 await bringFonts();
-placeShots();
+await placeShots();
 await placePhones();
 placeTitles();
 placeColour();

@@ -163,7 +163,8 @@ const ballKeys = (starts: number, seconds: number, eye: (part: number) => Place,
     return key(
       part * seconds,
       eye(part),
-      [court.x + ball.x, court.y + ball.y, court.z + ball.z],
+      // Nobody follows a ball down to the ground with their whole head
+      [court.x + ball.x, court.y + Math.max(1.05, ball.y), court.z + ball.z],
       fov,
     );
   });
@@ -232,9 +233,8 @@ const cold: readonly Shot[] = [
     opening: home,
     prepare: hideSkip,
     page: [
-      { at: 0, x: 0.15, y: 0.2, wide: 0.22 },
-      { at: 1.3, x: 0.23, y: 0.27, wide: 0.38 },
-      { at: 3, x: 0.3, y: 0.33, wide: 0.6 },
+      { at: 0, x: 0.2, y: 0.22, wide: 0.36 },
+      { at: 3, x: 0.28, y: 0.31, wide: 0.56 },
     ],
     tall: {
       page: [
@@ -285,9 +285,10 @@ const cold: readonly Shot[] = [
     },
     pace: (seconds) => (seconds < 0.5 ? 1 : 1.62),
     page: [
-      { at: 0, x: 0.2, y: 0.72, wide: 0.4 },
-      { at: 0.7, x: 0.3, y: 0.62, wide: 0.6 },
-      { at: 1.9, x: 0.5, y: 0.5, wide: 1 },
+      // The page is still when the first piece lands
+      { at: 0, x: 0.3, y: 0.64, wide: 0.6 },
+      { at: 0.3, x: 0.31, y: 0.63, wide: 0.62 },
+      { at: 0.95, x: 0.5, y: 0.5, wide: 1 },
       { at: 5, x: 0.5, y: 0.5, wide: 0.93 },
     ],
   },
@@ -355,8 +356,9 @@ const country: readonly Shot[] = [
     path: world('moment=sunset&weather=clear'),
     opening: day,
     prepare: at(20.5, [-56, 3, -12]),
+    shutter: 1,
     rig: {
-      shake: 0.5,
+      shake: 0.3,
       keys: [
         key(0, [-48.4, 1.1, 0.6], [-53.4, 3.2, -6.6], 60, 0.05),
         key(1, [-56.4, 1.5, -6.4], [-61.6, 3.6, -15.6], 60, -0.07),
@@ -417,6 +419,7 @@ const country: readonly Shot[] = [
     path: world('moment=sunset&weather=clear'),
     opening: day,
     prepare: at(19.6, [-3, 6, 36]),
+    shutter: 1,
     async rig(film) {
       // Into the bridge, between its cables
       const who = await until(
@@ -424,13 +427,19 @@ const country: readonly Shot[] = [
         cars,
         ([x, , z], [, , south]) => z > 28 && z < 32 && x > -12 && x < 6 && Math.abs(south) > 0.75,
       );
+      const [car] = await film.whereAll([who]);
+      if (!car) throw new Error('The car has gone');
+      // From where the car was, up between the cables. Next to it, they would go by too fast to be looked at
+      const beside = (ahead: number, up: number, aside: number): Place => [
+        car.x + car.east.x * ahead + car.south.x * aside,
+        car.y + up,
+        car.z + car.east.z * ahead + car.south.z * aside,
+      ];
       return {
-        on: { who, ahead: 'east', soft: 0.12 },
-        shake: 1.1,
+        shake: 0.4,
         keys: [
-          key(0, [-1.7, 0.42, 0.5], [3, 0.55, 0], 74, 0.04),
-          key(1.1, [-2.2, 0.7, -0.3], [4, 0.8, 0], 74, -0.03),
-          key(2, [-6, 3.6, -1.6], [4, 1.2, 0], 66, 0.02),
+          key(0, beside(-2.2, 0.4, 0.3), beside(12, 1.4, 0), 66, 0.05),
+          key(2, beside(0.4, 3.4, -0.6), beside(14, 1.2, 0), 60, -0.03),
         ],
       };
     },
@@ -442,11 +451,12 @@ const country: readonly Shot[] = [
     path: world('moment=midday&weather=clear'),
     opening: woods,
     prepare: at(12, [44, 5, -8]),
+    shutter: 1,
     async rig(film) {
       const who = await until(film, ['bus'], ([x, , z]) => x > 40 && x < 60 && z < -5);
       return {
         on: { who, ahead: 'east', soft: 0.1 },
-        shake: 1.2,
+        shake: 0.6,
         keys: [
           key(0, [2.9, 0.22, 1.15], [-1, 0.75, 0], 66, 0.07),
           key(1, [2.5, 0.3, 1.5], [-0.4, 0.75, 0], 66, 0.02),
@@ -489,12 +499,13 @@ const country: readonly Shot[] = [
     path: world('moment=midday&weather=clear'),
     opening: day,
     prepare: at(11, [-15, 6, -30]),
+    shutter: 1,
     rig: {
-      whip: [-0.9, 0],
-      shake: 0.4,
+      whip: [-0.6, 0],
+      shake: 0.2,
       keys: [
-        key(0, [-23.5, 5.6, -14.5], [-15, 6, -28], 56, 0.05),
-        key(1, [-20.5, 6.4, -18.5], [-13.5, 6.6, -30], 52, -0.02),
+        key(0, [-24.4, 5.6, -13.6], [-15, 6, -28], 52, 0.03),
+        key(1, [-23.6, 5.9, -14.6], [-14.6, 6.2, -28.6], 50, -0.01),
       ],
     },
   },
@@ -504,8 +515,9 @@ const country: readonly Shot[] = [
     path: world('moment=midday&weather=clear'),
     opening: day,
     prepare: at(10.4, [26, 6, 8]),
+    shutter: 1,
     rig: {
-      shake: 0.4,
+      shake: 0.2,
       keys: [
         key(0, [19.4, 4.9, 15.6], [27.4, 6.3, 8], 58, -0.05),
         key(1, [23.4, 5.4, 14.6], [27.6, 6.5, 8], 52, 0.03),
@@ -592,12 +604,14 @@ const people: readonly Shot[] = [
     path: world('moment=midday&weather=clear'),
     opening: day,
     prepare: at(18.9, [38, 5, -2]),
+    pace: () => 0.6,
+    shutter: 1,
     async rig(film) {
       // Until she is in the middle of her lap
       await until(film, ['copita'], ([x, , z]) => x < 34.6 && z < -2);
       return {
         on: { who: 'copita', ahead: 'south', soft: 0.06 },
-        shake: 1.3,
+        shake: 0.6,
         keys: [
           key(0, [1.25, 0.2, 0.5], [-0.2, 0.36, 0], 66, -0.08),
           key(1.5, [0.5, 0.26, 1.05], [0, 0.36, 0], 62, 0.05),
@@ -617,8 +631,9 @@ const people: readonly Shot[] = [
       await film.standAt([36.4, 5.4, 4]);
       await film.wait(2.1);
     },
+    shutter: 1,
     rig: {
-      shake: 0.7,
+      shake: 0.3,
       keys: [
         key(0, [35.6, 5.2, 3.1], [36.7, 5.45, 0], 42, -0.02),
         key(1.5, [35.95, 5.35, 2.35], [36.7, 5.55, 0], 38, 0.02),
@@ -636,13 +651,14 @@ const people: readonly Shot[] = [
       await film.brothers('game');
       await film.wait(4.1);
     },
+    shutter: 1,
     rig: {
-      shake: 0.6,
+      shake: 0.3,
       keys: ballKeys(
         4.1,
         2.5,
-        (part) => [29.5 + part * 0.7, 5 + part * 0.5, -5.5 - part * 1.2],
-        52,
+        (part) => [29.4 + part * 0.3, 5 + part * 0.4, -5.3 - part * 0.5],
+        54,
       ),
     },
     tall: {},
@@ -658,8 +674,9 @@ const people: readonly Shot[] = [
       await film.wait(11.9);
     },
     pace: slowly(0.35, 1.05, 0.35),
+    shutter: 1,
     rig: {
-      whip: [0.8, 0],
+      whip: [0.5, 0],
       keys: [
         key(0, [33.7, 4.9, -5.9], [31.2, 5.85, -6.9], 56, 0.07),
         key(1.5, [33, 4.95, -5.7], [31.1, 6.1, -6.9], 50, -0.02),
@@ -874,11 +891,12 @@ const dark: readonly Shot[] = [
     path: '/es/world/fiesta?moment=night&weather=clear',
     opening: night,
     prepare: at(23.2, [79, 6, -27]),
+    shutter: 1,
     rig: {
-      shake: 0.9,
+      shake: 0.4,
       keys: [
-        key(0, [77.4, 5.1, -20.6], [79.6, 6.8, -30.4], 66, 0.06),
-        key(1.5, [78.6, 8.2, -23.4], [80, 7, -31], 62, -0.04),
+        key(0, [79.4, 5.3, -22.4], [79.9, 6.9, -30.4], 64, 0.05),
+        key(1.5, [79.7, 7.6, -23.6], [80, 7, -31], 62, -0.03),
       ],
     },
     tall: {},
@@ -889,8 +907,9 @@ const dark: readonly Shot[] = [
     path: world('festival=san-juan'),
     opening: night,
     prepare: at(23.4, [35, 2, -81.5]),
+    shutter: 1,
     rig: {
-      shake: 0.9,
+      shake: 0.4,
       keys: [
         key(0, [28.4, 1.3, -78.6], [35.2, 1.9, -81.8], 54, -0.05),
         key(1, [31, 1.4, -79.2], [35, 2, -81.8], 54, 0.04),
@@ -921,13 +940,15 @@ const dark: readonly Shot[] = [
       await film.brothers('duel');
       await film.wait(1.1);
     },
+    pace: () => 0.78,
+    shutter: 1,
     rig: {
-      whip: [-0.9, 0],
-      shake: 0.8,
+      whip: [-0.5, 0],
+      shake: 0.3,
       keys: [
-        key(0, [29.8, 5.05, -4.4], [32, 5.6, -6.7], 48, -0.05),
-        key(1, [31.8, 5.15, -3.8], [31.9, 5.55, -6.7], 46, 0.03),
-        key(2, [33.8, 5.35, -4.5], [31.7, 5.55, -6.7], 46, 0.06),
+        key(0, [29.1, 5.05, -3.3], [32, 5.75, -6.7], 46, -0.05),
+        key(1, [31.8, 5.15, -2.5], [31.9, 5.7, -6.7], 44, 0.02),
+        key(2, [34.2, 5.35, -3.4], [31.8, 5.7, -6.7], 44, 0.04),
       ],
     },
     tall: {},
@@ -938,8 +959,9 @@ const dark: readonly Shot[] = [
     path: world('moment=night&weather=storm'),
     opening: night,
     prepare: at(22.6, [-55, 8, 9], 4, 'storm'),
+    shutter: 1,
     rig: {
-      shake: 2.4,
+      shake: 1.2,
       keys: [
         key(0, [-69, 1.5, 17], [-55, 8.4, 9], 56, 0.08),
         key(1, [-67.6, 1.2, 16.2], [-55, 8.6, 9], 54, -0.07),
