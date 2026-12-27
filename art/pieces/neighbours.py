@@ -30,6 +30,7 @@ from lib.somebody import (
     face,
     hem,
     neck,
+    short_hair,
     skin_of_face,
     smile,
     thread,
@@ -61,13 +62,6 @@ def beard(points: Points) -> np.ndarray:
     solid = np.maximum(np.maximum(np.maximum(solid, -mouth), ears), points[1] - 0.03)
     edge = 0.752 + np.clip(np.abs(points[0]) - 0.03, 0, 1) * 0.75
     return np.maximum(solid, points[2] - edge) - 0.0016 * np.sin(points[0] * 260)
-
-
-def short_hair(points: Points) -> np.ndarray:
-    solid = ellipsoid(points, (0, 0.012, 0.802), (0.0955, 0.1, 0.108))
-    window = ellipsoid(points, (0, -0.11, 0.77), (0.08, 0.1, 0.088))
-    solid = np.maximum(np.maximum(solid, -window), 0.72 - points[2])
-    return solid - 0.003 * np.sin(points[0] * 170 + points[1] * 60)
 
 
 def backpack() -> bpy.types.Object:
