@@ -113,6 +113,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Movement
 
+- **Packing takes the joints away.** Each part comes out centred on itself, so an arm turned round its middle and the elbow was loose. Copita had been running like that, and at her speed nobody had noticed. `hinge` gives each part its joint back, and the joints are written where the piece is modelled.
+
 - **What measures itself can undo what has just started.** The camera set off towards a buoy, the card told its size a moment later, and the general view was put back in its place. Whoever corrects a position has to know first if somebody is already going somewhere: `helm.isStill`. It came back with the compass, on slow machines only, and the journey of Safari saw it.
 
 - **Look at where a piece is when you measure it.** The blades of the turbines would not come off, and it was because the hill was still landing from the sky, sixteen metres up. Whatever measures a layer has to know whether it has arrived.
@@ -130,6 +132,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Never leave a transition half way.** If scrolling can stop anywhere, every point must look finished.
 
 ## Working method
+
+- **A commit that is refused leaves its files waiting, and the next one takes them.** The title started with a name, the check said no, and all the work of an afternoon went out as `docs`. Titles start in lower case, also when the first word is a person: _"say hello when somebody comes"_. And commands that depend on each other go with `&&`.
 
 - **Write down each request with an id** and check them all before delivering.
 - **Take a picture of everything you change**, from near and from far, by day and by night.

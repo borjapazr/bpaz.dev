@@ -18,6 +18,7 @@ import {
   quantize,
   reorder,
   simplify,
+  simplifyPrimitive,
   textureCompress,
   weld,
 } from '@gltf-transform/functions';
@@ -42,7 +43,6 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
  */
 const looks = { ratio: 0.6, error: 0.0004 };
 const looksOf: Readonly<Record<string, typeof looks>> = {
-  'borja.glb': { ratio: 0.22, error: 0.0025 },
   'grelos.glb': { ratio: 0.5, error: 0.00012 },
   'lp45.glb': { ratio: 0.4, error: 0.0015 },
   // Round people, who are seen from a few metres at most
@@ -51,6 +51,11 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'magosto.glb': { ratio: 0.22, error: 0.004 },
   'grape-harvest.glb': { ratio: 0.25, error: 0.004 },
   'samain.glb': { ratio: 0.35, error: 0.004 },
+};
+
+/** Parts that lose more, or less, than the piece they belong to. His hair is two hundred cones. */
+const looksOfPart: Readonly<Record<string, typeof looks>> = {
+  'borja.glb move_head': { ratio: 0.12, error: 0.004 },
 };
 
 const kilobytes = async (file: string) => Math.round((await stat(file)).size / 1024);
@@ -102,10 +107,14 @@ async function optimiseModel(name: string): Promise<void> {
       .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   } else {
     await keepRockApart(document, () => document.transform(dedup(), palette({ min: 2 })));
+    await document.transform(flatten(), join({ keepNamed: moves }), weld());
+    for (const node of document.getRoot().listNodes()) {
+      const own = looksOfPart[`${name} ${node.getName()}`];
+      for (const primitive of own ? (node.getMesh()?.listPrimitives() ?? []) : []) {
+        simplifyPrimitive(primitive, { simplifier: MeshoptSimplifier, ...own });
+      }
+    }
     await document.transform(
-      flatten(),
-      join({ keepNamed: moves }),
-      weld(),
       simplify({ simplifier: MeshoptSimplifier, ...(looksOf[name] ?? looks) }),
       prune(),
       textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 78 }),
