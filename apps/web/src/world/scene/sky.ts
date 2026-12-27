@@ -101,7 +101,6 @@ export function createSky(isBuilding: boolean): Sky {
     void main() {
       vec3 to = normalize(way);
       float height = max(to.y, 0.0);
-      vec2 round = normalize(to.xz + 1e-5);
       // The sea ends in the haze, and the sky starts from it: that is what hides the horizon
       vec3 colour = mix(mix(haze, low, smoothstep(0.0, 0.03, height)), high, smoothstep(0.0, 0.42, height));
 
@@ -125,10 +124,12 @@ export function createSky(isBuilding: boolean): Sky {
       // Round clouds that sit on the horizon: light above and shade below. What is seen of the
       // sky from the general view is mostly them
       {
-        float big = clouds(round * 6.2 + vec2(seconds * 0.004, 2.0), 0.2);
-        float middle = clouds(round * 22.0 + vec2(height * 68.0, -height * 54.0), 0.4 + seconds * 0.01);
-        float small = clouds(round * 68.0 + vec2(-height * 184.0, height * 142.0), 0.9);
-        float top = (0.014 + 0.125 * pow(clamp(big * 1.3 - 0.12, 0.0, 1.0), 1.45)) * mix(1.0, 1.4, cloud);
+        // Round the horizon as on a drum: a whole turn is a whole number of times the picture
+        float turn = atan(to.x, -to.z) * 5.093;
+        float big = cloudAt(vec2(turn + seconds * 0.006, 2.0));
+        float middle = cloudAt(vec2(turn * 4.0 + seconds * 0.01, height * 52.0));
+        float small = cloudAt(vec2(turn * 13.0, height * 165.0 + seconds * 0.02));
+        float top = (0.014 + 0.125 * pow(clamp(big * 1.9 - 0.45, 0.0, 1.0), 1.4)) * mix(1.0, 1.4, cloud);
         float inside = top * (0.62 + 0.56 * middle + 0.22 * small) - height;
         float shown = smoothstep(-0.004, 0.009, inside) * smoothstep(0.0, 0.006, height);
         float lit = clamp(height / max(top, 0.01) * 0.75 + (middle - 0.5) * 0.8 + (small - 0.5) * 0.42, 0.0, 1.0);

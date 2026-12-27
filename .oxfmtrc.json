@@ -9,6 +9,7 @@
   "ignorePatterns": [
     "**/routeTree.gen.ts",
     "**/generated/**",
+    "apps/web/public/world/*.json",
     "pnpm-lock.yaml",
     "skills-lock.json",
     "docs/sketch/**",

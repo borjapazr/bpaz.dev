@@ -31,6 +31,7 @@ export interface Mood {
   night: number;
   cloud: number;
   rain: number;
+  wind: number;
   /** Where the fog begins and where nothing else is seen, in metres. */
   fogNear: number;
   fogFar: number;
@@ -163,6 +164,7 @@ export function createMood(): Mood {
     night: 0,
     cloud: 0,
     rain: 0,
+    wind: 0.2,
     fogNear: 320,
     fogFar: 1150,
   };
@@ -181,7 +183,7 @@ export interface Moment extends Light, Weather {
 
 /** Repaints a mood for a moment. Noon with no clouds and midnight are what the site had before. */
 export function paintMood(mood: Mood, moment: Moment): void {
-  const { day, gold, pink, course, nightCourse, cloud, rain, mist, moon } = moment;
+  const { day, gold, pink, course, nightCourse, cloud, rain, mist, wind, moon } = moment;
   const dull = Math.max(smoothstep(0.55, 1, cloud) * 0.75, rain * 0.9, mist * 0.8) * day;
   for (const name of colourNames) {
     mood[name]
@@ -217,6 +219,7 @@ export function paintMood(mood: Mood, moment: Moment): void {
   mood.night = smoothstep(0.42, 0.05, day);
   mood.cloud = cloud;
   mood.rain = rain;
+  mood.wind = wind;
   mood.fogNear = mix(320, 60, mist);
   mood.fogFar = mix(1150, 420, mist) * (1 - rain * 0.25);
   // Low over the sea, where the general view can see it, from the left to the right of the night

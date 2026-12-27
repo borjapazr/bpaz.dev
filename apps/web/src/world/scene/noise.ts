@@ -63,6 +63,8 @@ export const noise = { value: createNoise() };
 /** For any shader that declares `uniform sampler2D noise`. Units are metres of the model. */
 export const readNoise = `uniform sampler2D noise;
   float round_(vec2 p) { return texture2D(noise, p * ${(1 / period).toFixed(5)}).g; }
+  // Always from the largest picture: where a turn ends and starts again there would be a line
+  float cloudAt(vec2 p) { return textureLod(noise, p * ${(1 / period).toFixed(5)}, 0.0).r; }
   // Two layers that slide over each other, so that clouds change shape while they go
   float clouds(vec2 p, float t) {
     float one = texture2D(noise, p * ${(1 / period).toFixed(5)} + t * vec2(0.0109, 0.0069)).r;

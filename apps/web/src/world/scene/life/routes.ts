@@ -1,0 +1,19 @@
+import { z } from 'zod';
+
+const points = z.array(z.number());
+
+/** Where everything that moves goes: `public/world/routes.json`. Points come in centimetres. */
+const routesSchema = z.object({
+  cars: z.array(z.object({ many: z.number(), speed: z.number(), points })),
+  bus: z.object({ stops: z.array(z.number()), points }),
+  trucks: z.object({ points }),
+  van: z.object({ points }),
+  boats: z.array(z.object({ kind: z.enum(['trawler', 'launch']), speed: z.number(), points })),
+});
+export type Routes = z.infer<typeof routesSchema>;
+
+export async function loadRoutes(): Promise<Routes> {
+  const response = await fetch('/world/routes.json');
+  if (!response.ok) throw new Error(`No routes: ${response.status}`);
+  return routesSchema.parse(await response.json());
+}
