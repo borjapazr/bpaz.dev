@@ -74,6 +74,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Performance
 
+- **Slow is not the same as late.** Each frame moved at most a tenth of a second, so that a stall was not a jump. On a slow machine every frame is late, and a turn of one second took five. One stall is a pause; two in a row are how that machine is, and `pace.step` lets the time go on.
+
 - **A journey that runs out of time is a visitor that waits.** CI has no graphics card, and one journey was always at the edge of its ninety seconds. The easy answer was more seconds. The good one was to ask what a slow machine was doing: drawing without a pause while anything changed, and never listening. Leaving it a breath between drawings made the page thirteen times faster, for everybody who has one.
 
 - **Do not ask a million triangles where the mouse is.** A map with the height of everything, made once while the pieces arrive, answers in microseconds: what is pointed at, what is hidden behind what, and where the ground is. Asking the triangles took a whole frame.
