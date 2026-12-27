@@ -166,6 +166,13 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
+  // And another one that is not pressed: it is typed
+  const oldCode =
+    'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
+  // eslint-disable-next-line no-await-in-loop
+  for (const key of oldCode.split(' ')) await page.keyboard.press(key);
+  await expect(page.getByText(/^\+30 vidas/)).toBeVisible();
+  await expect(page.getByText(/^Cuaderno de secretos: 2 de/)).toBeVisible();
 });
 
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
