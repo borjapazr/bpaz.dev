@@ -244,6 +244,7 @@ const both = (view: CameraView, farther: number): Views => ({
 export const secretViews: Readonly<Record<SecretId, Views>> = {
   letters: both({ x: -4, y: 11, z: -55, distance: 36, azimuth: -0.2, elevation: 0.16 }, 2.1),
   copita: both({ x: 37, y: 4.8, z: 0.4, distance: 8.5, azimuth: -0.3, elevation: 0.24 }, 1),
+  mauro: both({ x: 37.8, y: 5.7, z: -13.4, distance: 9.4, azimuth: -0.5, elevation: 0.25 }, 1.5),
   bikes: both({ x: -22.4, y: 4.6, z: 20.8, distance: 10.5, azimuth: 0.35, elevation: 0.3 }, 1.5),
   // There is a street of Vigo in front of the stone: from farther, it is seen over the roofs
   stone: {
@@ -259,6 +260,7 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
   octopus: both({ x: -71, y: 2, z: 16, distance: 32, azimuth: -0.9, elevation: 0.2 }, 1.6),
   nautilus: both({ x: -63.5, y: 1, z: 20, distance: 36, azimuth: -0.42, elevation: 0.2 }, 1.7),
   bottle: both({ x: -45.5, y: 0.2, z: -5, distance: 7, azimuth: -0.9, elevation: 0.34 }, 1.5),
+  swords: both({ x: 37.7, y: 5.5, z: -13, distance: 7.6, azimuth: -0.42, elevation: 0.16 }, 1.6),
   saucer: both({ x: 64, y: 8, z: 1, distance: 25, azimuth: -0.4, elevation: 0.12 }, 1.7),
   // The moon is low, to the northeast, and the antenna is looking at it too
   moon: {

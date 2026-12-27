@@ -187,6 +187,64 @@ function takeOff(studio: Studio, loud: number): void {
   chain(burst(studio, 'pink', { at: at + 1.4, lasts: 4.2 }), rises, air, studio.out);
 }
 
+/** A ball on cement: short, low and with some air inside. */
+function bounce(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.005;
+  const skin = new OscillatorNode(studio.context, { frequency: 150 });
+  skin.frequency.setValueAtTime(178, at);
+  skin.frequency.exponentialRampToValueAtTime(92, at + 0.07);
+  const body = gainOf(studio, 0);
+  shape(body.gain, at, [
+    [0.003, loud * 0.8],
+    [0.13, 0.0001],
+  ]);
+  skin.start(at);
+  skin.stop(at + 0.15);
+  chain(skin, body, studio.out);
+  const slap = gainOf(studio, 0);
+  shape(slap.gain, at, [
+    [0.002, loud * 0.35],
+    [0.035, 0.0001],
+  ]);
+  chain(
+    burst(studio, 'white', { at, lasts: 0.04 }),
+    filterOf(studio, 'bandpass', 900, 0.9),
+    slap,
+    studio.out,
+  );
+}
+
+/** Two swords of light: a crack, and the hum that they leave. */
+function clash(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.005;
+  const crack = gainOf(studio, 0);
+  shape(crack.gain, at, [
+    [0.004, loud * 0.8],
+    [0.09, loud * 0.3],
+    [0.42, 0.0001],
+  ]);
+  const spark = filterOf(studio, 'bandpass', 2400, 1.2);
+  spark.frequency.setValueAtTime(4200, at);
+  spark.frequency.exponentialRampToValueAtTime(700, at + 0.35);
+  chain(burst(studio, 'white', { at, lasts: 0.45 }), spark, crack, studio.out);
+  for (const [frequency, much] of [
+    [92, 0.5],
+    [138.6, 0.28],
+  ] as const) {
+    const hum = new OscillatorNode(studio.context, { type: 'sawtooth', frequency });
+    hum.frequency.setValueAtTime(frequency * 1.6, at);
+    hum.frequency.exponentialRampToValueAtTime(frequency, at + 0.3);
+    const voice = gainOf(studio, 0);
+    shape(voice.gain, at, [
+      [0.02, loud * much],
+      [0.7, 0.0001],
+    ]);
+    hum.start(at);
+    hum.stop(at + 0.75);
+    chain(hum, filterOf(studio, 'lowpass', 620), voice, studio.out);
+  }
+}
+
 /** What is heard once, when it happens. */
 export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
   stone: dropStone,
@@ -195,4 +253,6 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
   firework: explode,
   tractor: goAtEightyEight,
   takeOff,
+  bounce,
+  clash,
 };

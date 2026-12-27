@@ -4,6 +4,7 @@ import { z } from 'zod';
 export const secretIds = [
   'letters',
   'copita',
+  'mauro',
   'bikes',
   'stone',
   'tractor',
@@ -12,6 +13,7 @@ export const secretIds = [
   'octopus',
   'nautilus',
   'bottle',
+  'swords',
   'saucer',
   'moon',
   'lights',

@@ -20,10 +20,12 @@ interface Asked {
 
 /** At what time each secret comes out, if it is not always there. */
 export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
+  mauro: 'midday',
   whale: 'midday',
   dolphins: 'midday',
   octopus: 'midday',
   nautilus: 'midday',
+  swords: 'night',
   saucer: 'night',
   moon: 'night',
   lights: 'night',
