@@ -13,6 +13,8 @@ interface WorldCardProps {
   readonly children: ReactNode;
   /** What stays in sight when the card is folded. */
   readonly footer?: ReactNode;
+  /** As high as what it says, and not the whole side of the screen. */
+  readonly isShort?: boolean;
 }
 
 const swipe = 28;
@@ -28,6 +30,7 @@ export function WorldCard({
   onFold,
   children,
   footer = null,
+  isShort = false,
 }: WorldCardProps) {
   const { controls } = useSiteText().world;
   const from = useRef<number | null>(null);
@@ -46,6 +49,7 @@ export function WorldCard({
       className={styles['card']}
       data-folded={isFolded}
       data-footer={footer !== null}
+      data-short={isShort}
     >
       <header
         onPointerDown={({ pointerType, clientY }) => {

@@ -1,3 +1,4 @@
+import { guidedTour } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
@@ -31,6 +32,15 @@ export function AboutPage() {
         <p>{about.team}</p>
 
         <h2>{about.way}</h2>
+        <p>
+          <Link
+            to="/$locale/world/{-$place}"
+            params={{ locale, place: 'vigo' }}
+            search={{ tour: guidedTour }}
+          >
+            {about.walk}
+          </Link>
+        </p>
         <ol className={styles['stages']}>
           {about.stages.map((stage) => (
             <li key={stage.title} data-spot={stage.shows} data-current={stage.current ?? false}>

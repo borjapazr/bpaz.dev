@@ -1,0 +1,55 @@
+.more {
+  clear: both;
+  margin-block: 2px 14px;
+}
+
+.more summary {
+  width: fit-content;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.more[open] summary {
+  margin-block-end: 12px;
+}
+
+.ways {
+  display: grid;
+  gap: 10px;
+  margin-block: 18px 6px;
+}
+
+.ways :is(a, button) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 11px 15px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  text-decoration: none;
+  background: none;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+.ways > :first-child {
+  color: var(--paper-raised);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.ways :is(a, button):not(:first-child):hover {
+  background: var(--line);
+}
+
+.ways svg {
+  transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.ways a:hover svg {
+  transform: translateX(3px);
+}

@@ -1,12 +1,20 @@
-import { type ArticleSummary, placeTexts, tours } from '@bpaz/content';
 import {
+  type ArticleSummary,
+  firstStop,
+  placeTexts,
+  type VisitStep,
+  type VisitStop,
+  visitStops,
+  visitTexts,
+} from '@bpaz/content';
+import {
+  guidedTour,
   type MomentOfDay,
   type PlaceId,
   placeIds,
   type WeatherId,
-  writeTour,
 } from '@bpaz/contracts';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
@@ -26,6 +34,8 @@ import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { Credential } from './Credential.tsx';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
+import { visitMemory } from './memories.ts';
+import { useMemory } from './memory.ts';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
 import { SecretsNotebook } from './SecretsNotebook.tsx';
 import { goalOf, type Sight } from './sight.ts';
@@ -34,6 +44,8 @@ import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
 import { useOldCode } from './use-old-code.ts';
 import { useSecrets } from './use-secrets.ts';
+import { VisitBar } from './VisitBar.tsx';
+import { EndOfVisit, Invitation, StopText } from './VisitText.tsx';
 import { WorldCard } from './WorldCard.tsx';
 
 import styles from './WorldPage.module.css';
@@ -44,6 +56,9 @@ interface WorldPageProps {
   readonly articles: readonly ArticleSummary[];
   /** The stops of the tour that the visitor is following, if there is one. */
   readonly tour: readonly PlaceId[] | null;
+  /** The stop of the guided visit where they are. */
+  readonly visit: VisitStep | null;
+  readonly isVisitOver: boolean;
   /** A sky that somebody has asked for in the address. */
   readonly moment: MomentOfDay | undefined;
   readonly weather: WeatherId | undefined;
@@ -56,7 +71,15 @@ const hourOf = (theme: Theme) => (theme === 'dark' ? 23 : 13);
  * The world, with its text. The text is in the HTML from the start; the 3D arrives on top of it,
  * by layers, and nothing is lost if it never does.
  */
-export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageProps) {
+export function WorldPage({
+  sight,
+  articles,
+  tour,
+  visit,
+  isVisitOver,
+  moment,
+  weather,
+}: WorldPageProps) {
   const locale = useLocale();
   const navigate = useNavigate();
   const { world: text } = useSiteText();
@@ -76,12 +99,19 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
   const [sky, setSky] = useState<SkyNow | null>(null);
   const builders = useRef<BuildersHandle>(null);
   const plate = useRef<NamePlateHandle>(null);
-  const [visit, setVisit] = useState(0);
+  /** How many times the map has been built. Each one needs a new canvas. */
+  const [builds, setBuilds] = useState(0);
+  /** Where they left the guided visit, to look at something else. */
+  const [paused, setPaused] = useState<VisitStop | null>(null);
+  const isHydrated = useHydrated();
+  const wasOffered = useMemory(visitMemory).length > 0;
+  const isInvited = isHydrated && !wasOffered && !sight && !isVisitOver;
   const [wasBuilt, setWasBuilt] = useState(false);
 
   const open = useCallback(
     (id: PlaceId | undefined) => {
       setIsFolded(false);
+      if (visit) setPaused(visit.place);
       void navigate({
         to: '/$locale/world/{-$place}',
         params: id ? { locale, place: id } : wholeMap(locale),
@@ -89,7 +119,7 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
         resetScroll: false,
       });
     },
-    [locale, navigate],
+    [locale, navigate, visit],
   );
   const read = useCallback(
     (slug: string | null) => {
@@ -122,7 +152,7 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
     let left = false;
     const letters = farewell.take();
     const { dataset } = document.documentElement;
-    const isAgain = visit > 0;
+    const isAgain = builds > 0;
     const isBuilt = !isAgain && (wanted.current !== null || !entranceMemory.isDue());
     if (isBuilt) delete dataset['entrance'];
     else {
@@ -215,10 +245,12 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
       delete dataset['entrance'];
       stageCover.set(false);
     };
-  }, [afloat, visit]);
+  }, [afloat, builds]);
 
   useEffect(() => {
     wanted.current = sight;
+    // Who has already gone somewhere knows how this works
+    if (sight) visitMemory.add('offered');
     world.current?.goTo(goalOf(sight, afloat));
   }, [afloat, sight]);
 
@@ -230,6 +262,20 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
     [],
   );
 
+  const guided = visitTexts[locale];
+  const note = (
+    <p className="note" aria-live="polite">
+      {state === 'failed' ? text.failed : null}
+      {state === 'loading' || state === 'ready' ? text.loading(percent) : null}
+      {state === 'complete' ? (
+        <>
+          <span className={styles['withMouse']}>{text.hint}</span>
+          <span className={styles['withFinger']}>{text.hintTouch}</span>
+        </>
+      ) : null}
+    </p>
+  );
+  const isShort = isInvited || isVisitOver || visit !== null;
   const isHere = state === 'ready' || state === 'complete';
   useEffect(() => {
     if (!isHere || (!moment && !weather)) return;
@@ -238,6 +284,14 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
       ...(weather ? { weather } : {}),
     });
   }, [isHere, moment, weather]);
+
+  const isGuided = visit !== null;
+  const wasGuided = useRef(false);
+  useEffect(() => {
+    // The visit chooses the hour of each stop. After it, the map goes back to the one that it is
+    if (wasGuided.current && !isGuided) world.current?.chooseSky({ hour: null, weather: null });
+    wasGuided.current = isGuided;
+  }, [isGuided]);
 
   useEffect(() => {
     // Who asks for a dark page here is asking for the night, and the other way round
@@ -286,7 +340,7 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
       data-view="stage"
     >
       <canvas
-        key={visit}
+        key={builds}
         ref={canvas}
         className={styles['canvas']}
         tabIndex={0}
@@ -325,61 +379,72 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
       </div>
       <WorldCard
         ref={card}
-        title={sight ? titleOf(sight, locale) : text.title}
+        title={isVisitOver ? guided.end.title : sight ? titleOf(sight, locale) : text.title}
         isFolded={isFolded}
         onFold={setIsFolded}
-        footer={place && tour?.includes(place) ? <TourBar stops={tour} place={place} /> : null}
+        isShort={isShort}
+        footer={
+          visit ? (
+            <VisitBar step={visit} />
+          ) : place && tour?.includes(place) ? (
+            <TourBar stops={tour} place={place} />
+          ) : null
+        }
       >
-        {sight ? (
+        {visit ? (
+          <StopText stop={visit.place} />
+        ) : isVisitOver ? (
+          <EndOfVisit />
+        ) : sight ? (
           <SightText sight={sight} />
         ) : (
           <>
             <p>{text.lead}</p>
-            <p className="note" aria-live="polite">
-              {state === 'failed' ? text.failed : null}
-              {state === 'loading' || state === 'ready' ? text.loading(percent) : null}
-              {state === 'complete' ? (
-                <>
-                  <span className={styles['withMouse']}>{text.hint}</span>
-                  <span className={styles['withFinger']}>{text.hintTouch}</span>
-                </>
-              ) : null}
-            </p>
-            <nav aria-label={text.tour.name} className={styles['tours']}>
-              {(['career', 'best'] as const).map((name) => (
+            {isInvited ? null : note}
+            {isInvited ? (
+              <Invitation
+                onAnswer={() => {
+                  visitMemory.add('offered');
+                }}
+              />
+            ) : (
+              <nav aria-label={guided.name} className={styles['tours']}>
                 <Link
-                  key={name}
                   to="/$locale/world/{-$place}"
-                  params={{ locale, place: tours[name][0] }}
-                  search={{ tour: writeTour(tours[name]) }}
+                  params={{ locale, place: paused ?? firstStop }}
+                  search={{ tour: guidedTour }}
                   resetScroll={false}
-                >
-                  {text.tour[name]}
-                  <LineIcon name="arrow" />
-                </Link>
-              ))}
-              {state === 'complete' ? (
-                <button
-                  type="button"
                   onClick={() => {
-                    setState('loading');
-                    setVisit((before) => before + 1);
+                    setPaused(null);
                   }}
                 >
-                  {text.entrance.again}
-                  <LineIcon name="again" />
-                </button>
-              ) : null}
-            </nav>
+                  {paused ? guided.resume : guided.again(visitStops.length)}
+                  <LineIcon name="arrow" />
+                </Link>
+                {state === 'complete' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setState('loading');
+                      setBuilds((before) => before + 1);
+                    }}
+                  >
+                    {text.entrance.again}
+                    <LineIcon name="again" />
+                  </button>
+                ) : null}
+              </nav>
+            )}
+            {isInvited ? note : null}
           </>
         )}
-        {sight ? null : (
+        {sight || isShort ? null : (
           <>
             <Credential />
             <SecretsNotebook found={found} />
           </>
         )}
-        {articles.length > 0 ? (
+        {articles.length > 0 && !isShort ? (
           <nav aria-label={text.buoys.title} className={styles['places']}>
             <h2>{text.buoys.title}</h2>
             <ul>
@@ -399,37 +464,39 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
             </ul>
           </nav>
         ) : null}
-        <nav aria-label={text.places} className={styles['places']}>
-          <h2>{text.places}</h2>
-          <ul>
-            <li>
-              <Link
-                to="/$locale/world/{-$place}"
-                params={wholeMap(locale)}
-                search={{}}
-                activeOptions={{ exact: true }}
-                resetScroll={false}
-                onClick={() => {
-                  world.current?.goToOverview();
-                }}
-              >
-                {text.overview}
-              </Link>
-            </li>
-            {placeIds.map((id) => (
-              <li key={id}>
+        {isShort ? null : (
+          <nav aria-label={text.places} className={styles['places']}>
+            <h2>{text.places}</h2>
+            <ul>
+              <li>
                 <Link
                   to="/$locale/world/{-$place}"
-                  params={{ locale, place: id }}
+                  params={wholeMap(locale)}
                   search={{}}
+                  activeOptions={{ exact: true }}
                   resetScroll={false}
+                  onClick={() => {
+                    world.current?.goToOverview();
+                  }}
                 >
-                  {placeTexts[locale][id].name}
+                  {text.overview}
                 </Link>
               </li>
-            ))}
-          </ul>
-        </nav>
+              {placeIds.map((id) => (
+                <li key={id}>
+                  <Link
+                    to="/$locale/world/{-$place}"
+                    params={{ locale, place: id }}
+                    search={{}}
+                    resetScroll={false}
+                  >
+                    {placeTexts[locale][id].name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </WorldCard>
     </div>
   );

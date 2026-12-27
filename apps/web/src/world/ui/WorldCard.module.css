@@ -34,6 +34,16 @@
   height: calc(var(--folded) + 58px);
 }
 
+/* In the guided visit there is little to read and a lot to look at */
+.card[data-short='true'] {
+  height: auto;
+  max-height: calc(100svh - var(--bar-room) - 42px);
+}
+
+.card[data-short='true'][data-folded='true'] .body {
+  display: none;
+}
+
 .card header {
   display: flex;
   flex: none;
@@ -137,6 +147,11 @@
     width: auto;
     height: var(--card-height);
     border-radius: 14px;
+  }
+
+  .card[data-short='true'] {
+    height: auto;
+    max-height: min(var(--card-height), 58svh);
   }
 
   :global(html[data-entrance='playing']) .card {

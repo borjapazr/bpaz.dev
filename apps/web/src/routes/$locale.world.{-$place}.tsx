@@ -1,7 +1,9 @@
-import { listArticles, placeTexts, siteTexts } from '@bpaz/content';
+import { listArticles, placeTexts, siteTexts, visitStepAt } from '@bpaz/content';
 import {
   type FestivalId,
   festivalIdSchema,
+  finishedTour,
+  guidedTour,
   type MomentOfDay,
   momentSchema,
   placeIdSchema,
@@ -22,6 +24,7 @@ interface WorldSearch {
   article?: string;
   /** A festival of the year, on its day. */
   festival?: FestivalId;
+  /** `guided`, `finished`, or the stops of one that somebody has made. */
   tour?: string;
   moment?: MomentOfDay;
   weather?: WeatherId;
@@ -77,22 +80,27 @@ function World() {
   const articles = Route.useLoaderData();
   // The page was written without knowing what comes after the `?`: the first drawing has to agree
   const { article, festival, tour, moment, weather } = useHydrated() ? search : {};
+  const visit = tour === guidedTour ? visitStepAt(place) : null;
+  const isGuided = visit !== null;
   const sight = useMemo(
     () =>
       sightOf(
         place,
         articles.find(({ slug }) => slug === article),
         festival,
+        isGuided,
       ),
-    [place, articles, article, festival],
+    [place, articles, article, festival, isGuided],
   );
   return (
     <WorldPage
       sight={sight}
       articles={articles}
       tour={readTour(tour)}
-      moment={moment}
-      weather={weather}
+      visit={visit}
+      isVisitOver={tour === finishedTour && !place}
+      moment={moment ?? visit?.moment}
+      weather={weather ?? (visit ? 'clear' : undefined)}
     />
   );
 }

@@ -2,6 +2,7 @@ import { surfaceWith } from '@bpaz/contracts';
 import { expect, test } from '@playwright/test';
 
 import { answerWith, askJen, openJen } from './ask-jen.ts';
+import { comesBack } from './known-visitor.ts';
 
 test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
   const heavy: string[] = [];
@@ -84,9 +85,7 @@ test('whoever asks for less movement finds the map already built', async ({ page
 
 test('the world opens, and each place has its address (NAV-08)', async ({ page, browserName }) => {
   test.slow();
-  await page.addInitScript(() => {
-    localStorage.setItem('entrance', 'seen');
-  });
+  await comesBack(page);
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
@@ -107,9 +106,7 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
 // Apart from the one above: with no graphics card, each thing that moves the map takes seconds
 test('the map is steered by hand, and so is its sky', async ({ page }) => {
   test.slow();
-  await page.addInitScript(() => {
-    localStorage.setItem('entrance', 'seen');
-  });
+  await comesBack(page);
   await page.goto('/es/mundo');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
 
@@ -171,6 +168,7 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
 
 test('an old code, typed on the map, is a secret too (LIF-06)', async ({ page }) => {
   test.slow();
+  await comesBack(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/mundo');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
@@ -287,6 +285,39 @@ test('Jen draws a tour, and the visitor follows it (AST-06, NAV-12)', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santiago');
   await page.getByRole('link', { name: 'Dejar la ruta' }).click();
   await expect(page).toHaveURL(/\/es\/mundo\/santiago$/);
+});
+
+test('the guided visit is offered once, goes round the map and has an end (NAV-13)', async ({
+  page,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const title = page.getByRole('heading', { level: 1 });
+  await page.goto('/es/mundo');
+  await page.getByRole('link', { name: 'Empezar la visita' }).click();
+  await expect(page).toHaveURL(/\/es\/mundo\/frades\?tour=guided$/);
+  await expect(page.getByText('De aquí soy, 1 de 4')).toBeVisible();
+
+  await test.step('from one chapter to another, without going through everything', async () => {
+    await page.getByRole('link', { name: 'Ir a «Para perderse»' }).click();
+    await expect(title).toHaveText('El castro');
+  });
+  await test.step('to the last stop, and there it ends', async () => {
+    for (const stop of ['El furancho', 'La antena', 'La verbena', 'A Coruña']) {
+      // eslint-disable-next-line no-await-in-loop
+      await page.getByRole('link', { name: 'Siguiente' }).click();
+      // eslint-disable-next-line no-await-in-loop
+      await expect(title).toHaveText(stop);
+    }
+    await page.getByRole('link', { name: 'Terminar' }).click();
+    await expect(title).toHaveText('Y ahora, a tu aire');
+  });
+  await test.step('after it, the map is as always, with a button to start again', async () => {
+    await page.getByRole('link', { name: 'Explorar el mapa' }).click();
+    await expect(page).toHaveURL(/\/es\/mundo$/);
+    await expect(page.getByRole('link', { name: 'Visita guiada, en 14 paradas' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Empezar la visita' })).toHaveCount(0);
+  });
 });
 
 test('every page is also Markdown, for whoever asks (AGT-01)', async ({ request }) => {
