@@ -88,6 +88,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Looks
 
+- **A sign does not light its own wall.** With light all around it, the neon of LP45 was pink on pink. What lies flat on a wall gives to the street, and the wall stays dark.
+- **One number that is not a number puts out a whole square.** A triangle with no area looked nowhere, and nine metres around it were black. It looked like a decision. The tool refuses now to write a picture with one of those.
+
+- **Look at it at the hour at which it will be seen.** In December it is night until nine, and the map has the real hour: most visitors of a morning would find the worst light of the day. Windows shone and lit nothing. The sketch had already learnt that night lights are a texture, and it had been left behind.
+
 - **Read each card while you look at its place.** The one of the cornfield said that it grows with the calendar, and on 27 December the corn was half grown. A text is a promise: the map keeps it, or the text changes.
 
 - **Take the pictures of the README yourself, and look at them as somebody who has never been here.** Three faults that had been there for days came out at once: a phone with a long screen lost the lighthouse, the map stood on the bar, and the tree of lights was white.

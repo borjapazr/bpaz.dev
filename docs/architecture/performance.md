@@ -47,7 +47,7 @@ The last two stages only exist on the page of the world. Order, weight and the w
 1. **Straight to the screen.** No intermediate buffers and no effects over the whole image. See [0003](decisions/0003-webgl2-without-post-processing.md).
 2. **Light per vertex.** With models like these it looks the same and costs a fraction.
 3. **One shadow map, drawn once.** The sun only moves when the theme changes.
-4. **Night is not more lights.** Windows glow by themselves.
+4. **Night is not more lights.** Windows glow by themselves, and what they light around them is one picture, seen from above: see below.
 5. **Everything that does not move is merged** by layer and material. Trees and grass are instances.
 6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn.
 7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
@@ -56,6 +56,8 @@ The last two stages only exist on the page of the world. Order, weight and the w
 ## Light that costs nothing
 
 Blender works out, once, how much sky each point of the map sees. The website only multiplies by that number: `scene/baked-light.ts`. It is what makes houses touch the ground, and a frame costs the same as before. See [0019](decisions/0019-models-as-code-and-baked-light.md).
+
+**The lamps work in the same way.** `tools/world/src/light-streets.ts` looks for everything that shines in the pieces, some fifteen thousand lights, and draws once what each one gives to the ground: a lantern all around, and a window or a sign only to what it has in front. The website reads that picture, 15 KB, wherever something is: streets, walls, cars and people. At night a frame of the general view goes from 4.0 to 4.4 ms at Retina resolution, and by day nothing is read. A new street lamp in a piece lights its street by itself.
 
 The same goes for the shore: a small picture says how far each spot of the sea is from land, and the water gets lighter and breaks in foam with one more reading.
 
