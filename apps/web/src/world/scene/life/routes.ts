@@ -9,6 +9,8 @@ const routesSchema = z.object({
   trucks: z.object({ points }),
   van: z.object({ points }),
   boats: z.array(z.object({ kind: z.enum(['trawler', 'launch']), speed: z.number(), points })),
+  /** Each one goes round and round, in the order of the models of `people.glb`. */
+  people: z.array(z.object({ speed: z.number(), points })),
 });
 export type Routes = z.infer<typeof routesSchema>;
 

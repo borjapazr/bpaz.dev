@@ -83,9 +83,10 @@ Straight lines joined by constant radius curves, 23 % maximum slope, complete ro
 
 ## What moves
 
-It comes last, when the map is complete, and weighs 65 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
+It comes last, when the map is complete, and weighs some 110 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
 
 - **43 cars, two trucks, a van and the line 1 bus.** Each one goes on the right, gives way to the shape of the roundabouts and keeps its distance with whoever is in front, from any route. The bus stops at Frades, Plexus, Vigo, Ordes and Arteixo, in the order of a career. At night they have lights.
+- **Six neighbours who walk**: two on the promenade of A Coruña, and one in the Obradoiro, in the Alameda of Ordes, in the square of Vigo and along the road of Frades. When it rains they open their umbrellas and walk faster.
 - **Four boats** that come from the open sea, enter the ría and leave. Their routes were measured in the sketch to keep clear of buoys, rafts, islands and piers.
 - **Whale, dolphins, octopus and Nautilus**, one at a time and with turns: see [The sea](experience.md#the-sea). Off the beach of the lighthouse there is a bottle.
 - **At night**, now and then: a saucer over the meadow of Frades, a bike across the moon, seven lights on the footbridge of the lighthouse and a goblin with a red hat. See [Secrets](experience.md#secrets).
