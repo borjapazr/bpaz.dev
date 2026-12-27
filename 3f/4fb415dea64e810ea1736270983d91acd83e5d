@@ -1,0 +1,79 @@
+apps/web/e2e/ask-jen.ts
+  s_92ffe1b6ef2284::t_29c18fd84ce234 1-20
+apps/web/e2e/journeys.spec.ts
+  s_92ffe1b6ef2284::t_1cd4739a6b73ec 3-4,28-29,33-49,122,124
+apps/web/e2e/pages.spec.ts
+  s_92ffe1b6ef2284::t_78cb2d30d769d0 2-11,19,31-37
+apps/web/src/assistant/ui/AskField.module.css
+  s_92ffe1b6ef2284::t_234248c238f979 1-69
+apps/web/src/assistant/ui/AskField.tsx
+  s_92ffe1b6ef2284::t_739d8304c6c250 1-49
+apps/web/src/assistant/ui/AssistantBar.module.css
+  s_92ffe1b6ef2284::t_a8e1a0a37ed7ae 6,11,17,26,30,34,36,42-43,46-58,65-68,70-95,108-113,115-117,119,121-124,126,128,130,132-134,137-139,142-144,147-150,153,155-193
+apps/web/src/assistant/ui/AssistantBar.tsx
+  s_92ffe1b6ef2284::t_e304d0d69ac960 1-3,7-10,12-14,18,20,24-37,39-47,49-51,55-57,59-60,62-66,69-80,82-83,85-98,100,102-108,110-136
+apps/web/src/assistant/ui/ConversationPanel.module.css
+  s_92ffe1b6ef2284::t_7e0718bd0dcea8 1-237
+apps/web/src/assistant/ui/ConversationPanel.tsx
+  s_92ffe1b6ef2284::t_845f62e4bbed53 1-164
+apps/web/src/assistant/ui/Magpie.module.css
+  s_92ffe1b6ef2284::t_a8b89b1b8eb38e 1-93
+apps/web/src/assistant/ui/Magpie.tsx
+  s_92ffe1b6ef2284::t_5d17f0a9fc83b1 1-6,8,10,15,26,37,43-47,50,54
+apps/web/src/assistant/ui/above-the-keyboard.ts
+  s_92ffe1b6ef2284::t_ae596ef0bce4ba 1-20
+apps/web/src/assistant/ui/on-phone.ts
+  s_92ffe1b6ef2284::t_32e2d78de9f807 1-6
+apps/web/src/assistant/ui/use-conversation.ts
+  s_92ffe1b6ef2284::t_102fb2b3fb9a26 1-61
+apps/web/src/assistant/ui/use-leaving.ts
+  s_92ffe1b6ef2284::t_6099fc011e79d9 1-29
+apps/web/src/home/ui/HomePage.module.css
+  s_92ffe1b6ef2284::t_379caeb28c006f 65-69,179
+apps/web/src/home/ui/HomePage.tsx
+  s_92ffe1b6ef2284::t_e366e614c4a297 21-28
+apps/web/src/shared/styles/global.css
+  s_92ffe1b6ef2284::t_9499e75ae15c47 16-17,56,91,144
+apps/web/src/shared/ui/BrushLink.module.css
+  s_92ffe1b6ef2284::t_14fc8659e31ac3 102-133
+apps/web/src/shared/ui/LineIcon.module.css
+  s_92ffe1b6ef2284::t_6ddb985660f088 1-10
+apps/web/src/shared/ui/LineIcon.tsx
+  s_92ffe1b6ef2284::t_603f6420050dad 1-22
+apps/web/src/shared/ui/PenStroke.module.css
+  s_92ffe1b6ef2284::t_0fe9de7dc075d2 1-30
+apps/web/src/shared/ui/PenStroke.tsx
+  s_92ffe1b6ef2284::t_33ac6425cfdd95 1-15
+apps/web/src/world/ui/WorldPage.module.css
+  s_92ffe1b6ef2284::t_5f9a1df8c047e0 24,93,106,110-123
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_bb6355e7e64c43 101-106
+docs/architecture/assistant.md
+  s_92ffe1b6ef2284::t_ba14ad01bc261f 13-18
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_306cea7e1d761c 73-74
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_51bdf426373eaf 51-61
+docs/product/requirements/assistant.md
+  s_92ffe1b6ef2284::t_a27d7bc2a05a2b 11-24
+docs/product/requirements/website.md
+  s_92ffe1b6ef2284::t_02605a927c538b 30-31
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_82d11abc7b7fd4 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3f4fb415dea64e810ea1736270983d91acd83e5d",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
