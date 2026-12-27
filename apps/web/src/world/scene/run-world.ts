@@ -133,6 +133,9 @@ export interface World {
   stop(): void;
 }
 
+/** Somebody comes to see him: he does not make them wait. */
+const isHim = (what: Goal | undefined) =>
+  what !== undefined && 'place' in what && what.place === 'borja';
 const dayOf = (what: Goal | undefined) => (what && 'festival' in what ? what.festival : null);
 
 const nothing = () => {};
@@ -324,7 +327,10 @@ export function runWorld({
   const ground = createHeightMap(groundArea);
   const tops = createHeightMap(groundArea);
   const halo = createHalo(ground);
+  let isAtPlace = goal !== undefined;
+  let isBorjaWanted = isHim(goal);
   let hearing: Hearing | null = null;
+  let borja: Borja | null = null;
   const onScreen = new Vector3();
   const secrets = createSecrets({
     ground,
@@ -332,6 +338,8 @@ export function runWorld({
     dust,
     calm,
     hearing: () => hearing,
+    borja: () => borja,
+    isBorjaWanted: () => isBorjaWanted,
     eye: () => camera.position,
     isSeen({ x, y, z }) {
       const { x: across, y: down, z: away } = onScreen.set(x, y, z).project(camera);
@@ -342,7 +350,6 @@ export function runWorld({
     onSecret,
   });
   scene.add(halo.group, dust.cloud, fireworks.sky);
-  let isAtPlace = goal !== undefined;
   const pointing = createPointing({
     canvas,
     camera,
@@ -365,7 +372,6 @@ export function runWorld({
   /** What is only there by day, or by night. */
   const timed: { group: Group; only: Layer['only'] }[] = [];
   let copita: ReturnType<typeof createCopita> | null = null;
-  let borja: Borja | null = null;
   let lp45: Lp45 | null = null;
 
   /** Who lives on the map, and comes when it is complete. */
@@ -396,6 +402,7 @@ export function runWorld({
     isOverwhelmed: () => pace.overwhelmed,
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
     bringToys: (isRoadFree, isStill) => secrets.bringToys(isRoadFree, isStill),
+    bringBrothers: (isStill) => secrets.bringBrothers(isStill),
     bringNight: () => secrets.bringNight(),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
@@ -711,6 +718,7 @@ export function runWorld({
     goTo(next) {
       if (entrance) finishEntrance();
       isAtPlace = next !== undefined;
+      isBorjaWanted = isHim(next);
       inhabitants?.goToDay(dayOf(next));
       secrets.summon(next && 'secret' in next ? next.secret : null);
       if (next) {
@@ -723,6 +731,7 @@ export function runWorld({
     },
     goToOverview() {
       isAtPlace = false;
+      isBorjaWanted = false;
       inhabitants?.goToDay(null);
       secrets.summon(null);
       before = null;

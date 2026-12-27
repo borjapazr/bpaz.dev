@@ -16,6 +16,17 @@ export const secrets: SecretTexts['en'] = {
     how: 'She runs around me in the square of Frades. Press her as she goes by, and she jumps.',
     says: ['Look at her. This is Copita. She never stops.'],
   },
+  mauro: {
+    name: 'Mauro',
+    riddle:
+      'I have a brother. Some days he plays with me, some days he is up to something, and some days he is not there.',
+    how: 'In Frades, by day and if it is not raining. He may be at the hoop with me, behind me in the square or with the hose of the stable. He is not always there.',
+    says: [
+      'Mauro, Borja’s brother. He says that he is winning.',
+      'Mauro, Borja’s brother. Borja has not noticed yet.',
+      'Mauro has found the hose. I would step back a little.',
+    ],
+  },
   bikes: {
     name: 'Four bikes',
     riddle: 'Somebody left four bikes lying next to the hillfort.',
@@ -75,6 +86,15 @@ export const secrets: SecretTexts['en'] = {
       'There is another note inside: “Three months waiting for a code review. Castaway.”',
       'There is another note inside: “404: island not found.”',
       'There is another note inside: “It works on my island.”',
+    ],
+  },
+  swords: {
+    name: 'A duel of brothers',
+    riddle: 'Some nights, two lights argue under the hoop.',
+    how: 'At night and with no rain, on the court of Frades. They are two pipes from the workshop and a lot of imagination. Either of them will do.',
+    says: [
+      'No, he is not his father. He is his brother.',
+      'A long time ago, in a village far, far away. Or tonight, in Frades.',
     ],
   },
   saucer: {

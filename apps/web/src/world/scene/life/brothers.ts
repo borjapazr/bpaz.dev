@@ -1,0 +1,411 @@
+import { DoubleSide, Group, Mesh, MeshLambertMaterial, Object3D, type Vector3 } from 'three';
+
+import { type Point3, turnTowards } from '../../domain/camera.ts';
+import {
+  borjaPlace,
+  dareAt,
+  hosePlace,
+  isForBoth,
+  isTimeFor,
+  type Outside,
+  type Plan,
+  placeOf,
+  planFor,
+  runsHome,
+  wayHome,
+} from '../../domain/life/brothers.ts';
+import { boutTakes, clashAt, clashes, fencerAt, flashAt, wristAt } from '../../domain/life/duel.ts';
+import {
+  ballAt,
+  ballRadius,
+  type Brother,
+  court,
+  playerAt,
+  roundTakes,
+  tall,
+} from '../../domain/life/game.ts';
+import { handOf, type Pose, type Stance } from '../../domain/life/pose.ts';
+import { add } from '../../domain/vector.ts';
+import type { Borja } from '../borja.ts';
+import { extendMaterial } from '../extend-material.ts';
+import { createFigure } from '../figure.ts';
+import { streetLight } from '../street-light.ts';
+import { roundToy, type Toy, toyWhile } from '../toys.ts';
+import { createHose, createWater } from './hose.ts';
+import { type Moving, shapeOf } from './moving.ts';
+import { createShade } from './shade.ts';
+import { createSpot, createSword } from './swords.ts';
+
+/** Seconds of a plan before he thinks of something else. */
+const patience = { least: 90, most: 210 } as const;
+/** From farther than this, nobody notices who comes or goes. */
+const tooFarToSee = 75;
+const swordColours: Readonly<Record<Brother, string>> = { mauro: '#ff4b3a', borja: '#5b9bff' };
+
+export type BrotherSecret = 'mauro' | 'swords';
+
+interface Options {
+  readonly borja: () => Borja | null;
+  readonly eye: () => Vector3;
+  /** Whether a point is on the screen, with nothing of the page over it. */
+  readonly isSeen: (at: Point3) => boolean;
+  /** Whether somebody has come to see Borja: then he is at home. */
+  readonly isWanted: () => boolean;
+  readonly isStill: boolean;
+  readonly onFound: (who: BrotherSecret, saying: number) => void;
+  readonly onSound: (what: 'bounce' | 'clash', at: Point3, strength: number) => void;
+  /** Something has left in a hurry. */
+  readonly onHurry: (at: Point3) => void;
+}
+
+export interface Brothers extends Moving {
+  readonly toys: readonly Toy[];
+  /** Somebody has come only to see this. Null when they have gone. */
+  summon(who: BrotherSecret | null): void;
+}
+
+const standing: Pose = {
+  left: [0.14, 0, 0.22, 0.06],
+  right: [0.14, 0, 0.22, 0.06],
+  crouch: 0,
+  lean: 0,
+  yaw: 0,
+  pitch: 0,
+};
+const running: Pose = { ...standing, crouch: 0.16, lean: 0.24 };
+
+/** With the ball under his arm, or without it, and his arms at the pace of his legs. */
+function runningAt(stride: number): Pose {
+  const swing = Math.sin(stride) * 0.75;
+  return { ...running, left: [0.2, -swing, 1.35, 0.25], right: [0.2, swing, 1.35, 0.25] };
+}
+
+/** Somebody who runs to the square, at so many metres from the court. */
+function runner(far: number): Stance {
+  const { x, y, z, turn } = wayHome.at(Math.max(0, far));
+  const stride = (far / 1.5) * Math.PI * 2;
+  return {
+    x,
+    y,
+    z,
+    up: Math.abs(Math.sin(stride)) * 0.05,
+    turn: turn + Math.PI / 2,
+    stride,
+    effort: 1.25,
+    pose: runningAt(stride),
+  };
+}
+
+function onCourt(stance: Stance): Stance {
+  return { ...stance, x: court.x + stance.x, y: court.y, z: court.z + stance.z };
+}
+const pointOnCourt = (point: Point3): Point3 => add(court, point);
+
+/**
+ * Mauro, who is not always there. Some days he plays with Borja, others he makes horns behind his head or
+ * has found the hose, and on clear nights they both have a sword. Nobody sees them change of plans.
+ */
+export function createBrothers(
+  file: Group,
+  { borja, eye, isSeen, isWanted, isStill, onFound, onSound, onHurry }: Options,
+): Brothers {
+  const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  extendMaterial(skin, [streetLight]);
+  const ball = new Mesh(shapeOf(file, 'move_ball'), skin);
+  const horns = new Mesh(shapeOf(file, 'move_horns'), skin);
+  const swords = {
+    mauro: createSword(file, swordColours.mauro),
+    borja: createSword(file, swordColours.borja),
+  };
+  const [fingers, others] = [
+    file.getObjectByName('move_fingers-left'),
+    file.getObjectByName('move_fingers-right'),
+  ];
+  for (const name of ['move_ball', 'move_horns', 'move_hilt'])
+    file.getObjectByName(name)?.removeFromParent();
+  file.traverse((one) => {
+    if (one instanceof Mesh) one.material = skin;
+  });
+  const figure = createFigure(file);
+  const mauro = new Group();
+  mauro.scale.setScalar(tall.mauro);
+  mauro.add(file);
+  if (fingers) figure.hands.left.attach(fingers);
+  if (others) figure.hands.right.attach(others);
+  figure.hands.right.add(horns);
+  horns.rotation.x = Math.PI;
+  figure.hands.right.add(swords.mauro.group);
+
+  const shades = createShade(2, 0.8, 0.62);
+  const shadePlace = new Object3D();
+  const pools = { mauro: createSpot(2.6, true), borja: createSpot(2.6, true) };
+  for (const who of ['mauro', 'borja'] as const)
+    pools[who].uniforms.tint.value.set(swordColours[who]);
+  const sparks = createSpot(1.5, false);
+  sparks.uniforms.tint.value.set('#fff3d0');
+  const water = createWater();
+  const hose = createHose();
+
+  let outside: Outside = { night: 0, rain: 0 };
+  let plan: Plan = 'away';
+  let called: BrotherSecret | null = null;
+  let since = 0;
+  let left = 0;
+  let isFirst = true;
+  let isRunningHome = false;
+  let visits = 0;
+  let aims = 0;
+  let own: Stance | null = null;
+
+  const isNoticed = (at: Point3 | null): boolean => {
+    if (!at) return false;
+    const { x, y, z } = eye();
+    return Math.hypot(at.x - x, at.y - y, at.z - z) < tooFarToSee && isSeen(at);
+  };
+  const wanted = (): Plan | null => {
+    if (called === 'mauro') return 'game';
+    return called === 'swords' && isTimeFor('duel', outside) ? 'duel' : null;
+  };
+
+  function begin(next: Plan): void {
+    plan = next;
+    since = 0;
+    isRunningHome = false;
+    left = patience.least + Math.random() * (patience.most - patience.least);
+    const isAway = plan === 'away';
+    mauro.visible = !isAway;
+    ball.visible = plan === 'game';
+    horns.visible = plan === 'horns';
+    if (others) others.visible = !horns.visible;
+    hose.visible = plan === 'hose';
+    water.mesh.visible = plan === 'hose' && !isStill;
+    for (const who of ['mauro', 'borja'] as const) {
+      swords[who].group.visible = plan === 'duel';
+      pools[who].mesh.visible = plan === 'duel';
+    }
+    sparks.mesh.visible = false;
+    shades.visible = !isAway;
+    own = null;
+    if (!isForBoth(plan)) borja()?.join(null);
+  }
+
+  function put(stance: Stance): void {
+    own = stance;
+    const { x, y, z, up, turn, pose, stride, effort } = stance;
+    mauro.position.set(x, y + up, z);
+    mauro.rotation.y = turn;
+    figure.take(pose, stride, effort);
+    figure.head.rotation.set(-pose.pitch, pose.yaw, 0);
+    shadePlace.position.set(x, y, z);
+    shadePlace.scale.setScalar(Math.max(0.35, 1 - up * 0.6));
+    shadePlace.updateMatrix();
+    shades.setMatrixAt(0, shadePlace.matrix);
+    // The other one has his own
+    shadePlace.scale.setScalar(0.0001);
+    shadePlace.updateMatrix();
+    shades.setMatrixAt(1, shadePlace.matrix);
+    shades.instanceMatrix.needsUpdate = true;
+  }
+
+  function play(): void {
+    const time = since % roundTakes;
+    put(onCourt(playerAt('mauro', time)));
+    borja()?.join(onCourt(playerAt('borja', time)));
+    const at = pointOnCourt(ballAt(time));
+    const before = ballAt(Math.max(0, time - 1 / 60)).y;
+    const [now, soon] = [ballAt(time).y, ballAt(time + 1 / 60).y];
+    ball.position.set(at.x, at.y, at.z);
+    ball.rotation.set(since * 5.2, since * 1.3, 0);
+    if (now <= before && soon > now && now < ballRadius + 0.05) onSound('bounce', at, 0.7);
+  }
+
+  function fight(elapsed: number): void {
+    const time = since % boutTakes;
+    for (const who of ['mauro', 'borja'] as const) {
+      const stance = onCourt(fencerAt(who, time));
+      if (who === 'mauro') put(stance);
+      else borja()?.join(stance);
+      swords[who].group.rotation.x = Math.PI / 2 + wristAt(who, time);
+      swords[who].power.value = 0.92 + Math.sin(since * 47 + (who === 'mauro' ? 0 : 2)) * 0.08;
+      const pool = pools[who];
+      pool.mesh.position.set(stance.x, court.y + 0.02, stance.z);
+      pool.uniforms.power.value = 0.42 * swords[who].power.value;
+    }
+    const flash = flashAt(time);
+    sparks.mesh.visible = flash > 0.01;
+    sparks.uniforms.power.value = flash * (0.85 + Math.random() * 0.15);
+    const at = pointOnCourt(clashAt(time));
+    sparks.mesh.position.set(at.x, at.y, at.z);
+    sparks.mesh.rotation.z += elapsed * 9;
+    if (clashes.some((clash) => time >= clash && time - elapsed < clash)) onSound('clash', at, 0.8);
+  }
+
+  /** Behind his brother, on his toes, with two fingers that somebody will see in the picture. */
+  function tease(seconds: number): void {
+    const dare = isStill ? 1 : dareAt(since);
+    const { x, y, z, turn } = borjaPlace;
+    const [back, aside] = [0.34 + (1 - dare) * 0.1, 0.08 + dare * 0.09];
+    const wiggles = Math.sin(seconds * 7) * 0.05 * dare;
+    put({
+      x: x - Math.sin(turn) * back + Math.cos(turn) * aside,
+      y,
+      z: z - Math.cos(turn) * back - Math.sin(turn) * aside,
+      up: 0.11 * dare,
+      turn: turn - 0.12 * dare,
+      stride: 0,
+      effort: 0,
+      pose: {
+        left: [0.22, 0.25, 0.5, 0.2],
+        right: [
+          0.4 * (1 - dare) - 0.24 * dare + wiggles,
+          0.3 + 2.75 * dare,
+          1.6 * (1 - dare) + 0.08,
+          0,
+        ],
+        crouch: 0.95 * (1 - dare),
+        lean: 0.35 * (1 - dare) + 0.05,
+        yaw: -0.15,
+        pitch: 0.05 + wiggles,
+      },
+    });
+  }
+
+  function spray(elapsed: number, seconds: number): void {
+    const { x, z } = eye();
+    // Towards whoever looks, as far as the wall behind him lets him turn
+    const towards = Math.atan2(x - hosePlace.x, z - hosePlace.z);
+    const wish = Math.max(-1.15, Math.min(1.15, Math.atan2(Math.sin(towards), Math.cos(towards))));
+    aims += turnTowards(aims, wish) * (1 - Math.exp(-elapsed * 2.2));
+    const sways = Math.sin(seconds * 1.1) * 0.22;
+    const stance: Stance = {
+      ...hosePlace,
+      up: 0,
+      turn: aims + sways,
+      stride: 0,
+      effort: 0,
+      pose: {
+        left: [0.15, 0.95, 0.75, 0.65],
+        right: [0.1, 1.05, 0.62, 0.35],
+        crouch: 0.22,
+        lean: -0.06,
+        yaw: 0,
+        pitch: 0.12,
+      },
+    };
+    put(stance);
+    if (!isStill) {
+      const from = handOf(stance, 'right', tall.mauro);
+      water.move(add(from, { x: 0, y: 0.05, z: 0 }), stance.turn, seconds, hosePlace.y);
+    }
+  }
+
+  /** Somebody has come to see Borja, and he was playing: both of them run to the square. */
+  function runHome(): void {
+    const metres = since * runsHome.speed;
+    borja()?.join(runner(metres));
+    put(runner(metres - runsHome.behind));
+    if (metres > wayHome.length) begin('horns');
+  }
+
+  /** What they were doing cannot go on, and somebody is looking: they leave in a cloud of dust. */
+  function hurry(next: Plan): void {
+    const from = placeOf[plan];
+    if (from) onHurry({ ...from, y: from.y - 0.7 });
+    begin(next);
+  }
+
+  function think(): void {
+    const isBusy = borja()?.beside !== null;
+    const asked = wanted();
+    if (asked) {
+      if (plan !== asked && !isBusy) hurry(asked);
+      return;
+    }
+    if (isRunningHome) return;
+    if (!isTimeFor(plan, outside)) {
+      const next = planFor(outside, Math.random(), isWanted());
+      if (isNoticed(placeOf[plan])) hurry('away');
+      else if (!isBusy || !isForBoth(next)) begin(next);
+      return;
+    }
+    if (isWanted() && isForBoth(plan)) {
+      since = 0;
+      isRunningHome = true;
+      for (const who of ['mauro', 'borja'] as const) {
+        swords[who].group.visible = false;
+        pools[who].mesh.visible = false;
+      }
+      sparks.mesh.visible = false;
+      ball.visible = false;
+      return;
+    }
+    if (since < left && !isFirst) return;
+    const next = planFor(outside, Math.random(), isWanted());
+    if (isBusy && isForBoth(next)) return;
+    if (!isFirst && (isNoticed(placeOf[plan]) || isNoticed(placeOf[next]))) return;
+    // Borja cannot vanish either
+    if (!isFirst && isForBoth(plan) !== isForBoth(next) && isNoticed(placeOf.horns)) return;
+    isFirst = false;
+    begin(next);
+  }
+
+  begin('away');
+  /** The other sword goes in the hand of whoever has it. */
+  let isArmed = false;
+
+  const everything: Object3D[] = [
+    mauro,
+    ball,
+    shades,
+    hose,
+    water.mesh,
+    sparks.mesh,
+    pools.mauro.mesh,
+    pools.borja.mesh,
+  ];
+  const sayingOf: Readonly<Record<Plan, number>> = { game: 0, horns: 1, hose: 2, duel: 0, away: 0 };
+  const found = () => {
+    if (plan === 'duel') onFound('swords', visits++);
+    else onFound('mauro', sayingOf[plan]);
+  };
+  return {
+    objects: everything,
+    toys: [
+      toyWhile(
+        () => own !== null,
+        roundToy(() => (own ? { ...own, y: own.y + own.up + 0.75 } : borjaPlace), 0.55, found),
+      ),
+      toyWhile(
+        () => ball.visible,
+        roundToy(() => ball.position, 0.25, found),
+      ),
+      // By night his brother is a knight too
+      toyWhile(
+        () => plan === 'duel' && !isRunningHome,
+        roundToy(() => borja()?.group.position ?? borjaPlace, 0.9, found),
+      ),
+    ],
+    summon(who) {
+      called = who;
+    },
+    paint({ night, rain }) {
+      outside = { night, rain };
+    },
+    move(elapsed, seconds) {
+      if (!isArmed) {
+        const hands = borja()?.hands;
+        if (hands) {
+          hands.right.add(swords.borja.group);
+          isArmed = true;
+        }
+      }
+      since += elapsed;
+      think();
+      if (isRunningHome) runHome();
+      else if (plan === 'game') play();
+      else if (plan === 'duel') fight(elapsed);
+      else if (plan === 'horns') tease(seconds);
+      else if (plan === 'hose') spray(elapsed, seconds);
+    },
+  };
+}

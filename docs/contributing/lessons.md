@@ -167,6 +167,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Life
 
+- **Say where they are and what they hold, and the rest comes on its own.** A round of basketball is thirty marks on the floor, with a second and a pose each. How they run, where each hand is and how high the ball bounces is worked out from there, so a test can ask if the ball goes through the ring, and if the swords touch. _They did not: two people with their right hand forward miss each other by a palm. A search of thirty-six pairs of angles found the ones that meet._
+- **Nobody can be in two places.** Borja plays at the hoop and says hello in his square. There is one Borja: he goes from one to the other when nobody is looking, and runs when somebody comes to see him.
 - **A character is on the map for who comes to see them.** Borja goes for a walk, but only when nobody is near, and he hurries back if somebody arrives. Whoever presses his name must never find an empty square.
 - **One body that bends is lighter than nine poses.** The herd was nine cows baked in place, 110 KB. Two of them that bend their necks in the shader, 43, and they are alive.
 - **Going back from farther is not a view for a phone.** The stone that rocks was seen from eleven metres on a computer. Half as far again, for a phone, was the inside of a building of Vigo. And on the computer it was behind the bar, because its ground is lower than the one beside it. Now eight cameras are tried in one go and somebody looks at the eight.

@@ -16,6 +16,17 @@ export const secrets: SecretTexts['es'] = {
     how: 'Da vueltas a mi alrededor en la plaza de Frades. Púlsala cuando pase y salta.',
     says: ['Mírala. Esta es Copita. No para quieta.'],
   },
+  mauro: {
+    name: 'Mauro',
+    riddle:
+      'Tengo un hermano. Unos días juega conmigo, otros hace de las suyas y otros no aparece.',
+    how: 'En Frades, de día y si no llueve. Puede estar en la canasta conmigo, detrás de mí en la plaza o con la manguera del establo. No siempre está.',
+    says: [
+      'Mauro, el hermano de Borja. Dice que va ganando.',
+      'Mauro, el hermano de Borja. Borja todavía no se ha enterado.',
+      'Mauro ha encontrado la manguera. Yo me apartaría un poco.',
+    ],
+  },
   bikes: {
     name: 'Cuatro bicis',
     riddle: 'Al lado del castro alguien dejó cuatro bicis tiradas.',
@@ -75,6 +86,15 @@ export const secrets: SecretTexts['es'] = {
       'Dentro hay otro papel: «Llevo tres meses esperando un code review. Náufrago.»',
       'Dentro hay otro papel: «404: isla no encontrada.»',
       'Dentro hay otro papel: «Funciona en mi isla.»',
+    ],
+  },
+  swords: {
+    name: 'Duelo de hermanos',
+    riddle: 'Algunas noches, dos luces discuten debajo de la canasta.',
+    how: 'De noche y sin lluvia, en la cancha de Frades. Son dos tubos del taller y mucha imaginación. Vale cualquiera de los dos.',
+    says: [
+      'No, no es su padre. Es su hermano.',
+      'Hace mucho tiempo, en una aldea muy, muy lejana. O esta noche, en Frades.',
     ],
   },
   saucer: {

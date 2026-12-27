@@ -23,8 +23,8 @@ const total = (from: number, to?: number) =>
 
 /** What moves on its own, which comes when the map is complete. */
 const moving = ['boats', 'buoys', 'herd', 'people', 'vehicles'];
-/** Who lives in the sea and who comes at night, now and then. */
-const hidden = ['night', 'sea-life', 'toys'];
+/** Who lives in the sea, who comes at night, and Mauro, who is not always there. */
+const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 
 /** The corn is always there: it is part of the fields, that go with the year. */
 const seasonal = festivalIds.filter((id) => id !== 'corn');
@@ -47,7 +47,7 @@ describe('the layers of the world', () => {
   });
 
   it('and by what the map hides', () => {
-    expect(hidden.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(190);
+    expect(hidden.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(260);
   });
 
   it('and each festival is a small file of its own (LIF-02)', () => {

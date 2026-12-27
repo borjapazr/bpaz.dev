@@ -39,6 +39,7 @@ interface Options {
   readonly isOverwhelmed: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
   readonly bringToys: (isRoadFree: () => boolean, isStill: boolean) => Promise<Moving>;
+  readonly bringBrothers: (isStill: boolean) => Promise<Moving>;
   readonly bringNight: () => Promise<Moving>;
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
@@ -83,6 +84,7 @@ export function createInhabitants({
   isOverwhelmed,
   bringCreatures,
   bringToys,
+  bringBrothers,
   bringNight,
   prepare,
   onArrival,
@@ -96,6 +98,7 @@ export function createInhabitants({
   let life: Life | null = null;
   let creatures: Moving | null = null;
   let toys: Moving | null = null;
+  let brothers: Moving | null = null;
   let night: Moving | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
@@ -128,7 +131,7 @@ export function createInhabitants({
   }
 
   const isStraightFree = () => life?.isRoadFree(straight.x, straight.z, straight.radius) ?? true;
-  const everybody = () => [sea, fields, cows, life, creatures, toys, night, celebrated];
+  const everybody = () => [sea, fields, cows, life, creatures, toys, brothers, night, celebrated];
   const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
 
   async function celebrate(): Promise<void> {
@@ -190,6 +193,10 @@ export function createInhabitants({
       void bring('its toys', async () => {
         toys = await ready(bringToys(isStraightFree, isStill));
         settle(toys);
+      });
+      void bring('his brother', async () => {
+        brothers = await ready(bringBrothers(isStill));
+        settle(brothers);
       });
       void celebrate();
       if (isStill) return;

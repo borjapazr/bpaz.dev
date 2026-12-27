@@ -91,6 +91,8 @@ const moments = {
   firework: 420,
   tractor: 150,
   takeOff: 160,
+  bounce: 45,
+  clash: 70,
 } as const;
 export type MomentId = keyof typeof moments;
 

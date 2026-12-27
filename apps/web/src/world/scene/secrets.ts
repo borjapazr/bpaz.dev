@@ -5,11 +5,13 @@ import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import type { NightGuestId } from '../domain/life/night.ts';
 import type { CreatureId } from '../domain/life/sea-creatures.ts';
+import type { Borja } from './borja.ts';
 import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
 import type { Hearing } from './hearing.ts';
 import { createLetters, type Letters } from './letters.ts';
 import { createBikes } from './life/bikes.ts';
+import { type Brothers, createBrothers } from './life/brothers.ts';
 import type { Life } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
 import { createNight, type Night } from './life/night.ts';
@@ -25,6 +27,9 @@ interface Options {
   readonly dust: Dust;
   readonly calm: boolean;
   readonly hearing: () => Hearing | null;
+  readonly borja: () => Borja | null;
+  /** Whether somebody has come to see him. */
+  readonly isBorjaWanted: () => boolean;
   /** From where the visitor looks. */
   readonly eye: () => Vector3;
   /** Whether a point is on the screen, with nothing of the page over it. */
@@ -41,6 +46,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringCreatures(boatsIn: Life['boatsIn'], isStill: boolean): Promise<Moving>;
   /** What can be played with at any time: the bikes, the tractor and the stone. */
   bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
+  /** Mauro, who is not always there. */
+  bringBrothers(isStill: boolean): Promise<Moving>;
   /** What only happens when it is dark. */
   bringNight(): Promise<Moving>;
   /** Somebody comes only to see this one: it does not make them wait. Null when they have gone. */
@@ -53,6 +60,9 @@ const isInTheSea = (secret: SecretId): secret is CreatureId => inTheSea.has(secr
 const atNight = new Set<SecretId>(['saucer', 'moon', 'lights', 'trasno']);
 const isAtNight = (secret: SecretId): secret is NightGuestId | 'trasno' => atNight.has(secret);
 
+const ofBrothers = new Set<SecretId>(['mauro', 'swords']);
+const isOfBrothers = (secret: SecretId): secret is 'mauro' | 'swords' => ofBrothers.has(secret);
+
 const still = { picture: false, shadows: false };
 
 /** What the map hides: things that answer when they are pressed, and that nobody announces. */
@@ -62,6 +72,8 @@ export function createSecrets({
   dust,
   calm,
   hearing,
+  borja,
+  isBorjaWanted,
   eye,
   isSeen,
   onSecret,
@@ -70,11 +82,13 @@ export function createSecrets({
   let letters: Letters | null = null;
   let creatures: SeaCreatures | null = null;
   let night: Night | null = null;
+  let brothers: Brothers | null = null;
   let called: SecretId | null = null;
   /** The ones that are still on their way will know when they arrive. */
   function tellThem(): void {
     creatures?.summon(called && isInTheSea(called) ? called : null);
     night?.summon(called && isAtNight(called) ? called : null);
+    brothers?.summon(called && isOfBrothers(called) ? called : null);
   }
   return {
     find: (from, way) => toys.find(from, way),
@@ -151,6 +165,23 @@ export function createSecrets({
           for (const one of all) one.move(elapsed, seconds);
         },
       };
+    },
+    async bringBrothers(isStill) {
+      brothers = createBrothers(await loadModel('mauro'), {
+        borja,
+        eye,
+        isSeen,
+        isWanted: isBorjaWanted,
+        isStill,
+        onFound: onSecret,
+        onSound: (what, at, strength) => hearing()?.once(what, at, strength),
+        onHurry(at) {
+          dust.raise(at, 0.5);
+        },
+      });
+      toys.add(...brothers.toys);
+      tellThem();
+      return brothers;
     },
     async bringNight() {
       const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);

@@ -1,21 +1,19 @@
 import { borjaWalk } from '@bpaz/map-data';
-import { DoubleSide, Group, Mesh, MeshLambertMaterial, type Object3D, Vector3 } from 'three';
+import { Group, Vector3 } from 'three';
 
 import { turnTowards } from '../domain/camera.ts';
+import { borjaPlace as spot } from '../domain/life/brothers.ts';
+import { tall } from '../domain/life/game.ts';
 import { glanceAt, handUp } from '../domain/life/greeting.ts';
 import { createWalk, type Outing } from '../domain/life/outing.ts';
+import type { Pose, Stance } from '../domain/life/pose.ts';
 import type { OnRoute } from '../domain/life/route.ts';
 import { smoothRoute } from '../domain/life/smooth-route.ts';
-import { type Extension, extendMaterial } from './extend-material.ts';
-import { hinge } from './life/hinge.ts';
-import { shapeOf } from './life/moving.ts';
+import { createFigure, type Figure } from './figure.ts';
 import { createShade } from './life/shade.ts';
 import type { Mood } from './moods.ts';
-import { streetLight } from './street-light.ts';
 
-/** Where he stands: in his square, looking at the way in. */
-const spot = { x: 36.6, y: 4.61, z: 0.1, turn: -0.3 } as const;
-const size = 1.35;
+const size = tall.borja;
 const eyes = 0.8 * size;
 /** From here on somebody has come to see him, and from there on they have gone. */
 const comesNear = 17;
@@ -31,80 +29,12 @@ export interface Borja {
   readonly group: Group;
   /** Where she has to be to go with him. Null when he is in his place. */
   readonly beside: OnRoute | null;
+  readonly hands: Figure['hands'];
+  /** What he is doing with his brother, and where. Null when he is on his own. */
+  join(stance: Stance | null): void;
   paint(mood: Mood): void;
   /** True when his shadow has to be drawn again: he has just left, or has just come back. */
   live(elapsed: number, seconds: number, eye: Vector3, canLeave: boolean): boolean;
-}
-
-/** An arm that hangs from its shoulder and bends at its elbow, in short sleeves or in the raincoat. */
-function createArm(parts: Group, side: 'left' | 'right') {
-  const way = side === 'left' ? 1 : -1;
-  const shoulder = hinge(parts, [way * 0.128, 0.603, 0], `move_arm-${side}`);
-  const elbow = new Group();
-  elbow.position.set(0, -0.155, 0);
-  shoulder.add(elbow);
-  const inShirt = shoulder.children.filter((one) => one !== elbow);
-  const inCoat: Object3D[] = [];
-  for (const [joint, name, clothes] of [
-    [elbow, 'forearm', inShirt],
-    [shoulder, 'sleeve', inCoat],
-    [elbow, 'cuff', inCoat],
-  ] as const) {
-    const part = parts.getObjectByName(`move_${name}-${side}`);
-    if (!part) continue;
-    joint.attach(part);
-    clothes.push(part);
-  }
-  return {
-    wear(raincoat: boolean): void {
-      for (const part of inShirt) part.visible = !raincoat;
-      for (const part of inCoat) part.visible = raincoat;
-    },
-    /** Away from the body, forward, and how much the elbow bends forward and inwards. */
-    put(away: number, forward: number, bend: number, inwards: number): void {
-      shoulder.rotation.set(-forward, 0, way * away);
-      elbow.rotation.set(-bend, 0, -way * inwards);
-    },
-  };
-}
-
-/**
- * Both legs are one piece, modelled standing. They bend at the hip and at the knee, each one on its side
- * of the middle: the trousers stretch a bit where they meet, as trousers do.
- */
-function createLegs(parts: Group) {
-  const steps = { value: new Vector3() };
-  const walking: Extension = {
-    name: 'walking-legs',
-    uniforms: { steps },
-    vertexHead: `uniform vec3 steps;
-      vec3 swing(vec3 at, float height, float angle) {
-        float c = cos(angle); float s = sin(angle); float y = at.y - height;
-        return vec3(at.x, height + y * c - at.z * s, y * s + at.z * c);
-      }`,
-    vertexBody: `{
-      float side = position.x > 0.0 ? 1.0 : -1.0;
-      float own = smoothstep(0.44, 0.3, position.y) * smoothstep(0.0, 0.03, abs(position.x));
-      float knee = side > 0.0 ? steps.y : steps.z;
-      vec3 shin = swing(position, 0.2, knee * smoothstep(0.24, 0.16, position.y));
-      transformed = swing(shin, 0.4, -steps.x * side * own);
-    }`,
-  };
-  const standing = parts.getObjectByName('move_body');
-  const shape = shapeOf(parts, 'move_body');
-  standing?.removeFromParent();
-  const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
-  extendMaterial(skin, [walking, streetLight]);
-  parts.add(new Mesh(shape, skin));
-  return (phase: number, effort: number): void => {
-    // A knee bends while its leg goes forward
-    const [left, right] = [Math.cos(phase), -Math.cos(phase)].map((ahead) => Math.max(0, ahead));
-    steps.value.set(
-      Math.sin(phase) * 0.52 * effort,
-      (left ?? 0) * 0.85 * effort,
-      (right ?? 0) * 0.85 * effort,
-    );
-  };
 }
 
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
@@ -114,11 +44,8 @@ const mix = (from: number, to: number, amount: number) => from + (to - from) * a
  * round the fountain, and when it rains he stays, in a yellow raincoat.
  */
 export function createBorja(parts: Group): Borja {
-  const part = (name: string): Object3D => parts.getObjectByName(name) ?? new Group();
-  const step = createLegs(parts);
-  const head = hinge(parts, [0, 0.672, 0], 'move_head');
-  const [shirt, coat] = [part('move_shirt'), part('move_coat')];
-  const [left, right] = [createArm(parts, 'left'), createArm(parts, 'right')];
+  const figure = createFigure(parts);
+  const { head } = figure;
   const shade = createShade(1, 0.62, 0.5);
   shade.visible = false;
   const group = new Group();
@@ -139,33 +66,48 @@ export function createBorja(parts: Group): Borja {
   let near = 0;
   let turned = 0;
   let facing: number = spot.turn;
-
-  function dress(raincoat: boolean): void {
-    coat.visible = raincoat;
-    shirt.visible = !raincoat;
-    left.wear(raincoat);
-    right.wear(raincoat);
-  }
+  let together: Stance | null = null;
 
   function pose(up: number, seconds: number, phase: number, effort: number): void {
     const swing = Math.sin(phase) * 0.42;
-    step(phase, effort);
-    left.put(
-      mix(0.3, 0.12, effort),
-      mix(-0.2, -swing, effort),
-      mix(0.62, 0.3, effort),
-      mix(0.62, 0.05, effort),
-    );
-    right.put(
-      mix(0.12, 2.42, up),
-      mix(0.04 + swing * effort, 0.12, up),
-      mix(0.2, 0.18, up),
-      mix(0.03, -0.42 + Math.sin(seconds * 9) * 0.34, up),
-    );
+    const own: Pose = {
+      left: [
+        mix(0.3, 0.12, effort),
+        mix(-0.2, -swing, effort),
+        mix(0.62, 0.3, effort),
+        mix(0.62, 0.05, effort),
+      ],
+      right: [
+        mix(0.12, 2.42, up),
+        mix(0.04 + swing * effort, 0.12, up),
+        mix(0.2, 0.18, up),
+        mix(0.03, -0.42 + Math.sin(seconds * 9) * 0.34, up),
+      ],
+      crouch: 0,
+      lean: 0,
+      yaw: 0,
+      pitch: 0,
+    };
+    figure.take(own, phase, effort);
     // Nobody is as still as a post
     parts.scale.y = 1 + Math.sin(seconds * 1.7) * 0.003;
     parts.rotation.z = Math.sin(seconds * 0.6) * 0.008 + Math.cos(phase) * 0.022 * effort;
-    parts.position.y = Math.abs(Math.sin(phase)) * -0.012 * effort;
+  }
+
+  /** What he does with his brother comes said, from the feet to where he looks. */
+  function perform({ x, y, z, up, turn, pose: said, stride: phase, effort }: Stance): void {
+    group.position.set(x, y + up, z);
+    group.rotation.y = turn;
+    place.set(x, y + eyes, z);
+    figure.take(said, phase, effort);
+    parts.scale.y = 1;
+    parts.rotation.z = 0;
+    head.rotation.set(-said.pitch, said.yaw, 0);
+    // The shade stays on the ground when he jumps
+    shade.position.y = -up / size;
+    facing = turn;
+    turned = 0;
+    beside = null;
   }
 
   /** The shadow of the map is not drawn again at each step: on his way he takes his own. */
@@ -195,7 +137,7 @@ export function createBorja(parts: Group): Borja {
     };
   }
 
-  dress(false);
+  figure.wear(false);
   pose(0, 0, 0, 0);
   parts.traverse((one) => {
     one.castShadow = true;
@@ -203,14 +145,31 @@ export function createBorja(parts: Group): Borja {
   });
   return {
     group,
+    hands: figure.hands,
     get beside() {
       return beside;
     },
+    join(stance) {
+      if (!stance && together) {
+        // Back in his place, and with nobody waiting for his hand to go up
+        group.position.set(spot.x, spot.y, spot.z);
+        place.set(spot.x, spot.y + eyes, spot.z);
+        shade.position.y = 0;
+        near = 0;
+      }
+      together = stance;
+    },
     paint({ rain }) {
       isRaining = rain > getsWet;
-      dress(isRaining);
+      figure.wear(isRaining);
     },
     live(elapsed, seconds, eye, canLeave) {
+      if (together) {
+        perform(together);
+        if (wasOut) return false;
+        changeShadow(true);
+        return true;
+      }
       const away = eye.distanceTo(place);
       const outing = walk.advance(elapsed, away < goesAway || isRaining, canLeave);
       const { metres, effort, isOut } = outing;
