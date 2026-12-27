@@ -1,0 +1,23 @@
+packages/content/src/places/en.ts
+  s_92ffe1b6ef2284::t_0dc8a6bc9731eb 10
+packages/content/src/places/es.ts
+  s_92ffe1b6ef2284::t_afa9de9c1f6421 10
+packages/content/src/places/gl.ts
+  s_92ffe1b6ef2284::t_78ebc1fc23aa08 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "32e195409e7a55c7a0ee3a6df2cf41190a6e330c",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
