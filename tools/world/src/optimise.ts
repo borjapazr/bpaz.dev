@@ -55,6 +55,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'samain.glb': { ratio: 0.35, error: 0.004 },
   // Neighbours who walk, and are never seen from closer than a few metres
   'people.glb': { ratio: 0.14, error: 0.014 },
+  // Her tufts are what is seen of her
+  'copita.glb': { ratio: 0.6, error: 0.006 },
   // The two brothers, who are seen from closer than anybody
   'borja.glb': { ratio: 0.26, error: 0.005 },
   'mauro.glb': { ratio: 0.24, error: 0.004 },

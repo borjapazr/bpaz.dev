@@ -10,6 +10,16 @@ import {
 } from 'three';
 
 import { turnTowards } from '../domain/camera.ts';
+import {
+  earRoot,
+  jointOf,
+  legs,
+  neck,
+  shoulderedBy,
+  sitting,
+  strideOf,
+  tailRoot,
+} from '../domain/life/dog.ts';
 import { runAndRest } from '../domain/run-and-rest.ts';
 import { hinge } from './life/hinge.ts';
 
@@ -17,17 +27,6 @@ const size = 0.82;
 const speed = 2.5;
 const stride = 1.05;
 const wag = 13;
-
-/**
- * How far ahead each leg goes, in parts of a stride: a gallop, the front ones and then the back ones.
- * And its hip, as in `art/pieces/copita.py`.
- */
-const legs = [
-  { name: 'move_leg-front-left', ahead: 0, hip: [-0.074, 0.33, 0.2] },
-  { name: 'move_leg-front-right', ahead: 0.1, hip: [0.074, 0.33, 0.2] },
-  { name: 'move_leg-back-left', ahead: 0.52, hip: [-0.074, 0.33, -0.22] },
-  { name: 'move_leg-back-right', ahead: 0.62, hip: [0.074, 0.33, -0.22] },
-] as const;
 
 /** The shadow of the map is not drawn again for her. She brings her own: a dark spot that fades. */
 function createShadow(): Mesh {
@@ -41,9 +40,14 @@ function createShadow(): Mesh {
     new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
   );
   shadow.scale.set(0.3, 1, 0.56);
-  shadow.position.y = 0.03;
+  shadow.position.y = 0.022;
   return shadow;
 }
+
+const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
+
+/** Over her own shadow, or it would paint her paws. */
+const onTheGround = 0.02;
 
 /** Two jumps, when somebody touches her. */
 const hop = { lasts: 0.38, times: 2, height: 0.34 } as const;
@@ -66,10 +70,22 @@ export interface Copita {
 
 /** Copita: always running, except when she comes back to see if Borja is still there. */
 export function createCopita(parts: Group): Copita {
-  // Round her own middle: from the neck, her collar comes out of her chest
-  const head = parts.getObjectByName('move_head') ?? new Group();
-  const tail = hinge(parts, [0, 0.47, -0.31], 'move_tail');
-  const limbs = legs.map(({ name, ahead, hip }) => ({ limb: hinge(parts, hip, name), ahead }));
+  // The packing leaves each part centred on itself: every one turns round its own joint
+  const head = hinge(parts, [0, neck.y, neck.z], 'move_head');
+  const tail = hinge(parts, [0, tailRoot.y, tailRoot.z], 'move_tail');
+  const ears = (['left', 'right'] as const).map((side) => {
+    const aside = side === 'left' ? 1 : -1;
+    const ear = hinge(parts, [aside * earRoot.x, earRoot.y, earRoot.z], `move_ear-${side}`);
+    head.attach(ear);
+    return { ear, aside };
+  });
+  const limbs = legs.map((leg) => {
+    const name = `${leg.end}-${leg.side}`;
+    const thigh = hinge(parts, jointOf(leg, 'hip'), `move_leg-${name}`);
+    const shin = hinge(parts, jointOf(leg, 'knee'), `move_shin-${name}`);
+    thigh.attach(shin);
+    return { leg, thigh, shin };
+  });
   const group = new Group();
   group.name = 'copita';
   group.scale.setScalar(size);
@@ -90,6 +106,8 @@ export function createCopita(parts: Group): Copita {
   let pace = 0;
   let now = 0;
   let jumpedAt = -Infinity;
+  /** From 0, on her feet, to 1, sitting. */
+  let sat = 1;
 
   /** How high she is, from 0 to 1. */
   function heightAt(seconds: number): number {
@@ -98,19 +116,42 @@ export function createCopita(parts: Group): Copita {
   }
 
   /** Legs, back, tail and head, for so many metres and with so much effort. */
-  function gallop(metres: number, effort: number, seconds: number): void {
+  function gallop(metres: number, effort: number, elapsed: number, seconds: number): void {
     const step = (metres / (stride * size)) * Math.PI * 2;
-    for (const { limb, ahead } of limbs) {
-      limb.rotation.x = Math.sin(step + ahead * Math.PI * 2) * 0.8 * effort;
+    // She takes her time to sit, and none to leave
+    sat +=
+      effort > 0
+        ? -sat * (1 - Math.exp(-elapsed * 14))
+        : (1 - sat) * (1 - Math.exp(-elapsed * 3.2));
+    for (const { leg, thigh, shin } of limbs) {
+      const runs = strideOf(leg, step, effort);
+      const sits = leg.end === 'front' ? sitting.front : sitting.hind;
+      thigh.rotation.x = mix(runs.hip, sits.hip, sat);
+      shin.rotation.x = mix(runs.knee, sits.knee, sat);
     }
-    parts.position.y =
-      Math.abs(Math.sin(step / 2)) * 0.075 * effort + heightAt(seconds) * hop.height;
-    parts.rotation.x = Math.sin(step + 0.6) * 0.09 * effort;
-    tail.rotation.z = Math.sin(seconds * wag) * 0.45;
+    const back = mix(Math.sin(step + 0.6) * 0.09 * effort, sitting.back, sat);
+    const from = shoulderedBy(sitting.back * sat);
+    parts.rotation.x = back;
+    parts.position.set(
+      0,
+      onTheGround +
+        from.y +
+        Math.abs(Math.sin(step / 2)) * 0.05 * effort +
+        heightAt(seconds) * hop.height,
+      from.z,
+    );
+    tail.rotation.set(-0.5 * sat, 0, Math.sin(seconds * wag) * (0.45 - 0.12 * sat));
     // At rest she looks at whoever is looking at her
     const calm = Math.max(0, 1 - effort * 2);
     head.rotation.y = calm * 1.05;
-    head.rotation.x = Math.sin(step) * 0.07 * effort - calm * 0.08;
+    head.rotation.x = Math.sin(step) * 0.07 * effort - calm * 0.08 - back * 0.9 * sat;
+    // She pants, and now and then she hears something
+    head.position.y = neck.y + Math.sin(seconds * 9) * 0.002 * calm;
+    const hears = Math.max(0, Math.sin(seconds * 0.9) - 0.93) * 6 * calm;
+    for (const { ear, aside } of ears) {
+      const flaps = Math.max(0, Math.sin(step + 0.9)) * 0.75 * effort;
+      ear.rotation.z = aside * (flaps + (aside > 0 ? hears : 0));
+    }
   }
 
   function lap(elapsed: number, seconds: number): void {
@@ -121,7 +162,7 @@ export function createCopita(parts: Group): Copita {
     path.getPointAt(along, group.position);
     path.getTangentAt(along, way);
     group.rotation.y = Math.atan2(way.x, way.z);
-    gallop(distance, effort, seconds);
+    gallop(distance, effort, elapsed, seconds);
   }
 
   /** To where she has to be: faster the farther it is, and at his pace once she is there. */
@@ -134,7 +175,8 @@ export function createCopita(parts: Group): Copita {
     const wanted = pace > 0.25 ? Math.atan2(way.x, way.z) : turn;
     group.rotation.y += turnTowards(group.rotation.y, wanted) * (1 - Math.exp(-elapsed * 8));
     trotted += moved;
-    gallop(trotted, Math.min(0.75, pace / speed + Math.min(0.2, pace)), seconds);
+    const effort = pace < 0.06 ? 0 : Math.min(0.75, pace / speed + Math.min(0.2, pace));
+    gallop(trotted, effort, elapsed, seconds);
     return left;
   }
 
