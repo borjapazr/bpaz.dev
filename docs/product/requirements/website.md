@@ -48,10 +48,11 @@ How to read the tables: [Requirements](README.md).
 
 Rules and verified facts in [Content and voice](../../design/content-and-voice.md).
 
-| Id     | Requirement                                                                                        | Accepted when                       | Priority | From | Sketch    |
-| ------ | -------------------------------------------------------------------------------------------------- | ----------------------------------- | -------- | ---- | --------- |
-| CNT-01 | One language at a time. Spanish text is only Spanish, Galician only Galician, English only English | An automatic check finds no mixture | Must     | N133 | ✓ Spanish |
-| CNT-02 | Three languages for the interface and the places                                                   |                                     | Must     | [B]  | –         |
-| CNT-03 | Texts a bit longer, funny and with checked facts                                                   | Every fact has a source             | Must     | N134 | ✓         |
-| CNT-04 | Articles are files in the repository                                                               | Publishing is a commit              | Must     | [P]  | –         |
-| CNT-05 | The first article is about abliterated models, written by Borja                                    |                                     | Must     | [B]  | ~ sample  |
+| Id     | Requirement                                                                                                                                             | Accepted when                                                | Priority | From | Sketch    |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------- | ---- | --------- |
+| CNT-01 | One language at a time. Spanish text is only Spanish, Galician only Galician, English only English                                                      | An automatic check finds no mixture                          | Must     | N133 | ✓ Spanish |
+| CNT-02 | Three languages for the interface and the places                                                                                                        |                                                              | Must     | [B]  | –         |
+| CNT-03 | Texts a bit longer, funny and with checked facts                                                                                                        | Every fact has a source                                      | Must     | N134 | ✓         |
+| CNT-04 | Articles are files in the repository                                                                                                                    | Publishing is a commit                                       | Must     | [P]  | –         |
+| CNT-05 | The first article is about abliterated models, written by Borja                                                                                         |                                                              | Must     | [B]  | ~ sample  |
+| CNT-06 | His career in detail: what he did in each place, with what, and how he works. The same facts on the page about him, on the cards of the map and for Jen | Every fact has a source, and it is one that he has published | Must     | [B]  | –         |

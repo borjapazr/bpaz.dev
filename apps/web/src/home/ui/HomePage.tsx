@@ -25,7 +25,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
               Inditex
             </Link>
           </span>
-          <small>{home.trade.from}</small>
+          <small>{home.trade.about}</small>
         </p>
         {/* On a phone the drawing shows here. See `readGap` in the blueprint */}
         <div className={styles['window']} data-window />

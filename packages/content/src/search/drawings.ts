@@ -64,7 +64,12 @@ export function drawingOf(show: Show, locale: Locale, options: LibraryOptions): 
     case 'projects':
       return {
         component: 'Links',
-        links: about.projects.map(({ title, href, text }) => ({ title, href, text })),
+        // Without an address of its own, the way in is this website
+        links: about.projects.map(({ title, href, text }) => ({
+          title,
+          href: href ?? toPublicPath(`/${locale}/about`),
+          text,
+        })),
       };
     case 'toolbox':
       return { component: 'Toolbox', tools: [...about.tools] };

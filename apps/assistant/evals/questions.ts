@@ -43,6 +43,12 @@ export const aboutBorja: readonly EvalQuestion[] = [
   en('What did he do at Plexus?', from('stage:Plexus Tech', 'place:santiago')),
   en('Did he really decode an alien message?', from('place:antenna')),
   en('How can I contact him?', from('place:harbour', 'place:stones')),
+  es('¿Qué certificaciones tiene?', from('tool:all')),
+  gl('Como traballa Borja?', from('tool:how')),
+  en(
+    'What is his most popular open source project?',
+    from('project:express-typescript-skeleton', 'place:horreo', 'fact:2021'),
+  ),
   en('Has he ever worked at Google?', from('stage:Inditex', 'stage:Plexus Tech')),
 ];
 

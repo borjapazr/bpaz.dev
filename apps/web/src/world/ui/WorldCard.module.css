@@ -97,6 +97,31 @@
   animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* A menu, or the years of a stage */
+.body dl {
+  display: grid;
+  gap: 9px;
+  margin: 2px 0 18px;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--sun);
+}
+
+.body dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.body dd {
+  margin: 0;
+}
+
+/* What is on the other side of a link */
+.body li > span {
+  display: block;
+  color: var(--text-soft);
+  font-size: 0.94em;
+}
+
 @keyframes arrive {
   from {
     opacity: 0;

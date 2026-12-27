@@ -28,7 +28,7 @@ function home(locale: Locale, options: LibraryOptions): string {
   const articles = listArticles(locale, options);
   return lines(
     `# Borja Paz`,
-    `**${text.trade.role} ${text.trade.at} Inditex.** ${text.trade.from}.`,
+    `**${text.trade.role} ${text.trade.at} Inditex.** ${text.trade.about}`,
     text.lead,
     `## ${text.latest}`,
     articles.length > 0
@@ -56,10 +56,32 @@ function about(locale: Locale): string {
     `# ${text.title}`,
     text.lead,
     text.drive,
+    text.team,
     `## ${text.way}`,
-    ...text.stages.map(({ title, when, text: what }) => `### ${title}\n\n*${when}.* ${what}`),
+    ...text.stages.map(({ title, when, text: what, did = [], tools = [] }) =>
+      [
+        `### ${title}`,
+        `*${when}.* ${what}`,
+        did.length > 0 &&
+          list(
+            did.map((step) =>
+              [`**${[step.when, step.title].filter(Boolean).join('. ')}.**`, step.text].join(' '),
+            ),
+          ),
+        tools.length > 0 && tools.join(', '),
+      ]
+        .filter((part) => typeof part === 'string')
+        .join('\n\n'),
+    ),
     `## ${text.forFun}`,
-    list(text.projects.map(({ title, href, text: what }) => `${link(title, href)}: ${what}`)),
+    list(
+      text.projects.map(
+        ({ title, year, href, text: what, tools }) =>
+          `${href ? link(title, href) : `**${title}**`} (${year}): ${what} ${tools.join(', ')}.`,
+      ),
+    ),
+    `## ${text.craft}`,
+    list(text.habits.map(({ title, text: how }) => `**${title}.** ${how}`)),
     `> ${text.quote.text}\n>\n> ${text.quote.author}`,
     `## ${text.toolbox}`,
     list(text.tools.map(({ title, text: what }) => `**${title}:** ${what}`)),
@@ -125,11 +147,15 @@ function world(locale: Locale): string {
 function place(locale: Locale, name: string): string | null {
   const id = placeIdSchema.safeParse(name).data;
   if (!id) return null;
-  const { name: title, paragraphs, links = [] } = placeTexts[locale][id];
+  const { name: title, paragraphs, list: rows, links = [] } = placeTexts[locale][id];
+  const here = rows?.after ?? paragraphs.length;
   return lines(
     `# ${title}`,
-    ...paragraphs,
-    links.length > 0 && list(links.map(({ label, href }) => link(label, href))),
+    ...paragraphs.slice(0, here),
+    rows && list(rows.rows.map(({ term, text }) => `**${term}.** ${text}`)),
+    ...paragraphs.slice(here),
+    links.length > 0 &&
+      list(links.map(({ label, href, text }) => link(label, href) + (text ? `: ${text}` : ''))),
   );
 }
 

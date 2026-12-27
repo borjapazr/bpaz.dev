@@ -4,7 +4,7 @@ export const places: PlaceTexts = {
   borja: {
     name: 'Borja',
     paragraphs: [
-      'Arquitecto de software y AI Builder. Hablo gallego, español e inglés, y en los tres pregunto lo mismo antes de empezar: ¿qué problema estamos resolviendo?',
+      'Software Architect y AI Builder en Inditex. Teleco de formación y, antes, casi diez años en Plexus Tech. Hablo gallego, español e inglés, y en los tres pregunto lo mismo antes de empezar: ¿qué problema estamos resolviendo?',
       'Me mueve la curiosidad. Primero entender, después elegir, y al final llevar la IA del experimento a un producto que alguien use de verdad.',
       'Este mapa cuenta las dos cosas a la vez: de dónde vengo y a qué me dedico.',
       'La que no para quieta es Copita. Vuelve cada poco, por si sigo aquí.',
@@ -40,16 +40,34 @@ export const places: PlaceTexts = {
     name: 'El hórreo',
     paragraphs: [
       'Siempre ha guardado la cosecha lejos de la humedad y de los ratones: va sobre pies de piedra, con una losa redonda en cada uno para que no suba nadie. Control de acceso, versión granito.',
-      'Este guarda código, y por eso parpadea.',
+      'Este guarda código abierto, y por eso parpadea.',
     ],
     links: [
       {
         label: 'express-typescript-skeleton',
         href: 'https://github.com/borjapazr/express-typescript-skeleton',
+        text: 'Para empezar una API con Node.js. Más de quinientas personas la han guardado.',
       },
-      { label: 'mars-server', href: 'https://github.com/borjapazr/mars-server' },
-      { label: 'angular-skeleton', href: 'https://github.com/borjapazr/angular-skeleton' },
-      { label: 'dotfiles', href: 'https://github.com/borjapazr/dotfiles' },
+      {
+        label: 'angular-skeleton',
+        href: 'https://github.com/borjapazr/angular-skeleton',
+        text: 'Lo mismo, para aplicaciones web con Angular.',
+      },
+      {
+        label: 'mars-server',
+        href: 'https://github.com/borjapazr/mars-server',
+        text: 'El servidor de casa, cada cosa en su contenedor.',
+      },
+      {
+        label: 'awesome-adventjs',
+        href: 'https://github.com/borjapazr/awesome-adventjs',
+        text: 'Recursos para los retos de diciembre de midudev.',
+      },
+      {
+        label: 'dotfiles',
+        href: 'https://github.com/borjapazr/dotfiles',
+        text: 'Mi terminal y mis atajos.',
+      },
     ],
   },
   cornfield: {
@@ -109,14 +127,32 @@ export const places: PlaceTexts = {
   santiago: {
     name: 'Santiago',
     paragraphs: [
-      'Plexus Tech, de 2016 a 2026. Casi diez años: entré de ingeniero, salí de arquitecto y pasé por el equipo de I+D. Microservicios, diseño dirigido por el dominio, Java y Spring, y buena parte del tiempo en proyectos para Inditex.',
+      'Plexus Tech, de 2016 a 2026. Casi diez años: entré de desarrollador, salí de arquitecto y pasé por el equipo de I+D.',
       'Aquí acaba el Camino. El peregrino tumbado no está mal: es lo que hace todo el mundo al llegar. Y las dos señoras de colores son las Dos Marías, que salían a pasear a las dos en punto.',
     ],
+    list: {
+      after: 1,
+      rows: [
+        {
+          term: 'Desde 2019',
+          text: 'El área financiera de Inditex: analista, tech lead de un equipo de seis y arquitecto. Conciliación bancaria y soluciones sobre su plataforma abierta.',
+        },
+        {
+          term: '2018',
+          text: 'Big data. Una plataforma que analizaba redes wifi, llevada a Spark, Hadoop y Kafka.',
+        },
+        {
+          term: '2016',
+          text: 'Full stack. De la base de datos a la web, pasando por el despliegue.',
+        },
+      ],
+    },
   },
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Inditex, desde 2026. Software Architect y AI Builder: llevar la IA del experimento al producto.',
+      'Inditex, desde mayo de 2026. Software Architect y AI Builder: diseño sistemas y me ocupo de que la IA salga del experimento y llegue al producto.',
+      'Cuando llegué ya conocía la casa. Desde 2019 trabajaba para su área financiera, con Plexus.',
       'Arteixo ya era famoso antes de la ropa: a sus aguas calientes se venía a curarse desde el siglo XVIII. Y en la costa, un catalejo de acero de quince metros mira al mar desde 2006. Se llama el Mirón, y nadie se ha quejado a protección de datos.',
     ],
   },
@@ -130,8 +166,8 @@ export const places: PlaceTexts = {
   vigo: {
     name: 'Vigo',
     paragraphs: [
-      'Universidade de Vigo, de 2011 a 2016. Ingeniería de Tecnologías de Telecomunicación, en la Escuela de Teleco del CUVI. Allí estudié sistemas multiagente, bastantes años antes de que estuvieran de moda.',
-      'Gradiant, de 2015 a 2016, en el mismo campus. Análisis de redes y calidad de servicio en Linux, y herramientas web para visualizar grandes volúmenes de datos.',
+      'Universidade de Vigo, de 2011 a 2016. Ingeniería de Tecnologías de Telecomunicación, especialidad de Telemática, en la Escuela de Teleco del CUVI. Allí estudié sistemas multiagente y programación orientada a agentes, bastantes años antes de que estuvieran de moda.',
+      'Gradiant, de 2015 a 2016, en el mismo campus. Una aplicación para Linux que medía una red y estimaba su calidad, y un editor web para dibujar grandes volúmenes de datos.',
       'El dinosaurio es el Dinoseto. En 2015 acabó en la calle equivocada por un error, y la ciudad lo adoptó. Hay bugs que se convierten en funcionalidad.',
     ],
   },
@@ -139,28 +175,55 @@ export const places: PlaceTexts = {
     name: 'El furancho',
     paragraphs: [
       'Hay una rama de laurel en la puerta: está abierto. Un furancho es una casa que vende el vino que le sobra, con un puñado de tapas. La norma le deja abrir tres meses al año y servir cinco tapas como mucho. Alcance cerrado: así salen las cosas buenas.',
-      'De la casa: ingeniería de IA, agentes, MCP y A2A. De toda la vida: Java y Spring Boot, DDD, sistemas distribuidos. Para compartir: TypeScript y Node.js, Python, React y Angular. De la bodega: Docker y Kubernetes, cloud native, plataforma.',
+      'Estas son las cinco de la casa.',
     ],
+    list: {
+      after: 2,
+      rows: [
+        { term: 'De la casa', text: 'Agentes, MCP, A2A y aplicaciones con LLM.' },
+        {
+          term: 'De toda la vida',
+          text: 'Java, Spring Boot, DDD, arquitectura hexagonal y Kafka.',
+        },
+        { term: 'Para compartir', text: 'TypeScript, Node.js, Python, React y Angular.' },
+        { term: 'De la bodega', text: 'Docker, Kubernetes, AWS, Azure y GitHub Actions.' },
+        { term: 'De postre', text: 'JUnit, Jest, Playwright y Cypress. Sin probar no sale nada.' },
+      ],
+    },
   },
   hillfort: {
     name: 'El castro',
     paragraphs: [
       'Dos mil años en producción. Nadie recuerda quién lo escribió, no hay documentación y nadie se atreve a tocarlo. Todo proyecto tiene uno.',
-      'De piedras antiguas algo sé: con un equipo de historiadores puse en internet las inscripciones romanas de la provincia de Ourense, con base de datos, mapa y visor 3D.',
+      'De piedras antiguas algo sé. En 2019 puse en internet las inscripciones romanas de la provincia de Ourense, con base de datos, mapa y visor 3D. Se llama Epigraphica 3.0 y lo hicimos entre tres: un doctor en Historia Antigua, otro en Prehistoria y yo.',
+      'Lo presentamos en julio de 2019 en el Consello da Cultura Galega, con mesa redonda y debate. Las piedras aguantaron bien las preguntas.',
     ],
-    links: [{ label: 'Epigraphica 3.0', href: 'https://epigraphica30.marsmachine.space' }],
   },
   terraces: {
     name: 'Los bancales',
     paragraphs: [
       'En la Ribeira Sacra la viña sube desde el río por terrazas, en laderas tan empinadas que todo se hace a mano. Lo llaman viticultura heroica, y se quedan cortos.',
-      'Mi camino también ha ido por niveles: Universidade de Vigo, Gradiant, Plexus Tech y, desde 2026, Inditex.',
+      'Mi camino también ha ido por niveles. El de arriba es el de ahora.',
     ],
+    list: {
+      after: 2,
+      rows: [
+        { term: '2026', text: 'Inditex. Software Architect y AI Builder.' },
+        {
+          term: '2019',
+          text: 'El área financiera de Inditex, desde Plexus. Tech lead y arquitecto.',
+        },
+        { term: '2016', text: 'Plexus Tech. Full stack, y luego big data.' },
+        { term: '2015', text: 'Gradiant. I+D y redes.' },
+        { term: '2011', text: 'Universidade de Vigo. Telecomunicaciones.' },
+      ],
+    },
   },
   antenna: {
     name: 'La antena',
     paragraphs: [
-      'En 2016 el astrofísico René Heller, del Instituto Max Planck, publicó un supuesto mensaje extraterrestre y retó a cualquiera a descifrarlo. Solo lo consiguieron 66 personas o equipos. Entregué mi solución el 14 de mayo: soy el número 53 de la lista.',
+      'En 2016 el astrofísico René Heller, del Instituto Max Planck, publicó un supuesto mensaje extraterrestre y retó a cualquiera a descifrarlo. Solo lo consiguieron 66 personas o equipos.',
+      'Lo vi en las redes y me pudo la curiosidad. Entregué mi solución, en Python, el 14 de mayo: soy el número 53 de la lista.',
       'La antena está en Trevinca, que tiene uno de los cielos más oscuros de Galicia. Si alguien contesta, que nos pille mirando.',
     ],
     links: [
@@ -169,13 +232,15 @@ export const places: PlaceTexts = {
         href: 'http://www2.mps.mpg.de/homes/heller/downloads/files/SETI_crackers.txt',
       },
       { label: 'El artículo científico', href: 'https://arxiv.org/abs/1706.00653' },
+      { label: 'Mi código', href: 'https://github.com/borjapazr/seti-decrypt-challenge' },
     ],
   },
   'mr-mars': {
     name: 'Mr. Mars',
     paragraphs: [
       'Mi alter ego. Vive al pie de la antena, en el único trozo de Marte con licencia de obra en Galicia, y firma los proyectos que salen de noche.',
-      'Suyos son mars-server, el servidor de casa, y marsmachine.space, donde aterrizan los experimentos. El vehículo es suyo. Seis ruedas, cero multas.',
+      'Suyo es mars-server, el servidor de casa: cada aplicación en su contenedor, con Docker, Make y Bash, y el código abierto para quien quiera montar el suyo. Más de cien personas lo han guardado en GitHub.',
+      'El vehículo también es suyo. Seis ruedas, cero multas.',
     ],
     links: [{ label: 'mars-server', href: 'https://github.com/borjapazr/mars-server' }],
   },

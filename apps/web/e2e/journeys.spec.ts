@@ -310,6 +310,6 @@ test('changing language stays on the same page (WEB-18)', async ({ page }) => {
 
 test('the first view says what he does and where he works (WEB-17)', async ({ page }) => {
   await page.goto('/en');
-  const trade = page.getByText('Software architect and AI builder at Inditex');
+  const trade = page.getByText('Software Architect & AI Builder at Inditex');
   await expect(trade).toBeInViewport({ ratio: 1 });
 });

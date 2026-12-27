@@ -14,9 +14,10 @@ const person = {
   name: profile.name,
   alternateName: 'Borja Paz',
   url: origin,
-  jobTitle: 'Software Architect',
+  jobTitle: profile.role,
   worksFor: { '@type': 'Organization', name: profile.company },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidade de Vigo' },
+  knowsAbout: profile.skills,
   knowsLanguage: ['gl', 'es', 'en'],
   sameAs: Object.values(profile.profiles),
 };
