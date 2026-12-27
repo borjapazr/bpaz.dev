@@ -177,6 +177,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Going back from farther is not a view for a phone.** The stone that rocks was seen from eleven metres on a computer. Half as far again, for a phone, was the inside of a building of Vigo. And on the computer it was behind the bar, because its ground is lower than the one beside it. Now eight cameras are tried in one go and somebody looks at the eight.
 - **What is loose on the map goes on the ground that is drawn, not on the one that is measured.** The grid of heights is coarser than the slope: a stone that weighs tons was floating by a hand. `smoothAt` reads between the points.
 
+- **Six right sounds are a wrong one.** Each source of the map was where it had to be and as loud as it had to be, and in the square one heard a fountain, birds, an arc, cows, the wind and a sea that was ten kilometres away: noise. A film does not add, it mixes. What is nearest leads, one more goes with it, and the rest goes down.
 - **A test can listen.** Nobody who works on this can hear, but which sound is the loudest of a place is a number. The first time that it was asked, the farm sounded like the fountain of the square, because the camera is beside it: the ear had to go nearer to what is looked at. And who welds is heard when his light is seen because both ask the same clock, not because somebody made them agree.
 
 ## Blender
