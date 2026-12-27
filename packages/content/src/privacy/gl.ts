@@ -10,7 +10,7 @@ export const privacy: PrivacyText = {
     },
     device: {
       title: 'O que queda no teu aparello',
-      text: 'Dúas notas, para non preguntarche o mesmo dúas veces: se prefires a web en claro ou en escuro, e se xa viches como se monta o mapa. Gárdaas o teu navegador, a min non me chegan, e desaparecen cando borras os datos do sitio.',
+      text: 'Tres notas, para non preguntarche o mesmo dúas veces: se prefires a web en claro ou en escuro, se xa viches como se monta o mapa e o que vas descubrindo nel. Gárdaas o teu navegador, a min non me chegan, e desaparecen cando borras os datos do sitio.',
     },
     jen: {
       title: 'O que lle escribes a Jen',

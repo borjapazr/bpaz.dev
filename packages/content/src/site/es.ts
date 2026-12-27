@@ -201,6 +201,10 @@ export const site: SiteText = {
     close: 'Cerrar',
     hint: 'Arrastra para moverte, acércate con la rueda o con dos dedos y pulsa cualquier sitio.',
     hintTouch: 'Arrastra con un dedo para moverte, acércate con dos y toca cualquier sitio.',
+    secrets: {
+      title: (found, total) => `Cuaderno de secretos: ${found} de ${total}`,
+      found: (found, total) => `Secreto ${found} de ${total}.`,
+    },
     tour: {
       name: 'Rutas',
       career: 'Mi camino',

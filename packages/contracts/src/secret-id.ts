@@ -1,0 +1,7 @@
+import { z } from 'zod';
+
+/** What the map hides. Nobody announces it: each one is found by pressing things, or by chance. */
+export const secretIds = ['letters', 'copita', 'bikes'] as const;
+
+export const secretIdSchema = z.enum(secretIds);
+export type SecretId = z.infer<typeof secretIdSchema>;

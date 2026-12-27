@@ -25,13 +25,6 @@ export const overview: Views = {
 export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   borja: {
     reach: 4.5,
-    // His name on the hill
-    also: [
-      [-17, -60.5, 6.5],
-      [-5, -57, 6.5],
-      [9, -52.8, 7],
-      [18, -50, 5],
-    ],
     wide: { x: 37, y: 5.2, z: 0, distance: 5.4, azimuth: -0.3, elevation: 0.17 },
     tall: { x: 37.15, y: 5.15, z: 0.2, distance: 8.6, azimuth: -0.3, elevation: 0.2 },
   },

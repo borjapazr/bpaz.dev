@@ -20,5 +20,6 @@ export { languageOf } from './search/language.ts';
 export { careerFor, entryAt, libraryFor } from './search/library.ts';
 export { answerToOrder, orderIn } from './search/orders.ts';
 export { answerFromSearch, type Findable, search } from './search/search.ts';
+export * from './secrets/index.ts';
 export * from './site/index.ts';
 export { tours } from './tours.ts';

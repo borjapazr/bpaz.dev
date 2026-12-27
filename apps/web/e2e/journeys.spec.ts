@@ -148,6 +148,26 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
   });
 });
 
+test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-06)', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/mundo/stones?moment=midday&weather=clear');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
+  await expect(page.getByText('Cuaderno de secretos')).toHaveCount(0);
+  // Behind the stones there is a letter of the hill, and on a phone four bikes
+  if (isMobile) await page.touchscreen.tap(150, 68);
+  else await page.mouse.click(575, 85);
+  await expect(page.getByText(/Secreto 1 de \d+\./)).toBeVisible();
+  await page.getByRole('link', { name: 'Vista general' }).click();
+  await page.getByText(/^Cuaderno de secretos: 1 de/).click();
+  const name = isMobile ? 'Cuatro bicis' : 'Las letras';
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
+});
+
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
   const terminal = await request.get('/', { headers: { 'user-agent': 'curl/8.7.1' } });
   expect(await terminal.json()).toMatchObject({ url: 'https://bpaz.dev' });

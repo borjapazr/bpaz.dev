@@ -11,6 +11,8 @@ export interface Area {
 export interface HeightMap {
   /** The top of what there is at a spot. The sea, 0, where there is nothing. */
   at(x: number, z: number): number;
+  /** The same with no steps, for whatever falls on it. */
+  smoothAt(x: number, z: number): number;
   /** Adds a triangle. The highest one wins. */
   cover(a: Point3, b: Point3, c: Point3): void;
   /** The first thing that a look from somewhere finds on its way. */
@@ -18,6 +20,8 @@ export interface HeightMap {
 }
 
 const highest = 44;
+/** What is left of a number after its whole part. */
+const share = (value: number) => value - Math.floor(value);
 
 export function createHeightMap({ west, east, north, south }: Area, cell = 0.75): HeightMap {
   const columns = Math.ceil((east - west) / cell);
@@ -36,6 +40,14 @@ export function createHeightMap({ west, east, north, south }: Area, cell = 0.75)
 
   return {
     at,
+    smoothAt(x, z) {
+      const half = cell / 2;
+      const u = share((x - half - west) / cell);
+      const v = share((z - half - north) / cell);
+      const before = at(x - half, z - half) * (1 - u) + at(x + half, z - half) * u;
+      const after = at(x - half, z + half) * (1 - u) + at(x + half, z + half) * u;
+      return before * (1 - v) + after * v;
+    },
     cover(a, b, c) {
       raise(a.x, a.y, a.z);
       raise(b.x, b.y, b.z);

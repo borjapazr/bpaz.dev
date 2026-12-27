@@ -27,6 +27,24 @@ describe('the heights of the map', () => {
     expect(map.at(900, 900)).toBe(0);
   });
 
+  it('has no steps for whoever falls on it', () => {
+    const map = createHeightMap(area);
+    const [a, b, c, d] = [
+      { x: -10, y: 0, z: -10 },
+      { x: 10, y: 10, z: -10 },
+      { x: 10, y: 10, z: 10 },
+      { x: -10, y: 0, z: 10 },
+    ];
+    map.cover(a, b, c);
+    map.cover(a, c, d);
+    for (let x = -6; x < 6; x += 0.1) {
+      const climb = map.smoothAt(x + 0.1, 0.3) - map.smoothAt(x, 0.3);
+      expect(climb).toBeGreaterThanOrEqual(0);
+      expect(climb).toBeLessThan(0.1);
+      expect(Math.abs(map.smoothAt(x, 0.3) - (5 + x / 2))).toBeLessThan(0.4);
+    }
+  });
+
   it('keeps the highest of what is in the same place', () => {
     const map = withRoof();
     map.cover({ x: 0, y: 2, z: 0 }, { x: 4, y: 2, z: 0 }, { x: 0, y: 2, z: 4 });

@@ -26,10 +26,12 @@ import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
+import { SecretsNotebook } from './SecretsNotebook.tsx';
 import { goalOf, type Sight } from './sight.ts';
 import { SightText, titleOf } from './SightText.tsx';
 import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
+import { useSecrets } from './use-secrets.ts';
 import { WorldCard } from './WorldCard.tsx';
 
 import styles from './WorldPage.module.css';
@@ -98,10 +100,11 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
     [locale, navigate],
   );
   // The world outlives the change of language, and always has to call the last ones
-  const last = useRef({ open, read });
+  const { found, tell } = useSecrets();
+  const last = useRef({ open, read, tell });
   useEffect(() => {
-    last.current = { open, read };
-  }, [open, read]);
+    last.current = { open, read, tell };
+  }, [open, read, tell]);
 
   const goToOverview = useCallback(() => {
     world.current?.goToOverview();
@@ -154,6 +157,9 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
         },
         onBuoy: (buoy) => {
           last.current.read(buoy.article);
+        },
+        onSecret: (secret, saying) => {
+          last.current.tell(secret, saying);
         },
         onExplore: () => {
           // On a phone the card has half of the screen, and now the map needs it
@@ -360,6 +366,7 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
             </nav>
           </>
         )}
+        {sight ? null : <SecretsNotebook found={found} />}
         {articles.length > 0 ? (
           <nav aria-label={text.buoys.title} className={styles['places']}>
             <h2>{text.buoys.title}</h2>
