@@ -22,7 +22,7 @@ import {
   WebGLRenderer,
 } from 'three';
 
-import { cameraPosition, fitTo, flipView, isSameView, lookAt } from '../domain/camera.ts';
+import { cameraPosition, fitPlace, fitTo, flipView, isSameView, lookAt } from '../domain/camera.ts';
 import { distanceOf } from '../domain/dial.ts';
 import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
@@ -161,6 +161,8 @@ const noWorld: World = {
 
 /** With this much room, the general view goes from the last buoy to the campus of Vigo. */
 const roomForTheCountry = 1.34;
+/** And this is what was left next to the card when the views of the places were chosen. */
+const roomForAPlace = 1.15;
 const secondsToLand = 1.3;
 const heightOfArrival = 16;
 
@@ -261,13 +263,11 @@ export function runWorld({
   /** The visitor knows it. */
   let complete = false;
   let covered: Cover = { top: 0, right: 0, bottom: 0 };
+  const freeAspect = () => (canvas.clientWidth - covered.right) / canvas.clientHeight;
   /** The general view, from as far as it takes to fit in what the card leaves free. */
   function wholeCountry(): CameraView {
     const view = viewOf(overview);
-    const { clientWidth, clientHeight } = canvas;
-    return isTall()
-      ? view
-      : fitTo(view, (clientWidth - covered.right) / clientHeight, roomForTheCountry);
+    return isTall() ? view : fitTo(view, freeAspect(), roomForTheCountry);
   }
   /** From the side where the drawing sees it, so that both are the same buoy. */
   const viewOfBuoy = ({ x, z }: Buoy): CameraView => ({
@@ -278,17 +278,24 @@ export function runWorld({
     azimuth: sheetView.azimuth,
     elevation: 0.2,
   });
-  function viewFor(what: Goal | undefined): CameraView {
-    if (!what) return wholeCountry();
+  function chosenView(what: Goal): CameraView {
     if ('place' in what) {
       const own = what.isGuided ? visitViews[what.place] : undefined;
       return viewOf(own ?? placesOnMap[what.place]);
     }
     if ('secret' in what) {
       // The old code is typed anywhere
-      return what.secret === 'konami' ? wholeCountry() : viewOf(secretViews[what.secret]);
+      return viewOf(what.secret === 'konami' ? overview : secretViews[what.secret]);
     }
     return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
+  }
+  function viewFor(what: Goal | undefined): CameraView {
+    if (!what || ('secret' in what && what.secret === 'konami')) return wholeCountry();
+    const view = chosenView(what);
+    if (isTall()) return view;
+    const { distance, ...rest } = fitPlace(view, freeAspect(), roomForAPlace);
+    const { farthest = Infinity } = 'place' in what ? placesOnMap[what.place] : {};
+    return { ...rest, distance: Math.min(distance, farthest) };
   }
 
   /** The streets light up when their picture arrives. Without it they are dark, and that is all. */
@@ -329,7 +336,8 @@ export function runWorld({
   const ground = createHeightMap(groundArea);
   const tops = createHeightMap(groundArea);
   const halo = createHalo(ground);
-  let isAtPlace = goal !== undefined;
+  /** What somebody has come to see. Without one, it is the whole country. */
+  let place = goal;
   let isBorjaWanted = isHim(goal);
   let hearing: Hearing | null = null;
   let borja: Borja | null = null;
@@ -362,7 +370,7 @@ export function runWorld({
     buoys: () => inhabitants?.afloat ?? [],
     toys: (eye, way) => (entrance ? null : secrets.find(eye, way)),
     isQuiet: () =>
-      complete && !calm && !isAtPlace && !entrance && !document.hidden && !operator?.isFilming,
+      complete && !calm && !place && !entrance && !document.hidden && !operator?.isFilming,
     free: () => ({
       right: canvas.clientWidth - covered.right,
       bottom: canvas.clientHeight - covered.bottom,
@@ -736,7 +744,7 @@ export function runWorld({
     },
     goTo(next) {
       if (entrance) finishEntrance();
-      isAtPlace = next !== undefined;
+      place = next;
       isBorjaWanted = isHim(next);
       inhabitants?.goToDay(dayOf(next));
       secrets.summon(next && 'secret' in next ? next.secret : null);
@@ -749,7 +757,7 @@ export function runWorld({
       }
     },
     goToOverview() {
-      isAtPlace = false;
+      place = undefined;
       isBorjaWanted = false;
       inhabitants?.goToDay(null);
       secrets.summon(null);
@@ -765,10 +773,11 @@ export function runWorld({
         });
         return;
       }
-      const isWatchingAll = !isAtPlace && helm.isStill && isSameView(helm.view, viewFor(undefined));
+      // Whoever has not moved keeps seeing the same, with more room or with less
+      const isWatching = helm.isStill && isSameView(helm.view, viewFor(place));
       covered = next;
       centre();
-      if (isWatchingAll && !entrance) helm.flyTo(viewFor(undefined), true);
+      if (isWatching && !entrance) helm.flyTo(viewFor(place), true);
     },
     celebrate() {
       fireworks.begin();

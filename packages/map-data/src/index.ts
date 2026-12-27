@@ -12,6 +12,8 @@ export interface PlaceOnMap extends Views {
   readonly reach: number;
   /** Other parts of the map that belong to it, each with its own reach. */
   readonly also?: readonly (readonly [x: number, z: number, reach: number])[];
+  /** From how far it can be seen, if there is something behind the camera. */
+  readonly farthest?: number;
 }
 
 /** One unit is about a model metre. `x` grows to the east and `z` to the south. */
@@ -25,6 +27,8 @@ export const overview: Views = {
 export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   borja: {
     reach: 4.5,
+    // The roof of the tavern
+    farthest: 7.6,
     wide: { x: 37, y: 5.2, z: 0, distance: 5.4, azimuth: -0.3, elevation: 0.17 },
     tall: { x: 37.15, y: 5.15, z: 0.2, distance: 8.6, azimuth: -0.3, elevation: 0.2 },
   },

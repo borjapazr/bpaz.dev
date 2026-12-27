@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   cameraPosition,
+  fitPlace,
   fitTo,
   flipView,
   flyBetween,
@@ -92,6 +93,15 @@ describe('the camera', () => {
     expect(fitTo(home, 0.1, 1.34).distance).toBe(limits.distance[1]);
     // A canvas that has no size yet
     expect(fitTo(home, 0, 1.34)).toEqual(home);
+  });
+
+  it('steps back for a place too, but never so far that it is lost', () => {
+    expect(fitPlace(vigo, 1.2, 1.15)).toEqual(vigo);
+    const onATablet = fitPlace(vigo, 0.95, 1.15).distance / vigo.distance;
+    expect(onATablet).toBeGreaterThan(1.1);
+    expect(onATablet).toBeLessThan(1.15 / 0.95);
+    expect(fitPlace(vigo, 0.3, 1.15).distance).toBe(vigo.distance * 2);
+    expect(fitPlace(vigo, 0, 1.15)).toEqual(vigo);
   });
 });
 
