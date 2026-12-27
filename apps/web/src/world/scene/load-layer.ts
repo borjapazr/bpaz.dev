@@ -131,6 +131,11 @@ async function loadLayer(
   return scene;
 }
 
+/** A model with its own materials, for what does not belong to any layer. */
+export async function loadModel(file: string): Promise<Group> {
+  return (await loader.loadAsync(`/world/${file}.glb`)).scene;
+}
+
 /** Networks fail: each layer gets a second chance, and then the world goes on without it. */
 export async function loadOrSkip(layer: Layer, loading: Loading): Promise<Group | null> {
   try {

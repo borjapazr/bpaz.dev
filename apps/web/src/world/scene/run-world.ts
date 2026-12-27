@@ -31,6 +31,7 @@ import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { createHalo } from './halo.ts';
 import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
+import { createLife, type Life } from './life/create-life.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
@@ -177,7 +178,7 @@ export function runWorld({
     sun,
     ambient,
     nightMaterials,
-    painted: [sky, sea, beam, rain],
+    painted: [sky, sea, beam, rain, { paint: (mood) => life?.paint(mood) }],
     calm,
     onSky,
   });
@@ -224,6 +225,20 @@ export function runWorld({
   /** What is only there by day, or by night. */
   const timed: { group: Group; only: Layer['only'] }[] = [];
   let copita: ReturnType<typeof createCopita> | null = null;
+
+  /** Cars, boats and everything that moves on its own. It comes when the map is complete. */
+  let life: Life | null = null;
+  let turbinesLayer: Group | null = null;
+  async function bringLife(): Promise<void> {
+    // Who asks for less movement, or cannot see it step by step, has a still map
+    if (calm || pace.overwhelmed) return;
+    try {
+      life = await createLife(scene, turbinesLayer);
+      life.paint(hours.mood);
+    } catch (error) {
+      console.warn('The map stays still', error);
+    }
+  }
 
   const pace = createPace(Math.min(2, devicePixelRatio || 1));
   let changed = true;
@@ -288,6 +303,7 @@ export function runWorld({
     changed = true;
     tell();
     building?.onBuilt();
+    if (complete) void bringLife();
   }
 
   const landing: { group: Group; seconds: number }[] = [];
@@ -364,6 +380,7 @@ export function runWorld({
       beam.move(seconds);
       rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
       sea.move(seconds);
+      life?.move(Math.min(0.1, passed), seconds);
       copita?.run(now / 1000);
     }
     // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
@@ -393,6 +410,7 @@ export function runWorld({
     }
     scene.add(group);
     if (file === 'ground') measure(group, ground);
+    if (file === 'antenna') turbinesLayer = group;
     if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') measure(group, tops);
     paint();
   }
@@ -431,6 +449,7 @@ export function runWorld({
     // The shadows that were waiting for the last piece
     changed = true;
     onState('complete');
+    if (!entrance) await bringLife();
   })();
 
   const size = new ResizeObserver(resize);

@@ -81,6 +81,18 @@ Straight lines joined by constant radius curves, 23 % maximum slope, complete ro
 
 **Not included on purpose:** the chimney of the Sabón power plant. It was demolished in December 2019.
 
+## What moves
+
+It comes last, when the map is complete, and weighs 65 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
+
+- **43 cars, two trucks, a van and the line 1 bus.** Each one goes on the right, gives way to the shape of the roundabouts and keeps its distance with whoever is in front, from any route. The bus stops at Frades, Plexus, Vigo, Ordes and Arteixo, in the order of a career. At night they have lights.
+- **Four boats** that come from the open sea, enter the ría and leave. Their routes were measured in the sketch to keep clear of buoys, rafts, islands and piers.
+- **Five wind turbines**, with the wind that there is: half a minute for a turn, and three times faster in a storm.
+- **Seagulls** over the lighthouse, Vigo and the Tower. At night they sleep, and in a storm too.
+- **Copita**, who was there from before.
+
+Roads and routes come from the same map, so if a road changes its route has to change too: [`routes.json`](../../apps/web/public/world/routes.json).
+
 ## Rules for any new piece
 
 1. If it exists, it goes in its area. If it is made up, it goes where that kind of thing really is.

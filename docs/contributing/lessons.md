@@ -64,6 +64,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **`minimumReleaseAge` hides the newest version.** If the documentation shows an option that does not exist here, compare versions before looking for a mistake.
 - **If something refuses a package, do not go around it.** Somebody put that rule there. The one that stopped the server of Blender was gone the next day: ask, wait and try again.
 - **Never print the settings of a package manager.** They carry credentials, and hiding them with a pattern fails on the day that matters. Ask for the one value you need. A hook now blocks reading those files.
+- **A guard that barks at nothing is still right.** One coordinate out of six thousand looked like something private. The point moved a centimetre, and the pattern stayed as it was.
 - **Zsh does not overwrite with `>` here.** It says "file exists" and goes on, and the old file stays. Check that the change is there.
 - **The first page can take a second more in a test browser.** It looks for a proxy before connecting. Compare `connectStart` with the paint, not with zero.
 - **One more test browser is not free.** Without a graphics card each world uses eight cores. Two at a time.
@@ -101,6 +102,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Anything that lands or stands somewhere needs to know what is there.** The magpie used to land inside houses, and once on Borja's feet.
 
 ## Movement
+
+- **Look at where a piece is when you measure it.** The blades of the turbines would not come off, and it was because the hill was still landing from the sky, sixteen metres up. Whatever measures a layer has to know whether it has arrived.
+- **Cars that share a road need eyes.** Each one had its route and none looked in front: at the first crossing two were one inside the other. Looking at who is ahead, whoever it is, fixed all of the crossings at once.
 
 - **Two pictures of the same thing need the same camera.** In the sketch the drawing was 3D too, so that the pieces could fall on it. Here it is flat, and it did not matter: with the exact camera that made it, the world falls on every line. The camera was saved next to the picture, and that is what made it possible.
 - **An entrance is the best loading screen.** Five seconds of something beautiful hide six megabytes. But the clock has to wait for the network, not the other way round.

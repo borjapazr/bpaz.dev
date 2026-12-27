@@ -20,10 +20,18 @@ function kilobytes(file: string): number {
 const total = (from: number, to?: number) =>
   layers.slice(from, to).reduce((sum, { weight }) => sum + weight, 0);
 
+/** What moves on its own, which comes when the map is complete. */
+const moving = ['boats', 'vehicles'];
+
 describe('the layers of the world', () => {
   it('are exactly the files that are published', () => {
     const published = readdirSync(folder).filter((name) => name.endsWith('.glb'));
-    expect(layers.map(({ file }) => `${file}.glb`).toSorted()).toEqual(published.toSorted());
+    const known = [...layers.map(({ file }) => file), ...moving].map((file) => `${file}.glb`);
+    expect(known.toSorted()).toEqual(published.toSorted());
+  });
+
+  it('are followed by something light that moves', () => {
+    expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(70);
   });
 
   it('declare their real weight', () => {
