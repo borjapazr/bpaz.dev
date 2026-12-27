@@ -1,0 +1,27 @@
+docs/architecture/performance.md
+  s_92ffe1b6ef2284::t_702695ca4d1d8d 41
+docs/contributing/lessons.md
+  s_92ffe1b6ef2284::t_e42793b1ba210a 131-133
+docs/contributing/roadmap.md
+  s_92ffe1b6ef2284::t_47108e687ba1a8 11-18,62-63,72,87
+docs/design/experience.md
+  s_92ffe1b6ef2284::t_4319ccf6474ebe 195-197,205-209
+docs/design/world.md
+  s_92ffe1b6ef2284::t_2ab35156e6dcf2 90,113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c3806d5f262e211fc735f984f17f824acf4974fd",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
