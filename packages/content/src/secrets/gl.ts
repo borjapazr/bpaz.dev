@@ -17,7 +17,9 @@ export const secrets: SecretTexts['gl'] = {
   bikes: {
     name: 'Catro bicis',
     riddle: 'A carón do castro alguén deixou catro bicis tiradas.',
-    says: ['Catro bicis e ninguén arredor. Nunha cesta hai algo que respira.'],
+    says: [
+      'Catro bicis: as de Skape Squad, Borja e tres amigos que se encerran por gusto. Algo respira nunha cesta.',
+    ],
   },
   whale: {
     name: 'A balea',

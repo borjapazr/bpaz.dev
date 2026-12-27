@@ -213,7 +213,7 @@ The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and w
 | The trasno, the goblin of the houses of Galicia. He waits in a corner of Frades and changes places when nobody looks          | Every night               |
 | An old code from a game of 1986, typed on the map. There are fireworks                                                        | With a keyboard           |
 
-Still to come from the sketch: the tractor at 88 and the stone that moves if you tell the truth.
+Still to come from the sketch: the flight of the four bikes, the tractor at 88 and the stone that moves if you tell the truth.
 
 **The name falls as stone does.** Each letter weighs twelve tons and falls with one finger, away from whoever pushes it. It hits the real ground, slides, raises dust and lies there; the others tremble. A while later it stands up on its own. For who asks for less movement it is up or down, and nobody sees it fall. At night the name is lit from below, as it was in the sketch.
 

@@ -17,7 +17,9 @@ export const secrets: SecretTexts['es'] = {
   bikes: {
     name: 'Cuatro bicis',
     riddle: 'Al lado del castro alguien dejó cuatro bicis tiradas.',
-    says: ['Cuatro bicis y nadie alrededor. En una cesta hay algo que respira.'],
+    says: [
+      'Cuatro bicis: las de Skape Squad, Borja y tres amigos que se encierran por gusto. Algo respira en una cesta.',
+    ],
   },
   whale: {
     name: 'La ballena',

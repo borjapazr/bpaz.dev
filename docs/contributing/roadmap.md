@@ -70,7 +70,7 @@ By weight, each one within the budget:
 - [ ] Borja takes a walk (`LIF-04`)
 - [x] The letters of the name fall and stand up again, and the notebook of secrets (`LIF-06`)
 - [x] The secrets of the night, and an old code with fireworks (`LIF-06`)
-- [ ] The two secrets that are left: the tractor at 88 and the stone that moves
+- [ ] What is left of the secrets: the flight of the four bikes, the tractor at 88 and the stone that moves
 - [ ] The [sweeps](../architecture/testing.md#world-sweeps), before anything starts to move
 
 ### Sound

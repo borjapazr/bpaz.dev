@@ -17,7 +17,9 @@ export const secrets: SecretTexts['en'] = {
   bikes: {
     name: 'Four bikes',
     riddle: 'Somebody left four bikes lying next to the hillfort.',
-    says: ['Four bikes and nobody around. Something is breathing in one of the baskets.'],
+    says: [
+      'Four bikes: the ones of Skape Squad, Borja and three friends who lock themselves up for fun. Something is breathing in a basket.',
+    ],
   },
   whale: {
     name: 'The whale',
