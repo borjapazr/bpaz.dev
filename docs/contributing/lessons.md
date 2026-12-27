@@ -74,6 +74,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Performance
 
+- **Say that something is finished when it can be seen.** The map said that it was complete when its last file arrived, and drew all of it afterwards: on a machine with no graphics card, six seconds without an answer just after saying that everything was there. A journey failed one run in three, always while pressing the compass, and the compass had no fault. Reading its code again would never have found it. A list of when the page answered, second by second, did: one hole, always in the same place.
+
 - **Slow is not the same as late.** Each frame moved at most a tenth of a second, so that a stall was not a jump. On a slow machine every frame is late, and a turn of one second took five. One stall is a pause; two in a row are how that machine is, and `pace.step` lets the time go on.
 
 - **A journey that runs out of time is a visitor that waits.** CI has no graphics card, and one journey was always at the edge of its ninety seconds. The easy answer was more seconds. The good one was to ask what a slow machine was doing: drawing without a pause while anything changed, and never listening. Leaving it a breath between drawings made the page thirteen times faster, for everybody who has one.
@@ -91,6 +93,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Compare with the previous version at the same moment.** Other programs change the numbers.
 
 ## Looks
+
+- **A sign does not light its own wall.** With light all around it, the neon of LP45 was pink on pink. What lies flat on a wall gives to the street, and the wall stays dark.
+- **One number that is not a number puts out a whole square.** A triangle with no area looked nowhere, and nine metres around it were black. It looked like a decision. The tool refuses now to write a picture with one of those.
+
+- **Look at it at the hour at which it will be seen.** In December it is night until nine, and the map has the real hour: most visitors of a morning would find the worst light of the day. Windows shone and lit nothing. The sketch had already learnt that night lights are a texture, and it had been left behind.
 
 - **Read each card while you look at its place.** The one of the cornfield said that it grows with the calendar, and on 27 December the corn was half grown. A text is a promise: the map keeps it, or the text changes.
 

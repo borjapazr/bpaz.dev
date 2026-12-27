@@ -13,7 +13,9 @@ import {
 import { createBus } from '../../domain/life/bus.ts';
 import { speedsOf } from '../../domain/life/keep-distance.ts';
 import { createRoute, type Route } from '../../domain/life/route.ts';
+import { extendMaterial } from '../extend-material.ts';
 import type { Mood } from '../moods.ts';
+import { streetLight } from '../street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import type { Routes } from './routes.ts';
 
@@ -63,6 +65,7 @@ function put(on: Object3D, way: Route, metres: number): void {
 /** Everything with wheels, on its own side of the road and round the roundabouts as the code says. */
 export function createTraffic(parts: Group, { cars, bus, trucks, van }: Routes): Moving {
   const material = new MeshLambertMaterial({ vertexColors: true });
+  extendMaterial(material, [streetLight]);
   const lights = new MeshBasicMaterial({ color: '#000' });
   const drivers = cars.flatMap(({ many, speed, points }, route) => {
     const way = createRoute(points, true);

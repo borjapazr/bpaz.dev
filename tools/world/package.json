@@ -9,9 +9,11 @@
     "typecheck": "tsc -p .",
     "for-blender": "node src/for-blender.ts",
     "weigh": "node src/weigh.ts",
-    "dress": "node src/dress.ts"
+    "dress": "node src/dress.ts",
+    "light-streets": "node src/light-streets.ts"
   },
   "dependencies": {
+    "@bpaz/map-data": "workspace:*",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",

@@ -13,6 +13,8 @@ export interface Extension {
   readonly fragmentHead?: string;
   /** It can change `diffuseColor`. */
   readonly fragmentBody?: string;
+  /** What shines by itself is known: it can change `totalEmissiveRadiance`. */
+  readonly fragmentGlow?: string;
   /** With the light and the fog already on it: it can change `gl_FragColor`. */
   readonly fragmentEnd?: string;
 }
@@ -38,7 +40,15 @@ export function extendMaterial(material: Material, extensions: readonly Extensio
     shader.fragmentShader = `${join(extensions, 'shared')}
       ${join(extensions, 'fragmentHead')}
       ${after(
-        after(shader.fragmentShader, '#include <color_fragment>', join(extensions, 'fragmentBody')),
+        after(
+          after(
+            shader.fragmentShader,
+            '#include <color_fragment>',
+            join(extensions, 'fragmentBody'),
+          ),
+          '#include <emissivemap_fragment>',
+          join(extensions, 'fragmentGlow'),
+        ),
         '#include <dithering_fragment>',
         join(extensions, 'fragmentEnd'),
       )}`;

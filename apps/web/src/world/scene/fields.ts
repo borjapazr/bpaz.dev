@@ -10,8 +10,10 @@ import {
 import { z } from 'zod';
 
 import { type Season, seasonOn } from '../domain/season.ts';
+import { extendMaterial } from './extend-material.ts';
 import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
+import { streetLight } from './street-light.ts';
 
 /** Six numbers for each plant: where it is, in centimetres, its width, its height and its turn. */
 const plantsSchema = z.array(z.number());
@@ -93,6 +95,7 @@ export async function createFields(nature: Group | null, calm: boolean): Promise
   const east = Math.max(...stalks.map(({ x }) => x)) + 0.3;
   const green = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   const plain = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  for (const material of [green, plain]) extendMaterial(material, [streetLight]);
 
   type Size = readonly [across: number, up: number];
   const nothing: Size = [0, 0];

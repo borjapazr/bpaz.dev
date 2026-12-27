@@ -21,6 +21,7 @@ import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
 import { buildsItself } from './lp45.ts';
 import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
+import { streetLight } from './street-light.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const pictures = new TextureLoader();
@@ -110,7 +111,7 @@ async function loadLayer(
       layPicture(object, file === 'ground' ? groundArea : beyondArea);
       object.material = new MeshLambertMaterial({ map: picture });
       extendMaterial(object.material, [
-        ...(file === 'ground' ? [stoneWalls] : []),
+        ...(file === 'ground' ? [stoneWalls, streetLight] : []),
         ...(isBuilding ? [takesColour] : []),
       ]);
     } else if (object.geometry.hasAttribute('_road')) {
@@ -121,6 +122,8 @@ async function loadLayer(
       const extensions = [
         ...(object.material.name === 'rock' ? [stonePiece] : []),
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
+        // Its walls are for its own neon, and a street lamp would wash it out
+        ...(file === 'lp45' ? [] : [streetLight]),
         ...(isBuilding ? [comesDown] : []),
         ...(file === 'lp45' ? [buildsItself] : []),
       ];

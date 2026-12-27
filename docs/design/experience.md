@@ -167,6 +167,7 @@ Each place you visit leaves its stamp, like on the Camino. 27 stamps, no order a
 There are five palettes: day, night, golden, pink and grey. A moment is a mix of them, and everything takes its colour from there: sun, shadows, sky, clouds, haze, sea and windows. Noon with no clouds and midnight are exactly what the map had before.
 
 - **Warm light and cold shadows.** The first dusk was brown all over. What was missing was blue in the shade.
+- **At night the light is where somebody would be.** The promenade of A Coruña, the squares, the terrace of the furancho, the band. Roofs and fields stay dark, and that is what makes it a night and not a blue day.
 - **The haze is not the colour of the horizon.** With the same one, a sunset paints the whole map.
 - **The shadows are drawn again only when the sun has really moved**, which with the real hour is once every few minutes.
 
