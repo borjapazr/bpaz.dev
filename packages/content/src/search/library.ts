@@ -111,7 +111,10 @@ function guideEntry(locale: Locale): Entry {
   return {
     id: 'guide:secrets',
     title,
-    text: [lead, ...noteIds.map((id) => `${notes[id].title}: ${notes[id].text}`)].join(' '),
+    text: [
+      `${siteTexts[locale].jen.kinds.guide}: ${lead}`,
+      ...noteIds.map((id) => `${notes[id].title}: ${notes[id].text}`),
+    ].join(' '),
     href: `${toPublicPath(`/${locale}/world`)}?open=parchment`,
   };
 }

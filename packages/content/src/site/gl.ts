@@ -300,8 +300,8 @@ export const site: SiteText = {
         text: 'JUnit, Mockito, Karate, Cucumber, Jest, Playwright, Cypress, SonarQube.',
       },
       {
-        title: 'Cursos',
-        text: 'Redis University (2023), DDD e CQRS con CodelyTV (2020), Scrum Manager (2019), Spark e Hadoop con Cloudera (2018).',
+        title: 'Formación',
+        text: 'Certificados de Redis University (2023) e Scrum Manager (2019). Cursos de DDD e CQRS con CodelyTV (2020) e de Spark e Hadoop con Cloudera (2018).',
       },
     ],
     talk: 'Falamos',
