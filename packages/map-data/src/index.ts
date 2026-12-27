@@ -23,6 +23,8 @@ export interface Views {
 export interface PlaceOnMap extends Views {
   /** Pressing the map this close to the place, in model metres, opens it. */
   readonly reach: number;
+  /** Other parts of the map that belong to it, each with its own reach. */
+  readonly also?: readonly (readonly [x: number, z: number, reach: number])[];
 }
 
 /** One unit is about a model metre. `x` grows to the east and `z` to the south. */
@@ -36,11 +38,19 @@ export const overview: Views = {
 export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   borja: {
     reach: 4.5,
+    // His name on the hill
+    also: [
+      [-17, -60.5, 6.5],
+      [-5, -57, 6.5],
+      [9, -52.8, 7],
+      [18, -50, 5],
+    ],
     wide: { x: 37, y: 5.2, z: 0, distance: 5.4, azimuth: -0.3, elevation: 0.17 },
     tall: { x: 37.15, y: 5.15, z: 0.2, distance: 8.6, azimuth: -0.3, elevation: 0.2 },
   },
   lighthouse: {
     reach: 7,
+    also: [[-54.6, 8.9, 6.5]],
     wide: { x: -49.2, y: 6.5, z: 6.3, distance: 32, azimuth: 0.56, elevation: 0.13 },
     tall: { x: -54, y: 4.6, z: -0.1, distance: 84.1, azimuth: 0.5, elevation: 0.24 },
   },
@@ -51,6 +61,10 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   frades: {
     reach: 9,
+    also: [
+      [62, -14, 9],
+      [42, -20, 7],
+    ],
     wide: { x: 49.6, y: 5.29, z: -8.4, distance: 35, azimuth: -0.3, elevation: 0.4 },
     tall: { x: 49.6, y: 5.29, z: -8.4, distance: 50.75, azimuth: -0.3, elevation: 0.4 },
   },
@@ -71,6 +85,7 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   fiesta: {
     reach: 10,
+    also: [[80.3, -31, 9]],
     wide: { x: 78.7, y: 6.5, z: -25.6, distance: 25, azimuth: -0.44, elevation: 0.3 },
     tall: { x: 78.7, y: 6.5, z: -25.6, distance: 36.25, azimuth: -0.44, elevation: 0.3 },
   },
@@ -96,21 +111,38 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   santiago: {
     reach: 14,
+    // Plexus
+    also: [[27.1, 6.5, 6.5]],
     wide: { x: 6.6, y: 6.7, z: 10.4, distance: 41, azimuth: -0.4, elevation: 0.33 },
     tall: { x: 6.6, y: 6.7, z: 10.4, distance: 59.45, azimuth: -0.4, elevation: 0.33 },
   },
   arteixo: {
     reach: 16,
+    also: [
+      [-28, -12, 11],
+      [-31, -32, 8],
+    ],
     wide: { x: -17.9, y: 4.2, z: -30, distance: 50, azimuth: -0.74, elevation: 0.46 },
     tall: { x: -17.9, y: 4.2, z: -30, distance: 72.5, azimuth: -0.74, elevation: 0.46 },
   },
   coruna: {
     reach: 16,
+    // The city and the Tower
+    also: [
+      [33, -57, 13],
+      [47.4, -88.2, 7],
+    ],
     wide: { x: 36.4, y: 3.4, z: -72.6, distance: 62, azimuth: 0.3, elevation: 0.46 },
     tall: { x: 36.4, y: 3.4, z: -72.6, distance: 89.9, azimuth: 0.3, elevation: 0.46 },
   },
   vigo: {
     reach: 15,
+    // The city, the campus and the islands
+    also: [
+      [-10, 55, 15],
+      [9, 70, 14],
+      [-36, 49.4, 7],
+    ],
     wide: { x: 2.5, y: 5, z: 61.5, distance: 76, azimuth: -0.98, elevation: 0.42 },
     tall: { x: 1, y: 5, z: 62, distance: 112, azimuth: -0.98, elevation: 0.5 },
   },

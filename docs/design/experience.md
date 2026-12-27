@@ -109,11 +109,13 @@ When the visitor does nothing, every few seconds **one place at random lights up
 - Only in the general view or while looking around, never with a card open.
 - Never while dragging, zooming or pointing at something.
 - Never a place hidden behind another.
-- Places not yet visited come up more often. It gets rarer as you visit more.
+- Not one that has just come up. Remembering which ones have been visited is still to come.
 
 ### Pointing at something
 
-The building takes light from the bottom up, one soft curve goes around it and a plate shows its name. No icons over the landscape. From far away you point at the town; up close, at each house.
+A line goes round the place, drawn by a pen over the ground, a light comes up from it and a plate says its name, as the signs where a village starts. No icons over the landscape.
+
+A place is more than its centre: pointing at the Tower lights up A Coruña, and at the letters of the hill, Borja. Small places inside big ones win: the hórreo is the hórreo, not Frades.
 
 ### Moving
 
