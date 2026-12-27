@@ -1,0 +1,24 @@
+apps/web/src/world/scene/load-layer.ts
+  h_a82f6f5a552912 89-99,111-114,116,123,135,137
+apps/web/src/world/scene/road-material.ts
+  h_a82f6f5a552912 3,35,46,60,65-74
+apps/web/src/world/scene/run-world.ts
+  h_a82f6f5a552912 129-130,145-147,385-387
+apps/web/src/world/scene/sea.ts
+  h_a82f6f5a552912 25,56,68,70,106,112
+apps/web/src/world/scene/sky.ts
+  h_a82f6f5a552912 27,47,60,62,141-143
+docs/contributing/lessons.md
+  h_a82f6f5a552912 73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "749b4950930554e75d4315aa22b3196279fa251a",
+  "prompts": {},
+  "humans": {
+    "h_a82f6f5a552912": {
+      "author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
