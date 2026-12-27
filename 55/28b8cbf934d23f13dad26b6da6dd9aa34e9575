@@ -1,0 +1,61 @@
+apps/web/src/world/layers.ts
+  s_92ffe1b6ef2284::t_2bfdef648fdc21 54
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_671e0f00a27b57 185-194
+tools/world/src/dress.ts
+  s_92ffe1b6ef2284::t_0d7c76440d22ea 82-84,86
+apps/web/src/routes/$locale.world.{-$place}.tsx
+  s_92ffe1b6ef2284::t_6ffe4b06365753 1,13,17-18,34,40,46,62-75
+apps/web/src/world/domain/camera.test.ts
+  s_92ffe1b6ef2284::t_e35ffc24cd70de 6,82-89
+apps/web/src/world/domain/camera.ts
+  s_92ffe1b6ef2284::t_cd6ade4b395253 29-38
+apps/web/src/world/domain/life/buoys.test.ts
+  s_92ffe1b6ef2284::t_4b249736b9b8b7 1-74
+apps/web/src/world/domain/life/buoys.ts
+  s_92ffe1b6ef2284::t_876108e5235919 1-44
+apps/web/src/world/domain/nearest-place.ts
+  s_92ffe1b6ef2284::t_a048b5c7267132 4-5,11-15
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_77b0c12903c7df 24,34
+apps/web/src/world/scene/buoys.ts
+  s_92ffe1b6ef2284::t_08957f67576421 1-191
+apps/web/src/world/scene/pointing.ts
+  s_92ffe1b6ef2284::t_f52f5a91650eec 1,6-7,10-17,19,29-30,40,57,66-67,70-71,89-112,123-127,129,140,144-147,157-163,167,203
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_3950c969508897 8,22,27,31,38,51-53,57,105,123,129-130,138-139,143,196-207,214-232,236,240-242,257,263,276-289,366,444,513,556-561,568,571
+apps/web/src/world/ui/NamePlate.module.css
+  s_92ffe1b6ef2284::t_7a83d04bbe1272 25
+apps/web/src/world/ui/NamePlate.tsx
+  s_92ffe1b6ef2284::t_a56b550fd9a778 1,4-5,13-19,21,24,26,28-34,40,42-46,48-49
+apps/web/src/world/ui/WorldPage.tsx
+  s_92ffe1b6ef2284::t_cafccc12f57573 1,22,37-40,55,66-69,89-100,102-103,107-108,115-116,140-144,147-150,188-190,201,203,205-209,274,299,319-327,369-388
+apps/web/src/writing/ui/ArticlePage.module.css
+  s_92ffe1b6ef2284::t_7747a63a07f38b 129-140,156-166
+apps/web/src/writing/ui/ArticlePage.tsx
+  s_92ffe1b6ef2284::t_c39de99c05bf83 5,35,39-46,63-70
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_12a68074a35ce2 87-88,98,229
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_175568b9e7510d 87-88,98,230
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_1eaaea12c814dd 87,97,228
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_059cb41c3053c3 87,134-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5528b8cbf934d23f13dad26b6da6dd9aa34e9575",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
