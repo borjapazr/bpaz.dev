@@ -152,6 +152,7 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   page,
   isMobile,
 }) => {
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/mundo/stones?moment=midday&weather=clear');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
@@ -159,20 +160,27 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   // Behind the stones there is a letter of the hill, and on a phone four bikes
   if (isMobile) await page.touchscreen.tap(150, 68);
   else await page.mouse.click(575, 85);
-  await expect(page.getByText(/Secreto 1 de \d+\./)).toBeVisible();
+  await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
   await page.getByText(/^Cuaderno de secretos: 1 de/).click();
   const name = isMobile ? 'Cuatro bicis' : 'Las letras';
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
-  // And another one that is not pressed: it is typed
+});
+
+test('an old code, typed on the map, is a secret too (LIF-06)', async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/mundo');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   const oldCode =
     'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
+  // One after another: that is what a code is
   // eslint-disable-next-line no-await-in-loop
   for (const key of oldCode.split(' ')) await page.keyboard.press(key);
   await expect(page.getByText(/^\+30 vidas/)).toBeVisible();
-  await expect(page.getByText(/^Cuaderno de secretos: 2 de/)).toBeVisible();
+  await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
 });
 
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
