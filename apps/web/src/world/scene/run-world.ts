@@ -37,6 +37,7 @@ import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { createFestival } from './festivals/create-festival.ts';
 import { createHalo } from './halo.ts';
+import { type Hearing, startHearing } from './hearing.ts';
 import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createLife, type Life } from './life/create-life.ts';
@@ -117,6 +118,8 @@ export interface World {
   goTo(goal: Goal | undefined): void;
   goToOverview(): void;
   cover(cover: Cover): void;
+  /** Turns the sound on or off. On, only from a press. */
+  listen(isOn: boolean): void;
   stop(): void;
 }
 
@@ -136,6 +139,7 @@ const noWorld: World = {
   goTo: nothing,
   goToOverview: nothing,
   cover: nothing,
+  listen: nothing,
   stop: nothing,
 };
 
@@ -607,6 +611,24 @@ export function runWorld({
     if (!entrance) bringTheRest();
   })();
 
+  let hearing: Hearing | null = null;
+  /** Where the visitor is and what is happening there, for the ear. */
+  function here() {
+    const { x, y, z } = camera.position;
+    const [east, , south] = camera.matrixWorld.elements;
+    const { mood } = hours;
+    return {
+      listener: { x, y, z, right: { x: east, z: south } },
+      now: {
+        night: mood.night,
+        rain: mood.rain,
+        wind: mood.wind,
+        mist: mood.mist,
+        festival: celebrating,
+      },
+    };
+  }
+
   const size = new ResizeObserver(resize);
   size.observe(canvas);
   paint();
@@ -660,8 +682,16 @@ export function runWorld({
       centre();
       if (isWatchingAll && !entrance) helm.flyTo(viewFor(undefined), true);
     },
+    listen(isOn) {
+      if (isOn) hearing ??= startHearing(here);
+      else {
+        hearing?.stop();
+        hearing = null;
+      }
+    },
     stop() {
       stopped = true;
+      hearing?.stop();
       entrance?.finish();
       renderer.setAnimationLoop(null);
       size.disconnect();

@@ -13,6 +13,7 @@ import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
 import { farewell } from '../../shared/stage/farewell.ts';
+import { soundSwitch } from '../../shared/stage/sound-switch.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
 import { currentTheme, type Theme } from '../../shared/theme/theme.ts';
@@ -190,6 +191,7 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
             },
       });
       if (card.current) world.current.cover(coverOf(card.current));
+      if (soundSwitch.isOn) world.current.listen(true);
     }
     void enter();
     return () => {
@@ -206,6 +208,14 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
     wanted.current = sight;
     world.current?.goTo(goalOf(sight, afloat));
   }, [afloat, sight]);
+
+  useEffect(
+    () =>
+      soundSwitch.subscribe(() => {
+        world.current?.listen(soundSwitch.isOn);
+      }),
+    [],
+  );
 
   const isHere = state === 'ready' || state === 'complete';
   useEffect(() => {

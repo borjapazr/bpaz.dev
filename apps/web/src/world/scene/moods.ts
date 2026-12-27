@@ -31,6 +31,7 @@ export interface Mood {
   night: number;
   cloud: number;
   rain: number;
+  mist: number;
   wind: number;
   /** Where the fog begins and where nothing else is seen, in metres. */
   fogNear: number;
@@ -164,6 +165,7 @@ export function createMood(): Mood {
     night: 0,
     cloud: 0,
     rain: 0,
+    mist: 0,
     wind: 0.2,
     fogNear: 320,
     fogFar: 1150,
@@ -219,6 +221,7 @@ export function paintMood(mood: Mood, moment: Moment): void {
   mood.night = smoothstep(0.42, 0.05, day);
   mood.cloud = cloud;
   mood.rain = rain;
+  mood.mist = mist;
   mood.wind = wind;
   mood.fogNear = mix(320, 60, mist);
   mood.fogFar = mix(1150, 420, mist) * (1 - rain * 0.25);

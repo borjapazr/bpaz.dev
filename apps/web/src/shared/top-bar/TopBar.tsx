@@ -3,6 +3,7 @@ import { Link, useMatch } from '@tanstack/react-router';
 import { LanguageMenu } from '../i18n/LanguageMenu.tsx';
 import { useLocale } from '../i18n/use-locale.ts';
 import { ThemeButton } from '../theme/ThemeButton.tsx';
+import { SoundButton } from './SoundButton.tsx';
 
 import styles from './TopBar.module.css';
 
@@ -21,6 +22,7 @@ export function TopBar() {
       )}
       <LanguageMenu />
       <ThemeButton />
+      {isWorld ? <SoundButton /> : null}
     </header>
   );
 }

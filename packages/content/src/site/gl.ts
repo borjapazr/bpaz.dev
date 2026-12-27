@@ -227,6 +227,7 @@ export const site: SiteText = {
       today: (festival) => `Estes días: ${festival}.`,
       now: 'Volver a agora',
     },
+    sound: { on: 'Poñer o son', off: 'Quitar o son' },
     buoys: { title: 'As balizas', waiting: 'Esta baliza agarda un artigo', read: 'Lelo' },
     entrance: {
       label: 'Cinco axentes constrúen Galicia enriba do debuxo',

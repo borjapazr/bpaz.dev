@@ -135,6 +135,7 @@ export interface SiteText {
       readonly today: (festival: string) => string;
       readonly now: string;
     };
+    readonly sound: { readonly on: string; readonly off: string };
     /** Each article is one, and the ones that nobody has written yet wait. */
     readonly buoys: { readonly title: string; readonly waiting: string; readonly read: string };
     /** Five agents build the map in front of the visitor, the first time. */

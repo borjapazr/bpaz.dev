@@ -131,6 +131,11 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
     await page.getByRole('button', { name: 'Vista general' }).click();
     await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
   });
+  await test.step('it is silent until somebody asks for the sound (SND-02)', async () => {
+    await page.getByRole('button', { name: 'Poner el sonido' }).click();
+    await page.getByRole('button', { name: 'Quitar el sonido' }).click();
+    await expect(page.getByRole('button', { name: 'Poner el sonido' })).toBeVisible();
+  });
   await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
     const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
     await clock.click();

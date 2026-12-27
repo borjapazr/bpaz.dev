@@ -228,6 +228,7 @@ export const site: SiteText = {
       today: (festival) => `These days: ${festival}.`,
       now: 'Back to now',
     },
+    sound: { on: 'Turn the sound on', off: 'Turn the sound off' },
     buoys: { title: 'The buoys', waiting: 'This buoy is waiting for an article', read: 'Read it' },
     entrance: {
       label: 'Five agents build Galicia on top of the drawing',
