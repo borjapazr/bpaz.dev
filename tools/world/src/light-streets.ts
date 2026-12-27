@@ -29,6 +29,7 @@ const lit = [
   'santiago',
   'stones',
   'vigo',
+  'ways',
 ];
 
 type Three = [number, number, number];
@@ -126,7 +127,11 @@ const pixelAt = (mark: number, size: number) =>
 /** The colour with which a material shines at each of its points. */
 async function glowOf(material: Material): Promise<((u: number, v: number) => Three) | null> {
   const picture = material.getEmissiveTexture()?.getImage();
-  if (!picture) return null;
+  if (!picture) {
+    // No picture: all of it shines the same, or not at all
+    const [red, green, blue] = material.getEmissiveFactor();
+    return Math.max(red, green, blue) > 0 ? () => [red, green, blue] : null;
+  }
   const { data, info } = await sharp(picture)
     .removeAlpha()
     .raw()
@@ -164,7 +169,7 @@ function shiningOf(
 ): readonly (readonly Shining[])[] {
   const [position, order] = [primitive.getAttribute('POSITION'), primitive.getIndices()];
   const marks = primitive.getAttribute('TEXCOORD_0');
-  if (!position || !order || !marks) return [];
+  if (!position || !order) return [];
   const heads = new Map<number, number>();
   const headOf = (point: number): number => {
     let at = point;
@@ -185,7 +190,7 @@ function shiningOf(
   const found: Shining[] = [];
   for (let corner = 0; corner + 2 < order.getCount(); corner += 3) {
     const points = three((step) => order.getScalar(corner + step));
-    const [one, two, last] = points.map((point) => marks.getElement(point, [0, 0]));
+    const [one, two, last] = points.map((point) => marks?.getElement(point, [0, 0]));
     const seen = spots.map(([a, b]) => {
       const mark = (axis: 0 | 1) =>
         (one?.[axis] ?? 0) * (1 - a - b) + (two?.[axis] ?? 0) * a + (last?.[axis] ?? 0) * b;

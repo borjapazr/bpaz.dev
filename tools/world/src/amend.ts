@@ -1,0 +1,96 @@
+/**
+ * Puts the map right where it made no sense: quays closed by their own kerb, roads that ended in
+ * nothing, stairs that the hill had swallowed. What is taken away, dug and painted is a list,
+ * `amend/amendments.ts`; what comes instead is modelled in `art/pieces/ways.py`.
+ *
+ * Usage: pnpm --filter @bpaz/world-tools amend <folder of raw pieces> <output folder>
+ */
+import { copyFile, mkdir, readdir } from 'node:fs/promises';
+import path from 'node:path';
+
+import { type Document, NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { prune } from '@gltf-transform/functions';
+import { MeshoptDecoder } from 'meshoptimizer';
+import sharp from 'sharp';
+
+import { digGround, Ground, layOnGround, worked } from './amend/ground.ts';
+import { paintGround } from './amend/paint.ts';
+import { parkCars } from './amend/park.ts';
+import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
+import { movePlants, takeAway } from './amend/take-away.ts';
+
+const [input, output] = process.argv.slice(2);
+if (!input || !output) throw new Error('Usage: amend <folder of raw pieces> <output folder>');
+
+const repository = path.join(import.meta.dirname, '../../..');
+await MeshoptDecoder.ready;
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+await mkdir(output, { recursive: true });
+const files = await readdir(input);
+
+const shapesOf = (document: Document) =>
+  document
+    .getRoot()
+    .listMeshes()
+    .flatMap((mesh) => mesh.listPrimitives());
+
+const water = shapesOf(await io.read(path.join(input, 'rivers.glb')));
+const rivers = water.flatMap((primitive) => readRivers(primitive));
+const shore = shoreOf(rivers);
+
+const land = await io.read(path.join(input, 'ground.glb'));
+const [before, ground] = [new Ground(), new Ground()];
+for (const primitive of shapesOf(land)) before.add(primitive);
+const moved = digGround(shapesOf(land), (x, y, z) => digBed(shore, x, worked(x, y, z), z));
+for (const primitive of shapesOf(land)) ground.add(primitive);
+await io.write(path.join(output, 'ground.glb'), land);
+console.log(`ground         ${moved} points moved`);
+
+/** What the ground has gone down, or up, under a thing. */
+const raised = (x: number, z: number) => (ground.at(x, z) ?? 0) - (before.at(x, z) ?? 0);
+const isWet = (x: number, z: number) => (shore(x, z)?.away ?? 9) < 0.15;
+
+for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'ground.glb')) {
+  const document = await io.read(path.join(input, file));
+  const { name } = path.parse(file);
+  const gone = takeAway(document, name);
+  const plants = document
+    .getRoot()
+    .listNodes()
+    .reduce((sum, node) => sum + movePlants(node, { raised, isWet }), 0);
+  if (name === 'rivers') {
+    for (const primitive of shapesOf(document)) layRivers(document, primitive, rivers);
+  }
+  if (gone > 0) await document.transform(prune());
+  const laid = name === 'roads' ? shapesOf(document) : [];
+  const points = laid.reduce((sum, primitive) => sum + layOnGround(primitive, before), 0);
+  await io.write(path.join(output, file), document);
+  if (gone + plants + points > 0) {
+    console.log(
+      `${name.padEnd(14)} ${gone} things out, ${plants} plants and ${points} points moved`,
+    );
+  }
+}
+
+const ways = await io.read(path.join(repository, 'art/pieces/ways.glb'));
+const vehicles = await io.read(path.join(repository, 'apps/web/public/world/vehicles.glb'));
+await parkCars(ways, vehicles, ground);
+// They came packed for the web, and here everything is still in the open
+ways.createExtension(EXTMeshoptCompression).dispose();
+await ways.transform(prune());
+await io.write(path.join(output, 'ways.glb'), ways);
+
+const picture = sharp(path.join(input, 'ground.png'), { limitInputPixels: false }).removeAlpha();
+const { data, info } = await picture.raw().toBuffer({ resolveWithObject: true });
+paintGround({ data, width: info.width, height: info.height }, rivers);
+await sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } })
+  .png({ compressionLevel: 3 })
+  .toFile(path.join(output, 'ground.png'));
+console.log(`ground.png     painted, with the banks of ${rivers.length} rivers`);
+
+for (const file of files.filter((name) => name.endsWith('.png') && name !== 'ground.png')) {
+  await copyFile(path.join(input, file), path.join(output, file));
+}
