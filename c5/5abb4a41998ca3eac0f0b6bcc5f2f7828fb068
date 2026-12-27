@@ -1,0 +1,71 @@
+apps/web/public/world/cornfield.json
+  s_92ffe1b6ef2284::t_18a0a3ea629e2b 1
+apps/web/src/world/domain/hours.ts
+  s_92ffe1b6ef2284::t_ffdeedc1a7860b 21
+apps/web/src/world/domain/season.test.ts
+  s_92ffe1b6ef2284::t_a9464a9c1e6ad0 1-59
+apps/web/src/world/domain/season.ts
+  s_92ffe1b6ef2284::t_cfffd32f0f0809 1-58
+apps/web/src/world/domain/year.test.ts
+  s_92ffe1b6ef2284::t_d5111ed7b6157a 4,36-44,47-49
+apps/web/src/world/domain/year.ts
+  s_92ffe1b6ef2284::t_4d4a3f44fc917e 3-4,43-64
+apps/web/src/world/layers.test.ts
+  s_92ffe1b6ef2284::t_54aa2758d25510 27-29,33,44
+apps/web/src/world/layers.ts
+  s_92ffe1b6ef2284::t_3614063a338ddf 66
+apps/web/src/world/scene/festivals/create-festival.ts
+  s_92ffe1b6ef2284::t_20e7c6bdc575a3 36-38
+apps/web/src/world/scene/fields.ts
+  s_92ffe1b6ef2284::t_ef5217ce39a69a 1-187
+apps/web/src/world/scene/hours.ts
+  s_92ffe1b6ef2284::t_46399b1048c4f2 11-19,27-28,93,100-101,103-109,153
+apps/web/src/world/scene/run-world.ts
+  s_92ffe1b6ef2284::t_f8f295681e8e83 31,39,153,329-330,339,351,359-374,380-382,384,407,554-558,602
+apps/web/src/world/ui/SightText.tsx
+  s_92ffe1b6ef2284::t_319c56c66e5db2 3-4,8-10,24-30,43
+apps/web/src/world/ui/SkyClock.module.css
+  s_92ffe1b6ef2284::t_98fb8fb6f895ce 160-164
+packages/content/src/festivals/en.ts
+  s_92ffe1b6ef2284::t_b9caa305fe0c4e 12-15
+packages/content/src/festivals/es.ts
+  s_92ffe1b6ef2284::t_4bd18873bee35d 12-15
+packages/content/src/festivals/gl.ts
+  s_92ffe1b6ef2284::t_d0974462c6494d 12-15
+packages/content/src/search/orders.ts
+  s_92ffe1b6ef2284::t_baa79c47aeca84 55
+packages/content/src/site/en.ts
+  s_92ffe1b6ef2284::t_35d38067d967af 231-241,333
+packages/content/src/site/es.ts
+  s_92ffe1b6ef2284::t_dfdf1531b9c60a 232-242,326
+packages/content/src/site/gl.ts
+  s_92ffe1b6ef2284::t_faef06e1d20171 230-240,324
+packages/content/src/site/site-text.ts
+  s_92ffe1b6ef2284::t_8304a663da4b1f 1,138-139
+packages/contracts/src/festival-id.ts
+  s_92ffe1b6ef2284::t_c0c2674463b65b 3,7
+packages/contracts/src/field-state.ts
+  s_92ffe1b6ef2284::t_143b72ea790472 1-13
+packages/contracts/src/index.ts
+  s_92ffe1b6ef2284::t_3940a90c27242b 5
+packages/map-data/src/festivals.ts
+  s_92ffe1b6ef2284::t_97933e6a36f069 14
+tools/world/src/optimise.ts
+  s_92ffe1b6ef2284::t_6ac1afda4503bb 128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c55abb4a41998ca3eac0f0b6bcc5f2f7828fb068",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
