@@ -1,4 +1,11 @@
-import { festivalTexts, parchmentTexts, placeTexts, secretTexts } from '@bpaz/content';
+import {
+  type ArticleSummary,
+  festivalTexts,
+  parchmentTexts,
+  placeTexts,
+  secretTexts,
+  siteTexts,
+} from '@bpaz/content';
 import type { Locale, PlaceId } from '@bpaz/contracts';
 import { Link, useHydrated } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
@@ -20,6 +27,8 @@ export function titleOf(sight: Sight, locale: Locale): string {
       return placeTexts[locale][sight.id].name;
     case 'article':
       return sight.article.title;
+    case 'buoys':
+      return siteTexts[locale].writing.title;
     case 'festival':
       return festivalTexts[locale][sight.id].name;
     case 'secret':
@@ -69,10 +78,40 @@ export function PlaceText({ place }: Readonly<{ place: PlaceId }>) {
   );
 }
 
-/** What the card says of what is being looked at. */
-export function SightText({ sight }: Readonly<{ sight: Sight }>) {
+/** All the articles: each one goes to its buoy. */
+export function ArticlesAfloat({ articles }: Readonly<{ articles: readonly ArticleSummary[] }>) {
   const locale = useLocale();
-  const { buoys } = useSiteText().world;
+  return (
+    <ul className={styles['afloat']}>
+      {articles.map((one) => (
+        <li key={one.slug}>
+          <Link
+            to="/$locale/world/{-$place}"
+            params={wholeMap(locale)}
+            search={{ article: one.slug }}
+            resetScroll={false}
+            lang={one.locale}
+          >
+            {one.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface SightTextProps {
+  readonly sight: Sight;
+  readonly articles: readonly ArticleSummary[];
+}
+
+/** What the card says of what is being looked at. */
+export function SightText({ sight, articles }: SightTextProps) {
+  const locale = useLocale();
+  const {
+    world: { buoys },
+    writing,
+  } = useSiteText();
   switch (sight.kind) {
     case 'place':
       return (
@@ -90,6 +129,13 @@ export function SightText({ sight }: Readonly<{ sight: Sight }>) {
               {buoys.read}
             </Link>
           </p>
+        </>
+      );
+    case 'buoys':
+      return (
+        <>
+          <p>{articles.length > 0 ? writing.lead : writing.empty}</p>
+          <ArticlesAfloat articles={articles} />
         </>
       );
     case 'festival':

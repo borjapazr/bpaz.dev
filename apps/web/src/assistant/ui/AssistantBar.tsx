@@ -1,10 +1,17 @@
-import { type Action, type Locale, type Page, pageSchema } from '@bpaz/contracts';
-import { Link, type LinkProps, useLocation, useRouter } from '@tanstack/react-router';
+import type { Action } from '@bpaz/contracts';
+import { Link, useRouter } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { remarks } from '../../shared/stage/remarks.ts';
+import {
+  isInTheWorld,
+  otherSideOf,
+  type Section,
+  sectionFrom,
+  sectionOf,
+} from '../../shared/stage/two-sides.ts';
+import { useHere, useLastPage, type Way, wayTo } from '../../shared/stage/use-here.ts';
 import { BrushLink } from '../../shared/ui/BrushLink.tsx';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
@@ -25,9 +32,11 @@ const asideTime = (said: string) => 2500 + said.length * 45;
 export function AssistantBar() {
   const locale = useLocale();
   const { jen, navigation } = useSiteText();
-  const page = usePage();
+  const here = useHere();
+  const lastPage = useLastPage(here);
+  const isWorld = isInTheWorld(here);
+  const section = sectionOf(here);
   const router = useRouter();
-  const wayBack = useWayBack(page, locale);
   const bar = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [aside, setAside] = useState<string | null>(null);
@@ -75,14 +84,13 @@ export function AssistantBar() {
     open: async (address) => router.navigate({ href: address }),
   });
 
+  const linkTo = (to: Section) => ({
+    way: wayTo(sectionFrom(here, to), locale),
+    isCurrent: section === to,
+  });
   return (
     // In the world the card is on the right, so Jen moves to the other end of the bar
-    <div
-      ref={bar}
-      className={styles['bar']}
-      data-jen={page === 'world' ? 'start' : 'end'}
-      data-open={open}
-    >
+    <div ref={bar} className={styles['bar']} data-jen={isWorld ? 'start' : 'end'} data-open={open}>
       <div className={styles['field']}>
         <AskField
           isBusy={isAnswering}
@@ -97,17 +105,17 @@ export function AssistantBar() {
         messages={messages}
         mood={mood}
         isAnswering={isAnswering}
-        suggestions={jen.suggestions[page]}
+        suggestions={jen.suggestions[here.page]}
         onAsk={onAsk}
         onAct={(action) => void act(action)}
         onStartOver={startOver}
         onClose={close}
       />
       <nav className={styles['pages']} aria-label={navigation.label}>
-        <PageLink icon="home" to="/$locale" params={{ locale }} activeOptions={{ exact: true }}>
+        <PageLink icon="home" {...linkTo('home')}>
           {navigation.home}
         </PageLink>
-        <PageLink icon="buoy" to="/$locale/writing" params={{ locale }}>
+        <PageLink icon="buoy" {...linkTo('writing')}>
           {navigation.writing}
         </PageLink>
         <button
@@ -122,20 +130,19 @@ export function AssistantBar() {
           <Magpie mood={mood} />
           <span>Jen</span>
         </button>
-        <PageLink icon="person" to="/$locale/about" params={{ locale }}>
+        <PageLink icon="person" {...linkTo('about')}>
           {navigation.about}
         </PageLink>
-        {page === 'world' ? (
-          <BrushLink size="small" way="out" {...wayBack}>
-            <span className={styles['long']}>{navigation.back}</span>
-            <span className={styles['short']}>{navigation.backShort}</span>
-          </BrushLink>
-        ) : (
-          <BrushLink size="small" to="/$locale/world/{-$place}" params={wholeMap(locale)}>
-            <span className={styles['long']}>{navigation.world}</span>
-            <span className={styles['short']}>{navigation.worldShort}</span>
-          </BrushLink>
-        )}
+        <BrushLink
+          size="small"
+          way={isWorld ? 'out' : 'in'}
+          {...wayTo(otherSideOf(here, lastPage), locale)}
+        >
+          <span className={styles['long']}>{isWorld ? navigation.back : navigation.world}</span>
+          <span className={styles['short']}>
+            {isWorld ? navigation.backShort : navigation.worldShort}
+          </span>
+        </BrushLink>
       </nav>
       <output className={styles['aside']} hidden={aside === null}>
         {aside}
@@ -152,39 +159,23 @@ function isOnTheMap(action: Action): boolean {
   );
 }
 
-const website = {
-  home: '/$locale',
-  writing: '/$locale/writing',
-  about: '/$locale/about',
-  making: '/$locale/making',
-  privacy: '/$locale/privacy',
-} as const satisfies Record<Exclude<Page, 'world'>, LinkProps['to']>;
-
-/** The page of the website where they were before the map, in the language that they speak now. */
-function useWayBack(page: Page, locale: Locale): Pick<LinkProps, 'to' | 'params'> {
-  const slug = useLocation().pathname.split('/')[3];
-  const [last, setLast] = useState<{ page: keyof typeof website; slug?: string | undefined }>({
-    page: 'home',
-  });
-  if (page !== 'world' && (page !== last.page || slug !== last.slug)) setLast({ page, slug });
-  return last.page === 'writing' && last.slug !== undefined
-    ? { to: '/$locale/writing/$slug', params: { locale, slug: last.slug } }
-    : { to: website[last.page], params: { locale } };
-}
-
-function usePage(): Page {
-  const { pathname } = useLocation();
-  return pageSchema.catch('home').parse(pathname.split('/')[2]);
-}
-
-interface PageLinkProps extends Pick<LinkProps, 'to' | 'params' | 'activeOptions'> {
+interface PageLinkProps {
   readonly icon: LineIconName;
+  readonly way: Way;
+  readonly isCurrent: boolean;
   readonly children: ReactNode;
 }
 
-function PageLink({ icon, children, ...link }: PageLinkProps) {
+function PageLink({ icon, way, isCurrent, children }: PageLinkProps) {
   return (
-    <Link {...link} className={styles['page']}>
+    <Link
+      {...way}
+      className={styles['page']}
+      // The router knows of addresses, and what is current here is a section
+      activeOptions={{ exact: true, includeSearch: true }}
+      aria-current={isCurrent ? 'page' : undefined}
+      resetScroll={!isCurrent}
+    >
       <LineIcon name={icon} />
       <span>
         {children}

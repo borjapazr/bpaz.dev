@@ -5,6 +5,7 @@ import {
   groundArea,
   overview,
   placesOnMap,
+  buoysFromLand,
   secretViews,
   sheetView,
   type CameraView,
@@ -62,6 +63,7 @@ export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 export type Goal =
   | { readonly place: PlaceId; readonly isGuided?: boolean }
   | { readonly buoy: Buoy }
+  | { readonly buoys: 'all' }
   /** On its own day and at its best hour, whatever day it is today. */
   | { readonly festival: FestivalId }
   /** Something that hides. It comes out for who comes to see it. */
@@ -287,6 +289,7 @@ export function runWorld({
       // The old code is typed anywhere
       return viewOf(what.secret === 'konami' ? overview : secretViews[what.secret]);
     }
+    if ('buoys' in what) return viewOf(buoysFromLand);
     return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
   }
   function viewFor(what: Goal | undefined): CameraView {

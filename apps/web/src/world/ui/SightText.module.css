@@ -13,3 +13,29 @@
   color: var(--text-soft);
   font-size: 0.94em;
 }
+
+/* The articles, as tags of the same rope */
+.afloat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.afloat a {
+  display: block;
+  padding: 5px 11px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+}
+
+.afloat a:hover,
+.afloat a[aria-current='page'] {
+  border-color: var(--ink);
+}
