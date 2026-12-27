@@ -3,13 +3,16 @@ import { z } from 'zod';
 /**
  * Every place of the map that has a card. Position, text and model are all keyed by these ids.
  *
- * A piece that shows somebody who is not public is not here until they agree in writing.
+ * What shows somebody who is not public is here because they have agreed, and never says an address.
  */
 export const placeIds = [
   'borja',
   'lighthouse',
   'harbour',
   'frades',
+  'house',
+  'hairdressers',
+  'farm',
   'horreo',
   'cornfield',
   'stones',

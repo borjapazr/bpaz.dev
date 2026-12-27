@@ -19,6 +19,9 @@ The map has the shape of Galicia. Coast, rivers, relief and borders come from re
 | Lighthouse               | Islet off Fisterra                | Jen and the articles              | A guardian is a daemon                                               |
 | Harbour                  | Fisterra                          | Contact                           | Fish and versioned packages                                          |
 | Frades: the square       | Ordes area                        | Where Borja is from               | Reusing components, before npm                                       |
+| The house                | Frades                            | His house                         | 1967 on the chimney: a good habit, versioning                        |
+| The hairdresser's        | Frades, behind the house          | His mother's                      | The first message broker of a village                                |
+| The farm                 | Frades, beside the house          | His father, who welds             | Welding is integration, and a silo is a cache                        |
 | The hórreo               | Frades                            | Open source                       | Access control, granite edition                                      |
 | The cornfield            | Frades                            | The passing of the year           | Grows with the calendar                                              |
 | The stones               | By the Ulla, next to the furancho | GitHub, LinkedIn and X            | They do not ask you to accept cookies                                |

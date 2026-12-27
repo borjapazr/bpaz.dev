@@ -36,6 +36,27 @@ export const places: PlaceTexts = {
       'Aquí nada se tira. Un somier vello pecha o prado e unha bañeira dálles de beber ás vacas. Reutilizar compoñentes inventouse no rural, moitos anos antes ca npm.',
     ],
   },
+  house: {
+    name: 'A casa',
+    paragraphs: [
+      'Esta é a miña casa. Pedra abaixo, cor salmón arriba, unha palmeira no xardín e a data escrita na cheminea: 1967. Bo costume, o de versionar.',
+      'A corte está pegada, e a perruquería da miña nai, detrás. Aquí nunca fixo falta unha reunión para saber como ía todo.',
+    ],
+  },
+  hairdressers: {
+    name: 'A perruquería',
+    paragraphs: [
+      'A da miña nai, detrás da casa. Escaparate, dous sillóns e as toallas sempre tendidas.',
+      'Nunha aldea, a perruquería é o primeiro sistema de mensaxería. Todo entra, todo sae e non se perde nin unha mensaxe.',
+    ],
+  },
+  farm: {
+    name: 'A granxa',
+    paragraphs: [
+      'Meu pai ten unha granxa de vacas e apaixónalle soldar. Baixo o alpendre está agora cunha de ferro. Soldar é integrar: unir dúas pezas que non naceron xuntas, e que aguante.',
+      'O negro do lado é o silo. Herba prensada, un plástico e rodas vellas por riba para que non entre o aire: así comen as vacas no inverno. É unha caché, pero cheira máis.',
+    ],
+  },
   horreo: {
     name: 'O hórreo',
     paragraphs: [
