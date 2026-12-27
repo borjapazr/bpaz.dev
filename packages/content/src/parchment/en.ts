@@ -2,7 +2,7 @@ import type { ParchmentTexts } from './parchment-text.ts';
 
 export const parchment: ParchmentTexts['en'] = {
   title: 'What the map hides',
-  lead: 'Fifteen secrets that nobody announces, with a clue for each one. If you give up, turn it over: it says where it is, when it comes out, and takes you there.',
+  lead: 'Secrets that nobody announces, with a clue for each one. If you give up, turn it over: it says where it is, when it comes out, and takes you there.',
   open: 'What the map hides',
   close: 'Roll up the parchment',
   turn: 'Where is it?',
