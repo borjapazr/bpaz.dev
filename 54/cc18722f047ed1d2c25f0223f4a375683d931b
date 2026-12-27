@@ -1,0 +1,37 @@
+apps/web/build/map-from-above.ts
+  s_92ffe1b6ef2284::t_9f99d387c4d328 1-60
+apps/web/tsconfig.json
+  s_92ffe1b6ef2284::t_63be795398a00e 4
+knip.json
+  s_92ffe1b6ef2284::t_ee9bcc5aec5f77 10
+pnpm-lock.yaml
+  s_92ffe1b6ef2284::t_7b36f1afbbc3a7 432-434
+tools/world/package.json
+  s_92ffe1b6ef2284::t_65c0e699a44c70 9-12,19-20
+tools/world/src/dress.ts
+  s_92ffe1b6ef2284::t_b4c09bf5d559cd 1-92
+tools/world/src/for-blender.ts
+  s_92ffe1b6ef2284::t_1c4ef1ba045783 1-63
+tools/world/src/optimise.ts
+  s_92ffe1b6ef2284::t_1425f6365175f4 27-28,43-60,81
+tools/world/src/stand-ins.ts
+  s_92ffe1b6ef2284::t_cd1990ca577b86 1-149
+tools/world/src/weigh.ts
+  s_92ffe1b6ef2284::t_5b38357427f199 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "54cc18722f047ed1d2c25f0223f4a375683d931b",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
