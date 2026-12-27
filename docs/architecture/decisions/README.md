@@ -27,6 +27,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0019 | [Models as code, and light baked in Blender](0019-models-as-code-and-baked-light.md)               | Accepted               |
 | 0020 | [Open protocols at the edges, one question behind](0020-open-protocols-one-question-behind.md)     | Accepted [B]           |
 | 0021 | [Claude Code as a model, only on your own computer](0021-claude-code-only-on-your-own-computer.md) | Accepted [B]           |
+| 0022 | [The sound of the map is made on the spot](0022-sound-made-on-the-spot.md)                         | Proposed [P]           |
 
 ## Template
 

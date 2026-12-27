@@ -93,6 +93,19 @@ It comes last, when the map is complete, and weighs 65 KB. Without it the map is
 - **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat.
 - **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.
 
+## What is heard
+
+Nothing, until somebody presses the loudspeaker next to the moon. Then each place has its sound, and coming closer brings it closer.
+
+| Where                       | What                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| The coast                   | Waves that come, break and go back. Gulls by day, over the lighthouse, Vigo and the Orzán |
+| The square of Frades        | The fountain. Birds by day and crickets by night                                          |
+| The fiesta, at night        | The band. From far away, only the drum and the bass                                       |
+| LP45, at night              | The same, through its walls, until one gets to the door                                   |
+| Anywhere, with that weather | Rain, wind, and with fog the horn of the lighthouse                                       |
+| On its days                 | The bonfires of San Juan and the magosto, and the cowbells of carnival                    |
+
 Roads and routes come from the same map, so if a road changes its route has to change too: [`routes.json`](../../apps/web/public/world/routes.json).
 
 ## Rules for any new piece
