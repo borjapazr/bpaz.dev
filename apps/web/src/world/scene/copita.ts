@@ -71,6 +71,7 @@ export function createCopita(parts: Group): Copita {
   const tail = hinge(parts, [0, 0.47, -0.31], 'move_tail');
   const limbs = legs.map(({ name, ahead, hip }) => ({ limb: hinge(parts, hip, name), ahead }));
   const group = new Group();
+  group.name = 'copita';
   group.scale.setScalar(size);
   group.add(createShadow(), parts);
 

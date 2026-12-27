@@ -76,6 +76,15 @@ export const secrets: SecretTexts['gl'] = {
     how: 'Na praia, á beira do faro, enriba dun poste. Prémeo e non pestanexes.',
     says: ['Dar cera, puír cera. O demais é refactorizar.', 'Equilibrio. Na praia e nos sprints.'],
   },
+  speedboat: {
+    name: 'A planeadora',
+    riddle: 'Catro motores e unha empanada que non pode chegar fría.',
+    how: 'Amarrada onda as bateas, diante das pedras. Prémea e agárrate.',
+    says: [
+      'Sae unha empanada. Que ninguén se cruce.',
+      'Chámase Sen Présa. Alguén ten sentido do humor.',
+    ],
+  },
   whale: {
     name: 'A balea',
     riddle: 'Respira tres veces e despídese co rabo.',

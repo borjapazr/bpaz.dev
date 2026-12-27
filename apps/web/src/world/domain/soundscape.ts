@@ -97,6 +97,7 @@ const moments = {
   step: 90,
   shoot: 80,
   kick: 60,
+  outboards: 120,
 } as const;
 export type MomentId = keyof typeof moments;
 

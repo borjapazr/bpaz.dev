@@ -81,6 +81,15 @@ export const secrets: SecretTexts['en'] = {
     how: 'On the beach, next to the lighthouse, on a post. Press him and do not blink.',
     says: ['Wax on, wax off. The rest is refactoring.', 'Balance. On the beach and in sprints.'],
   },
+  speedboat: {
+    name: 'The speedboat',
+    riddle: 'Four engines, and an empanada that must not get cold.',
+    how: 'Moored next to the mussel rafts, in front of the stones. Press it, and hold on.',
+    says: [
+      'One empanada on its way. Keep clear.',
+      'Its name means "no hurry". Somebody has a sense of humour.',
+    ],
+  },
   whale: {
     name: 'The whale',
     riddle: 'It breathes three times and says goodbye with its tail.',

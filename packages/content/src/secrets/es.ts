@@ -83,6 +83,15 @@ export const secrets: SecretTexts['es'] = {
       'Equilibrio. En la playa y en los sprints.',
     ],
   },
+  speedboat: {
+    name: 'La planeadora',
+    riddle: 'Cuatro motores y una empanada que no puede llegar fría.',
+    how: 'Amarrada junto a las bateas, delante de las piedras. Púlsala y agárrate.',
+    says: [
+      'Sale una empanada. Que nadie se cruce.',
+      'En el costado pone que no hay prisa. Alguien tiene sentido del humor.',
+    ],
+  },
   whale: {
     name: 'La ballena',
     riddle: 'Respira tres veces y se despide con la cola.',

@@ -49,6 +49,7 @@ export function createBorja(parts: Group): Borja {
   const shade = createShade(1, 0.62, 0.5);
   shade.visible = false;
   const group = new Group();
+  group.name = 'borja';
   group.position.set(spot.x, spot.y, spot.z);
   group.rotation.y = spot.turn;
   group.scale.setScalar(size);

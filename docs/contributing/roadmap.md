@@ -74,6 +74,7 @@ By weight, each one within the budget:
 - [x] The credential, with a stamp for each place
 - [x] What the countryside is made of, for Blender: `homestead.py` and `living.py`. The cows of the meadows are the first ones made with it
 - [x] A guided visit with a beginning and an end (`NAV-13`), and a parchment with everything that hides (`LIF-07`)
+- [x] A speedboat in a hurry, with an empanada (`LIF-06`)
 - [x] Four winks to the films of the eighties and nineties: the torc, the hórreo that walks, the Dinoseto and the crane (`LIF-06`)
 - [x] Mauro, who plays with Borja, makes horns behind his head or is not there (`LIF-08`)
 - [x] Who was in the sketch and had not arrived: Mr. Mars, the furancho with people, the mill, the boat of the Sil, the surfers and the match of Riazor (`LIF-06`)
