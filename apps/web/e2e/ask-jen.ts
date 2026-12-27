@@ -21,7 +21,11 @@ export async function askJen(page: Page, question: string): Promise<void> {
 }
 
 /** What the assistant sends when a model takes part, as AG-UI: a line for each event. */
-export async function answerWith(page: Page, answer: Omit<Answer, 'source'>): Promise<Request[]> {
+export async function answerWith(
+  page: Page,
+  answer: Omit<Answer, 'source'>,
+  isReady: Promise<void> = Promise.resolve(),
+): Promise<Request[]> {
   const asked: Request[] = [];
   const events = [
     { type: 'RUN_STARTED' },
@@ -32,6 +36,7 @@ export async function answerWith(page: Page, answer: Omit<Answer, 'source'>): Pr
   ];
   await page.route('**/api/agent', async (route) => {
     asked.push(route.request());
+    await isReady;
     await route.fulfill({
       contentType: 'text/event-stream',
       body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''),
