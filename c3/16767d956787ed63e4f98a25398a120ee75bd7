@@ -1,0 +1,89 @@
+apps/assistant/.env.example
+  s_92ffe1b6ef2284::t_0c0269488bf3ff 1-2
+apps/assistant/dev/claude-code.ts
+  s_92ffe1b6ef2284::t_7443af9b5d5418 1-216
+apps/assistant/dev/main.ts
+  s_92ffe1b6ef2284::t_0763dc91b5f4b9 1-10
+apps/assistant/evals/main.ts
+  s_92ffe1b6ef2284::t_8b95660a24574e 1,5-14
+apps/assistant/evals/questions.ts
+  s_92ffe1b6ef2284::t_e344055d56b5f2 1-2,4-7,11-12,19-21,46,74-107,112,129-131
+apps/assistant/evals/run-jen-evals.ts
+  s_92ffe1b6ef2284::t_e638938514368a 6-7,16-20
+apps/assistant/package.json
+  s_92ffe1b6ef2284::t_8fba35abc2fb7b 9,17,22
+apps/assistant/src/answer-question/adapters/content-library.ts
+  s_92ffe1b6ef2284::t_2a1e0b505e455f 1,5-6,9-11
+apps/assistant/src/answer-question/adapters/jen-writer.test.ts
+  s_92ffe1b6ef2284::t_73749b80b241a1 1,9,33-54,57-60,66-75,80-82,88-97,99,101-103,107-113,117-118
+apps/assistant/src/answer-question/adapters/jen-writer.ts
+  s_92ffe1b6ef2284::t_02c0558f791437 1-2,6-8,10,13-46,51-52,57-72
+apps/assistant/src/answer-question/application/answer-question.test.ts
+  s_92ffe1b6ef2284::t_3128640460d67d 4-6,9-12,14-33,38,44-48,52-70,72-78,83-90,93-95,101-103,108-116,120-137
+apps/assistant/src/answer-question/application/answer-question.ts
+  s_92ffe1b6ef2284::t_2a31351d67d98e 4-5,15-40,49-77,79-97,100-105
+apps/assistant/src/answer-question/application/ports.ts
+  s_92ffe1b6ef2284::t_979ba73a960fb3 4,11-22,26,31-34
+apps/assistant/src/answer-question/domain/draft.ts
+  s_92ffe1b6ef2284::t_75bd2f6ee820ef 1,5-9,12,14-22,26-29
+apps/assistant/src/answer-question/domain/grounding.test.ts
+  s_92ffe1b6ef2284::t_8176cc3b6a4399 3-4,6-25,27,29,35-41,44-49,54,59-87
+apps/assistant/src/answer-question/domain/grounding.ts
+  s_92ffe1b6ef2284::t_13ff1bee59938f 1-2,4-15,18-20,22-40,42-45,48-49,53-77
+apps/assistant/src/http/a2a.ts
+  s_92ffe1b6ef2284::t_057ed3854b63db 1-104
+apps/assistant/src/http/ag-ui.ts
+  s_92ffe1b6ef2284::t_ad135b346063e3 1-125
+apps/assistant/src/http/app.test.ts
+  s_92ffe1b6ef2284::t_30854086e06e57 1,4-5,7,9-13,15-34,37,39,41,43,47-49,53-54,58-64,70-228
+apps/assistant/src/http/app.ts
+  s_92ffe1b6ef2284::t_36db30d0d781d7 1,3,5,8-14,18,22-36,38-40,43-64
+apps/assistant/src/http/discovery.test.ts
+  s_92ffe1b6ef2284::t_49081db4821f83 1-67
+apps/assistant/src/http/discovery.ts
+  s_92ffe1b6ef2284::t_c849436d23228b 1-256
+apps/assistant/src/http/identity.ts
+  s_92ffe1b6ef2284::t_7a33a628166e1d 1-12
+apps/assistant/src/http/mcp.ts
+  s_92ffe1b6ef2284::t_d5feee168667b4 1-220
+apps/assistant/src/main.ts
+  s_92ffe1b6ef2284::t_e5a600b27c3850 1,5
+apps/assistant/src/mastra/agents/jen.ts
+  s_92ffe1b6ef2284::t_531e342b05251e 3,6-7,9-10,12-35,43-49
+apps/assistant/src/mastra/index.ts
+  s_92ffe1b6ef2284::t_0bfe5f121cf1fc 5,10
+apps/assistant/src/mastra/scorers/jen-scorers.ts
+  s_92ffe1b6ef2284::t_8b73c70890b395 3-4,13-14,27-33,36,44-53,57-64,67-68,75-76
+apps/assistant/src/mastra/skills/tour-guide.ts
+  s_92ffe1b6ef2284::t_5cf2334114d66d 1-26
+apps/assistant/src/mastra/tools/search-content.ts
+  s_92ffe1b6ef2284::t_7f72404091ce12 14-16,22-23
+apps/assistant/src/server.ts
+  s_92ffe1b6ef2284::t_22a800a1508623 1-51
+apps/web/package.json
+  s_92ffe1b6ef2284::t_6df2164332ff52 33-34
+infra/Caddyfile
+  s_92ffe1b6ef2284::t_9c4bd42e0dbd6b 18-20
+package.json
+  s_92ffe1b6ef2284::t_21354fc1f8718c 16
+pnpm-lock.yaml
+  s_92ffe1b6ef2284::t_0975d71cc44689 257-259,272-274,346-348,487-494,1476-1479,1556-1559,1587-1590,5510-5512,5630-5633,6900-6903,6983-6988,7015-7016,10917-10918
+turbo.json
+  s_92ffe1b6ef2284::t_8e3f481e9c1f91 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c316767d956787ed63e4f98a25398a120ee75bd7",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
