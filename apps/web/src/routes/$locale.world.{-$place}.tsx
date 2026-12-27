@@ -1,4 +1,4 @@
-import { placeTexts, siteTexts } from '@bpaz/content';
+import { listArticles, placeTexts, siteTexts } from '@bpaz/content';
 import {
   type MomentOfDay,
   momentSchema,
@@ -10,9 +10,12 @@ import {
 import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
+import { showDrafts } from '../shared/show-drafts.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
 
 interface WorldSearch {
+  /** Its buoy is what somebody comes to see. */
+  article?: string;
   tour?: string;
   moment?: MomentOfDay;
   weather?: WeatherId;
@@ -28,17 +31,19 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       return { place: known.data };
     },
   },
-  validateSearch: ({ tour, moment, weather }: Record<string, unknown>): WorldSearch => {
+  validateSearch: ({ article, tour, moment, weather }: Record<string, unknown>): WorldSearch => {
     const sky = {
       moment: momentSchema.safeParse(moment).data,
       weather: weatherIdSchema.safeParse(weather).data,
     };
     return {
+      ...(typeof article === 'string' ? { article } : {}),
       ...(typeof tour === 'string' ? { tour } : {}),
       ...(sky.moment ? { moment: sky.moment } : {}),
       ...(sky.weather ? { weather: sky.weather } : {}),
     };
   },
+  loader: ({ params }) => listArticles(params.locale, { drafts: showDrafts }),
   head: ({ params }) => {
     const place = params.place && placeTexts[params.locale][params.place];
     const { title, lead } = siteTexts[params.locale].world;
@@ -54,8 +59,18 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
 
 function World() {
   const { place } = Route.useParams();
-  const { tour, moment, weather } = Route.useSearch();
-  // The page was written without knowing about tours, so the first drawing has to agree with it
-  const stops = useHydrated() ? readTour(tour) : null;
-  return <WorldPage place={place} tour={stops} moment={moment} weather={weather} />;
+  const { article, tour, moment, weather } = Route.useSearch();
+  const articles = Route.useLoaderData();
+  // The page was written without knowing what comes after the `?`: the first drawing has to agree
+  const isHydrated = useHydrated();
+  return (
+    <WorldPage
+      place={place}
+      articles={articles}
+      article={isHydrated ? articles.find(({ slug }) => slug === article) : undefined}
+      tour={isHydrated ? readTour(tour) : null}
+      moment={moment}
+      weather={weather}
+    />
+  );
 }

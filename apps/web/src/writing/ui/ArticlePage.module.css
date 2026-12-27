@@ -126,6 +126,18 @@
   clip-path: inset(50%);
 }
 
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+@media (width > 1080px) {
+  .ways a + a {
+    display: none;
+  }
+}
+
 .beside {
   position: sticky;
   top: 46px;
@@ -139,6 +151,17 @@
 /* What is left under the index is for the buoy */
 .room {
   flex: 1;
+}
+
+.onTheMap {
+  align-self: center;
+  /* Over the magpie, who lives on the bar */
+  margin-block-end: 104px;
+  padding: 5px 10px;
+  font-size: 15.5px;
+  background: var(--paper);
+  border-radius: 4px;
+  pointer-events: auto;
 }
 
 .contents {

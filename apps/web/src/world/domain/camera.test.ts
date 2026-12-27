@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   cameraPosition,
+  fitTo,
   flipView,
   flyBetween,
   isSameView,
@@ -77,5 +78,13 @@ describe('the camera', () => {
     expect(lookAt(home, point)).toMatchObject({ ...point, distance: 72, azimuth: home.azimuth });
     expect(lookAt({ ...home, distance: 6 }, point).distance).toBe(34);
     expect(lookAt(flipView(home), point).elevation).toBeGreaterThan(1.3);
+  });
+
+  it('steps back when there is less room for the same view, and only then', () => {
+    expect(fitTo(home, 1.6, 1.34)).toEqual(home);
+    expect(fitTo(home, 1.34 / 1.2, 1.34).distance).toBeCloseTo(home.distance * 1.2);
+    expect(fitTo(home, 0.1, 1.34).distance).toBe(limits.distance[1]);
+    // A canvas that has no size yet
+    expect(fitTo(home, 0, 1.34)).toEqual(home);
   });
 });

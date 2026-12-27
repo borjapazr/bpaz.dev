@@ -84,7 +84,8 @@ export const site: SiteText = {
   writing: {
     title: 'What I write',
     lead: 'Every article is a buoy at sea. New ones float next to the lighthouse; old ones drift away.',
-    empty: 'There are no buoys at sea yet. The first one is in the shipyard.',
+    empty:
+      'The buoys are afloat, but none of them carries an article yet. The first one is in the shipyard.',
     draft: 'Draft',
     contents: 'In this article',
     notes: 'Notes',
@@ -94,6 +95,7 @@ export const site: SiteText = {
     topics: { ai: 'AI', architecture: 'Architecture', systems: 'Systems', web: 'Web' },
     topic: 'Choose a topic',
     allTopics: 'All',
+    onTheMap: 'See its buoy on the map',
     feed: 'Subscribe with RSS',
   },
   about: {
@@ -224,6 +226,7 @@ export const site: SiteText = {
       },
       now: 'Back to now',
     },
+    buoys: { title: 'The buoys', waiting: 'This buoy is waiting for an article', read: 'Read it' },
     entrance: {
       label: 'Five agents build Galicia on top of the drawing',
       skip: 'Skip',

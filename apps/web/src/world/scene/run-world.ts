@@ -5,6 +5,7 @@ import {
   groundArea,
   overview,
   placesOnMap,
+  sheetView,
   type Views,
 } from '@bpaz/map-data';
 import {
@@ -18,20 +19,23 @@ import {
   WebGLRenderer,
 } from 'three';
 
-import { cameraPosition, flipView, isSameView, lookAt } from '../domain/camera.ts';
+import { cameraPosition, fitTo, flipView, isSameView, lookAt } from '../domain/camera.ts';
 import { distanceOf } from '../domain/dial.ts';
 import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
 import { createHeightMap } from '../domain/height-map.ts';
+import type { Buoy } from '../domain/life/buoys.ts';
 import { createPace } from '../domain/pace.ts';
 import { type Layer, type LayerFile, layers, layersToStart } from '../layers.ts';
 import { createBeam } from './beam.ts';
+import { createBuoys } from './buoys.ts';
 import { createCopita } from './copita.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { createHalo } from './halo.ts';
 import { measure } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createLife, type Life } from './life/create-life.ts';
+import type { Moving } from './life/moving.ts';
 import { loadOrSkip, nightMaterials } from './load-layer.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
@@ -44,9 +48,13 @@ export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 interface Options {
   readonly canvas: HTMLCanvasElement;
   readonly place: PlaceId | undefined;
+  /** The articles, afloat, and the one to look at first if somebody comes for it. */
+  readonly buoys: readonly Buoy[];
+  readonly buoy: Buoy | undefined;
   readonly onState: (state: WorldState) => void;
   readonly onProgress: (percent: number) => void;
   readonly onPlace: (place: PlaceId) => void;
+  readonly onBuoy: (buoy: Buoy) => void;
   /** The visitor has taken the map in their hands. */
   readonly onExplore: () => void;
   /** On every drawing in which the camera has moved. Away means not in the general view. */
@@ -94,6 +102,7 @@ export interface World {
   skip(): void;
   /** To a place. Without one, back to where the visitor was before going to it. */
   goTo(place: PlaceId | undefined): void;
+  goToBuoy(buoy: Buoy): void;
   goToOverview(): void;
   cover(cover: Cover): void;
   stop(): void;
@@ -111,11 +120,14 @@ const noWorld: World = {
   chooseSky: nothing,
   skip: nothing,
   goTo: nothing,
+  goToBuoy: nothing,
   goToOverview: nothing,
   cover: nothing,
   stop: nothing,
 };
 
+/** With this much room, the general view goes from the last buoy to the campus of Vigo. */
+const roomForTheCountry = 1.34;
 const secondsToLand = 1.3;
 const heightOfArrival = 16;
 
@@ -123,9 +135,12 @@ const heightOfArrival = 16;
 export function runWorld({
   canvas,
   place,
+  buoys,
+  buoy,
   onState,
   onProgress,
   onPlace,
+  onBuoy,
   onExplore,
   onView,
   onPlate,
@@ -178,22 +193,53 @@ export function runWorld({
     sun,
     ambient,
     nightMaterials,
-    painted: [sky, sea, beam, rain, { paint: (mood) => life?.paint(mood) }],
+    painted: [
+      sky,
+      sea,
+      beam,
+      rain,
+      {
+        paint(mood) {
+          life?.paint(mood);
+          afloat?.paint(mood);
+        },
+      },
+    ],
     calm,
     onSky,
   });
 
   const isTall = () => canvas.clientHeight > canvas.clientWidth && canvas.clientWidth <= 760;
   const viewOf = (views: Views) => (isTall() ? views.tall : views.wide);
-  const viewFor = (id: PlaceId | undefined) => viewOf(id ? placesOnMap[id] : overview);
+  let covered: Cover = { top: 0, right: 0, bottom: 0 };
+  /** The general view, from as far as it takes to fit in what the card leaves free. */
+  function wholeCountry(): CameraView {
+    const view = viewOf(overview);
+    const { clientWidth, clientHeight } = canvas;
+    return isTall()
+      ? view
+      : fitTo(view, (clientWidth - covered.right) / clientHeight, roomForTheCountry);
+  }
+  const viewFor = (id: PlaceId | undefined) => (id ? viewOf(placesOnMap[id]) : wholeCountry());
+  /** From the side where the drawing sees it, so that both are the same buoy. */
+  const viewOfBuoy = ({ x, z }: Buoy): CameraView => ({
+    x,
+    y: 2.3,
+    z,
+    distance: isTall() ? 40 : 25,
+    azimuth: sheetView.azimuth,
+    elevation: 0.2,
+  });
 
   const helm = createHelm({
     canvas,
-    start: viewFor(place),
+    start: buoy ? viewOfBuoy(buoy) : viewFor(place),
     calm,
     onPress: (x, y) => {
       const found = pointing.find(x, y);
-      if (found) onPlace(found.place);
+      if (!found) return;
+      if ('buoy' in found) onBuoy(found.buoy);
+      else onPlace(found.place);
     },
     onLeave: onExplore,
   });
@@ -208,12 +254,13 @@ export function runWorld({
   const tops = createHeightMap(groundArea);
   const halo = createHalo(ground);
   scene.add(halo.group);
-  let isAtPlace = place !== undefined;
+  let isAtPlace = place !== undefined || buoy !== undefined;
   const pointing = createPointing({
     canvas,
     camera,
     halo,
     tops,
+    buoys: () => (afloat ? buoys : []),
     isQuiet: () => complete && !calm && !isAtPlace && !entrance && !document.hidden,
     free: () => ({
       right: canvas.clientWidth - covered.right,
@@ -225,6 +272,20 @@ export function runWorld({
   /** What is only there by day, or by night. */
   const timed: { group: Group; only: Layer['only'] }[] = [];
   let copita: ReturnType<typeof createCopita> | null = null;
+
+  /** The articles are content: they are there also when nothing moves. */
+  let afloat: Moving | null = null;
+  async function bringBuoys(): Promise<void> {
+    try {
+      afloat = await createBuoys(buoys, calm || pace.overwhelmed);
+      if (stopped) return;
+      afloat.paint(hours.mood);
+      scene.add(...afloat.objects);
+      changed = true;
+    } catch (error) {
+      console.warn('The sea has no buoys', error);
+    }
+  }
 
   /** Cars, boats and everything that moves on its own. It comes when the map is complete. */
   let life: Life | null = null;
@@ -253,7 +314,6 @@ export function runWorld({
     for (const { group, only } of timed) group.visible = (only === 'night') === isNight;
   }
 
-  let covered: Cover = { top: 0, right: 0, bottom: 0 };
   /** What matters goes in the middle of what nothing covers. */
   function centre(): void {
     const { clientWidth, clientHeight } = canvas;
@@ -303,7 +363,7 @@ export function runWorld({
     changed = true;
     tell();
     building?.onBuilt();
-    if (complete) void bringLife();
+    if (complete) void Promise.all([bringBuoys(), bringLife()]);
   }
 
   const landing: { group: Group; seconds: number }[] = [];
@@ -381,6 +441,7 @@ export function runWorld({
       rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
       sea.move(seconds);
       life?.move(Math.min(0.1, passed), seconds);
+      afloat?.move(Math.min(0.1, passed), seconds);
       copita?.run(now / 1000);
     }
     // Shadows draw the whole map again. A machine that cannot keep up waits until it is complete
@@ -449,7 +510,7 @@ export function runWorld({
     // The shadows that were waiting for the last piece
     changed = true;
     onState('complete');
-    if (!entrance) await bringLife();
+    if (!entrance) await Promise.all([bringBuoys(), bringLife()]);
   })();
 
   const size = new ResizeObserver(resize);
@@ -492,14 +553,22 @@ export function runWorld({
         before = null;
       }
     },
+    goToBuoy(next) {
+      if (entrance) finishEntrance();
+      isAtPlace = true;
+      before ??= helm.view;
+      helm.flyTo(viewOfBuoy(next));
+    },
     goToOverview() {
       isAtPlace = false;
       before = null;
       helm.flyTo(viewFor(undefined));
     },
     cover(next) {
+      const isWatchingAll = !isAtPlace && isSameView(helm.view, viewFor(undefined));
       covered = next;
       centre();
+      if (isWatchingAll && !entrance) helm.flyTo(viewFor(undefined), true);
     },
     stop() {
       stopped = true;

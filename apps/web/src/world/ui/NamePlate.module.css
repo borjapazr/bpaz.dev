@@ -22,7 +22,7 @@
 
 .plate::after {
   position: absolute;
-  inset: 100% auto auto calc(50% - 1px);
+  inset: 100% auto auto calc(50% - 1px + var(--leg, 0px));
   width: 2px;
   height: 18px;
   background: var(--ink);

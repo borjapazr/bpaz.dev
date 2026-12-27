@@ -2,6 +2,7 @@ import type { Article } from '@bpaz/content';
 import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { Emblem } from '../../shared/ui/Emblem.tsx';
 import { Sheet } from '../../shared/ui/Sheet.tsx';
 
@@ -31,9 +32,17 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
           {/* Compiled from our own files at build time: nothing a visitor writes gets here */}
           <div className={styles['text']} dangerouslySetInnerHTML={{ __html: article.html }} />
         </article>
-        <p>
+        <p className={styles['ways']}>
           <Link to="/$locale/writing" params={{ locale }}>
             {writing.back}
+          </Link>
+          {/* Beside the text there is another one, with the buoy, where it fits */}
+          <Link
+            to="/$locale/world/{-$place}"
+            params={wholeMap(locale)}
+            search={{ article: article.slug }}
+          >
+            {writing.onTheMap}
           </Link>
         </p>
       </Sheet>
@@ -51,6 +60,14 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
           </nav>
         ) : null}
         <div className={styles['room']} data-room />
+        <Link
+          to="/$locale/world/{-$place}"
+          params={wholeMap(locale)}
+          search={{ article: article.slug }}
+          className={styles['onTheMap']}
+        >
+          {writing.onTheMap}
+        </Link>
       </div>
     </div>
   );

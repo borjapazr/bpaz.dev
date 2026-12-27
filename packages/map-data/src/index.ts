@@ -182,6 +182,16 @@ export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] =
   { emblem: 'cursor', x: -63.72, y: 2.2, z: -50.28 },
 ];
 
+/** Open sea, for when he has written more than six articles. No boat comes through here. */
+export const fartherBuoys: readonly PointOnMap[] = [
+  { x: -76, y: 2.2, z: -21 },
+  { x: -83, y: 2.2, z: -34 },
+  { x: -75, y: 2.2, z: -45 },
+  { x: -90, y: 2.2, z: -17 },
+  { x: -92, y: 2.2, z: -48 },
+  { x: -80, y: 2.2, z: -59 },
+];
+
 /** Corners of the picture of the ground, seen from above. */
 export const groundArea = { west: -62, east: 98, north: -112, south: 104 } as const;
 /** The sea around it, a bit wider: the lighthouse is almost on the edge of the ground. */

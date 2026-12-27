@@ -84,6 +84,7 @@ export interface SiteText {
     readonly topics: Readonly<Record<Topic, string>>;
     readonly topic: string;
     readonly allTopics: string;
+    readonly onTheMap: string;
     readonly feed: string;
   };
   readonly about: {
@@ -130,6 +131,8 @@ export interface SiteText {
       readonly weathers: Readonly<Record<WeatherId, string>>;
       readonly now: string;
     };
+    /** Each article is one, and the ones that nobody has written yet wait. */
+    readonly buoys: { readonly title: string; readonly waiting: string; readonly read: string };
     /** Five agents build the map in front of the visitor, the first time. */
     readonly entrance: {
       readonly label: string;
