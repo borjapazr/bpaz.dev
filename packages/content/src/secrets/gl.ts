@@ -17,7 +17,9 @@ export const secrets: SecretTexts['gl'] = {
   bikes: {
     name: 'Catro bicis',
     riddle: 'A carón do castro alguén deixou catro bicis tiradas.',
-    says: ['Catro bicis e ninguén arredor. Nunha cesta hai algo que respira.'],
+    says: [
+      'Catro bicis: as de Skape Squad, Borja e tres amigos que se encerran por gusto. Algo respira nunha cesta.',
+    ],
   },
   whale: {
     name: 'A balea',
@@ -48,5 +50,30 @@ export const secrets: SecretTexts['gl'] = {
       'Dentro hai outro papel: «404: illa non atopada.»',
       'Dentro hai outro papel: «Funciona na miña illa.»',
     ],
+  },
+  saucer: {
+    name: 'A vaca e o ovni',
+    riddle: 'Nas noites claras, algunha vaca dorme mal.',
+    says: ['Non buscan vida intelixente. Buscan queixo.', 'A vaca volveu. Cun crotal novo.'],
+  },
+  moon: {
+    name: 'Unha bici no ceo',
+    riddle: 'De noite e sen nubes, non perdas de vista a lúa.',
+    says: ['Viches iso? Unha bici. Con cesta.'],
+  },
+  lights: {
+    name: 'As sete luces',
+    riddle: 'Algunhas noites, sete farois cruzan sós a pasarela do faro.',
+    says: ['Son sete luces. Ninguén sabe quen as leva.'],
+  },
+  trasno: {
+    name: 'O trasno',
+    riddle: 'De noite, un gorro vermello cambia de sitio cando non miras.',
+    says: ['O trasno. Se algo falla nesta web, a culpa é súa.'],
+  },
+  konami: {
+    name: 'Arriba, arriba',
+    riddle: 'Un código de 1986 aínda funciona aquí. Coas frechas.',
+    says: ['+30 vidas. Repartidas entre as vacas.'],
   },
 };

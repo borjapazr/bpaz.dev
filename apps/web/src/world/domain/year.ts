@@ -62,3 +62,12 @@ export function dayFor(festival: FestivalId, today: number): number {
 export function dayOfTheYear(day: number): number {
   return day - dayOf(new Date(day * dayInMs).getUTCFullYear(), 1, 1) + 1;
 }
+
+/** The first quarter of an hour of the year, on the clocks of Galicia. */
+export const isNewYear = ({
+  day,
+  hour,
+}: {
+  readonly day: number;
+  readonly hour: number;
+}): boolean => dayOfTheYear(day) === 1 && hour < 0.25;

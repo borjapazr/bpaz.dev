@@ -1,14 +1,15 @@
 import type { SecretId } from '@bpaz/contracts';
-import type { Group } from 'three';
+import type { Group, Vector3 } from 'three';
 
+import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
-import type { OnTheWater } from '../domain/life/sea-creatures.ts';
 import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
 import type { Hearing } from './hearing.ts';
 import { createLetters, type Letters } from './letters.ts';
 import type { Life } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
+import { createNight } from './life/night.ts';
 import { createSeaCreatures } from './life/sea-creatures.ts';
 import { loadModel } from './load-layer.ts';
 import { createToys, roundToy, type Toys } from './toys.ts';
@@ -22,8 +23,10 @@ interface Options {
   readonly dust: Dust;
   readonly calm: boolean;
   readonly hearing: () => Hearing | null;
-  /** Whether that piece of the sea is on the screen, with nothing over it. */
-  readonly isSeen: (water: OnTheWater) => boolean;
+  /** From where the visitor looks. */
+  readonly eye: () => Vector3;
+  /** Whether a point is on the screen, with nothing of the page over it. */
+  readonly isSeen: (at: Point3) => boolean;
   /** Some have more than one thing to say. */
   readonly onSecret: (secret: SecretId, saying: number) => void;
 }
@@ -34,6 +37,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringCopita(copita: Copita): void;
   /** Who lives in the sea. Still means only what does not come up by itself. */
   bringCreatures(boatsIn: Life['boatsIn'], isStill: boolean): Promise<Moving>;
+  /** What only happens when it is dark. */
+  bringNight(): Promise<Moving>;
   move(elapsed: number): ReturnType<Letters['move']>;
 }
 
@@ -46,6 +51,7 @@ export function createSecrets({
   dust,
   calm,
   hearing,
+  eye,
   isSeen,
   onSecret,
 }: Options): Secrets {
@@ -61,7 +67,7 @@ export function createSecrets({
     ),
   );
   return {
-    find: (eye, way) => toys.find(eye, way),
+    find: (from, way) => toys.find(from, way),
     bringLetters(layer) {
       letters = createLetters({
         layer,
@@ -87,7 +93,7 @@ export function createSecrets({
     async bringCreatures(boatsIn, isStill) {
       const creatures = createSeaCreatures(await loadModel('sea-life'), {
         boatsIn,
-        isSeen,
+        isSeen: ({ x, z }) => isSeen({ x, y: 1, z }),
         calm: isStill,
         onTouch: onSecret,
         onSound(sound, { x, z }) {
@@ -96,6 +102,16 @@ export function createSecrets({
       });
       toys.add(...creatures.toys);
       return creatures;
+    },
+    async bringNight() {
+      const night = createNight(await loadModel('night'), {
+        eye,
+        isSeen,
+        heightAt: (x, z) => ground.smoothAt(x, z),
+        onFound: onSecret,
+      });
+      toys.add(...night.toys);
+      return night;
     },
     move: (elapsed) => letters?.move(elapsed) ?? still,
   };

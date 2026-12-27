@@ -29,7 +29,7 @@ import {
 } from '../../domain/life/sea-creatures.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
 import type { Mood } from '../moods.ts';
-import { roundToy, type Toy } from '../toys.ts';
+import { roundToy, type Toy, toyWhile } from '../toys.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createFoam, createSpout, createWake } from './water.ts';
 
@@ -267,13 +267,13 @@ export function createSeaCreatures(
     octopus: 5,
     nautilus: 3.4,
   };
-  const toyOf = (who: CreatureId): Toy => {
-    const ball = roundToy(middleOf[who], size[who], () => {
-      onTouch(who, 0);
-    });
-    // Under the water there is nobody to press
-    return { ...ball, find: (eye, way) => (up?.who === who ? ball.find(eye, way) : null) };
-  };
+  const toyOf = (who: CreatureId): Toy =>
+    toyWhile(
+      () => up?.who === who,
+      roundToy(middleOf[who], size[who], () => {
+        onTouch(who, 0);
+      }),
+    );
 
   return {
     objects: [...everybody, bottle],

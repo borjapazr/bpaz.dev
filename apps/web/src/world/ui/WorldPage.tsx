@@ -31,6 +31,7 @@ import { goalOf, type Sight } from './sight.ts';
 import { SightText, titleOf } from './SightText.tsx';
 import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
+import { useOldCode } from './use-old-code.ts';
 import { useSecrets } from './use-secrets.ts';
 import { WorldCard } from './WorldCard.tsx';
 
@@ -101,6 +102,11 @@ export function WorldPage({ sight, articles, tour, moment, weather }: WorldPageP
   );
   // The world outlives the change of language, and always has to call the last ones
   const { found, tell } = useSecrets();
+  const openOldCode = useCallback(() => {
+    world.current?.celebrate();
+    tell('konami', 0);
+  }, [tell]);
+  useOldCode(openOldCode);
   const last = useRef({ open, read, tell });
   useEffect(() => {
     last.current = { open, read, tell };

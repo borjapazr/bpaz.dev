@@ -87,9 +87,41 @@ function splash(studio: Studio, loud: number): void {
   chain(burst(studio, 'white', { at, lasts: 0.6 }), surface, water, studio.out);
 }
 
+/** A firework: a blow in the chest, its echo, and what crackles afterwards. */
+function explode(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const blow = gainOf(studio, 0);
+  shape(blow.gain, at, [
+    [0.005, loud],
+    [0.12, loud * 0.35],
+    [0.9, 0.0001],
+  ]);
+  chain(
+    burst(studio, 'pink', { at, lasts: 0.95 }),
+    filterOf(studio, 'lowpass', between(260, 420)),
+    blow,
+    studio.out,
+  );
+  for (let spark = 0; spark < 12; spark++) {
+    const pops = at + between(0.25, 1.3);
+    const pop = gainOf(studio, 0);
+    shape(pop.gain, pops, [
+      [0.001, loud * between(0.03, 0.09)],
+      [0.02, 0.0001],
+    ]);
+    chain(
+      burst(studio, 'white', { at: pops, lasts: 0.025 }),
+      filterOf(studio, 'highpass', 2800),
+      pop,
+      studio.out,
+    );
+  }
+}
+
 /** What is heard once, when it happens. */
 export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
   stone: dropStone,
   breath: breathe,
   splash,
+  firework: explode,
 };

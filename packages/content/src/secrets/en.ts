@@ -17,7 +17,9 @@ export const secrets: SecretTexts['en'] = {
   bikes: {
     name: 'Four bikes',
     riddle: 'Somebody left four bikes lying next to the hillfort.',
-    says: ['Four bikes and nobody around. Something is breathing in one of the baskets.'],
+    says: [
+      'Four bikes: the ones of Skape Squad, Borja and three friends who lock themselves up for fun. Something is breathing in a basket.',
+    ],
   },
   whale: {
     name: 'The whale',
@@ -48,5 +50,33 @@ export const secrets: SecretTexts['en'] = {
       'There is another note inside: “404: island not found.”',
       'There is another note inside: “It works on my island.”',
     ],
+  },
+  saucer: {
+    name: 'The cow and the saucer',
+    riddle: 'On clear nights, some cow sleeps badly.',
+    says: [
+      'They are not looking for intelligent life. They are looking for cheese.',
+      'The cow is back. With a new ear tag.',
+    ],
+  },
+  moon: {
+    name: 'A bike in the sky',
+    riddle: 'At night, with no clouds, keep an eye on the moon.',
+    says: ['Did you see that? A bike. With a basket.'],
+  },
+  lights: {
+    name: 'The seven lights',
+    riddle: 'Some nights, seven lanterns cross the footbridge of the lighthouse on their own.',
+    says: ['Seven lights. Nobody knows who carries them.'],
+  },
+  trasno: {
+    name: 'The trasno',
+    riddle: 'At night, a red hat changes places when you are not looking.',
+    says: ['The trasno, the goblin of the house. If something fails on this site, it was him.'],
+  },
+  konami: {
+    name: 'Up, up',
+    riddle: 'A code from 1986 still works here. With the arrows.',
+    says: ['+30 lives. Shared out among the cows.'],
   },
 };

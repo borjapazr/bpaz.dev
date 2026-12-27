@@ -33,6 +33,7 @@ interface Options {
   /** Too slow to show anything that moves. */
   readonly isOverwhelmed: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
+  readonly bringNight: () => Promise<Moving>;
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
   /** Something has come or gone: the light, the shadows and the picture are old. */
@@ -74,6 +75,7 @@ export function createInhabitants({
   calm,
   isOverwhelmed,
   bringCreatures,
+  bringNight,
   prepare,
   onArrival,
 }: Options): Inhabitants {
@@ -84,6 +86,7 @@ export function createInhabitants({
   let fields: Fields | null = null;
   let life: Life | null = null;
   let creatures: Moving | null = null;
+  let night: Moving | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
@@ -114,7 +117,7 @@ export function createInhabitants({
     for (const object of one.objects) scene.add(object);
   }
 
-  const everybody = () => [sea, fields, life, creatures, celebrated];
+  const everybody = () => [sea, fields, life, creatures, night, celebrated];
   const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
 
   async function celebrate(): Promise<void> {
@@ -174,6 +177,10 @@ export function createInhabitants({
       void bring('its traffic', async () => {
         life = await ready(createLife(turbines));
         settle(life);
+      });
+      void bring('what happens at night', async () => {
+        night = await ready(bringNight());
+        settle(night);
       });
     },
     goToDay(festival) {

@@ -25,6 +25,13 @@ describe('the line that goes round a place', () => {
     expect(line.every((y, index) => y > (cliff[index] ?? 0) - 0.5)).toBe(true);
   });
 
+  it('is a hoop: it leans, and never bends', () => {
+    const wild = turn((angle) => 3 + 2 * Math.sin(angle) + 1.5 * Math.cos(angle * 2 + 1));
+    const line = smoothLoop(wild);
+    const middle = line.map((y, index) => (y + (line[(index + 64) % 128] ?? 0)) / 2);
+    expect(Math.max(...middle) - Math.min(...middle)).toBeLessThan(1e-9);
+  });
+
   it('goes through a chimney instead of flying over it', () => {
     const chimney = turn((angle) => (Math.abs(angle - 2) < 0.03 ? 12 : 1));
     expect(Math.max(...smoothLoop(chimney))).toBeLessThan(4);
