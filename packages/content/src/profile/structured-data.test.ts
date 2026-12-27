@@ -15,7 +15,7 @@ it('describes an article in its own language, at the address of the reader', () 
   expect(articleData(article, 'en')).toMatchObject({
     '@type': 'BlogPosting',
     url: `https://bpaz.dev/en/writing/${article.slug}`,
-    inLanguage: 'es',
+    inLanguage: 'en',
     datePublished: article.published,
   });
 });

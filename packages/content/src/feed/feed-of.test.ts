@@ -1,6 +1,7 @@
 import { locales } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { listArticles } from '../articles/library.ts';
 import { feedOf } from './feed-of.ts';
 
 const drafts = { drafts: true };
@@ -15,7 +16,7 @@ describe('the feed (WEB-15)', () => {
   it('brings each article complete, with addresses that work anywhere', () => {
     const [, content = ''] = /<content:encoded>([^<]*)</.exec(feedOf('es', drafts)) ?? [];
     expect(content.length).toBeGreaterThan(1000);
-    expect(content).not.toMatch(/href=&quot;[#/]/);
+    expect(content).not.toMatch(/(?:href|src)=&quot;[#/]/);
   });
 
   it('has nothing loose that breaks the XML', () => {
@@ -25,7 +26,9 @@ describe('the feed (WEB-15)', () => {
     expect(opened).toHaveLength(closed?.length ?? 0);
   });
 
-  it('keeps drafts for whoever is writing them', () => {
-    expect(feedOf('es', { drafts: false })).not.toContain('<item>');
+  it('has every article that is published', () => {
+    const published = { drafts: false };
+    const items = feedOf('gl', published).match(/<item>/g) ?? [];
+    expect(items).toHaveLength(listArticles('gl', published).length);
   });
 });

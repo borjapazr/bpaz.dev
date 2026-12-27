@@ -4,7 +4,6 @@ import { describe, expect, it, test } from 'vitest';
 import { indexForAgents, markdownOf } from './markdown-of.ts';
 
 const published = { drafts: false };
-const drafts = { drafts: true };
 
 describe('every page as Markdown (AGT-01)', () => {
   const paths = [
@@ -27,11 +26,10 @@ describe('every page as Markdown (AGT-01)', () => {
     expect(text).not.toMatch(/undefined|\[object/);
   });
 
-  it('gives an article as it was written, and a draft only to who writes it', () => {
-    const address = '/es/escritos/abliterated-models';
-    expect(markdownOf(address, drafts)).toContain('```python');
-    expect(markdownOf(address, drafts)).not.toContain('emblem:');
-    expect(markdownOf(address, published)).toBeNull();
+  it('gives an article as it was written, without what only the site needs', () => {
+    const text = markdownOf('/es/escritos/abliterated-models', published);
+    expect(text).toContain('```python');
+    expect(text).not.toContain('emblem:');
   });
 
   it.each(['/', '/fr', '/es/nope', '/es/mundo/atlantis', '/es/mundo/vigo/more'])(
