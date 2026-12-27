@@ -14,6 +14,7 @@ import { prune } from '@gltf-transform/functions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
+import { bringPiece } from './amend/bring.ts';
 import { digGround, Ground, layOnGround, worked } from './amend/ground.ts';
 import { ageStone } from './amend/old-stone.ts';
 import { paintGround } from './amend/paint.ts';
@@ -58,6 +59,8 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   const document = await io.read(path.join(input, file));
   const { name } = path.parse(file);
   const gone = takeAway(document, name);
+  if (name === 'coruna')
+    bringPiece(document, await io.read(path.join(repository, 'art/pieces/tower.glb')));
   if (name === 'santiago')
     console.log(`${name.padEnd(14)} ${ageStone(document)} points of old stone`);
   const plants = document
