@@ -1,24 +1,33 @@
 /**
- * Puts the trailer together with Bloodshot: the shots one after another, the words, a touch of colour and
- * the score. What it writes is a project that anybody can open and change by hand.
+ * Puts the trailer together with Bloodshot: the shots one after another, the words, three phones, a
+ * touch of colour and the music. What it writes is a project that anybody can open and change by hand.
  *
- * Usage: `BLOODSHOT=<its folder, built> node tools/film/edit.ts`, after `shoot.ts` and `score.py`.
+ * Usage: `BLOODSHOT=<its folder, built> node tools/film/edit.ts [--tall] [--music <file>]`, after
+ * `shoot.ts`. With `--tall`, the one for phones. Without music it is a silent film: see `music.ts`.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
+import { inflateRawSync } from 'node:zlib';
 
+import sharp from 'sharp';
 import { z } from 'zod';
 
+import { decodeStrokes } from '../../apps/web/src/blueprint/domain/strokes.ts';
 import { shots } from './shots.ts';
+import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
+const {
+  values: { tall: isTall = false, music },
+} = parseArgs({ options: { tall: { type: 'boolean' }, music: { type: 'string' } } });
 const folder = path.resolve('art/build/film');
+const takes = isTall ? path.join(folder, 'tall') : folder;
 const framesPerSecond = 30;
-const [width, height] = [1920, 1080];
+const [width, height] = isTall ? [1080, 1920] : [1920, 1080];
 const frames = (seconds: number) => Math.round(seconds * framesPerSecond);
 
 /** The letters of the site. Bloodshot wants them still: one weight in each file. */
@@ -52,18 +61,12 @@ async function bringFonts(): Promise<void> {
   );
 }
 
-type Rect = readonly [x: number, y: number, width: number, height: number];
-
 const media: Record<string, unknown> = {};
 const clips: object[] = [];
+const { cuts, end } = timelineOf(isTall ? tallShots : shots);
 /** Every cut, in seconds, by the name of the shot that begins. */
-const starts = new Map<string, number>();
-
-function startOf(name: string): number {
-  const at = starts.get(name);
-  if (at === undefined) throw new Error(`There is no shot called ${name}`);
-  return at;
-}
+const starts = new Map(cuts.map(({ name, at }) => [name, at]));
+const startOf = (name: string) => starts.get(name);
 
 /** Where a clip is on the timeline. Bloodshot counts in frames, and we do in seconds. */
 const during = (from: number, to: number) => ({
@@ -76,25 +79,123 @@ const during = (from: number, to: number) => ({
 const softly = (...keys: readonly (readonly [at: number, value: number])[]) =>
   keys.map(([at, value]) => ({ at, value, ease: 'smooth' }));
 
-function placeShots(): number {
-  let at = 0;
-  for (const { name, seconds } of shots) {
-    starts.set(name, at);
-    media[name] = `${name}.mp4`;
-    clips.push({ id: name, src: name, track: 0, audio: false, ...during(at, at + seconds) });
-    at += seconds;
-  }
-  return at;
-}
-
 const night = '#0B1E5B';
+const cobalt = '#15389B';
 const lamp = '#FFC73A';
-const shadow = { type: 'drop_shadow', radius: 26, dy: 4, tint: [0.02, 0.06, 0.25, 0.7] };
+const shadow = { type: 'drop_shadow', radius: 30, dy: 5, tint: [0.01, 0.03, 0.16, 0.85] };
 
 /** Bloodshot wants its rectangles in even pixels. */
 const even = (value: number) => Math.round(value / 2) * 2;
 
-interface Title {
+const onPhones = ['phone-home', 'phone-map', 'phone-jen'];
+
+/**
+ * One film with every shot after another, as they came out of the camera. Bloodshot takes 32 films at
+ * once, and there are more shots than that: each one is a piece of this.
+ */
+async function placeShots(): Promise<void> {
+  const onScreen = cuts.filter(({ name }) => !onPhones.includes(name));
+  const list = path.join(takes, 'reel.txt');
+  await writeFile(list, onScreen.map(({ name }) => `file '${name}.mp4'`).join('\n'));
+  const reel = path.join(takes, 'reel.mp4');
+  const input = ['-y', '-loglevel', 'error', '-f', 'concat', '-i', list];
+  await run('ffmpeg', [...input, '-c', 'copy', reel]);
+  media['reel'] = path.relative(folder, reel);
+  let from = 0;
+  for (const { name, seconds, at } of onScreen) {
+    const span = during(at, at + seconds);
+    clips.push({ id: name, src: 'reel', track: 0, audio: false, ...span, in: from });
+    from += span.duration;
+  }
+}
+
+/** The sheet of the home page, as a blueprint: white lines on blue. It is what the phones lie on. */
+async function drawSheet(): Promise<void> {
+  const file = 'apps/web/public/blueprint/home.strokes';
+  const { count, start, size, darkness, points } = decodeStrokes(
+    inflateRawSync(await readFile(file)),
+  );
+  const lines = Array.from({ length: count }, (_, stroke) => {
+    const from = (start[stroke] ?? 0) * 2;
+    const own = points.subarray(from, from + (size[stroke] ?? 0) * 2);
+    const light = 0.1 + (darkness[stroke] ?? 0) * 0.05;
+    return `<polyline points="${own.join(' ')}" stroke-opacity="${light.toFixed(2)}"/>`;
+  });
+  const sheet = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="700 60 1300 731" width="${String(width)}" height="${String(height)}">
+    <rect x="700" y="60" width="1300" height="731" fill="${cobalt}"/>
+    <g fill="none" stroke="#dfe8ff" stroke-width="0.9">${lines.join('')}</g></svg>`;
+  await sharp(Buffer.from(sheet)).png().toFile(path.join(folder, 'sheet.png'));
+}
+
+/** Three hands at once, one after another. */
+async function placePhones(): Promise<void> {
+  const at = startOf('phone-home');
+  const seconds = cuts.find(({ name }) => name === 'phone-home')?.seconds ?? 0;
+  if (at === undefined) return;
+  await drawSheet();
+  media['sheet'] = 'sheet.png';
+  const span = during(at, at + seconds);
+  const grows = softly([0, 1.02], [span.duration, 1.1]);
+  const drifts = { scale_x: grows, scale_y: grows, anchor_x: width / 2, anchor_y: height / 2 };
+  clips.push({ id: 'sheet', src: 'sheet', track: 0, transform: drifts, ...span });
+  media['bezel'] = { type: 'solid', color: '#0A1130', radius: 62 };
+  const [across, down] = [436, 944];
+  for (const [index, name] of onPhones.entries()) {
+    media[name] = `${name}.mp4`;
+    const x = even(width / 2 - across / 2 + (index - 1) * 560);
+    const y = even((height - down) / 2);
+    const wait = index * 5;
+    const comes = softly([wait, 1150], [wait + 13, 0]);
+    const leans = (index - 1) * 3.2;
+    const place = {
+      ty: comes,
+      rotation: softly([wait, leans * 3 + 5], [wait + 13, leans], [span.duration, leans * 0.4]),
+      anchor_x: x + across / 2,
+      anchor_y: y + down / 2,
+    };
+    const frame = 13;
+    const bezel = [
+      even(x - frame),
+      even(y - frame),
+      even(across + frame * 2),
+      even(down + frame * 2),
+    ] as const;
+    const deep = { type: 'drop_shadow', radius: 44, dy: 26, tint: [0, 0.02, 0.12, 0.7] };
+    clips.push({
+      id: `${name}-bezel`,
+      src: 'bezel',
+      track: 1 + index * 2,
+      rect: bezel,
+      effects: [deep],
+      transform: place,
+      ...span,
+    });
+    const glass = {
+      type: 'mask',
+      shape: 'rounded_box',
+      center_x: x + across / 2,
+      center_y: y + down / 2,
+      half_width: across / 2,
+      half_height: down / 2,
+      radius: 50,
+      angle: 0,
+      feather: 1,
+      outer_feather: 1,
+    };
+    clips.push({
+      id: name,
+      src: name,
+      track: 2 + index * 2,
+      audio: false,
+      rect: [x, y, across, down],
+      effects: [glass],
+      transform: place,
+      ...span,
+    });
+  }
+}
+
+interface Words {
   readonly id: string;
   readonly text: string;
   /** In seconds. */
@@ -102,129 +203,195 @@ interface Title {
   readonly to: number;
   readonly size: number;
   readonly font: keyof typeof fonts;
-  readonly rect: Rect;
-  readonly align: 'left' | 'center';
-  /** Two titles at once cannot share it. The line goes on the next one. */
-  readonly track?: number;
-  /** How long the line under the words is, in pixels. */
+  /** The middle of the line, from the top. */
+  readonly y: number;
+  readonly track: number;
+  /** How long the yellow line under them is, in pixels. */
   readonly line?: number;
+  /** They stay until somebody else takes them away. */
+  readonly stays?: boolean;
 }
 
-/** The words come letter by letter. */
-function placeTitle(title: Title): void {
-  const { id, text, from, to, size, font, rect, align, track = 4, line } = title;
+/** They come at once and big, on the beat, and settle. A blow, and not a caress. */
+function placeWords({ id, text, from, to, size, font, y, track, line, stays }: Words): void {
   const span = during(from, to);
-  const leaving = { opacity: softly([span.duration - 9, 1], [span.duration - 1, 0]) };
-  const offset = softly([0, -0.45], [frames(0.8), 1]);
-  const selector = { shape: 'ramp_up', end: 0.45, offset };
-  const animator = { ty: size * 0.34, rotation: 5, opacity: 0, selector };
-  const letters = { size, font: fonts[font].file, color: '#FFFFFF', align };
-  media[id] = { type: 'text', text, ...letters, animator };
-  clips.push({ id, src: id, track, rect, effects: [shadow], transform: leaving, ...span });
-  if (line !== undefined) drawLine(title, line, { track: track + 1, transform: leaving, ...span });
-}
-
-/** A line is drawn under them, as in the menu of the site. */
-function drawLine({ id, size, rect, align }: Title, length: number, clip: object): void {
-  const [x, y, across, down] = rect;
+  const last = span.duration - 1;
+  const middle = { anchor_x: width / 2, anchor_y: y };
+  const lands = softly([0, 1.42], [5, 0.985], [9, 1], [last, 1.035]);
+  const shows = stays
+    ? softly([0, 0], [3, 1])
+    : softly([0, 0], [3, 1], [Math.max(4, last - 4), 1], [last, 0]);
+  const transform = { scale_x: lands, scale_y: lands, opacity: shows, ...middle };
+  const tall = even(size * 1.36);
+  media[id] = {
+    type: 'text',
+    text,
+    size,
+    font: fonts[font].file,
+    color: '#FFFFFF',
+    align: 'center',
+  };
+  const rect = [0, even(y - tall / 2), width, tall];
+  clips.push({ id, src: id, track, rect, effects: [shadow], transform, ...span });
+  if (line === undefined) return;
+  // A line is drawn under them, as in the menu of the site
   const name = `${id}-line`;
   media[name] = {
     type: 'path',
     viewbox: [100, 10],
     stroke: lamp,
-    stroke_width: (Math.max(size, 96) / length) * 5.2,
+    stroke_width: (Math.max(size, 96) / line) * 6.4,
     commands: [
       ['M', 0.8, 5.4],
       ['C', 18, 3.4, 34, 6.6, 52, 5],
       ['C', 68, 3.7, 84, 4.4, 99.2, 5.8],
     ],
-    trim_end: softly([frames(0.45), 0], [frames(1.1), 100]),
+    trim_end: softly([5, 0], [17, 100]),
   };
-  const left = align === 'left' ? x : x + (across - length) / 2;
-  const place = [left, y + down - size * 0.12, length, length / 10].map(even);
-  clips.push({ id: name, src: name, rect: place, ...clip });
+  const place = [(width - line) / 2, y + size * 0.5, line, line / 10].map(even);
+  clips.push({ id: name, src: name, track: track + 1, rect: place, transform, ...span });
 }
 
 /** A shade behind the words, so that they are read over anything. */
-function placeShade(id: string, from: number, to: number, isAbove = false): void {
-  const [top, bottom] = isAbove ? ['C8', '00'] : ['00', 'B4'];
-  media[id] = { type: 'gradient', angle: 90, from: night + top, to: night + bottom };
+function placeShade(id: string, from: number, to: number, strength: string): void {
+  media[id] = { type: 'gradient', angle: 90, from: `${night}10`, to: night + strength };
   const span = during(from, to);
   const last = span.duration - 1;
-  const rect = isAbove ? [0, 0, width, 620] : [0, 560, width, height - 560];
-  const transform = { opacity: softly([0, 0], [12, 1], [last - 9, 1], [last, 0]) };
-  clips.push({ id, src: id, track: 3, rect, transform, ...span });
+  const transform = { opacity: softly([0, 0], [4, 1], [last - 4, 1], [last, 0]) };
+  clips.push({ id, src: id, track: 8, transform, ...span });
 }
 
 /** The words are the ones of the site: `description` and `lead` of the map. */
-function placeWords(end: number): void {
+function placeTitles(): void {
+  const scale = isTall ? 0.6 : 1;
   const said = [
-    { shot: 'lighthouse', text: 'Galicia en miniatura.', seconds: 3.8, line: 1120 },
-    { shot: 'borja', text: 'La tierra cuenta quién soy.', seconds: 2.9, line: 1390 },
-    { shot: 'whale', text: 'El mar, lo que escribo.', seconds: 3.4, line: 1146 },
-    { shot: 'lp45', text: 'Y lo que se me ocurre.', seconds: 2.9, line: 1130 },
-  ];
-  const below = { size: 116, font: 'display', rect: [120, 816, 1680, 156], align: 'left' } as const;
-  for (const { shot, text, seconds, line } of said) {
-    const from = startOf(shot) + 0.1;
-    const to = from + seconds;
-    placeShade(`${shot}-shade`, from, to);
-    placeTitle({ id: `${shot}-words`, text, from, to, line, ...below });
+    { shot: 'skim', first: 'Galicia', second: 'en miniatura.', sizes: [300, 168], line: 900 },
+    { shot: 'buoys', first: 'El mar,', second: 'lo que escribo.', sizes: [270, 168], line: 1020 },
+    {
+      shot: 'village',
+      first: 'La tierra',
+      second: 'cuenta quién soy.',
+      sizes: [270, 168],
+      line: 1180,
+    },
+    { shot: 'bikes', first: 'Y lo que', second: 'se me ocurre.', sizes: [240, 178], line: 980 },
+  ] as const;
+  for (const { shot, first, second, sizes, line } of said) {
+    const at = startOf(shot);
+    const seconds = cuts.find(({ name }) => name === shot)?.seconds ?? 0;
+    if (at === undefined) continue;
+    const to = at + seconds;
+    placeShade(`${shot}-shade`, at, to, '9C');
+    const middle = height * (isTall ? 0.62 : 0.56);
+    const [big, small] = [sizes[0] * scale, sizes[1] * scale];
+    const words = { font: 'display', to } as const;
+    placeWords({
+      id: `${shot}-first`,
+      text: first,
+      from: at + 0.03,
+      size: big,
+      y: middle,
+      track: 10,
+      ...words,
+    });
+    placeWords({
+      id: `${shot}-second`,
+      text: second,
+      from: at + 0.5,
+      size: small,
+      y: middle + big * 0.5 + small * 0.62,
+      track: 12,
+      line: line * scale,
+      ...words,
+    });
   }
-  const last = startOf('end');
-  placeShade('end-shade', last + 1.5, end, true);
-  const address = { size: 216, font: 'display', rect: [0, 96, width, 260] } as const;
-  const invitation = { size: 60, font: 'body', rect: [0, 370, width, 90], line: 560 } as const;
-  const middle = { to: end, align: 'center' } as const;
-  placeTitle({ id: 'address', text: 'bpaz.dev', from: last + 2.5, ...middle, ...address });
-  const words = { id: 'invitation', text: 'Entra en mi mundo', track: 6 };
-  placeTitle({ ...words, from: last + 3, ...middle, ...invitation });
+  const last = startOf('end') ?? 0;
+  const over = startOf('hat') ?? end;
+  placeShade('end-shade', last + 1.6, over, '66');
+  const address = { size: isTall ? 200 : 300, font: 'display', y: height * 0.36 } as const;
+  placeWords({ id: 'address', text: 'bpaz.dev', from: last + 2, to: over, track: 10, ...address });
+  const invitation = { size: isTall ? 62 : 74, font: 'body', line: isTall ? 560 : 660 } as const;
+  const under = height * 0.36 + address.size * 0.72;
+  placeWords({
+    id: 'invitation',
+    text: 'Entra en mi mundo',
+    from: last + 2.75,
+    to: over,
+    y: under,
+    track: 12,
+    ...invitation,
+  });
 }
 
-/** The map gets a bit of contrast. The website stays as it is: its blue is its blue. */
-function placeColour(end: number): void {
+/** The map gets some contrast and a bit of grain. The website stays as it is: its blue is its blue. */
+function placeColour(): void {
   media['look'] = { type: 'adjustment' };
-  const effects = [{ type: 'grade', contrast: 1.07, saturation: 1.06, pivot: 0.2 }];
-  const day = during(startOf('lighthouse'), startOf('jen'));
-  const evening = during(startOf('nightfall'), end);
-  clips.push({ id: 'look-day', src: 'look', track: 2, effects, ...day });
-  clips.push({ id: 'look-night', src: 'look', track: 2, effects, ...evening });
-  media['dark'] = { type: 'solid', color: night };
-  const span = during(end - 0.7, end);
-  const transform = { opacity: softly([0, 0], [span.duration - 2, 1]) };
-  clips.push({ id: 'goodbye', src: 'dark', track: 8, transform, ...span });
+  const effects = [
+    { type: 'grade', contrast: 1.09, saturation: 1.08, pivot: 0.2 },
+    { type: 'film_grain', amount: 0.07, size: 1.4, seed: 7 },
+  ];
+  const isMap = (from: string, to: string | undefined, index: number) => {
+    const at = startOf(from);
+    const until = to === undefined ? end : startOf(to);
+    if (at === undefined || until === undefined) return;
+    clips.push({
+      id: `look-${String(index)}`,
+      src: 'look',
+      track: 7,
+      effects,
+      ...during(at, until),
+    });
+  };
+  if (isTall) isMap('skim', undefined, 0);
+  else {
+    isMap('skim', 'phone-home', 0);
+    isMap('nightfall', undefined, 1);
+  }
+  media['dark'] = { type: 'solid', color: '#000000' };
+  const goodbye = during(end - 0.3, end);
+  const transform = { opacity: softly([0, 0], [goodbye.duration - 2, 1]) };
+  clips.push({ id: 'goodbye', src: 'dark', track: 16, transform, ...goodbye });
 }
 
 await bringFonts();
-const end = placeShots();
-placeWords(end);
-placeColour(end);
-media['score'] = 'score.wav';
+await placeShots();
+await placePhones();
+placeTitles();
+placeColour();
+if (music) media['music'] = path.relative(folder, path.resolve(music));
 
-const project = path.join(folder, 'trailer.json');
+const project = path.join(folder, isTall ? 'tall.json' : 'trailer.json');
 const markers = Object.fromEntries([...starts].map(([name, at]) => [name, frames(at)]));
 
-/** The project, with the score as loud as it is told. */
+/** The project, with the music as loud as it is told. */
 async function write(gain: number): Promise<void> {
   const loud = { video: false, gain_db: gain };
-  const music = { id: 'score', src: 'score', track: 9, ...loud, ...during(0, end) };
+  const played = music
+    ? [{ id: 'music', src: 'music', track: 18, ...loud, ...during(0, end) }]
+    : [];
   const canvas = { version: 1, rate: String(framesPerSecond), size: [width, height] };
-  const whole = { ...canvas, media, markers, clips: [...clips, music] };
+  const whole = { ...canvas, media, markers, clips: [...clips, ...played] };
   await writeFile(project, `${JSON.stringify(whole, null, 2)}\n`);
 }
 
 await write(0);
-console.warn(`${project}: ${String(clips.length + 1)} clips, ${String(end)} seconds`);
+console.warn(
+  `${project}: ${String(clips.length)} clips, ${String(end)} seconds, ${music ?? 'silent'}`,
+);
 
 const home = process.env['BLOODSHOT'];
-if (home) {
+if (!home) {
+  console.warn('Without BLOODSHOT there is only a project: the film is the one of before');
+} else {
   const bloodshot = async (...words: string[]) => {
     const { stdout } = await run('./scripts/bloodshot', words, { cwd: home, maxBuffer: 2 ** 26 });
     return stdout.trim();
   };
-  // As loud as what plays on the web, and never at the limit
-  const loudness = await bloodshot('project', 'loudness', project, '--target', '-16');
-  await write(z.object({ gain_db: z.number() }).parse(JSON.parse(loudness)).gain_db);
-  const master = path.join(folder, 'master.mp4');
+  if (music) {
+    // As loud as what plays on the web, and never at the limit
+    const loudness = await bloodshot('project', 'loudness', project, '--target', '-15');
+    await write(z.object({ gain_db: z.number() }).parse(JSON.parse(loudness)).gain_db);
+  }
+  const master = path.join(takes, 'master.mp4');
   console.warn(await bloodshot('project', 'render', project, '-o', master, '--replace'));
 }

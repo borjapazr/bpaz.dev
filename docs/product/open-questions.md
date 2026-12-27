@@ -4,14 +4,16 @@ Only Borja can answer these. Each one has a recommendation and says what it bloc
 
 ## Before publishing
 
-| #   | Question                                                                          | Recommendation                                                                                                                                                    | Blocks               |
-| --- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| 1   | Which provider pays for Jen?                                                      | Claude API, pay as you go, with Haiku 5.5: 5 USD to start and a hard limit. See [Assistant](../architecture/assistant.md#model). Without it she works with search | Jen talking          |
-| 3   | Can the name and look of LP45 be used? It closed, and the brand may have an owner | Ask, or change two letters                                                                                                                                        | The world, published |
-| 4   | Are companies, dates and client names fine as they are written?                   | Review the About page line by line                                                                                                                                | The website          |
-| 5   | Does everybody who could be recognised agree to appear?                           | Until there is a written yes, the piece and its text stay out of the repository                                                                                   | Those pieces         |
-| 6   | Should `curl bpaz.dev` keep showing the email, as it does today?                  | No: the new one leaves it out, and the site says how to get in touch                                                                                              | –                    |
-| 7   | Is the first article ready to go out?                                             | Read it and remove `draft: true`                                                                                                                                  | The blog             |
+| #   | Question                                                                                  | Recommendation                                                                                                                                                        | Blocks                                     |
+| --- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| 1   | Which provider pays for Jen?                                                              | Claude API, pay as you go, with Haiku 5.5: 5 USD to start and a hard limit. See [Assistant](../architecture/assistant.md#model). Without it she works with search     | Jen talking                                |
+| 3   | Can the name and look of LP45 be used? It closed, and the brand may have an owner         | Ask, or change two letters                                                                                                                                            | The world, published                       |
+| 4   | Are companies, dates and client names fine as they are written?                           | Review the About page line by line                                                                                                                                    | The website                                |
+| 5   | Does everybody who could be recognised agree to appear?                                   | Until there is a written yes, the piece and its text stay out of the repository                                                                                       | Those pieces                               |
+| 6   | Should `curl bpaz.dev` keep showing the email, as it does today?                          | No: the new one leaves it out, and the site says how to get in touch                                                                                                  | –                                          |
+| 16  | Are the cards of the house, the hairdresser's and the farm fine? They speak of his family | Read them on the map, in the three languages                                                                                                                          | The world, published                       |
+| 17  | An account of whoever makes the sounds and the music                                      | ElevenLabs, its cheapest plan for one month: `ELEVENLABS_API_KEY` in `.env`. See [0023](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md) | The trailer, and the recordings of the map |
+| 7   | Is the first article ready to go out?                                                     | Read it and remove `draft: true`                                                                                                                                      | The blog                                   |
 
 ## To make it better
 
@@ -24,8 +26,7 @@ Only Borja can answer these. Each one has a recommendation and says what it bloc
 | 13  | Real weight of each skill on the furancho board                  | The menu                                        |
 | 14  | Which networks go on the stones, besides GitHub, LinkedIn and X  | The stones                                      |
 | 15  | A photo of the outside of LP45                                   | It is our own design now                        |
-| 17  | How his brother looks: hair, build, what he wears                | His model, in `art/pieces/mauro.py`             |
-| 16  | An account in ElevenLabs, for one month                          | [Sound](../contributing/roadmap.md#sound)       |
+| 18  | How his brother looks: hair, build, what he wears                | His model, in `art/pieces/mauro.py`             |
 
 ## Answered
 
@@ -38,3 +39,5 @@ Only Borja can answer these. Each one has a recommendation and says what it bloc
 | What does he look like, and what does he wear? | As in the photo that he sent: `art/lib/portrait.py`. A grey sweatshirt, jeans and white sneakers | 27 December 2026 |
 | Basketball or football?                        | Football, on a meadow and in normal clothes                                                      | 27 December 2026 |
 | Does the Max subscription pay for Jen?         | No. She needs something cheap of her own                                                         | 27 December 2026 |
+| Do the people of the village agree to appear?  | Yes. Borja keeps their consent, and it never goes with an address                                | 27 December 2026 |
+| Who makes the music of the trailer?            | A model, and not our code                                                                        | 27 December 2026 |

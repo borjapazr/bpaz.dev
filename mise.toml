@@ -89,10 +89,5 @@ run = [
 ]
 
 [tasks.film]
-description = "Films, plays, edits and publishes the trailer. It needs `pnpm dev`, ffmpeg and BLOODSHOT. See docs/design/trailer.md"
-run = [
-  "node tools/film/shoot.ts",
-  '"$BLENDER" --background --factory-startup --python-exit-code 1 --python tools/film/score.py -- art/build/film/score.wav',
-  "node tools/film/edit.ts",
-  "node tools/film/publish.ts",
-]
+description = "Films and edits the trailer. It needs `pnpm dev`, ffmpeg and BLOODSHOT. Its music is asked for apart. See docs/design/trailer.md"
+run = ["node tools/film/shoot.ts", "node tools/film/edit.ts"]

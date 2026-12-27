@@ -12,7 +12,7 @@ What works today, what comes next and in which order. Order matters more than da
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | **Website** | Home, writing, article, about, privacy and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA, a bar made for a phone. A feed for each language, structured data and `curl bpaz.dev`                                                                                                    | WEB-01, 05, 09, 10, 13 to 18, 20 to 22 · CNT-01, 02, 04 · SEC-04 · A11-01 · PRF-03       |
 | **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world, or goes to what is being read: the building of each stage, the place of each fact, the buoy of each article. It stays alive between pages                                                                                  | WEB-02, 03, 04, 07, 08, 11, 19                                                           |
-| **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Each article is a buoy. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines. The first time, five agents build it on top of the drawing | WLD-01 to 23 · NAV-01 to 08, 10 to 12 · SND-01 to 03 · TRN-01 to 08 · LIF-01, 02, 05, 06 |
+| **World**   | The whole map by layers, day and night, 24 places with card, address and views, free camera with mouse, fingers and keyboard. Each article is a buoy. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines. The first time, five agents build it on top of the drawing | WLD-01 to 23 · NAV-01 to 08, 10 to 12 · SND-01 to 03 · TRN-01 to 08 · LIF-01, 02, 05, 06 |
 | **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model she talks, remembers, draws and guides, with checked sources and limits: 73 out of 73 in her exam. She turns down what is not about the site. Without it, search                                                                         | AST-01 to 06, 08 to 18 · SEC-03                                                          |
 | **Agents**  | Markdown, `llms.txt`, MCP, A2A, AG-UI, A2UI, WebMCP and the documents to find them                                                                                                                                                                                                                                         | AGT-01 to 07                                                                             |
 | **Project** | Checks, hooks, CI, images for the server, skills, rules, these documents and the film                                                                                                                                                                                                                                      | PRJ-01, 02, 03, 05, 06 · SEC-01                                                          |
@@ -31,7 +31,7 @@ What is left is for Borja to do, or to decide.
 - [ ] Borja reads the privacy page: it speaks in his name
 - [ ] Real phone, real Safari, modest laptop (`DEV-02`, `PRF-01`)
 - [ ] Server, domain and [deployment](deployment.md) (`OPS-01`)
-- [ ] The companies say yes to their logos, or their signs go in plain letters
+- [x] The logos of the companies can be used
 
 ### 2. Jen speaks
 
@@ -46,9 +46,10 @@ What is left is for Borja to do, or to decide.
 The way of working is proved: cave, cliffs, boulders, trees, Copita and the seller are scripts, and look better than what they replaced. See [Blender](../design/blender.md). Next, by how much they are seen up close:
 
 - [ ] Lighthouse, hórreo and the fountain of the square
-- [ ] The cathedral, with its granite
-- [ ] Borja and Jen in 3D, reviewed by him from the front and from behind
-- [ ] Copita with her real ears, tail and coat, when there are photos
+- [x] The cathedral and its square, with stone that has seen rain, and the Tower of Hercules
+- [x] Borja in 3D, with his own face
+- [ ] Jen in 3D
+- [ ] Borja says whether Copita is like this, and how his brother looks
 
 **Decision:** does he like the style of these pieces? The great ones would follow it.
 

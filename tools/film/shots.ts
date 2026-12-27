@@ -1,323 +1,1171 @@
-import type { CameraView } from '../../packages/map-data/src/index.ts';
+import { cameraPosition } from '../../apps/web/src/world/domain/camera.ts';
+import { bikeAt } from '../../apps/web/src/world/domain/life/flight.ts';
+import { ballAt, meadow } from '../../apps/web/src/world/domain/life/game.ts';
+import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedboat.ts';
+import { arcAt } from '../../apps/web/src/world/domain/life/welder.ts';
+import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
+import { type Asking, askJen } from './jen.ts';
+import type { Key, Place } from './rig.ts';
 import type { FilmPage, Opening } from './set.ts';
+import type { Shot } from './shot.ts';
 
 /**
  * The script of the trailer. Everything falls on a grid of 120 beats a minute, so half a second is a
- * beat and every cut is on one of them. The music, in `score.py`, has the same grid.
+ * beat and every cut is on one of them. The music is asked for with the same grid: see `music.ts`.
  */
-export interface Shot {
-  readonly name: string;
-  readonly seconds: number;
-  readonly path: string;
-  readonly opening: Opening;
-  /** Before the first frame. The map is complete and the clock is held. */
-  readonly prepare?: (film: FilmPage) => Promise<void>;
-  /** Before each frame, with how much of the shot has gone by, from 0 to 1. */
-  readonly each?: (film: FilmPage, amount: number, seconds: number) => Promise<void>;
-  /** The website is what is filmed, and not only the map. */
-  readonly isWebsite?: boolean;
-}
-
-const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
-/** Slow at both ends, but never still: a camera that stops dead looks like a mistake. */
-const glide = (amount: number) => 0.8 * (amount * amount * (3 - 2 * amount)) + 0.2 * amount;
-
-/** From one view to another. The distance goes by proportions, or the end would be a rush. */
-export function travel(from: CameraView, to: CameraView, ease = glide) {
-  return (film: FilmPage, amount: number) => {
-    const t = ease(amount);
-    return film.look({
-      x: mix(from.x, to.x, t),
-      y: mix(from.y, to.y, t),
-      z: mix(from.z, to.z, t),
-      distance: Math.exp(mix(Math.log(from.distance), Math.log(to.distance), t)),
-      azimuth: mix(from.azimuth, to.azimuth, t),
-      elevation: mix(from.elevation, to.elevation, t),
-    });
-  };
-}
-
-const view = (
-  x: number,
-  y: number,
-  z: number,
-  distance: number,
-  azimuth: number,
-  elevation: number,
-): CameraView => ({ x, y, z, distance, azimuth, elevation });
 
 const autumn = '2026-11-14T12:00:00+01:00';
 const summer = '2026-07-18T12:00:00+02:00';
 const winter = '2026-12-20T12:00:00+01:00';
-const world = (query: string) => `/es/world?${query}`;
-/** Sets the hour, and lets the sky get there. */
+const world = (query = '') => `/es/world${query && `?${query}`}`;
+const day = { day: summer, theme: 'light' } as const satisfies Opening;
+const woods = { day: autumn, theme: 'light' } as const satisfies Opening;
+const night = { day: summer, theme: 'dark' } as const satisfies Opening;
+
+const key = (at: number, eye: Place, look: Place, fov?: number, roll?: number): Key => ({
+  at,
+  eye,
+  look,
+  ...(fov === undefined ? {} : { fov }),
+  ...(roll === undefined ? {} : { roll }),
+});
+
+/** From a view of the site to the same one with our camera. */
+function from(view: CameraView, at: number, fov = 30): Key {
+  const { x, y, z } = cameraPosition(view);
+  return key(at, [x, y, z], [view.x, view.y, view.z], fov);
+}
+
+type Weather = 'clear' | 'rain' | 'fog' | 'storm';
+/** Sets the hour, lets the sky get there and looks at the place, so that whoever lives there comes. */
 const at =
-  (hour: number, seconds = 3) =>
+  (hour: number, look: Place, seconds = 3, weather: Weather = 'clear') =>
   async (film: FilmPage): Promise<void> => {
-    await film.sky({ hour, weather: 'clear' });
+    await film.sky({ hour, weather });
+    await film.look({
+      x: look[0],
+      y: look[1],
+      z: look[2],
+      distance: 22,
+      azimuth: 0,
+      elevation: 0.3,
+    });
     await film.wait(seconds);
+    await film.page.waitForTimeout(900);
+    await film.wait(0.5);
   };
 
-/** Along the hill: how far from its middle each letter of the name is. */
-const letter = (metres: number) => [-1.1 + metres * 0.955, 10.4, -55.7 + metres * 0.296] as const;
-/** When each stone falls. */
-const pushes = [
-  [0.1, letter(-14.4)],
-  [0.5, letter(-9.4)],
-  [0.9, letter(0.4)],
-] as const;
+/** Waits, with the world going on, until something is where the camera needs it. */
+async function until(
+  film: FilmPage,
+  who: readonly string[],
+  isThere: (place: Place, ahead: Place) => boolean,
+  every = 0.25,
+): Promise<string> {
+  for (let tries = 0; tries < 400; tries++) {
+    // eslint-disable-next-line no-await-in-loop
+    const places = await film.whereAll(who);
+    const found = places.findIndex(
+      (place) =>
+        place && isThere([place.x, place.y, place.z], [place.east.x, place.east.y, place.east.z]),
+    );
+    if (found >= 0) return who[found] ?? '';
+    // eslint-disable-next-line no-await-in-loop
+    await film.wait(every);
+  }
+  throw new Error(`${who[0] ?? 'Nobody'} never got there`);
+}
+const cars = Array.from({ length: 43 }, (_, index) => `cars:${String(index)}`);
 
-/** A question to Jen, and what the site says about it: the same words as on the page about him. */
-const question = '¿Qué hizo en Plexus?';
-const answer =
-  'Casi diez años: entró de desarrollador, salió de arquitecto y, por el camino, formó parte del equipo de I+D.';
-const asked = 1.5;
-const answers = 2.8;
+/** Somebody takes the torc, and so many seconds go by. */
+const takeTheTorc = (seconds: number) => async (film: FilmPage) => {
+  await at(18.6, [-28, 5, 19])(film);
+  await film.press(-26.45, 5.3, 19.75);
+  await film.wait(seconds);
+};
 
-declare global {
-  interface Window {
-    /** What Jen has said so far, and whether that is all. Put there by `answerByHand`. */
-    sayNext(text: string, isWhole: boolean): void;
+const isGone = ([x, , z]: Place) => Math.hypot(x - mooring.x, z - mooring.z) > 0.3;
+/** The boat with the empanada leaves, and so many seconds of its race go by. */
+const takeTheBoat = (seconds: number) => async (film: FilmPage) => {
+  await at(11.5, [mooring.x, 1, mooring.z])(film);
+  await film.standAt([-43, 3, 33]);
+  await film.press(mooring.x, 0.4, mooring.z);
+  await until(film, ['speedboat'], isGone, 0.05);
+  const race = createRace(16);
+  let gone = 0;
+  while (race.metresAt(gone) < 0.35) gone += 0.02;
+  await film.wait(seconds - gone);
+};
+
+/** Waits until who welds begins a stretch that lasts for the whole shot. */
+async function untilHeWelds(film: FilmPage, seconds: number): Promise<void> {
+  const isWelding = (now: number) =>
+    Array.from({ length: 12 }, (_, index) => arcAt(now + (index / 11) * seconds)).every(
+      (power) => power > 0.2,
+    );
+  for (let tries = 0; tries < 400; tries++) {
+    // eslint-disable-next-line no-await-in-loop
+    const now = await film.page.evaluate(() => performance.now() / 1000);
+    if (isWelding(now)) return;
+    // eslint-disable-next-line no-await-in-loop
+    await film.wait(0.1);
   }
 }
 
-/**
- * Runs in the page. The answer of a model never takes the same time twice, so here the words come when
- * the script says, through the same events of AG-UI.
- */
-function answerByHand(): void {
-  const askTheServer = window.fetch.bind(window);
-  let send: ((event: object) => void) | null = null;
-  let said = '';
-  let isOver = false;
-  window.fetch = (input, init) => {
-    const address = input instanceof Request ? input.url : input.toString();
-    if (!address.endsWith('/api/agent')) return askTheServer(input, init);
-    const words = new TextEncoder();
-    const body = new ReadableStream<Uint8Array>({
-      start(stream) {
-        send = (event) => {
-          stream.enqueue(words.encode(`data: ${JSON.stringify(event)}\n\n`));
-        };
-      },
-    });
-    return Promise.resolve(new Response(body, { status: 200 }));
+/** Along the hill: how far from its middle each letter of the name is. */
+const letter = (metres: number): Place => [-1.1 + metres * 0.955, 10.4, -55.7 + metres * 0.296];
+/** When each stone falls. */
+const pushes = [
+  [0.1, letter(-14.4)],
+  [0.35, letter(-9.4)],
+  [0.6, letter(-4.6)],
+  [0.85, letter(0.4)],
+] as const;
+
+/** The ball of a round, from one second to another, as the camera follows it. */
+const ballKeys = (starts: number, seconds: number, eye: (part: number) => Place, fov: number) =>
+  Array.from({ length: 12 }, (_, index) => {
+    const part = index / 11;
+    const ball = ballAt(starts + part * seconds);
+    return key(
+      part * seconds,
+      eye(part),
+      // Nobody follows a ball down to the ground with their whole head
+      [meadow.x + ball.x, meadow.y + Math.max(0.55, ball.y), meadow.z + ball.z],
+      fov,
+    );
+  });
+
+/** The two brothers on the meadow, so many seconds after they began. */
+const playing = (seconds: number) => async (film: FilmPage) => {
+  await at(18.7, [32.8, 5, -6.9])(film);
+  await film.brothers('game');
+  await film.wait(seconds);
+};
+
+/** Next to the four bikes, in the air. */
+const flightKeys = (starts: number, seconds: number, aside: Place, fov: number) =>
+  Array.from({ length: 10 }, (_, index) => {
+    const now = (index / 9) * seconds;
+    const [first, last] = [bikeAt(starts + now, 0), bikeAt(starts + now, 3)];
+    if (!first || !last) throw new Error('The bikes are not in the air');
+    const middle: Place = [(first.x + last.x) / 2, (first.y + last.y) / 2, (first.z + last.z) / 2];
+    const eye: Place = [middle[0] + aside[0], middle[1] + aside[1], middle[2] + aside[2]];
+    return key(now, eye, [middle[0], middle[1] + 0.4, middle[2]], fov);
+  });
+
+/** Slower between two seconds, and softly. */
+const slowly =
+  (starts: number, ends: number, slow: number) =>
+  (seconds: number): number => {
+    const soft = 0.12;
+    const inside =
+      Math.min(1, Math.max(0, (seconds - starts) / soft)) *
+      Math.min(1, Math.max(0, (ends - seconds) / soft));
+    return 1 - (1 - slow) * inside;
   };
-  window.sayNext = (text, isWhole) => {
-    if (isOver) return;
-    if (said === '') send?.({ type: 'TEXT_MESSAGE_START' });
-    send?.({ type: 'TEXT_MESSAGE_CONTENT', delta: text.slice(said.length) });
-    said = text;
-    if (!isWhole) return;
-    isOver = true;
-    const citations = [{ id: 'stage:Plexus Tech', title: 'Plexus Tech', href: '/es/about' }];
-    const result = { text, citations, source: 'model' };
-    send?.({ type: 'RUN_FINISHED', result });
-  };
+
+const home = {
+  day: autumn,
+  theme: 'light',
+  isHeld: true,
+  zoom: 4 / 3,
+  sharper: 2,
+  storage: { visit: '["offered"]' },
+} as const satisfies Opening;
+/** Nobody is going to skip the entrance. */
+const hideSkip = async ({ page }: FilmPage) => {
+  await page.addStyleTag({ content: '[class*="skip"] { visibility: hidden !important; }' });
+};
+/** The pointer, from one place of the page to another. */
+async function point(
+  film: FilmPage,
+  seconds: number,
+  way: readonly (readonly [at: number, x: number, y: number])[],
+): Promise<void> {
+  const next = Math.max(
+    1,
+    way.findIndex(([time]) => time > seconds),
+  );
+  const [one, other] = [way[next - 1], way[next]];
+  if (!one || !other) return;
+  const part = Math.min(1, (seconds - one[0]) / (other[0] - one[0]));
+  const soft = part * part * (3 - 2 * part);
+  const { width, height } = film.page.viewportSize() ?? { width: 1440, height: 810 };
+  const along = (axis: 1 | 2) => one[axis] + (other[axis] - one[axis]) * soft;
+  await film.page.mouse.move(along(1) * width, along(2) * height);
 }
 
-/** Where the pointer goes on the home page: over the drawing, and then to the button. */
-const pointer: readonly (readonly [seconds: number, x: number, y: number])[] = [
-  [0, 0.97, 0.7],
-  [1.4, 0.9, 0.62],
-  [2.5, 0.76, 0.3],
-  [3.5, 0.86, 0.66],
-  [4.1, 0.8, 0.8],
-  [5.1, 0.125, 0.835],
-  [7, 0.125, 0.835],
-];
+const phone = { day: summer, theme: 'light', phone: true } as const satisfies Opening;
 
-export const shots: readonly Shot[] = [
+/** One, silence: a page of paper, a pencil and a light. */
+const cold: readonly Shot[] = [
   {
-    // One take: the page draws itself, the light looks for something, and somebody presses the button
-    name: 'home',
-    seconds: 13.5,
+    name: 'pen',
+    seconds: 3,
     path: '/es',
-    opening: {
-      day: autumn,
-      theme: 'light',
-      isHeld: true,
-      zoom: 4 / 3,
-      storage: { visit: '["offered"]' },
+    opening: home,
+    prepare: hideSkip,
+    page: [
+      { at: 0, x: 0.2, y: 0.22, wide: 0.36 },
+      { at: 3, x: 0.28, y: 0.31, wide: 0.56 },
+    ],
+    tall: {
+      page: [
+        { at: 0, x: 0.5, y: 0.2, wide: 0.9 },
+        { at: 3, x: 0.5, y: 0.3, wide: 1 },
+      ],
     },
-    isWebsite: true,
-    async prepare({ page }) {
-      // Nobody is going to skip it
-      await page.addStyleTag({ content: '[class*="skip"] { visibility: hidden !important; }' });
+  },
+  {
+    name: 'light',
+    seconds: 2,
+    path: '/es',
+    opening: home,
+    async prepare(film) {
+      await hideSkip(film);
+      await film.wait(3.4);
     },
-    async each({ page }, _amount, seconds) {
-      const next = pointer.findIndex(([time]) => time > seconds);
-      const [from, to] = [pointer[next - 1], pointer[next]];
-      if (!from || !to) return;
-      const t = (seconds - from[0]) / (to[0] - from[0]);
-      const soft = t * t * (3 - 2 * t);
-      const { width, height } = page.viewportSize() ?? { width: 1920, height: 1080 };
-      await page.mouse.move(mix(from[1], to[1], soft) * width, mix(from[2], to[2], soft) * height);
-      // The lighthouse lights up six seconds and a half later, on the first beat of a bar
-      if (Math.abs(seconds - 5.5) < 1 / 60) {
+    act: (film, seconds) =>
+      point(film, seconds, [
+        [0, 0.86, 0.72],
+        [2.2, 0.74, 0.32],
+      ]),
+    page: [
+      { at: 0, x: 0.76, y: 0.6, wide: 0.46 },
+      { at: 2, x: 0.7, y: 0.46, wide: 0.58 },
+    ],
+  },
+  {
+    // The lighthouse lights up on the last beat, and with it everything else
+    name: 'enter',
+    seconds: 5,
+    dark: 0.5,
+    path: '/es',
+    opening: home,
+    async prepare(film) {
+      await hideSkip(film);
+      await film.wait(5);
+      await point(film, 1, [
+        [0, 0.125, 0.835],
+        [1, 0.125, 0.835],
+      ]);
+      await film.wait(0.4);
+    },
+    async act({ page }, _seconds, isMoment) {
+      if (isMoment(0.3)) {
         await page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
       }
     },
+    pace: (seconds) => (seconds < 0.5 ? 1 : 1.62),
+    page: [
+      // The page is still when the first piece lands
+      { at: 0, x: 0.3, y: 0.64, wide: 0.6 },
+      { at: 0.3, x: 0.31, y: 0.63, wide: 0.62 },
+      { at: 0.95, x: 0.5, y: 0.5, wide: 1 },
+      { at: 5, x: 0.5, y: 0.5, wide: 0.93 },
+    ],
   },
+];
+
+/** Two, the sea and the country. */
+const country: readonly Shot[] = [
   {
-    name: 'lighthouse',
-    seconds: 4,
-    path: world('moment=sunset&weather=clear'),
-    opening: { day: summer, theme: 'light' },
-    prepare: at(20.9),
-    each: travel(view(-56, 6, 10, 46, -1.25, 0.1), view(-57, 7, 9, 30, -0.55, 0.13)),
-  },
-  {
-    name: 'cathedral',
+    name: 'skim',
     seconds: 2.5,
-    path: world('moment=sunset&weather=clear'),
-    opening: { day: summer, theme: 'light' },
-    prepare: at(20.4),
-    each: travel(view(3, 9.6, 8, 40, -1.05, 0.16), view(1.5, 10.4, 6, 23, -0.72, 0.08)),
-  },
-  {
-    name: 'borja',
-    seconds: 3,
-    path: world('moment=midday&weather=clear'),
-    opening: { day: summer, theme: 'light' },
-    async prepare(film) {
-      await film.look(view(36, 5, 10, 60, -0.42, 0.2));
-      await at(19.4)(film);
-      await film.look(view(36.9, 5.4, 0.1, 6.4, 0.05, 0.1));
-      await film.wait(0.3);
+    path: world('moment=sunrise&weather=clear'),
+    opening: day,
+    prepare: at(7.4, [-58, 4, 10]),
+    rig: {
+      shake: 0.5,
+      keys: [
+        key(0, [-92, 0.75, 21], [-62, 3.6, 10.5], 62, 0.1),
+        key(1.5, [-70, 0.9, 14.6], [-55.5, 6.4, 9], 62, 0.03),
+        key(2.5, [-62.5, 7.4, 11.6], [-54.6, 10.6, 8.9], 56, -0.06),
+      ],
     },
-    each: travel(view(36.95, 5.4, 0.1, 6.4, 0.05, 0.1), view(36.95, 5.5, 0.1, 4.6, -0.14, 0.08)),
+    tall: {},
   },
   {
-    name: 'cows',
+    name: 'boat',
+    seconds: 1.5,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: at(9.3, [-50, 2, 14]),
+    async rig(film) {
+      const boats = Array.from({ length: 6 }, (_, index) => `trawler-${String(index)}`);
+      const who = await until(film, boats, ([x]) => x > -84 && x < -40);
+      return {
+        on: { who, ahead: 'east', soft: 0.15 },
+        shake: 0.9,
+        keys: [
+          key(0, [4.6, 0.7, 3.6], [-0.6, 1.1, 0], 58, -0.05),
+          key(1.5, [-4.4, 1.5, 3.9], [1.4, 1.1, 0], 58, 0.05),
+        ],
+      };
+    },
+  },
+  {
+    // Behind it and beside it, until the first wave takes it out of the water
+    name: 'speedboat',
     seconds: 2.5,
-    path: world('moment=midday&weather=clear'),
-    opening: { day: autumn, theme: 'light' },
-    async prepare(film) {
-      await at(10.4, 11)(film);
+    path: world('secret=speedboat'),
+    opening: day,
+    prepare: takeTheBoat(4.2),
+    pace: slowly(1.35, 2.2, 0.5),
+    rig: {
+      on: { who: 'speedboat', ahead: 'east', soft: 0.12 },
+      shake: 1.8,
+      keys: [
+        key(0, [-6.4, 1.5, 1.9], [1.6, 0.5, 0], 62, 0.06),
+        key(1.1, [-3.4, 0.75, 4.2], [0.8, 0.55, 0], 60, -0.05),
+        key(2.5, [1.6, 0.35, 5.4], [0.5, 0.75, 0], 56, 0.04),
+      ],
     },
-    each: travel(view(63.8, 5.1, -1.4, 9.5, 2.75, 0.2), view(63.8, 5.2, -1.4, 7.6, 2.45, 0.16)),
+    tall: {},
   },
   {
-    name: 'letters',
-    seconds: 3,
+    name: 'buoys',
+    seconds: 2,
     path: world('moment=sunset&weather=clear'),
-    opening: { day: summer, theme: 'light' },
-    prepare: at(20.6),
-    async each(film, amount, seconds) {
-      await travel(view(-6, 11, -55, 40, -0.55, 0.12), view(-1, 11, -55, 31, -0.15, 0.1))(
-        film,
-        amount,
-      );
-      const pushed = pushes.find(([time]) => Math.abs(seconds - time) < 1 / 60);
-      if (pushed) await film.press(...pushed[1]);
+    opening: day,
+    prepare: at(20.5, [-56, 3, -12]),
+    shutter: 1,
+    rig: {
+      shake: 0.3,
+      keys: [
+        key(0, [-48.4, 1.1, 0.6], [-53.4, 3.2, -6.6], 60, 0.05),
+        key(1, [-56.4, 1.5, -6.4], [-61.6, 3.6, -15.6], 60, -0.07),
+        key(2, [-58.6, 2.4, -17.8], [-54.4, 3.8, -29], 60, 0.04),
+      ],
+    },
+    tall: { calm: 0.24, shutter: 1 },
+  },
+  {
+    // From its bow, between the buoys: what it carries is in front of everything
+    name: 'rush',
+    seconds: 1.5,
+    path: world('secret=speedboat'),
+    opening: day,
+    prepare: takeTheBoat(9.9),
+    rig: {
+      on: { who: 'speedboat', ahead: 'east', soft: 0.08 },
+      shake: 1.6,
+      keys: [
+        key(0, [4.6, 1.25, 1.5], [-0.4, 0.7, 0], 54, -0.08),
+        key(1.5, [3.7, 1.5, -1.3], [-0.2, 0.7, 0], 54, 0.07),
+      ],
     },
   },
   {
     name: 'whale',
-    seconds: 3.5,
-    path: '/es/world?secret=whale',
-    opening: { day: summer, theme: 'light' },
-    async prepare(film) {
-      await at(19.9, 15.6)(film);
+    seconds: 1.5,
+    path: world('secret=whale'),
+    opening: day,
+    prepare: at(19.9, [-77, 2, 20], 16.3),
+    rig: {
+      shake: 0.7,
+      keys: [
+        // From behind, where its tail opens like a fan
+        key(0, [-88.4, 1, 11.4], [-77.2, 2, 21.4], 29, 0.02),
+        key(1.5, [-86.9, 1.2, 12.5], [-76.4, 2.9, 22.4], 25, -0.01),
+      ],
     },
-    each: travel(view(-77, 2.4, 20.2, 27, -1, 0.08), view(-75.4, 2.5, 22.4, 25, -0.98, 0.07)),
+    tall: {},
+  },
+  {
+    name: 'surf',
+    seconds: 1,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    prepare: at(19.8, [26, 1, -78]),
+    rig: {
+      on: { who: 'surfers:0', ahead: 'east', soft: 0.3 },
+      shake: 0.9,
+      keys: [
+        key(0, [2.6, 0.35, 2.9], [0, 0.75, 0], 48, 0.05),
+        key(1, [1.6, 0.4, 3.2], [0, 0.8, 0], 46, -0.03),
+      ],
+    },
+  },
+  {
+    name: 'rande',
+    seconds: 2,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    prepare: at(19.6, [-3, 6, 36]),
+    shutter: 1,
+    async rig(film) {
+      // Into the bridge, between its cables
+      const who = await until(
+        film,
+        cars,
+        ([x, , z], [, , south]) => z > 28 && z < 32 && x > -12 && x < 6 && Math.abs(south) > 0.75,
+      );
+      const [car] = await film.whereAll([who]);
+      if (!car) throw new Error('The car has gone');
+      // From where the car was, up between the cables. Next to it, they would go by too fast to be looked at
+      const beside = (ahead: number, up: number, aside: number): Place => [
+        car.x + car.east.x * ahead + car.south.x * aside,
+        car.y + up,
+        car.z + car.east.z * ahead + car.south.z * aside,
+      ];
+      return {
+        shake: 0.4,
+        keys: [
+          key(0, beside(-2.2, 0.4, 0.3), beside(12, 1.4, 0), 66, 0.05),
+          key(2, beside(0.4, 3.4, -0.6), beside(14, 1.2, 0), 60, -0.03),
+        ],
+      };
+    },
+    tall: { calm: 0.5, shutter: 1 },
+  },
+  {
+    name: 'bus',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: woods,
+    prepare: at(12, [44, 5, -8]),
+    shutter: 1,
+    async rig(film) {
+      const who = await until(film, ['bus'], ([x, , z]) => x > 40 && x < 60 && z < -5);
+      return {
+        on: { who, ahead: 'east', soft: 0.1 },
+        shake: 0.6,
+        keys: [
+          key(0, [2.9, 0.22, 1.15], [-1, 0.75, 0], 66, 0.07),
+          key(1, [2.5, 0.3, 1.5], [-0.4, 0.75, 0], 66, 0.02),
+        ],
+      };
+    },
+  },
+  {
+    name: 'cathedral',
+    seconds: 1.5,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    prepare: at(20.2, [4, 7, 10]),
+    rig: {
+      shake: 0.3,
+      keys: [
+        key(0, [0.2, 4.9, 16.4], [6.4, 8, 5], 64, -0.03),
+        key(1.5, [-1.6, 12.6, 14.6], [7.2, 9.6, 4], 56, 0.03),
+      ],
+    },
+    tall: { calm: 0.6, shutter: 1 },
+  },
+  {
+    name: 'tower',
+    seconds: 1,
+    path: world('moment=sunrise&weather=clear'),
+    opening: day,
+    prepare: at(8, [47, 10, -88]),
+    rig: {
+      whip: [0, 0.9],
+      keys: [
+        key(0, [56, 5.5, -79.5], [47.4, 10.5, -88.2], 58, 0.05),
+        key(1, [44.6, 16.5, -78.5], [47.4, 12.5, -88.2], 58, -0.05),
+      ],
+    },
+  },
+  {
+    name: 'inditex',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: at(11, [-15, 6, -30]),
+    shutter: 1,
+    rig: {
+      whip: [-0.6, 0],
+      shake: 0.2,
+      keys: [
+        key(0, [-24.4, 5.6, -13.6], [-15, 6, -28], 52, 0.03),
+        key(1, [-23.6, 5.9, -14.6], [-14.6, 6.2, -28.6], 50, -0.01),
+      ],
+    },
+  },
+  {
+    name: 'plexus',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: at(10.4, [26, 6, 8]),
+    shutter: 1,
+    rig: {
+      shake: 0.2,
+      keys: [
+        key(0, [19.4, 4.9, 15.6], [27.4, 6.3, 8], 58, -0.05),
+        key(1, [23.4, 5.4, 14.6], [27.6, 6.5, 8], 52, 0.03),
+      ],
+    },
+  },
+];
+
+/** Three, the village and its people. */
+const people: readonly Shot[] = [
+  {
+    // Over the silos, along the houses and out by the road
+    name: 'village',
+    seconds: 3,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: at(19.2, [46, 5, -11]),
+    rig: {
+      shake: 0.5,
+      keys: [
+        key(0, [33.4, 9.4, -7.4], [42.4, 6.2, -16.4], 58, 0.05),
+        key(1.4, [42.6, 6, -6.4], [48.2, 6, -12.6], 62, -0.03),
+        key(3, [51.8, 5.3, -7.6], [58, 6, -12.4], 60, 0.02),
+      ],
+    },
+    tall: { calm: 0.8, shutter: 1 },
+  },
+  {
+    name: 'salon',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: at(18.6, [38.8, 5, -24]),
+    rig: {
+      shake: 0.5,
+      keys: [
+        key(0, [36.4, 5.3, -20.2], [39.1, 5.75, -24], 50, -0.03),
+        key(1, [37.5, 5.4, -21.1], [39.4, 5.8, -24], 48, 0.01),
+      ],
+    },
+    tall: {},
+  },
+  {
+    // The blue hour, for a blue light
+    name: 'forge',
+    seconds: 1.5,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    async prepare(film) {
+      await at(21.7, [39, 5, -12])(film);
+      await untilHeWelds(film, 1.6);
+    },
+    rig: {
+      shake: 0.8,
+      keys: [
+        key(0, [36.8, 5.05, -8.9], [39.4, 5.3, -12.1], 48, 0.05),
+        key(1.5, [38, 4.9, -9.7], [39.5, 5.25, -12.1], 46, -0.03),
+      ],
+    },
+    tall: {},
+  },
+  {
+    name: 'letters',
+    seconds: 1.5,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    prepare: at(20.6, [-6, 11, -55]),
+    async act(film, _seconds, isMoment) {
+      const pushed = pushes.find(([time]) => isMoment(time));
+      if (pushed) await film.press(...pushed[1]);
+    },
+    rig: {
+      shake: 0.8,
+      keys: [
+        key(0, [-19.5, 9.8, -48.5], [-10, 11.2, -57.4], 62, -0.05),
+        key(1.5, [-9.5, 9.7, -47], [-2, 11, -55.6], 62, 0.04),
+      ],
+    },
+    tall: {},
+  },
+  {
+    name: 'copita',
+    seconds: 1.5,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: at(18.9, [38, 5, -2]),
+    pace: () => 0.6,
+    shutter: 1,
+    async rig(film) {
+      // Until she is in the middle of her lap
+      await until(film, ['copita'], ([x, , z]) => x < 34.6 && z < -2);
+      return {
+        on: { who: 'copita', ahead: 'south', soft: 0.06 },
+        shake: 0.6,
+        keys: [
+          key(0, [1.25, 0.2, 0.5], [-0.2, 0.36, 0], 66, -0.08),
+          key(1.5, [0.5, 0.26, 1.05], [0, 0.36, 0], 62, 0.05),
+        ],
+      };
+    },
+    tall: {},
+  },
+  {
+    name: 'horns',
+    seconds: 1.5,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    async prepare(film) {
+      await at(18.7, [36.6, 5, 0.1])(film);
+      await film.brothers('horns');
+      await film.standAt([36.4, 5.4, 4]);
+      await film.wait(2.1);
+    },
+    shutter: 1,
+    rig: {
+      shake: 0.3,
+      keys: [
+        key(0, [35.6, 5.2, 3.1], [36.7, 5.45, 0], 42, -0.02),
+        key(1.5, [35.95, 5.35, 2.35], [36.7, 5.55, 0], 38, 0.02),
+      ],
+    },
+    tall: {},
+  },
+  {
+    // Between the legs, and then between the jumpers
+    name: 'football',
+    seconds: 2,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: playing(2.75),
+    shutter: 1,
+    rig: {
+      shake: 0.3,
+      keys: ballKeys(
+        2.75,
+        2,
+        (part) => [34.5 - part * 0.55, 4.86 + part * 0.2, -5.7 - part * 0.55],
+        50,
+      ),
+    },
+    tall: {},
+  },
+  {
+    name: 'plane',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: playing(5.05),
+    shutter: 1,
+    rig: {
+      shake: 0.4,
+      keys: [
+        key(0, [34.1, 4.85, -4.9], [33.35, 5.5, -7.8], 46, 0.05),
+        key(1, [34.4, 4.95, -4.7], [34.1, 5.5, -7.2], 50, -0.03),
+      ],
+    },
+  },
+  {
+    name: 'keep-ups',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    prepare: playing(11.2),
+    shutter: 1,
+    rig: {
+      shake: 0.3,
+      keys: [
+        key(0, [33.75, 4.8, -5.75], [32.8, 5.3, -7.6], 48, -0.04),
+        key(1, [33.45, 4.9, -5.6], [32.8, 5.35, -7.6], 46, 0.03),
+      ],
+    },
+  },
+  {
+    name: 'hose',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    async prepare(film) {
+      await at(18.4, [49, 5, -9])(film);
+      await film.brothers('hose');
+      await film.standAt([49.6, 5.4, -5]);
+      await film.wait(3);
+    },
+    rig: {
+      shake: 0.8,
+      keys: [
+        key(0, [50, 4.95, -6.9], [48.75, 5.9, -9.85], 58, 0.04),
+        key(1, [49.6, 5, -7.4], [48.75, 5.8, -9.85], 54, -0.02),
+      ],
+    },
+  },
+  {
+    name: 'cows',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: woods,
+    prepare: at(10.4, [63.8, 5, -1.4], 11),
+    rig: {
+      whip: [0, -0.9],
+      shake: 0.5,
+      keys: [
+        key(0, [65.6, 5.1, -5.2], [63.9, 5.2, -3.1], 58, 0.05),
+        key(1, [65.1, 5.15, -5.1], [63.9, 5.25, -3.1], 50, 0),
+      ],
+    },
+  },
+  {
+    name: 'seller',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: woods,
+    prepare: at(11.4, [17.9, 5, 2.2]),
+    rig: {
+      whip: [0.9, 0],
+      shake: 0.5,
+      keys: [
+        key(0, [14.6, 5.1, 6.4], [18, 5, 2.2], 44, -0.03),
+        key(1, [15.6, 5.1, 5.6], [18, 5.05, 2.2], 42, 0.02),
+      ],
+    },
+  },
+  {
+    name: 'antenna',
+    seconds: 1,
+    path: world('moment=sunrise&weather=clear'),
+    opening: day,
+    prepare: at(8.2, [78, 18, 42]),
+    rig: {
+      shake: 0.3,
+      keys: [
+        key(0, [72, 14.6, 53], [78, 19, 42.4], 56, 0.05),
+        key(1, [69.4, 16.4, 48], [78, 19.4, 42.4], 52, -0.03),
+      ],
+    },
+  },
+  {
+    name: 'mars',
+    seconds: 1,
+    path: world('moment=midday&weather=clear'),
+    opening: day,
+    async prepare(film) {
+      // He has just seen somebody, and his hand is going up
+      await at(18.8, [79, 14, 48], 0.4)(film);
+      await film.standAt([77, 15, 50.6]);
+    },
+    rig: {
+      whip: [-0.9, 0],
+      shake: 0.5,
+      keys: [
+        key(0, [77.1, 14.2, 50.5], [78.9, 14.7, 48], 46, 0.05),
+        key(1, [77.5, 14.3, 49.9], [78.95, 14.75, 48], 44, -0.02),
+      ],
+    },
+  },
+  {
+    name: 'toast',
+    seconds: 1,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    prepare: at(20.3, [-9.4, 3, 29]),
+    rig: {
+      shake: 0.6,
+      keys: [
+        key(0, [-7.3, 2.75, 30.9], [-9.7, 2.65, 29.4], 50, -0.05),
+        key(1, [-7.9, 2.7, 30.5], [-9.9, 2.65, 29.4], 48, 0.02),
+      ],
+    },
+  },
+];
+
+/** Four, somebody asks. The film holds its breath. */
+const asked: Asking = {
+  question: '¿Qué hizo en Plexus?',
+  answer:
+    'Casi diez años: entró de desarrollador, salió de arquitecto y, por el camino, formó parte del equipo de I+D.',
+  presses: 1.2,
+  answers: 1.9,
+  says: 1.2,
+};
+const jen = askJen(asked);
+const words: readonly Shot[] = [
+  {
+    name: 'phone-home',
+    seconds: 2,
+    path: '/es',
+    opening: { ...phone, isHeld: true, storage: { visit: '["offered"]' } },
+    async prepare(film) {
+      await film.wait(1.2);
+    },
+    page: [{ at: 0, x: 0.5, y: 0.5, wide: 1 }],
+  },
+  {
+    name: 'phone-map',
+    seconds: 2,
+    isTogether: true,
+    path: world('moment=sunset&weather=clear'),
+    opening: phone,
+    async prepare(film) {
+      await film.page.getByRole('button', { name: 'Recoger la ficha' }).click();
+      await film.wait(2);
+    },
+    async act({ page }, seconds) {
+      await page.evaluate((turned) => {
+        const view = { x: 4, y: 4, z: 0, distance: 330 - turned * 90 };
+        window.filmSet.look({ ...view, azimuth: -0.5 + turned * 0.6, elevation: 0.7 });
+      }, seconds / 2);
+    },
+    page: [{ at: 0, x: 0.5, y: 0.5, wide: 1 }],
+  },
+  {
+    name: 'phone-jen',
+    seconds: 2,
+    isTogether: true,
+    path: '/es/about',
+    opening: { ...phone, theme: 'dark' },
+    prepare: (film) => askJen({ ...asked, presses: -1, answers: 0.2, says: 1.4 }).prepare(film),
+    act: (film, seconds, isMoment) =>
+      askJen({ ...asked, presses: -1, answers: 0.2, says: 1.4 }).act(film, seconds, isMoment),
+    page: [{ at: 0, x: 0.5, y: 0.5, wide: 1 }],
   },
   {
     name: 'jen',
-    seconds: 5,
+    seconds: 3.5,
     path: '/es/about',
-    opening: { day: summer, theme: 'dark', zoom: 1.875 },
-    isWebsite: true,
-    async prepare(film) {
-      const { page } = film;
-      await page.evaluate(answerByHand);
-      await film.wait(2);
-      await page.getByRole('button', { name: 'Jen, la urraca' }).first().click();
-      await page.getByRole('textbox', { name: 'Pregúntale a Jen' }).first().waitFor();
-      await film.wait(1.5);
-    },
-    async each({ page }, _amount, seconds) {
-      const field = page.getByRole('textbox', { name: 'Pregúntale a Jen' }).first();
-      const typed = Math.min(question.length, Math.max(0, Math.round((seconds - 0.2) * 19)));
-      if (seconds < asked) await field.fill(question.slice(0, typed));
-      else if (seconds - asked < 1 / 30) await field.press('Enter');
-      const said = Math.min(1, (seconds - answers) / 1.3);
-      if (said > 0) {
-        await page.evaluate(
-          ({ text, isWhole }) => {
-            window.sayNext(text, isWhole);
-          },
-          { text: answer.slice(0, Math.round(said * answer.length)), isWhole: said === 1 },
-        );
-      }
-    },
+    opening: { day: summer, theme: 'dark', zoom: 1.6, sharper: 1.5 },
+    prepare: jen.prepare,
+    act: jen.act,
+    page: [
+      { at: 0, x: 0.3, y: 0.72, wide: 0.6 },
+      { at: 1.4, x: 0.32, y: 0.72, wide: 0.6 },
+      { at: 3.5, x: 0.36, y: 0.68, wide: 0.7 },
+    ],
   },
+];
+
+/** Five, the night. */
+const dark: readonly Shot[] = [
   {
     name: 'nightfall',
-    seconds: 3,
+    seconds: 2,
     path: world('moment=midday&weather=clear'),
-    opening: { day: autumn, theme: 'light' },
-    async each(film, amount) {
-      await travel(view(4, 8, 8, 150, -0.72, 0.24), view(8, 8, 6, 128, -0.42, 0.22))(film, amount);
-      await film.sky({ hour: mix(16.6, 21.6, amount), weather: 'clear' });
+    opening: woods,
+    prepare: at(16.6, [4, 8, 8]),
+    async act(film, seconds) {
+      await film.sky({ hour: 16.6 + (seconds / 2) * 5.2, weather: 'clear' });
     },
+    rig: {
+      keys: [
+        key(0, [-58, 30, 78], [6, 3, -2], 42, 0.04),
+        key(2, [-30, 21, 70], [12, 4, -10], 48, -0.03),
+      ],
+    },
+    tall: {},
   },
   {
     name: 'lp45',
-    seconds: 3,
+    seconds: 2.5,
     path: '/es/world/lp45?moment=sunset&weather=clear',
-    opening: { day: summer, theme: 'dark' },
+    opening: night,
     async prepare(film) {
       await film.sky({ hour: 19.5, weather: 'clear' });
       await film.wait(1);
       await film.sky({ hour: 22.8, weather: 'clear' });
-      await film.wait(1.2);
+      await film.wait(1);
     },
-    each: travel(view(26.4, 6.3, -20, 17, 0.75, 0.3), view(26.4, 6.2, -20, 12.5, 0.35, 0.24)),
+    rig: {
+      shake: 0.4,
+      keys: [
+        key(0, [30.6, 4.75, -13.6], [26.6, 5.8, -20], 60, -0.05),
+        key(2.5, [27.4, 5.1, -14.8], [26.2, 6.7, -20.2], 60, 0.04),
+      ],
+    },
+    tall: {},
   },
   {
     name: 'fiesta',
-    seconds: 2.5,
+    seconds: 1.5,
     path: '/es/world/fiesta?moment=night&weather=clear',
-    opening: { day: summer, theme: 'dark' },
-    prepare: at(23.2),
-    each: travel(view(79, 6.8, -27, 30, -0.3, 0.2), view(78, 7.4, -30, 18, -0.55, 0.1)),
+    opening: night,
+    prepare: at(23.2, [79, 6, -27]),
+    shutter: 1,
+    rig: {
+      shake: 0.4,
+      keys: [
+        key(0, [79.4, 5.3, -22.4], [79.9, 6.9, -30.4], 64, 0.05),
+        key(1.5, [79.7, 7.6, -23.6], [80, 7, -31], 62, -0.03),
+      ],
+    },
+    tall: {},
   },
   {
-    name: 'tractor',
-    seconds: 3.5,
-    path: world('secret=tractor'),
-    opening: { day: autumn, theme: 'dark' },
-    async prepare(film) {
-      await at(22.4)(film);
-      await film.look(view(46, 5.4, -7.2, 14, 0.4, 0.2));
-      await film.wait(2);
-      await film.press(39.7, 5.2, -6.55);
-      await film.wait(1.7);
+    name: 'bonfires',
+    seconds: 1,
+    path: world('festival=san-juan'),
+    opening: night,
+    prepare: at(23.4, [35, 2, -81.5]),
+    shutter: 1,
+    rig: {
+      shake: 0.4,
+      keys: [
+        key(0, [28.4, 1.3, -78.6], [35.2, 1.9, -81.8], 54, -0.05),
+        key(1, [31, 1.4, -79.2], [35, 2, -81.8], 54, 0.04),
+      ],
     },
-    each: travel(view(48, 5.3, -7.2, 13, 0.75, 0.13), view(53, 5.3, -7.4, 11, 0.95, 0.12)),
+  },
+  {
+    name: 'christmas',
+    seconds: 1,
+    path: world('festival=christmas'),
+    opening: { day: winter, theme: 'dark' },
+    prepare: at(21, [-11.5, 6, 49.5]),
+    rig: {
+      whip: [0, 0.9],
+      keys: [
+        from({ ...festivalsOnMap.christmas.wide, distance: 27 }, 0, 42),
+        from({ ...festivalsOnMap.christmas.wide, distance: 19, azimuth: -0.82 }, 1, 46),
+      ],
+    },
+  },
+  {
+    name: 'duel',
+    seconds: 2,
+    path: world('secret=swords'),
+    opening: night,
+    async prepare(film) {
+      await at(23, [32.8, 5, -6.9])(film);
+      await film.brothers('duel');
+      await film.wait(1.1);
+    },
+    pace: () => 0.78,
+    shutter: 1,
+    rig: {
+      whip: [-0.5, 0],
+      shake: 0.3,
+      keys: [
+        key(0, [30.3, 5, -3.7], [32.8, 5.6, -6.9], 46, -0.05),
+        key(1, [32.3, 5.1, -3], [32.75, 5.55, -6.9], 44, 0.02),
+        key(2, [34.3, 5.25, -3.5], [32.7, 5.55, -6.9], 44, 0.04),
+      ],
+    },
+    tall: { calm: 0.7, pace: () => 0.5 },
+  },
+  {
+    name: 'storm',
+    seconds: 1,
+    path: world('moment=night&weather=storm'),
+    opening: night,
+    prepare: at(22.6, [-55, 8, 9], 4, 'storm'),
+    shutter: 1,
+    rig: {
+      shake: 1.2,
+      keys: [
+        key(0, [-69, 1.5, 17], [-55, 8.4, 9], 56, 0.08),
+        key(1, [-67.6, 1.2, 16.2], [-55, 8.6, 9], 54, -0.07),
+      ],
+    },
+  },
+  {
+    name: 'saucer',
+    seconds: 1,
+    path: world('secret=saucer'),
+    opening: night,
+    prepare: at(23.3, [64, 6, 1], 8.2),
+    rig: {
+      shake: 0.8,
+      keys: [
+        key(0, [61.6, 4.95, -4], [64.3, 8.2, 0.9], 66, 0.05),
+        key(1, [62, 5, -3.6], [64.3, 8.8, 0.9], 66, -0.03),
+      ],
+    },
   },
   {
     name: 'bikes',
-    seconds: 5,
+    seconds: 2.5,
     path: world('secret=bikes'),
-    opening: { day: summer, theme: 'dark' },
+    opening: night,
     async prepare(film) {
-      await at(22.3)(film);
-      await film.look(view(-22.4, 4.6, 20.8, 10.5, 0.35, 0.3));
-      await film.wait(2);
+      await at(22, [-22.4, 5, 20.8])(film);
       await film.press(-22.5, 4.6, 20.8);
-      await film.wait(6.5);
+      await film.wait(8.2);
     },
-    each: travel(view(-56, 16.4, 16, 40, 0.56, -0.05), view(-58, 16.2, 13, 38, 0.44, -0.04)),
+    rig: { shake: 0.4, keys: flightKeys(8.2, 2.5, [5.4, -0.7, 5], 48) },
+    tall: {},
+  },
+];
+
+/** Six, what nobody announces, one after another. */
+const secrets: readonly Shot[] = [
+  {
+    name: 'granary',
+    seconds: 2,
+    path: world('secret=granary'),
+    opening: woods,
+    async prepare(film) {
+      await at(18.1, [68, 6, -25])(film);
+      await film.press(68.2, 7.3, -25.4);
+      await film.wait(1.5);
+    },
+    rig: {
+      shake: 0.7,
+      keys: [
+        key(0, [66.4, 6.75, -23.5], [68.2, 7.4, -25.6], 78, 0.06),
+        key(2, [66.5, 6.7, -23.3], [68.2, 9, -25.6], 80, -0.07),
+      ],
+    },
+    tall: {},
   },
   {
+    name: 'corn',
+    seconds: 1.5,
+    path: world('secret=granary'),
+    opening: woods,
+    async prepare(film) {
+      await at(18.1, [68, 6, -25])(film);
+      await film.press(68.2, 7.3, -25.4);
+      await film.wait(4.95);
+    },
+    rig: {
+      shake: 1,
+      keys: [
+        key(0, [71.1, 6.2, -23.6], [68.3, 8.3, -25.7], 74, -0.06),
+        key(1.5, [70.7, 6.25, -23], [68.2, 8.2, -25.8], 70, 0.03),
+      ],
+    },
+    tall: {},
+  },
+  {
+    name: 'chase',
+    seconds: 2,
+    path: world('secret=torc'),
+    opening: day,
+    prepare: takeTheTorc(4.3),
+    rig: {
+      on: { who: 'explorer', ahead: 'south', soft: 0.09 },
+      shake: 1.7,
+      keys: [
+        key(0, [2.3, 0.75, 0.5], [-1.4, 0.7, 0], 58, 0.05),
+        key(2, [1.7, 0.6, 0.35], [-1.4, 0.7, 0], 62, -0.06),
+      ],
+    },
+    tall: {},
+  },
+  {
+    name: 'leap',
+    seconds: 1.5,
+    path: world('secret=torc'),
+    opening: day,
+    prepare: takeTheTorc(7.5),
+    pace: slowly(0.25, 0.95, 0.42),
+    rig: {
+      shake: 0.8,
+      keys: [
+        key(0, [-22.5, 3.85, 14.9], [-25.6, 5.5, 16.2], 60, -0.05),
+        key(1.5, [-22.3, 3.9, 15.6], [-24.9, 4.6, 17], 58, 0.04),
+      ],
+    },
+  },
+  {
+    name: 'octopus',
+    seconds: 1,
+    path: world('secret=octopus'),
+    opening: day,
+    prepare: at(20.4, [-72, 2, 17], 6.4),
+    rig: {
+      shake: 1.2,
+      keys: [
+        key(0, [-66.4, 1.3, 25], [-72.2, 2.8, 17], 58, 0.06),
+        key(1, [-67.4, 0.9, 24.2], [-72.2, 3.2, 17], 58, -0.05),
+      ],
+    },
+  },
+  {
+    name: 'crane',
+    seconds: 2,
+    path: world('secret=crane'),
+    opening: day,
+    async prepare(film) {
+      await at(21, [-43.7, 2, -5.5])(film);
+      await film.press(-43.75, 2.35, -5.55);
+      await film.wait(0.25);
+    },
+    pace: slowly(0.35, 1.45, 0.28),
+    rig: {
+      keys: [
+        key(0, [-39.9, 2, -1.2], [-43.6, 2.5, -5.5], 27, 0.02),
+        key(2, [-40.6, 1.9, -1], [-43.7, 2.7, -5.5], 25, -0.02),
+      ],
+    },
+    tall: {},
+  },
+  {
+    name: 'dinoseto',
+    seconds: 1.5,
+    path: world('secret=dinoseto'),
+    opening: woods,
+    async prepare(film) {
+      await at(17.4, [-13.4, 4, 56])(film);
+      await film.standAt([-15.7, 4.4, 58.3]);
+      await film.press(-13.42, 3.9, 55.95);
+      await film.wait(3.1);
+    },
+    rig: {
+      shake: 2.2,
+      keys: [
+        key(0, [-15.9, 4.35, 58.5], [-13.9, 4.75, 56.4], 54, 0.05),
+        key(1.5, [-15.5, 4.4, 58], [-13.9, 4.85, 56.4], 64, -0.07),
+      ],
+    },
+    tall: {},
+  },
+  {
+    name: 'tractor',
+    seconds: 2,
+    dark: 0.5,
+    path: world('secret=tractor'),
+    opening: { day: autumn, theme: 'dark' },
+    async prepare(film) {
+      await at(22.4, [46, 5, -7])(film);
+      await film.press(39.7, 5.2, -6.55);
+      await film.wait(2.85);
+    },
+    rig: {
+      shake: 1.2,
+      keys: [
+        // It is gone some metres before the camera: its light must never fill the picture and go out at once
+        key(0, [62.6, 4.9, -8.9], [46, 5.4, -7.6], 30, 0.05),
+        key(1.2, [63, 4.9, -8.9], [54, 5.6, -7.6], 48, -0.02),
+        key(2, [63.3, 5.05, -8.9], [54, 5.5, -7.5], 52, 0.02),
+      ],
+    },
+    tall: {},
+  },
+];
+
+/** Seven, the whole of it. And a hat. */
+const last: readonly Shot[] = [
+  {
     name: 'end',
-    seconds: 6,
+    seconds: 6.5,
     path: world('moment=night&weather=clear'),
     opening: { day: winter, theme: 'dark' },
-    prepare: at(22.3),
-    each: travel(view(-34, 8, 6, 74, -0.95, 0.12), view(2, 14, 10, 205, -0.54, 0.24)),
+    prepare: at(22.3, [0, 8, 4]),
+    rig: {
+      keys: [
+        key(0, [-96, 13, 40], [-34, 8, 6], 34, 0.02),
+        key(6.5, [-112, 58, 186], [2, 13, 8], 30, 0),
+      ],
+    },
+    tall: {},
   },
+  {
+    name: 'hat',
+    seconds: 2,
+    path: world('secret=torc'),
+    opening: day,
+    prepare: takeTheTorc(12),
+    rig: {
+      shake: 0.3,
+      keys: [
+        key(0, [-22.6, 4.85, 19.6], [-24.4, 4.55, 18.2], 50, 0.02),
+        key(2, [-22.75, 4.8, 19.4], [-24.4, 4.7, 18.2], 48, -0.01),
+      ],
+    },
+    tall: {},
+  },
+];
+
+export const shots: readonly Shot[] = [
+  ...cold,
+  ...country,
+  ...people,
+  ...words,
+  ...dark,
+  ...secrets,
+  ...last,
 ];
