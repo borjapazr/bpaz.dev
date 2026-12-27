@@ -1,15 +1,19 @@
 export {
   type Article,
   type ArticleSummary,
-  emblems,
   type Heading,
+  type Topic,
   topics,
 } from './articles/article.ts';
 export { findArticle, type LibraryOptions, listArticles } from './articles/library.ts';
+export { topicsOf } from './articles/topics.ts';
+export { feedOf } from './feed/feed-of.ts';
 export * from './making/index.ts';
 export { indexForAgents, markdownOf } from './markdown/markdown-of.ts';
 export * from './places/index.ts';
+export * from './privacy/index.ts';
 export { profile } from './profile/profile.ts';
+export { articleData, profileData, siteData } from './profile/structured-data.ts';
 export { drawingOf, type Show, showSchema } from './search/drawings.ts';
 export { languageOf } from './search/language.ts';
 export { careerFor, entryAt, libraryFor } from './search/library.ts';

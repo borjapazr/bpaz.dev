@@ -1,4 +1,4 @@
-import type { CameraView } from '@bpaz/map-data';
+import { type CameraView, sheetReach, sheetSize, sheetView } from '@bpaz/map-data';
 
 import { flyBetween, turnTowards } from '../camera.ts';
 import { ease, moments } from './timeline.ts';
@@ -23,24 +23,15 @@ export interface ScreenSize {
   readonly height: number;
 }
 
-/** The camera that made the drawing: see `art/world/home-camera.json`. */
-export const sheetView: CameraView = {
-  x: -45.88,
-  y: 10.04,
-  z: 11.24,
-  distance: 111,
-  azimuth: -0.62,
-  elevation: 0.36,
-};
-const sheet = { width: 2000, height: 1000, sideways: 0.482308, upwards: 0.241154 } as const;
-
 /**
  * The part of the sheet that is on the screen, as a camera sees it. With it the map falls exactly
  * on its own drawing, wherever the page has left it.
  */
 export function windowOfSheet({ scale, x, y }: SheetPlacement, screen: ScreenSize): Window {
-  const across = (pixel: number) => (((pixel - x) / scale / sheet.width) * 2 - 1) * sheet.sideways;
-  const up = (pixel: number) => (1 - ((pixel - y) / scale / sheet.height) * 2) * sheet.upwards;
+  const across = (pixel: number) =>
+    (((pixel - x) / scale / sheetSize.width) * 2 - 1) * sheetReach.sideways;
+  const up = (pixel: number) =>
+    (1 - ((pixel - y) / scale / sheetSize.height) * 2) * sheetReach.upwards;
   return { left: across(0), right: across(screen.width), top: up(0), bottom: up(screen.height) };
 }
 

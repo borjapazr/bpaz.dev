@@ -4,6 +4,7 @@ export * from './conversation.ts';
 export * from './locale.ts';
 export * from './place-id.ts';
 export * from './site-path.ts';
+export * from './spot-id.ts';
 export * from './surface.ts';
 export * from './tour.ts';
 export * from './weather.ts';
