@@ -148,8 +148,16 @@ export const places: PlaceTexts = {
   santiago: {
     name: 'Santiago',
     paragraphs: [
+      'Santiago de Compostela, onde remata o Camiño. O peregrino deitado non está mal: é o que fai todo o mundo ao chegar. E as dúas señoras de cores son as Dúas Marías, que saían pasear ás dúas en punto.',
+      'A pedra é granito e leva séculos baixo a chuvia: o verde e o dourado púxoos ela. De noite acéndense os focos e a praza queda para quen acaba de chegar.',
+      'O meu traballo aquí foi en Plexus, o edificio branco de aí ao lado.',
+    ],
+  },
+  plexus: {
+    name: 'Plexus',
+    paragraphs: [
       'Plexus Tech, de 2016 a 2026. Case dez anos: entrei de desenvolvedor, saín de arquitecto e pasei polo equipo de I+D.',
-      'Aquí remata o Camiño. O peregrino deitado non está mal: é o que fai todo o mundo ao chegar. E as dúas señoras de cores son as Dúas Marías, que saían pasear ás dúas en punto.',
+      'É o edificio branco das letras verdes, en Santiago. A liña 1 para na porta, camiño de Arteixo. Eu tamén fixen esa viaxe.',
     ],
     list: {
       after: 1,
@@ -178,15 +186,58 @@ export const places: PlaceTexts = {
     name: 'A Coruña',
     paragraphs: [
       'Non é parada da liña 1, pero está onde ten que estar: ao norte, a carón de Arteixo e co mar por tres lados.',
-      'A Torre é o faro romano máis antigo que segue aceso: 234 chanzos e catro lóstregos cada vinte segundos. Case dous mil anos en produción e nin unha nota de versión.',
+      'As galerías da Mariña, o paseo cos seus farois vermellos, o porto cheo de veleiros e a Torre ao fondo. Cando lle dá o sol brilla enteira: por algo lle chaman a cidade de cristal.',
+    ],
+  },
+  tower: {
+    name: 'Torre de Hércules',
+    paragraphs: [
+      'O faro romano máis antigo que segue aceso: 234 chanzos e catro lóstregos cada vinte segundos. Case dous mil anos en produción e nin unha nota de versión.',
+      'O seu autor asinouna nunha rocha, ao pé: Caio Sevio Lupo, arquitecto, do que hoxe é Coímbra. O traxe de granito é de 1791. Por dentro, o código romano segue a ser o orixinal.',
+      'Conta a lenda que Hércules venceu aquí o xigante Xerión, enterrou a súa cabeza e puxo a torre enriba. Desde 2009 é Patrimonio da Humanidade.',
+    ],
+  },
+  riazor: {
+    name: 'Riazor',
+    paragraphs: [
+      'O estadio do Deportivo, inaugurado en 1944, coa praia ao outro lado da rúa. Poucas porterías teñen o Atlántico tan preto.',
+      'Aquí xogáronse tres partidos do Mundial de 1982. Neste mapa hai partido sempre que o temporal o permite, nove contra nove e do tamaño dun polgar. Diante, tres surfistas agardan onda.',
+    ],
+  },
+  'san-anton': {
+    name: 'Castelo de San Antón',
+    paragraphs: [
+      'Comezouse en 1587, sobre un illote, para que ninguén entrase no porto sen permiso. A primeira devasa da Coruña.',
+      'No século XVIII pasou a ser prisión, e un dos seus presos foi Malaspina, o navegante. Desde 1968 é o museo arqueolóxico da cidade. Os veleiros de ao lado entran e saen cando queren.',
     ],
   },
   vigo: {
     name: 'Vigo',
     paragraphs: [
+      'Vigo, a cidade máis grande de Galicia, que vive mirando á súa ría: o porto, o guindastre do estaleiro, os barcos que van e veñen. No Nadal énchese de luces, con nora e todo.',
+      'O dinosauro é o Dinoseto. En 2015 acabou na rúa errada por un erro, e a cidade adoptouno. Hai bugs que se converten en funcionalidade.',
+      'Aquí estudei e aquí comecei a traballar, de 2011 a 2016. Está todo no campus, monte arriba.',
+    ],
+  },
+  cuvi: {
+    name: 'O campus de Vigo',
+    paragraphs: [
       'Universidade de Vigo, de 2011 a 2016. Enxeñaría de Tecnoloxías de Telecomunicación, especialidade de Telemática, na Escola de Teleco do CUVI. Alí estudei sistemas multiaxente e programación orientada a axentes, bastantes anos antes de que estivesen de moda.',
       'Gradiant, de 2015 a 2016, no mesmo campus. Unha aplicación para Linux que medía unha rede e estimaba a súa calidade, e un editor web para debuxar grandes volumes de datos.',
-      'O dinosauro é o Dinoseto. En 2015 acabou na rúa errada por un erro, e a cidade adoptouno. Hai bugs que se converten en funcionalidade.',
+    ],
+  },
+  rande: {
+    name: 'Ponte de Rande',
+    paragraphs: [
+      'Cruza a ría de Vigo desde 1981, pendurada dos seus cables, cun van de catrocentos metros. Cando quedou pequena engadíronlle un carril por cada lado sen cortar o tráfico: foi a primeira ponte atirantada do mundo que se ampliou. En produción, ademais.',
+      'En 1702 afundiu aquí unha frota que viña de América cargada de prata. Verne mandou o Nautilus a por ela. Ás veces aínda se ve pasar.',
+    ],
+  },
+  cies: {
+    name: 'As Cíes',
+    paragraphs: [
+      'Tres illas que lle paran o Atlántico á ría de Vigo, e parque nacional desde 2002. Non hai coches, e o lixo volve contigo no barco.',
+      'Os antigos chamábanlles as illas dos deuses. En 2007 un xornal inglés dixo que a súa praia de Rodas era a mellor do mundo, e hoxe para ir hai que pedir quenda. Aquí non.',
     ],
   },
   furancho: {

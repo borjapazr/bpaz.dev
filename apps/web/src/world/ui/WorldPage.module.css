@@ -81,29 +81,10 @@
   color: var(--ink);
 }
 
-.places {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.places a {
-  display: block;
-  padding: 5px 11px;
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid var(--line);
-  border-radius: 4px;
-}
-
-.places a:hover,
-.places a[aria-current='page'] {
-  border-color: var(--ink);
+.credits {
+  margin: 14px 0 0;
+  color: var(--text-soft);
+  font-size: 13px;
 }
 
 @media (height <= 520px) {

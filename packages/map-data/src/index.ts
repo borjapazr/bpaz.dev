@@ -118,10 +118,13 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   santiago: {
     reach: 14,
-    // Plexus
-    also: [[27.1, 6.5, 6.5]],
-    wide: { x: 6.6, y: 6.7, z: 10.4, distance: 41, azimuth: -0.4, elevation: 0.33 },
-    tall: { x: 6.6, y: 6.7, z: 10.4, distance: 59.45, azimuth: -0.4, elevation: 0.33 },
+    wide: { x: 3.4, y: 6.7, z: 10.4, distance: 34, azimuth: -0.3, elevation: 0.3 },
+    tall: { x: 3.4, y: 6.7, z: 10.4, distance: 52, azimuth: -0.3, elevation: 0.33 },
+  },
+  plexus: {
+    reach: 6.5,
+    wide: { x: 27, y: 6.4, z: 6.6, distance: 19, azimuth: -0.3, elevation: 0.22 },
+    tall: { x: 27, y: 6.4, z: 6.6, distance: 36, azimuth: -0.3, elevation: 0.26 },
   },
   arteixo: {
     reach: 16,
@@ -134,24 +137,45 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   coruna: {
     reach: 16,
-    // The city and the Tower
-    also: [
-      [33, -57, 13],
-      [47.4, -88.2, 7],
-    ],
+    also: [[33, -57, 13]],
     wide: { x: 36.4, y: 3.4, z: -72.6, distance: 62, azimuth: 0.3, elevation: 0.46 },
     tall: { x: 52, y: 12, z: -76, distance: 118, azimuth: 0.2, elevation: 0.36 },
   },
+  tower: {
+    reach: 6,
+    wide: { x: 46, y: 10.8, z: -88.7, distance: 27, azimuth: -0.34, elevation: 0.2 },
+    tall: { x: 46, y: 10.8, z: -88.7, distance: 44, azimuth: -0.34, elevation: 0.24 },
+  },
+  riazor: {
+    reach: 7,
+    wide: { x: 25, y: 4, z: -60.5, distance: 28, azimuth: 1.4, elevation: 0.45 },
+    tall: { x: 25, y: 4, z: -60.5, distance: 48, azimuth: 1.4, elevation: 0.5 },
+  },
+  'san-anton': {
+    reach: 4.5,
+    wide: { x: 52, y: 2, z: -61.4, distance: 16, azimuth: 0, elevation: 0.4 },
+    tall: { x: 52, y: 2, z: -61.4, distance: 30, azimuth: 0, elevation: 0.42 },
+  },
   vigo: {
     reach: 15,
-    // The city, the campus and the islands
-    also: [
-      [-10, 55, 15],
-      [9, 70, 14],
-      [-36, 49.4, 7],
-    ],
-    wide: { x: 2.5, y: 5, z: 61.5, distance: 76, azimuth: -0.98, elevation: 0.42 },
-    tall: { x: 1, y: 5, z: 62, distance: 112, azimuth: -0.98, elevation: 0.5 },
+    also: [[-10, 55, 15]],
+    wide: { x: -9, y: 5, z: 55, distance: 58, azimuth: -0.9, elevation: 0.36 },
+    tall: { x: -9, y: 5, z: 55, distance: 92, azimuth: -0.9, elevation: 0.42 },
+  },
+  cuvi: {
+    reach: 13,
+    wide: { x: 9.5, y: 9.5, z: 70, distance: 36, azimuth: -0.6, elevation: 0.36 },
+    tall: { x: 9.5, y: 9.5, z: 70, distance: 62, azimuth: -0.6, elevation: 0.4 },
+  },
+  rande: {
+    reach: 6.5,
+    wide: { x: -1, y: 6, z: 29, distance: 31, azimuth: 1.3, elevation: 0.26 },
+    tall: { x: -1, y: 6, z: 29, distance: 54, azimuth: 1.3, elevation: 0.3 },
+  },
+  cies: {
+    reach: 8,
+    wide: { x: -36, y: 3, z: 49.4, distance: 30, azimuth: -0.9, elevation: 0.26 },
+    tall: { x: -36, y: 3, z: 49.4, distance: 52, azimuth: -0.9, elevation: 0.32 },
   },
   furancho: {
     reach: 4.5,

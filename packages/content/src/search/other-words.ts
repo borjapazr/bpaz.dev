@@ -32,6 +32,26 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     gl: 'pai gandeiro solda soldando soldador soldadura ferro escultura vacas silo',
     en: 'father farmer welder welding iron sculpture cows silo',
   },
+  'place:plexus': {
+    es: 'Santiago trabajó consultora diez años edificio letras verdes',
+    gl: 'Santiago traballou consultora dez anos edificio letras verdes',
+    en: 'Santiago worked consultancy ten years building green letters',
+  },
+  'place:cuvi': {
+    es: 'estudió carrera universidad Teleco Gradiant ingeniería estudios facultad',
+    gl: 'estudou carreira universidade Teleco Gradiant enxeñaría estudos facultade',
+    en: 'studied degree university telecommunications Gradiant engineering studies school',
+  },
+  'place:tower': {
+    es: 'faro romano Hércules Gerión A Coruña',
+    gl: 'faro romano Hércules Xerión A Coruña',
+    en: 'Roman lighthouse Hercules Geryon A Coruña',
+  },
+  'place:riazor': {
+    es: 'fútbol estadio Deportivo Dépor playa surf',
+    gl: 'fútbol estadio Deportivo Dépor praia surf',
+    en: 'football soccer stadium Deportivo beach surf',
+  },
   'stage:Inditex': {
     es: 'dónde trabaja trabajar trabajo ahora hoy actualmente empresa puesto',
     gl: 'onde traballa traballar traballo agora hoxe actualmente empresa posto',

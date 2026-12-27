@@ -147,7 +147,7 @@ export const site: SiteText = {
           },
         ],
         tools: toolsOf.plexus,
-        place: 'santiago',
+        place: 'plexus',
         shows: 'plexus',
       },
       {
@@ -165,7 +165,7 @@ export const site: SiteText = {
           },
         ],
         tools: toolsOf.gradiant,
-        place: 'vigo',
+        place: 'cuvi',
         shows: 'citexvi',
       },
       {
@@ -178,7 +178,7 @@ export const site: SiteText = {
             text: 'Redes inalámbricas, seguridad, sistemas empotrados con Linux y tiempo real, y programación concurrente y distribuida.',
           },
         ],
-        place: 'vigo',
+        place: 'cuvi',
         shows: 'teleco',
       },
       {
@@ -314,6 +314,16 @@ export const site: SiteText = {
     title: 'Mi mundo',
     lead: 'Galicia en miniatura: la tierra cuenta quién soy y el mar, lo que escribo.',
     places: 'Los sitios del mapa',
+    zones: {
+      frades: 'Frades',
+      ordes: 'Ordes',
+      santiago: 'Santiago',
+      coruna: 'A Coruña y Arteixo',
+      vigo: 'Vigo y su ría',
+      sea: 'El faro y el mar',
+      inland: 'Tierra adentro',
+    },
+    near: 'Cerca de aquí',
     loading: (percent) => `Montando Galicia: ${percent} %`,
     failed:
       'Tu navegador no puede mostrar el mapa en 3D. Aquí tienes todos los sitios, por escrito.',
@@ -370,7 +380,12 @@ export const site: SiteText = {
       stubble: 'Hoy quedan los rastrojos, y el maíz ya está en el hórreo.',
     },
     sound: { on: 'Poner el sonido', off: 'Quitar el sonido' },
-    buoys: { title: 'Las balizas', waiting: 'Esta baliza espera un artículo', read: 'Leerlo' },
+    buoys: {
+      title: 'Las balizas',
+      others: 'Otras balizas',
+      waiting: 'Esta baliza espera un artículo',
+      read: 'Leerlo',
+    },
     entrance: {
       label: 'Cinco agentes construyen Galicia sobre el dibujo',
       skip: 'Saltar',
@@ -478,7 +493,15 @@ export const site: SiteText = {
     text: 'Ni una baliza. O la dirección está mal escrita o la marea se llevó la página.',
     back: 'Volver al inicio',
   },
-  credits: 'El mapa del mundo usa datos de OpenStreetMap y Terrain Tiles.',
+  footer: {
+    who: 'Software Architect y AI Builder. De Frades, Galicia.',
+    find: 'Dónde encontrarme',
+    feed: 'Los artículos, por RSS',
+    inside: 'Por dentro',
+    code: 'El código de la web',
+    noCookies: 'Sin cookies, sin rastreo y sin letra pequeña. Bueno, esta.',
+    map: 'El mapa se dibuja con datos de',
+  },
   making: 'Cómo está hecha esta web',
   privacy: 'Privacidad',
 };

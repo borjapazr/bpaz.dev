@@ -2,7 +2,6 @@ import {
   type ArticleSummary,
   firstStop,
   parchmentTexts,
-  placeTexts,
   type VisitStep,
   type VisitStop,
   visitStops,
@@ -27,6 +26,7 @@ import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
 import { currentTheme, type Theme } from '../../shared/theme/theme.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+import { MapCredits } from '../../shared/ui/MapCredits.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { launch } from '../domain/life/buoys.ts';
 import type { SkyNow } from '../scene/hours.ts';
@@ -40,6 +40,7 @@ import { visitMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
 import { Parchment } from './Parchment.tsx';
+import { PlacesByZone, PlacesNear } from './PlaceTags.tsx';
 import { SecretsNotebook } from './SecretsNotebook.tsx';
 import { goalOf, type Sight } from './sight.ts';
 import { ArticlesAfloat, SightText, titleOf } from './SightText.tsx';
@@ -475,44 +476,25 @@ export function WorldPage({
             <SecretsNotebook found={found} />
           </>
         )}
-        {articles.length > 0 && !isShort && sight?.kind !== 'buoys' ? (
-          <Drawer title={text.buoys.title} count={String(articles.length)}>
-            <ArticlesAfloat articles={articles} />
+        {/* Who is somewhere is told what else is near, and not everything that the map has */}
+        {place && !visit && !tour ? <PlacesNear place={place} /> : null}
+        {sight?.kind === 'article' && articles.length > 1 ? (
+          <Drawer title={text.buoys.others} count={String(articles.length - 1)}>
+            <ArticlesAfloat articles={articles.filter(({ slug }) => slug !== sight.id)} />
           </Drawer>
         ) : null}
-        {isShort ? null : (
-          <Drawer title={text.places} count={String(placeIds.length)}>
-            <nav aria-label={text.places}>
-              <ul className={styles['places']}>
-                <li>
-                  <Link
-                    to="/$locale/world/{-$place}"
-                    params={wholeMap(locale)}
-                    search={{}}
-                    activeOptions={{ exact: true }}
-                    resetScroll={false}
-                    onClick={() => {
-                      world.current?.goToOverview();
-                    }}
-                  >
-                    {text.overview}
-                  </Link>
-                </li>
-                {placeIds.map((id) => (
-                  <li key={id}>
-                    <Link
-                      to="/$locale/world/{-$place}"
-                      params={{ locale, place: id }}
-                      search={{}}
-                      resetScroll={false}
-                    >
-                      {placeTexts[locale][id].name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </Drawer>
+        {sight || isShort ? null : (
+          <>
+            {articles.length > 0 ? (
+              <Drawer title={text.buoys.title} count={String(articles.length)}>
+                <ArticlesAfloat articles={articles} />
+              </Drawer>
+            ) : null}
+            <Drawer title={text.places} count={String(placeIds.length)}>
+              <PlacesByZone />
+            </Drawer>
+            <MapCredits className={styles['credits']} />
+          </>
         )}
       </WorldCard>
       {isParchmentOpen ? (

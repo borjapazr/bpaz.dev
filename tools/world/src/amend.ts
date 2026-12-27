@@ -59,6 +59,9 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   const document = await io.read(path.join(input, file));
   const { name } = path.parse(file);
   const gone = takeAway(document, name);
+  // The castle of San Antón is as old as the cathedral
+  if (name === 'coruna')
+    console.log(`${name.padEnd(14)} ${ageStone(document)} points of old stone`);
   if (name === 'coruna')
     bringPiece(document, await io.read(path.join(repository, 'art/pieces/tower.glb')));
   if (name === 'santiago')

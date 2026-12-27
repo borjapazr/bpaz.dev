@@ -1,13 +1,79 @@
+/* As the foot of a plan: its border, three columns and the small print */
 .footer {
+  --edge: clamp(20px, 3.4vw, 44px);
+  position: relative;
+  max-width: 1180px;
+  margin-block-start: 40px;
+  overflow: hidden;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+.border {
+  height: 26px;
+  color: var(--ink);
+  background: currentColor;
+  border-block-end: 2px solid var(--ink);
+  mask: url('../../shared/ui/pottery-border.svg') left / 52px 26px repeat-x;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(24px, 5vw, 72px);
+  padding: 30px var(--edge) 28px;
+}
+
+.who strong {
+  color: var(--ink);
+  font: 900 30px/1 var(--display);
+}
+
+.who p {
+  max-width: 34ch;
+  margin: 10px 0 0;
+}
+
+.footer h2 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font: 750 16px/1.2 var(--body);
+}
+
+.footer ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer li a {
+  display: inline-block;
+  padding-block: 2px;
+}
+
+.small {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
-  align-items: center;
-  padding-block: 26px;
+  gap: 4px 26px;
+  padding: 12px var(--edge) 13px;
+  color: var(--text-soft);
+  font-size: 14px;
   border-block-start: 2px solid var(--line);
 }
 
-.footer p {
-  flex-basis: 100%;
+.small p {
   margin: 0;
+}
+
+@media (width <= 760px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .who {
+    grid-column: 1 / -1;
+  }
 }
