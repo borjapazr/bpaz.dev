@@ -76,7 +76,7 @@ By weight, each one within the budget:
 - [x] What the countryside is made of, for Blender: `homestead.py` and `living.py`. The cows of the meadows are the first ones made with it
 - [x] A guided visit with a beginning and an end (`NAV-13`), and a parchment with everything that hides (`LIF-07`)
 - [x] Every road, stair and pier leads somewhere, and rivers have a current (`WLD-24`, `25`)
-- [ ] What is left of the secrets: the flight of the four bikes, the tractor at 88 and the stone that moves
+- [x] The last three secrets: the flight of the four bikes, the tractor at 88 and the stone that rocks (`LIF-06`)
 - [ ] The [sweeps](../architecture/testing.md#world-sweeps), before anything starts to move
 
 ### Sound

@@ -165,6 +165,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 - **A character is on the map for who comes to see them.** Borja goes for a walk, but only when nobody is near, and he hurries back if somebody arrives. Whoever presses his name must never find an empty square.
 - **One body that bends is lighter than nine poses.** The herd was nine cows baked in place, 110 KB. Two of them that bend their necks in the shader, 43, and they are alive.
+- **Going back from farther is not a view for a phone.** The stone that rocks was seen from eleven metres on a computer. Half as far again, for a phone, was the inside of a building of Vigo. And on the computer it was behind the bar, because its ground is lower than the one beside it. Now eight cameras are tried in one go and somebody looks at the eight.
+- **What is loose on the map goes on the ground that is drawn, not on the one that is measured.** The grid of heights is coarser than the slope: a stone that weighs tons was floating by a hand. `smoothAt` reads between the points.
 
 ## Blender
 

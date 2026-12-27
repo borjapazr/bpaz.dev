@@ -244,7 +244,13 @@ const both = (view: CameraView, farther: number): Views => ({
 export const secretViews: Readonly<Record<SecretId, Views>> = {
   letters: both({ x: -4, y: 11, z: -55, distance: 36, azimuth: -0.2, elevation: 0.16 }, 2.1),
   copita: both({ x: 37, y: 4.8, z: 0.4, distance: 8.5, azimuth: -0.3, elevation: 0.24 }, 1),
-  bikes: both({ x: -22.8, y: 4.2, z: 20.4, distance: 8, azimuth: 0.35, elevation: 0.42 }, 1.5),
+  bikes: both({ x: -22.4, y: 4.6, z: 20.8, distance: 10.5, azimuth: 0.35, elevation: 0.3 }, 1.5),
+  // There is a street of Vigo in front of the stone: from farther, it is seen over the roofs
+  stone: {
+    wide: { x: -17.9, y: 2.4, z: 23.4, distance: 11, azimuth: 0.5, elevation: 0.24 },
+    tall: { x: -18.2, y: 1.8, z: 23.4, distance: 17, azimuth: 0.5, elevation: 0.6 },
+  },
+  tractor: both({ x: 42.6, y: 4.9, z: -6.4, distance: 18, azimuth: -0.72, elevation: 0.24 }, 1.8),
   whale: {
     wide: { x: -80, y: 1, z: 17, distance: 47, azimuth: -1, elevation: 0.17 },
     tall: { x: -79.5, y: 1, z: 17.5, distance: 60, azimuth: -1, elevation: 0.17 },

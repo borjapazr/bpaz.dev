@@ -118,10 +118,81 @@ function explode(studio: Studio, loud: number): void {
   }
 }
 
+/** An old engine that wakes up, runs faster than it should, and is not there any more. */
+function goAtEightyEight(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const goes = 4.4;
+  const engine = new OscillatorNode(studio.context, { type: 'sawtooth', frequency: 38 });
+  engine.frequency.setValueAtTime(34, at);
+  engine.frequency.linearRampToValueAtTime(41, at + 1.5);
+  engine.frequency.exponentialRampToValueAtTime(128, at + goes);
+  // Each stroke is heard: it is a diesel
+  const strokes = new OscillatorNode(studio.context, { type: 'triangle', frequency: 9 });
+  strokes.frequency.setValueAtTime(8.5, at);
+  strokes.frequency.exponentialRampToValueAtTime(32, at + goes);
+  const beating = gainOf(studio, 0.5);
+  const depth = gainOf(studio, 0.45);
+  strokes.connect(depth);
+  depth.connect(beating.gain);
+  const power = gainOf(studio, 0);
+  shape(power.gain, at, [
+    [0.25, loud * 0.4],
+    [1.5, loud * 0.45],
+    [goes - 0.05, loud * 0.85],
+    [goes, 0.0001],
+  ]);
+  for (const one of [engine, strokes]) {
+    one.start(at);
+    one.stop(at + goes + 0.1);
+  }
+  chain(engine, filterOf(studio, 'lowpass', 620), beating, power, studio.out);
+
+  const crack = gainOf(studio, 0);
+  shape(crack.gain, at + goes, [
+    [0.008, loud * 0.9],
+    [0.2, loud * 0.25],
+    [1.4, 0.0001],
+  ]);
+  const sky = filterOf(studio, 'bandpass', 2200, 0.8);
+  sky.frequency.setValueAtTime(3400, at + goes);
+  sky.frequency.exponentialRampToValueAtTime(180, at + goes + 1);
+  chain(burst(studio, 'pink', { at: at + goes, lasts: 1.5 }), sky, crack, studio.out);
+}
+
+/** Four bells of a bike, and the air under the wheels. */
+function takeOff(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  for (let bell = 0; bell < 4; bell++) {
+    for (const ring of [0, 0.13]) {
+      const rings = at + bell * 0.34 + ring;
+      const voice = new OscillatorNode(studio.context, { frequency: 2050 + bell * 170 });
+      const clear = gainOf(studio, 0);
+      shape(clear.gain, rings, [
+        [0.004, loud * 0.16],
+        [0.5, 0.0001],
+      ]);
+      voice.start(rings);
+      voice.stop(rings + 0.55);
+      chain(voice, clear, studio.out);
+    }
+  }
+  const air = gainOf(studio, 0);
+  shape(air.gain, at + 1.4, [
+    [1.4, loud * 0.4],
+    [4, 0.0001],
+  ]);
+  const rises = filterOf(studio, 'bandpass', 500, 0.8);
+  rises.frequency.setValueAtTime(260, at + 1.4);
+  rises.frequency.exponentialRampToValueAtTime(1300, at + 4.4);
+  chain(burst(studio, 'pink', { at: at + 1.4, lasts: 4.2 }), rises, air, studio.out);
+}
+
 /** What is heard once, when it happens. */
 export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
   stone: dropStone,
   breath: breathe,
   splash,
   firework: explode,
+  tractor: goAtEightyEight,
+  takeOff,
 };

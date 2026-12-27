@@ -2,7 +2,7 @@ import type { ParchmentTexts } from './parchment-text.ts';
 
 export const parchment: ParchmentTexts['gl'] = {
   title: 'O que agocha o mapa',
-  lead: 'Trece segredos que ninguén anuncia, cunha pista de cada un. Se te rendes, dálle a volta: di onde está, cando sae e lévate.',
+  lead: 'Quince segredos que ninguén anuncia, cunha pista de cada un. Se te rendes, dálle a volta: di onde está, cando sae e lévate.',
   open: 'O que agocha o mapa',
   close: 'Enrolar o pergameo',
   turn: 'Onde está?',

@@ -1,18 +1,11 @@
 import { borjaWalk } from '@bpaz/map-data';
-import {
-  CatmullRomCurve3,
-  DoubleSide,
-  Group,
-  Mesh,
-  MeshLambertMaterial,
-  type Object3D,
-  Vector3,
-} from 'three';
+import { DoubleSide, Group, Mesh, MeshLambertMaterial, type Object3D, Vector3 } from 'three';
 
 import { turnTowards } from '../domain/camera.ts';
 import { glanceAt, handUp } from '../domain/life/greeting.ts';
 import { createWalk, type Outing } from '../domain/life/outing.ts';
-import { createRoute, type OnRoute } from '../domain/life/route.ts';
+import type { OnRoute } from '../domain/life/route.ts';
+import { smoothRoute } from '../domain/life/smooth-route.ts';
 import { type Extension, extendMaterial } from './extend-material.ts';
 import { hinge } from './life/hinge.ts';
 import { shapeOf } from './life/moving.ts';
@@ -116,18 +109,6 @@ function createLegs(parts: Group) {
 
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
-function wayRound() {
-  const curve = new CatmullRomCurve3(
-    borjaWalk.map(([x, z]) => new Vector3(x, spot.y, z)),
-    true,
-  );
-  const points = curve.getSpacedPoints(80).slice(0, -1);
-  return createRoute(
-    points.flatMap(({ x, y, z }) => [x * 100, y * 100, z * 100]),
-    true,
-  );
-}
-
 /**
  * Borja, in his square: he looks at whoever comes and says hello. When nobody does he goes for a walk
  * round the fountain, and when it rains he stays, in a yellow raincoat.
@@ -146,7 +127,10 @@ export function createBorja(parts: Group): Borja {
   group.scale.setScalar(size);
   group.add(parts, shade);
 
-  const way = wayRound();
+  const way = smoothRoute(
+    borjaWalk.map(([x, z]) => [x, spot.y, z]),
+    true,
+  );
   const walk = createWalk(way.length);
   const place = new Vector3(spot.x, spot.y + eyes, spot.z);
   let beside: OnRoute | null = null;

@@ -2,7 +2,7 @@ import type { ParchmentTexts } from './parchment-text.ts';
 
 export const parchment: ParchmentTexts['es'] = {
   title: 'Lo que esconde el mapa',
-  lead: 'Trece secretos que nadie anuncia, con una pista de cada uno. Si te rindes, dale la vuelta: dice dónde está, cuándo sale y te lleva.',
+  lead: 'Quince secretos que nadie anuncia, con una pista de cada uno. Si te rindes, dale la vuelta: dice dónde está, cuándo sale y te lleva.',
   open: 'Lo que esconde el mapa',
   close: 'Enrollar el pergamino',
   turn: '¿Dónde está?',

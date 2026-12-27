@@ -229,15 +229,15 @@ Nobody announces them on the map. Pressing something that keeps one makes it ans
 
 The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and what each one says in [`secrets`](../../packages/content/src/secrets/es.ts), in the three languages. The notebook counts only what is on the map.
 
-| Secret                                                                                                                        | When                      |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| The letters of the hill, which fall. Copita, who jumps. The four bikes. A bottle with a message, which is not always the same | Always                    |
-| The whale, the dolphins, the octopus and the Nautilus                                                                         | When they come up         |
-| A saucer that takes a cow of Frades, and brings it back a while later                                                         | Clear nights              |
-| A bike that crosses the moon, for who is looking at it                                                                        | Clear nights              |
-| Seven lights that cross the footbridge of the lighthouse on their own. Nobody knows who carries them, and it stays that way   | Some nights, if it is dry |
-| The trasno, the goblin of the houses of Galicia. He waits in a corner of Frades and changes places when nobody looks          | Every night               |
-| An old code from a game of 1986, typed on the map. There are fireworks                                                        | With a keyboard           |
+| Secret                                                                                                                                                                                                                                            | When                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| The letters of the hill, which fall. Copita, who jumps. The four bikes, which fly once round the lighthouse. A stone of tons that rocks with a finger. A tractor that goes at eighty-eight. A bottle with a message, which is not always the same | Always                    |
+| The whale, the dolphins, the octopus and the Nautilus                                                                                                                                                                                             | When they come up         |
+| A saucer that takes a cow of Frades, and brings it back a while later                                                                                                                                                                             | Clear nights              |
+| A bike that crosses the moon, for who is looking at it                                                                                                                                                                                            | Clear nights              |
+| Seven lights that cross the footbridge of the lighthouse on their own. Nobody knows who carries them, and it stays that way                                                                                                                       | Some nights, if it is dry |
+| The trasno, the goblin of the houses of Galicia. He waits in a corner of Frades and changes places when nobody looks                                                                                                                              | Every night               |
+| An old code from a game of 1986, typed on the map. There are fireworks                                                                                                                                                                            | With a keyboard           |
 
 **The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/world?open=parchment`.
 
@@ -246,8 +246,6 @@ The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and w
 - **The ones that have been found** have their name and a stamp.
 - **At the end, what changes on its own**: the night, the bad weather, the seven dates of the year, the sounds and the credential.
 - It is old paper, by day and by night, like the credential.
-
-Still to come from the sketch: the flight of the four bikes, the tractor at 88 and the stone that moves if you tell the truth.
 
 **The name falls as stone does.** Each letter weighs twelve tons and falls with one finger, away from whoever pushes it. It hits the real ground, slides, raises dust and lies there; the others tremble. A while later it stands up on its own. For who asks for less movement it is up or down, and nobody sees it fall. At night the name is lit from below, as it was in the sketch.
 

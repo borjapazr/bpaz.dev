@@ -1,0 +1,204 @@
+import {
+  AdditiveBlending,
+  Color,
+  DoubleSide,
+  DynamicDrawUsage,
+  type Group,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  Mesh,
+  MeshLambertMaterial,
+  Object3D,
+  PlaneGeometry,
+  ShaderMaterial,
+} from 'three';
+
+import type { Point3 } from '../../domain/camera.ts';
+import {
+  eightyEight,
+  flameAt,
+  flamePlace,
+  flames,
+  parkedTractor,
+  tractorAt,
+  tractorTakes,
+} from '../../domain/life/tractor.ts';
+import { extendMaterial } from '../extend-material.ts';
+import { streetLight } from '../street-light.ts';
+import { roundToy, type Toy } from '../toys.ts';
+import { type Moving, shapeOf } from './moving.ts';
+import { createShade } from './shade.ts';
+
+const size = 0.92;
+/** For so long after its trip, it has something else to say. */
+const remembers = 60;
+
+export interface Tractor extends Moving {
+  readonly toys: readonly Toy[];
+}
+
+interface Options {
+  readonly isStill: boolean;
+  /** Whether there is nobody on the straight. */
+  readonly isRoadFree: () => boolean;
+  readonly onTouch: (saying: number) => void;
+  readonly onSound: (at: Point3) => void;
+}
+
+/** Fire on the asphalt: tongues that look at whoever looks at them. */
+function createFire(count: number) {
+  const heights = new InstancedBufferAttribute(new Float32Array(count), 1);
+  heights.setUsage(DynamicDrawUsage);
+  const shape = new PlaneGeometry(0.74, 0.8).translate(0, 0.34, 0);
+  shape.setAttribute('burns', heights);
+  const uniforms = { seconds: { value: 0 } };
+  const mesh = new InstancedMesh(
+    shape,
+    new ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+      blending: AdditiveBlending,
+      vertexShader: `attribute float burns; varying vec2 at; varying float power; varying float own;
+        void main() {
+          at = uv; power = burns;
+          vec4 foot = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          own = fract(foot.x * 3.71 + foot.z * 1.93);
+          vec4 seen = modelViewMatrix * foot;
+          seen.xy += vec2(position.x, position.y * burns * (0.62 + own * 0.4));
+          gl_Position = projectionMatrix * seen;
+        }`,
+      fragmentShader: `uniform float seconds; varying vec2 at; varying float power; varying float own;
+        void main() {
+          // It is born under the wheels, sways as it goes up and comes apart at the tip
+          float up = max(0.0, at.y - 0.12) / 0.88;
+          float sway = sin(seconds * 9.0 + own * 40.0 + up * 6.0) * 0.17 * up;
+          float side = abs(at.x - 0.5 + sway) * 2.0;
+          float body = 1.0 - smoothstep(0.0, 0.62 * (1.0 - up * 0.86), side);
+          float foot = smoothstep(0.0, 0.26, at.y);
+          vec3 hot = mix(vec3(1.0, 0.62, 0.2), vec3(0.95, 0.2, 0.02), smoothstep(0.0, 0.7, up + side * 0.4));
+          gl_FragColor = vec4(hot * body * foot * (1.0 - up * up) * power * 0.62, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    }),
+    count,
+  );
+  mesh.frustumCulled = false;
+  return { mesh, heights, uniforms };
+}
+
+/** The light that grows round it on its way to eighty-eight. One, soft, and it never blinks. */
+function createCharge() {
+  const uniforms = { power: { value: 0 }, tint: { value: new Color('#7fd0ff') } };
+  const mesh = new Mesh(
+    new PlaneGeometry(1, 1),
+    new ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      vertexShader: `varying vec2 at; void main() {
+        at = uv * 2.0 - 1.0;
+        vec4 seen = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        seen.xy += position.xy * 5.2;
+        gl_Position = projectionMatrix * seen;
+      }`,
+      fragmentShader: `uniform float power; uniform vec3 tint; varying vec2 at; void main() {
+        float far = length(at);
+        float ring = exp(-pow((far - 0.42 * power) * 7.0, 2.0)) * 0.55;
+        float light = exp(-far * 5.5) * 0.9;
+        gl_FragColor = vec4(tint * (ring + light) * power * smoothstep(1.0, 0.6, far), 1.0);
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  mesh.visible = false;
+  return { mesh, uniforms };
+}
+
+/** A tractor by the square of Frades. Touch it and it goes: at eighty-eight it is not there any more. */
+export function createTractor(
+  file: Group,
+  { isStill, isRoadFree, onTouch, onSound }: Options,
+): Tractor {
+  const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  extendMaterial(skin, [streetLight]);
+  const body = new Mesh(shapeOf(file, 'move_tractor'), skin);
+  body.scale.setScalar(size);
+  body.castShadow = true;
+  body.receiveShadow = true;
+  const shade = createShade(1, 2, 1.1);
+  shade.visible = false;
+  const fire = createFire(flames.each * 2);
+  fire.mesh.visible = false;
+  const charge = createCharge();
+
+  const spot = new Object3D();
+  for (let index = 0; index < flames.each; index++) {
+    for (const side of [-1, 1] as const) {
+      const { x, y, z } = flamePlace(index, side);
+      spot.position.set(x, y, z);
+      spot.updateMatrix();
+      fire.mesh.setMatrixAt(index * 2 + (side + 1) / 2, spot.matrix);
+    }
+  }
+
+  let since = Infinity;
+  let isWaiting = false;
+
+  function show(seconds: number): void {
+    const { x, y, z, turn, metres, shake, charge: power, isHere } = tractorAt(since);
+    const trembles = Math.sin(seconds * 47) * 0.012 * shake;
+    body.visible = isHere;
+    body.position.set(x, y + Math.abs(trembles), z);
+    body.rotation.set(trembles * 0.8, turn, trembles * 0.5 + Math.min(0.05, metres * 0.006));
+    shade.visible = isHere && metres > 0;
+    shade.position.set(x, y, z);
+    shade.rotation.y = turn;
+    // The shadow of the map stays where it was parked: on its way it takes its own
+    body.castShadow = metres === 0 && isHere;
+    charge.mesh.visible = power > 0.01 || (since > eightyEight && since < eightyEight + 0.5);
+    charge.uniforms.power.value =
+      since > eightyEight && since < eightyEight + 0.5 ? 1 - (since - eightyEight) * 2 : power;
+    if (isHere) charge.mesh.position.set(x, y + 0.6, z);
+    for (let index = 0; index < flames.each; index++) {
+      const height = flameAt(since, index);
+      fire.heights.setX(index * 2, height);
+      fire.heights.setX(index * 2 + 1, height);
+    }
+    fire.heights.needsUpdate = true;
+    fire.uniforms.seconds.value = seconds;
+    fire.mesh.visible = since > eightyEight - 0.6 && since < eightyEight + flames.burns + 0.6;
+  }
+  show(0);
+
+  return {
+    objects: [body, shade, fire.mesh, charge.mesh],
+    toys: [
+      roundToy(
+        () => ({ x: body.position.x, y: body.position.y + 0.6, z: body.position.z }),
+        1,
+        () => {
+          const isBack = since > tractorTakes && since < tractorTakes + remembers;
+          onTouch(isBack ? 1 : 0);
+          if (isStill || since < tractorTakes || isWaiting) return;
+          isWaiting = true;
+        },
+      ),
+    ],
+    paint() {
+      // It takes the light of the map
+    },
+    move(elapsed, seconds) {
+      if (isWaiting && isRoadFree()) {
+        isWaiting = false;
+        since = 0;
+        onSound(parkedTractor);
+      }
+      if (since > tractorTakes + remembers) return;
+      since += elapsed;
+      show(seconds);
+    },
+  };
+}

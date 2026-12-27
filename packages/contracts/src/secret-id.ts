@@ -5,6 +5,8 @@ export const secretIds = [
   'letters',
   'copita',
   'bikes',
+  'stone',
+  'tractor',
   'whale',
   'dolphins',
   'octopus',
