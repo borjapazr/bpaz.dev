@@ -74,6 +74,10 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Performance
 
+- **Slow is not the same as late.** Each frame moved at most a tenth of a second, so that a stall was not a jump. On a slow machine every frame is late, and a turn of one second took five. One stall is a pause; two in a row are how that machine is, and `pace.step` lets the time go on.
+
+- **A journey that runs out of time is a visitor that waits.** CI has no graphics card, and one journey was always at the edge of its ninety seconds. The easy answer was more seconds. The good one was to ask what a slow machine was doing: drawing without a pause while anything changed, and never listening. Leaving it a breath between drawings made the page thirteen times faster, for everybody who has one.
+
 - **Do not ask a million triangles where the mouse is.** A map with the height of everything, made once while the pieces arrive, answers in microseconds: what is pointed at, what is hidden behind what, and where the ground is. Asking the triangles took a whole frame.
 - **What only happens once must not be paid for every time.** The code of the entrance was in every material, asleep, and CI, which has no graphics card, stopped answering in time. Now the materials only know how to be built when they are going to be.
 - **Ask first who can win.** The map of times asked thirty pieces for each spot, with their noise, and took 200 ms. Leaving out the ones that lose even with the best luck, 27.
@@ -87,6 +91,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Compare with the previous version at the same moment.** Other programs change the numbers.
 
 ## Looks
+
+- **Read each card while you look at its place.** The one of the cornfield said that it grows with the calendar, and on 27 December the corn was half grown. A text is a promise: the map keeps it, or the text changes.
 
 - **Take the pictures of the README yourself, and look at them as somebody who has never been here.** Three faults that had been there for days came out at once: a phone with a long screen lost the lighthouse, the map stood on the bar, and the tree of lights was white.
 

@@ -24,10 +24,13 @@ const total = (from: number, to?: number) =>
 /** What moves on its own, which comes when the map is complete. */
 const moving = ['boats', 'buoys', 'vehicles'];
 
+/** The corn is always there: it is part of the fields, that go with the year. */
+const seasonal = festivalIds.filter((id) => id !== 'corn');
+
 describe('the layers of the world', () => {
   it('are exactly the files that are published', () => {
     const published = readdirSync(folder).filter((name) => name.endsWith('.glb'));
-    const known = [...layers.map(({ file }) => file), ...moving, ...festivalIds].map(
+    const known = [...layers.map(({ file }) => file), ...moving, 'cornfield', ...seasonal].map(
       (file) => `${file}.glb`,
     );
     expect(known.toSorted()).toEqual(published.toSorted());
@@ -38,7 +41,7 @@ describe('the layers of the world', () => {
   });
 
   it('and each festival is a small file of its own (LIF-02)', () => {
-    expect(Math.max(...festivalIds.map(kilobytes))).toBeLessThan(40);
+    expect(Math.max(kilobytes('cornfield'), ...seasonal.map(kilobytes))).toBeLessThan(40);
   });
 
   it('declare their real weight', () => {

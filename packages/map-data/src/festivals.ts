@@ -11,6 +11,7 @@ const seen = (view: CameraView, onPhone = 1.7): Views => ({
 export const festivalsOnMap: Readonly<Record<FestivalId, Views>> = {
   carnival: seen({ x: 39.2, y: 5.4, z: 0.9, distance: 15, azimuth: 0.1, elevation: 0.3 }),
   'san-juan': seen({ x: 35, y: 1.6, z: -81.5, distance: 18, azimuth: -1.25, elevation: 0.34 }),
+  corn: seen({ x: 54.75, y: 6.2, z: -1.6, distance: 21, azimuth: -0.46, elevation: 0.26 }),
   'grape-harvest': seen({ x: 69.4, y: 9.4, z: 29.8, distance: 21, azimuth: -0.72, elevation: 0.4 }),
   samain: seen({ x: 39, y: 5.3, z: 0.4, distance: 13, azimuth: 0.1, elevation: 0.25 }),
   magosto: seen({ x: 39.6, y: 5.3, z: 2.2, distance: 11, azimuth: 0.12, elevation: 0.28 }),

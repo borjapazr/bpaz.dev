@@ -9,6 +9,10 @@ export const festivals: FestivalTexts['gl'] = {
     name: 'San Xoán',
     text: 'A noite do 23 de xuño as praias da Coruña énchense de cacharelas. Sáltanse para deixar atrás o malo, que é unha forma moi galega de pechar un trimestre.',
   },
+  corn: {
+    name: 'O millo alto',
+    text: 'En agosto o millo pasa dos dous metros e a aldea desaparece detrás. É o mellor agocho da comarca, ata que en setembro chega a colleitadora.',
+  },
   'grape-harvest': {
     name: 'Vendima',
     text: 'Na Ribeira Sacra recóllese a man, en socalcos onde non cabe unha máquina. Hai viñas ás que se chega en barca.',

@@ -1,9 +1,13 @@
 import { festivalTexts, placeTexts } from '@bpaz/content';
 import type { Locale } from '@bpaz/contracts';
-import { Link } from '@tanstack/react-router';
+import { Link, useHydrated } from '@tanstack/react-router';
+import { useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
+import { galicianTime } from '../domain/hours.ts';
+import { fieldOn } from '../domain/season.ts';
+import { dayOfTheYear } from '../domain/year.ts';
 import type { Sight } from './sight.ts';
 
 export function titleOf(sight: Sight, locale: Locale): string {
@@ -15,6 +19,13 @@ export function titleOf(sight: Sight, locale: Locale): string {
     case 'festival':
       return festivalTexts[locale][sight.id].name;
   }
+}
+
+/** What the cornfield is doing. The page was written another day, so it is said when it wakes up. */
+function FieldToday() {
+  const { field } = useSiteText().world;
+  const [state] = useState(() => fieldOn(dayOfTheYear(galicianTime(new Date()).day)));
+  return useHydrated() ? <p>{field[state]}</p> : null;
 }
 
 /** What the card says of what is being looked at. */
@@ -29,6 +40,7 @@ export function SightText({ sight }: Readonly<{ sight: Sight }>) {
           {paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          {sight.id === 'cornfield' ? <FieldToday /> : null}
           {links ? (
             <ul>
               {links.map((link) => (

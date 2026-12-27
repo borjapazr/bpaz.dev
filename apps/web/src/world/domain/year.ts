@@ -1,6 +1,7 @@
 import type { FestivalId } from '@bpaz/contracts';
 
-const dayInMs = 86_400_000;
+import { dayInMs } from './hours.ts';
+
 const dayOf = (year: number, month: number, day: number) =>
   Date.UTC(year, month - 1, day) / dayInMs;
 
@@ -38,4 +39,26 @@ export function festivalOn(day: number): FestivalId | null {
     return first <= last ? day >= first && day <= last : day >= first || day <= last;
   });
   return found?.id ?? null;
+}
+
+/** The best day of each one, to see it whenever one wants. */
+const bestDay: Readonly<Record<Exclude<FestivalId, 'carnival'>, Day>> = {
+  'san-juan': [6, 23],
+  corn: [8, 12],
+  'grape-harvest': [9, 20],
+  samain: [10, 31],
+  magosto: [11, 11],
+  christmas: [12, 20],
+};
+
+/** The day of a festival in the same year as another day. Both as days since 1970. */
+export function dayFor(festival: FestivalId, today: number): number {
+  const year = new Date(today * dayInMs).getUTCFullYear();
+  // The Sunday before is when everybody is out
+  return festival === 'carnival' ? easterOf(year) - 49 : dayOf(year, ...bestDay[festival]);
+}
+
+/** From 1, the first of January. */
+export function dayOfTheYear(day: number): number {
+  return day - dayOf(new Date(day * dayInMs).getUTCFullYear(), 1, 1) + 1;
 }

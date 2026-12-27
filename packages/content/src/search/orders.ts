@@ -52,6 +52,7 @@ const festivals: readonly (readonly [FestivalId, RegExp])[] = [
   ['san-juan', /\b(?:san juan|san xoan|hogueras?|cacharelas?|bonfires?|saint john)\b/],
   ['samain', /\b(?:samain|halloween|calabazas?|calacus|pumpkins?)\b/],
   ['magosto', /\b(?:magosto|castanas?|chestnuts?)\b/],
+  ['corn', /\b(?:maiz alto|millo alto|tall corn)\b/],
   ['grape-harvest', /\b(?:vendimia|vendima|grape harvest)\b/],
 ];
 

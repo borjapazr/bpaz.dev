@@ -9,6 +9,10 @@ export const festivals: FestivalTexts['es'] = {
     name: 'San Juan',
     text: 'La noche del 23 de junio las playas de A Coruña se llenan de hogueras. Se saltan para dejar atrás lo malo, que es una forma muy gallega de cerrar un trimestre.',
   },
+  corn: {
+    name: 'El maíz alto',
+    text: 'En agosto el maíz pasa de los dos metros y la aldea desaparece detrás. Es el mejor escondite de la comarca, hasta que en septiembre llega la cosechadora.',
+  },
   'grape-harvest': {
     name: 'Vendimia',
     text: 'En la Ribeira Sacra se recoge a mano, en bancales donde no cabe una máquina. Hay viñas a las que se llega en barca.',

@@ -8,7 +8,15 @@ import {
   Vector3,
 } from 'three';
 
-import { type Daylight, daylightOf, galicianTime, lightAt, moonPhase } from '../domain/hours.ts';
+import {
+  type Daylight,
+  dayInMs,
+  daylightOf,
+  type GalicianTime,
+  galicianTime,
+  lightAt,
+  moonPhase,
+} from '../domain/hours.ts';
 import { weatherOf, weathers } from '../domain/weather.ts';
 import { createMood, type Moment, type Mood, paintMood } from './moods.ts';
 
@@ -16,6 +24,8 @@ import { createMood, type Moment, type Mood, paintMood } from './moods.ts';
 interface Chosen {
   readonly hour: number | null;
   readonly weather: WeatherId | null;
+  /** Days since 1970: the sun of August goes down much later than the one of Christmas. */
+  readonly day: number | null;
 }
 
 /** An hour can also be asked for by its name, which depends on when the sun comes up today. */
@@ -80,15 +90,23 @@ export function createHours({
   const mood = createMood();
   const fog = new Fog(0, 320, 1150);
   scene.fog = fog;
-  let choice: Chosen = { hour: null, weather: null };
+  let choice: Chosen = { hour: null, weather: null, day: null };
   let now: (Changing & { moon: number }) | null = null;
   let told = '';
   let sinceAsked = Number.POSITIVE_INFINITY;
   let goal = read();
   const shadowsFrom = new Vector3();
 
-  function read(): Moment {
+  /** The day that it is on the map, with the hour of its clocks. */
+  function readTime(): GalicianTime {
     const time = galicianTime(new Date());
+    if (choice.day === null) return time;
+    const { offset } = galicianTime(new Date((choice.day + 0.5) * dayInMs));
+    return { ...time, day: choice.day, offset };
+  }
+
+  function read(): Moment {
+    const time = readTime();
     const hour = choice.hour ?? time.hour;
     const weather = choice.weather ?? weatherOf(time.day, hour);
     const daylight = daylightOf(time.day, time.offset);
@@ -132,7 +150,7 @@ export function createHours({
     choose({ moment, ...next }) {
       choice = { ...choice, ...next };
       if (moment) {
-        const { day, offset } = galicianTime(new Date());
+        const { day, offset } = readTime();
         choice = { ...choice, hour: hourOf(moment, daylightOf(day, offset)) };
       }
       goal = read();

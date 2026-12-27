@@ -125,7 +125,7 @@ async function optimiseModel(name: string): Promise<void> {
   const root = document.getRoot();
   // Names are notes of whoever modelled it. Only the ones that mean something to the site go out
   for (const thing of [...root.listNodes(), ...root.listMeshes()]) {
-    if (!/^(?:pick|solid|night|move|far)_/.test(thing.getName())) thing.setName('');
+    if (!/^(?:pick|solid|night|move|far|season)_/.test(thing.getName())) thing.setName('');
   }
   const file = path.join(output ?? '', name);
   await io.write(file, document);

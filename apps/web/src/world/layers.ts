@@ -63,7 +63,7 @@ export const layers: readonly Layer[] = [
   { file: 'seller', weight: 48, arrives: 'from-above', castsShadow: true },
   { file: 'lp45', weight: 128, arrives: 'at-once', castsShadow: true, only: 'night' },
   { file: 'lp45-lot', weight: 37, arrives: 'at-once', castsShadow: true, only: 'day' },
-  { file: 'grass', weight: 128, arrives: 'at-once', castsShadow: false },
+  { file: 'grass', weight: 119, arrives: 'at-once', castsShadow: false },
 ];
 
 /** With these on screen the visitor can start moving. */

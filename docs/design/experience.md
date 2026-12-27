@@ -158,7 +158,9 @@ Each place you visit leaves its stamp, like on the Camino. 27 stamps, no order a
 - **One weather for the whole map.** Eight periods of three hours a day, the same for every visitor. It is made up, and the panel says so.
 - **The moon** has the phase it really has that night, and hangs over the sea, where the general view can see it.
 - **The year is under the weather.** Six festivals, each on its own days. What is on now is on the map without asking, and any of them can be seen whenever one wants: the map goes to that day, at its best hour. "Back to now" undoes it.
-- Still to come: the colours of the seasons, and watching a day in two minutes.
+- **The fields go with the calendar.** The corn of Frades is sown in May, is over your head in August and is picked in September, from one side of the field to the other. In winter the land has turnips, and in March their greens are in flower. The vines lose their leaves in November. The card of the cornfield says what is going on today.
+- **To go to another day is to go to all of it:** its festival, its fields and its sun, which in August goes down four hours later than at Christmas.
+- Still to come: the colours of the woods, and watching a day in two minutes.
 
 ### How the light is made
 
@@ -172,7 +174,7 @@ There are five palettes: day, night, golden, pink and grey. A moment is a mix of
 | ------------------- | ------------- | --------------------------------------------------------------- |
 | Christmas ✓         | Vigo          | Lights, tree and big wheel. In real life they start in November |
 | Carnival ✓          | Frades square | Masks with bells, from the Thursday before to Ash Wednesday     |
-| April to October    | Cornfield     | Sowing, growth and harvest                                      |
+| All year ✓          | Cornfield     | Sowing, growth, harvest, stubble and turnips                    |
 | San Juan, 23 June ✓ | Orzán beach   | Bonfires                                                        |
 | Summer              | Chapel field  | The fiesta every night. The rest of the year, Saturdays         |
 | September ✓         | Terraces      | Grape harvest                                                   |
