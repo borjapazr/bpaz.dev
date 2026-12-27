@@ -8,14 +8,14 @@ What works today, what comes next and in which order. Order matters more than da
 
 27 December 2026, in a stack of pull requests that start at the first one. **Not deployed.**
 
-| Part        | Works                                                                                                                                                                                                                                                                                              | Requirements                                                                             |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Website** | Home, writing, article, about, privacy and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA, a bar made for a phone. A feed for each language, structured data and `curl bpaz.dev`                                                                            | WEB-01, 05, 09, 10, 13 to 18, 20 to 22 · CNT-01, 02, 04 · SEC-04 · A11-01 · PRF-03       |
-| **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world, or goes to what is being read: the building of each stage, the place of each fact, the buoy of each article. It stays alive between pages                                                          | WEB-02, 03, 04, 07, 08, 11, 19                                                           |
-| **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines. The first time, five agents build it on top of the drawing | WLD-01 to 10, 12 to 23 · NAV-01 to 08, 10 to 12 · TRN-04 to 08 · LIF-01, but the seasons |
-| **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model she talks, remembers, draws and guides, with checked sources and limits: 53 out of 53 in her exam. Without it, search                                                                                            | AST-01 to 06, 08 to 16 · SEC-03                                                          |
-| **Agents**  | Markdown, `llms.txt`, MCP, A2A, AG-UI, A2UI, WebMCP and the documents to find them                                                                                                                                                                                                                 | AGT-01 to 07                                                                             |
-| **Project** | Checks, hooks, CI, images for the server, skills, rules and these documents                                                                                                                                                                                                                        | PRJ-01, 02, 05 · SEC-01                                                                  |
+| Part        | Works                                                                                                                                                                                                                                                                                                                      | Requirements                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Website** | Home, writing, article, about, privacy and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA, a bar made for a phone. A feed for each language, structured data and `curl bpaz.dev`                                                                                                    | WEB-01, 05, 09, 10, 13 to 18, 20 to 22 · CNT-01, 02, 04 · SEC-04 · A11-01 · PRF-03       |
+| **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world, or goes to what is being read: the building of each stage, the place of each fact, the buoy of each article. It stays alive between pages                                                                                  | WEB-02, 03, 04, 07, 08, 11, 19                                                           |
+| **World**   | The whole map by layers, day and night, 21 places with card, address and views, free camera with mouse, fingers and keyboard. Each article is a buoy. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines. The first time, five agents build it on top of the drawing | WLD-01 to 10, 12 to 23 · NAV-01 to 08, 10 to 12 · TRN-01 to 08 · LIF-01, but the seasons |
+| **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model she talks, remembers, draws and guides, with checked sources and limits: 53 out of 53 in her exam. Without it, search                                                                                                                    | AST-01 to 06, 08 to 16 · SEC-03                                                          |
+| **Agents**  | Markdown, `llms.txt`, MCP, A2A, AG-UI, A2UI, WebMCP and the documents to find them                                                                                                                                                                                                                                         | AGT-01 to 07                                                                             |
+| **Project** | Checks, hooks, CI, images for the server, skills, rules and these documents                                                                                                                                                                                                                                                | PRJ-01, 02, 05 · SEC-01                                                                  |
 
 ## What comes next
 
@@ -57,7 +57,7 @@ The way of working is proved: cave, cliffs, boulders, trees, Copita and the sell
 By weight, each one within the budget:
 
 - [x] Pointing at a place lights it up and says its name, and now and then one does it alone (`NAV-03`, `04`)
-- [ ] One buoy on the map for each article, with its emblem (`TRN-01` to `03`)
+- [x] One buoy on the map for each article, with its emblem (`TRN-01` to `03`)
 - [x] Traffic, boats and seagulls
 - [ ] People, animals and the whale, with turns at sea (`LIF-04`, `05`)
 - [x] Real hour, weather and moon, that can be changed by hand (`LIF-01`)
@@ -78,7 +78,7 @@ The final trailer with the new pieces, and driving the tractor. For other agents
 
 ## What is missing from the sketch
 
-Nobody should miss these without knowing: everything that moves on the map except Copita and the sea, hours, weather and seasons, the outlines, the buoys, the stamps, the falling letters and the secrets. All of them are above.
+Nobody should miss these without knowing: everything that moves on the map except Copita and the sea, hours, weather and seasons, the outlines, the stamps, the falling letters and the secrets. All of them are above.
 
 ## Risks
 

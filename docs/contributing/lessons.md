@@ -89,6 +89,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 ## Looks
 
 - **Lay the drawing over the picture before believing either.** The first render of the wide sheet grew to the wrong side: open sea where Vigo should be. The window of a camera moves with one sign here and the other one there. A small render with the lines on top takes ten seconds, and the good one takes minutes.
+- **A hand does not follow every stone.** The line that goes round a place followed the ground exactly, and round the lighthouse, half cliff and half sea, it came out as a bow. Two waves are enough to know where the ground goes up and down.
 - **A place with the wrong name is a wrong fact.** The light of Gradiant was going to stop on the square next door. The centre of each piece says where a building is; memory does not. A test keeps them apart.
 
 - **If nobody can see the sky, there is no sky.** The new clouds were there and the general view did not show them: it looked too much from above. Three degrees less and a bit higher, and the map has a horizon. _When something new is not seen, look at the camera before touching the thing._
@@ -108,6 +109,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Anything that lands or stands somewhere needs to know what is there.** The magpie used to land inside houses, and once on Borja's feet.
 
 ## Movement
+
+- **What measures itself can undo what has just started.** The camera set off towards a buoy, the card told its size a moment later, and the general view was put back in its place. Whoever corrects a position has to know first if somebody is already going somewhere: `helm.isStill`. It came back with the compass, on slow machines only, and the journey of Safari saw it.
 
 - **Look at where a piece is when you measure it.** The blades of the turbines would not come off, and it was because the hill was still landing from the sky, sixteen metres up. Whatever measures a layer has to know whether it has arrived.
 - **Cars that share a road need eyes.** Each one had its route and none looked in front: at the first crossing two were one inside the other. Looking at who is ahead, whoever it is, fixed all of the crossings at once.

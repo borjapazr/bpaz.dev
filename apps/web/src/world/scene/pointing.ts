@@ -1,14 +1,22 @@
-import { type PlaceId, placeIds } from '@bpaz/contracts';
+import { placeIds } from '@bpaz/contracts';
 import { type Camera, Vector3 } from 'three';
 
 import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
-import { mainSpot, type Spot, spotAt } from '../domain/nearest-place.ts';
+import type { Buoy } from '../domain/life/buoys.ts';
+import { mainSpot, type Round, type Spot, spotAt } from '../domain/nearest-place.ts';
 import type { Halo } from './halo.ts';
 
-/** The name of a place, and where it goes on the screen. */
+export interface AfloatSpot extends Round {
+  readonly buoy: Buoy;
+}
+
+/** What can be pressed: a place of the map, or a buoy with its article. */
+export type Target = Spot | AfloatSpot;
+
+/** The name of what is lit up, and where it goes on the screen. */
 export interface PlateOnScreen {
-  readonly place: PlaceId;
+  readonly target: Target;
   readonly x: number;
   readonly y: number;
 }
@@ -18,6 +26,8 @@ interface Options {
   readonly camera: Camera;
   readonly halo: Halo;
   readonly tops: HeightMap;
+  /** None until they are on the water. */
+  readonly buoys: () => readonly Buoy[];
   /** Whether a place may introduce itself: nobody is doing anything, and there is no card. */
   readonly isQuiet: () => boolean;
   /** Pixels of the canvas that nothing covers. */
@@ -27,7 +37,7 @@ interface Options {
 
 export interface Pointing {
   /** What is under a point of the canvas. */
-  find(x: number, y: number): Spot | null;
+  find(x: number, y: number): Target | null;
   update(elapsed: number): void;
   /** Something has moved: whoever was introducing themselves goes. */
   disturb(): void;
@@ -44,6 +54,7 @@ export function createPointing({
   camera,
   halo,
   tops,
+  buoys,
   isQuiet,
   free,
   onPlate,
@@ -52,11 +63,12 @@ export function createPointing({
   const eye = new Vector3();
   const point = new Vector3();
   let mouse: { x: number; y: number } | null = null;
-  let pointed: Spot | null = null;
-  let hinted: Spot | null = null;
+  let pointed: Target | null = null;
+  let hinted: Target | null = null;
   let sinceLooked = 0;
   let waiting: number = patience.first;
-  const recent: PlaceId[] = [];
+  const recent: string[] = [];
+  const afloat = new Map<Buoy, AfloatSpot>();
 
   const { signal } = abort;
   canvas.addEventListener(
@@ -74,7 +86,30 @@ export function createPointing({
     { signal },
   );
 
-  function find(x: number, y: number): Spot | null {
+  const spotOf = (buoy: Buoy): AfloatSpot => {
+    // Always the same one, or it would be lit up again at every step
+    const known = afloat.get(buoy) ?? { buoy, x: buoy.x, z: buoy.z, reach: 2.1 };
+    afloat.set(buoy, known);
+    return known;
+  };
+
+  /** A buoy is thin and there is nothing under it: it is looked for on the screen. */
+  function findBuoy(x: number, y: number): AfloatSpot | null {
+    for (const buoy of buoys()) {
+      const spot = spotOf(buoy);
+      const top = onScreen(spot);
+      point.set(buoy.x, 0, buoy.z).project(camera);
+      const water = (0.5 - point.y * 0.5) * canvas.clientHeight;
+      const width = Math.max(13, (water - top.y) * 0.3);
+      const isOver = Math.abs(x - top.x) < width && y > top.y - 6 && y < water + 8;
+      if (top.isAhead && isOver && isInFront(spot)) return spot;
+    }
+    return null;
+  }
+
+  function find(x: number, y: number): Target | null {
+    const floating = findBuoy(x, y);
+    if (floating) return floating;
     eye.setFromMatrixPosition(camera.matrixWorld);
     point
       .set((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2, 0.5)
@@ -85,9 +120,13 @@ export function createPointing({
     return hit && spotAt(hit.x, hit.z);
   }
 
-  const topOf = ({ x, z }: Spot): Point3 => ({ x, y: tops.at(x, z) + 1, z });
+  const topOf = (target: Target): Point3 => ({
+    x: target.x,
+    y: 'buoy' in target ? 5.3 : tops.at(target.x, target.z) + 1,
+    z: target.z,
+  });
 
-  function onScreen(spot: Spot) {
+  function onScreen(spot: Target) {
     const { x, y, z } = topOf(spot);
     point.set(x, y, z).project(camera);
     return {
@@ -98,10 +137,14 @@ export function createPointing({
   }
 
   /** On the screen, with nothing over it, and not behind something higher. */
-  function isSeen(spot: Spot): boolean {
+  function isSeen(spot: Target): boolean {
     const { x, y, isAhead } = onScreen(spot);
     const { right, bottom } = free();
     if (!isAhead || x < 90 || x > right - 90 || y < 110 || y > bottom - 40) return false;
+    return isInFront(spot);
+  }
+
+  function isInFront(spot: Target): boolean {
     const top = topOf(spot);
     eye.setFromMatrixPosition(camera.matrixWorld);
     point.set(top.x, top.y, top.z).sub(eye);
@@ -111,14 +154,17 @@ export function createPointing({
     return Math.hypot(hit.x - eye.x, hit.y - eye.y, hit.z - eye.z) > away - spot.reach;
   }
 
-  function choose(): Spot | null {
-    const seen = placeIds
-      .filter((id) => !recent.includes(id))
-      .map(mainSpot)
+  const nameOf = (target: Target) =>
+    'buoy' in target ? `buoy ${target.buoy.article}` : target.place;
+
+  function choose(): Target | null {
+    const written = buoys().filter(({ article }) => article !== null);
+    const seen = [...placeIds.map(mainSpot), ...written.map(spotOf)]
+      .filter((target) => !recent.includes(nameOf(target)))
       .filter(isSeen);
     const chosen = seen[Math.floor(Math.random() * seen.length)] ?? null;
     if (chosen) {
-      recent.push(chosen.place);
+      recent.push(nameOf(chosen));
       if (recent.length > 6) recent.shift();
     }
     return chosen;
@@ -154,7 +200,7 @@ export function createPointing({
         return;
       }
       const { x, y } = onScreen(shown);
-      onPlate({ place: shown.place, x, y });
+      onPlate({ target: shown, x, y });
     },
     stop() {
       abort.abort();

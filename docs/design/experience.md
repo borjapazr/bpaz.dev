@@ -180,7 +180,13 @@ There are five palettes: day, night, golden, pink and grey. A moment is a mix of
 
 ## The sea
 
-**Distance is age.** `distance = 16.5 · ln(1 + months / 2.2)`. Recent articles separate quickly and old ones gather towards the horizon. The paint fades with time. Each buoy carries an emblem that says what the article is about.
+**Distance is age.** The newest article floats next to the lighthouse and each one before it a bit farther, up to twelve. The rest are in the list. The paint fades with the years, and each buoy carries an emblem that says what the article is about.
+
+**A buoy with no article is not decoration: it waits.** The drawing of the front page has six, so the map has the same six in the same places. Pointing at one that nobody has written yet, it says so.
+
+**Pressing a buoy opens its article.** The world closes around it like an iris and the page appears with the same buoy, on the right, in the light. From there, "See its buoy on the map" goes back to it. They come up from under the water when the map is complete, rock more when there is wind, and at night they flash in turns.
+
+**The general view has room for them.** It goes as far as it takes to fit the whole country in what the card leaves free: from the first buoys to the campus of Vigo.
 
 **Nothing crosses anything.** Boats, whale, octopus, Nautilus and dolphins each have a measured route and take turns: if somebody is using that water, the next one waits or goes elsewhere.
 

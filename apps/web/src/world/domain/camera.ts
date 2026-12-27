@@ -26,6 +26,16 @@ export function cameraPosition({ x, y, z, distance, azimuth, elevation }: Camera
   };
 }
 
+/**
+ * Farther, if what is left free is too narrow for what has to be seen. The aspect is the width of
+ * the free part of the screen over its height, and `needs` the one from which the view was made.
+ */
+export function fitTo(view: CameraView, aspect: number, needs: number): CameraView {
+  return aspect >= needs || aspect <= 0
+    ? view
+    : { ...view, distance: Math.min(limits.distance[1], (view.distance * needs) / aspect) };
+}
+
 /** Near enough to be the same place seen from the same side. */
 export function isSameView(one: CameraView, other: CameraView): boolean {
   return (

@@ -79,8 +79,11 @@ const baked = z
   .record(z.string(), z.record(z.string(), z.string()))
   .parse(JSON.parse(await readFile(path.join(light, 'points.json'), 'utf8')));
 
+/** The website moves the buoys itself, one per article. These are only for the pictures. */
+const onlyForPictures = new Set(['buoys-at-sea.glb']);
+
 await mkdir(output, { recursive: true });
-const files = await readdir(pieces);
+const files = (await readdir(pieces)).filter((file) => !onlyForPictures.has(file));
 await Promise.all([
   ...files
     .filter((file) => file.endsWith('.glb'))

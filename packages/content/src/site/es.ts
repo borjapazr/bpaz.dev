@@ -84,7 +84,8 @@ export const site: SiteText = {
   writing: {
     title: 'Lo que escribo',
     lead: 'Cada artículo es una baliza en el mar. Las nuevas flotan junto al faro; las antiguas se van alejando.',
-    empty: 'Aún no hay ninguna baliza en el mar. La primera está en el astillero.',
+    empty:
+      'Las balizas ya flotan, pero ninguna lleva artículo todavía. El primero está en el astillero.',
     draft: 'Borrador',
     contents: 'En este artículo',
     notes: 'Notas',
@@ -94,6 +95,7 @@ export const site: SiteText = {
     topics: { ai: 'IA', architecture: 'Arquitectura', systems: 'Sistemas', web: 'Web' },
     topic: 'Elegir un tema',
     allTopics: 'Todo',
+    onTheMap: 'Ver su baliza en el mapa',
     feed: 'Suscribirse por RSS',
   },
   about: {
@@ -225,6 +227,7 @@ export const site: SiteText = {
       },
       now: 'Volver a ahora',
     },
+    buoys: { title: 'Las balizas', waiting: 'Esta baliza espera un artículo', read: 'Leerlo' },
     entrance: {
       label: 'Cinco agentes construyen Galicia sobre el dibujo',
       skip: 'Saltar',

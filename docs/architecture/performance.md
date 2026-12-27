@@ -37,6 +37,7 @@ The last two stages only exist on the page of the world. Order, weight and the w
 - **A layer that fails is asked for again, and then leaves a gap in the map.** Never a broken page.
 - **While one layer goes to the graphics card, the next two are travelling.**
 - **Pieces come down softly from above; the ground never moves.** With reduced motion they just appear.
+- **The buoys come right after the last layer**, 23 KB, because they are the articles. A map that stands still has them too.
 - **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
 
 ## How the world is drawn

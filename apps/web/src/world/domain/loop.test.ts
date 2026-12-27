@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+
+import { smoothLoop } from './loop.ts';
+
+const turn = (height: (angle: number) => number) =>
+  Array.from({ length: 128 }, (_, index) => height((index / 128) * Math.PI * 2));
+const biggestStep = (heights: readonly number[]) =>
+  Math.max(...heights.map((y, index) => Math.abs(y - (heights.at(index - 1) ?? y))));
+
+describe('the line that goes round a place', () => {
+  it('lies on flat ground, and goes up and down with a slope', () => {
+    expect(smoothLoop(turn(() => 3)).every((y) => Math.abs(y - 3) < 1e-9)).toBe(true);
+    const slope = turn((angle) => 5 + 4 * Math.cos(angle));
+    expect(
+      Math.max(...smoothLoop(slope).map((y, index) => Math.abs(y - (slope[index] ?? 0)))),
+    ).toBeLessThan(1e-6);
+  });
+
+  it('is soft where the ground is a cliff, and stays over it', () => {
+    // Half of the way is sea, and the other half a rock of four metres
+    const cliff = turn((angle) => (angle > 1 && angle < 4 ? 4 : 0));
+    const line = smoothLoop(cliff);
+    expect(biggestStep(cliff)).toBe(4);
+    expect(biggestStep(line)).toBeLessThan(0.35);
+    expect(line.every((y, index) => y > (cliff[index] ?? 0) - 0.5)).toBe(true);
+  });
+
+  it('goes through a chimney instead of flying over it', () => {
+    const chimney = turn((angle) => (Math.abs(angle - 2) < 0.03 ? 12 : 1));
+    expect(Math.max(...smoothLoop(chimney))).toBeLessThan(4);
+  });
+});

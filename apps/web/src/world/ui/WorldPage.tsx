@@ -1,4 +1,4 @@
-import { placeTexts, tours } from '@bpaz/content';
+import { type ArticleSummary, placeTexts, tours } from '@bpaz/content';
 import {
   type MomentOfDay,
   type PlaceId,
@@ -19,6 +19,7 @@ import { currentTheme, type Theme } from '../../shared/theme/theme.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
+import { launch } from '../domain/life/buoys.ts';
 import type { SkyNow } from '../scene/hours.ts';
 import type { World, WorldState } from '../scene/run-world.ts';
 import { Builders, type BuildersHandle } from './Builders.tsx';
@@ -33,6 +34,10 @@ import styles from './WorldPage.module.css';
 
 interface WorldPageProps {
   readonly place: PlaceId | undefined;
+  /** Each one is a buoy. */
+  readonly articles: readonly ArticleSummary[];
+  /** The one whose buoy somebody wants to see. */
+  readonly article: ArticleSummary | undefined;
   /** The stops of the tour that the visitor is following, if there is one. */
   readonly tour: readonly PlaceId[] | null;
   /** A sky that somebody has asked for in the address. */
@@ -47,7 +52,7 @@ const hourOf = (theme: Theme) => (theme === 'dark' ? 23 : 13);
  * The world, with its text. The text is in the HTML from the start; the 3D arrives on top of it,
  * by layers, and nothing is lost if it never does.
  */
-export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
+export function WorldPage({ place, articles, article, tour, moment, weather }: WorldPageProps) {
   const locale = useLocale();
   const navigate = useNavigate();
   const { world: text } = useSiteText();
@@ -58,8 +63,10 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
   const [state, setState] = useState<WorldState>('loading');
   const [percent, setPercent] = useState(0);
   const [isFolded, setIsFolded] = useState(false);
-  const [isAway, setIsAway] = useState(place !== undefined);
-  const firstPlace = useRef(place);
+  const [isAway, setIsAway] = useState(place !== undefined || article !== undefined);
+  const first = useRef({ place, article });
+  const lookingFor = useRef(article?.slug);
+  const [afloat] = useState(() => launch(articles, new Date()));
   const [isBuilding, setIsBuilding] = useState(false);
   const [sky, setSky] = useState<SkyNow | null>(null);
   const builders = useRef<BuildersHandle>(null);
@@ -79,23 +86,34 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
     },
     [locale, navigate],
   );
-  // The world outlives the change of language, and always has to call the last one
-  const lastOpen = useRef(open);
+  const read = useCallback(
+    (slug: string | null) => {
+      void navigate(
+        slug
+          ? { to: '/$locale/writing/$slug', params: { locale, slug } }
+          : { to: '/$locale/writing', params: { locale } },
+      );
+    },
+    [locale, navigate],
+  );
+  // The world outlives the change of language, and always has to call the last ones
+  const last = useRef({ open, read });
   useEffect(() => {
-    lastOpen.current = open;
-  }, [open]);
+    last.current = { open, read };
+  }, [open, read]);
 
   const goToOverview = useCallback(() => {
     world.current?.goToOverview();
-    if (place) open(undefined);
-  }, [open, place]);
+    if (place ?? article) open(undefined);
+  }, [article, open, place]);
 
   useLayoutEffect(() => {
     let left = false;
     const letters = farewell.take();
     const { dataset } = document.documentElement;
     const isAgain = visit > 0;
-    const isBuilt = !isAgain && (firstPlace.current !== undefined || !entranceMemory.isDue());
+    const cameFor = first.current.place ?? first.current.article;
+    const isBuilt = !isAgain && (cameFor !== undefined || !entranceMemory.isDue());
     if (isBuilt) delete dataset['entrance'];
     else {
       dataset['entrance'] = 'playing';
@@ -119,10 +137,17 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
       if (left || !canvas.current) return;
       world.current = runWorld({
         canvas: canvas.current,
-        place: isAgain ? undefined : firstPlace.current,
+        place: isAgain ? undefined : first.current.place,
+        buoys: afloat,
+        buoy: isAgain
+          ? undefined
+          : afloat.find((buoy) => buoy.article === first.current.article?.slug),
         onProgress: setPercent,
         onPlace: (id) => {
-          lastOpen.current(id);
+          last.current.open(id);
+        },
+        onBuoy: (buoy) => {
+          last.current.read(buoy.article);
         },
         onExplore: () => {
           // On a phone the card has half of the screen, and now the map needs it
@@ -160,6 +185,9 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
             },
       });
       if (card.current) world.current.cover(coverOf(card.current));
+      // Who comes straight from an address says what for once the page is awake
+      const buoy = afloat.find((other) => other.article === lookingFor.current);
+      if (buoy && lookingFor.current && !isAgain) world.current.goToBuoy(buoy);
     }
     void enter();
     return () => {
@@ -170,11 +198,15 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
       delete dataset['entrance'];
       stageCover.set(false);
     };
-  }, [visit]);
+  }, [afloat, visit]);
 
+  const slug = article?.slug;
   useEffect(() => {
-    world.current?.goTo(place);
-  }, [place]);
+    lookingFor.current = slug;
+    const buoy = slug && afloat.find((other) => other.article === slug);
+    if (buoy) world.current?.goToBuoy(buoy);
+    else world.current?.goTo(place);
+  }, [afloat, place, slug]);
 
   const isHere = state === 'ready' || state === 'complete';
   useEffect(() => {
@@ -239,7 +271,7 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
         tabIndex={0}
         aria-label={text.hint}
       />
-      <NamePlate ref={plate} />
+      <NamePlate ref={plate} articles={articles} />
       {isBuilding ? (
         <Builders
           ref={builders}
@@ -264,7 +296,7 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
       </div>
       <WorldCard
         ref={card}
-        title={placeText ? placeText.name : text.title}
+        title={placeText?.name ?? article?.title ?? text.title}
         isFolded={isFolded}
         onFold={setIsFolded}
         footer={place && tour?.includes(place) ? <TourBar stops={tour} place={place} /> : null}
@@ -283,6 +315,15 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
                 ))}
               </ul>
             ) : null}
+          </>
+        ) : article ? (
+          <>
+            <p lang={article.locale}>{article.summary}</p>
+            <p>
+              <Link to="/$locale/writing/$slug" params={{ locale, slug: article.slug }}>
+                {text.buoys.read}
+              </Link>
+            </p>
           </>
         ) : (
           <>
@@ -325,6 +366,26 @@ export function WorldPage({ place, tour, moment, weather }: WorldPageProps) {
             </nav>
           </>
         )}
+        {articles.length > 0 ? (
+          <nav aria-label={text.buoys.title} className={styles['places']}>
+            <h2>{text.buoys.title}</h2>
+            <ul>
+              {articles.map((one) => (
+                <li key={one.slug}>
+                  <Link
+                    to="/$locale/world/{-$place}"
+                    params={wholeMap(locale)}
+                    search={{ article: one.slug }}
+                    resetScroll={false}
+                    lang={one.locale}
+                  >
+                    {one.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
         <nav aria-label={text.places} className={styles['places']}>
           <h2>{text.places}</h2>
           <ul>

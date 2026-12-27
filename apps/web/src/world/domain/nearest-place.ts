@@ -1,12 +1,16 @@
 import { type PlaceId, placeIds } from '@bpaz/contracts';
 import { placesOnMap } from '@bpaz/map-data';
 
-/** A round piece of the map that belongs to a place. */
-export interface Spot {
-  readonly place: PlaceId;
+/** A round piece of the map. */
+export interface Round {
   readonly x: number;
   readonly z: number;
   readonly reach: number;
+}
+
+/** The one that belongs to a place. */
+export interface Spot extends Round {
+  readonly place: PlaceId;
 }
 
 export function mainSpot(place: PlaceId): Spot {

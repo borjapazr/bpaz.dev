@@ -21,7 +21,7 @@ const total = (from: number, to?: number) =>
   layers.slice(from, to).reduce((sum, { weight }) => sum + weight, 0);
 
 /** What moves on its own, which comes when the map is complete. */
-const moving = ['boats', 'vehicles'];
+const moving = ['boats', 'buoys', 'vehicles'];
 
 describe('the layers of the world', () => {
   it('are exactly the files that are published', () => {
@@ -31,7 +31,7 @@ describe('the layers of the world', () => {
   });
 
   it('are followed by something light that moves', () => {
-    expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(70);
+    expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(75);
   });
 
   it('declare their real weight', () => {
