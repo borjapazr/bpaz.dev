@@ -26,7 +26,10 @@ import {
   roundTakes,
   tall,
 } from '../../domain/life/game.ts';
-import { handOf, type Pose, type Stance } from '../../domain/life/pose.ts';
+import { flyerAt } from '../../domain/life/kite.ts';
+import { handOf, mixPoses, type Pose, type Stance } from '../../domain/life/pose.ts';
+import { jumperAt, puddle, splashAge } from '../../domain/life/puddles.ts';
+import { nightTakes, stargazerAt } from '../../domain/life/stars.ts';
 import { add } from '../../domain/vector.ts';
 import type { Borja } from '../borja.ts';
 import { extendMaterial } from '../extend-material.ts';
@@ -34,12 +37,16 @@ import { createFigure } from '../figure.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy, type Toy, toyWhile } from '../toys.ts';
 import { createHose, createWater } from './hose.ts';
+import { createKite } from './kite.ts';
 import { type Moving, shapeOf } from './moving.ts';
+import { createPuddle } from './puddle.ts';
 import { createShade } from './shade.ts';
 import { createSpot, createSword } from './swords.ts';
 
 /** Seconds of a plan before he thinks of something else. */
 const patience = { least: 90, most: 210 } as const;
+/** How thick somebody is, lying on their back. */
+const onTheGrass = 0.13;
 /** From farther than this, nobody notices who comes or goes. */
 const tooFarToSee = 75;
 const swordColours: Readonly<Record<Brother, string>> = { mauro: '#ff4b3a', borja: '#5b9bff' };
@@ -55,7 +62,7 @@ interface Options {
   readonly isWanted: () => boolean;
   readonly isStill: boolean;
   readonly onFound: (who: BrotherSecret, saying: number) => void;
-  readonly onSound: (what: 'ball' | 'clash', at: Point3, strength: number) => void;
+  readonly onSound: (what: 'ball' | 'clash' | 'splash', at: Point3, strength: number) => void;
   /** Something has left in a hurry. */
   readonly onHurry: (at: Point3) => void;
 }
@@ -106,8 +113,8 @@ function onMeadow(stance: Stance): Stance {
 const pointOnMeadow = (point: Point3): Point3 => add(meadow, point);
 
 /**
- * Mauro, who is not always there. Some days he plays football with Borja, others he makes horns behind his head or
- * has found the hose, and on clear nights they both have a sword. Nobody sees them change of plans.
+ * Mauro, who is not always there. It depends on the hour, on the weather and on chance: football, a kite,
+ * horns behind his brother's head, the hose, a puddle when it rains, and swords or stars at night. Nobody sees them change of plans.
  */
 export function createBrothers(
   file: Group,
@@ -162,6 +169,8 @@ export function createBrothers(
   sparks.uniforms.tint.value.set('#fff3d0');
   const water = createWater();
   const hose = createHose();
+  const kite = createKite();
+  const wet = createPuddle();
 
   let outside: Outside = { night: 0, rain: 0 };
   let plan: Plan = 'away';
@@ -197,6 +206,8 @@ export function createBrothers(
     horns.visible = plan === 'horns';
     if (others) others.visible = !horns.visible;
     hose.visible = plan === 'hose';
+    kite.whole.visible = plan === 'kite';
+    wet.whole.visible = plan === 'puddles';
     water.mesh.visible = plan === 'hose' && !isStill;
     for (const who of ['mauro', 'borja'] as const) {
       swords[who].group.visible = plan === 'duel';
@@ -210,11 +221,12 @@ export function createBrothers(
 
   function put(stance: Stance): void {
     own = stance;
-    const { x, y, z, up, turn, pose, stride, effort } = stance;
-    mauro.position.set(x, y + up, z);
-    mauro.rotation.y = turn;
+    const { x, y, z, up, turn, pose, stride, effort, lies = false } = stance;
+    mauro.position.set(x, y + up + (lies ? onTheGrass : 0), z);
+    mauro.rotation.set(lies ? -Math.PI / 2 : 0, turn, 0, 'YXZ');
     figure.take(pose, stride, effort);
     figure.head.rotation.set(-pose.pitch, pose.yaw, 0);
+    shades.visible = !lies;
     shadePlace.position.set(x, y, z);
     shadePlace.scale.setScalar(Math.max(0.35, 1 - up * 0.6));
     shadePlace.updateMatrix();
@@ -257,7 +269,8 @@ export function createBrothers(
       swords[who].power.value = 0.92 + Math.sin(since * 47 + (who === 'mauro' ? 0 : 2)) * 0.08;
       const pool = pools[who];
       pool.mesh.position.set(stance.x, meadow.y + 0.06, stance.z);
-      pool.uniforms.power.value = 0.42 * swords[who].power.value;
+      // By day a sword lights nothing but itself
+      pool.uniforms.power.value = (0.06 + 0.36 * outside.night) * swords[who].power.value;
     }
     const flash = flashAt(time);
     sparks.mesh.visible = flash > 0.01;
@@ -327,6 +340,26 @@ export function createBrothers(
     }
   }
 
+  /** On their backs, on the grass. Now and then one of them finds something up there. */
+  function gaze(): void {
+    const time = since % nightTakes;
+    put(onMeadow(stargazerAt('mauro', time)));
+    borja()?.join(onMeadow(stargazerAt('borja', time)));
+  }
+
+  function fly(seconds: number): void {
+    put(flyerAt(seconds));
+    kite.move(seconds);
+  }
+
+  function jumpInIt(elapsed: number): void {
+    const { stance, from, to, amount } = jumperAt(since);
+    put({ ...stance, pose: mixPoses(from, to, amount) });
+    wet.move(since);
+    const [age, before] = [splashAge(since), splashAge(Math.max(0, since - elapsed))];
+    if (age !== null && before === null) onSound('splash', puddle, 0.4);
+  }
+
   /** Somebody has come to see Borja, and he was playing: both of them run to the square. */
   function runHome(): void {
     const metres = since * runsHome.speed;
@@ -388,12 +421,23 @@ export function createBrothers(
     posts,
     shades,
     hose,
+    kite.whole,
+    wet.whole,
     water.mesh,
     sparks.mesh,
     pools.mauro.mesh,
     pools.borja.mesh,
   ];
-  const sayingOf: Readonly<Record<Plan, number>> = { game: 0, horns: 1, hose: 2, duel: 0, away: 0 };
+  const sayingOf: Readonly<Record<Plan, number>> = {
+    game: 0,
+    horns: 1,
+    hose: 2,
+    kite: 3,
+    puddles: 4,
+    stars: 5,
+    duel: 0,
+    away: 0,
+  };
   const found = () => {
     if (plan === 'duel') onFound('swords', visits++);
     else onFound('mauro', sayingOf[plan]);
@@ -438,6 +482,9 @@ export function createBrothers(
       if (isRunningHome) runHome();
       else if (plan === 'game') play(elapsed);
       else if (plan === 'duel') fight(elapsed);
+      else if (plan === 'stars') gaze();
+      else if (plan === 'kite') fly(seconds);
+      else if (plan === 'puddles') jumpInIt(elapsed);
       else if (plan === 'horns') tease(seconds);
       else if (plan === 'hose') spray(elapsed, seconds);
     },

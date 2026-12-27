@@ -20,11 +20,14 @@ export const secrets: SecretTexts['es'] = {
     name: 'Mauro',
     riddle:
       'Tengo un hermano. Unos días juega conmigo, otros hace de las suyas y otros no aparece.',
-    how: 'En Frades, de día y si no llueve. Puede estar jugando al fútbol conmigo en el prado, detrás de mí en la plaza o con la manguera del establo. No siempre está.',
+    how: 'En Frades. Según la hora y el tiempo, puede estar en el prado con un balón, una cometa o una espada, detrás de mí en la plaza, con la manguera del establo o en un charco. No siempre está.',
     says: [
       'Mauro, el hermano de Borja. Dice que va ganando.',
       'Mauro, el hermano de Borja. Borja todavía no se ha enterado.',
       'Mauro ha encontrado la manguera. Yo me apartaría un poco.',
+      'Mauro dice que la cometa vuela sola. Solo hay que convencerla.',
+      'Mauro y un charco. El charco tiene las de perder.',
+      'Mauro y Borja buscan la Osa Mayor. De momento, han encontrado un avión.',
     ],
   },
   bikes: {
@@ -130,7 +133,7 @@ export const secrets: SecretTexts['es'] = {
   swords: {
     name: 'Duelo de hermanos',
     riddle: 'Algunas noches, dos luces discuten en el prado, al lado de la plaza.',
-    how: 'De noche y sin lluvia, en el prado de Frades. Son dos tubos del taller y mucha imaginación. Vale cualquiera de los dos.',
+    how: 'En el prado de Frades, sin lluvia y casi siempre de noche. Son dos tubos del taller y mucha imaginación. Vale cualquiera de los dos.',
     says: [
       'No, no es su padre. Es su hermano.',
       'Hace mucho tiempo, en una aldea muy, muy lejana. O esta noche, en Frades.',

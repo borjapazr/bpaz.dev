@@ -32,6 +32,8 @@ export interface Stance extends Point3 {
   /** How far their feet are from the ground. */
   readonly up: number;
   readonly turn: number;
+  /** On their back, with their feet where they would stand. */
+  readonly lies?: boolean;
   readonly pose: Pose;
   /** Where in its step each leg is, and from 0, standing, to 1, at full pace. */
   readonly stride: number;
