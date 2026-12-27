@@ -143,9 +143,19 @@ Each place you visit leaves its stamp, like on the Camino. 27 stamps, no order a
 
 ## Time and seasons
 
-- **Real time in Galicia by default**, with its sunrise and sunset. The visitor can move the clock, choose the weather, pick a season, watch a day in two minutes or a year in one.
-- **One weather for the whole map.** Eight periods of three hours a day, the same for every visitor.
-- **The moon** has the phase it really has that night.
+- **Real time in Galicia by default**, with the sunrise and the sunset of that day. The clock is under the compass: pressing it opens the sky, where the visitor moves the hour and chooses the weather. A yellow dot says that somebody has moved the hands, and one button goes back to now.
+- **The theme of the page asks for its hour.** Changing to dark on the map is asking for the night, and the other way round. It is what Jen does too, and she also knows about sunsets and storms.
+- **One weather for the whole map.** Eight periods of three hours a day, the same for every visitor. It is made up, and the panel says so.
+- **The moon** has the phase it really has that night, and hangs over the sea, where the general view can see it.
+- Still to come: seasons, and watching a day in two minutes.
+
+### How the light is made
+
+There are five palettes: day, night, golden, pink and grey. A moment is a mix of them, and everything takes its colour from there: sun, shadows, sky, clouds, haze, sea and windows. Noon with no clouds and midnight are exactly what the map had before.
+
+- **Warm light and cold shadows.** The first dusk was brown all over. What was missing was blue in the shade.
+- **The haze is not the colour of the horizon.** With the same one, a sunset paints the whole map.
+- **The shadows are drawn again only when the sun has really moved**, which with the real hour is once every few minutes.
 
 | Season              | Where         | What                                                            |
 | ------------------- | ------------- | --------------------------------------------------------------- |
