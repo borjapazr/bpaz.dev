@@ -47,7 +47,7 @@
 .trade {
   position: relative;
   margin-block-end: 20px;
-  font-size: clamp(18px, 1.75vw, 22px);
+  font-size: clamp(18px, 1.75vw, 27px);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -68,8 +68,11 @@
 
 .trade small {
   display: block;
+  max-width: 38ch;
+  margin-block-start: 5px;
   color: var(--text-soft);
   font-size: 0.84em;
+  line-height: 1.42;
 }
 
 .ways {
@@ -203,6 +206,20 @@
 
   .detail {
     grid-column: 1;
+  }
+}
+
+@media (width > 760px) and (height <= 760px) {
+  .hero {
+    padding-block: 10px 104px;
+  }
+
+  .trade {
+    margin-block-end: 12px;
+  }
+
+  .lead {
+    margin-block-end: 16px;
   }
 }
 
