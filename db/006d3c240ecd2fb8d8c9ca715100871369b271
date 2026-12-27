@@ -1,0 +1,29 @@
+apps/web/src/blueprint/domain/view.test.ts
+  s_92ffe1b6ef2284::t_92e47cda4e9820 34-56
+apps/web/src/blueprint/domain/view.ts
+  s_92ffe1b6ef2284::t_3a142e038d0767 115-117,170
+apps/web/src/blueprint/run-blueprint.ts
+  s_92ffe1b6ef2284::t_a3db5e47bbb83d 108
+apps/web/src/home/ui/HomePage.module.css
+  s_92ffe1b6ef2284::t_c3b9b8b49d6354 185-186
+apps/web/src/world/scene/festivals/christmas.ts
+  s_92ffe1b6ef2284::t_840e5df93bb7bb 2,11,64,69-70,73,154-155
+packages/map-data/src/index.ts
+  s_92ffe1b6ef2284::t_d9f6eec9abd332 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "db006d3c240ecd2fb8d8c9ca715100871369b271",
+  "prompts": {},
+  "sessions": {
+    "s_92ffe1b6ef2284": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9918b2f7-9850-4773-ae83-a08c2f1e1e32",
+        "model": "unknown"
+      },
+      "human_author": "Borja Paz Rodríguez <borjapazr@gmail.com>"
+    }
+  }
+}
