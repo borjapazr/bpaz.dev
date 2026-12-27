@@ -1,4 +1,4 @@
-import type { Shot } from './shots.ts';
+import type { Shot } from './shot.ts';
 
 /** A question to Jen, and what the site says about it: the same words as on the page about him. */
 export interface Asking {

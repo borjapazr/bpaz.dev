@@ -5,51 +5,14 @@ import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedb
 import { arcAt } from '../../apps/web/src/world/domain/life/welder.ts';
 import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
 import { type Asking, askJen } from './jen.ts';
-import type { Key, Place, Rig } from './rig.ts';
+import type { Key, Place } from './rig.ts';
 import type { FilmPage, Opening } from './set.ts';
+import type { Shot } from './shot.ts';
 
 /**
  * The script of the trailer. Everything falls on a grid of 120 beats a minute, so half a second is a
  * beat and every cut is on one of them. The music is asked for with the same grid: see `music.ts`.
  */
-export interface Shot {
-  readonly name: string;
-  readonly seconds: number;
-  readonly path: string;
-  readonly opening: Opening;
-  /** Before the first frame. The map is complete and the clock is held. */
-  readonly prepare?: (film: FilmPage) => Promise<void>;
-  /** Before each frame: somebody presses something, or the hour changes. */
-  readonly act?: (film: FilmPage, seconds: number, isMoment: IsMoment) => Promise<void>;
-  /** How the camera moves over the map. */
-  readonly rig?: Rig | ((film: FilmPage) => Promise<Rig>);
-  /** What of the page is seen, when what is filmed is the website. */
-  readonly page?: readonly Frame[];
-  /** How fast the world goes at each second: slower than 1 is slow motion. */
-  readonly pace?: (seconds: number) => number;
-  /** The part of each frame that the shutter is open for. */
-  readonly shutter?: number;
-  /** How much of its way the camera does: on a tall picture everything goes by faster. */
-  readonly calm?: number;
-  /** Seconds of black after it. */
-  readonly dark?: number;
-  /** It is on the screen at the same time as the one before. */
-  readonly isTogether?: boolean;
-  /** On a phone the picture is tall, and this is what changes. Without it, the shot is not in that film. */
-  readonly tall?: Partial<
-    Pick<Shot, 'rig' | 'page' | 'seconds' | 'dark' | 'opening' | 'calm' | 'pace' | 'shutter'>
-  >;
-}
-/** Whether this is the frame in which something has to happen. */
-export type IsMoment = (second: number) => boolean;
-
-/** A part of the page: its middle, and how much of its width. All of them from 0 to 1. */
-export interface Frame {
-  readonly at: number;
-  readonly x: number;
-  readonly y: number;
-  readonly wide: number;
-}
 
 const autumn = '2026-11-14T12:00:00+01:00';
 const summer = '2026-07-18T12:00:00+02:00';

@@ -14,7 +14,8 @@ import { mkdir, rm } from 'node:fs/promises';
 import { promisify } from 'node:util';
 
 import { type FilmPage, openSet, type Part } from './set.ts';
-import { type Frame, type Shot, shots } from './shots.ts';
+import type { Frame, Shot } from './shot.ts';
+import { shots } from './shots.ts';
 
 const run = promisify(execFile);
 const [isProof, isTall, isDraft] = ['--proof', '--tall', '--draft'].map((word) =>

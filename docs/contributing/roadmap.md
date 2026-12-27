@@ -31,7 +31,7 @@ What is left is for Borja to do, or to decide.
 - [ ] Borja reads the privacy page: it speaks in his name
 - [ ] Real phone, real Safari, modest laptop (`DEV-02`, `PRF-01`)
 - [ ] Server, domain and [deployment](deployment.md) (`OPS-01`)
-- [ ] The companies say yes to their logos, or their signs go in plain letters
+- [x] The logos of the companies can be used
 
 ### 2. Jen speaks
 
@@ -46,9 +46,10 @@ What is left is for Borja to do, or to decide.
 The way of working is proved: cave, cliffs, boulders, trees, Copita and the seller are scripts, and look better than what they replaced. See [Blender](../design/blender.md). Next, by how much they are seen up close:
 
 - [ ] Lighthouse, hórreo and the fountain of the square
-- [ ] The cathedral, with its granite
-- [ ] Borja and Jen in 3D, reviewed by him from the front and from behind
-- [ ] Copita with her real ears, tail and coat, when there are photos
+- [x] The cathedral and its square, with stone that has seen rain, and the Tower of Hercules
+- [x] Borja in 3D, with his own face
+- [ ] Jen in 3D
+- [ ] Borja says whether Copita is like this, and how his brother looks
 
 **Decision:** does he like the style of these pieces? The great ones would follow it.
 

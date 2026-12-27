@@ -1,4 +1,5 @@
-import { type Shot, shots } from './shots.ts';
+import type { Shot } from './shot.ts';
+import { shots } from './shots.ts';
 
 export interface Cut extends Pick<Shot, 'name' | 'seconds'> {
   /** The second of the film in which it begins. */

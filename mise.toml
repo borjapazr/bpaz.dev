@@ -90,7 +90,4 @@ run = [
 
 [tasks.film]
 description = "Films and edits the trailer. It needs `pnpm dev`, ffmpeg and BLOODSHOT. Its music is asked for apart. See docs/design/trailer.md"
-run = [
-  "node tools/film/shoot.ts",
-  "node tools/film/edit.ts",
-]
+run = ["node tools/film/shoot.ts", "node tools/film/edit.ts"]
