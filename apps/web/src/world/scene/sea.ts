@@ -13,6 +13,7 @@ import {
 
 import type { Mood } from './moods.ts';
 import { reveal, spreadingColour } from './reveal.ts';
+import { createRiverWater } from './rivers.ts';
 import { createWaves } from './waves.ts';
 
 /** How far each spot of the sea is from land: 0 at the shore and 1 from six metres on. */
@@ -24,8 +25,8 @@ shore.minFilter = LinearFilter;
 /** Flat water with waves drawn in the light. Moving real geometry would cost much more. */
 export function createSea(isBuilding: boolean): {
   mesh: Mesh;
-  /** The same water, for the rivers. */
-  material: ShaderMaterial;
+  /** Another water with the same light, for the rivers. */
+  rivers: ShaderMaterial;
   paint(mood: Mood): void;
   move(seconds: number): void;
 } {
@@ -88,11 +89,8 @@ export function createSea(isBuilding: boolean): {
       float glint = pow(max(dot(normal, normalize(eye + sun)), 0.0), 260.0) * calm;
       vec3 colour = mix(deep, shine, clamp(rim * 0.75 + 0.1 * leaning.x * calm + 0.05 * swell.y, 0.0, 1.0)) + glint * 0.8;
       vec2 onMap = vec2((place.x - WEST) / (EAST - WEST), (SOUTH - place.z) / (SOUTH - NORTH));
-      // Rivers run above the level of the sea, and they have no shore of their own
-      bool river = place.y > 0.02;
-      bool charted = !river && all(greaterThan(onMap, vec2(0.0))) && all(lessThan(onMap, vec2(1.0)));
+      bool charted = all(greaterThan(onMap, vec2(0.0))) && all(lessThan(onMap, vec2(1.0)));
       float land = charted ? texture2D(shore, onMap).r : 1.0;
-      if (river) colour = mix(colour, foam, 0.12);
       // Over sand and stone the water is lighter, and where it ends it breaks
       colour = mix(colour, mix(colour, foam, 0.42), exp(-land * 7.0));
       float beat = land * 26.0 - seconds * 0.55 + 0.9 * sin(p.x * 0.8) + 0.9 * sin(p.y * 0.9);
@@ -105,8 +103,8 @@ export function createSea(isBuilding: boolean): {
       #include <fog_fragment>
       #ifdef BUILDING
       if (revealClock < 90.0) {
-        // Rivers get their colour with their valley, and the sea with the light
-        vec4 painted = spread(gl_FragColor.rgb, vec3(place.x, river ? 1.0 : 0.0, place.z));
+        // The sea gets its colour with the light
+        vec4 painted = spread(gl_FragColor.rgb, vec3(place.x, 0.0, place.z));
         gl_FragColor = vec4(painted.rgb * painted.a, painted.a);
       }
       #endif
@@ -116,7 +114,7 @@ export function createSea(isBuilding: boolean): {
   mesh.renderOrder = 1;
   return {
     mesh,
-    material,
+    rivers: createRiverWater(material, isBuilding),
     paint({ sea, seaShine, seaFoam, sunInSky }) {
       material.uniforms['deep']?.value.copy(sea);
       material.uniforms['shine']?.value.copy(seaShine);
