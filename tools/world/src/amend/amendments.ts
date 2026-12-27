@@ -43,6 +43,8 @@ export interface Painted {
 export const takenAway: readonly TakenAway[] = [
   // Four bikes that could not be ridden. The ones of `art/pieces/toys.py` can
   { file: 'stones', name: /^bicis$/ },
+  // The dinosaur of box, that could not move. The one of `art/pieces/winks.py` can
+  { file: 'vigo', name: /^dinoseto$/, between: [2.6, 5.1] },
   // Cows made of boxes. The ones of `art/pieces/herd.py` come instead
   { file: 'details', name: /^vacas$/ },
   // The old quay by the lighthouse. Its kerb was a wall between the lane, the ramp and the steps

@@ -53,6 +53,36 @@ export const secrets: SecretTexts['es'] = {
       'Ha vuelto. Con escarcha y con un almanaque.',
     ],
   },
+  torc: {
+    name: 'El torques',
+    riddle: 'En el castro hay algo de oro que lleva dos mil años en su sitio.',
+    how: 'Dentro del castro, encima de un pedestal, al lado de alguien con sombrero. Púlsalo y mira la roca que hay encima de la muralla.',
+    says: ['Ese torques tenía que estar en un museo. O donde estaba.'],
+  },
+  granary: {
+    name: 'El hórreo que camina',
+    riddle: 'En un claro del bosque hay un hórreo que duerme de pie.',
+    how: 'En el claro del bosque de Frades, detrás del área de descanso. Púlsalo una vez para despertarlo y otra cuando esté de pie.',
+    says: ['Un hórreo tiene patas. Solo faltaba que alguien se lo dijese.', 'Va armado. Con maíz.'],
+  },
+  dinoseto: {
+    name: 'El Dinoseto despierta',
+    riddle: 'El dinosaurio de Vigo es un arbusto. Casi siempre.',
+    how: 'En el centro de Vigo, en su jardinera. Púlsalo y no hagas movimientos bruscos.',
+    says: [
+      'Es un seto. Con muy mal despertar.',
+      'La vida se abre camino. Y luego hay que podarla.',
+    ],
+  },
+  crane: {
+    name: 'La grulla',
+    riddle: 'En la playa del faro hay alguien que solo usa una pierna.',
+    how: 'En la playa, al lado del faro, encima de un poste. Púlsalo y no pestañees.',
+    says: [
+      'Dar cera, pulir cera. Lo demás es refactorizar.',
+      'Equilibrio. En la playa y en los sprints.',
+    ],
+  },
   whale: {
     name: 'La ballena',
     riddle: 'Respira tres veces y se despide con la cola.',

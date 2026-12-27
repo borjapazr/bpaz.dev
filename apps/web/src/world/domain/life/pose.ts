@@ -5,12 +5,21 @@ import { add, rotate, turnAround } from '../vector.ts';
 /** How an arm is: away from the body, forward, how much the elbow bends, and how much inwards. */
 export type Arm = readonly [away: number, forward: number, bend: number, inwards: number];
 
+export type Legs = readonly [
+  leftHip: number,
+  leftKnee: number,
+  rightHip: number,
+  rightKnee: number,
+];
+
 /** How somebody is, from the hips up. In radians. */
 export interface Pose {
   readonly left: Arm;
   readonly right: Arm;
   /** How much the knees bend. */
   readonly crouch: number;
+  /** For who does not have both feet on the ground: how much each leg goes forward and bends. */
+  readonly legs?: Legs;
   /** How much the back leans forward. */
   readonly lean: number;
   /** Where the face looks, from where the body does: to the side and up. */
@@ -48,9 +57,14 @@ const mixArms = (one: Arm, other: Arm, amount: number): Arm => [
   mix(one[3], other[3], amount),
 ];
 
+/** With both feet on the ground, each knee bends twice as much as its hip. */
+export const legsOf = ({ crouch, legs }: Pose): Legs =>
+  legs ?? [crouch, crouch * 2, crouch, crouch * 2];
+
 export const mixPoses = (one: Pose, other: Pose, amount: number): Pose => ({
   left: mixArms(one.left, other.left, amount),
   right: mixArms(one.right, other.right, amount),
+  ...(one.legs || other.legs ? { legs: mixArms(legsOf(one), legsOf(other), amount) } : {}),
   crouch: mix(one.crouch, other.crouch, amount),
   lean: mix(one.lean, other.lean, amount),
   yaw: mix(one.yaw, other.yaw, amount),

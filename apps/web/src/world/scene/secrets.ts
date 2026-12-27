@@ -18,6 +18,7 @@ import { createNight, type Night } from './life/night.ts';
 import { createRockingStone } from './life/rocking-stone.ts';
 import { createSeaCreatures, type SeaCreatures } from './life/sea-creatures.ts';
 import { createTractor } from './life/tractor.ts';
+import { createWinks, isWink } from './life/winks.ts';
 import { loadModel } from './load-layer.ts';
 import { createToys, roundToy, type Toys } from './toys.ts';
 
@@ -48,6 +49,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
   /** Mauro, who is not always there. */
   bringBrothers(isStill: boolean): Promise<Moving>;
+  /** What some films left on the map. */
+  bringWinks(isStill: boolean, onArrival: () => void): Moving;
   /** What only happens when it is dark. */
   bringNight(): Promise<Moving>;
   /** Somebody comes only to see this one: it does not make them wait. Null when they have gone. */
@@ -83,11 +86,13 @@ export function createSecrets({
   let creatures: SeaCreatures | null = null;
   let night: Night | null = null;
   let brothers: Brothers | null = null;
+  let winks: ReturnType<typeof createWinks> | null = null;
   let called: SecretId | null = null;
   /** The ones that are still on their way will know when they arrive. */
   function tellThem(): void {
     creatures?.summon(called && isInTheSea(called) ? called : null);
     night?.summon(called && isAtNight(called) ? called : null);
+    winks?.summon(called && isWink(called) ? called : null);
     brothers?.summon(called && isOfBrothers(called) ? called : null);
   }
   return {
@@ -182,6 +187,22 @@ export function createSecrets({
       toys.add(...brothers.toys);
       tellThem();
       return brothers;
+    },
+    bringWinks(isStill, onArrival) {
+      winks = createWinks({
+        toys,
+        isStill,
+        isSeen,
+        eye,
+        onTouch: onSecret,
+        onArrival,
+        onSound: (what, at, strength) => hearing()?.once(what, at, strength),
+        onDust(at, strength) {
+          dust.raise(at, strength);
+        },
+      });
+      tellThem();
+      return winks;
     },
     async bringNight() {
       const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);

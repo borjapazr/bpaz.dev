@@ -53,6 +53,34 @@ export const secrets: SecretTexts['en'] = {
       'It is back. With frost, and with an almanac.',
     ],
   },
+  torc: {
+    name: 'The torc',
+    riddle:
+      'In the hillfort there is something made of gold that has been in its place for two thousand years.',
+    how: 'Inside the hillfort, on a pedestal, next to somebody with a hat. Press it and look at the rock over the wall.',
+    says: ['That torc should be in a museum. Or where it was.'],
+  },
+  granary: {
+    name: 'The hórreo that walks',
+    riddle: 'In a clearing of the wood there is an hórreo that sleeps on its feet.',
+    how: 'In the clearing of the wood of Frades, behind the rest area. Press it once to wake it up, and again when it is on its feet.',
+    says: ['An hórreo has legs. It only needed somebody to tell it.', 'It is armed. With corn.'],
+  },
+  dinoseto: {
+    name: 'The Dinoseto wakes up',
+    riddle: 'The dinosaur of Vigo is a hedge. Most of the time.',
+    how: 'In the centre of Vigo, in its planter. Press it and make no sudden moves.',
+    says: [
+      'It is a hedge. And it hates mornings.',
+      'Life finds a way. And then it needs trimming.',
+    ],
+  },
+  crane: {
+    name: 'The crane',
+    riddle: 'On the beach by the lighthouse there is somebody who only uses one leg.',
+    how: 'On the beach, next to the lighthouse, on a post. Press him and do not blink.',
+    says: ['Wax on, wax off. The rest is refactoring.', 'Balance. On the beach and in sprints.'],
+  },
   whale: {
     name: 'The whale',
     riddle: 'It breathes three times and says goodbye with its tail.',

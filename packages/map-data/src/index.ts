@@ -252,6 +252,13 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
     tall: { x: -18.2, y: 1.8, z: 23.4, distance: 17, azimuth: 0.5, elevation: 0.6 },
   },
   tractor: both({ x: 42.6, y: 4.9, z: -6.4, distance: 18, azimuth: -0.72, elevation: 0.24 }, 1.8),
+  torc: {
+    wide: { x: -27.4, y: 4.7, z: 18.9, distance: 13.5, azimuth: 1.7, elevation: 0.5 },
+    tall: { x: -28, y: 4.9, z: 19, distance: 25, azimuth: 1.75, elevation: 0.62 },
+  },
+  granary: both({ x: 38, y: 6, z: -27, distance: 14, azimuth: -0.45, elevation: 0.14 }, 1.5),
+  dinoseto: both({ x: -13.2, y: 4, z: 56, distance: 7, azimuth: -0.74, elevation: 0.3 }, 1.35),
+  crane: both({ x: -43.7, y: 2.3, z: -5.5, distance: 6.4, azimuth: 0.72, elevation: 0.07 }, 1.4),
   whale: {
     wide: { x: -80, y: 1, z: 17, distance: 47, azimuth: -1, elevation: 0.17 },
     tall: { x: -79.5, y: 1, z: 17.5, distance: 60, azimuth: -1, elevation: 0.17 },

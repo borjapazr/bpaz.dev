@@ -245,6 +245,100 @@ function clash(studio: Studio, loud: number): void {
   }
 }
 
+/** Something very heavy that puts a foot on the ground. */
+function stepOn(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.005;
+  const weight = new OscillatorNode(studio.context, { frequency: 58 });
+  weight.frequency.setValueAtTime(66, at);
+  weight.frequency.exponentialRampToValueAtTime(30, at + 0.22);
+  const body = gainOf(studio, 0);
+  shape(body.gain, at, [
+    [0.008, loud],
+    [0.32, 0.0001],
+  ]);
+  weight.start(at);
+  weight.stop(at + 0.36);
+  chain(weight, body, studio.out);
+  const ground = gainOf(studio, 0);
+  shape(ground.gain, at, [
+    [0.01, loud * 0.5],
+    [0.2, 0.0001],
+  ]);
+  chain(
+    burst(studio, 'pink', { at, lasts: 0.22 }),
+    filterOf(studio, 'lowpass', 420),
+    ground,
+    studio.out,
+  );
+}
+
+/** A throat of two metres: two voices that do not agree, and a lot of air. */
+function roar(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const throat = filterOf(studio, 'bandpass', 480, 0.7);
+  throat.frequency.setValueAtTime(260, at);
+  throat.frequency.exponentialRampToValueAtTime(980, at + 0.5);
+  throat.frequency.exponentialRampToValueAtTime(210, at + 2.1);
+  const voice = gainOf(studio, 0);
+  shape(voice.gain, at, [
+    [0.18, loud * 0.9],
+    [1.3, loud * 0.6],
+    [2.2, 0.0001],
+  ]);
+  for (const [frequency, trembles] of [
+    [74, 23],
+    [111, 31],
+  ] as const) {
+    const cord = new OscillatorNode(studio.context, { type: 'sawtooth', frequency });
+    cord.frequency.setValueAtTime(frequency * 0.7, at);
+    cord.frequency.exponentialRampToValueAtTime(frequency * 1.8, at + 0.45);
+    cord.frequency.exponentialRampToValueAtTime(frequency * 0.55, at + 2.1);
+    const wobble = new OscillatorNode(studio.context, { frequency: trembles });
+    const much = gainOf(studio, frequency * 0.16);
+    chain(wobble, much);
+    much.connect(cord.frequency);
+    for (const one of [cord, wobble]) {
+      one.start(at);
+      one.stop(at + 2.25);
+    }
+    chain(cord, throat);
+  }
+  chain(burst(studio, 'pink', { at, lasts: 2.2 }), throat);
+  chain(throat, voice, studio.out);
+}
+
+/** Corn at full speed. It sounds as everybody knows that it has to sound. */
+function shoot(studio: Studio, loud: number): void {
+  for (const wait of [0, 0.13, 0.26]) {
+    const at = studio.context.currentTime + 0.005 + wait;
+    const ray = new OscillatorNode(studio.context, { type: 'square', frequency: 1500 });
+    ray.frequency.setValueAtTime(1900, at);
+    ray.frequency.exponentialRampToValueAtTime(190, at + 0.17);
+    const thin = gainOf(studio, 0);
+    shape(thin.gain, at, [
+      [0.004, loud * 0.2],
+      [0.18, 0.0001],
+    ]);
+    ray.start(at);
+    ray.stop(at + 0.2);
+    chain(ray, filterOf(studio, 'lowpass', 3200), thin, studio.out);
+  }
+}
+
+/** A sleeve that goes through the air. */
+function kick(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.005;
+  const air = filterOf(studio, 'bandpass', 900, 1.4);
+  air.frequency.setValueAtTime(500, at);
+  air.frequency.exponentialRampToValueAtTime(2600, at + 0.12);
+  const sleeve = gainOf(studio, 0);
+  shape(sleeve.gain, at, [
+    [0.05, loud * 0.7],
+    [0.2, 0.0001],
+  ]);
+  chain(burst(studio, 'white', { at, lasts: 0.22 }), air, sleeve, studio.out);
+}
+
 /** What is heard once, when it happens. */
 export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
   stone: dropStone,
@@ -255,4 +349,8 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
   takeOff,
   bounce,
   clash,
+  roar,
+  step: stepOn,
+  shoot,
+  kick,
 };

@@ -8,7 +8,6 @@ Usage: blender --background --python art/pieces/mauro.py
 
 import math
 import sys
-from collections.abc import Callable
 from itertools import pairwise
 from pathlib import Path
 
@@ -16,95 +15,33 @@ import bpy
 import numpy as np
 
 sys.path.append(str(Path(__file__).parents[1]))
-from lib.piece import Place, bead, export, finish, new_scene, points_of, together
+from lib.piece import bead, export, finish, new_scene, points_of, together
 from lib.solid import Points, capsule, ellipsoid, join, to_mesh
+from lib.somebody import (
+    DARK,
+    NECK,
+    SIDES,
+    SKIN,
+    WHITE,
+    arm,
+    back_of_hair,
+    chest,
+    eyes,
+    hem,
+    mix,
+    neck,
+    on_front,
+    reach,
+    skin_of_face,
+    smile,
+    stripe,
+    thread,
+)
 from lib.works import Works, ink
 
-SIDES = (-1, 1)
-SKIN = (0.76, 0.43, 0.3)
 YELLOW, COBALT, COBALT_DARK = ink("#ffcd2e"), ink("#15389b"), ink("#0c2061")
-WHITE, DARK = ink("#f3f3f0"), ink("#1c1714")
 HAIR = ink("#3a2318")
 ORANGE = ink("#d9651f")
-
-# As in Borja: where each arm hangs from, and where it bends
-SHOULDER, ELBOW = (0.128, 0, 0.603), (0.128, 0, 0.448)
-
-
-def mix(first, second, part: np.ndarray) -> np.ndarray:
-    first, second = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
-    return first + (second - first) * np.clip(part, 0, 1)[:, None]
-
-
-def band(value: np.ndarray, middle: float, half: float, soft: float = 0.002) -> np.ndarray:
-    """One inside a band and nothing outside it."""
-    return np.clip((half - np.abs(value - middle)) / soft + 0.5, 0, 1)
-
-
-Shape = Callable[[Points], np.ndarray]
-
-
-def reach(shape: Shape, start: Place, way: Place, far: float = 0.3) -> np.ndarray:
-    """Where a straight line meets the skin of a shape. What is sewn on it needs to know."""
-    steps = np.linspace(0, far, 400)
-    line = tuple(origin + steps * step for origin, step in zip(start, way, strict=True))
-    inside = np.nonzero(shape(line) < 0)[0]
-    first = steps[inside[0]] if len(inside) else far
-    return np.asarray(start) + np.asarray(way) * first
-
-
-def thread(name: str, spots: list, thick: float, colour, triangles: int) -> bpy.types.Object:
-    """A cord that goes through some points: a seam, an eyebrow or a letter."""
-
-    def cord(points: Points) -> np.ndarray:
-        solid = capsule(points, spots[0], spots[1], thick)
-        for one, other in pairwise(spots[1:]):
-            solid = np.minimum(solid, capsule(points, one, other, thick))
-        return solid
-
-    low, high = np.min(spots, axis=0) - thick * 4, np.max(spots, axis=0) + thick * 4
-    step = max(thick * 0.45, 0.0018)
-    return finish(to_mesh(name, cord, tuple(low), tuple(high), step, triangles), colour)
-
-
-def on_front(shape: Shape, spots: list[tuple[float, float]], out: float = 0.0) -> list:
-    """Points given by their side and their height, laid on what looks to the front."""
-    return [tuple(reach(shape, (x, -0.2, z), (0, 1, 0)) - (0, out, 0)) for x, z in spots]
-
-
-def hem(shape: Shape, middle: tuple[float, float], height: float, count: int = 18) -> list:
-    """The turn that a cloth takes at a height, from outside."""
-    spots = []
-    for step in range(count + 1):
-        a = step / count * math.tau
-        way = (-math.cos(a), -math.sin(a), 0)
-        start = (middle[0] + math.cos(a) * 0.25, middle[1] + math.sin(a) * 0.25, height)
-        spots.append(tuple(reach(shape, start, way)))
-    return spots
-
-
-def face(points: Points) -> np.ndarray:
-    solid = ellipsoid(points, (0, 0.004, 0.785), (0.088, 0.094, 0.108))
-    solid = join(solid, ellipsoid(points, (0, -0.02, 0.728), (0.07, 0.07, 0.062)), 0.04)
-    solid = join(solid, ellipsoid(points, (0, -0.074, 0.692), (0.024, 0.016, 0.014)), 0.02)
-    for side in SIDES:
-        cheek = ellipsoid(points, (side * 0.043, -0.062, 0.742), (0.03, 0.028, 0.026))
-        ear = ellipsoid(points, (side * 0.091, 0.008, 0.775), (0.014, 0.02, 0.028))
-        solid = join(join(solid, cheek, 0.03), ear, 0.008)
-    nose = capsule(points, (0, -0.086, 0.795), (0, -0.103, 0.768), 0.009, 0.0145)
-    solid = join(solid, nose, 0.012)
-    return join(solid, capsule(points, (0, 0.004, 0.7), (0, 0.004, 0.63), 0.04), 0.02)
-
-
-def hair(points: Points) -> np.ndarray:
-    """Short, what is seen under the cap."""
-    solid = ellipsoid(points, (0, 0.012, 0.79), (0.0935, 0.096, 0.107))
-    solid = np.maximum(solid, -ellipsoid(points, (0, -0.105, 0.765), (0.081, 0.1, 0.115)))
-    for side in SIDES:
-        gap = ellipsoid(points, (side * 0.098, 0.004, 0.758), (0.03, 0.024, 0.036))
-        solid = np.maximum(solid, -gap)
-    solid = np.maximum(solid, 0.728 - points[2])
-    return solid - 0.0022 * np.sin(points[0] * 230) * np.sin(points[2] * 170)
 
 
 def crown(points: Points) -> np.ndarray:
@@ -121,77 +58,38 @@ def peak(points: Points) -> np.ndarray:
     return np.maximum(solid, 0.075 - points[1])
 
 
-def eyes() -> list[bpy.types.Object]:
-    parts = []
-    for side in SIDES:
-        x, y, z = on_front(face, [(side * 0.036, 0.797)])[0]
-        parts += [
-            bead((x, y + 0.004, z), (0.0195, 0.0135, 0.021), WHITE, 10),
-            bead(
-                (x - side * 0.0015, y - 0.0075, z), (0.0108, 0.005, 0.0118), (0.09, 0.05, 0.03), 8
-            ),
-            bead((x - side * 0.002, y - 0.0115, z), (0.0052, 0.003, 0.0062), DARK, 6),
-            bead((x - side * 0.005, y - 0.0138, z + 0.0045), (0.0018, 0.0012, 0.0018), WHITE, 5),
-        ]
-        # One eyebrow up: he has just had an idea
-        up = 0.8315 if side > 0 else 0.824
-        line = [(side * 0.016, up - 0.001), (side * 0.036, up + 0.003), (side * 0.056, up - 0.005)]
-        parts.append(thread("brow", on_front(face, line, 0.002), 0.0046, HAIR, 90))
-    return parts
-
-
 def head() -> bpy.types.Object:
-    low, high = (-0.13, -0.14, 0.62), (0.13, 0.14, 0.92)
-    skin = to_mesh("face", face, low, high, 0.0055, 1900)
-    x, y, z = points_of(skin)
-    # Warmer on the cheeks, the nose and the ears
-    warm = np.exp(-(((np.abs(x) - 0.047) / 0.024) ** 2) - ((z - 0.752) / 0.022) ** 2) * (y < -0.03)
-    warm = np.maximum(warm, np.exp(-((x / 0.016) ** 2) - ((z - 0.768) / 0.014) ** 2) * (y < -0.08))
-    warm = np.maximum(warm, np.clip((np.abs(x) - 0.088) / 0.01, 0, 1) * 0.7)
     top = to_mesh("cap", crown, (-0.13, -0.13, 0.8), (0.13, 0.13, 0.94), 0.0055, 760)
     behind = to_mesh("peak", peak, (-0.1, 0.05, 0.79), (0.1, 0.23, 0.86), 0.004, 260)
-    smile = [(math.sin(a) * 0.036, 0.744 - math.cos(a) * 0.019) for a in np.linspace(-0.95, 1.2, 9)]
-    seams = [
-        thread(
-            "seam",
-            [
-                (
-                    math.sin(a) * 0.1008 * math.cos(b),
-                    0.006 - math.cos(a) * 0.1068 * math.cos(b),
-                    0.806 + 0.1128 * math.sin(b),
-                )
-                for b in np.linspace(0.34, 1.5, 7)
-            ],
-            0.0016,
-            COBALT_DARK,
-            60,
-        )
-        for a in (math.pi / 6 + step * math.pi / 3 for step in range(6))
-    ]
+
+    def seam(turn: float) -> bpy.types.Object:
+        spots = [
+            (
+                math.sin(turn) * 0.1008 * math.cos(up),
+                0.006 - math.cos(turn) * 0.1068 * math.cos(up),
+                0.806 + 0.1128 * math.sin(up),
+            )
+            for up in np.linspace(0.34, 1.5, 7)
+        ]
+        return thread("seam", spots, 0.0016, COBALT_DARK, 60)
+
     parts = [
-        finish(skin, mix(SKIN, (0.78, 0.3, 0.2), warm * 0.5)),
-        finish(to_mesh("hair", hair, low, high, 0.006, 700), HAIR),
+        skin_of_face(),
+        back_of_hair(HAIR),
         finish(top, COBALT),
         finish(behind, YELLOW),
         bead((0, 0.006, 0.919), (0.01, 0.01, 0.005), YELLOW, 6),
-        thread("smile", on_front(face, smile), 0.0034, (0.25, 0.05, 0.04), 160),
-        *seams,
-        *eyes(),
+        smile(),
+        *(seam(math.pi / 6 + step * math.pi / 3) for step in range(6)),
+        # One eyebrow up: he has just had an idea
+        *eyes(HAIR, (0.824, 0.8315)),
     ]
-    return together("move_head", (0, 0, 0.672), parts)
+    return together("move_head", NECK, parts)
 
 
 def cloth(points: Points) -> np.ndarray:
-    solid = ellipsoid(points, (0, 0.002, 0.52), (0.112, 0.078, 0.15))
-    solid = join(solid, ellipsoid(points, (0, 0.002, 0.42), (0.114, 0.082, 0.07)), 0.05)
-    yoke = capsule(points, (-0.082, 0.004, 0.603), (0.082, 0.004, 0.603), 0.047)
-    solid = np.maximum(join(solid, yoke, 0.05), 0.352 - points[2])
+    solid = np.maximum(chest(points), 0.352 - points[2])
     return np.maximum(solid, -ellipsoid(points, (0, -0.028, 0.672), (0.05, 0.07, 0.05)))
-
-
-def neck(points: Points) -> np.ndarray:
-    solid = capsule(points, (-0.05, 0.004, 0.61), (0.05, 0.004, 0.61), 0.036)
-    return join(solid, capsule(points, (0, 0.004, 0.6), (0, 0.004, 0.66), 0.039), 0.02)
 
 
 def shirt() -> bpy.types.Object:
@@ -269,45 +167,6 @@ def legs() -> bpy.types.Object:
     return together("move_body", (0, 0, 0), [finish(cloths, COBALT), *leg(-1), *leg(1)])
 
 
-def arm(side: int) -> list[bpy.types.Object]:
-    name = "left" if side > 0 else "right"
-    x = side * SHOULDER[0]
-
-    def upper(points: Points) -> np.ndarray:
-        solid = ellipsoid(points, (x - side * 0.004, 0, 0.602), (0.042, 0.043, 0.044))
-        return join(solid, capsule(points, (x, 0, 0.59), (x, 0, ELBOW[2]), 0.034, 0.028), 0.02)
-
-    def lower(points: Points) -> np.ndarray:
-        return capsule(points, (x, 0, ELBOW[2]), (x, 0, 0.3), 0.0285, 0.0205)
-
-    def fingers(points: Points) -> np.ndarray:
-        """On their own: sometimes there are two other ones in their place."""
-        solid = ellipsoid(points, (x, -0.002, 0.27), (0.017, 0.028, 0.034))
-        for finger in range(4):
-            across = -0.021 + finger * 0.014
-            start, end = (x, across, 0.25), (x - side * 0.004, across * 1.15, 0.226)
-            solid = join(solid, capsule(points, start, end, 0.0076, 0.0064), 0.003)
-        root, tip = (x - side * 0.004, -0.026, 0.278), (x - side * 0.012, -0.043, 0.252)
-        return join(solid, capsule(points, root, tip, 0.0085, 0.007), 0.006)
-
-    low, high = (min(x, 0) - 0.07, -0.07, 0.2), (max(x, 0) + 0.07, 0.07, 0.67)
-    limb = finish(to_mesh("lower", lower, low, high, 0.006, 260), SKIN)
-    hand = finish(to_mesh("fingers", fingers, low, high, 0.005, 640), SKIN)
-    lower_arm = [limb]
-    if side < 0:
-        # To dry his forehead
-        lower_arm.append(thread("band", [(x, 0, 0.314), (x, 0, 0.333)], 0.0262, WHITE, 140))
-    return [
-        together(
-            f"move_arm-{name}",
-            (x, 0, SHOULDER[2]),
-            [finish(to_mesh("upper", upper, low, high, 0.007, 420), SKIN)],
-        ),
-        together(f"move_forearm-{name}", (x, 0, ELBOW[2]), lower_arm),
-        together(f"move_fingers-{name}", (x, 0, ELBOW[2]), [hand]),
-    ]
-
-
 def ball() -> bpy.types.Object:
     """Orange, with its black lines and a skin that has seen a lot of cement."""
     radius = 0.085
@@ -320,9 +179,9 @@ def ball() -> bpy.types.Object:
         2200,
     )
     x, y, z = (axis / radius for axis in points_of(solid))
-    lines = np.maximum.reduce([band(x, 0, 0.03, 0.02), band(y, 0, 0.03, 0.02)])
+    lines = np.maximum.reduce([stripe(x, 0, 0.03, 0.02), stripe(y, 0, 0.03, 0.02)])
     curve = np.abs(np.hypot(z, y * 0.55) - 0.62) * (np.abs(x) > 0.2)
-    lines = np.maximum(lines, band(np.where(np.abs(x) > 0.2, curve, 1), 0, 0.03, 0.02))
+    lines = np.maximum(lines, stripe(np.where(np.abs(x) > 0.2, curve, 1), 0, 0.03, 0.02))
     return together("move_ball", (0, 0, 0), [finish(solid, mix(ORANGE, DARK, lines))])
 
 
@@ -353,5 +212,5 @@ def hilt() -> bpy.types.Object:
 
 if __name__ == "__main__":
     new_scene()
-    everything = [head(), shirt(), legs(), *arm(-1), *arm(1), ball(), horns(), hilt()]
+    everything = [head(), shirt(), legs(), *arm(-1, band=WHITE), *arm(1), ball(), horns(), hilt()]
     export("mauro", everything)

@@ -403,6 +403,7 @@ export function runWorld({
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
     bringToys: (isRoadFree, isStill) => secrets.bringToys(isRoadFree, isStill),
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
+    bringWinks: (isStill, onArrival) => secrets.bringWinks(isStill, onArrival),
     bringNight: () => secrets.bringNight(),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
