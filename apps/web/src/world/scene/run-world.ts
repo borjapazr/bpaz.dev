@@ -118,7 +118,8 @@ export function runWorld({
     renderer = new WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: true,
+      // While it is built the page is behind, and has to be seen
+      alpha: building !== null,
       powerPreference: 'high-performance',
     });
   } catch {
@@ -133,8 +134,9 @@ export function runWorld({
   const camera = new PerspectiveCamera(fieldOfView, 1, 1, 3000);
   const sun = new DirectionalLight();
   const ambient = new HemisphereLight();
-  const sky = createSky();
-  const sea = createSea();
+  const isBuilding = building !== null;
+  const sky = createSky(isBuilding);
+  const sea = createSea(isBuilding);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
   Object.assign(sun.shadow.camera, {
@@ -356,7 +358,9 @@ export function runWorld({
     for (const [index, layer] of layers.entries()) {
       // What is seen first arrives first, also on a slow network. The next two travel meanwhile
       onTheWay.push(
-        ...layers.slice(onTheWay.length, index + 3).map((next) => loadOrSkip(next, sea.material)),
+        ...layers
+          .slice(onTheWay.length, index + 3)
+          .map((next) => loadOrSkip(next, { water: sea.material, isBuilding })),
       );
       // eslint-disable-next-line no-await-in-loop
       const group = await onTheWay[index];
