@@ -15,7 +15,10 @@ async function readUntil(page: Page, stage: string): Promise<Locator> {
 test('the stage that is read is the one with the light (WEB-08)', async ({ page }) => {
   await page.goto('/es/quien-soy');
   await expect(await readUntil(page, 'Software Architect')).toHaveAttribute('data-spot', 'arteixo');
-  await expect(await readUntil(page, 'Entré de ingeniero')).toHaveAttribute('data-spot', 'plexus');
+  await expect(await readUntil(page, 'Entré de desarrollador')).toHaveAttribute(
+    'data-spot',
+    'plexus',
+  );
   await expect(await readUntil(page, 'Gradiant')).toHaveAttribute('data-spot', 'citexvi');
   await expect(await readUntil(page, 'Universidade')).toHaveAttribute('data-spot', 'teleco');
 });
