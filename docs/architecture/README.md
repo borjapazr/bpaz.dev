@@ -79,12 +79,12 @@ The 72 pages are written once, when building, as plain HTML with their full text
 | Address                          | Shows                                             |
 | -------------------------------- | ------------------------------------------------- |
 | `/es`, `/gl`, `/en`              | Home                                              |
-| `/es/escritos`, `/en/writing`    | The articles                                      |
-| `/es/escritos/<slug>`            | One article                                       |
-| `/es/quien-soy`, `/gl/quen-son`  | About                                             |
-| `/es/mundo`, `/es/mundo/<place>` | The world, and the world at a place with its card |
+| `/es/writing`                    | The articles                                      |
+| `/es/writing/<slug>`             | One article                                       |
+| `/es/about`                      | About                                             |
+| `/es/world`, `/es/world/<place>` | The world, and the world at a place with its card |
 
-Inside the code there is one address per page, in English. `toPublicPath` and `toInternalPath`, in `contracts`, are the only bridge to the translated ones.
+Only the language changes: `/es/about`, `/gl/about` and `/en/about` are the same page. Addresses are in English, as the code is, and there is nothing that translates them.
 
 ## State
 

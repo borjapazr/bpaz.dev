@@ -9,7 +9,7 @@ test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
   page.on('request', (request) => {
     if (/\/world\/.*\.(glb|avif)|run-world/.test(request.url())) heavy.push(request.url());
   });
-  await page.goto('/es/escritos');
+  await page.goto('/es/writing');
   await page.waitForLoadState('networkidle');
   expect(heavy).toEqual([]);
 });
@@ -29,19 +29,19 @@ test('Jen finds things without any server behind (AST-08)', async ({ page }) => 
   await page.goto('/es');
   await askJen(page, '¿qué es un hórreo?');
   await page.getByRole('dialog').getByRole('link', { name: 'El hórreo' }).click();
-  await expect(page).toHaveURL(/\/es\/mundo\/horreo$/);
+  await expect(page).toHaveURL(/\/es\/world\/horreo$/);
 });
 
 test('Jen follows a plain order without asking any server (AST-04)', async ({ page }) => {
   await page.route('**/api/**', (route) => route.abort());
   await page.goto('/es');
   await askJen(page, 'llévame a los escritos');
-  await expect(page).toHaveURL(/\/es\/escritos$/);
+  await expect(page).toHaveURL(/\/es\/writing$/);
   await expect(page.getByText('Vamos allá: Escritos.').filter({ visible: true })).toBeVisible();
 });
 
 test('Jen suggests what to ask on each page, and Escape closes her (AST-12)', async ({ page }) => {
-  await page.goto('/es/quien-soy');
+  await page.goto('/es/about');
   const conversation = await openJen(page);
   await conversation.getByRole('button', { name: '¿Qué hizo en Plexus?' }).click();
   await expect(conversation.getByRole('link', { name: 'Plexus Tech' })).toBeVisible();
@@ -76,7 +76,7 @@ test('five agents build the map the first time, and only then (TRN-04, TRN-08)',
 
 test('whoever asks for less movement finds the map already built', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/es/mundo');
+  await page.goto('/es/world');
   await expect(page.locator('[data-state="ready"], [data-state="complete"]')).toBeAttached({
     timeout: 90_000,
   });
@@ -90,24 +90,35 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
   });
-  await page.goto('/es/mundo');
+  await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  await page.locator('summary', { hasText: 'Los sitios del mapa' }).click();
   await page
     .getByRole('navigation', { name: 'Los sitios del mapa' })
     .getByRole('link', { name: 'Vigo' })
     .click();
-  await expect(page).toHaveURL(/\/es\/mundo\/vigo$/);
+  await expect(page).toHaveURL(/\/es\/world\/vigo$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vigo');
   await page.goBack();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
   expect(problems, browserName).toEqual([]);
 });
 
+test('the bar of the map leads back to the page where they were (NAV-15)', async ({ page }) => {
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/about');
+  await page.getByRole('link', { name: /Entrar en mi mundo|Mi mundo/ }).click();
+  await expect(page).toHaveURL(/\/es\/world$/);
+  await page.getByRole('link', { name: /Volver a la web|La web/ }).click();
+  await expect(page).toHaveURL(/\/es\/about$/);
+});
+
 // Apart from the one above: with no graphics card, each thing that moves the map takes seconds
 test('the map is steered by hand, and so is its sky', async ({ page }) => {
   test.slow();
   await comesBack(page);
-  await page.goto('/es/mundo');
+  await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
 
   await test.step('the card folds and leaves the map alone', async () => {
@@ -141,7 +152,7 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
     await page.getByRole('button', { name: 'Volver a ahora' }).click();
     await expect(page.getByRole('button', { name: 'Volver a ahora' })).toBeHidden();
     await page.keyboard.press('Escape');
-    await expect(page).toHaveURL(/\/es\/mundo$/);
+    await expect(page).toHaveURL(/\/es\/world$/);
   });
 });
 
@@ -151,7 +162,7 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
 }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/es/mundo/stones?moment=midday&weather=clear');
+  await page.goto('/es/world/stones?moment=midday&weather=clear');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   await expect(page.getByText('Cuaderno de secretos')).toHaveCount(0);
   // Behind the stones there is a letter of the hill, and on a phone four bikes
@@ -159,18 +170,18 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   else await page.mouse.click(575, 85);
   await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
-  await page.getByText(/^Cuaderno de secretos: 1 de/).click();
+  await page.getByText('Cuaderno de secretos').click();
   const name = isMobile ? 'Cuatro bicis' : 'Las letras';
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Cuaderno de secretos' })).toContainText('1 de');
 });
 
 test('an old code, typed on the map, is a secret too (LIF-06)', async ({ page }) => {
   test.slow();
   await comesBack(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/es/mundo');
+  await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   const oldCode =
     'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
@@ -178,21 +189,21 @@ test('an old code, typed on the map, is a secret too (LIF-06)', async ({ page })
   // eslint-disable-next-line no-await-in-loop
   for (const key of oldCode.split(' ')) await page.keyboard.press(key);
   await expect(page.getByText(/^\+30 vidas/)).toBeVisible();
-  await expect(page.getByText(/^Cuaderno de secretos: 1 de/)).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Cuaderno de secretos' })).toContainText('1 de');
 });
 
 test('each place leaves its stamp on the credential, and stays there', async ({ page }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/es/mundo/santiago');
+  await page.goto('/es/world/santiago');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   await expect(page.getByRole('img', { name: 'Sello: Santiago' })).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
-  await page.getByText(/^La credencial: 1 de/).click();
+  await page.locator('summary', { hasText: /La credencial\s*1 de/ }).click();
   await page.getByRole('link', { name: 'Sello: Santiago' }).click();
-  await expect(page).toHaveURL(/\/es\/mundo\/santiago$/);
-  await page.goto('/gl/mundo');
-  await expect(page.getByText(/^A credencial: 1 de/)).toBeVisible();
+  await expect(page).toHaveURL(/\/es\/world\/santiago$/);
+  await page.goto('/gl/world');
+  await expect(page.locator('summary', { hasText: /A credencial\s*1 de/ })).toBeVisible();
 });
 
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
@@ -212,7 +223,7 @@ test('the server sends the pages written when building, it does not draw them ag
   request,
 }) => {
   // A page drawn on the spot goes out in pieces, so nobody knows its length beforehand
-  const page = await request.get('/es/quien-soy');
+  const page = await request.get('/es/about');
   expect(Number(page.headers()['content-length'])).toBeGreaterThan(5000);
 });
 
@@ -224,7 +235,7 @@ test('the pieces of the world travel compressed', async ({ request }) => {
 test('a piece that does not arrive leaves a gap, not a broken world', async ({ page }) => {
   test.slow();
   await page.route('**/world/vigo.glb', (route) => route.abort());
-  await page.goto('/es/mundo');
+  await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
 });
 
@@ -236,7 +247,7 @@ test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
   });
   await page.goto('/es');
   await askJen(page, 'me gustaría conocer mejor a quien hizo esto');
-  await expect(page).toHaveURL(/\/es\/quien-soy$/);
+  await expect(page).toHaveURL(/\/es\/about$/);
   await expect(page.getByText('Vamos.').filter({ visible: true })).toBeVisible();
 });
 
@@ -292,11 +303,11 @@ test('Jen draws a tour, and the visitor follows it (AST-06, NAV-12)', async ({ p
   await page.goto('/es');
   await askJen(page, 'recomiéndame un paseo por donde trabajó');
   await page.getByRole('button', { name: 'Empezar la ruta 2 paradas' }).click();
-  await expect(page).toHaveURL(/\/es\/mundo\/vigo\?tour=vigo\.santiago$/);
+  await expect(page).toHaveURL(/\/es\/world\/vigo\?tour=vigo\.santiago$/);
   await page.getByRole('link', { name: 'Siguiente' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santiago');
   await page.getByRole('link', { name: 'Dejar la ruta' }).click();
-  await expect(page).toHaveURL(/\/es\/mundo\/santiago$/);
+  await expect(page).toHaveURL(/\/es\/world\/santiago$/);
 });
 
 test('the guided visit is offered once, goes round the map and has an end (NAV-13)', async ({
@@ -305,9 +316,9 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const title = page.getByRole('heading', { level: 1 });
-  await page.goto('/es/mundo');
+  await page.goto('/es/world');
   await page.getByRole('link', { name: 'Empezar la visita' }).click();
-  await expect(page).toHaveURL(/\/es\/mundo\/frades\?tour=guided$/);
+  await expect(page).toHaveURL(/\/es\/world\/frades\?tour=guided$/);
   await expect(page.getByText('De aquí soy, 1 de 4')).toBeVisible();
 
   await test.step('from one chapter to another, without going through everything', async () => {
@@ -326,7 +337,7 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   });
   await test.step('after it, the map is as always, with a button to start again', async () => {
     await page.getByRole('link', { name: 'Explorar el mapa' }).click();
-    await expect(page).toHaveURL(/\/es\/mundo$/);
+    await expect(page).toHaveURL(/\/es\/world$/);
     await expect(page.getByRole('link', { name: 'Visita guiada, en 14 paradas' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Empezar la visita' })).toHaveCount(0);
   });
@@ -336,7 +347,7 @@ test('a parchment tells what the map hides, and takes there (LIF-07)', async ({ 
   test.slow();
   await comesBack(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/es/mundo');
+  await page.goto('/es/world');
   await page.getByRole('link', { name: 'Lo que esconde el mapa' }).click();
   const parchment = page.getByRole('dialog', { name: 'Lo que esconde el mapa' });
   await expect(parchment.getByText('Si el mar hierve delante del faro')).toBeVisible();
@@ -352,7 +363,7 @@ test('a parchment tells what the map hides, and takes there (LIF-07)', async ({ 
   });
   await test.step('it takes there, and one can come back', async () => {
     await parchment.getByRole('link', { name: 'Llévame' }).filter({ visible: true }).click();
-    await expect(page).toHaveURL(/\/es\/mundo\?secret=octopus$/);
+    await expect(page).toHaveURL(/\/es\/world\?secret=octopus$/);
     await expect(parchment).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('El pulpo');
     await page.getByRole('link', { name: 'Volver al pergamino' }).click();
@@ -361,31 +372,78 @@ test('a parchment tells what the map hides, and takes there (LIF-07)', async ({ 
   await test.step('Escape rolls it up', async () => {
     await page.keyboard.press('Escape');
     await expect(parchment).toBeHidden();
-    await expect(page).toHaveURL(/\/es\/mundo$/);
+    await expect(page).toHaveURL(/\/es\/world$/);
   });
 });
 
 test('every page is also Markdown, for whoever asks (AGT-01)', async ({ request }) => {
-  const page = await request.get('/es/quien-soy');
-  expect(page.headers()['link']).toContain('</es/quien-soy.md>; rel="alternate"');
-  const byAddress = await request.get('/es/quien-soy.md');
-  const byHeader = await request.get('/es/quien-soy', { headers: { accept: 'text/markdown' } });
+  const page = await request.get('/es/about');
+  expect(page.headers()['link']).toContain('</es/about.md>; rel="alternate"');
+  const byAddress = await request.get('/es/about.md');
+  const byHeader = await request.get('/es/about', { headers: { accept: 'text/markdown' } });
   expect(await byAddress.text()).toMatch(/^# Hola, soy Borja/);
   expect(await byHeader.text()).toBe(await byAddress.text());
   expect(await (await request.get('/llms.txt')).text()).toContain('/en/about.md');
 });
 
 test('changing language stays on the same page (WEB-18)', async ({ page }) => {
-  await page.goto('/gl/quen-son');
+  await page.goto('/gl/about');
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/about$/);
-  await page.goto('/es/mundo/vigo');
+  await page.goto('/es/world/vigo');
   await page.getByRole('link', { name: 'Galego' }).click();
-  await expect(page).toHaveURL(/\/gl\/mundo\/vigo$/);
+  await expect(page).toHaveURL(/\/gl\/world\/vigo$/);
 });
 
 test('the first view says what he does and where he works (WEB-17)', async ({ page }) => {
   await page.goto('/en');
   const trade = page.getByText('Software Architect & AI Builder at Inditex');
   await expect(trade).toBeInViewport({ ratio: 1 });
+});
+
+test('on a phone the map goes with the finger, and comes closer with two (NAV-14)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'phone', 'Only there are there fingers');
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/world');
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  const fingers = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
+    fingers.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+    });
+  // Where the camera is on the small map, and how close
+  const sight = page.locator('[data-part="sight"]');
+  const zoom = page.getByRole('slider', { name: 'Zoom' });
+  const heightOnDial = async () =>
+    Number(/ (-?[\d.]+)\)/.exec((await sight.getAttribute('transform')) ?? '')?.[1]);
+
+  const before = await heightOnDial();
+  await touch('touchStart', [[200, 260]]);
+  await touch('touchMove', [[200, 220]]);
+  await touch('touchMove', [[200, 180]]);
+  await touch('touchMove', [[200, 120]]);
+  await touch('touchEnd', []);
+  // Up with the finger is south on the map, also while the card is folding
+  await expect.poll(heightOnDial).toBeGreaterThan(before + 3);
+  await expect(page.getByRole('button', { name: 'Abrir la ficha' })).toBeVisible();
+
+  const far = Number(await zoom.inputValue());
+  await touch('touchStart', [
+    [170, 300],
+    [230, 300],
+  ]);
+  await touch('touchMove', [
+    [140, 300],
+    [260, 300],
+  ]);
+  await touch('touchMove', [
+    [90, 300],
+    [310, 300],
+  ]);
+  await touch('touchEnd', []);
+  await expect.poll(async () => Number(await zoom.inputValue())).toBeGreaterThan(far);
 });

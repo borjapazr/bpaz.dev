@@ -2,7 +2,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 6px;
-  margin: 0 0 14px;
+  /* The words go in line with the text, and what is pressed is wider */
+  margin: 0 -12px 14px;
   padding: 0;
   border: 0;
 }

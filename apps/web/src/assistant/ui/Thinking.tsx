@@ -5,7 +5,7 @@ import { useSiteText } from '../../shared/i18n/use-locale.ts';
 import styles from './Thinking.module.css';
 
 /** One pass of the light, the same as in the styles: each one brings another phrase. */
-const beat = 2400;
+const beat = 2600;
 
 /**
  * While the answer comes, the light of the lighthouse goes over what Jen is doing, and each pass finds
@@ -31,9 +31,9 @@ export function Thinking({ clue }: Readonly<{ clue: string }>) {
   return (
     <>
       <p className="visually-hidden">{phrases[0]}</p>
-      <div key={turn} className={styles['light']} aria-hidden="true">
-        <p>{phrases[turn]}</p>
-      </div>
+      <p key={turn} className={styles['phrase']} aria-hidden="true">
+        {phrases[turn]}
+      </p>
     </>
   );
 }

@@ -14,6 +14,8 @@ export const site: SiteText = {
     about: 'Quen son',
     world: 'Entrar no meu mundo',
     worldShort: 'Mundo',
+    back: 'Volver á web',
+    backShort: 'A web',
     language: 'Lingua',
     skip: 'Saltar ao contido',
     newTab: 'ábrese noutra lapela',
@@ -74,7 +76,7 @@ export const site: SiteText = {
       },
       {
         title: 'Que o equipo decida ben',
-        text: 'Como tech lead dou contexto, escoito e quito pedras do camiño.',
+        text: 'Dou contexto, escoito e quito pedras do camiño.',
       },
       {
         title: 'Con IA, e revisado',
@@ -318,13 +320,14 @@ export const site: SiteText = {
     hint: 'Arrastra para moverte, achégate coa roda ou con dous dedos e preme en calquera sitio.',
     hintTouch: 'Arrastra cun dedo para moverte, achégate con dous e toca en calquera sitio.',
     credential: {
-      title: (stamps, total) => `A credencial: ${stamps} de ${total}`,
+      title: 'A credencial',
       lead: 'Cada lugar que visitas deixa o seu selo, coma no Camiño. Non hai orde nin présa. Tres non chos vou dicir.',
       stamp: (name) => `Selo: ${name}`,
       hidden: 'Este non cho digo',
     },
+    some: (count, total) => `${count} de ${total}`,
     secrets: {
-      title: (found, total) => `Caderno de segredos: ${found} de ${total}`,
+      title: 'Caderno de segredos',
       found: (found, total) => `Segredo\u00A0${found}\u00A0de\u00A0${total}.`,
     },
     tour: {

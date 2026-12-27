@@ -1,5 +1,6 @@
 import { beamTouches, type Light, poolEdge } from './domain/light.ts';
 import type { Point } from './domain/sheet.ts';
+import { dotsIn, solid } from './domain/stipple.ts';
 import type { Placement } from './domain/view.ts';
 import type { LinePaper } from './draw-lines.ts';
 
@@ -15,8 +16,8 @@ export interface Picture {
 const beamWidths = [1, 0.9, 0.8, 0.68, 0.54] as const;
 
 /**
- * Paints the light on its own canvas. The circle where it lands shows the coloured world; on the
- * way there it is just light, warm and see-through, over the drawing. `from` is where the paper of the
+ * Paints the light on its own canvas. The circle where it lands shows the coloured world, and on the
+ * way there the drawing turns into it dot by dot: next to the lantern there is only warm light. `from` is where the paper of the
  * page ends: a beam that came out on its other side would be a stain on the margin.
  */
 export function drawLight(
@@ -38,58 +39,79 @@ export function drawLight(
   context.clip();
 
   const showsWorld = pictures.length > 0;
-  if (showsWorld) paintPool(context, light, placement, pictures, strength, seconds);
+  if (showsWorld) paintWorld(paper, light, placement, pictures, strength, seconds);
   paintBeam(context, light, strength, showsWorld);
   context.restore();
 }
 
-function paintPool(
-  context: CanvasRenderingContext2D,
+/** What the light opens, in black. The world is seen through it. */
+const mask = { canvas: null as OffscreenCanvas | null };
+/** The dots are round anyway: with this they are, and cost half. */
+const maskDensity = 1.5;
+
+function maskOf(width: number, height: number): OffscreenCanvasRenderingContext2D | null {
+  mask.canvas ??= new OffscreenCanvas(1, 1);
+  const [wide, high] = [Math.round(width * maskDensity), Math.round(height * maskDensity)];
+  if (mask.canvas.width !== wide || mask.canvas.height !== high) {
+    Object.assign(mask.canvas, { width: wide, height: high });
+  }
+  return mask.canvas.getContext('2d');
+}
+
+/** From the lantern to the farthest edge of the circle: nothing else has to be painted. */
+function frameOf({ source, pool, radius }: Light) {
+  const reach = radius * 1.25;
+  return {
+    left: Math.min(source.x, pool.x - reach),
+    top: Math.min(source.y, pool.y - reach),
+    right: Math.max(source.x, pool.x + reach),
+    bottom: Math.max(source.y, pool.y + reach),
+  };
+}
+
+function paintWorld(
+  { context, width, height }: LinePaper,
   light: Light,
   placement: Placement,
   pictures: readonly Picture[],
   strength: number,
   seconds: number,
 ): void {
-  const { pool, radius } = light;
-  // The world first, only around the pool
-  const reach = radius * 1.2;
+  const holes = maskOf(width, height);
+  if (!holes) return;
+  holes.setTransform(maskDensity, 0, 0, maskDensity, 0, 0);
+  holes.clearRect(0, 0, width, height);
+  holes.beginPath();
+  for (const { x, y, radius } of dotsIn(light, placement, { width, height }, strength)) {
+    holes.moveTo(x + radius, y);
+    holes.arc(x, y, radius, 0, Math.PI * 2);
+  }
+  // The heart of the circle opens at once, when most of the dots are there
+  const heart = light.radius * solid * Math.min(1, Math.max(0, (strength - 0.35) / 0.5));
+  for (const [index, point] of poolEdge({ ...light, radius: heart }, seconds).entries()) {
+    if (index === 0) holes.moveTo(point.x, point.y);
+    else holes.lineTo(point.x, point.y);
+  }
+  holes.closePath();
+  holes.fill();
+
+  const { left, top, right, bottom } = frameOf(light);
   context.save();
   context.beginPath();
-  context.rect(pool.x - reach, pool.y - reach, reach * 2, reach * 2);
+  context.rect(left, top, right - left, bottom - top);
   context.clip();
-  for (const { image, x, y, width, height } of pictures) {
+  for (const { image, x, y, width: wide, height: high } of pictures) {
     context.drawImage(
       image,
       placement.x + x * placement.scale,
       placement.y + y * placement.scale,
-      width * placement.scale,
-      height * placement.scale,
+      wide * placement.scale,
+      high * placement.scale,
     );
   }
   context.restore();
-
-  // Then the mask that leaves only the pool: solid in the middle, watercolour at the edge
-  const mask = context.createRadialGradient(
-    pool.x,
-    pool.y,
-    radius * 0.7,
-    pool.x,
-    pool.y,
-    radius * 1.04,
-  );
-  mask.addColorStop(0, `rgb(0 0 0 / ${strength})`);
-  mask.addColorStop(0.55, `rgb(0 0 0 / ${strength * 0.86})`);
-  mask.addColorStop(1, 'rgb(0 0 0 / 0)');
   context.globalCompositeOperation = 'destination-in';
-  context.fillStyle = mask;
-  context.beginPath();
-  for (const [index, point] of poolEdge(light, seconds).entries()) {
-    if (index === 0) context.moveTo(point.x, point.y);
-    else context.lineTo(point.x, point.y);
-  }
-  context.closePath();
-  context.fill();
+  context.drawImage(holes.canvas, 0, 0, width, height);
   context.globalCompositeOperation = 'source-over';
 }
 

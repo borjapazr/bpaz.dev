@@ -1,0 +1,53 @@
+.drawer {
+  border-block-start: 2px solid var(--line);
+}
+
+/* The first one, after what the card says */
+:not(details) + .drawer {
+  margin-block-start: 22px;
+}
+
+.drawer summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ink);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawer summary span {
+  flex: 1;
+}
+
+.drawer summary small {
+  color: var(--text-soft);
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.drawer summary svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  transition: rotate 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.drawer[open] summary svg {
+  rotate: 180deg;
+}
+
+.drawer summary:hover svg {
+  color: var(--text);
+}
+
+.inside {
+  padding-block: 2px 20px;
+}

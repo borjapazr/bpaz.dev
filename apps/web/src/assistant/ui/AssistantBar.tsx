@@ -1,4 +1,4 @@
-import { type Action, type Page, pageSchema, toInternalPath } from '@bpaz/contracts';
+import { type Action, type Locale, type Page, pageSchema } from '@bpaz/contracts';
 import { Link, type LinkProps, useLocation, useRouter } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
@@ -27,6 +27,7 @@ export function AssistantBar() {
   const { jen, navigation } = useSiteText();
   const page = usePage();
   const router = useRouter();
+  const wayBack = useWayBack(page, locale);
   const bar = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [aside, setAside] = useState<string | null>(null);
@@ -124,15 +125,17 @@ export function AssistantBar() {
         <PageLink icon="person" to="/$locale/about" params={{ locale }}>
           {navigation.about}
         </PageLink>
-        <BrushLink size="small" to="/$locale/world/{-$place}" params={wholeMap(locale)}>
-          <span className={styles['long']}>
-            {page === 'world' ? navigation.worldShort : navigation.world}
-          </span>
-          <span className={styles['short']}>
-            {navigation.worldShort}
-            <PenStroke />
-          </span>
-        </BrushLink>
+        {page === 'world' ? (
+          <BrushLink size="small" way="out" {...wayBack}>
+            <span className={styles['long']}>{navigation.back}</span>
+            <span className={styles['short']}>{navigation.backShort}</span>
+          </BrushLink>
+        ) : (
+          <BrushLink size="small" to="/$locale/world/{-$place}" params={wholeMap(locale)}>
+            <span className={styles['long']}>{navigation.world}</span>
+            <span className={styles['short']}>{navigation.worldShort}</span>
+          </BrushLink>
+        )}
       </nav>
       <output className={styles['aside']} hidden={aside === null}>
         {aside}
@@ -149,9 +152,29 @@ function isOnTheMap(action: Action): boolean {
   );
 }
 
+const website = {
+  home: '/$locale',
+  writing: '/$locale/writing',
+  about: '/$locale/about',
+  making: '/$locale/making',
+  privacy: '/$locale/privacy',
+} as const satisfies Record<Exclude<Page, 'world'>, LinkProps['to']>;
+
+/** The page of the website where they were before the map, in the language that they speak now. */
+function useWayBack(page: Page, locale: Locale): Pick<LinkProps, 'to' | 'params'> {
+  const slug = useLocation().pathname.split('/')[3];
+  const [last, setLast] = useState<{ page: keyof typeof website; slug?: string | undefined }>({
+    page: 'home',
+  });
+  if (page !== 'world' && (page !== last.page || slug !== last.slug)) setLast({ page, slug });
+  return last.page === 'writing' && last.slug !== undefined
+    ? { to: '/$locale/writing/$slug', params: { locale, slug: last.slug } }
+    : { to: website[last.page], params: { locale } };
+}
+
 function usePage(): Page {
   const { pathname } = useLocation();
-  return pageSchema.catch('home').parse(toInternalPath(pathname).split('/')[2]);
+  return pageSchema.catch('home').parse(pathname.split('/')[2]);
 }
 
 interface PageLinkProps extends Pick<LinkProps, 'to' | 'params' | 'activeOptions'> {

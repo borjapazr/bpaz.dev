@@ -11,7 +11,7 @@ export function tourOf(stops: readonly PlaceId[]): readonly PlaceId[] | null {
 
 /**
  * The guided visit is always the same, so its address only says that somebody is on it, and the
- * place says at which stop: `/es/mundo/vigo?tour=guided`. At the end there is no place.
+ * place says at which stop: `/es/world/vigo?tour=guided`. At the end there is no place.
  */
 export const guidedTour = 'guided';
 export const finishedTour = 'finished';

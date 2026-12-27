@@ -100,8 +100,8 @@ export const followUps: readonly EvalQuestion[] = [
     ...es('¿Y qué estudió allí?', from('place:vigo', 'stage:Universidade de Vigo')),
     history: inVigo,
   },
-  { ...es('¿Qué es esto?', from('place:horreo')), path: '/es/mundo/horreo' },
-  { ...gl('Que é isto?', from('place:antenna')), path: '/gl/mundo/antenna' },
+  { ...es('¿Qué es esto?', from('place:horreo')), path: '/es/world/horreo' },
+  { ...gl('Que é isto?', from('place:antenna')), path: '/gl/world/antenna' },
   { ...en('Tell me more about this place', from('place:lp45')), path: '/en/world/lp45' },
 ];
 

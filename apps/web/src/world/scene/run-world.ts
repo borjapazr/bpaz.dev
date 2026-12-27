@@ -299,6 +299,10 @@ export function runWorld({
     canvas,
     start: viewFor(goal),
     calm,
+    middle: () => ({
+      x: (canvas.clientWidth - covered.right) / 2,
+      y: (canvas.clientHeight - covered.bottom + covered.top) / 2,
+    }),
     onPress: (x, y) => {
       const found = pointing.find(x, y);
       if (!found) return;
@@ -348,6 +352,9 @@ export function runWorld({
     free: () => ({
       right: canvas.clientWidth - covered.right,
       bottom: canvas.clientHeight - covered.bottom,
+      controls: isTall()
+        ? { left: canvas.clientWidth - 160, right: canvas.clientWidth, bottom: 150 }
+        : { left: 0, right: 230, bottom: 280 },
     }),
     onPlate,
   });
@@ -691,6 +698,14 @@ export function runWorld({
       helm.flyTo(viewFor(undefined));
     },
     cover(next) {
+      if (helm.isInHand && !entrance) {
+        // The card folds because somebody is dragging the map: it must not slip from their finger
+        helm.steady(() => {
+          covered = next;
+          centre();
+        });
+        return;
+      }
       const isWatchingAll = !isAtPlace && helm.isStill && isSameView(helm.view, viewFor(undefined));
       covered = next;
       centre();

@@ -60,6 +60,9 @@ export interface SiteText {
     readonly world: string;
     /** For the bar on a phone. */
     readonly worldShort: string;
+    /** Out of the world, to the page where they came from. */
+    readonly back: string;
+    readonly backShort: string;
     readonly language: string;
     readonly skip: string;
     readonly newTab: string;
@@ -157,15 +160,17 @@ export interface SiteText {
     readonly buoys: { readonly title: string; readonly waiting: string; readonly read: string };
     /** A stamp for each place, as on the Camino. */
     readonly credential: {
-      readonly title: (stamps: number, total: number) => string;
+      readonly title: string;
       readonly lead: string;
       readonly stamp: (name: string) => string;
       /** For the ones that nobody tells. */
       readonly hidden: string;
     };
+    /** How many of all: the stamps of the credential, the secrets of the notebook. */
+    readonly some: (count: number, total: number) => string;
     /** The notebook only appears when somebody has found the first one. */
     readonly secrets: {
-      readonly title: (found: number, total: number) => string;
+      readonly title: string;
       /** Jen says it after what she has to say about the secret itself. */
       readonly found: (found: number, total: number) => string;
     };

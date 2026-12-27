@@ -115,4 +115,4 @@ Es la parte del repositorio que más me gusta. Una selección:
 2. **Un límite que comprueba una máquina vale más que diez promesas.** El peso de la web, las vallas entre módulos y las fuentes de Jen tienen cada uno su prueba.
 3. **Lo que no está escrito se pierde.** Un agente empieza cada día de cero, y solo sabe lo que el repositorio le cuenta. Con las personas pasa algo parecido, pero se nota más tarde.
 
-El código está en [GitHub](https://github.com/borjapazr/bpaz.dev), con sus decisiones y sus errores. Y la puerta al resto está en [el mapa](/es/mundo).
+El código está en [GitHub](https://github.com/borjapazr/bpaz.dev), con sus decisiones y sus errores. Y la puerta al resto está en [el mapa](/es/world).

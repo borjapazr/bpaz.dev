@@ -19,7 +19,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Long words break phones.** One button in the bar pushed the whole page sideways at 360 px. Two journeys check that nothing scrolls sideways, and there is a short version of the text for phones.
 - **Something fixed at the bottom ends up on top of something else.** Jen covered the card of the world. She now has a perch in each layout. After moving anything fixed, look at the world on a phone, and at 810 px of height on a computer.
 - **A simple search needs a list of empty words.** Jen found nothing for a question about agents, because the words around it weighed as much as the one that mattered. Empty words are dropped in the three languages, and words of up to three letters have to match exactly.
-- **Names of the inside in English, addresses in each language.** One pair of functions, in `contracts`, translates them. No link writes a translated address by hand.
+- **Addresses are part of the code, so they are in English.** For a while each language had its own, `/es/quien-soy` and `/gl/quen-son`, with two functions in the middle of everything that wrote a link. They were right and nobody had asked for them. Without them there is one name for each page, and a language is changed by changing two letters.
 
 - **The router fills what you do not say.** An optional part of an address that is missing takes the value of the current page, so "the whole map", seen from Vigo, led to Vigo. `wholeMap` says it, and a journey presses it.
 - **A name that has to be explained is the wrong name.** The backend was called `guardian`, and Borja could not tell what it did or where Mastra was. It is `assistant` now, and everything of Mastra is in the folder of its documentation.
@@ -161,11 +161,23 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Things that share a space need turns.** At sea, a small reservation system ended all collisions.
 - **Never leave a transition half way.** If scrolling can stop anywhere, every point must look finished.
 
+## Fingers
+
+- **A map that slips from the finger looks stuck.** On a phone, dragging folded the card, and folding the card moved the map down half a screen, against the finger that went up. Each part was right by itself. Now what is touched is a point of the ground, and everything else works to keep it there.
+- **The first touch of the general view was a jump.** The view of the phone was farther than the limit of the zoom, so the first movement pulled it back. Every view that the site chooses has to fit in the limits that the visitor has: there is a test for it.
+- **A straight cut looks like a mistake in the margins.** The text of the cards ended against the border, half a line inside and half outside. The padding was there, but at the end of a text that nobody had reached. It fades out now.
+
+## Cards
+
+- **Folded is a state to design, not what is left.** The card of the map was a whole column, and folded it was the same column with its text taken away: a wide empty bar, which in the guided visit cut a button in half. Its height was a number that somebody had measured once. Now what it says decides how high it is.
+
 ## Words
 
 - **His own résumé knew more than we did.** For weeks his path was four lines, and in two public documents of his there were three stages of Plexus, a team of six, a table of courses and a template with more than five hundred stars. Before writing about somebody, read everything that they have already written about themselves, also the old versions.
 - **A fact in the wrong place says something else.** “The finance area of Inditex, tech lead of a team of six” was true, and inside the years of Plexus. Next to a first line that says Inditex, everybody read that he leads that team today. A client is not an employer: say who paid, and when it ended. And what he does now is only what he has published about it: a title and a date.
-- **One idea of light is enough.** The first waiting state of Jen had the footprints of a magpie. It was nice, and it was one more idea. The light that discovers things was already in the whole site: Borja asked for that one, and it needed no explanation.
+- **One idea is enough, and small.** The waiting state of Jen had the footprints of a magpie, then a circle of light behind the words, and it ended as a gust that only touches the letters. Each version took something away, and each one was better. Drawing four of them side by side took five minutes, and decided it.
+  ||||||| 04dd65a
+- **What gets lost on the way from the sketch.** In the sketches the drawing turned into the world dot by dot along the beam. The real website kept the beam and the circle, and left the dots behind, because the requirement told the result and not the way. Borja missed them in a minute. When something is liked, write down what makes it good.
 - **An instruction is a request, not a lock.** Jen turned down every errand we tried, only because her instructions asked for it, and each no cost the same as an answer. What must not happen is stopped by code: before the model when it is plain, and after it when only the model can tell. And count both mistakes: a guard that turns away good questions also passes the exam of the bad ones.
 - **Half a premise is still a premise.** The first article was going to say that many breaches are found thanks to models with no brakes. The sources said something else: flaws are found by the thousand with AI, but mostly by commercial models with their brakes on, and nobody knows how many breaches began with one. The article says that, and it is better for it. _Look for what contradicts the title before writing the text._
 - **Two summaries of the same page did not agree.** One said that Spain had 1,771 notifications in eleven months, and the other that those were the ones of November. The page said 8,861. A figure is read where it is, not where somebody tells it.

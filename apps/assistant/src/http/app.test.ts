@@ -8,7 +8,7 @@ import { createMcpDoor } from './mcp.ts';
 
 const answer: Answer = {
   text: 'Estudió en Vigo.',
-  citations: [{ id: 'place:vigo', title: 'Vigo', href: '/es/mundo/vigo' }],
+  citations: [{ id: 'place:vigo', title: 'Vigo', href: '/es/world/vigo' }],
   source: 'model',
 };
 
@@ -82,7 +82,7 @@ describe('AG-UI: the answer while it is written (AGT-02)', () => {
     ],
     context: [
       { description: 'locale', value: 'es' },
-      { description: 'page', value: '/es/mundo/vigo' },
+      { description: 'page', value: '/es/world/vigo' },
     ],
   };
 
@@ -118,7 +118,7 @@ describe('AG-UI: the answer while it is written (AGT-02)', () => {
       {
         question: '¿Y después?',
         locale: 'es',
-        path: '/es/mundo/vigo',
+        path: '/es/world/vigo',
         history: [{ question: '¿Qué hizo en Vigo?', answer: 'Estudió.' }],
       },
       'local',
@@ -166,7 +166,7 @@ describe('MCP: the site for the agents of others (AGT-03)', () => {
       arguments: { query: 'furancho', language: 'es' },
     });
     expect(result['structuredContent']).toMatchObject({
-      results: [{ title: 'El furancho', url: 'https://bpaz.dev/es/mundo/furancho' }],
+      results: [{ title: 'El furancho', url: 'https://bpaz.dev/es/world/furancho' }],
     });
   });
 
@@ -187,7 +187,7 @@ describe('MCP: the site for the agents of others (AGT-03)', () => {
     });
     expect(result['structuredContent']).toEqual({
       answer: answer.text,
-      sources: [{ title: 'Vigo', url: 'https://bpaz.dev/es/mundo/vigo' }],
+      sources: [{ title: 'Vigo', url: 'https://bpaz.dev/es/world/vigo' }],
     });
     expect(asked).toHaveBeenCalledWith(expect.objectContaining({ locale: 'en' }), 'local');
   });

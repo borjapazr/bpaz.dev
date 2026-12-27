@@ -27,7 +27,7 @@ Details in [Assistant](../../architecture/assistant.md).
 | AST-15 | She offers what to ask next, and what she offers can be answered                                                                                | At most two                                                                                    | Could    | [P]  | –          |
 | AST-16 | On the map she steps aside, so that she does not cover the place she has taken you to                                                           | Computer and phone                                                                             | Must     | [P]  | –          |
 | AST-17 | She only talks about Borja and this site. Code, homework, translations, general knowledge or being somebody else are turned down, on every door | The plain ones never reach the model. For the rest, the code throws away what the model writes | Must     | [B]  | –          |
-| AST-18 | While the answer comes, the light of the lighthouse goes over what she is doing, and each pass finds something else                             | What she is really looking for goes first. Still with reduced motion                           | Should   | [B]  | –          |
+| AST-18 | While the answer comes, a gust of light goes over the letters of what she is doing, and with each pass it is something else                     | What she is really looking for goes first. Still with reduced motion                           | Should   | [B]  | –          |
 
 ## Other agents
 

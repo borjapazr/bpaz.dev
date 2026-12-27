@@ -12,7 +12,7 @@ How each page, transition and gesture behaves. The last sketch, v19, is the refe
    On a phone the name takes one line and the drawing gets a window of its own between the texts. Touching it moves the light.
 
 1. **A drawing that draws itself.** Thin blue lines on white paper, stroke by stroke, starting at the lighthouse. About three seconds. While it draws, the 3D gets ready behind it. When it is ready it takes over in the same place, so nobody notices.
-2. **The light of the lighthouse.** The beam follows the cursor. **The circle where it lands becomes the real world**: coloured, with cars and wind. On the way there it is just light, warm and see-through, over the drawing: the closer to the lighthouse, the less world. Beam and circle are one single shape. With no mouse, or when idle, it wanders from place to place.
+2. **The light of the lighthouse.** The beam follows the cursor. **The circle where it lands becomes the real world**: coloured, with cars and wind. On the way there the drawing turns into it dot by dot: next to the lantern there is only warm light, and each step has more world. The dots belong to the paper, so they open and close where they are when the light goes by. It only visits what no text covers, and it goes out while two sections change places. Beam and circle are one single shape. With no mouse, or when idle, it wanders from place to place.
 3. **The title is traced and then filled**, like someone marking stone. Then the text comes in.
 4. **One main button**, "Enter my world": an irregular brush stroke with a window onto the coloured map. The button in the bar is the same thing, smaller.
 
@@ -239,7 +239,7 @@ The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and w
 | The trasno, the goblin of the houses of Galicia. He waits in a corner of Frades and changes places when nobody looks          | Every night               |
 | An old code from a game of 1986, typed on the map. There are fireworks                                                        | With a keyboard           |
 
-**The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/mundo?open=parchment`.
+**The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/world?open=parchment`.
 
 - **Riddles in sight, and the answer on the back of each one**: where it is, when it comes out and what to do. Whoever only wants a clue does not find out more than that. One line turns them all over.
 - **It takes there, and what hides comes out.** Whoever goes to see the whale does not wait for its turn: `?secret=whale` calls it, with the hour and the sky that it needs, and if it leaves before anybody presses it, it comes back.

@@ -1,11 +1,9 @@
-import { toInternalPath, toPublicPath } from '@bpaz/contracts';
 import { createRouter } from '@tanstack/react-router';
 
 import { routeTree } from './routeTree.gen.ts';
 import { NotFound } from './shared/ui/NotFound.tsx';
 
-const isWorld = ({ pathname }: { readonly pathname: string }) =>
-  toInternalPath(pathname).split('/')[2] === 'world';
+const isWorld = ({ pathname }: { readonly pathname: string }) => pathname.split('/')[2] === 'world';
 
 export function getRouter() {
   return createRouter({
@@ -18,16 +16,6 @@ export function getRouter() {
       types: ({ fromLocation, toLocation }) => {
         if (!fromLocation || isWorld(fromLocation) === isWorld(toLocation)) return false;
         return [isWorld(toLocation) ? 'into-the-world' : 'out-of-the-world'];
-      },
-    },
-    rewrite: {
-      input: ({ url }) => {
-        url.pathname = toInternalPath(url.pathname);
-        return url;
-      },
-      output: ({ url }) => {
-        url.pathname = toPublicPath(url.pathname);
-        return url;
       },
     },
   });

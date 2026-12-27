@@ -1,5 +1,6 @@
 .card {
-  --folded: 66px;
+  /* From the edge to the text, for whoever is inside */
+  --side: 24px;
 
   position: fixed;
   inset: 20px 20px auto auto;
@@ -7,13 +8,16 @@
   display: flex;
   flex-direction: column;
   width: min(384px, 34vw);
-  height: calc(100svh - var(--bar-room) - 42px);
-  overflow: hidden;
+  max-height: calc(100svh - var(--bar-room) - 42px);
+  /* Not hidden: something inside could still scroll it, and its title would go */
+  overflow: clip;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 10px;
+  border-radius: 12px;
+  /* It is as high as what it says, and folds from there. A browser that cannot, does it at once */
+  interpolate-size: allow-keywords;
   transition:
-    height 0.42s cubic-bezier(0.3, 0.9, 0.3, 1),
+    width 0.42s cubic-bezier(0.3, 0.9, 0.3, 1),
     opacity 0.5s,
     transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1),
     visibility 0.5s;
@@ -26,22 +30,9 @@
   transform: translate(24px, 0);
 }
 
-.card[data-folded='true'] {
-  height: var(--folded);
-}
-
-.card[data-folded='true'][data-footer='true'] {
-  height: calc(var(--folded) + 58px);
-}
-
-/* In the guided visit there is little to read and a lot to look at */
-.card[data-short='true'] {
-  height: auto;
-  max-height: calc(100svh - var(--bar-room) - 42px);
-}
-
-.card[data-short='true'][data-folded='true'] .body {
-  display: none;
+/* Folded it is a tag with its name, like the menu of the other side. With a visit under it, it stays */
+.card[data-folded='true']:not([data-footer='true']) {
+  width: fit-content;
 }
 
 .card header {
@@ -49,8 +40,9 @@
   flex: none;
   gap: 12px;
   align-items: center;
-  min-height: calc(var(--folded) - 4px);
-  padding: 14px 12px 12px 24px;
+  position: relative;
+  padding: 14px 12px 4px var(--side);
+  transition: padding 0.3s;
 }
 
 .card h1 {
@@ -61,16 +53,28 @@
 }
 
 .card[data-folded='true'] h1 {
-  /* Room for the letters that hang */
-  padding-block-end: 0.2em;
-  margin-block-end: -0.2em;
-  overflow: hidden;
-  font-size: 24px;
+  font-size: 21px;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-.card header button {
+.card[data-folded='true'] header {
+  gap: 4px;
+  padding: 1px 4px 2px 18px;
+}
+
+/* The whole tag answers to the mouse, so its arrow does not */
+.card[data-folded='true']:not([data-footer='true']) header button:hover {
+  background: none;
+}
+
+/* All of the tag opens it, and not only its arrow */
+.card[data-folded='true'] header button::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.card header > :is(a, button) {
   display: grid;
   flex: none;
   place-items: center;
@@ -83,28 +87,50 @@
   border-radius: 8px;
 }
 
-.card header button:hover {
+.card header > :is(a, button):hover {
   background: var(--line);
 }
 
+/* Its arrow is in line with the text, and what is pressed is wider */
+.card header > a {
+  margin-inline: -10px -4px;
+}
+
 /* It points to where the card is going */
-.card header svg {
+.card header button svg {
   rotate: 180deg;
   transition: rotate 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
-.card[data-folded='true'] header svg {
+.card[data-folded='true'] header button svg {
   rotate: 0deg;
 }
 
 .body {
-  flex: 1;
+  flex: 0 1 auto;
+  /* The text is never what decides how wide the card is */
+  contain: inline-size;
+  height: auto;
   min-height: 0;
-  padding: 4px 24px 20px;
+  padding: 12px 24px 30px;
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* What does not fit fades out instead of being cut. The padding is for the first and the last line */
+  mask: linear-gradient(transparent, #000 12px calc(100% - 30px), transparent);
+  transition:
+    height 0.42s cubic-bezier(0.3, 0.9, 0.3, 1),
+    padding 0.42s,
+    opacity 0.25s,
+    visibility 0.42s;
+  animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card[data-folded='true'] .body {
+  height: 0;
+  padding-block: 0;
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* A menu, or the years of a stage */
@@ -125,13 +151,6 @@
   margin: 0;
 }
 
-/* What is on the other side of a link */
-.body li > span {
-  display: block;
-  color: var(--text-soft);
-  font-size: 0.94em;
-}
-
 @keyframes arrive {
   from {
     opacity: 0;
@@ -141,17 +160,13 @@
 
 @media (width <= 760px) {
   .card {
-    --folded: 62px;
+    --side: 20px;
 
     inset: auto 10px calc(var(--bar-room) + 8px);
-    width: auto;
-    height: var(--card-height);
+    width: calc(100% - 20px);
+    max-height: var(--card-height);
+    margin-inline: auto;
     border-radius: 14px;
-  }
-
-  .card[data-short='true'] {
-    height: auto;
-    max-height: min(var(--card-height), 58svh);
   }
 
   :global(html[data-entrance='playing']) .card {
@@ -159,9 +174,12 @@
   }
 
   .card header {
-    position: relative;
-    padding: 14px 8px 8px 20px;
+    padding: 14px 8px 0 var(--side);
     touch-action: none;
+  }
+
+  .card[data-folded='true'] header {
+    padding: 8px 4px 0 18px;
   }
 
   /* The mark of everything that can be pulled with a finger */
@@ -180,16 +198,17 @@
     font-size: 28px;
   }
 
-  .card header svg {
+  .card header button svg {
     rotate: 0deg;
   }
 
-  .card[data-folded='true'] header svg {
+  .card[data-folded='true'] header button svg {
     rotate: 180deg;
   }
 
   .body {
-    padding: 2px 20px 16px;
+    padding: 10px 20px 26px;
+    mask-image: linear-gradient(transparent, #000 10px calc(100% - 26px), transparent);
   }
 }
 
@@ -197,6 +216,6 @@
   .card {
     inset: 8px 8px auto auto;
     width: min(340px, 44vw);
-    height: calc(100svh - var(--bar-room) - 12px);
+    max-height: calc(100svh - var(--bar-room) - 12px);
   }
 }

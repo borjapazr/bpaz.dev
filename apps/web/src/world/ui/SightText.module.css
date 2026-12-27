@@ -1,0 +1,15 @@
+/* Each one is already underlined: it needs no bullet to be a list */
+.links {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+/* What is on the other side of a link */
+.links span:not([class]) {
+  display: block;
+  color: var(--text-soft);
+  font-size: 0.94em;
+}

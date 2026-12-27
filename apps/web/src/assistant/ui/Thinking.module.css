@@ -1,73 +1,51 @@
-/* Where the light is, from one side of the phrase to the other */
-@property --beam {
-  inherits: true;
-  initial-value: 50%;
+/* Where the gust is, from one side of the phrase to the other */
+@property --gust {
+  inherits: false;
+  initial-value: -40%;
   syntax: '<percentage>';
 }
 
-.light {
-  position: relative;
-  isolation: isolate;
+/* The light of the lighthouse goes by, and only the letters know: nothing else is on the screen */
+.phrase {
+  /* The yellow of the site cannot be read on white paper */
+  --warm: #a87400;
+
   width: fit-content;
-  animation:
-    sweep 2.4s cubic-bezier(0.4, 0.1, 0.6, 0.9) infinite,
-    appear 0.4s both;
-}
-
-/* What it leaves on the paper, under the words */
-.light::before {
-  position: absolute;
-  inset: 50% auto auto var(--beam);
-  z-index: -1;
-  width: 168px;
-  height: 56px;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--sun) 58%, transparent),
-    color-mix(in srgb, var(--sun) 22%, transparent) 55%,
-    transparent
-  );
-  content: '';
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  animation: shine 2.4s infinite;
-}
-
-/* Soft ink, and full ink where the light falls */
-.light p {
   margin: 0;
   color: transparent;
   background:
-    radial-gradient(circle 74px at var(--beam) 50%, var(--ink) 35%, transparent),
+    linear-gradient(
+      100deg,
+      transparent calc(var(--gust) - 24%),
+      var(--warm) var(--gust),
+      transparent calc(var(--gust) + 20%)
+    ),
     linear-gradient(var(--text-soft), var(--text-soft));
   background-clip: text;
+  animation:
+    gust 2.6s cubic-bezier(0.45, 0.1, 0.45, 0.95) infinite,
+    appear 0.35s both;
 }
 
-@keyframes sweep {
-  from {
-    --beam: -45%;
+:global(html[data-theme='dark']) .phrase {
+  --warm: #ffd95e;
+}
+
+/* It passes, and then it rests: the phrase changes while there is no light */
+@keyframes gust {
+  0%,
+  12% {
+    --gust: -40%;
   }
 
-  to {
-    --beam: 145%;
+  78%,
+  100% {
+    --gust: 140%;
   }
 }
 
 @keyframes appear {
   from {
     opacity: 0;
-  }
-}
-
-/* It is out when the phrase changes, so nothing jumps */
-@keyframes shine {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  18%,
-  78% {
-    opacity: 1;
   }
 }

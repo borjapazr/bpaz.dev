@@ -12,6 +12,8 @@ import { dayOfTheYear } from '../domain/year.ts';
 import { PlaceStamp } from './PlaceStamp.tsx';
 import type { Sight } from './sight.ts';
 
+import styles from './SightText.module.css';
+
 export function titleOf(sight: Sight, locale: Locale): string {
   switch (sight.kind) {
     case 'place':
@@ -54,7 +56,7 @@ export function PlaceText({ place }: Readonly<{ place: PlaceId }>) {
       ))}
       {place === 'cornfield' ? <FieldToday /> : null}
       {links ? (
-        <ul>
+        <ul className={styles['links']}>
           {links.map((link) => (
             <li key={link.href}>
               <ExternalLink href={link.href}>{link.label}</ExternalLink>

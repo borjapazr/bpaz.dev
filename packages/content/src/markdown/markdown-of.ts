@@ -5,8 +5,6 @@ import {
   placeIds,
   secretIds,
   placeIdSchema,
-  toInternalPath,
-  toPublicPath,
 } from '@bpaz/contracts';
 
 import { articleSources } from '../../generated/article-sources.ts';
@@ -21,7 +19,7 @@ import { siteTexts } from '../site/index.ts';
 
 const origin = 'https://bpaz.dev';
 const link = (title: string, href: string) => `[${title}](${href})`;
-const page = (locale: Locale, path: string) => origin + toPublicPath(`/${locale}${path}`);
+const page = (locale: Locale, path: string) => origin + `/${locale}${path}`;
 const lines = (...parts: readonly (string | false | undefined)[]) =>
   `${parts.filter((part) => typeof part === 'string').join('\n\n')}\n`;
 const list = (items: readonly string[]) => items.map((item) => `- ${item}`).join('\n');
@@ -169,7 +167,7 @@ function place(locale: Locale, name: string): string | null {
 
 /** Any page of the site as Markdown, from its address. Null when there is no such page. */
 export function markdownOf(address: string, options: LibraryOptions): string | null {
-  const [, locale, section, name, ...rest] = toInternalPath(address.replace(/\/$/, '')).split('/');
+  const [, locale, section, name, ...rest] = address.replace(/\/$/, '').split('/');
   if (!isLocale(locale) || rest.length > 0) return null;
   if (name !== undefined) {
     if (section === 'writing') return article(locale, name, options);

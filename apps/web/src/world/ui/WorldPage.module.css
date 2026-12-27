@@ -82,17 +82,6 @@
 }
 
 .places {
-  margin-block-start: 26px;
-  padding-block-start: 18px;
-  border-block-start: 2px solid var(--line);
-}
-
-.places h2 {
-  margin-block-end: 12px;
-  font-size: 20px;
-}
-
-.places ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
