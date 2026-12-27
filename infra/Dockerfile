@@ -4,11 +4,12 @@
 # Two images from one file: `--target web` and `--target assistant`
 
 # --- Everything needed to build ---------------------------------------------------------------
-FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS build
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 DO_NOT_TRACK=1 TURBO_TELEMETRY_DISABLED=1
 WORKDIR /repo
-# An empty folder with the right owner, for the volume of the assistant
-RUN corepack enable && mkdir /data
+# Since Node 25, Corepack does not come with Node. It reads the version of pnpm from package.json.
+# And an empty folder with the right owner, for the volume of the assistant
+RUN npm install --global corepack@0.37.0 && corepack enable && mkdir /data
 
 # Packages are downloaded again only when the lockfile changes
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
@@ -18,7 +19,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile --offline --ignore-scripts && pnpm exec turbo run build
 
 # --- What runs: Node.js, without a shell or a package manager ---------------------------------
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe AS runtime
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS runtime
 LABEL org.opencontainers.image.source="https://github.com/borjapazr/bpaz.dev" \
       org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production
