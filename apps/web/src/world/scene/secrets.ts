@@ -51,6 +51,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringBrothers(isStill: boolean): Promise<Moving>;
   /** What some films left on the map. */
   bringWinks(isStill: boolean, onArrival: () => void): Moving;
+  /** Who is on the road: cars wait for them. */
+  onFoot(): readonly Point3[];
   /** What only happens when it is dark. */
   bringNight(): Promise<Moving>;
   /** Somebody comes only to see this one: it does not make them wait. Null when they have gone. */
@@ -204,6 +206,7 @@ export function createSecrets({
       tellThem();
       return winks;
     },
+    onFoot: () => winks?.onFoot() ?? [],
     async bringNight() {
       const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);
       night = createNight(guests, cows, {

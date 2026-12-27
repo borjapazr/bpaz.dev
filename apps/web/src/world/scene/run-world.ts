@@ -405,6 +405,7 @@ export function runWorld({
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
     bringWinks: (isStill, onArrival) => secrets.bringWinks(isStill, onArrival),
     bringNight: () => secrets.bringNight(),
+    onFoot: () => secrets.onFoot(),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
     onArrival: paint,

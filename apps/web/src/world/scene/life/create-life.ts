@@ -1,5 +1,6 @@
 import type { Group } from 'three';
 
+import type { Point3 } from '../../domain/camera.ts';
 import { loadModel } from '../load-layer.ts';
 import { type Boats, createBoats } from './boats.ts';
 import { createGulls } from './gulls.ts';
@@ -20,7 +21,11 @@ export interface Life extends Moving {
  * Everything that moves on its own. It comes last, when the map is complete, and weighs as much as
  * a picture: without it the map is still, and that is all.
  */
-export async function createLife(turbinesLayer: Group | null): Promise<Life> {
+export async function createLife(
+  turbinesLayer: Group | null,
+  /** Who is on the road without a car. */
+  onFoot: () => readonly Point3[],
+): Promise<Life> {
   const [routes, vehicles, boats, people] = await Promise.all([
     loadRoutes(),
     loadModel('vehicles'),
@@ -28,7 +33,7 @@ export async function createLife(turbinesLayer: Group | null): Promise<Life> {
     loadModel('people'),
   ]);
   const fleet = createBoats(boats, routes);
-  const traffic = createTraffic(vehicles, routes);
+  const traffic = createTraffic(vehicles, routes, onFoot);
   const everything: readonly Moving[] = [
     traffic,
     fleet,

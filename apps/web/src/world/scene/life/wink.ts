@@ -5,6 +5,8 @@ import type { Moving } from './moving.ts';
 /** Something that some film left on the map. It waits for a press, and then it goes back to its place. */
 export interface Wink extends Moving {
   readonly toys: readonly Toy[];
+  /** Who of them is on the road, if anybody. */
+  onFoot?(): readonly Point3[];
 }
 
 export interface WinkOptions {
