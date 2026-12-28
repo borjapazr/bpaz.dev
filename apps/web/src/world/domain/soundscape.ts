@@ -182,7 +182,7 @@ const moments = {
 export type MomentId = keyof typeof moments;
 
 /** Music of the scenes that the camera follows. It is of nowhere on the map: it goes with who watches. */
-export type ScoreId = 'ride' | 'road' | 'galleon';
+export type ScoreId = 'ride' | 'road' | 'galleon' | 'eightyeight';
 /** Which one, and how many seconds of it have gone. */
 export interface Score {
   readonly id: ScoreId;

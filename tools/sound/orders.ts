@@ -432,6 +432,37 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
       },
     ],
   },
+  // A tractor that at eighty-eight is not there any more: `domain/life/tractor.ts` says when each thing happens
+  eightyeight: {
+    text: 'A tractor goes at eighty-eight',
+    seconds: 18.4,
+    close: 1,
+    loudness: -18,
+    // It ran as loud as it flew. Now it grows, holds its breath for an instant, and opens at eighty-eight. While nobody
+    // knows where it is it speaks low, and it comes back with the last chord
+    touch:
+      "volume='if(lt(t,4.2),0.3+0.45*t/4.2,if(lt(t,4.4),0.12,if(lt(t,10.6),1.35,if(lt(t,12.9),1.35-0.95*clip((t-10.6)/0.8,0,1),1.5))))':eval=frame,alimiter=limit=0.85:level=false",
+    music: [
+      {
+        text: '[The run] {snare drum and fast repeated strings that climb and climb, brass stabs} {a machine that goes faster and faster, up to one single point}',
+        seconds: 4.4,
+        styles: [...adventure, 'accelerating', 'urgent', 'snare drum', 'time travel'],
+        avoid: notOurs,
+      },
+      {
+        text: '[Eighty-eight] {a huge cymbal crash at once and a heroic fanfare in the trumpets and horns, wide and bright, in a lydian mode} {a theme of its own}',
+        seconds: 7,
+        styles: ['heroic fanfare', 'triumphant', 'full orchestra', 'exhilarating', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[Where is it] {everything stops: a clock that ticks, harp and celesta, a question} {and then one last bright chord of the whole orchestra: it is back}',
+        seconds: 7,
+        styles: ['playful', 'ticking clock', 'wonder', 'resolved', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
   // Two of them on a motorbike, at sunset
   road: {
     text: 'Two of them on a motorbike',

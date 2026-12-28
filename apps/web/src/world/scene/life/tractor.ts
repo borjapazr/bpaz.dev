@@ -20,6 +20,7 @@ import {
   flamePlace,
   flames,
   parkedTractor,
+  scoreTakes,
   tractorAt,
   tractorTakes,
 } from '../../domain/life/tractor.ts';
@@ -34,6 +35,8 @@ const size = 0.92;
 const remembers = 60;
 
 export interface Tractor extends Moving {
+  /** Seconds since it set off, or null if it is parked. */
+  readonly since: number | null;
   readonly toys: readonly Toy[];
 }
 
@@ -174,6 +177,9 @@ export function createTractor(
   show(0);
 
   return {
+    get since() {
+      return since < scoreTakes ? since : null;
+    },
     objects: [body, shade, fire.mesh, charge.mesh],
     toys: [
       roundToy(

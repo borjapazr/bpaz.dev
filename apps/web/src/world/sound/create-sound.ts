@@ -1,3 +1,5 @@
+import type { SecretId } from '@bpaz/contracts';
+
 import {
   type Heard,
   type Listener,
@@ -10,6 +12,7 @@ import {
   type SoundOfNow,
 } from '../domain/soundscape.ts';
 import { createBirds, createCows, createCrickets, createGulls } from './animals.ts';
+import { createMotifs } from './create-motifs.ts';
 import { moments } from './moments.ts';
 import { createNoises } from './noise.ts';
 import {
@@ -84,6 +87,8 @@ const nowAndThen = { salon: { moment: 'dryer', least: 14, most: 30 } } as const 
 const silence = 0.004;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
 const underMusic = 0.3;
+/** And while a secret says that it has been found, which is only a few notes. */
+const underMotif = 0.45;
 const givesWay = 0.4;
 
 interface Speaking {
@@ -102,6 +107,8 @@ export interface Sound {
   prepare(moment: MomentId): void;
   /** The music of what is being watched. Null when there is nothing to accompany. */
   accompany(score: Score | null): void;
+  /** Somebody has found a secret: a few notes that are only of that one. */
+  sing(secret: SecretId): void;
   /** Goes quiet little by little, and leaves nothing working. */
   stop(): void;
 }
@@ -119,6 +126,9 @@ export function createSound(context: AudioContext): Sound {
   const map = new GainNode(context);
   map.connect(out);
   const noises = createNoises(context);
+  const motifs = createMotifs(context, out);
+  /** Until when the last one is singing. Whoever presses ten times hears it once. */
+  let sings = 0;
   const speaking = new Map<SoundId, Speaking>();
   let recordings: Recordings | null = null;
   let playing: { readonly id: ScoreId; stop(): void } | null = null;
@@ -233,6 +243,16 @@ export function createSound(context: AudioContext): Sound {
       if (!recordings || score?.id === playing?.id) return;
       playing?.stop();
       playing = score && play(score);
+    },
+    sing(secret) {
+      const { currentTime } = context;
+      // The ones with a whole piece of music do not need it
+      if (playing || currentTime < sings) return;
+      const lasts = motifs.play(secret);
+      if (lasts === 0) return;
+      sings = currentTime + lasts;
+      map.gain.setTargetAtTime(underMotif, currentTime, 0.12);
+      map.gain.setTargetAtTime(1, sings, givesWay * 1.5);
     },
     stop() {
       out.gain.setTargetAtTime(0, context.currentTime, 0.18);

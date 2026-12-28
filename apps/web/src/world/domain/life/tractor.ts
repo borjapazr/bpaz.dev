@@ -22,9 +22,11 @@ export const straight = { x: 50, z: -7.5, radius: 11 } as const;
 /** Seconds: it shakes, it goes, nobody knows where it is, and it is back. */
 const shakes = 1.5;
 const runs = 2.9;
-const isAway = 11;
+const isAway = 8.5;
 const comesBack = 1.4;
 export const tractorTakes = shakes + runs + isAway + comesBack;
+/** Its music goes on for a while once it is back: `scores.eightyeight` in `tools/sound/orders.ts`. */
+export const scoreTakes = tractorTakes + 1.2;
 /** When it reaches eighty-eight. */
 export const eightyEight = shakes + runs;
 

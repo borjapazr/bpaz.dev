@@ -183,6 +183,10 @@
     "files": ["galleon-1.79ccce05.mp3"],
     "gain": 1
   },
+  "eightyeight": {
+    "files": ["eightyeight-1.023f1bdf.mp3"],
+    "gain": 1
+  },
   "road": {
     "files": ["road-1.ae00c404.mp3"],
     "gain": 1

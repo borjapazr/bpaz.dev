@@ -1,3 +1,5 @@
+import type { SecretId } from '@bpaz/contracts';
+
 import type { Point3 } from '../domain/camera.ts';
 import {
   hearOnce,
@@ -16,6 +18,8 @@ export interface Hearing {
   once(moment: MomentId, at: Point3, strength: number): void;
   /** Something is about to happen that only happens once: its sound comes before it. */
   prepare(...moments: readonly MomentId[]): void;
+  /** Somebody has found this secret. */
+  sing(secret: SecretId): void;
   stop(): void;
 }
 
@@ -87,6 +91,9 @@ export function startHearing(
     },
     prepare(...moments) {
       for (const moment of moments) sound?.prepare(moment);
+    },
+    sing(secret) {
+      sound?.sing(secret);
     },
     stop() {
       stopped = true;
