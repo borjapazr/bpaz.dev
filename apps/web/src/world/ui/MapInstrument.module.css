@@ -121,7 +121,7 @@
 .overview {
   inset: auto auto -9px -9px;
   background: var(--sun);
-  color: #0e2256;
+  color: var(--on-sun);
 }
 
 .overview svg {

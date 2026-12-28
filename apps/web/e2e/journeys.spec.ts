@@ -35,9 +35,31 @@ test('Jen finds things without any server behind (AST-08)', async ({ page }) => 
 test('Jen follows a plain order without asking any server (AST-04)', async ({ page }) => {
   await page.route('**/api/**', (route) => route.abort());
   await page.goto('/es');
-  await askJen(page, 'llévame a los escritos');
-  await expect(page).toHaveURL(/\/es\/writing$/);
-  await expect(page.getByText('Vamos allá: Escritos.').filter({ visible: true })).toBeVisible();
+  await askJen(page, 'llévame al hórreo');
+  // She offers it, and nobody goes into the map without pressing
+  const conversation = page.getByRole('dialog', { name: 'Jen, la urraca' });
+  await expect(conversation.getByText('Ahí lo tienes: El hórreo. Pulsa y te llevo.')).toBeVisible();
+  await expect(page).toHaveURL(/\/es$/);
+  await conversation.getByRole('button', { name: 'El hórreo En el mapa' }).click();
+  await expect(page).toHaveURL(/\/es\/world\/horreo$/);
+  // Whoever is already there is taken at once
+  await askJen(page, 'llévame a Vigo');
+  await expect(page).toHaveURL(/\/es\/world\/vigo$/);
+});
+
+test('what Jen thinks of is a button, and not a trip (AST-04)', async ({ page }) => {
+  await answerWith(page, {
+    text: 'Estudió en Vigo, en la escuela de Teleco.',
+    citations: [],
+    action: { type: 'go-to-place', place: 'teleco' },
+  });
+  await page.goto('/es/about');
+  await askJen(page, '¿qué se le daba bien de pequeño?');
+  const offer = page.getByRole('dialog').getByRole('button', { name: /En el mapa$/ });
+  await expect(offer).toBeVisible();
+  await expect(page).toHaveURL(/\/es\/about$/);
+  await offer.click();
+  await expect(page).toHaveURL(/\/es\/world\/teleco$/);
 });
 
 test('Jen suggests what to ask on each page, and Escape closes her (AST-12)', async ({ page }) => {
@@ -375,10 +397,12 @@ test('while she looks, Jen says what she is doing, and then answers (AST-18)', a
   await page.goto('/es');
   await askJen(page, '¿qué hizo en su primer trabajo?');
   const conversation = page.getByRole('dialog', { name: 'Jen, la urraca' });
-  await expect(conversation.getByText('Revuelvo en el nido…')).toBeVisible();
+  // Any of them: it is chance who says which
+  const phrase = conversation.getByRole('log').getByText(/…$/);
+  await expect(phrase).not.toHaveCount(0);
   answer();
   await expect(conversation.getByText('En Gradiant.')).toBeVisible();
-  await expect(conversation.getByText('Revuelvo en el nido…')).toHaveCount(0);
+  await expect(phrase).toHaveCount(0);
 });
 
 test('Jen remembers what was said, and it goes with the next question (AST-13)', async ({

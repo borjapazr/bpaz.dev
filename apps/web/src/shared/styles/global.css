@@ -11,6 +11,8 @@
   --text-soft: #46578c;
   --line: #15389b2e;
   --sun: #ffcd2e;
+  /* What is written over it, by day and by night */
+  --on-sun: #0e2256;
   --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --display: 'Piazzolla Variable', 'Bricolage Grotesque Variable', serif;
   /* What the bar takes from the bottom of the screen */
@@ -47,6 +49,12 @@ body {
   color: var(--text);
   font: 17px/1.55 var(--body);
   -webkit-text-size-adjust: 100%;
+}
+
+/* What is selected is under the light of the lighthouse, and not under the blue of each browser */
+::selection {
+  color: var(--on-sun);
+  background: var(--sun);
 }
 
 main {

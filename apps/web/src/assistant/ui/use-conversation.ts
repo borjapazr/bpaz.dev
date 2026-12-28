@@ -1,3 +1,4 @@
+import { orderIn, whereItLeads } from '@bpaz/content';
 import {
   type Action,
   type Answer,
@@ -13,6 +14,7 @@ import { mapRemote } from '../../shared/stage/map-remote.ts';
 import { setTheme } from '../../shared/theme/theme.ts';
 import { addressOfAction } from '../address-of-action.ts';
 import { askJen } from '../ask-jen.ts';
+import { isDoneByHerself } from '../by-herself.ts';
 import type { Mood } from './Magpie.tsx';
 
 export interface Message {
@@ -23,6 +25,8 @@ export interface Message {
   readonly surface?: Surface | undefined;
   /** What could be asked next. */
   readonly next?: readonly string[];
+  /** Where she can take them. Nothing moves until they press. */
+  readonly offers?: readonly Action[];
   /** She is still at it, and `text` is only what she is looking for, if it is known. */
   readonly isUnfinished?: boolean;
 }
@@ -42,6 +46,10 @@ function turnsIn(messages: readonly Message[]) {
     })
     .slice(-rememberedTurns);
 }
+
+/** A tour that is drawn has its own button. */
+const isDrawn = (action: Action, surface: Surface | undefined): boolean =>
+  action.type === 'start-tour' && surface?.createSurface.components[0].component === 'Tour';
 
 /** What has been said, and what Jen does about it. `onAction` gets what she did and what she said. */
 export function useConversation(onAction: (action: Action, said: string | null) => void) {
@@ -106,15 +114,23 @@ export function useConversation(onAction: (action: Action, said: string | null) 
         setMood('talking');
         change(answerId, { text: step.text });
       } else {
-        const { text, citations, surface, next = [], action, also = [] } = step.answer;
-        change(answerId, { text, citations, surface, next });
+        const { citations, surface, next = [], action, also = [] } = step.answer;
+        const situation = { pathname: path, isOrder: orderIn(question) !== null };
+        const all = action ? [action, ...also] : [];
+        const now = all.filter((one) => isDoneByHerself(one, situation));
+        const offers = all.filter((one) => !now.includes(one) && !isDrawn(one, surface));
+        // To an order of these words she answers "here we go", and she is not going yet
+        const [first] = offers;
+        const where = first && situation.isOrder ? whereItLeads(first, locale) : null;
+        const text = where === null ? step.answer.text : jen.offered(where);
+        change(answerId, { text, citations, surface, next, offers });
         setAnswering(false);
         setMood('talking');
         setTimeout(() => {
           setMood('calm');
         }, talkingTime(text));
-        if (action) void actInOrder([action, ...also], text);
-        return step.answer;
+        void actInOrder(now, text);
+        return { ...step.answer, text };
       }
     }
     return null;

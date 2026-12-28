@@ -266,6 +266,10 @@ export interface SiteText {
     /** What to ask her from each page. She can answer every one with no model. */
     readonly suggestions: Readonly<Record<Page, readonly string[]>>;
     readonly going: (where: string) => string;
+    /** The same, when it is somewhere else: she says it and a button takes them. */
+    readonly offered: (where: string) => string;
+    /** Under the name of what is not on this page, but on the map. */
+    readonly onTheMap: string;
     readonly done: string;
     readonly kinds: Readonly<Record<SourceKind, string>>;
     /** While she looks for something else. */
