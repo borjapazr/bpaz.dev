@@ -22,9 +22,14 @@ export function useBrowserTools(site: Site): void {
         leaving.signal,
       );
     }
-    // It is still changing: if it does not work, the page has to be the same as always
+    // It is still changing: if it does not work, the page has to be the same as always. What fails in an effect takes
+    // all of the page with it, and somebody with the newest browser would be left with nothing
     const offered = offer(host).catch(() => {});
-    (host.toolManager ?? host.modelContext)?.waitForToolsUntil(offered);
+    try {
+      (host.toolManager ?? host.modelContext)?.waitForToolsUntil?.(offered);
+    } catch {
+      // The tools are there all the same, a moment later
+    }
     return () => {
       leaving.abort();
     };

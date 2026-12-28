@@ -9,7 +9,9 @@
         "exec",
         "chrome-devtools-mcp",
         "--isolated",
-        "--no-usage-statistics"
+        "--no-usage-statistics",
+        "--categoryExperimentalWebmcp",
+        "--chromeArg=--enable-features=WebMCP"
       ]
     },
     "mastra": {
@@ -26,7 +28,10 @@
         "git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp",
         "blender-mcp"
       ],
-      "env": { "BLENDER_PATH": "/Applications/Blender.app/Contents/MacOS/Blender" }
+      "env": {
+        "BLENDER_PATH": "/Applications/Blender.app/Contents/MacOS/Blender",
+        "UV_DEFAULT_INDEX": "https://pypi.org/simple"
+      }
     }
   }
 }

@@ -531,6 +531,11 @@ export const site: SiteText = {
     text: 'Ni una baliza. O la dirección está mal escrita o la marea se llevó la página.',
     back: 'Volver al inicio',
   },
+  mishap: {
+    title: 'Se ha soltado un cabo',
+    text: 'Algo ha fallado en esta página, y no es culpa tuya. Al volver a cargarla casi siempre se arregla.',
+    again: 'Volver a cargar',
+  },
   footer: {
     find: 'Dónde encontrarme',
     feed: 'Los artículos, por RSS',

@@ -539,6 +539,11 @@ export const site: SiteText = {
     text: 'Not even a buoy. Either the address is wrong or the tide took the page.',
     back: 'Back to the start',
   },
+  mishap: {
+    title: 'A rope came loose',
+    text: 'Something has failed on this page, and it is not your fault. Loading it again almost always mends it.',
+    again: 'Load it again',
+  },
   footer: {
     find: 'Where to find me',
     feed: 'The articles, by RSS',

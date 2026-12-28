@@ -1,8 +1,13 @@
 /** What browsers have of `window.toolManager`, which has no types yet. */
 interface ToolManager {
   readonly registerTool: (tool: object, options: { signal: AbortSignal }) => Promise<void>;
-  readonly waitForToolsUntil: (offered: Promise<void>) => void;
+  /** Not in every version: Chrome 159 has the tools and does not have this. */
+  readonly waitForToolsUntil?: (offered: Promise<void>) => void;
 }
+
+/** What browsers really have, and not what the types of the last draft say. */
+type ModelContext = Pick<WebMCP.ModelContext, 'registerTool'> &
+  Partial<Pick<WebMCP.ModelContext, 'waitForToolsUntil'>>;
 
 declare global {
   interface Window {
@@ -16,7 +21,7 @@ declare global {
  */
 export interface ToolHost {
   readonly toolManager?: ToolManager;
-  readonly modelContext?: WebMCP.ModelContext;
+  readonly modelContext?: ModelContext;
 }
 
 /** Null in most browsers, which then do not even download the tools. */
