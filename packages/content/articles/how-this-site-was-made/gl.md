@@ -1,44 +1,52 @@
 ---
-title: Como se fixo esta web
-summary: Dezanove bosquexos, unha Galicia en 3D, unha pega que contesta e un axente que escribe código. As ferramentas, o repositorio por dentro e o que saíu mal.
-published: 2026-12-27
+title: Quería un blog e saíume Galicia
+summary: Dezanove bosquexos, un país en miniatura escrito en Python, unha pega que contesta e un tráiler. Como se fixo esta web, con que, e o que saíu mal polo camiño.
+published: 2026-12-28
 topic: web
 emblem: windows
 draft: true
 ---
 
-Eu quería un blog. O primeiro bosquexo era un faro que ía iluminando artigos na escuridade. Gustoume, e preguntei que había arredor. Desa pregunta saíu todo o demais: un mar, unha costa, unha catedral, unha señora que vende grelos e, xa postos, Galicia enteira.
+Eu quería un blog. Dos normais, cos seus artigos e o seu fondo branco.
+
+O primeiro bosquexo foi un faro que ía iluminando os textos na escuridade. Gustoume, e cometín o erro de preguntar que había arredor. Desa pregunta saíron un mar, unha costa, unha catedral, unha señora que vende grelos e, uns días máis tarde, un hórreo que se ergue e camiña.
+
+Esta é a historia de como se fixo, coas ferramentas, as contas e os fallos. Os fallos son o mellor.
 
 <figure><img src="/articles/how-this-site-was-made/home.avif" alt="O plano da portada, cun círculo de luz no que se ve o faro e a costa a toda cor" width="1400" height="875" loading="lazy" decoding="async"><figcaption>A portada. As liñas son o mapa debuxado e, onde cae a luz do faro, o mapa de verdade.</figcaption></figure>
 
 ## Dúas webs nunha
 
-A regra máis importante é do sexto bosquexo: aquí hai **dúas webs nunha**. A normal é rápida, lese sen JavaScript e pesa uns 240 KB por páxina. A outra é o mapa, e só se descarga se entras. Mentres les isto non chegou ao teu aparello nin un triángulo, e hai unha proba automática que o vixía.
+A decisión que o ordenou todo chegou no sexto bosquexo: aquí hai **dúas webs**. Unha é normal, ábrese ao momento e lese ata sen JavaScript. A outra é o mapa, e só se descarga se entras. Mentres les isto non chegou ao teu aparello nin un triángulo de Galicia, e hai unha proba automática que o vixía.
 
-A terra conta quen son e o mar, o que escribo. Cada baliza que aboia a carón do faro é un artigo. Este tamén ten a súa.
+Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e o mar, o que escribo. Cada baliza que aboia a carón do faro é un artigo. Este tamén ten a súa.
 
-## Dezanove bosquexos antes da primeira liña
+## Tirar dezanove webs ao lixo
 
-Antes de empezar houbo dezanove versións de proba, feitas á présa e para tirar. Eu contaba o que quería, moitas veces de viva voz. Claude debuxábao nunha páxina que se podía abrir e tocar, e eu dicía que estaba mal. Saíron 188 comentarios, todos co seu número.
+Antes de escribir a primeira liña houbo dezanove versións de proba, feitas á présa e pensadas para tirar. Eu contaba o que quería, moitas veces de viva voz. **Claude** convertíao nunha páxina que se podía abrir e tocar. Eu mirábaa e dicía que estaba mal.
 
-Tres costumes daqueles días aguantaron:
+Saíron 188 comentarios, cada un co seu número. Moitos son hoxe requisitos do proxecto.
 
-- **Ensinar en vez de explicar.** Cada decisión tomouse mirando algo que se movía.
-- **Apuntar tamén o que gusta.** Hai unha lista do que non se toca, e salvou máis cousas ca ningunha proba.
-- **Ningunha versión pode ser peor ca a anterior.** Cada bosquexo comparábase co de antes, efecto por efecto.
+Daqueles días quedaron tres costumes:
 
-## Quen escribe o código
+- **Discutir sobre algo que se move.** «Que a cámara vaia máis suave» non significa nada ata que hai unha cámara.
+- **Apuntar tamén o que gusta.** Hai unha lista do que non se toca: as letras do monte, a luz da portada, a cadela. Salvou máis cousas ca ningunha proba.
+- **Comparar sempre coa versión de antes.** Mellorar unha cousa e estragar dúas sen decatarse é facilísimo.
 
-A idea e as decisións son miñas. O código escríbeo un axente, **Claude Code**, e moitos dos textos nacen tamén aí e corríxense despois. Sería raro contar como se fixo isto e calar esa parte.
+## Entón, fíxoa unha IA?
 
-Traballar así cambia de sitio o esforzo. Escribir xa non é o caro: o caro é explicar ben o que queres e comprobar o que che dan. Por iso o repositorio está cheo de cousas que non son código:
+O código escríbeo un axente, **Claude Code**, e unha boa parte dos textos tamén nace aí e corríxese despois. A idea, as decisións e as teimas son miñas. Sería raro contar como se fixo isto e calar esa parte.
+
+Traballar así cambia de sitio o esforzo. Escribir código sae case de balde. O caro é saber que queres, explicalo sen deixar ocos e comprobar que che dan o que pediches. Aseméllase bastante a levar un equipo, coa diferenza de que este compañeiro empeza cada mañá sen lembrar nada.
+
+Por iso o repositorio está cheo de cousas que non son código:
 
 - **Un `AGENTS.md`** dunha páxina, coas ordes, onde vai cada cousa e o que non se fai nunca.
-- **Vinte e dúas decisións de arquitectura**, cos seus motivos e co que se descartou.
-- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Xa pasa de cen.
-- **Cambios pequenos.** Uns trinta, un detrás doutro, cada un coa súa explicación.
+- **Vinte e tres decisións de arquitectura**, cos seus motivos e co que se descartou.
+- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Vai camiño das douscentas, e é do primeiro que le o axente ao chegar.
+- **Cambios pequenos.** Máis de oitenta, un detrás doutro, cada un coa súa explicación.
 
-E como quen escribe é unha máquina, revísana outras: formato, regras, tipos, fronteiras entre módulos, código sen usar, datos privados e máis de seiscentas probas. Despois, un navegador de verdade percorre a web coma se fose unha visita, en ordenador, en móbil e co motor de Safari.
+E como quen escribe é unha máquina, vixíana outras. Hai máis de mil probas. Hai regras de formato, de tipos e de fronteiras entre módulos. Hai un garda que busca datos privados antes de cada cambio, porque o repositorio é público. Ao final, un navegador de verdade percorre a web coma se fose unha visita: en ordenador, en móbil e co motor de Safari.
 
 ## O repositorio por dentro
 
@@ -49,20 +57,18 @@ apps/
   web/          a web e o mapa: TanStack Start, React
   assistant/    Jen: Mastra e Hono
 packages/
-  contracts/    idiomas, sitios e accións de todos
+  contracts/    linguas, sitios e accións de todos
   content/      os textos, os artigos e o buscador
   map-data/     onde está cada sitio e como se mira
 art/            as pezas do mapa, para Blender
-tools/          prepara ficheiros, e non chega á web
+tools/          a rodaxe, os sons e as pezas
 infra/          Docker e Caddy
 docs/           produto, deseño, arquitectura e leccións
 ```
 
-Dentro de cada aplicación non hai un cartafol de compoñentes e outro de servizos, senón **rebandas verticais**: `home`, `writing`, `world`, `assistant`. Todo o dunha cousa está xunto, e ningunha rebanda pode importar outra. O dominio, ademais, non depende de nada de fóra. Non é unha recomendación: se alguén salta o valo, a comprobación falla.
+Os cartafoles chámanse como o que pode facer unha visita: `home`, `writing`, `world`, `assistant`. Todo o dunha cousa vive xunto, e ningunha pode importar outra. Se alguén salta o valado, a comprobación falla e non se discute máis.
 
-E hai unha idea que sostén o resto: **cada acción defínese unha soa vez**. Ir a un sitio, abrir un artigo ou poñer o mapa de noite son a mesma peza para un botón, para un enderezo, para Jen e para o axente doutra persoa. Por iso todo o que ela pode facer pódelo facer ti co rato.
-
-## As ferramentas
+Hai unha idea que sostén o resto: **cada acción defínese unha soa vez**. Ir a un sitio, abrir un artigo ou poñer o mapa de noite é a mesma peza para un botón, para un enderezo, para a asistente e para o axente que teñas ti no teu navegador.
 
 | Para que                | Con que                                            |
 | ----------------------- | -------------------------------------------------- |
@@ -70,49 +76,76 @@ E hai unha idea que sostén o resto: **cada acción defínese unha soa vez**. Ir
 | O mapa                  | Three.js, con sombreadores propios                 |
 | As pezas e a luz        | Blender, manexado con Python                       |
 | Jen                     | Mastra, sobre un servidor de Hono e SQLite         |
+| O son e a música        | ElevenLabs                                         |
+| O tráiler               | Un plató propio, Bloodshot e FFmpeg                |
 | As probas               | Vitest e Playwright                                |
 | A orde                  | Oxlint, Oxfmt, lefthook, knip e dependency-cruiser |
 | Que todos teñan o mesmo | mise e pnpm                                        |
 | Publicala               | Docker, Caddy e GitHub Actions                     |
 
-Dúas teimas que recomendo. Todas as ferramentas saen dun só ficheiro, así que un ordenador novo está listo cunha orde. E ningunha versión se instala ata que leva sete días publicada: en maio de 2026 alguén coou código malicioso en 42 paquetes de TanStack, e retiráronse en cuestión de horas. Ás veces a mellor defensa é chegar tarde.
+Dúas teimas que recomendo. Todas as ferramentas saen dun só ficheiro, así que un ordenador novo está listo cunha orde. E ningunha versión se instala ata que leva sete días publicada: en maio de 2026 alguén coou código malicioso en 42 paquetes de TanStack, e retiráronse en cuestión de horas. Chegar unha semana tarde, ás veces, é a mellor defensa.
 
-## Un país feito de datos abertos
+## Un país escrito en Python
 
 A costa, os ríos, o relevo e as estradas saen de OpenStreetMap e Terrain Tiles. As distancias fan trampa para que caiba todo. Os rumbos, non.
 
-As pezas son programas. O peirao, a cova ou Copita, que é unha cadela, escríbense en Python e Blender constrúeos, así que Git ensina que cambiou nunha pedra igual ca nunha función. Blender calcula tamén a luz: canto ceo ve cada recanto de Galicia. Iso viaxa gardado en cada punto, e a web só ten que multiplicar.
+Ninguén modelou nada co rato. Cada peza é un programa: o peirao, a cova, a catedral ou Copita, que é unha cadela. Escríbense en Python e Blender constrúeas, así que Git ensina que cambiou nunha pedra igual que o ensina nunha función.
 
-<figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago de noite, coa catedral iluminada, a praza e un edificio con letras verdes" width="1400" height="788" loading="lazy" decoding="async"><figcaption>De noite, cada farol e cada ventá alumean o que teñen diante. Calcúlase unha vez e cabe nunha imaxe de 15 KB.</figcaption></figure>
+Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a 4,2 ao refacelo con esa idea.
 
-Esa é case toda a receita para que vaia rápido: **facer antes, e unha soa vez, todo o que non depende de quen mira**. Non hai efectos sobre a imaxe nin segundas pasadas. No bosquexo, un fotograma de noite pasou de 27 milisegundos a 4,2 cando se refixo con esa idea. O mapa chega por capas, e con 1,5 MB xa se pode pasear mentres o resto vai aterrando.
+<figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago de noite, coa catedral iluminada, a praza e un edificio con letras verdes" width="1400" height="788" loading="lazy" decoding="async"><figcaption>De noite, cada farol e cada ventá alumean o que teñen diante. Calcúlase unha vez e cabe nunha imaxe de 15 KB.</figcaption></figure>
 
-## Un debuxo feito de mapa
-
-O plano da portada non é unha ilustración á parte. Son once mil trazos sacados das arestas do propio mapa, desde a mesma cámara, en 79 KB. Por iso, cando pasa a luz do faro, a cor cae xusto enriba das liñas.
+O plano da portada sae do mesmo sitio. Son miles de trazos sacados das arestas do propio mapa, vistas desde a mesma cámara. Por iso, cando pasa a luz do faro, a cor cae xusto enriba das liñas.
 
 ## Unha pega que ensina as súas fontes
 
-Jen é unha pega porque as pegas gardan o que brilla. Por dentro é unha axente feita con Mastra, e ten unha norma que non se lle pide por favor, senón que comproba o código: se non nomea unha fonte que de verdade lle desen, a súa resposta non sae. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de sempre.
+As pegas gardan o que brilla. Jen garda o que escribín, e pódesllo preguntar.
 
-Os axentes dos demais tamén son benvidos. Cada páxina ten a súa versión en Markdown, e pódese preguntar por MCP e por A2A.
+Por dentro é unha axente feita con Mastra. Ten unha norma que non se lle pide por favor, porque un modelo pode non facer caso: se non nomea unha fonte que de verdade lle desen, o código non deixa saír a súa resposta. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de toda a vida.
+
+Tamén ten mans. Dislle «lévame a Santiago e ponlle a noite» e move o mapa. Pídeslle unha pista e ensínache onde mirar.
+
+## Escribir para quen non ten ollos
+
+Nesta web entran persoas, buscadores e, cada vez máis, axentes que len en nome de alguén. Aos tres válelles o mesmo: que cada páxina diga que é.
+
+Cada unha ten o seu título, a súa descrición, a súa imaxe para compartir e os seus datos ordenados segundo schema.org, nas tres linguas e ligadas entre si. Todas están escritas de antemán, así que chegan enteiras. E se a un enderezo lle engades `.md`, recíbelo en texto limpo, sen debuxos.
+
+Para os axentes hai unha porta máis, **WebMCP**. É unha proposta recente para que unha páxina lle diga ao navegador que sabe facer. Se o teu a entende, o teu asistente pode buscar aquí, abrir un artigo ou pasear polo mapa sen ir adiviñando onde está cada botón. Son as mesmas accións que usa Jen, e as mesmas que usas ti co rato.
+
+## O tráiler
+
+Co mapa case rematado, tocaba ensinalo. Coma os videoxogos grandes: un silencio, un golpe e un corte en cada compás.
+
+<figure><a href="/gl/making"><img src="/articles/how-this-site-was-made/trailer.avif" alt="Catro amigos cruzan en bici por diante da lúa chea, cunha pega voando diante" width="1400" height="788" loading="lazy" decoding="async"></a><figcaption>Un fotograma do tráiler. Está enteiro na páxina que conta como está feita a web.</figcaption></figure>
+
+Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina, coloca unha cámara coa súa lente e o seu pulso, e saca os fotogramas dun en un. Cada un mestura doce instantes, para que o movemento se vexa coma no cine. O guión é un ficheiro de TypeScript con medio cento de planos, e móntao **Bloodshot**, un estudio de vídeo que se manexa con código.
+
+A música compúxoa un modelo de ElevenLabs a partir dunha partitura escrita con palabras: aquí unha guitarra soa, aquí entran todos, aquí que respire. Tocaba ben e entraba tarde. A banda chegaba no segundo 15 e o golpe da película está no 10,5, así que outro programa busca os compases, córtaos e recolócaos para que todo caia no seu sitio.
+
+Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura. Están pedidos un a un, coa súa duración e o seu volume.
+
+E mirar a web fotograma a fotograma serviu para algo máis ca presumir. Ao rodar a portada apareceu un pestanexo dunha soa imaxe que levaba días aí: o debuxo borrábase e volvíase pintar cada vez que cambiaba a altura da páxina. A simple vista era unha molestia sen nome. Na película era un fotograma en branco.
 
 ## O que saíu mal
 
-É a parte do repositorio que máis me gusta. Unha selección:
+Unha selección. O caderno enteiro está no repositorio.
 
-- **O campus de Inditex estivo xirado noventa graos** durante varias versións. Ninguén o viu ata poñelo ao lado do plano de verdade.
+- **O campus de Inditex estivo xirado noventa graos** durante varias versións. Ninguén o viu ata poñelo a carón do plano de verdade.
 - **O servidor non usaba as páxinas que tiña preparadas.** Eran setenta e cinco, feitas con todo o coidado. Volvíaas debuxar en cada visita, e desde fóra parecía que todo ía ben.
-- **Copita corría coas patas descolocadas.** Un día enteiro. Ía demasiado á présa para que alguén o notase.
-- **O Nautilus non saía case nunca.** Compartía ruta cun pesqueiro, e unha simulación dixo que atopaba oco o 4 % do tempo.
-- **Centos de navegadores de proba deixaron o ordenador sen memoria.** Comprobar tamén gasta.
+- **Copita correu un día enteiro coas patas descolocadas.** Ía demasiado á présa para que alguén o notase.
+- **O Nautilus non saía case nunca.** Compartía ruta cun pesqueiro, e unha simulación dixo que atopaba oco o 4 % do tempo.
+- **Unha proba non probaba nada.** Vixiaba as fronteiras entre módulos e saía sempre en verde, porque o que buscaba non existía. Desde entón, cada vixiante novo ten que morder unha vez antes de que alguén se fíe del.
+- **Un coche aparcou debaixo dunha vaca.** Os coches freaban diante do rabaño, pero só coñecían a do medio. Viuse no tráiler, e agora coñecen as tres.
 
-<figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="Un polbo xigante vermello sae do mar diante do faro" width="1400" height="788" loading="lazy" decoding="async"><figcaption>Un dos trece segredos do mapa. Se o mar ferve diante do faro, non é a auga.</figcaption></figure>
+<figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="Un polbo xigante vermello sae do mar diante do faro" width="1400" height="788" loading="lazy" decoding="async"><figcaption>Un dos segredos do mapa. Se o mar ferve diante do faro, non é a auga.</figcaption></figure>
 
-## O que levo de aquí
+## O que levo comigo
 
-1. **Que o código saia barato non abarata o criterio.** Decidir que non se fai segue sendo a metade do traballo.
-2. **Un límite que comproba unha máquina vale máis ca dez promesas.** O peso da web, os valos entre módulos e as fontes de Jen teñen cadanseu exame.
-3. **O que non está escrito pérdese.** Un axente empeza cada día de cero, e só sabe o que o repositorio lle conta. Coas persoas pasa algo parecido, pero nótase máis tarde.
+**Decidir que non se fai segue sendo a metade do traballo.** Que o código saia barato empeórao: todo parece posible, e case todo sobra.
 
-O código está en [GitHub](https://github.com/borjapazr/bpaz.dev), coas súas decisións e os seus erros. E a porta ao resto está no [mapa](/gl/world).
+**Un límite que comproba unha máquina vale máis ca dez promesas.** O peso da web, os valados entre módulos e as fontes de Jen teñen cadansúa proba.
+
+**O que non está escrito pérdese.** Un axente empeza cada día de cero e só sabe o que o repositorio lle conta. Coas persoas pasa algo parecido, só que se nota máis tarde.
+
+O código está en [GitHub](https://github.com/borjapazr/bpaz.dev), coas súas decisións e os seus erros. E a señora dos grelos, no [mapa](/gl/world). Son dous euros.

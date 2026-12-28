@@ -35,7 +35,7 @@ export const visit: VisitTexts['en'] = {
     inditex:
       'And since May 2026, Inditex: Software Architect and AI Builder. The campus is all here, building by building, as seen from the air.',
     lighthouse:
-      'The sea is the blog. Each buoy is an article, and the further it floats, the older it is. Jen lives in the lighthouse: a magpie who has read everything I have written. Ask her in the bar below.',
+      'The sea is the blog. Each buoy is an article, and the further it floats, the older it is. Jen lives in the lighthouse: a magpie who has read everything I have written. Ask her in the bar below. One magpie for sorrow, says the rhyme, and two for joy. I am with the second half.',
     harbour:
       'If you want to tell me something, moor here. LinkedIn, GitHub and X are on the card. The boat brings fish and packages, all of them with their version.',
     hillfort:

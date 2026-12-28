@@ -6,6 +6,7 @@ import { useLocale } from '../../shared/i18n/use-locale.ts';
 import { Chapters } from '../../shared/ui/Chapters.tsx';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { SheetPage } from '../../shared/ui/SheetPage.tsx';
+import { Trailer } from '../../shared/ui/Trailer.tsx';
 
 import styles from './MakingPage.module.css';
 
@@ -31,6 +32,7 @@ export function MakingPage({ article: slug }: Props) {
     <SheetPage view="land">
       <h1>{title}</h1>
       <p className="lead">{lead}</p>
+      <Trailer />
       <Chapters ids={makingIds} sections={sections} spots={spots} />
       <ul className={styles['more']}>
         {slug === null ? null : (

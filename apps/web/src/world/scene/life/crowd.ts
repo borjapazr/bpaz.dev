@@ -305,6 +305,9 @@ export function createCrowd(
   ];
   const shade = createShade(people.length, 0.5, 0.5);
   const stand = new Object3D();
+  /** The first one on a board, by a name: it is who a film follows. */
+  const surfer = new Object3D();
+  surfer.name = 'surfers';
   const ways = routes.map(({ speed, points }, index) => {
     const way = createRoute(points, true);
     return { way, speed, metres: way.length * ((index * 0.618 + 0.1) % 1) };
@@ -371,6 +374,10 @@ export function createCrowd(
       const figure = figureAt(one.doing, time, one.phase);
       const isCovered = isWalking && rain > 0.3;
       write(one, at, isCovered ? { ...figure, right: [0.02, 0.52, 1.05, 0.3] } : figure);
+      if (one.company === 'wave' && one.index === 0) {
+        surfer.position.set(x, y, z);
+        surfer.rotation.y = turn;
+      }
       if (one.company === 'wave' || one.company === 'inside') continue;
       stand.position.set(x, y + 0.02, z);
       stand.rotation.y = turn;
@@ -394,7 +401,7 @@ export function createCrowd(
   show(0);
 
   return {
-    objects: [...drawn.map(({ mesh }) => mesh), shade],
+    objects: [...drawn.map(({ mesh }) => mesh), shade, surfer],
     paint(mood) {
       ({ night, rain } = mood);
       if (isStill) show(0);

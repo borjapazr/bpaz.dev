@@ -42,6 +42,20 @@ export function cowOnItsWay(cow: Cow, index: number, amount: number): Cow {
   };
 }
 
+/** What they take of the road, for who comes in a car: the head and the back of each one that is crossing. */
+export function cowsInTheWay(amount: number): readonly Point3[] {
+  if (amount <= 0) return [];
+  return herd.flatMap((cow, index) => {
+    if (!across[index]) return [];
+    const { x, y, z, turn } = cowOnItsWay(cow, index, amount);
+    return [0.4, -0.3].map((along) => ({
+      x: x + Math.sin(turn) * along,
+      y,
+      z: z + Math.cos(turn) * along,
+    }));
+  });
+}
+
 export interface CowPose {
   /** How low its head is: from 0, up, to 1, on the grass. */
   readonly low: number;

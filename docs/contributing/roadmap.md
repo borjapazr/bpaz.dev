@@ -6,13 +6,13 @@ What works today, what comes next and in which order. Order matters more than da
 
 ## What works today
 
-27 December 2026, all of it in `main`. The first version is ready. **Not deployed.**
+28 December 2026, all of it in `main`. The first version is ready. **Not deployed.**
 
 | Part        | Works                                                                                                                                                                                                                                                                                                                      | Requirements                                                                             |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | **Website** | Home, writing, article, about, privacy and the wrong address. Three languages, two themes, no JavaScript needed to read, WCAG AA, a bar made for a phone. A feed for each language, structured data and `curl bpaz.dev`                                                                                                    | WEB-01, 05, 09, 10, 13 to 18, 20 to 22 · CNT-01, 02, 04 · SEC-04 · A11-01 · PRF-03       |
 | **Drawing** | It draws itself from the lighthouse. The light follows the cursor and opens the coloured world, or goes to what is being read: the building of each stage, the place of each fact, the buoy of each article. It stays alive between pages                                                                                  | WEB-02, 03, 04, 07, 08, 11, 19                                                           |
-| **World**   | The whole map by layers, day and night, 24 places with card, address and views, free camera with mouse, fingers and keyboard. Each article is a buoy. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines. The first time, five agents build it on top of the drawing | WLD-01 to 23 · NAV-01 to 08, 10 to 12 · SND-01 to 03 · TRN-01 to 08 · LIF-01, 02, 05, 06 |
+| **World**   | The whole map by layers, day and night, 39 places with card, address and views, free camera with mouse, fingers and keyboard. Each article is a buoy. Cave, cliffs, trees, Copita and the light of everything come from Blender. It gives way on slow machines. The first time, five agents build it on top of the drawing | WLD-01 to 23 · NAV-01 to 08, 10 to 12 · SND-01 to 03 · TRN-01 to 08 · LIF-01, 02, 05, 06 |
 | **Jen**     | Finds, quotes, suggests and carries out plain orders with no server. With a model she talks, remembers, draws and guides, with checked sources and limits: 73 out of 73 in her exam. She turns down what is not about the site. Without it, search                                                                         | AST-01 to 06, 08 to 18 · SEC-03                                                          |
 | **Agents**  | Markdown, `llms.txt`, MCP, A2A, AG-UI, A2UI, WebMCP and the documents to find them                                                                                                                                                                                                                                         | AGT-01 to 07                                                                             |
 | **Project** | Checks, hooks, CI, images for the server, skills, rules, these documents and the film                                                                                                                                                                                                                                      | PRJ-01, 02, 03, 05, 06 · SEC-01                                                          |
@@ -26,6 +26,8 @@ What is left is for Borja to do, or to decide.
 - [ ] Borja reviews texts, companies and dates, page by page
 - [x] Two articles written, about models with no brakes and about how this was made (`CNT-05`, `07`)
 - [ ] Borja reads both before they go out: they speak in his name. Until then they are drafts: take `draft: true` off to publish one
+- [x] The [trailer](../design/trailer.md), with its section on the home page (`PRJ-03`)
+- [x] Each page with its title, its picture and its data, and the map of the site (`WEB-15`)
 - [x] Pointing at a fact, or reading a stage of the career, takes the light to its place (`WEB-07`, `08`)
 - [x] Feed and structured data for articles (`WEB-15`), privacy page (`SEC-04`), the check for mixed languages (`CNT-01`)
 - [ ] Borja reads the privacy page: it speaks in his name
@@ -87,14 +89,13 @@ By weight, each one within the budget:
 ### Sound
 
 - [x] Each view sounds like itself, and everything is ready for the recordings (`SND-04`): [why](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md)
-- [ ] The recordings: a key, `node tools/sound/record.ts`, and somebody who listens to them
+- [x] The recordings, made with `node tools/sound/record.ts`. They are not in the repository: [why](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md)
 - [x] An ambience for each area, made by the browser and always off at first (`SND-01` to `03`): [why](../architecture/decisions/0022-sound-made-on-the-spot.md)
 - [ ] Borja listens to it with headphones, place by place, and says what does not convince him
-- [ ] Recordings for what has a throat: gulls, Copita, people. One month of the smallest plan of ElevenLabs that allows commercial use should be enough: about 6 USD for some 150 effects. The skill is installed. Every file keeps its prompt, date and licence next to it
 
 ### Later
 
-A vertical [trailer](../design/trailer.md) for phones, and driving the tractor. For other agents: a card of the map inside the assistant of somebody else ([MCP Apps](https://modelcontextprotocol.io)), and A2A while she writes.
+Driving the tractor. For other agents: a card of the map inside the assistant of somebody else ([MCP Apps](https://modelcontextprotocol.io)), and A2A while she writes.
 
 ## Risks
 

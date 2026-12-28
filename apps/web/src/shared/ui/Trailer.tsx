@@ -1,0 +1,66 @@
+import { useState } from 'react';
+
+import { useLocale, useSiteText } from '../i18n/use-locale.ts';
+import { onPhone } from './on-phone.ts';
+
+import styles from './Trailer.module.css';
+
+const film = { wide: '/trailer/trailer.mp4', tall: '/trailer/trailer-tall.mp4' } as const;
+
+/**
+ * The film of the site: a picture of it until somebody asks for it, because it weighs more than all the
+ * rest together. Without JavaScript the picture leads to the file. A phone gets the one that is as tall as it.
+ */
+export function Trailer() {
+  const locale = useLocale();
+  const { trailer } = useSiteText();
+  const [playing, play] = useState<'wide' | 'tall' | null>(null);
+  return (
+    <figure className={styles['trailer']} data-playing={playing ?? undefined}>
+      {playing === null ? (
+        <a
+          className={styles['way']}
+          href={film.wide}
+          aria-label={trailer.play}
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+            event.preventDefault();
+            play(onPhone() && matchMedia('(orientation: portrait)').matches ? 'tall' : 'wide');
+          }}
+        >
+          <picture>
+            <source
+              media="(width <= 760px) and (orientation: portrait)"
+              srcSet="/trailer/poster-tall.avif"
+            />
+            <img src="/trailer/poster.avif" alt="" width={1920} height={1080} loading="lazy" />
+          </picture>
+          <span className={styles['play']}>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 4C76 3 97 22 96 50C97 77 77 97 50 96C22 97 3 76 4 49C3 23 23 4 50 4Z" />
+              <path d="M52 6C79 6 95 25 95 52C95 78 74 95 48 95C24 95 5 75 6 48C6 25 26 6 52 6Z" />
+              <path d="M40 30L72 50L40 70Z" />
+            </svg>
+            <span className={styles['words']}>{trailer.play}</span>
+          </span>
+        </a>
+      ) : (
+        <video
+          src={film[playing]}
+          controls
+          autoPlay
+          playsInline
+          ref={(video) => {
+            video?.focus({ preventScroll: true });
+            video?.scrollIntoView({ block: 'center' });
+          }}
+          aria-label={trailer.title}
+        >
+          {/* Nobody speaks, so what is written is the music */}
+          <track kind="captions" src={`/trailer/${playing}.${locale}.vtt`} srcLang={locale} />
+        </video>
+      )}
+      <figcaption className="visually-hidden">{trailer.shows}</figcaption>
+    </figure>
+  );
+}

@@ -194,8 +194,9 @@ export function MapInstrument({
         onClick={onOverview}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 8.500V5h3.500M16.500 5H20v3.500M20 15.500V19h-3.500M7.500 19H4v-3.500" />
-          <path d="M6.500 15.500l3.600-5 2.400 3.200 1.900-2.400 3.100 4.200z" />
+          {/* Nothing in the middle: at this size a frame with something inside was an angry face */}
+          <path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500" />
+          <path d="M4.500 4.500l5 5M19.500 4.500l-5 5M19.500 19.500l-5-5M4.500 19.500l5-5" />
         </svg>
       </button>
       <button

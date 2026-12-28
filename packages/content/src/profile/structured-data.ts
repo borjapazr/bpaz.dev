@@ -43,6 +43,19 @@ function breadcrumbs(locale: Locale, steps: readonly (readonly [name: string, pa
   };
 }
 
+/** The film of the site. Its files are made by `tools/film/publish.ts`. */
+const trailer = (locale: Locale) => ({
+  '@type': 'VideoObject',
+  '@id': `${origin}/#trailer`,
+  name: `${siteTexts[locale].trailer.title} · Borja Paz`,
+  description: siteTexts[locale].trailer.shows,
+  thumbnailUrl: `${origin}/trailer/poster.jpg`,
+  contentUrl: `${origin}/trailer/trailer.mp4`,
+  uploadDate: '2026-12-28T09:00:00+01:00',
+  duration: 'PT1M33S',
+  author: him,
+});
+
 export function siteData(locale: Locale): object {
   const { meta } = siteTexts[locale];
   return {
@@ -60,6 +73,7 @@ export function siteData(locale: Locale): object {
         publisher: him,
       },
       person,
+      trailer(locale),
     ],
   };
 }

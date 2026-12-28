@@ -1,6 +1,7 @@
 import type { Point3 } from '../camera.ts';
 import { smoothstep } from '../entrance/timeline.ts';
 import { mix } from '../vector.ts';
+import { cowsInTheWay } from './herd.ts';
 import { smoothRoute } from './smooth-route.ts';
 
 /** Where the four bikes lie, next to the gate of the hillfort, and which way each one fell. */
@@ -143,8 +144,6 @@ export const secondOf = (metres: number): number =>
 /** The farewell: when it begins, and what happens at each second of it. */
 export const farewell = setsOff + rideTakes;
 export const goodbye = { lit: 1, rises: 1.7, inside: 4.4, out: 4.9, waves: 7.4 } as const;
-/** In the middle of the road. */
-const cowsAt: Point3 = { x: -13.9, y: 3.3, z: 4.7 };
 const hoverAt: Point3 = { x: -23.1, y: 9.1, z: 20 };
 const goesBack = paths.map(({ length }) => length / runs);
 export const rideTakesAll =
@@ -322,8 +321,7 @@ export function cowsOnTheRoad(seconds: number): number {
 const gate: Point3 = { x: -24.2, y: 3.7, z: 16.9 };
 export function onTheRoad(seconds: number): readonly Point3[] {
   const isRiding = seconds > 0 && seconds < secondOf(marks.takesOff + 8);
-  const areThere = cowsOnTheRoad(seconds) > 0.15;
-  return [...(isRiding ? [gate] : []), ...(areThere ? [cowsAt] : [])];
+  return [...(isRiding ? [gate] : []), ...cowsInTheWay(cowsOnTheRoad(seconds))];
 }
 
 /** Somebody that flies better than them, next to the first one from the river to the moon. */

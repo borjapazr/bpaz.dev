@@ -35,7 +35,7 @@ export const visit: VisitTexts['gl'] = {
     inditex:
       'E desde maio de 2026, Inditex: Software Architect e AI Builder. O campus está enteiro, edificio a edificio, como se ve desde o aire.',
     lighthouse:
-      'O mar é o blog. Cada baliza é un artigo, e canto máis lonxe aboia, máis vello é. No faro vive Jen, unha pega que leu todo o que escribín: pregúntalle na barra de abaixo.',
+      'O mar é o blog. Cada baliza é un artigo, e canto máis lonxe aboia, máis vello é. No faro vive Jen, unha pega que leu todo o que escribín: pregúntalle na barra de abaixo. Din os ingleses que unha pega trae pena e dúas, alegría. Eu quedo coa segunda parte.',
     harbour:
       'Se queres dicirme algo, amarra aquí. Na ficha están LinkedIn, GitHub e X. A lancha trae peixe e paquetes, todo coa súa versión.',
     hillfort:

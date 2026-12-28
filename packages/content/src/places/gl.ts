@@ -215,7 +215,7 @@ export const places: PlaceTexts = {
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Moito antes da roupa xa viña xente de fóra: ás súas augas quentes víñase curar desde o século XVIII. O balneario é o edificio coa palmeira.',
+      'Moito antes da roupa xa viña xente de fóra: vénse curar nas súas augas quentes desde o século XVIII. O balneario é o edificio coa palmeira.',
       'Na costa, un catalexo de aceiro de quince metros mira ao mar desde 2006. Chámase o Mirón, e ninguén se queixou a protección de datos.',
     ],
   },
@@ -229,7 +229,7 @@ export const places: PlaceTexts = {
   tower: {
     name: 'Torre de Hércules',
     paragraphs: [
-      'O faro romano máis antigo que segue aceso: 234 chanzos e catro lóstregos cada vinte segundos. Case dous mil anos en produción e nin unha nota de versión.',
+      'O faro romano máis antigo que segue aceso: 234 chanzos e catro lóstregos cada vinte segundos. Case dous mil anos de servizo e nin unha nota de versión.',
       'O seu autor asinouna nunha rocha, ao pé: Caio Sevio Lupo, arquitecto, do que hoxe é Coímbra. O traxe de granito é de 1791. Por dentro, o código romano segue a ser o orixinal.',
       'Conta a lenda que Hércules venceu aquí o xigante Xerión, enterrou a súa cabeza e puxo a torre enriba. Desde 2009 é Patrimonio da Humanidade.',
     ],

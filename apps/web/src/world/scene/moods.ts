@@ -1,6 +1,6 @@
 import { Color, Vector3 } from 'three';
 
-import type { Light } from '../domain/hours.ts';
+import { type Light, moonAt } from '../domain/hours.ts';
 import type { Weather } from '../domain/weather.ts';
 
 /** Everything that the light of a moment changes. One object, always the same, that is repainted. */
@@ -226,13 +226,8 @@ export function paintMood(mood: Mood, moment: Moment): void {
   mood.fogNear = mix(320, 60, mist);
   mood.fogFar = mix(1150, 420, mist) * (1 - rain * 0.25);
   // Low over the sea, where the general view can see it, from the left to the right of the night
-  const way = mix(0.4, 0.74, nightCourse);
-  const height = 0.026 + 0.03 * Math.sin(nightCourse * Math.PI);
-  mood.moon.set(
-    Math.sin(way) * Math.cos(height),
-    Math.sin(height),
-    -Math.cos(way) * Math.cos(height),
-  );
+  const { x, y, z } = moonAt(nightCourse);
+  mood.moon.set(x, y, z);
   const turn = moon * Math.PI * 2;
   mood.moonLight.set(Math.sin(turn), 0.1, -Math.cos(turn) + 0.0001).normalize();
 }

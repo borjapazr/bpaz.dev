@@ -229,7 +229,7 @@ export const places: PlaceTexts = {
   tower: {
     name: 'Tower of Hercules',
     paragraphs: [
-      'The oldest Roman lighthouse still working: 234 steps and four flashes every twenty seconds. Almost two thousand years in production and not a single release note.',
+      'The oldest Roman lighthouse still working: 234 steps and four flashes every twenty seconds. Almost two thousand years of service and not a single release note.',
       'Its author signed it on a rock, at the foot: Gaius Sevius Lupus, architect, from what is now Coimbra. The granite suit is from 1791. Inside, the Roman code is still the original one.',
       'Legend has it that Hercules beat the giant Geryon here, buried his head and put the tower on top. A World Heritage Site since 2009.',
     ],

@@ -116,6 +116,13 @@ export const site: SiteText = {
     ],
     climb: 'Climb the lighthouse',
   },
+  trailer: {
+    title: 'The trailer',
+    text: 'A minute and a half of my world, as if it were a video game. It was filmed on the site itself, frame by frame.',
+    play: 'Watch the trailer',
+    shows:
+      'The home page draws itself, Galicia is built piece by piece, and then come the sea, the village, the night and a secret or two. Nobody speaks: there is music and a few words on the screen.',
+  },
   writing: {
     title: 'What I write',
     lead: 'Every article is a buoy at sea. New ones float next to the lighthouse; old ones drift away.',

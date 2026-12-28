@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { BrushLink } from '../../shared/ui/BrushLink.tsx';
+import { Trailer } from '../../shared/ui/Trailer.tsx';
 import { ArticleList } from '../../writing/ui/ArticleList.tsx';
 import { TracedName } from './TracedName.tsx';
 
@@ -11,7 +12,7 @@ import styles from './HomePage.module.css';
 /** `data-view` and `data-spots` tell the drawing behind what each text is about: `blueprint/page.ts`. */
 export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[] }>) {
   const locale = useLocale();
-  const { home } = useSiteText();
+  const { home, trailer } = useSiteText();
   return (
     <>
       <section className={styles['hero']} data-view="overview">
@@ -37,6 +38,12 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             {home.read}
           </Link>
         </div>
+      </section>
+
+      <section className={styles['section']} data-size="wide" data-view="overview">
+        <h2>{trailer.title}</h2>
+        <p>{trailer.text}</p>
+        <Trailer />
       </section>
 
       <section className={styles['section']} data-view="sea">

@@ -83,3 +83,26 @@ test('an address that does not exist says so', async ({ page }) => {
   await page.goto('/es/world/atlantis');
   await expect(page.getByRole('heading', { name: 'Aquí no hay nada' })).toBeVisible();
 });
+
+test('the trailer waits until somebody presses, and then it plays (PRJ-03)', async ({ page }) => {
+  const films: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('.mp4')) films.push(request.url());
+  });
+  await page.goto('/es');
+  const way = page.getByRole('link', { name: 'Ver el tráiler' });
+  await way.scrollIntoViewIfNeeded();
+  await expect(way.locator('img')).toHaveJSProperty('complete', true);
+  expect(films).toEqual([]);
+
+  await way.click();
+  const film = page.getByLabel('El tráiler');
+  await expect(film).toBeFocused();
+  await expect.poll(() => films.length).toBeGreaterThan(0);
+  // Each one gets the film with the shape of its screen
+  const isTall = (page.viewportSize()?.width ?? 0) < 760;
+  expect(films[0]).toContain(isTall ? 'trailer-tall.mp4' : 'trailer.mp4');
+  // Asking for it is not enough: the build once wrote it as text, and it could not be opened
+  const file = await page.request.get(films[0] ?? '');
+  expect((await file.body()).toString('latin1', 0, 5000)).toContain('moov');
+});

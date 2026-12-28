@@ -60,6 +60,15 @@ function partAt(frames: readonly Frame[], seconds: number): Part {
   return { x: mix('x'), y: mix('y'), wide: mix('wide') };
 }
 
+/** The same, while the shutter is open. When nothing moves there is nothing to mix. */
+function partsAt(frames: readonly Frame[], seconds: number): readonly Part[] {
+  const open = 0.8 / framesPerSecond;
+  const [first, last] = [partAt(frames, seconds), partAt(frames, seconds + open)];
+  const moves = Math.abs(first.wide - last.wide) + Math.abs(first.y - last.y);
+  if (moves < 0.0006) return [first];
+  return Array.from({ length: 6 }, (_, moment) => partAt(frames, seconds + (open * moment) / 6));
+}
+
 async function takeFrames(film: FilmPage, shot: Shot, stills: string): Promise<number> {
   const { seconds, act, page, pace, rig } = shot;
   const frames = Math.round(seconds * framesPerSecond);
@@ -75,7 +84,7 @@ async function takeFrames(film: FilmPage, shot: Shot, stills: string): Promise<n
     const isWanted = !isProof || proofs.has(index);
     if (page) {
       await film.frame(speed);
-      if (isWanted) await film.shoot(file, partAt(page, now));
+      if (isWanted) await film.shoot(file, partsAt(page, now));
     } else {
       const { shutter: open = shutter, calm = 1 } = shot;
       const exposure = { index, pace: speed, shutter: open, calm };

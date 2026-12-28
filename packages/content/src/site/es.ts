@@ -116,6 +116,13 @@ export const site: SiteText = {
     ],
     climb: 'Subir al faro',
   },
+  trailer: {
+    title: 'El tráiler',
+    text: 'Un minuto y medio de mi mundo, como si fuera un videojuego. Está grabado en la propia web, fotograma a fotograma.',
+    play: 'Ver el tráiler',
+    shows:
+      'Se dibuja la portada, Galicia se construye pieza a pieza y pasan el mar, el pueblo, la noche y algún secreto. No habla nadie: hay música y unas pocas frases en pantalla.',
+  },
   writing: {
     title: 'Lo que escribo',
     lead: 'Cada artículo es una baliza en el mar. Las nuevas flotan junto al faro; las antiguas se van alejando.',

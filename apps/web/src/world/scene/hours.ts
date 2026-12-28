@@ -64,6 +64,8 @@ export interface Hours {
   readonly hour: number;
   /** Days since 1970, of the map too. */
   readonly day: number;
+  /** When the sun comes up and goes down on that day. */
+  readonly daylight: Daylight;
   /** Changes on their own, such as the first light, take some seconds. */
   choose(choice: Partial<SkyChoice>): void;
   /** Moves the light on. Says if something has to be drawn, and if the shadows are old. */
@@ -103,6 +105,7 @@ export function createHours({
   let told = '';
   let hourNow = 12;
   let dayNow = 0;
+  let daylightNow: Daylight = { rises: 8, sets: 20 };
   let sinceAsked = Number.POSITIVE_INFINITY;
   let goal = read();
   const shadowsFrom = new Vector3();
@@ -122,6 +125,7 @@ export function createHours({
     dayNow = time.day;
     const weather = choice.weather ?? weatherOf(time.day, hour);
     const daylight = daylightOf(time.day, time.offset);
+    daylightNow = daylight;
     const said = `${hour.toFixed(2)} ${weather} ${choice.hour === null && choice.weather === null}`;
     if (said !== told) {
       told = said;
@@ -167,6 +171,9 @@ export function createHours({
     },
     get day() {
       return dayNow;
+    },
+    get daylight() {
+      return daylightNow;
     },
     choose({ moment, ...next }) {
       choice = { ...choice, ...next };

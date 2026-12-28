@@ -129,6 +129,20 @@ export function lightAt(hour: number, daylight: Daylight): Light {
   };
 }
 
+/**
+ * Towards where the moon is at a moment of its way. From the general view one looks to the north-east,
+ * so it goes along the sea of the north, low.
+ */
+export function moonAt(nightCourse: number): { x: number; y: number; z: number } {
+  const way = mix(0.4, 0.74, nightCourse);
+  const height = 0.026 + 0.03 * Math.sin(nightCourse * Math.PI);
+  return {
+    x: Math.sin(way) * Math.cos(height),
+    y: Math.sin(height),
+    z: -Math.cos(way) * Math.cos(height),
+  };
+}
+
 /** From one new moon, 0, to the next, 1. */
 export function moonPhase(day: number, hour: number): number {
   const knownNewMoon = 10_962.76;

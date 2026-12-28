@@ -218,7 +218,7 @@ export const places: PlaceTexts = {
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Mucho antes de la ropa ya venía gente de fuera: a sus aguas calientes se venía a curarse desde el siglo XVIII. El balneario es el edificio con la palmera.',
+      'Mucho antes de la ropa ya venía gente de fuera: se viene a curarse en sus aguas calientes desde el siglo XVIII. El balneario es el edificio con la palmera.',
       'En la costa, un catalejo de acero de quince metros mira al mar desde 2006. Se llama el Mirón, y nadie se ha quejado a protección de datos.',
     ],
   },
@@ -232,7 +232,7 @@ export const places: PlaceTexts = {
   tower: {
     name: 'Torre de Hércules',
     paragraphs: [
-      'El faro romano más antiguo que sigue encendido: 234 escalones y cuatro destellos cada veinte segundos. Casi dos mil años en producción y ni una nota de versión.',
+      'El faro romano más antiguo que sigue encendido: 234 escalones y cuatro destellos cada veinte segundos. Casi dos mil años de servicio y ni una nota de versión.',
       'Su autor la firmó en una roca, al pie: Cayo Sevio Lupo, arquitecto, de lo que hoy es Coímbra. El traje de granito es de 1791. Por dentro, el código romano sigue siendo el original.',
       'Cuenta la leyenda que Hércules venció aquí al gigante Gerión, enterró su cabeza y puso la torre encima. Desde 2009 es Patrimonio de la Humanidad.',
     ],
