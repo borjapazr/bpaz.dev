@@ -122,7 +122,8 @@ The village is laid out as it is, and as the eighteenth sketch had it: the house
 
 It comes last, when the map is complete, and weighs some 180 KB. Without it the map is still, and that is all: it is what whoever asks for less movement gets.
 
-- **43 cars, two trucks, a van and the line 1 bus.** Each one goes on the right, gives way to the shape of the roundabouts and keeps its distance with whoever is in front, from any route. The bus stops at Frades, Plexus, Vigo, Ordes and Arteixo, in the order of a career. At night they have lights.
+- **43 cars, two trucks, a van and the line 1 bus.** Each one goes on the right, gives way to the shape of the roundabouts and keeps its distance with whoever is in front, from any route. The bus stops at Frades, Plexus, Vigo, Ordes and Arteixo, in the order of a career. At night, with rain and in the mist they turn their lamps on: white in front, with their beam on the road, and red behind, [`car-lights.ts`](../../apps/web/src/world/scene/life/car-lights.ts).
+- **A plane**, every couple of minutes: one goes down to Lavacolla, one leaves from it and one only goes by. It comes out of the haze and goes back into it, with its trail by day and its red, green and white lights by night.
 - **Six neighbours who walk**: two on the promenade of A Coruña, and one in the Obradoiro, in the Alameda of Ordes, in the square of Vigo and along the road of Frades. When it rains they open their umbrellas and walk faster.
 - **Four boats** that come from the open sea, enter the ría and leave. Their routes were measured in the sketch to keep clear of buoys, rafts, islands and piers.
 - **Whale, dolphins, octopus and Nautilus**, one at a time and with turns: see [The sea](experience.md#the-sea). Off the beach of the lighthouse there is a bottle.
@@ -152,7 +153,7 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 - **The band**, Latencia Cero: three voices, guitar, bass, keys, drums, congas, sax and trumpet, eight lamps that cross their light and who dances in front. It plays from 21:30 to 3:00, every night from Saint John to the end of September and on Saturdays the rest of the year. Whoever goes to the fiesta sees it play at any hour, and with rain it is called off. `domain/life/fiesta.ts`
 - **Who cuts hair**, on the pavement of the salon when it is fine. She combs, cuts, goes round the chair and takes a step back to look. She stops for lunch, and when it rains she waits at her door. Both stop and say hello to who presses them
 - **The fields**, slowly: corn from May to September, turnips in winter, and vines with leaves from April to November. It is what the day of the year says.
-- **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. By day there is an empty lot and a board that says when it opens.
+- **LP45**, which builds itself when the night comes: the dance floor, the walls, the letters of the sign one by one and the record at the end. Its neon is gold and electric blue. By day there is an empty lot and a board that says when it opens.
 
 - **The letters of the name**, when somebody pushes them: see [Secrets](experience.md#secrets).
 

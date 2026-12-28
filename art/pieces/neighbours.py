@@ -121,7 +121,7 @@ def scarecrow(busy: Busy) -> None:
                 works.uneven(STRAW, 0.2),
             )
     works.box((x, y + 0.7, z + 0.105), (0.03, 0.3, 0.02), ink("#c9a24a"), tilt=-0.12)
-    works.ball((x, y + 1.08, z), (0.12, 0.13, 0.12), ink("#d9c39a"), 8)
+    works.ball((x, y + 1.08, z), (0.12, 0.13, 0.12), ink("#d9c39a"), 6)
     for side in (-1, 1):
         works.ball((x + side * 0.042, y + 1.1, z + 0.108), (0.013, 0.015, 0.008), ink("#1c1714"), 5)
     for part in range(5):
@@ -218,8 +218,8 @@ def boat_of_the_sil() -> bpy.types.Object:
     for seat in range(6):
         x, z = -0.62 + seat * 0.19, 0.22 if seat % 2 else -0.22
         works.post((x, 0.58, z), 0.12, 0.05, shirts[seat % 4], 0.04, 7)
-        works.ball((x, 0.755, z), (0.036, 0.042, 0.036), ink("#d9a98a"), 6)
-        works.ball((x - 0.008, 0.772, z), (0.038, 0.034, 0.039), ink("#3a2a20"), 6)
+        works.ball((x, 0.755, z), (0.036, 0.042, 0.036), ink("#d9a98a"), 5)
+        works.ball((x - 0.008, 0.772, z), (0.038, 0.034, 0.039), ink("#3a2a20"), 5)
     works.beam((-0.92, 0.24, 0), (-0.94, 0.62, 0), 0.014, 0.014, ink("#c3cacf"))
     works.box((-1.02, 0.55, 0), (0.17, 0.11, 0.008), ink("#3f8fd0"))
     works.box((-1.02, 0.55, 0), (0.172, 0.035, 0.012), white, roll=0.55)

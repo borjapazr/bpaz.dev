@@ -67,6 +67,16 @@ export const takenAway: readonly TakenAway[] = [
   { file: 'roads', name: /^estradas$/, within: disc(-6.24, 31.14, 0.25) },
   { file: 'roads', name: /^estradas$/, within: disc(-24.94, 19.66, 0.25) },
   { file: 'roads', name: /^estradas$/, within: disc(77.1, 45.66, 0.25) },
+  // Where two roads reach a roundabout side by side, the kerb of one corner fell on the other one: a heap
+  // of kerbstones, slabs and lines on the asphalt
+  { file: 'roads', name: /^estradas$/, within: disc(29.84, -45.1, 0.28) },
+  { file: 'roads', name: /^estradas$/, within: disc(16.97, 21.98, 0.36) },
+  { file: 'roads', name: /^estradas$/, within: disc(12.04, 23.12, 0.14), between: [3.945, 3.99] },
+  { file: 'roads', name: /^estradas$/, within: disc(12.1, 23.1, 1), between: [3.9, 3.936] },
+  { file: 'roads', name: /^estradas$/, within: disc(17, 21.9, 0.7), between: [3.9, 3.936] },
+  { file: 'roads', name: /^estradas$/, within: disc(29.84, -45.1, 0.9), between: [1.94, 1.96] },
+  // Where the promenade ends by the Tower, the lines of the street went on into the circle
+  { file: 'roads', name: /^estradas$/, within: disc(47.2, -84.96, 0.25) },
 ];
 
 export const levelled: readonly Levelled[] = [

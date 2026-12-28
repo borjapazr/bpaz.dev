@@ -7,6 +7,7 @@ import {
   holdGround,
   keepInside,
   type OnScreen,
+  stayOverGround,
   turnTowards,
 } from '../domain/camera.ts';
 
@@ -41,6 +42,8 @@ interface Options {
   /** A press without dragging. In pixels of the canvas. */
   readonly onPress: (x: number, y: number) => void;
   readonly onLeave: () => void;
+  /** How high the ground is at a point. */
+  readonly floorAt: (x: number, z: number) => number;
 }
 
 const parts = ['x', 'y', 'z', 'distance', 'azimuth', 'elevation'] as const;
@@ -83,7 +86,15 @@ function whatTheyDo([a, b]: Pair['from'], one: Point, two: Point): Pair['does'] 
 }
 
 /** Moves like any map: what is touched stays under the finger. Drag, wheel, pinch, right button or two fingers to turn, and keyboard. */
-export function createHelm({ canvas, start, calm, middle, onPress, onLeave }: Options): Helm {
+export function createHelm({
+  canvas,
+  start,
+  calm,
+  middle,
+  onPress,
+  onLeave,
+  floorAt,
+}: Options): Helm {
   const abort = new AbortController();
   const { signal } = abort;
   let view = start;
@@ -96,7 +107,7 @@ export function createHelm({ canvas, start, calm, middle, onPress, onLeave }: Op
 
   const change = (next: Partial<CameraView>): void => {
     flight = null;
-    goal = keepInside({ ...goal, ...next });
+    goal = stayOverGround(keepInside({ ...goal, ...next }), floorAt);
   };
   const pan = (dx: number, dy: number): void => {
     const step = (goal.distance * 1.08) / canvas.clientHeight;

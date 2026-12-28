@@ -93,6 +93,30 @@ export function keepInside(view: CameraView): CameraView {
   };
 }
 
+/** How far from the ground the eye stays, in metres of the map. */
+const clear = 0.55;
+/** And what it looks at. */
+const overIt = 0.3;
+
+/**
+ * Never inside a hill: from there the map is seen from below, hollow and upside down. What is looked at
+ * goes up with the ground, and the eye goes up round it until there is air under it.
+ */
+export function stayOverGround(
+  view: CameraView,
+  floorAt: (x: number, z: number) => number,
+): CameraView {
+  const floorOf = (x: number, z: number) => Math.max(0, floorAt(x, z));
+  const y = Math.max(view.y, floorOf(view.x, view.z) + overIt);
+  const isClear = (elevation: number) => {
+    const eye = cameraPosition({ ...view, y, elevation });
+    return eye.y >= floorOf(eye.x, eye.z) + clear;
+  };
+  let { elevation } = view;
+  for (let step = 0; step < 40 && !isClear(elevation); step++) elevation += 0.035;
+  return y === view.y && elevation === view.elevation ? view : { ...view, y, elevation };
+}
+
 /** The short way round from one bearing to another. */
 export function turnTowards(from: number, to: number): number {
   const turn = (to - from) % (Math.PI * 2);

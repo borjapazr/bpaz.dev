@@ -211,6 +211,13 @@ function shiningOf(
   return [...Map.groupBy(found, ({ name }) => headOf(name)).values()];
 }
 
+/** The neon of LP45 is painted pink in its file, and the website turns it gold: `scene/lp45.ts`. */
+const golden = (lamp: Lamp): Lamp => {
+  const [red, green, blue] = lamp.colour;
+  const isPink = Math.min(red, blue) - green > 0.2;
+  return isPink ? { ...lamp, colour: [red, red * 0.62, red * 0.16] } : lamp;
+};
+
 const minus = (a: Three, b: Three) => three((axis) => a[axis] - b[axis]);
 
 /**
@@ -266,7 +273,7 @@ for (const name of lit) {
       if (!glow) continue;
       for (const matrix of matricesOf(node, copies)) {
         for (const triangles of shiningOf(primitive, matrix, glow))
-          lamps.push(...lampsOf(triangles));
+          lamps.push(...lampsOf(triangles).map((lamp) => (name === 'lp45' ? golden(lamp) : lamp)));
       }
     }
   }

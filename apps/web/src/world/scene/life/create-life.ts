@@ -5,6 +5,7 @@ import { loadModel } from '../load-layer.ts';
 import { type Boats, createBoats } from './boats.ts';
 import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
+import { createPlane } from './plane.ts';
 import { loadRoutes } from './routes.ts';
 import { createTraffic, type Traffic } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
@@ -27,10 +28,11 @@ export async function createLife(
   onFoot: () => readonly Point3[],
   hour: () => number,
 ): Promise<Life> {
-  const [routes, vehicles, boats] = await Promise.all([
+  const [routes, vehicles, boats, plane] = await Promise.all([
     loadRoutes(),
     loadModel('vehicles'),
     loadModel('boats'),
+    loadModel('plane'),
   ]);
   const fleet = createBoats(boats, routes);
   const traffic = createTraffic(vehicles, routes, onFoot);
@@ -38,6 +40,7 @@ export async function createLife(
     traffic,
     fleet,
     createGulls(),
+    createPlane(plane),
     createWelder(hour),
     ...(turbinesLayer ? [createTurbines(turbinesLayer)] : []),
   ];

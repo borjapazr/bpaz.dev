@@ -59,6 +59,7 @@ The full list of places is in [World](../../design/world.md).
 | NAV-16 | The card is as high as what it says. Folded it is a tag with its name, and what is secondary waits in drawers, one open at most                                                                                      | Nothing is cut when it folds, also in the guided visit                                                                                         | Must     | [B]        | –      |
 | NAV-17 | The sections of the bar say the same on both sides, and none of them changes side: on the map, home is the whole country, his writing is the buoys, and who he is, him in his square                                 | The one where they are is underlined on both sides                                                                                             | Must     | [B]        | –      |
 | NAV-18 | Every place that has a name has a card: pressing the Tower opens the Tower, and not A Coruña. The card of a place tells what else is near, and the whole list, by parts of the country, is in the one of the map     | Each place is in one zone, and only in one                                                                                                     | Must     | [B]        | –      |
+| NAV-19 | The camera never goes under the ground, wherever it is and whoever moves it                                                                                                                                          | The eye has air under it over the steepest slopes, with a mouse, with fingers and with the keyboard                                            | Must     | [B]        | –      |
 
 ## Life
 
@@ -71,6 +72,7 @@ The full list of places is in [World](../../design/world.md).
 | LIF-06 | Random events and secrets. The map never announces them                                                                                                                           |                                                                                                                          | Should   | [B]  | ✓      |
 | LIF-07 | Whoever does not find the secrets can read where they are, on a parchment, and be taken there                                                                                     | Riddles in sight and answers on their back. What is called comes out in seconds, without waiting for its turn            | Must     | [B]  | –      |
 | LIF-08 | Mauro, his brother, is in the village some days: what he does depends on the hour, on the weather and on chance: football, a duel, a kite, horns, the hose, a puddle or the stars | Never always, never two of anybody, and nobody sees them come or go. Who opens the card of Borja finds him in his square | Must     | [B]  | –      |
+| LIF-09 | What moves has its lights: the cars theirs, with the beam on the road, and the plane its own                                                                                      | They turn on at night, with rain and in the mist, and go out by day                                                      | Should   | [B]  | –      |
 
 ## Sound
 
