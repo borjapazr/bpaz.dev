@@ -2,11 +2,15 @@ import type { PrivacyText } from './privacy-text.ts';
 
 export const privacy: PrivacyText = {
   title: 'Privacidade',
-  lead: 'Esta web nin te segue nin te mide. Cóntoche o pouco que pasa cos teus datos, sen letra pequena.',
+  lead: 'Esta web non te segue. Conto visitas, non persoas, e dígoche o pouco que pasa cos teus datos, sen letra pequena.',
   sections: {
     nothing: {
       title: 'O que non hai',
-      text: 'Nin cookies, nin analítica, nin publicidade, nin botóns de redes que te vixíen. As letras, os debuxos e o mapa saen deste mesmo servidor: o teu navegador non lle pide nada a ninguén máis.',
+      text: 'Nin cookies, nin publicidade, nin botóns de redes que te vixíen. As letras, os debuxos e o mapa saen deste mesmo servidor. O único que vén doutra casa é o contador de visitas, e telo xusto debaixo.',
+    },
+    visits: {
+      title: 'Como conto as visitas',
+      text: 'Quero saber se alguén le isto. Cóntao Cloudflare, que xa vai diante da web: que páxinas se abren, desde que país, con que tipo de aparello e desde que outra web se chega. Non usa cookies, non garda nada no teu navegador e non conserva o teu enderezo de internet. Eu vexo números, non a ti. Se o teu bloqueador o corta, a web funciona igual.',
     },
     device: {
       title: 'O que queda no teu aparello',

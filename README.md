@@ -175,6 +175,16 @@ art/                 pieces · textures · world · lib             (Blender, in
 | **Quality**   | Vitest, Playwright, axe, dependency-cruiser, knip, lefthook, Oxc   |
 | **Server**    | Docker, Caddy, Cloudflare                                          |
 
+## 🚀 How it goes out
+
+Two containers and a Caddy on a small server, with **Cloudflare in front, on its free plan and with no keys**:
+
+- The domain proxied, SSL in **Full (strict)** and the times of the cache as the site says them (_Respect Existing Headers_).
+- **Web Analytics** on, with the visits from Europe. No cookies, and Cloudflare writes it in the pages by itself.
+- No rule that caches everything, nothing for `/api/*`, and Rocket Loader off. The words of Jen go through one by one, with nothing to turn on.
+
+Step by step, and why: [Deployment](docs/contributing/deployment.md).
+
 ## 📚 Documentation
 
 |                                                                                                       |                                                                      |

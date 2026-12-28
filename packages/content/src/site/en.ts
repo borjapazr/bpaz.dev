@@ -544,7 +544,7 @@ export const site: SiteText = {
     feed: 'The articles, by RSS',
     inside: 'Inside',
     code: 'The code of the site',
-    noCookies: 'No cookies, no tracking and no small print. Well, this.',
+    noCookies: 'No cookies, no adverts and no small print. Well, this.',
     map: 'The map is drawn with data from',
   },
   making: 'How this website is made',

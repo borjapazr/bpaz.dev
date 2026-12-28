@@ -2,11 +2,15 @@ import type { PrivacyText } from './privacy-text.ts';
 
 export const privacy: PrivacyText = {
   title: 'Privacy',
-  lead: 'This site does not follow you or measure you. Here is the little that happens to your data, with no small print.',
+  lead: 'This site does not follow you. I count visits, not people, and here is the little that happens to your data, with no small print.',
   sections: {
     nothing: {
       title: 'What there is not',
-      text: 'No cookies, no analytics, no ads, and no social buttons watching you. The letters, the drawings and the map come from this very server: your browser asks nobody else for anything.',
+      text: 'No cookies, no adverts and no social buttons that watch you. The type, the drawings and the map come from this same server. The only thing from somebody else is the counter of visits, and it is right below.',
+    },
+    visits: {
+      title: 'How I count visits',
+      text: 'I want to know whether anybody reads this. Cloudflare counts it, as it is already in front of the site: which pages are opened, from which country, on what kind of device and which other site people come from. It uses no cookies, keeps nothing in your browser and does not store your internet address. I see numbers, not you. If your blocker stops it, the site works just the same.',
     },
     device: {
       title: 'What stays on your device',
