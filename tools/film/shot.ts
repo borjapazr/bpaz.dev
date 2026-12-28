@@ -19,6 +19,10 @@ export interface Shot {
   readonly pace?: (seconds: number) => number;
   /** The part of each frame that the shutter is open for. */
   readonly shutter?: number;
+  /** Moments of a page in each frame. More than one leaves a trail, as in the cinema. */
+  readonly trail?: number;
+  /** The second from which it does. */
+  readonly trailFrom?: number;
   /** How much of its way the camera does: on a tall picture everything goes by faster. */
   readonly calm?: number;
   /** Seconds of black after it. */
@@ -27,7 +31,20 @@ export interface Shot {
   readonly isTogether?: boolean;
   /** On a phone the picture is tall, and this is what changes. Without it, the shot is not in that film. */
   readonly tall?: Partial<
-    Pick<Shot, 'rig' | 'page' | 'seconds' | 'dark' | 'opening' | 'calm' | 'pace' | 'shutter'>
+    Pick<
+      Shot,
+      | 'rig'
+      | 'page'
+      | 'seconds'
+      | 'dark'
+      | 'opening'
+      | 'calm'
+      | 'pace'
+      | 'shutter'
+      | 'trail'
+      | 'trailFrom'
+      | 'prepare'
+    >
   >;
 }
 /** Whether this is the frame in which something has to happen. */

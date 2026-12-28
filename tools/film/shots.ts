@@ -265,8 +265,13 @@ async function point(
 
 const phone = { day: summer, theme: 'light', phone: true } as const satisfies Opening;
 
-/** It was written for twelve seconds, until the light has gone over the whole country, and it is told in eight. */
-const hurry = 11.8 / 8;
+/**
+ * The page is told a bit faster than it goes. Then the five of them build in a hurry, and the light of the
+ * lighthouse takes its time: faster than that, the white walls that it goes over are flashes.
+ */
+const presses = 3.3;
+const hurry = 5.3 / presses;
+const lights = 6.4;
 
 /** One, silence: a page of paper, a pencil and a light. */
 const cold: readonly Shot[] = [
@@ -274,7 +279,7 @@ const cold: readonly Shot[] = [
     // One take, as if somebody were there: a pencil, a light that looks for something, a hand that presses,
     // and the country. The lighthouse lights up on the last beat, and with it everything else
     name: 'opening',
-    seconds: 8,
+    seconds: 10,
     path: '/es',
     opening: home,
     async prepare(film) {
@@ -302,12 +307,12 @@ const cold: readonly Shot[] = [
         ]);
       }
       // When the country is there its controls come in, and here there is nobody to use them
-      if (isMoment(6.6)) {
+      if (isMoment(9)) {
         await film.page.addStyleTag({
           content: 'header, [class*="bar"] { visibility: hidden !important; }',
         });
       }
-      if (!isMoment(5.3 / hurry)) return;
+      if (!isMoment(presses)) return;
       await film.page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
       // Its pieces come by the real clock, and the one of the film waits for them. What the browser moves by
       // itself from one page to the next has to wait too, or it is over before the next frame
@@ -320,7 +325,7 @@ const cold: readonly Shot[] = [
         await film.page.waitForTimeout(100);
       }
     },
-    pace: (seconds) => (seconds * hurry < 5.5 ? 1 : 1.62) * hurry,
+    pace: (seconds) => (seconds < presses ? hurry : seconds < lights ? 2.15 : 0.84),
     page: [
       // The name, whole. Then the page that it is on: nothing is cut in half and left there
       { at: 0, x: 0.215, y: 0.215, wide: 0.42 },
@@ -328,16 +333,19 @@ const cold: readonly Shot[] = [
       { at: 3.4 / hurry, x: 0.5, y: 0.5, wide: 1 },
       { at: 5.3 / hurry, x: 0.47, y: 0.54, wide: 0.94 },
       { at: 5.95 / hurry, x: 0.5, y: 0.5, wide: 1 },
-      { at: 8, x: 0.5, y: 0.5, wide: 0.93 },
+      { at: 10, x: 0.5, y: 0.5, wide: 0.95 },
     ],
     tall: {
-      seconds: 8,
+      seconds: 10,
       // As wide as a phone, or it would be the page of a computer in a narrow frame
       opening: { ...home, zoom: 1080 / 412, sharper: 1.5 },
+      // So close, what is built and what goes by would flicker
+      trail: 3,
+      trailFrom: presses + 0.4,
       page: [
         { at: 0, x: 0.5, y: 0.1, wide: 0.94 },
         { at: 2, x: 0.5, y: 0.5, wide: 1 },
-        { at: 8, x: 0.5, y: 0.5, wide: 1 },
+        { at: 10, x: 0.5, y: 0.5, wide: 1 },
       ],
     },
   },
@@ -961,6 +969,13 @@ const words: readonly Shot[] = [
     ],
     tall: {
       opening: { ...phone, theme: 'dark', zoom: 1080 / 412, sharper: 1.5 },
+      async prepare(film) {
+        await jen.prepare(film);
+        // It is under the sheet, and in some frames the browser painted it on top
+        await film.page.addStyleTag({
+          content: 'nav[class*="pages"] { visibility: hidden !important; }',
+        });
+      },
       page: [
         { at: 0, x: 0.5, y: 0.5, wide: 1 },
         { at: 6, x: 0.5, y: 0.56, wide: 0.9 },
@@ -1269,7 +1284,7 @@ const last: readonly Shot[] = [
   {
     // He says hello, and the camera goes up and up until there is only the country, with its lights on
     name: 'farewell',
-    seconds: 8,
+    seconds: 10,
     path: world('moment=sunset&weather=clear'),
     opening: day,
     async prepare(film) {
@@ -1285,10 +1300,12 @@ const last: readonly Shot[] = [
       shake: 0.15,
       keys: [
         key(0, [35.6, 5.25, 3.1], [36.7, 5.4, 0.1], 40, 0.01),
-        key(1.7, [35.3, 5.5, 3.6], [36.7, 5.45, 0.1], 41, 0),
-        key(3.2, [25, 17, 24], [35, 6, 0], 42, 0),
-        key(4.8, [-34, 40, 92], [16, 8, 4], 40, 0),
-        key(8, [-98, 58, 172], [2, 12, 6], 34, 0),
+        key(1.6, [35.4, 5.45, 3.5], [36.7, 5.45, 0.1], 41, 0),
+        // Up before going away: from near, the white roofs that go by under it are flashes
+        key(3.6, [35.5, 14, 9], [36, 5, -1.5], 42, 0),
+        key(6, [33, 31, 29], [32, 5, -4], 42, 0),
+        key(8, [-6, 43, 80], [18, 7, 0], 40, 0),
+        key(10, [-52, 52, 138], [6, 10, 4], 37, 0),
       ],
     },
     // In a narrow frame it has to go farther for the country to fit
@@ -1297,10 +1314,11 @@ const last: readonly Shot[] = [
         shake: 0.15,
         keys: [
           key(0, [35.6, 5.25, 3.3], [36.7, 5.35, 0.1], 44, 0.01),
-          key(1.7, [35.3, 5.5, 3.8], [36.7, 5.4, 0.1], 45, 0),
-          key(3.2, [24, 18, 27], [35, 6, 0], 46, 0),
-          key(4.8, [-40, 62, 120], [14, 6, 2], 46, 0),
-          key(8, [-108, 118, 226], [0, 4, 0], 46, 0),
+          key(1.6, [35.4, 5.45, 3.7], [36.7, 5.4, 0.1], 45, 0),
+          key(3.4, [35, 14, 10], [36, 5, -1.5], 46, 0),
+          key(5.4, [28, 34, 36], [31, 5, -3], 46, 0),
+          key(7.6, [-12, 66, 108], [16, 5, 0], 46, 0),
+          key(10, [-62, 112, 190], [2, 3, -2], 46, 0),
         ],
       },
     },
@@ -1320,7 +1338,7 @@ const takes: readonly Shot[] = [
 
 /** The cut: which ones, in which order, and how many seconds of each one on a computer and on a phone. */
 const cut: readonly (readonly [name: string, wide: number, tall?: number])[] = [
-  ['opening', 8, 8],
+  ['opening', 10, 10],
   ['skim', 2, 2],
   ['speedboat', 2, 2],
   ['whale', 1.5, 1.5],
@@ -1349,7 +1367,7 @@ const cut: readonly (readonly [name: string, wide: number, tall?: number])[] = [
   ['crane', 1.5, 1.5],
   ['dinoseto', 1.5, 1.5],
   ['tractor', 2, 2],
-  ['farewell', 8, 8],
+  ['farewell', 10, 10],
 ];
 
 export const shots: readonly Shot[] = cut.map(([name, seconds, onPhone]) => {

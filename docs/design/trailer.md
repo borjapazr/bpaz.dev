@@ -1,6 +1,6 @@
 # Trailer
 
-A film of one minute, filmed on the site itself and edited with [Bloodshot](https://github.com/anomalyco/bloodshot), the film studio in code by Anomaly, the makers of OpenCode. [B] Requirement `PRJ-03`. There is another one for phones, of 42 seconds, with 720 by 1280 dots: it goes over the network of a phone.
+A film of one minute, filmed on the site itself and edited with [Bloodshot](https://github.com/anomalyco/bloodshot), the film studio in code by Anomaly, the makers of OpenCode. [B] Requirement `PRJ-03`. There is another one for phones, of one minute too, with 720 by 1280 dots: it goes over the network of a phone.
 
 It has its own section on the home page and on the page about how the site is made. Its files are in [`apps/web/public/trailer`](../../apps/web/public/trailer), next to their pictures and to the captions of the music. Nothing of it is downloaded until somebody presses.
 
@@ -17,17 +17,17 @@ The README shows a preview without sound, because GitHub does not play the video
 
 It is made like the trailers of the big games: a silence, a blow, and then a cut on every beat, with nobody who explains anything. Everything falls on a grid of 120 beats a minute: a beat is half a second and a bar is two. The words are the ones of the site.
 
-| Time | What happens                                                                                                                                                                                           | Words                                         | Music                            |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | -------------------------------- |
-| 0.0  | A pencil draws the home page, somebody presses the button and five agents build the country. One take of six seconds                                                                                   |                                               | It begins softly                 |
-| 6.5  | The lighthouse at the height of a wave, a speedboat with an empanada, a whale, the bridge. Two of them on a motorbike at sunset, and Borja who says hello. The cathedral, the tower and where he works | Galicia en miniatura. El mar, lo que escribo. | Everybody at once                |
-| 21.0 | The village, who welds, the name that falls, Copita, two brothers and a ball                                                                                                                           | La tierra cuenta quién soy.                   | The same, and it does not let go |
-| 29.0 | Somebody asks Jen who Borja is                                                                                                                                                                         |                                               | Almost nothing                   |
-| 32.5 | The night falls. LP45, the fiesta, Christmas in Vigo, two swords. Four bikes cross the full moon, and somebody goes home                                                                               | Y lo que se me ocurre.                        | It comes back in the dark        |
-| 43.0 | What nobody announces: an hórreo that walks, a stone that runs, a crane, the Dinoseto and a tractor at 88                                                                                              |                                               | The chorus                       |
-| 51.5 | The whole country at night. And Borja, who waves                                                                                                                                                       | bpaz.dev. Entra en mi mundo                   | A chord that rings               |
+| Time | What happens                                                                                                                                           | Words                                         | Music                                                  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------ |
+| 0    | A pencil draws the home page, somebody presses the button, five agents build the country and the light of the lighthouse goes over all of it. One take |                                               | Far away                                               |
+| 10   | The sea, a speedboat, a whale, the bridge, two of them on a motorbike, Borja who says hello. The cathedral, the tower and where he works               | Galicia en miniatura. El mar, lo que escribo. | Everybody at once                                      |
+| 24   | The village, who welds, the name that falls, Copita, two brothers and a ball                                                                           | La tierra cuenta quién soy.                   | The same                                               |
+| 32   | Somebody asks Jen who Borja is, and a yellow pen goes over what matters                                                                                |                                               | Under the words: it is the only time that it goes down |
+| 38   | The night: LP45, the fiesta, Christmas in Vigo, two swords, four bikes and a farewell                                                                  | Y lo que se me ocurre.                        | It comes back, and does not let go                     |
+| 50   | What nobody announces                                                                                                                                  |                                               | The chorus                                             |
+| 58   | Borja waves, and the camera goes up without a cut until the whole country is seen, with its lights on                                                  | bpaz.dev. Entra en mi mundo                   | The chorus again, and it ends when the piece ends      |
 
-What was filmed is in `takes`, and which of it is seen, in which order and for how long, in `cut`: both are in `shots.ts`. It was a minute and a half, and it was too long.
+What was filmed is in `takes`, and which of it is seen, in which order and for how long, in `cut`: both are in `shots.ts`. It was a minute and a half, and it was too long. Then it had two cuts to black and one from night to day, and they looked like mistakes too: now the beginning and the end are one take each.
 
 `node tools/film/marks.ts` says at which second each of the shots begins.
 
@@ -50,7 +50,7 @@ It has to have the drive of the trailers of the big games, and it cannot be the 
 
 [`music.ts`](../../tools/film/music.ts) asks for twenty-two seconds: a verse, a rise and a chorus. The one that is heard is `neon`, electro funk of the eighties with hand claps, a slap bass and two voices that answer each other. It names no artist and no song, and its tune is its own.
 
-**A model plays twenty seconds very well, and a minute not so well.** Over a minute it lost its way, went flat or came in at any time. [`arrange-music.ts`](../../tools/film/arrange-music.ts) makes the film out of the short piece, by whole bars at 120 beats a minute: it is heard far away until the country is there, it falls on the first cut, it goes under the words while somebody asks, it stops for a bar and the chorus comes back for what nobody announces. The seams last 12 milliseconds. A short piece is also cheap to try, and he can listen to it before anything is edited.
+**A model plays twenty seconds very well, and a minute not so well.** Over a minute it lost its way, went flat or came in at any time. [`arrange-music.ts`](../../tools/film/arrange-music.ts) makes the film out of the short piece, by whole bars at 120 beats a minute: it is heard far away until the country is there, it falls on the first cut, it goes under the words while somebody reads what Jen says, and the chorus comes back for what nobody announces and for the end. It never stops for anything else: a silence that is not for something looks like a mistake. The seams last 12 milliseconds. A short piece is also cheap to try, and he can listen to it before anything is edited.
 
 **What is out of tune cannot be fixed afterwards, but it can be measured.** There was a bagpipe first, twenty cents away in the chorus. Asked only to be in tune, another one held a single note for a minute, and that is in tune too. [`measure-music.py`](../../tools/film/measure-music.py) does it. Numbers throw away what is bad. What is good, only an ear can say.
 

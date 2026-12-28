@@ -319,7 +319,7 @@ function placeTitles(): void {
     });
   }
   // They come when the camera has got far enough for the whole country to be under them
-  const last = (startOf('farewell') ?? 0) + 2.6;
+  const last = (startOf('farewell') ?? 0) + 4.4;
   const over = end;
   placeShade('end-shade', last + 1.4, over, '66');
   const address = { size: isTall ? 200 : 300, font: 'display', y: height * 0.36 } as const;

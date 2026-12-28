@@ -1,5 +1,6 @@
 #!/bin/sh
-# Looks at a finished film as nobody can: the flashes that WCAG 2.3.1 forbids, and how loud it is.
+# Looks at a finished film as nobody can: the flashes that WCAG 2.3.1 forbids, the frames that have nothing
+# to do with their neighbours, and how loud it is.
 # Usage: BLOODSHOT=<its folder, built> sh tools/film/check.sh [art/build/film/master.mp4]
 set -eu
 film=${1:-art/build/film/master.mp4}
@@ -16,4 +17,5 @@ node -e '
   console.log(bad.length === 0 ? "no forbidden flash" : "it cannot go out like this");
   process.exitCode = bad.length === 0 ? 0 : 1;
 ' "$frames/qa.json"
+node "$(dirname "$0")/odd-frames.ts" "$film" || true
 ffmpeg -hide_banner -i "$film" -af ebur128 -f null - 2>&1 | grep ' I:' | tail -1
