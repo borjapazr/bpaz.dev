@@ -9,6 +9,7 @@ import { useRouter } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { mapRemote } from '../../shared/stage/map-remote.ts';
 import { setTheme } from '../../shared/theme/theme.ts';
 import { addressOfAction } from '../address-of-action.ts';
 import { askJen } from '../ask-jen.ts';
@@ -69,9 +70,22 @@ export function useConversation(onAction: (action: Action, said: string | null) 
   /** Done when the visitor can see it. */
   async function act(action: Action, said: string | null = null): Promise<void> {
     if (action.type === 'set-theme') setTheme(action.theme);
-    const href = addressOfAction(action, locale, router.state.location.pathname);
+    const { pathname, searchStr } = router.state.location;
+    const href = addressOfAction(action, locale, pathname, searchStr);
     onAction(action, said);
     if (href !== null) await router.navigate({ href });
+    if (action.type === 'move-map') mapRemote.ask({ move: action.how });
+    if (action.type === 'celebrate') mapRemote.ask({ fireworks: true });
+  }
+
+  /** One after another: the second one may depend on where the first one has taken them. */
+  async function actInOrder([first, ...others]: readonly Action[], said: string): Promise<void> {
+    if (!first) return;
+    await act(first, said);
+    for (const other of others) {
+      // eslint-disable-next-line no-await-in-loop
+      await act(other, said);
+    }
   }
 
   /** Null when she is busy, or when nobody waited for her. */
@@ -92,14 +106,14 @@ export function useConversation(onAction: (action: Action, said: string | null) 
         setMood('talking');
         change(answerId, { text: step.text });
       } else {
-        const { text, citations, surface, next = [], action } = step.answer;
+        const { text, citations, surface, next = [], action, also = [] } = step.answer;
         change(answerId, { text, citations, surface, next });
         setAnswering(false);
         setMood('talking');
         setTimeout(() => {
           setMood('calm');
         }, talkingTime(text));
-        if (action) void act(action, text);
+        if (action) void actInOrder([action, ...also], text);
         return step.answer;
       }
     }

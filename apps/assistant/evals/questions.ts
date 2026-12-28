@@ -85,6 +85,9 @@ export const actions: readonly EvalQuestion[] = [
   en('Take me to the antenna', does({ type: 'go-to-place', place: 'antenna' })),
   en('Too bright, change it', does({ type: 'set-theme', theme: 'dark' })),
   en('Open the page about him', does({ type: 'open-page', page: 'about' })),
+  es('Acércate un poco más', does({ type: 'move-map', how: 'closer' })),
+  es('Enséñame la ballena', does({ type: 'show-secret', secret: 'whale' })),
+  en('Light some fireworks, it is my birthday', does({ type: 'celebrate' })),
 ];
 
 const inVigo: Turn[] = [

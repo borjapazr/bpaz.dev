@@ -15,6 +15,7 @@ const draft: Draft = {
   about: 'site',
   sourceIds: [vigo.id],
   action: null,
+  also: [],
   show: null,
   text: 'Estudió en Vigo.',
   next: [],

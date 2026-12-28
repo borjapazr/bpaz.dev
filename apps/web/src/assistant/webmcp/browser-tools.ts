@@ -4,17 +4,23 @@ import {
   type Answer,
   isLocale,
   type Locale,
+  festivalIdSchema,
   localeSchema,
+  mapMoveSchema,
   maximumQuestionLength,
   momentSchema,
   type Page,
   pageSchema,
   placeIdSchema,
+  secretIdSchema,
+  tourStepSchema,
   weatherIdSchema,
 } from '@bpaz/contracts';
 import { z } from 'zod';
 
 import { showDrafts } from '../../shared/show-drafts.ts';
+import { mapRemote } from '../../shared/stage/map-remote.ts';
+import { currentTheme } from '../../shared/theme/theme.ts';
 import { addressOfAction } from '../address-of-action.ts';
 
 /** What the page lets an agent do. The same as a person can: there is nothing here to break. */
@@ -96,6 +102,9 @@ function addressOf(page: string, locale: Locale): string | null {
   return [...pages, ...things].includes(pathname) ? pathname : null;
 }
 
+/** What the user has in front, with what comes after the `?`: half of the map is there. */
+const here = () => location.pathname + location.search;
+
 const noSuchPage = (page: string): Problem => ({
   error: `There is no page "${page}" here. Use search_site to find the right address.`,
 });
@@ -149,6 +158,35 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       },
     }),
     define({
+      name: 'look_at_screen',
+      title: 'Look at what the user has in front',
+      description:
+        'Tells which page or place the user is looking at and, on the 3D map, its hour, its weather and how many secrets they have found. Use it when they say "this" or "here", or before you change what they see.',
+      input: z.object({}),
+      output: z.object({
+        title: z.string(),
+        address: z.string(),
+        language: localeSchema,
+        theme: z.enum(['light', 'dark']),
+        map: z
+          .object({
+            hour: z.string(),
+            isNight: z.boolean(),
+            weather: weatherIdSchema,
+            secretsFound: z.number(),
+          })
+          .nullable(),
+      }),
+      isReadOnly: true,
+      run: () => ({
+        title: document.title,
+        address: here(),
+        language: site().locale,
+        theme: currentTheme(),
+        map: mapRemote.look(),
+      }),
+    }),
+    define({
       name: 'open_page',
       title: 'Open a page',
       description:
@@ -176,7 +214,7 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       output: doneSchema,
       run: async ({ place }) => {
         await site().act({ type: 'go-to-place', place });
-        return { nowAt: location.pathname };
+        return { nowAt: here() };
       },
     }),
     define({
@@ -194,7 +232,58 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       output: doneSchema,
       run: async ({ stops }) => {
         await site().act({ type: 'start-tour', stops });
-        return { nowAt: location.pathname + location.search };
+        return { nowAt: here() };
+      },
+    }),
+    define({
+      name: 'follow_tour',
+      title: 'Follow the tour',
+      description:
+        'Goes on to the next stop of the tour that the user is on, back to the one before, or out of it. Use it when they say "next", "again" or "that is enough".',
+      input: z.object({ step: tourStepSchema }),
+      output: doneSchema,
+      run: async ({ step }) => {
+        const before = here();
+        await site().act({ type: 'follow-tour', step });
+        return here() === before
+          ? { error: 'There is no stop there. Use start_tour if they are not on a tour.' }
+          : { nowAt: here() };
+      },
+    }),
+    define({
+      name: 'move_map',
+      title: 'Move the map',
+      description:
+        'Moves the camera over the 3D map: nearer, farther, round, from above or back to the whole country. Use it when the user wants to see the same thing in another way. To go to a place, go_to_place is better.',
+      input: z.object({ how: mapMoveSchema }),
+      output: z.object({ moved: mapMoveSchema }),
+      run: async ({ how }) => {
+        await site().act({ type: 'move-map', how });
+        return { moved: how };
+      },
+    }),
+    define({
+      name: 'show_on_map',
+      title: 'Bring something out on the map',
+      description:
+        'Shows something that is not a place: a festival of the year as it looks on its day, something that the map hides, all the articles as buoys in the sea, or fireworks. Use it when the user asks for one of them. A secret is more fun if they find it, so offer a hint first.',
+      input: z.object({
+        what: z.enum(['festival', 'secret', 'articles', 'fireworks']),
+        festival: festivalIdSchema.optional().describe('Only with festival'),
+        secret: secretIdSchema.optional().describe('Only with secret'),
+      }),
+      output: doneSchema,
+      run: async ({ what, festival, secret }) => {
+        if (what === 'festival') {
+          if (!festival) return { error: 'Say which festival.' };
+          await site().act({ type: 'show-festival', festival });
+        } else if (what === 'secret') {
+          if (!secret) return { error: 'Say which secret.' };
+          await site().act({ type: 'show-secret', secret });
+        } else {
+          await site().act({ type: what === 'articles' ? 'show-buoys' : 'celebrate' });
+        }
+        return { nowAt: here() };
       },
     }),
     define({

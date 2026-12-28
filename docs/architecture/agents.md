@@ -16,7 +16,7 @@ Seven doors, one house. Behind the ones that answer questions there is a single 
 | [**A2A**](https://a2a-protocol.org)                       | An agent that wants to talk to Jen, in versions 1.0 and 0.3               | `/api/a2a`                                                           |
 | [**AG-UI**](https://docs.ag-ui.com)                       | A screen that wants to show her while she writes. **Our website uses it** | `/api/agent`                                                         |
 | [**A2UI**](https://a2ui.org)                              | What she draws: five components of our own catalogue                      | Inside AG-UI, and `/api/a2ui/catalog.json`                           |
-| [**WebMCP**](https://webmachinelearning.github.io/webmcp) | The agent of the browser of the visitor                                   | The page offers seven tools                                          |
+| [**WebMCP**](https://webmachinelearning.github.io/webmcp) | The agent of the browser of the visitor                                   | The page offers eleven tools                                         |
 
 There is a plain one too: `POST /api/ask`, described in `/api/openapi.json`.
 
@@ -38,20 +38,24 @@ Each server describes itself. The assistant writes the cards, next to the doors 
 
 ## In the browser: WebMCP
 
-The agent of the visitor uses the page in front of them, and they see it happen. The tools are the [same actions](decisions/0005-one-definition-per-action.md) as the buttons and Jen.
+The agent of the visitor uses the page in front of them, and they see it happen. The tools are the [same actions](decisions/0005-one-definition-per-action.md) as the buttons and Jen: she answers with one or several of them, and the page does them one after another with the same code that a tool of WebMCP runs. "Take me to Vigo, make it rain and come closer" are three.
 
-| The visitor says              | Tools                       | What it does not do alone                                      |
-| ----------------------------- | --------------------------- | -------------------------------------------------------------- |
-| "What does he do?"            | `search_site`, `read_page`  | Nothing moves on the screen: they only read                    |
-| "Show me where he worked"     | `go_to_place`, `start_tour` | A tour does not walk by itself: the visitor goes at their pace |
-| "Open what he wrote about it" | `search_site`, `open_page`  | It never leaves this site                                      |
-| "I cannot read this"          | `change_display`            |                                                                |
-| "Ask the bird"                | `ask_jen`                   | It is seen in the conversation, and counts for the limits      |
+| The visitor says              | Tools                                      | What it does not do alone                                      |
+| ----------------------------- | ------------------------------------------ | -------------------------------------------------------------- |
+| "What does he do?"            | `search_site`, `read_page`                 | Nothing moves on the screen: they only read                    |
+| "What is this?"               | `look_at_screen`                           | It tells what is in front, and nothing of who is looking       |
+| "Show me where he worked"     | `go_to_place`, `start_tour`, `follow_tour` | A tour does not walk by itself: the visitor goes at their pace |
+| "Closer. Now from above"      | `move_map`                                 |                                                                |
+| "I want to see the whale"     | `show_on_map`                              | A secret is offered as a hint first                            |
+| "Open what he wrote about it" | `search_site`, `open_page`                 | It never leaves this site                                      |
+| "I cannot read this"          | `change_display`                           |                                                                |
+| "Ask the bird"                | `ask_jen`                                  | It is seen in the conversation, and counts for the limits      |
 
 - Names of 30 characters, descriptions of 500 that say what and when, answers of 1,500. A long page comes in parts and says where to go on.
 - What goes wrong is **given back with what to do next**, never thrown: a browser turns what is thrown into an error without a reason.
-- Only `search_site` and `read_page` say that they only read. The rest change what the visitor sees.
+- Only `search_site`, `read_page` and `look_at_screen` say that they only read. The rest change what the visitor sees.
 - The API is changing its name: Chrome tries `document.modelContext`, and the draft of December says `window.toolManager`. The page looks for both.
+- What is asked of the map goes through [`map-remote.ts`](../../apps/web/src/shared/stage/map-remote.ts), which waits for the map if it is still on its way.
 - A browser without it does not download a single line of this.
 
 ## Trying it

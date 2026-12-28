@@ -19,6 +19,11 @@ export const draftSchema = z.object({
   action: actionSchema
     .nullable()
     .describe('Null unless the visitor asks to go somewhere or to change something'),
+  also: z
+    .array(actionSchema)
+    .describe(
+      'What else they asked for, in order, when it is more than one thing: "take me to Vigo and make it rain". Empty otherwise',
+    ),
   show: showSchema
     .nullable()
     .describe('Null unless one of our drawings says it better than words. The text introduces it'),

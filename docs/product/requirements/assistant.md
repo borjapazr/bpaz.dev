@@ -39,6 +39,6 @@ Details in [Other agents](../../architecture/agents.md). Borja asked for all of 
 | AGT-02 | AG-UI: any screen can show Jen while she answers. Ours does            | The events follow the protocol                              | Should   | [B]  | –      |
 | AGT-03 | The site is an MCP server: search, read and ask Jen                    | It only reads, and has the same limits as a person          | Should   | [B]  | –      |
 | AGT-04 | A2A: another agent talks to Jen                                        | Versions 1.0 and 0.3                                        | Could    | [B]  | –      |
-| AGT-05 | WebMCP: the agent of the browser uses the page in front of the visitor | Seven tools, in the two shapes that browsers have           | Should   | [B]  | –      |
+| AGT-05 | WebMCP: the agent of the browser uses the page in front of the visitor | Eleven tools, in the two shapes that browsers have          | Should   | [B]  | –      |
 | AGT-06 | Everything above can be found from the domain alone                    | Each document follows its specification and leads somewhere | Should   | [B]  | –      |
 | AGT-07 | An agent says nothing that the website does not say                    | Same sources, same privacy                                  | Must     | [P]  | –      |
