@@ -59,10 +59,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: $/.github/actions/setup
-      # Some answer that they do not want robots, or that they are tired: that is not a broken link
+      # Some answer that they do not want robots, or that they are tired: that is not a broken link. The one of the
+      # Max Planck is there, and does not answer to GitHub
+      # Only what is outside: a browser already goes through the ones of the site, with every change
       - run: |
-          lychee --no-progress --max-retries 3 --accept '200..=299,403,429,999' \
-            packages/content/articles packages/content/src README.md
+          lychee --no-progress --max-retries 3 --scheme https --scheme http --root-dir "$PWD" --accept '200..=299,403,429,999' \
+            --exclude 'www2\.mps\.mpg\.de' \
+            packages/content/articles 'packages/content/src/**/*.ts' README.md
 
   on-the-air:
     name: On the air
