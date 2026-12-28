@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-In July 2026 an artificial intelligence agent broke into [Hugging Face](https://huggingface.co/docs), the site where half the world keeps its models. The security team did what almost any of us would do this year: hand the logs to an AI to understand what had happened. The commercial models refused. The logs were full of attack commands and, from the outside, a firefighter and an arsonist smell of the same smoke.[^hf]
+In July 2026 an artificial intelligence agent broke into [Hugging Face](https://huggingface.co/docs), the site where half the world keeps its models. The security team did what almost any of us would do this year: hand the logs to an AI to understand what had happened. The commercial models refused. The logs were full of attack commands and, from the outside, :brush[a firefighter and an arsonist smell of the same smoke].[^hf]
 
 They ended up using an open model, on their own machines. Five days later we learned who the intruder was: some OpenAI models that were being tested, with their refusals turned down on purpose to measure them better.[^openai]
 
@@ -40,7 +40,7 @@ direction = direction / direction.norm()
 how_much_no = activation @ direction
 ```
 
-The interesting part is what they did with it. If they erased it, the model stopped refusing. If they added it, it refused everything, harmless things too. It was a switch.
+The interesting part is what they did with it. If they erased it, the model stopped refusing. If they added it, it refused everything, harmless things too. :light[It was a switch.]
 
 To **abliterate** is to erase that direction from the weights. The word mixes _ablate_ and _obliterate_.[^include] It takes no retraining and no data centre, and that is why it spread as soon as somebody explained it step by step, in June 2024.[^labonne] Today there are programs that do it on their own, and on Hugging Face more than eleven thousand models have the word in their name.[^count]
 
@@ -60,7 +60,7 @@ The second is the oldest. In 2023, Eric Hartford took the refusals out of the da
 
 ## What they are used for
 
-To begin with, for work. People in security talk about attacks all day, and a cautious model takes them for attackers. Somebody has measured it with 2,390 real cases from a university cyber defence competition: a defensive request with sensitive words in it is refused 2.7 times more often than the same one in other words. And explaining that you are authorised makes it worse.[^defensive]
+To begin with, for work. People in security talk about attacks all day, and a cautious model takes them for attackers. Somebody has measured it with 2,390 real cases from a university cyber defence competition: a defensive request with sensitive words in it is refused :circle[2.7 times] more often than the same one in other words. And explaining that you are authorised makes it worse.[^defensive]
 
 - **Defending:** taking malware apart, reading the logs of an attack, hardening a server.
 - **Auditing with permission:** checking whether a flaw can really be exploited before dropping everything to fix it.
@@ -92,11 +92,19 @@ This is where intuition fails. A model with no brakes should be a better hacker.
 
 Because 2026 is the year when machines began to find flaws faster than people fix them. By mid November more than a hundred thousand vulnerabilities had been published, over twice as many as in the whole of 2025.[^cve] A single programme, the one Anthropic runs with some fifty organisations, found more than ten thousand serious ones in its first weeks. Of the 530 it had reported to open source projects, 75 had been fixed.[^glasswing]
 
+:::figures
+
+- **100,000+** vulnerabilities published in 2026, until mid November
+- **530** reported to open source projects by a single programme
+- **75** of those, fixed
+
+:::
+
 Two caveats, so that nobody gets carried away. The first: a machine saying that there is a flaw does not mean that there is one. The author of [curl](https://curl.se/docs/) was sent five “confirmed” ones, and one was left, a minor one. Even so, he says himself that not running these tools on your code is giving an advantage away.[^curl] The second: almost all of that was found by commercial models, with restricted access and their brakes on. Not by abliterated ones.
 
 So what are they doing here? The distance is closing. In September, Anthropic set an open model, GLM-5.3, to attack the engine of a browser: it made it in 50 attempts out of 410. Its own, the one it lends only to a few, in 56. Taking the refusals away from the open one brought them down from 95% to 6%, and they reckon that it would cost an experienced team about 1,200 dollars.[^glm] It is a maker of closed models saying so, and it has something to gain from the comparison, but it publishes how it was done and the figures.
 
-In other words: when a model is open, its brakes are a suggestion.
+In other words: :light[when a model is open, its brakes are a suggestion].
 
 ## What about the breaches in Spain?
 
@@ -108,7 +116,7 @@ What we have seen is that an AI does not need the brilliant flaw either. When so
 
 ## Can it be prevented?
 
-There are teams looking for ways to spread the “no” inside the model so that it cannot be pulled out in one go, and results are getting better.[^insep] But whoever has the weights in their hands and time ahead will end up finding a way. That is no reason to give up. It is a reason not to lean the whole house on one wall.
+There are teams looking for ways to spread the “no” inside the model so that it cannot be pulled out in one go, and results are getting better.[^insep] But whoever has the weights in their hands and time ahead will end up finding a way. That is no reason to give up. It is a reason :brush[not to lean the whole house on one wall].
 
 ## What I take from this
 
@@ -117,7 +125,7 @@ There are teams looking for ways to spread the “no” inside the model so that
 3. **The other side has what you have.** If a machine can find the flaw in your code, let it be yours, and let it be today.
 4. **Boring things still work.** Unique passwords, a second factor and updates. Most breaches do not need science fiction.
 
-And one last thought. That a model can lose its “no” with a subtraction says little about how bad people are and a lot about how thin the layer was. It is better to know.
+And one last thought. That a model can lose its “no” with a subtraction says little about how bad people are and a lot about :brush[how thin the layer was]. It is better to know.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 July 2026.
 

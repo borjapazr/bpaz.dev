@@ -5,7 +5,7 @@ import path from 'node:path';
 import { isLocale } from '@bpaz/contracts';
 
 import type { Article } from '../src/articles/article.ts';
-import { compileArticle } from './compile-article.ts';
+import { compileArticle, withoutMarks } from './compile-article.ts';
 
 const root = path.join(import.meta.dirname, '..');
 const source = path.join(root, 'articles');
@@ -28,7 +28,7 @@ async function articlesIn(slug: string): Promise<Built[]> {
         const text = await readFile(path.join(source, slug, file), 'utf8');
         return {
           article: await compileArticle(text, { slug, locale: name }),
-          markdown: text.replace(frontMatter, '').trimEnd(),
+          markdown: withoutMarks(text.replace(frontMatter, '')).trimEnd(),
         };
       } catch (error) {
         throw new Error(`${slug}/${file} is not a valid article`, { cause: error });

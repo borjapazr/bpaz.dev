@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-En julio de 2026 un agente de inteligencia artificial se coló en [Hugging Face](https://huggingface.co/docs), la web donde medio mundo guarda sus modelos. El equipo de seguridad hizo lo que haríamos casi todos este año: pasarle los registros a una IA para entender qué había pasado. Los modelos comerciales se negaron. Los registros estaban llenos de órdenes de ataque y, vistos desde fuera, un bombero y un pirómano huelen igual a humo.[^hf]
+En julio de 2026 un agente de inteligencia artificial se coló en [Hugging Face](https://huggingface.co/docs), la web donde medio mundo guarda sus modelos. El equipo de seguridad hizo lo que haríamos casi todos este año: pasarle los registros a una IA para entender qué había pasado. Los modelos comerciales se negaron. Los registros estaban llenos de órdenes de ataque y, vistos desde fuera, :brush[un bombero y un pirómano huelen igual a humo].[^hf]
 
 Acabaron usando un modelo abierto, en sus propias máquinas. Cinco días después se supo quién era el intruso: unos modelos de OpenAI que estaban en una prueba, con las negativas rebajadas a propósito para medirlos mejor.[^openai]
 
@@ -40,7 +40,7 @@ direccion = direccion / direccion.norm()
 cuanto_no = activacion @ direccion
 ```
 
-Lo interesante es lo que hicieron con ella. Si la borraban, el modelo dejaba de negarse. Si la añadían, se negaba a todo, también a lo inofensivo. Era un interruptor.
+Lo interesante es lo que hicieron con ella. Si la borraban, el modelo dejaba de negarse. Si la añadían, se negaba a todo, también a lo inofensivo. :light[Era un interruptor.]
 
 **Abliterar** es borrar esa dirección de los pesos. La palabra mezcla _ablate_, extirpar, y _obliterate_, aniquilar.[^include] No hace falta volver a entrenar el modelo ni tener un centro de datos, y por eso se extendió en cuanto alguien lo explicó paso a paso, en junio de 2024.[^labonne] Hoy hay programas que lo hacen solos, y en Hugging Face más de once mil modelos llevan la palabra en el nombre.[^count]
 
@@ -60,7 +60,7 @@ La segunda es la más antigua. En 2023, Eric Hartford quitó las negativas de lo
 
 ## Para qué se usan
 
-Para empezar, para trabajar. Quien se dedica a la seguridad habla todo el día de ataques, y un modelo prudente lo confunde con un atacante. Alguien lo ha medido con 2.390 casos reales de una competición universitaria de ciberdefensa: una petición defensiva con palabras delicadas se rechaza 2,7 veces más que la misma dicha con otras. Y explicar que tienes permiso lo empeora.[^defensive]
+Para empezar, para trabajar. Quien se dedica a la seguridad habla todo el día de ataques, y un modelo prudente lo confunde con un atacante. Alguien lo ha medido con 2.390 casos reales de una competición universitaria de ciberdefensa: una petición defensiva con palabras delicadas se rechaza :circle[2,7 veces] más que la misma dicha con otras. Y explicar que tienes permiso lo empeora.[^defensive]
 
 - **Defender:** analizar un programa malicioso, leer los registros de un ataque, blindar un servidor.
 - **Auditar con permiso:** comprobar si un fallo se puede aprovechar de verdad antes de dejarlo todo para arreglarlo.
@@ -92,11 +92,19 @@ Aquí falla la intuición. Parece que un modelo sin frenos tendría que ser mejo
 
 Porque 2026 es el año en que las máquinas empezaron a encontrar fallos más deprisa de lo que las personas los arreglan. A mediados de noviembre ya se habían publicado más de cien mil vulnerabilidades, más del doble que en todo 2025.[^cve] Un solo programa, el de Anthropic con medio centenar de organizaciones, encontró más de diez mil graves en sus primeras semanas. De las 530 que había comunicado a proyectos de código abierto, se habían arreglado 75.[^glasswing]
 
+:::figures
+
+- **+100.000** vulnerabilidades publicadas en 2026, hasta mediados de noviembre
+- **530** comunicadas a proyectos abiertos por un solo programa
+- **75** de esas, arregladas
+
+:::
+
 Dos matices, para no venirse arriba. El primero: que una máquina diga que hay un fallo no significa que lo haya. Al autor de [curl](https://curl.se/docs/) le llegaron cinco «confirmados» y se quedaron en uno, y leve. Aun así, él mismo dice que no pasar estas herramientas por tu código es regalar ventaja.[^curl] El segundo: casi todo eso lo han encontrado modelos comerciales, con acceso restringido y los frenos puestos. No los abliterados.
 
 Entonces, ¿qué pintan aquí? Que la distancia se acorta. En septiembre, Anthropic probó un modelo abierto, GLM-5.3, a atacar el motor de un navegador: lo consiguió en 50 de 410 intentos. El suyo, el que solo presta a unos pocos, en 56. Quitarle las negativas al abierto bajó los rechazos del 95 % al 6 %, y calcula que a un equipo con experiencia le costaría unos 1.200 dólares.[^glm] Lo cuenta un fabricante de modelos cerrados, que algo tiene que ganar con la comparación, pero publica cómo lo hizo y las cifras.
 
-Dicho de otra forma: cuando un modelo es abierto, sus frenos son una sugerencia.
+Dicho de otra forma: :light[cuando un modelo es abierto, sus frenos son una sugerencia].
 
 ## ¿Y las brechas de aquí?
 
@@ -108,7 +116,7 @@ Lo que sí se ha visto es que una IA tampoco necesita el fallo genial. Cuando un
 
 ## ¿Se puede evitar?
 
-Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no se pueda arrancar de un tirón, y los resultados mejoran.[^insep] Pero quien tiene los pesos en la mano y tiempo por delante acabará encontrando la manera. No es una razón para rendirse. Es una razón para no apoyar toda la casa en una sola pared.
+Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no se pueda arrancar de un tirón, y los resultados mejoran.[^insep] Pero quien tiene los pesos en la mano y tiempo por delante acabará encontrando la manera. No es una razón para rendirse. Es una razón para :brush[no apoyar toda la casa en una sola pared].
 
 ## Lo que me llevo
 
@@ -117,7 +125,7 @@ Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no 
 3. **El otro tiene lo mismo que tú.** Si una máquina puede encontrar el fallo de tu código, que sea la tuya y que sea hoy.
 4. **Lo aburrido sigue funcionando.** Contraseñas únicas, segundo factor y actualizar. La mayoría de las brechas no necesitan ciencia ficción.
 
-Y una última idea. Que a un modelo se le pueda quitar el «no» con una resta dice poco de lo mala que es la gente y mucho de lo fina que era la capa. Es mejor saberlo.
+Y una última idea. Que a un modelo se le pueda quitar el «no» con una resta dice poco de lo mala que es la gente y mucho de :brush[lo fina que era la capa]. Es mejor saberlo.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 de julio de 2026.
 
