@@ -1,0 +1,120 @@
+/* The orb never goes out of the window: midnight is this far from its edge */
+.window {
+  --edge: 15px;
+  --tall: 44px;
+  --x: calc(var(--edge) + var(--along) * (100% - 2 * var(--edge)));
+
+  position: relative;
+  display: block;
+}
+
+.sky {
+  position: relative;
+  display: block;
+  height: var(--tall);
+  overflow: hidden;
+  background: linear-gradient(transparent 40%, rgb(255 226 200 / 13%) 78%), var(--day);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+
+.window:has(:focus-visible) .sky {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sky svg {
+  position: absolute;
+  display: block;
+  color: inherit;
+}
+
+.sky .stars {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+  opacity: 0.85;
+}
+
+/* From the horizon to as high as they get */
+.sky .way {
+  inset: 12px var(--edge) auto;
+  width: calc(100% - 2 * var(--edge));
+  height: 19px;
+  overflow: visible;
+}
+
+.way path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 4;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.orb {
+  position: absolute;
+  top: calc(31px - var(--height) * 19px);
+  left: var(--x);
+  width: 17px;
+  height: 17px;
+  background: radial-gradient(circle at 42% 38%, #fff6cf, #ffd440 52%, #ffb81f);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px rgb(255 222 110 / 34%),
+    0 0 14px 5px rgb(255 214 92 / 55%);
+  translate: -50% -50%;
+}
+
+.orb[data-what='moon'] {
+  background:
+    radial-gradient(circle at 34% 62%, rgb(150 152 176 / 48%) 0 2.2px, transparent 2.7px),
+    radial-gradient(circle at 60% 36%, rgb(150 152 176 / 40%) 0 2.8px, transparent 3.3px),
+    radial-gradient(circle at 64% 70%, rgb(150 152 176 / 36%) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 40% 36%, #fff, #e9e8f0 60%, #c3c6da);
+  box-shadow:
+    0 0 0 3px rgb(214 224 255 / 16%),
+    0 0 12px 4px rgb(190 206 255 / 34%);
+}
+
+.sky .land {
+  inset: auto 0 0;
+  width: 100%;
+  height: 14px;
+}
+
+/* What is dragged is all the height of the window, over what is seen */
+.window input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--tall);
+  margin: 0;
+  background: none;
+  outline: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.window input:active {
+  cursor: grabbing;
+}
+
+.window input::-webkit-slider-thumb {
+  width: calc(2 * var(--edge));
+  height: var(--tall);
+  background: none;
+  border: 0;
+  appearance: none;
+}
+
+.window input::-moz-range-thumb {
+  width: calc(2 * var(--edge));
+  height: var(--tall);
+  background: none;
+  border: 0;
+}

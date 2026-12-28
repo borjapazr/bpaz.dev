@@ -9,6 +9,7 @@ import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { galicianTime } from '../domain/hours.ts';
 import { festivalOn } from '../domain/year.ts';
 import type { SkyChoice, SkyNow } from '../scene/hours.ts';
+import { HourOfTheSky } from './HourOfTheSky.tsx';
 
 import styles from './SkyClock.module.css';
 
@@ -28,14 +29,6 @@ function asClock(hour: number): string {
   return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
 }
 
-const at = (hour: number) => `${((hour / 24) * 100).toFixed(1)}%`;
-
-/** The day itself behind the hour: night, sunrise, midday and sunset, where they fall today. */
-function colourOfTheDay({ rises, sets }: SkyNow['daylight']): string {
-  return `linear-gradient(90deg, #0b1a4a ${at(rises - 1.4)}, #e79a92 ${at(rises)},
-    #8fc1ee ${at(rises + 1.7)} ${at(sets - 2.2)}, #ffc07d ${at(sets)}, #0b1a4a ${at(sets + 1.4)})`;
-}
-
 /** The hour of the map, under its compass. Pressing it opens the sky: another hour, weather or day. */
 export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
   const locale = useLocale();
@@ -47,7 +40,7 @@ export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
   const isNight = hour < daylight.rises || hour > daylight.sets;
   const icons: Record<typeof weather, LineIconName> = {
     clear: isNight ? 'moon' : 'sun',
-    clouds: 'clouds',
+    clouds: isNight ? 'cloudyNight' : 'clouds',
     drizzle: 'drizzle',
     rain: 'rain',
     fog: 'fog',
@@ -81,16 +74,12 @@ export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
             <span>
               {sky.hour} <strong>{clock}</strong>
             </span>
-            <input
-              type="range"
-              min={0}
-              max={23.75}
-              step={0.25}
-              value={hour}
-              aria-valuetext={clock}
-              style={{ background: colourOfTheDay(daylight) }}
-              onChange={(event) => {
-                onChoose({ hour: event.target.valueAsNumber });
+            <HourOfTheSky
+              hour={hour}
+              daylight={daylight}
+              said={clock}
+              onChoose={(next) => {
+                onChoose({ hour: next });
               }}
             />
           </label>

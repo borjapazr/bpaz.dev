@@ -7,6 +7,7 @@ import { useLocale } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { tornEdge } from '../domain/torn-edge.ts';
+import { ScrollRod } from './ScrollRod.tsx';
 import { SecretDrawing } from './SecretDrawing.tsx';
 
 import styles from './Parchment.module.css';
@@ -218,7 +219,7 @@ export function Parchment({ found, onClose, onOldCode }: ParchmentProps) {
         onClose();
       }}
     >
-      <div className={styles['roll']} />
+      <ScrollRod end="top" />
       <div className={styles['sheet']} style={tornSheet}>
         <div className={styles['paper']}>
           <header>
@@ -316,7 +317,7 @@ export function Parchment({ found, onClose, onOldCode }: ParchmentProps) {
           </dl>
         </div>
       </div>
-      <div className={styles['roll']} />
+      <ScrollRod end="bottom" />
     </dialog>
   );
 }

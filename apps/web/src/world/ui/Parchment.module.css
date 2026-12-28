@@ -2,7 +2,7 @@
   --sepia: #4a3422;
   --sepia-soft: #6d5438;
 
-  width: min(1080px, calc(100vw - 28px));
+  width: min(1080px, calc(100vw - 140px));
   max-width: none;
   max-height: none;
   margin: auto;
@@ -17,40 +17,11 @@
   background: rgb(12 25 74 / 52%);
 }
 
-/* Both ends stay rolled up, and what is written is between them */
-.roll {
-  position: relative;
-  z-index: 1;
-  height: 25px;
-  margin-inline: -7px;
-  background: linear-gradient(#a98452, #efdcae 32%, #d9bd85 64%, #8a6a3e);
-  border-radius: 13px;
-  box-shadow: 0 5px 14px rgb(40 24 8 / 38%);
-}
-
-.roll::before,
-.roll::after {
-  position: absolute;
-  inset-block: 3px;
-  width: 11px;
-  background: radial-gradient(circle, #6d4f2b 18%, #c9a76c 22% 44%, #7b5b33 48% 60%, #c9a76c 64%);
-  border-radius: 50%;
-  content: '';
-}
-
-.roll::before {
-  inset-inline-start: -3px;
-}
-
-.roll::after {
-  inset-inline-end: -3px;
-}
-
 /* As old as the map: two papers with torn edges, the burnt one under the pale one, and over them what is
    written. The papers do not move while it is read, so nothing is torn again */
 .sheet {
   position: relative;
-  margin-block: -9px;
+  margin-block: -14px;
   filter: drop-shadow(0 6px 10px rgb(40 24 8 / 34%));
   animation: unroll 0.75s cubic-bezier(0.3, 0.9, 0.3, 1) both;
 }
@@ -77,12 +48,19 @@
 
 .paper {
   position: relative;
-  max-height: min(820px, calc(100svh - 96px));
-  padding: 38px clamp(26px, 6vw, 62px) 44px;
+  max-height: min(820px, calc(100svh - 112px));
+  padding: 46px clamp(26px, 6vw, 62px) 52px;
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-color: #a98452 transparent;
   scrollbar-width: thin;
+}
+
+/* It takes the focus so that the arrows move it. A frame would be two blue lines on old paper, so what tells
+   it is its bar */
+.paper:focus-visible {
+  outline: none;
+  scrollbar-color: #6b3a22 transparent;
 }
 
 @keyframes unroll {
@@ -409,6 +387,10 @@
 }
 
 @media (width <= 760px) {
+  .scroll {
+    width: calc(100vw - 48px);
+  }
+
   .notes {
     columns: 1;
   }
@@ -430,7 +412,7 @@
   }
 
   .paper {
-    padding-block: 32px 38px;
+    padding: 36px 22px 42px;
   }
 
   .rose {
