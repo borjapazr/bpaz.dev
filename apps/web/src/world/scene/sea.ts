@@ -15,9 +15,10 @@ import type { Mood } from './moods.ts';
 import { reveal, spreadingColour } from './reveal.ts';
 import { createRiverWater } from './rivers.ts';
 import { createWaves } from './waves.ts';
+import { worldFile } from './world-file.ts';
 
 /** How far each spot of the sea is from land: 0 at the shore and 1 from six metres on. */
-const shore = new TextureLoader().load('/world/shore.avif');
+const shore = new TextureLoader().load(worldFile('shore.avif'));
 // Smaller copies of it would mix land and sea on the edge of the map
 shore.generateMipmaps = false;
 shore.minFilter = LinearFilter;

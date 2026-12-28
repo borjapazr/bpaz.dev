@@ -14,8 +14,8 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promise
 import path from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 
-import { makeEffect, prices } from './elevenlabs.ts';
-import { ambiences, effects, type Order } from './orders.ts';
+import { makeEffect, makeMusic, prices } from './elevenlabs.ts';
+import { ambiences, effects, type Order, scores } from './orders.ts';
 
 const run = promisify(execFile);
 const root = path.join(import.meta.dirname, '../..');
@@ -35,6 +35,7 @@ interface Job {
 const all: readonly Job[] = [
   ...Object.entries(ambiences).map(([id, order]) => ({ id, order, isLoop: true })),
   ...Object.entries(effects).map(([id, order]) => ({ id, order, isLoop: false })),
+  ...Object.entries(scores).map(([id, order]) => ({ id, order, isLoop: false })),
 ];
 const unknown = positionals.filter((id) => !all.some((job) => job.id === id));
 if (unknown.length > 0) throw new Error(`Nobody has heard of ${unknown.join(', ')}`);
@@ -55,10 +56,13 @@ async function missingOf({ id, order }: Job): Promise<number> {
 
 const missing = await Promise.all(jobs.map(async (job) => ({ job, count: await missingOf(job) })));
 const minutes = missing.reduce((sum, { job, count }) => sum + (job.order.seconds * count) / 60, 0);
-const requests = missing.reduce((sum, { count }) => sum + count, 0);
-console.log(
-  `${requests} to ask for: ${minutes.toFixed(1)} minutes, some $${(minutes * prices.effect).toFixed(2)}`,
+const cost = missing.reduce(
+  (sum, { job: { order }, count }) =>
+    sum + ((order.seconds * count) / 60) * (order.music ? prices.music : prices.effect),
+  0,
 );
+const requests = missing.reduce((sum, { count }) => sum + count, 0);
+console.log(`${requests} to ask for: ${minutes.toFixed(1)} minutes, some $${cost.toFixed(2)}`);
 if (values.plan) {
   for (const { job, count } of missing) {
     if (count > 0)
@@ -75,7 +79,9 @@ await mkdir(takes, { recursive: true });
 for (const { job, count } of missing) {
   for (let take = 0; take < count; take++) {
     // eslint-disable-next-line no-await-in-loop
-    const sound = await makeEffect({ ...job.order, isLoop: job.isLoop });
+    const sound = await (job.order.music
+      ? makeMusic(job.order.music)
+      : makeEffect({ ...job.order, isLoop: job.isLoop }));
     // eslint-disable-next-line no-await-in-loop
     const last = (await recorded(job.id)).at(-1)?.match(/-(\d+)\.mp3$/)?.[1] ?? '0';
     // eslint-disable-next-line no-await-in-loop
@@ -89,7 +95,7 @@ async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
   const trimmed = isLoop ? '' : 'silenceremove=start_periods=1:start_threshold=-50dB,';
   const draft = path.join(shelf, 'draft.mp3');
   const filters = `${trimmed}loudnorm=I=${order.loudness}:TP=-2:LRA=11`;
-  const [ears, weight] = isLoop ? ['2', '96k'] : ['1', '80k'];
+  const [ears, weight] = isLoop || order.music ? ['2', '96k'] : ['1', '80k'];
   await run(
     'ffmpeg',
     `-y -loglevel error -i ${file} -af ${filters} -ar 44100 -ac ${ears} -b:a ${weight} -map_metadata -1 ../draft.mp3`.split(
@@ -101,7 +107,8 @@ async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
     .update(await readFile(draft))
     .digest('hex')
     .slice(0, 8);
-  const name = `${file.replace('.mp3', '')}.${hash}.mp3`;
+  // The browser and the server only know names in lower case
+  const name = `${file.replace('.mp3', '').toLowerCase()}.${hash}.mp3`;
   await rename(draft, path.join(shelf, name));
   return name;
 }

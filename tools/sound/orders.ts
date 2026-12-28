@@ -1,4 +1,5 @@
-import type { MomentId, SoundId } from '../../apps/web/src/world/domain/soundscape.ts';
+import type { MomentId, ScoreId, SoundId } from '../../apps/web/src/world/domain/soundscape.ts';
+import type { Stretch } from './elevenlabs.ts';
 
 /** What is asked to whoever makes a sound. In English, which is what those models understand best. */
 export interface Order {
@@ -10,10 +11,26 @@ export interface Order {
   readonly loudness: number;
   /** Several ways of saying the same, for what is heard often. */
   readonly takes?: number;
+  /** If it is music, what it has to be from one moment to the next, instead of `text`. */
+  readonly music?: readonly Stretch[];
 }
 
 const field =
   'Clean field recording, natural, no music, no voice over, steady level from beginning to end.';
+
+const merengue = [
+  'fast Dominican merengue',
+  '150 bpm',
+  'tambora drum',
+  'metal guira scraper',
+  'syncopated piano montuno',
+  'saxophone riffs',
+  'bouncing bass',
+  'joyful summer night dance',
+  'live',
+  'instrumental',
+];
+const notAtTheFair = ['paso doble', 'marching band', 'vocals', 'slow', 'fade out', 'fade in'];
 
 /** Places: they go on and on, so nothing in them may be recognised when it comes back. */
 export const ambiences: Readonly<Record<SoundId, Order>> = {
@@ -60,10 +77,24 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     loudness: -25,
   },
   party: {
-    text: 'A summer night village fair heard from its field: a live orchestra with brass, accordion and drums playing a cheerful original paso doble, crowd chatter and clapping. Instrumental, no recognisable song.',
-    seconds: 30,
-    close: 0.4,
+    text: 'An original merengue for a summer night',
+    seconds: 64,
+    close: 1,
     loudness: -22,
+    music: [
+      {
+        text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
+        seconds: 32,
+        styles: merengue,
+        avoid: notAtTheFair,
+      },
+      {
+        text: '[Mambo] {the saxophones answer each other} {the tambora and the guira do not stop}',
+        seconds: 32,
+        styles: merengue,
+        avoid: notAtTheFair,
+      },
+    ],
   },
   club: {
     text: 'A nineties dance club heard through its walls from the street: muffled four on the floor kick and bass line at 124 beats per minute, no recognisable song.',
@@ -265,5 +296,93 @@ export const effects: Readonly<Record<MomentId, Order>> = {
     close: 0.7,
     loudness: -17,
     takes: 3,
+  },
+};
+
+const adventure = [
+  'original orchestral film score',
+  '1980s family adventure',
+  'warm strings',
+  'french horns',
+  'celesta',
+  'instrumental',
+];
+const roadTrip = [
+  '1980s synth rock',
+  'pulsing synth bass',
+  'big gated drums',
+  'open road at sunset',
+  'romantic and carefree',
+  'instrumental',
+];
+const notOurs = ['vocals', 'famous melody', 'dubstep', 'dark', 'horror'];
+
+/** The music of the scenes that the camera follows, with the same seconds as what is seen. */
+export const scores: Readonly<Record<ScoreId, Order>> = {
+  // Four bikes, a basket, a full moon and a farewell: `domain/life/ride.ts` says when each thing happens
+  ride: {
+    text: 'Four friends on their bikes',
+    seconds: 42,
+    close: 1,
+    loudness: -18,
+    music: [
+      {
+        text: '[Intro] {pizzicato strings that hurry, small and playful} {it grows as they pedal downhill}',
+        seconds: 8.3,
+        styles: [...adventure, 'pizzicato', 'curious', 'accelerating'],
+        avoid: notOurs,
+      },
+      {
+        text: '[Take off] {they leave the ground: full orchestra, a wide melody that flies} {harp glissando at the start}',
+        seconds: 10.7,
+        styles: ['soaring', 'full orchestra', 'exhilarating', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[The moon] {time stops: high strings, celesta and a soft choir without words} {pure wonder}',
+        seconds: 5.5,
+        styles: ['magical', 'weightless', 'wonder', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[Home] {the melody again, going down gently until it touches the ground}',
+        seconds: 7,
+        styles: ['tender', 'descending', 'warm', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[Farewell] {one french horn says goodbye} {it swells once and ends on a long bright chord}',
+        seconds: 10.5,
+        styles: ['bittersweet', 'moving', 'resolved', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // Two of them on a motorbike, at sunset
+  road: {
+    text: 'Two of them on a motorbike',
+    seconds: 60,
+    close: 1,
+    loudness: -18,
+    music: [
+      {
+        text: '[Intro] {a warm synth chord and a far bagpipe, light as a bird that flies}',
+        seconds: 9,
+        styles: [...roadTrip, 'dreamy', 'Galician gaita'],
+        avoid: notOurs,
+      },
+      {
+        text: '[Ride] {the drums and the bass start at once, and the road opens} {a riff that anybody can hum}',
+        seconds: 26,
+        styles: ['driving', 'euphoric', ...roadTrip],
+        avoid: notOurs,
+      },
+      {
+        text: '[Chorus] {the gaita plays the riff an octave higher over the whole band} {it ends on a long chord}',
+        seconds: 25,
+        styles: ['triumphant', 'Galician gaita lead', ...roadTrip],
+        avoid: notOurs,
+      },
+    ],
   },
 };

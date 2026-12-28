@@ -3,21 +3,110 @@ import {
   CircleGeometry,
   Color,
   ConeGeometry,
+  Float32BufferAttribute,
   DoubleSide,
   Group,
   InstancedMesh,
+  LatheGeometry,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
   ShaderMaterial,
   SphereGeometry,
+  TorusGeometry,
+  Vector2,
 } from 'three';
 
 import type { Point3 } from '../../domain/camera.ts';
-import { shapeOf } from './moving.ts';
 
-const bulbs = 12;
+const bulbs = 24;
+/** Plates round the hull. Between one and the next there is a dark joint. */
+const plates = 16;
+
+/** From the lens under it to the ring of the glass: how far from the middle, how high and its colour. */
+const profile = [
+  [0.42, -0.36, '#59636f'],
+  [0.5, -0.4, '#2f3844'],
+  [0.62, -0.36, '#7d8894'],
+  [1.02, -0.24, '#93a0ac'],
+  [1.06, -0.2, '#2f3844'],
+  [1.36, -0.13, '#aab6c1'],
+  [1.5, -0.05, '#5d6874'],
+  [1.56, 0, '#e4ebf0'],
+  [1.5, 0.05, '#8b98a5'],
+  [1.18, 0.13, '#cad4dc'],
+  [1.14, 0.17, '#3a4552'],
+  [0.92, 0.22, '#dde5ea'],
+  [0.72, 0.3, '#b4c0ca'],
+  [0.68, 0.34, '#3a4552'],
+  [0.6, 0.34, '#f2f6f8'],
+] as const;
+
+/** The hull, plate by plate, with the paint in its points. */
+function createHull(): LatheGeometry {
+  const steps = plates * 6;
+  const hull = new LatheGeometry(
+    profile.map(([away, high]) => new Vector2(away, high)),
+    steps,
+  );
+  const paint: number[] = [];
+  const colour = new Color();
+  for (let step = 0; step <= steps; step++) {
+    const isJoint = step % 6 === 0;
+    const plate = Math.floor(step / 6) % plates;
+    for (const [away, , tone] of profile) {
+      colour.set(tone);
+      if (away > 0.62) colour.multiplyScalar(isJoint ? 0.42 : 0.92 + ((plate * 7) % 5) * 0.035);
+      paint.push(colour.r, colour.g, colour.b);
+    }
+  }
+  hull.setAttribute('color', new Float32BufferAttribute(paint, 3));
+  return hull;
+}
+
+/** Whoever drives it, up to the shoulders: there is no more to be seen through the glass. */
+function createPilot(): Group {
+  const pilot = new Group();
+  const skin = new MeshLambertMaterial({ color: '#8fbf7a', emissive: '#2c5a34' });
+  const head = new Mesh(new SphereGeometry(0.17, 20, 14), skin);
+  head.scale.set(1, 1.15, 0.95);
+  head.position.y = 0.58;
+  const body = new Mesh(new SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), skin);
+  body.position.y = 0.32;
+  const eyes = [-1, 1].map((side) => {
+    const eye = new Mesh(
+      new SphereGeometry(0.06, 12, 8),
+      new MeshBasicMaterial({ color: '#0b1210' }),
+    );
+    eye.scale.set(0.8, 1.3, 0.5);
+    eye.rotation.z = side * -0.4;
+    eye.position.set(side * 0.075, 0.6, 0.135);
+    return eye;
+  });
+  pilot.add(head, body, ...eyes);
+  return pilot;
+}
+
+/** Glass: it is only seen where it turns away, and where the light of inside touches it. */
+function glassMaterial(): ShaderMaterial {
+  return new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `varying vec3 out_; varying vec3 to; void main() {
+      vec4 seen = modelViewMatrix * vec4(position, 1.0);
+      out_ = normalize(normalMatrix * normal);
+      to = normalize(-seen.xyz);
+      gl_Position = projectionMatrix * seen;
+    }`,
+    fragmentShader: `varying vec3 out_; varying vec3 to; void main() {
+      float edge = pow(1.0 - max(dot(normalize(out_), normalize(to)), 0.0), 2.2);
+      float shine = smoothstep(0.93, 0.99, dot(normalize(out_), normalize(vec3(-0.45, 0.7, 0.55))));
+      gl_FragColor = vec4(mix(vec3(0.32, 0.86, 0.72), vec3(0.93, 1.0, 0.98), max(edge * 0.6, shine)), 0.16 + edge * 0.6 + shine * 0.6);
+      #include <colorspace_fragment>
+    }`,
+  });
+}
 
 /** A soft light, for flames and for what a beam leaves on the grass. */
 export function glowMaterial(colour: Color): ShaderMaterial {
@@ -56,23 +145,38 @@ export interface Saucer {
 }
 
 /** The one that takes cows in Frades, and that takes home who was in a basket. */
-export function createSaucer(parts: Group): Saucer {
+export function createSaucer(): Saucer {
   const clock = { value: 0 };
   const saucer = new Group();
-  const metal = new MeshLambertMaterial({ color: '#b9c3cd', emissive: '#1d2a3a' });
+  const metal = new MeshLambertMaterial({ vertexColors: true, emissive: '#18222f' });
   const dome = new Mesh(
-    new SphereGeometry(0.62, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    new MeshBasicMaterial({ color: '#7fe8c6', transparent: true, opacity: 0.82 }),
+    new SphereGeometry(0.6, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    glassMaterial(),
   );
-  dome.position.y = 0.28;
-  const bulb = new InstancedMesh(new SphereGeometry(0.085, 8, 6), new MeshBasicMaterial(), bulbs);
+  dome.position.y = 0.32;
+  dome.scale.y = 0.92;
+  const pilot = createPilot();
+  // Under it, what the beam comes out of: a lens, and a ring that lights up with it
+  const lens = new Mesh(
+    new SphereGeometry(0.44, 24, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    new MeshBasicMaterial({ color: '#9dffd9' }),
+  );
+  lens.scale.y = 0.32;
+  lens.position.y = -0.35;
+  const ring = new Mesh(
+    new TorusGeometry(0.84, 0.028, 8, 48).rotateX(Math.PI / 2),
+    new MeshBasicMaterial({ color: '#7dffd0' }),
+  );
+  ring.position.y = -0.315;
+  const [dim, bright] = [new Color('#1f5a48'), new Color('#b8ffe6')];
+  const bulb = new InstancedMesh(new SphereGeometry(0.052, 10, 8), new MeshBasicMaterial(), bulbs);
   const place = new Matrix4();
   const tint = new Color();
   for (let index = 0; index < bulbs; index++) {
     const angle = (index / bulbs) * Math.PI * 2;
     bulb.setMatrixAt(
       index,
-      place.makeTranslation(Math.cos(angle) * 1.42, -0.07, Math.sin(angle) * 1.42),
+      place.makeTranslation(Math.cos(angle) * 1.45, -0.085, Math.sin(angle) * 1.45),
     );
     bulb.setColorAt(index, tint.set('#000'));
   }
@@ -104,7 +208,9 @@ export function createSaucer(parts: Group): Saucer {
     new CircleGeometry(3.4, 32).rotateX(-Math.PI / 2),
     glowMaterial(new Color('#2c8f69')),
   );
-  saucer.add(new Mesh(shapeOf(parts, 'move_saucer'), metal), dome, bulb, beam);
+  const hull = new Mesh(createHull(), metal);
+  hull.castShadow = true;
+  saucer.add(hull, lens, ring, pilot, dome, bulb, beam);
   return {
     saucer,
     pool,
@@ -116,6 +222,10 @@ export function createSaucer(parts: Group): Saucer {
         seconds * 0.8,
         Math.cos(seconds * 1.3) * 0.05,
       );
+      // The hull turns, and whoever drives it looks ahead
+      pilot.rotation.y = -saucer.rotation.y + Math.sin(seconds * 0.7) * 0.5;
+      lens.material.color.lerpColors(dim, bright, power);
+      ring.material.color.copy(lens.material.color);
       beamPower.value = power;
       beam.visible = power > 0;
       // The nearer it is, the less it opens

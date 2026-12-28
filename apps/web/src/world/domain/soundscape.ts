@@ -83,7 +83,8 @@ const sources: Readonly<Partial<Record<SoundId, readonly Source[]>>> = {
   fountain: [at(38.4, 5.4, -2.4, 20)],
   party: [at(80, 7, -26, 85)],
   club: [at(26.1, 6, -20.3, 34)],
-  welding: [at(joint.x, joint.y, joint.z, 36)],
+  // It is loud, and even so it is only of whoever comes to see him: from the next street there is none
+  welding: [at(joint.x, joint.y, joint.z, 21)],
   cows: [at(50, 5.5, -11.4, 34), at(64, 5.2, -1.6, 46), at(-6, 5, 5, 30)],
   // Water against the stone, ropes, and the tackle of the sailing boats. Also where the boat of the Sil ties up
   harbour: [
@@ -117,18 +118,18 @@ const sources: Readonly<Partial<Record<SoundId, readonly Source[]>>> = {
   antenna: [at(77, 16, 42.6, 40)],
   salon: [at(38.8, 5.6, -24.8, 30)],
   workshop: [at(23.5, 5, -8.6, 20)],
-  christmas: [at(-11.5, 5, 52, 46)],
+  christmas: [at(-11.5, 5, 52, 64)],
 };
 
 /** Those who pick grapes talk from one row to another. */
 const harvesters = [at(66, 8, 30.5, 34)];
 
 /**
- * Where the ear is: between the eye and what is looked at. A phone looks at the same thing from farther,
- * and it has to be heard as much.
+ * Where the ear is: between the eye and what is looked at. A phone looks at the same thing from almost
+ * twice as far, and it has to be heard as much.
  */
-export function earOf(eye: Point3, looked: Point3): Point3 {
-  const nearer = 0.7;
+export function earOf(eye: Point3, looked: Point3, isTall = false): Point3 {
+  const nearer = isTall ? 0.84 : 0.7;
   return {
     x: eye.x + (looked.x - eye.x) * nearer,
     y: eye.y + (looked.y - eye.y) * nearer,
@@ -172,6 +173,14 @@ const moments = {
 } as const;
 export type MomentId = keyof typeof moments;
 
+/** Music of the scenes that the camera follows. It is of nowhere on the map: it goes with who watches. */
+export type ScoreId = 'ride' | 'road';
+/** Which one, and how many seconds of it have gone. */
+export interface Score {
+  readonly id: ScoreId;
+  readonly since: number;
+}
+
 export const hearOnce = (listener: Listener, moment: MomentId, { x, y, z }: Point3): Heard =>
   hear(listener, [at(x, y, z, moments[moment])]);
 
@@ -207,7 +216,9 @@ export function mix(heard: Heards, could: Heards = heard): Heards {
   const shareOf = (id: SoundId): number => {
     if (warnings.has(id)) return 1;
     if (!isVoice(id)) return 1 - 0.74 * soft(lead / 0.55);
-    if (voices.indexOf(id) >= voicesAtOnce) return 0;
+    const place = voices.indexOf(id);
+    // Where nobody is near there is no leader either, and nothing to compare with
+    if (place === -1 || place >= voicesAtOnce) return 0;
     return soft((could[id].volume / lead - 0.36) / 0.4);
   };
   const mixed: Record<SoundId, Heard> = { ...heard };
@@ -266,7 +277,7 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
     antenna: of('antenna', 0.6 + night * 0.4),
     salon: of('salon', day),
     workshop: of('workshop'),
-    christmas: of('christmas', festival === 'christmas' ? 0.7 + night * 0.3 : 0),
+    christmas: of('christmas', festival === 'christmas' ? 0.85 + night * 0.15 : 0),
   };
   return mix(all, { ...all, welding: of('welding') });
 }

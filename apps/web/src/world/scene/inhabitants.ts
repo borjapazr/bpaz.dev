@@ -1,7 +1,6 @@
 import type { FestivalId, PlaceId } from '@bpaz/contracts';
 import type { Group, Object3D, Scene, Vector3 } from 'three';
 
-import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
@@ -25,6 +24,7 @@ import { createNeighbours } from './life/neighbours.ts';
 import { loadRoutes } from './life/routes.ts';
 import { whoDoesSums } from './life/sitter.ts';
 import { createStageLights } from './life/stage-lights.ts';
+import type { Walker } from './life/traffic.ts';
 import { loadModel } from './load-layer.ts';
 import type { Mood } from './moods.ts';
 import type { Toy } from './toys.ts';
@@ -66,7 +66,7 @@ interface Options {
   /** Somebody has pressed a neighbour, and this is where the map tells who they are. */
   readonly onNeighbour: (opens: PlaceId | undefined) => void;
   /** Who is on the road without a car. */
-  readonly onFoot: () => readonly Point3[];
+  readonly onFoot: () => readonly Walker[];
   /** How far on the road the cows by the river are, from 0 to 1. */
   readonly cowsCross: () => number;
   /** Makes the shaders of what is about to come. */

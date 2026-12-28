@@ -41,6 +41,16 @@ export const secrets: SecretTexts['gl'] = {
       'Skape Squad. Se non hai saída, sáese por arriba.',
     ],
   },
+  'two-magpies': {
+    name: 'Dúas pegas',
+    riddle: 'Unha soa trae pena, din. Saúdaa por se acaso. E outra vez, por se acaso de todo.',
+    how: 'No faro, no camiño da porta, hai unha pega. Saúdaa dúas veces.',
+    says: [
+      'Unha pega soa. Din que trae pena, así que hai que saudala. Faino outra vez, que cunha non chega.',
+      'Dúas: alegría.',
+      'Ela é a razón de que haxa unha pega en todas partes. Boa sorte.',
+    ],
+  },
   stone: {
     name: 'A pedra de abalar',
     riddle: 'Pesa toneladas e móvese cun dedo, se dis a verdade.',

@@ -192,7 +192,24 @@
 @media (width <= 760px) {
   .hero {
     justify-content: flex-start;
-    padding-block: var(--top-space) calc(var(--bar-room) + 14px);
+    padding-block: calc(var(--top-space) + 14px) calc(var(--bar-room) + 14px);
+  }
+
+  /* A text, and under it the piece of the country that it talks about. There is no other gap */
+  .section {
+    min-height: auto;
+    padding: 6px 0 0;
+  }
+
+  .section::before {
+    inset: -26px -20px 27svh;
+    opacity: 0.86;
+    mask: linear-gradient(transparent, #000 34px calc(100% - 34px), transparent);
+  }
+
+  .view {
+    width: 100%;
+    height: 30svh;
   }
 
   .window {

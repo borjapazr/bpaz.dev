@@ -9,6 +9,12 @@ const loading: Situation = { loading: true, changed: false };
 const turns = (count: number, turn: () => boolean) =>
   Array.from({ length: count }, turn).filter(Boolean).length;
 
+const sharpnessWith = (cost: number) => {
+  const pace = createPace(1.75);
+  pace.expect(cost);
+  return pace.sharpness;
+};
+
 describe('the pace of the world (PRF-01)', () => {
   it('draws every turn, as sharp as it can, on a machine that keeps up', () => {
     const pace = createPace(2);
@@ -58,6 +64,20 @@ describe('the pace of the world (PRF-01)', () => {
     expect([0.3, 0.3, 0.3].map((seconds) => pace.step(seconds))).toEqual([0.1, 0.3, 0.3]);
     // Somebody comes back to the tab the day after
     expect(pace.step(90_000)).toBeLessThan(1);
+  });
+
+  it('starts with what the card can do, if it has been measured before (WLD-01)', () => {
+    expect(sharpnessWith(0.006)).toBe(1.75);
+    expect(sharpnessWith(0.022)).toBeLessThan(1.3);
+    expect(sharpnessWith(0.022)).toBeGreaterThan(1);
+    expect(sharpnessWith(0.2)).toBe(lowestSharpness);
+  });
+
+  it('and does not begin a scene that it could not finish', () => {
+    const [weak, hopeless] = [createPace(1.75), createPace(1.75)];
+    weak.expect(0.08);
+    hopeless.expect(1.2);
+    expect([weak.overwhelmed, hopeless.overwhelmed]).toEqual([false, true]);
   });
 
   it('comes back when the bad moment is over', () => {

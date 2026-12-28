@@ -4,6 +4,7 @@ import { DataTexture, LinearFilter, type Texture, Vector4 } from 'three';
 import type { Extension } from './extend-material.ts';
 import type { Mood } from './moods.ts';
 import { loadPicture } from './picture.ts';
+import { worldFile } from './world-file.ts';
 
 const { west, east, north, south } = groundArea;
 /** Until the picture arrives, everything is as dark as before. */
@@ -53,7 +54,7 @@ export const streetLight: Extension = {
 };
 
 export async function loadStreetLight(): Promise<void> {
-  const picture = await loadPicture('/world/lamps.avif');
+  const picture = await loadPicture(worldFile('lamps.avif'));
   picture.magFilter = LinearFilter;
   picture.minFilter = LinearFilter;
   picture.generateMipmaps = false;

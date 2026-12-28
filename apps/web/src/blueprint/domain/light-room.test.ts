@@ -3,8 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { insideRoom, roomForLight } from './light-room.ts';
 import { mixViews, views } from './view.ts';
 
-const computer = { width: 1440, height: 900, paperEnds: 0, opening: null };
-const phone = { width: 390, height: 760, paperEnds: 0, opening: { centre: 380, height: 280 } };
+const computer = { width: 1440, height: 900, paperEnds: 0, covered: 0, opening: null };
+const phone = {
+  width: 390,
+  height: 760,
+  paperEnds: 0,
+  covered: 0,
+  opening: { centre: 380, height: 280 },
+};
 
 describe('the light is never under a text (WEB-04)', () => {
   it('keeps to the side that the section leaves', () => {
@@ -18,12 +24,19 @@ describe('the light is never under a text (WEB-04)', () => {
 
   it('keeps to the window on a phone, and out of it there is none', () => {
     expect(roomForLight(views.overview, phone)).toMatchObject({ top: 240, bottom: 520 });
-    expect(roomForLight(views.sea, phone)).toBeNull();
+    expect(roomForLight(views.sea, phone)).toMatchObject({ top: 240, bottom: 520 });
     expect(roomForLight(views.overview, { ...phone, opening: null })).toBeNull();
   });
 
   it('starts after the paper of a page', () => {
     expect(roomForLight(views.land, { ...computer, paperEnds: 900 })?.left).toBe(900);
+  });
+
+  it('goes out beside something that leaves it no room for a whole circle', () => {
+    expect(roomForLight(views.overview, { ...computer, covered: 1226 })).toBeNull();
+    expect(roomForLight(views.overview, { ...computer, width: 1920, covered: 1300 })?.left).toBe(
+      1300,
+    );
   });
 
   it('stops at the border when the cursor goes over the text', () => {

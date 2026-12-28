@@ -45,7 +45,8 @@ function FieldToday() {
 
 /** All that a place has to say. */
 export function PlaceText({ place }: Readonly<{ place: PlaceId }>) {
-  const { paragraphs, list, links } = placeTexts[useLocale()][place];
+  const locale = useLocale();
+  const { paragraphs, list, links } = placeTexts[locale][place];
   return (
     <>
       {paragraphs.map((paragraph, index) => (
@@ -64,6 +65,18 @@ export function PlaceText({ place }: Readonly<{ place: PlaceId }>) {
         </Fragment>
       ))}
       {place === 'cornfield' ? <FieldToday /> : null}
+      {place === 'vigo' ? (
+        <p>
+          <Link
+            to="/$locale/world/{-$place}"
+            params={wholeMap(locale)}
+            search={{ festival: 'christmas', moment: 'night' }}
+            resetScroll={false}
+          >
+            {festivalTexts[locale].christmas.name}
+          </Link>
+        </p>
+      ) : null}
       {links ? (
         <ul className={styles['links']}>
           {links.map((link) => (

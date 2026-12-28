@@ -42,6 +42,17 @@ export const secrets: SecretTexts['en'] = {
       'Skape Squad. If there is no way out, there is a way up.',
     ],
   },
+  'two-magpies': {
+    name: 'Two magpies',
+    riddle:
+      'One on her own brings sorrow, they say. Greet her just in case. And again, to be sure.',
+    how: 'At the lighthouse, on the path to its door, there is a magpie. Greet her twice.',
+    says: [
+      'One magpie on her own. They say that she brings sorrow, so she has to be greeted. Do it again: once is not enough.',
+      'Two: joy.',
+      'She is the reason why there is a magpie everywhere. Good luck.',
+    ],
+  },
   stone: {
     name: 'The rocking stone',
     riddle: 'It weighs tons and moves with one finger, if you tell the truth.',

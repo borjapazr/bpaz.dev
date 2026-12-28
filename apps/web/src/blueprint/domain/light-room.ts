@@ -14,12 +14,16 @@ interface Screen {
   readonly height: number;
   /** Where the paper of the page ends, if it has one. */
   readonly paperEnds: number;
+  /** Where something opaque ends that is wider than its side, or nothing. */
+  readonly covered: number;
   /** On a phone, the window that the page leaves. */
   readonly opening: Opening | null;
 }
 
 /** Where there is no text, a part of the circle may leave the screen. */
 const beyond = 90;
+/** In less than this the circle would be cut by a straight edge. */
+const narrowest = 400;
 
 /**
  * The part of the screen that belongs to the drawing. Null when there is none: on a phone out of the
@@ -27,12 +31,11 @@ const beyond = 90;
  * Light under a text is only a stain.
  */
 export function roomForLight(
-  { veilStart, veilEnd, window, alone }: View,
-  { width, height, paperEnds, opening }: Screen,
+  { veilStart, veilEnd, alone }: View,
+  { width, height, paperEnds, opening, covered }: Screen,
 ): LightRoom | null {
   if (width <= 760) {
-    if (!opening || window < 0.6)
-      return alone > 0.5 ? { left: 0, right: width, top: 0, bottom: height } : null;
+    if (!opening) return alone > 0.5 ? { left: 0, right: width, top: 0, bottom: height } : null;
     return {
       left: 0,
       right: width,
@@ -42,6 +45,8 @@ export function roomForLight(
   }
   const rows = { top: -beyond, bottom: height * 0.94 };
   if (paperEnds > 0) return { left: paperEnds, right: width + beyond, ...rows };
+  if (covered > width * 0.46)
+    return width - covered < narrowest ? null : { left: covered, right: width + beyond, ...rows };
   if (alone > 0.5) return { left: -beyond, right: width + beyond, ...rows };
   if (Math.abs(veilStart - veilEnd) < 0.7) return null;
   return veilStart > veilEnd

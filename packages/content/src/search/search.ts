@@ -1,5 +1,6 @@
 import type { Answer, Citation } from '@bpaz/contracts';
 
+import { type Manner, mannerIn } from './manners.ts';
 import { plain } from './plain.ts';
 
 export interface Findable {
@@ -87,6 +88,7 @@ export function excerptOf(text: string): string {
 export interface SearchTexts {
   readonly found: string;
   readonly nothing: string;
+  readonly manners: Readonly<Record<Manner, string>>;
 }
 
 /** What Jen says when no model is available. The site never depends on one. */
@@ -95,6 +97,8 @@ export function answerFromSearch(
   library: readonly Findable[],
   texts: SearchTexts,
 ): Answer {
+  const manner = mannerIn(question);
+  if (manner) return { text: texts.manners[manner], citations: [], source: 'search' };
   const citations: Citation[] = search(question, library).map(({ id, title, href, text }) => ({
     id,
     title,

@@ -6,6 +6,7 @@ export const parchment: ParchmentTexts['gl'] = {
   open: 'O que agocha o mapa',
   close: 'Enrolar o pergameo',
   turn: 'Onde está?',
+  turnBack: 'Volver á pista',
   turnAll: 'Darlles a volta a todas',
   take: 'Lévame',
   doIt: 'Faino por min',

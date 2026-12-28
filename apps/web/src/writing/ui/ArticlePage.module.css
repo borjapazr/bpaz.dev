@@ -15,7 +15,7 @@
   display: block;
   width: 74px;
   height: 74px;
-  margin: 14px max(0px, (100% - 43rem) / 2) 18px;
+  margin: 14px max(0px, (100% - 49rem) / 2) 18px;
   stroke-width: 1.4;
 }
 
@@ -46,11 +46,10 @@
   line-height: 1.7;
 }
 
-/* Lines are as long as an eye can follow, in the middle of the sheet, and what has to be looked at takes
-   all of it: figures, tables and code */
+/* Lines are as long as an eye can follow, in the middle of the sheet, and all the rest keeps to their edges */
 .reading article > *,
 .ways {
-  max-width: 43rem;
+  max-width: 49rem;
   margin-inline: auto;
 }
 
@@ -59,12 +58,8 @@
 }
 
 .text > * {
-  max-width: 43rem;
+  max-width: 49rem;
   margin-inline: auto;
-}
-
-.text > :is(figure, pre, :global(.table)) {
-  max-width: none;
 }
 
 .text p {
@@ -163,6 +158,8 @@
   color: var(--text-soft);
   font-size: 15.5px;
   line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* Two pictures to compare, side by side, with what each thing in them is. They bring no paper of theirs */

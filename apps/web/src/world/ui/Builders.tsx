@@ -12,7 +12,8 @@ export interface BuildersHandle {
 
 interface BuildersProps {
   readonly ref: Ref<BuildersHandle>;
-  readonly onSkip: () => void;
+  /** Null while there is nothing to skip yet. */
+  readonly onSkip: (() => void) | null;
 }
 
 const px = (value: number) => `${value.toFixed(1)}px`;
@@ -117,9 +118,11 @@ export function Builders({ ref, onSkip }: BuildersProps) {
           </div>
         ))}
       </div>
-      <button type="button" className={styles['skip']} onClick={onSkip}>
-        {entrance.skip}
-      </button>
+      {onSkip ? (
+        <button type="button" className={styles['skip']} onClick={onSkip}>
+          {entrance.skip}
+        </button>
+      ) : null}
     </div>
   );
 }

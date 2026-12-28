@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { worldFile } from '../world-file.ts';
+
 const points = z.array(z.number());
 
 /** Where everything that moves goes: `public/world/routes.json`. Points come in centimetres. */
@@ -15,7 +17,7 @@ const routesSchema = z.object({
 export type Routes = z.infer<typeof routesSchema>;
 
 export async function loadRoutes(): Promise<Routes> {
-  const response = await fetch('/world/routes.json');
+  const response = await fetch(worldFile('routes.json'));
   if (!response.ok) throw new Error(`No routes: ${response.status}`);
   return routesSchema.parse(await response.json());
 }

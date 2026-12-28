@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { placeSheet, viewAt, viewOfSpot, views } from './view.ts';
+import { anchorAt, gapInSight, placeSheet, viewAt, viewOfSpot, views } from './view.ts';
 
 const milestones = [
   { view: 'overview', centre: 400 },
@@ -69,10 +69,39 @@ describe('placing the sheet', () => {
     expect(x + 2628 * scale).toBeCloseTo(1440 * 0.36);
   });
 
-  it('forgets the window in the rest of the sections', () => {
+  it('puts what each section talks about in its gap, on a phone', () => {
     const opening = { centre: 300, height: 220 };
-    expect(placeSheet(390, 660, views.sea, { opening, room: null })).toEqual(
-      placeSheet(390, 660, views.sea),
-    );
+    const { scale, x, y } = placeSheet(390, 660, views.sea, { opening, room: null });
+    expect(x + views.sea.focus.x * scale).toBeCloseTo(195);
+    expect(y + views.sea.focus.y * scale).toBeCloseTo(opening.centre);
+  });
+});
+
+describe('the gaps of a page on a phone (WEB-04)', () => {
+  const gaps = [
+    { centre: 400, height: 200 },
+    { centre: 1500, height: 240 },
+  ];
+
+  it('the one in front of who reads is the one with the light', () => {
+    expect(gapInSight(gaps, 0, 800)?.centre).toBe(400);
+    expect(gapInSight(gaps, 1100, 800)?.centre).toBe(400);
+    expect(gapInSight(gaps, 1100, 800)?.height).toBe(240);
+  });
+
+  it('and what a section talks about is in its gap, and walks to the next one with no jumps', () => {
+    const stops = gaps.map(({ centre }) => ({ view: 'sea' as const, centre }));
+    expect(anchorAt(stops, 100)).toBe(400);
+    expect(anchorAt(stops, 400)).toBe(400);
+    expect(anchorAt(stops, 1500)).toBe(1500);
+    expect(anchorAt(stops, 2000)).toBe(1500);
+    const way = Array.from({ length: 111 }, (_, step) => anchorAt(stops, 400 + step * 10));
+    const steps = way.slice(1).map((place, index) => place - (way[index] ?? 0));
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...steps)).toBeLessThan(20);
+  });
+
+  it('and between one and the next there is none', () => {
+    expect(gapInSight(gaps, 500, 700)).toBeNull();
   });
 });

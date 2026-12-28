@@ -27,7 +27,7 @@ const words = `cancion song redaccion essay ensayo ensaio texto text parrafo par
   historia relato correo email mail carta letter mensaje mensaxe message discurso speech tweet tuit
   post titular contrato contract guion script eslogan slogan resumen resumo summary`;
 const life = `poema poem verso verse receta receita recipe dieta diet rutina routine horoscopo
-  horoscope chiste joke acertijo riddle`;
+  horoscope acertijo riddle`;
 
 const writes =
   oneOf(`escribe escribeme escribirme redacta redactame programa programame codifica haz

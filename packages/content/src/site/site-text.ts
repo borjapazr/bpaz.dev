@@ -9,6 +9,7 @@ import type {
 } from '@bpaz/contracts';
 
 import type { Topic } from '../articles/article.ts';
+import type { Manner } from '../search/manners.ts';
 
 /** What a source can be. It is the first half of its id: `place:vigo`. */
 export type SourceKind =
@@ -159,6 +160,8 @@ export interface SiteText {
     readonly zones: Readonly<Record<ZoneId, string>>;
     readonly near: string;
     readonly loading: (percent: number) => string;
+    /** Everything is here, and it is about to be seen. */
+    readonly almost: string;
     readonly failed: string;
     readonly overview: string;
     readonly close: string;
@@ -253,6 +256,8 @@ export interface SiteText {
     /** What she does while the answer comes, one thing after another. The last one is for when it takes long. */
     readonly thinking: readonly string[];
     readonly nothing: string;
+    /** To who says hello, asks how she is, thanks her, goes away or says something kind. */
+    readonly manners: Readonly<Record<Manner, string>>;
     /** What she says to who asks for something that is not about the site. Never always the same. */
     readonly notMine: readonly string[];
     readonly found: string;
@@ -273,7 +278,6 @@ export interface SiteText {
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
   readonly footer: {
-    readonly who: string;
     readonly find: string;
     readonly feed: string;
     readonly inside: string;

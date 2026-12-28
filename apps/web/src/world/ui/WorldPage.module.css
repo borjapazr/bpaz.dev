@@ -1,9 +1,10 @@
 .canvas {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 0;
   width: 100%;
-  height: 100%;
+  /* As high as the screen gets. The bar of the browser comes and goes over it, and nothing is drawn again */
+  height: 100lvh;
   outline-offset: -4px;
   cursor: grab;
   visibility: hidden;
@@ -23,10 +24,13 @@
 .loading {
   position: fixed;
   inset: auto 0 calc(var(--bar-room) + 26px);
-  z-index: 2;
+  z-index: 4;
+  display: flex;
+  gap: 12px;
+  align-items: center;
   width: fit-content;
   margin: 0 auto;
-  padding: 10px 22px 13px;
+  padding: 10px 22px 13px 18px;
   overflow: clip;
   color: var(--ink);
   font-weight: 700;
@@ -35,6 +39,21 @@
   border: 2px solid var(--ink);
   border-radius: 12px;
   animation: arrive 0.4s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+.loading i {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--line);
+  border-block-start-color: var(--ink);
+  border-radius: 50%;
+  animation: turn 0.9s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .loading span {

@@ -117,7 +117,7 @@ export const site: SiteText = {
   },
   trailer: {
     title: 'O tráiler',
-    text: 'Un minuto e medio do meu mundo, coma se fose un videoxogo. Está gravado na propia web, fotograma a fotograma.',
+    text: 'Un minuto do meu mundo, coma se fose un videoxogo. Está gravado na propia web, fotograma a fotograma.',
     play: 'Ver o tráiler',
     shows:
       'Debúxase a portada, Galicia constrúese peza a peza e pasan o mar, a aldea, a noite e algún segredo. Non fala ninguén: hai música e unhas poucas frases na pantalla.',
@@ -353,6 +353,7 @@ export const site: SiteText = {
     },
     near: 'Preto de aquí',
     loading: (percent) => `Montando Galicia: ${percent} %`,
+    almost: 'Acendendo o faro',
     failed: 'O teu navegador non pode amosar o mapa en 3D. Aquí tes todos os sitios, por escrito.',
     overview: 'Vista xeral',
     close: 'Pechar',
@@ -479,6 +480,13 @@ export const site: SiteText = {
       'Está no fondo de todo. Un momento…',
     ],
     nothing: 'Diso non teño nada gardado. Proba con outra palabra.',
+    manners: {
+      hello: 'Ola, veciño. Aquí estou, no faro. Ensínoche o mapa ou cóntoche quen é Borja?',
+      howAreYou: 'Ben, co vento de sempre. E ti, que te trae por aquí?',
+      thanks: 'A ti. Se che ocorre outra cousa, non me movo do faro.',
+      goodbye: 'Ata logo. O faro queda aceso.',
+      kind: 'Que cousas dis. Pónseme a pluma colorada.',
+    },
     notMine: [
       'Iso queda fóra do meu niño: eu só sei desta web. Pregúntame por Borja, polo mapa ou polo que escribe.',
       'As pegas collemos o que brilla, pero non facemos recados. De Borja e da súa Galicia en miniatura, o que queiras.',
@@ -490,7 +498,7 @@ export const site: SiteText = {
     suggestions: {
       home: ['Onde traballa Borja?', 'Que é un furancho?', 'Lévame ao faro'],
       writing: ['Onde naceu Borja?', 'Quen é Mr. Mars?', 'Lévame á antena'],
-      about: ['Que fixo en Plexus?', 'Que estudou?', 'Como podo escribirlle?'],
+      about: ['Quen é Borja?', 'Que estudou?', 'Como podo escribirlle?'],
       world: ['Lévame a Vigo', 'Para que serve un hórreo?', 'Pono de noite'],
       making: ['Como está feito o mapa?', 'Cantos bosquexos houbo?', 'Que fai Blender aquí?'],
       privacy: ['Usa cookies esta web?', 'Gárdase o que lle escribo a Jen?', 'Lévame ao faro'],
@@ -521,7 +529,6 @@ export const site: SiteText = {
     back: 'Volver ao inicio',
   },
   footer: {
-    who: 'Software Architect e AI Builder. De Frades, Galicia.',
     find: 'Onde atoparme',
     feed: 'Os artigos, por RSS',
     inside: 'Por dentro',

@@ -1,6 +1,8 @@
 .stage {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  /* As high as the screen gets: with each move of the bar of a phone it would be drawn from the start */
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
 }
@@ -30,11 +32,11 @@
   }
 }
 
-/* On a phone the drawing shows through a window, and is only a hint behind the other texts */
+/* On a phone the drawing goes on behind the whole page: whole in what the texts leave, and a hint under them */
 @media (width <= 760px) {
   .stage {
-    --around: rgb(0 0 0 / calc(0.4 * (1 - var(--window, 0)) + 0.6 * var(--alone, 0)));
-    --inside: rgb(0 0 0 / calc(0.4 + 0.6 * max(var(--window, 0), var(--alone, 0))));
+    --around: rgb(0 0 0 / calc(0.34 + 0.66 * var(--alone, 0)));
+    --inside: #000;
 
     mask: linear-gradient(
       var(--around) calc(var(--window-centre) - var(--window-half) - 18px),

@@ -13,12 +13,12 @@ const secondStroke =
 
 interface BrushLinkProps extends Pick<LinkProps, 'to' | 'params' | 'search'> {
   readonly size?: 'large' | 'small';
-  /** Through it you see where it leads: the coloured map, or the drawing of the website. */
+  /** Into the world, with the coloured map in it, or out of it, with only ink. */
   readonly way?: 'in' | 'out';
   readonly children: ReactNode;
 }
 
-/** The way into the world and out of it: a hole made with a brush, with the other side in it. */
+/** The way into the world and out of it: a stroke of a brush that can be pressed. */
 export function BrushLink({ size = 'large', way = 'in', children, ...link }: BrushLinkProps) {
   return (
     <Link

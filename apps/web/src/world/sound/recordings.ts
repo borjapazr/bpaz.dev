@@ -1,4 +1,4 @@
-import type { MomentId, SoundId } from '../domain/soundscape.ts';
+import type { MomentId, ScoreId, SoundId } from '../domain/soundscape.ts';
 import type { Voice } from './tools.ts';
 
 /** Where they are. `list.json` says what has been recorded: nothing, until somebody does it. */
@@ -12,7 +12,7 @@ interface Recording {
   /** How loud it is next to the voice that the browser makes. */
   readonly gain: number;
 }
-type List = Readonly<Partial<Record<SoundId | MomentId, Recording>>>;
+type List = Readonly<Partial<Record<SoundId | MomentId | ScoreId, Recording>>>;
 
 const isRecording = (value: unknown): value is Recording =>
   typeof value === 'object' &&
@@ -41,6 +41,8 @@ export interface Recordings {
   has(id: SoundId | MomentId): boolean;
   /** A place that sounds without an end, or null if its file does not arrive. */
   loop(id: SoundId, out: AudioNode): Promise<Voice | null>;
+  /** The music of a scene, or null if nobody has recorded it. */
+  score(id: ScoreId): Promise<AudioBuffer | null>;
   /** Something that is heard once. False if it is not here yet: it will be for the next time. */
   play(id: MomentId, out: AudioNode, loud: number): boolean;
 }
@@ -97,6 +99,11 @@ export async function openRecordings(context: AudioContext): Promise<Recordings>
           else if (next < now + 0.6) start(next, 0);
         },
       };
+    },
+    async score(id) {
+      const recording = list[id];
+      const file = recording && oneOf(recording);
+      return file ? bring(file) : null;
     },
     play(id, out, loud) {
       const recording = list[id];

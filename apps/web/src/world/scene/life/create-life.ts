@@ -1,13 +1,12 @@
 import type { Group } from 'three';
 
-import type { Point3 } from '../../domain/camera.ts';
 import { loadModel } from '../load-layer.ts';
 import { type Boats, createBoats } from './boats.ts';
 import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
 import { createPlane } from './plane.ts';
 import { loadRoutes } from './routes.ts';
-import { createTraffic, type Traffic } from './traffic.ts';
+import { createTraffic, type Traffic, type Walker } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
 import { createWelder } from './welder.ts';
 
@@ -25,7 +24,7 @@ export interface Life extends Moving {
 export async function createLife(
   turbinesLayer: Group | null,
   /** Who is on the road without a car. */
-  onFoot: () => readonly Point3[],
+  onFoot: () => readonly Walker[],
   hour: () => number,
 ): Promise<Life> {
   const [routes, vehicles, boats, plane] = await Promise.all([

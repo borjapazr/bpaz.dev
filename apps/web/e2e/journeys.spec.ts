@@ -43,7 +43,7 @@ test('Jen follows a plain order without asking any server (AST-04)', async ({ pa
 test('Jen suggests what to ask on each page, and Escape closes her (AST-12)', async ({ page }) => {
   await page.goto('/es/about');
   const conversation = await openJen(page);
-  await conversation.getByRole('button', { name: '¿Qué hizo en Plexus?' }).click();
+  await conversation.getByRole('button', { name: '¿Quién es Borja?' }).click();
   await expect(conversation.getByRole('link', { name: 'Plexus Tech' }).first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(conversation).toBeHidden();
@@ -441,7 +441,7 @@ test('changing language stays on the same page (WEB-18)', async ({ page }) => {
 
 test('the first view says what he does and where he works (WEB-17)', async ({ page }) => {
   await page.goto('/en');
-  const trade = page.getByText('Software Architect & AI Builder at Inditex');
+  const trade = page.getByText('Software Architect & AI Builder at Inditex').first();
   await expect(trade).toBeInViewport({ ratio: 1 });
 });
 

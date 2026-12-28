@@ -6,6 +6,7 @@ export const parchment: ParchmentTexts['es'] = {
   open: 'Lo que esconde el mapa',
   close: 'Enrollar el pergamino',
   turn: '¿Dónde está?',
+  turnBack: 'Volver a la pista',
   turnAll: 'Darles la vuelta a todas',
   take: 'Llévame',
   doIt: 'Hazlo por mí',

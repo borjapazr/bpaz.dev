@@ -6,6 +6,9 @@ const hopelessFrame = 1;
 const slowFrame = 0.024;
 const quickFrame = 0.0175;
 const shortStall = 0.1;
+/** A drawing that takes this leaves time for everything else in a frame. */
+const comfortable = 0.015;
+const tooDear = 0.3;
 const longestStep = 2;
 
 export interface Situation {
@@ -19,6 +22,11 @@ export interface Pace {
   readonly sharpness: number;
   /** Too slow to show a movement step by step: it is better to arrive. */
   readonly overwhelmed: boolean;
+  /**
+   * What a drawing costs, in seconds, measured before anybody is looking. A weak card starts with fewer dots,
+   * instead of finding out in the middle of the entrance.
+   */
+  expect(cost: number): void;
   /** How much what moves has to move on, after so many seconds. */
   step(elapsed: number): number;
   /** Called on every turn with the seconds since the last one. Says if it is worth drawing. */
@@ -72,6 +80,13 @@ export function createPace(sharpest: number): Pace {
     },
     get overwhelmed() {
       return overwhelmed;
+    },
+    expect(cost) {
+      // Half of the cost does not depend on the dots, so taking them away does less than it seems
+      const fits = Math.min(1, comfortable / Math.max(0.001, cost));
+      sharpness = Math.max(Math.min(sharpest, lowestSharpness), sharpest * fits);
+      // This one is not going to show a scene step by step, with any number of dots
+      overwhelmed ||= cost > tooDear;
     },
     step(elapsed) {
       // One stall is a pause, and things go on from where they were. Two in a row are a slow machine,

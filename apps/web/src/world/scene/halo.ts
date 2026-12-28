@@ -11,7 +11,7 @@ import {
 
 import type { HeightMap } from '../domain/height-map.ts';
 import { smoothLoop } from '../domain/loop.ts';
-import type { Round } from '../domain/nearest-place.ts';
+import { outlineOf, type Round } from '../domain/nearest-place.ts';
 
 const steps = 128;
 
@@ -110,11 +110,7 @@ export function createHalo(ground: HeightMap): Halo {
   function goRound(spot: Round): void {
     const { reach } = spot;
     group.position.set(spot.x, 0, spot.z);
-    const round = Array.from({ length: steps }, (_, step) => {
-      // It starts where the camera usually is, so its beginning is seen
-      const angle = Math.PI * 0.75 + (step / steps) * Math.PI * 2;
-      return { x: Math.cos(angle) * reach, z: Math.sin(angle) * reach };
-    });
+    const round = outlineOf(spot, steps).map(({ x, z }) => ({ x: x - spot.x, z: z - spot.z }));
     const heights = smoothLoop(
       round.map(({ x, z }) => Math.max(0.05, ground.at(spot.x + x, spot.z + z))),
     );

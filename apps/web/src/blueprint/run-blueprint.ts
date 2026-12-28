@@ -7,7 +7,9 @@ import { createCamera } from './camera.ts';
 import { createCountry } from './country.ts';
 import { roomForLight } from './domain/light-room.ts';
 import {
+  anchorAt,
   type Free,
+  gapInSight,
   type Opening,
   type Placement,
   placeSheet,
@@ -72,7 +74,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     stageDrawing.place(placement, lines.parentElement);
     country.bringInSight(placement, paper.width);
     const moved = view !== drawn?.view || !isSameRoom(free, drawn.free);
-    if (moved) veil(lines, view, free.opening);
+    if (moved) veil(lines, view, free.gap);
     country.draw(paper, placement, now, moved);
     drawn = { view, free };
     if (now - startedAt > lightComesIn || calm)
@@ -84,7 +86,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     elapsed: number,
     placement: Placement,
     attended: Attention | null,
-    { opening }: Free,
+    { gap }: Free,
     view: View,
   ): void => {
     if (!lightPainter) return;
@@ -108,7 +110,13 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
         placement,
         width,
         height,
-        room: roomForLight(view, { width, height, paperEnds, opening }),
+        room: roomForLight(view, {
+          width,
+          height,
+          paperEnds,
+          opening: gap,
+          covered: coveredBy(page),
+        }),
       },
     );
     const pictures = isLightReady ? country.picturesFor(attended?.spot ?? null) : [];
@@ -197,18 +205,29 @@ function inkColour(): string {
 }
 
 /** What the page leaves free right now, on the screen. Both move while the visitor scrolls. */
-function freeNow({ gap, room }: Page, view: View): Free {
+function freeNow({ gaps, milestones, room }: Page, view: View): Free {
+  const [first] = gaps;
   const box = view.room > 0 ? room?.getBoundingClientRect() : null;
   return {
-    opening: view.window > 0 && gap ? { ...gap, centre: gap.centre - scrollY } : null,
+    opening: first
+      ? { ...first, centre: anchorAt(milestones, scrollY + innerHeight / 2) - scrollY }
+      : null,
+    gap: gapInSight(gaps, scrollY, innerHeight),
     room:
       box && box.width > 0 ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null,
   };
 }
 
+/** As far as what is wide goes, while it is on the screen. */
+function coveredBy({ wide }: Page): number {
+  const box = wide?.getBoundingClientRect();
+  return box && box.top < innerHeight * 0.86 && box.bottom > innerHeight * 0.1 ? box.right : 0;
+}
+
 function isSameRoom(one: Free, other: Free): boolean {
   return (
     one.opening?.centre === other.opening?.centre &&
+    one.gap?.centre === other.gap?.centre &&
     one.room?.x === other.room?.x &&
     one.room?.y === other.room?.y
   );
@@ -220,7 +239,6 @@ function veil(canvas: HTMLCanvasElement, view: View, opening: Opening | null): v
   style.setProperty('--veil-start', view.veilStart.toFixed(3));
   style.setProperty('--veil-end', view.veilEnd.toFixed(3));
   style.setProperty('--alone', view.alone.toFixed(3));
-  style.setProperty('--window', opening ? view.window.toFixed(3) : '0');
   style.setProperty('--window-centre', `${opening?.centre.toFixed(1) ?? 0}px`);
   style.setProperty('--window-half', `${((opening?.height ?? 0) / 2).toFixed(1)}px`);
 }

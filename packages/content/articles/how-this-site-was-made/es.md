@@ -4,7 +4,6 @@ summary: Diecinueve bocetos, un país en miniatura escrito en Python, una urraca
 published: 2026-12-28
 topic: web
 emblem: windows
-draft: true
 ---
 
 Yo quería un blog. De los normales, con sus artículos y su fondo blanco.
@@ -119,9 +118,9 @@ Con el mapa casi terminado, tocaba enseñarlo. Como los videojuegos grandes: un 
 
 <figure><a href="/es/making"><img src="/articles/how-this-site-was-made/trailer.avif" alt="Cuatro amigos cruzan en bici por delante de la luna llena, con una urraca volando delante" width="1400" height="788" loading="lazy" decoding="async"></a><figcaption>Un fotograma del tráiler. Está entero en la página que cuenta cómo está hecha la web.</figcaption></figure>
 
-Está rodado en la propia web. Un programa hace de plató: para el reloj de la página, coloca una cámara con su lente y su pulso, y saca los fotogramas de uno en uno. Cada uno mezcla doce instantes, para que el movimiento se vea como en el cine. El guion es un archivo de TypeScript con medio centenar de planos, y lo monta **Bloodshot**, un estudio de vídeo que se maneja con código.
+Está rodado en la propia web. Un programa hace de plató: para el reloj de la página, coloca una cámara con su lente y su pulso, y saca los fotogramas de uno en uno. Cada uno mezcla doce instantes, para que el movimiento se vea como en el cine. El guion es un archivo de TypeScript con treinta planos, y lo monta **Bloodshot**, un estudio de vídeo que se maneja con código.
 
-La música la compuso un modelo de ElevenLabs a partir de una partitura escrita con palabras: aquí una guitarra sola, aquí entran todos, aquí que respire. Tocaba bien y entraba tarde. La banda llegaba en el segundo 15 y el golpe de la película está en el 10,5, así que otro programa busca los compases, los corta y los recoloca para que todo caiga en su sitio.
+La música la compuso un modelo de ElevenLabs a partir de una partitura escrita con palabras: aquí suena a lo lejos, aquí entran todos, aquí que respire. Tocaba bien y entraba tarde. La banda llegaba en el segundo 8 y el golpe de la película está en el 6 y medio, así que otro programa busca los compases, los corta y los recoloca para que todo caiga en su sitio.
 
 Los sonidos del mapa vienen de la misma casa: el mar, las gaviotas, la gaita y la soldadura. Están pedidos uno a uno, con su duración y su volumen.
 

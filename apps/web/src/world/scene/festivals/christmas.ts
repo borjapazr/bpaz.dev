@@ -21,6 +21,7 @@ import { z } from 'zod';
 
 import { type Moving, shapeOf } from '../life/moving.ts';
 import { loadModel } from '../load-layer.ts';
+import { worldFile } from '../world-file.ts';
 
 /** Five numbers for each bulb: where it is, in centimetres, its size in millimetres and its colour. */
 const bulbsSchema = z.array(z.number());
@@ -117,7 +118,7 @@ const spin = 0.12;
 export async function createChristmas(): Promise<Moving> {
   const [file, answer] = await Promise.all([
     loadModel('christmas'),
-    fetch('/world/christmas.json'),
+    fetch(worldFile('christmas.json')),
   ]);
   const { colours, lights, wheel } = christmasSchema.parse(await answer.json());
   const material = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });

@@ -24,6 +24,7 @@ interface Asked {
 /** At what time each secret comes out, or is better seen: in the dark a stone is a shadow. */
 export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
   copita: 'midday',
+  'two-magpies': 'sunset',
   mauro: 'midday',
   stone: 'midday',
   tractor: 'midday',

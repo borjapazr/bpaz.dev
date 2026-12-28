@@ -37,10 +37,24 @@ export interface Traffic extends Moving {
 }
 
 /** Everything with wheels, on its own side of the road and round the roundabouts as the code says. */
+/** Somebody on the road who is not in a car. Whoever passes does not stop: the cars move over. */
+export interface Walker extends Pick<Point3, 'x' | 'z'> {
+  readonly passes?: boolean;
+}
+
+/** To its right, while there is somebody next to it who goes faster. */
+function letPass(car: Object3D, { x, z }: Walker): void {
+  const { position, rotation } = car;
+  const away = Math.hypot(position.x - x, position.z - z);
+  const aside = 0.34 * (1 - Math.min(1, Math.max(0, (away - 2.4) / 4)));
+  position.x += Math.sin(rotation.y) * aside;
+  position.z += Math.cos(rotation.y) * aside;
+}
+
 export function createTraffic(
   parts: Group,
   { cars, bus, trucks, van }: Routes,
-  onFoot: () => readonly Pick<Point3, 'x' | 'z'>[],
+  onFoot: () => readonly Walker[],
 ): Traffic {
   const material = new MeshLambertMaterial({ vertexColors: true });
   extendMaterial(material, [streetLight]);
@@ -115,9 +129,11 @@ export function createTraffic(
       lightCars(night, rain, mist);
     },
     move(elapsed) {
+      const [walking, passing] = [onFoot(), [] as Walker[]];
+      for (const one of walking) if (one.passes) passing.push(one);
       const speeds = speedsOf(
         everybody().map(({ way, metres }) => way.at(metres)),
-        onFoot(),
+        walking.filter(({ passes }) => !passes),
       );
       for (const [index, driver] of drivers.entries()) {
         const pace = driver.speed * (speeds[index] ?? 1);
@@ -125,6 +141,7 @@ export function createTraffic(
         driver.now += (pace - driver.now) * (1 - Math.exp(-elapsed * 5));
         driver.metres = (driver.metres + driver.now * elapsed) % driver.way.length;
         put(place, driver.way, driver.metres);
+        for (const one of passing) letPass(place, one);
         place.updateMatrix();
         fleet.setMatrixAt(index, place.matrix);
         shade.setMatrixAt(index, place.matrix);

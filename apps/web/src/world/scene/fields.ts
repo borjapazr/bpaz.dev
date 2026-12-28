@@ -15,6 +15,7 @@ import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
 import { streetLight } from './street-light.ts';
 import { autumnNow } from './woods.ts';
+import { worldFile } from './world-file.ts';
 
 /** Six numbers for each plant: where it is, in centimetres, its width, its height and its turn. */
 const plantsSchema = z.array(z.number());
@@ -89,7 +90,7 @@ function createVines(nature: Group | null): (leaves: number) => void {
 export async function createFields(nature: Group | null, calm: boolean): Promise<Fields> {
   const [file, answer] = await Promise.all([
     loadModel('cornfield'),
-    fetch('/world/cornfield.json'),
+    fetch(worldFile('cornfield.json')),
   ]);
   const { corn, turnips } = cornfieldSchema.parse(await answer.json());
   const [stalks, heads] = [read(corn), read(turnips)];

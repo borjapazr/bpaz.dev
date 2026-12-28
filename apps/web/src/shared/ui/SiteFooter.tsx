@@ -4,55 +4,51 @@ import { Link } from '@tanstack/react-router';
 import { useLocale, useSiteText } from '../i18n/use-locale.ts';
 import { ExternalLink } from './ExternalLink.tsx';
 import { MapCredits } from './MapCredits.tsx';
+import { NetworkSign } from './NetworkSign.tsx';
 
 import styles from './SiteFooter.module.css';
 
-/** The foot of the sheet: whose it is, where to find him, how it is made, and who the map is owed to. */
+/** Where everything ends: whose it is, where to find him, how it is made, and who the map is owed to. */
 export function SiteFooter() {
   const locale = useLocale();
-  const { footer, making, privacy } = useSiteText();
+  const { footer, home, making, privacy } = useSiteText();
   return (
     <footer className={styles['footer']}>
-      <div className={styles['border']} aria-hidden="true" />
-      <div className={styles['columns']}>
-        <div className={styles['who']}>
+      <div className={styles['who']}>
+        <div>
           <strong>Borja Paz</strong>
-          <p>{footer.who}</p>
+          <p>
+            <b>{home.trade.role}</b> {home.trade.at}{' '}
+            <Link to="/$locale/world/{-$place}" params={{ locale, place: 'inditex' }}>
+              Inditex
+            </Link>
+          </p>
+          <p>{home.trade.about}</p>
         </div>
-        <nav aria-labelledby="footer-find">
-          <h2 id="footer-find">{footer.find}</h2>
-          <ul>
-            <li>
-              <ExternalLink href="https://github.com/borjapazr">GitHub</ExternalLink>
-            </li>
-            <li>
-              <ExternalLink href="https://linkedin.com/in/borjapazr">LinkedIn</ExternalLink>
-            </li>
-            <li>
-              <ExternalLink href="https://x.com/borjapazr">X</ExternalLink>
-            </li>
-            <li>
-              <a href={`/${locale}/feed.xml`}>{footer.feed}</a>
-            </li>
-          </ul>
+        <nav aria-label={footer.find} className={styles['networks']}>
+          <ExternalLink href="https://github.com/borjapazr">
+            <NetworkSign of="github" name="GitHub" />
+          </ExternalLink>
+          <ExternalLink href="https://linkedin.com/in/borjapazr">
+            <NetworkSign of="linkedin" name="LinkedIn" />
+          </ExternalLink>
+          <ExternalLink href="https://x.com/borjapazr">
+            <NetworkSign of="x" name="X" />
+          </ExternalLink>
+          <a href={`/${locale}/feed.xml`}>
+            <NetworkSign of="feed" name={footer.feed} />
+          </a>
         </nav>
-        <nav aria-labelledby="footer-inside">
-          <h2 id="footer-inside">{footer.inside}</h2>
-          <ul>
-            <li>
-              <Link to="/$locale/making" params={{ locale }}>
-                {making}
-              </Link>
-            </li>
-            <li>
-              <ExternalLink href={repository}>{footer.code}</ExternalLink>
-            </li>
-            <li>
-              <Link to="/$locale/privacy" params={{ locale }}>
-                {privacy}
-              </Link>
-            </li>
-          </ul>
+      </div>
+      <div className={styles['row']}>
+        <nav aria-label={footer.inside}>
+          <Link to="/$locale/making" params={{ locale }}>
+            {making}
+          </Link>
+          <Link to="/$locale/privacy" params={{ locale }}>
+            {privacy}
+          </Link>
+          <ExternalLink href={repository}>{footer.code}</ExternalLink>
         </nav>
       </div>
       <div className={styles['small']}>

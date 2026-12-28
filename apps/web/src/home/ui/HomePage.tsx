@@ -44,6 +44,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
         <h2>{trailer.title}</h2>
         <p>{trailer.text}</p>
         <Trailer />
+        <div className={styles['view']} data-window />
       </section>
 
       <section className={styles['section']} data-view="sea">
@@ -54,6 +55,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             {home.allArticles}
           </Link>
         </p>
+        <div className={styles['view']} data-window />
       </section>
 
       <section className={styles['section']} data-side="end" data-view="hillfort">
@@ -69,6 +71,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             </li>
           ))}
         </ul>
+        <div className={styles['view']} data-window />
       </section>
 
       <section className={styles['section']} data-view="arteixo">
@@ -87,6 +90,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             {home.myWay}
           </Link>
         </p>
+        <div className={styles['view']} data-window />
       </section>
 
       <section className={styles['section']} data-view="lighthouse">
@@ -99,6 +103,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             {home.climb}
           </BrushLink>
         </div>
+        <div className={styles['view']} data-window />
       </section>
     </>
   );
