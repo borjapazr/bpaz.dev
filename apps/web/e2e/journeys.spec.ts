@@ -176,17 +176,22 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
 test('the map has its sound on, and whoever turns it off is not asked again (SND-02)', async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  // What is tried is the switch. Without a graphics card, the map would leave no time for it
+  await page.route(/\/world\/.*\.glb/, (route) => route.abort());
   await page.goto('/es/world');
   const turnOff = page.getByRole('button', { name: 'Quitar el sonido' });
   const turnOn = page.getByRole('button', { name: 'Poner el sonido' });
   await expect(async () => {
-    await turnOff.click({ timeout: 2000 });
-    await expect(turnOn).toBeVisible({ timeout: 2000 });
+    // The page may not be awake at the first press, and the second one must not undo it
+    if (await turnOff.isVisible()) await turnOff.click({ timeout: 5000 });
+    await expect(turnOn).toBeVisible({ timeout: 5000 });
   }).toPass();
   await page.reload();
   await expect(turnOn).toBeVisible();
   await turnOn.click();
+  await expect(turnOff).toBeVisible();
   await page.reload();
   await expect(turnOff).toBeVisible();
 });
