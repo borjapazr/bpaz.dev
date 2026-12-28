@@ -180,6 +180,11 @@ test('the map has its sound on, and whoever turns it off is not asked again (SND
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // What is tried is the switch. Without a graphics card, the map would leave no time for it
   await page.route(/\/world\/.*\.glb/, (route) => route.abort());
+  // As who comes for the first time: the other journeys go in silence
+  await page.goto('/es');
+  await page.evaluate(() => {
+    localStorage.removeItem('sound');
+  });
   await page.goto('/es/world');
   const turnOff = page.getByRole('button', { name: 'Quitar el sonido' });
   const turnOn = page.getByRole('button', { name: 'Poner el sonido' });

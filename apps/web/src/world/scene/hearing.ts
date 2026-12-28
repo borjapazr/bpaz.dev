@@ -61,7 +61,13 @@ export function startHearing(
   const rest = () => {
     void (document.hidden ? context.suspend() : context.resume());
   };
+  // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser
+  const leave = () => {
+    void context.suspend();
+  };
   document.addEventListener('visibilitychange', rest);
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('pageshow', rest);
   return {
     once(moment, at, strength) {
       sound?.once(moment, hearOnce(where().listener, moment, at), strength);
@@ -71,6 +77,8 @@ export function startHearing(
       clearInterval(timer);
       stopWaiting();
       document.removeEventListener('visibilitychange', rest);
+      window.removeEventListener('pagehide', leave);
+      window.removeEventListener('pageshow', rest);
       if (sound) sound.stop();
       else void context.close();
     },
