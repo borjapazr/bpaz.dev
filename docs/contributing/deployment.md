@@ -1,6 +1,6 @@
 # Deployment
 
-**Nothing has been deployed yet.** bpaz.dev still shows the previous page. These are the steps for the day Borja says so.
+**Nothing has been deployed yet.** bpaz.dev still shows the previous page, and the image is in the registry since 28 December 2026. These are the steps for the day Borja says so.
 
 ```
 Cloudflare ── Caddy ── app:3000 ─┬─ the website   pages, drawing and world
@@ -46,7 +46,7 @@ There is one volume, `/data`, with the counters of the day. It can be lost. Ever
 | `sha-<commit>`           | The same, of one commit in particular                        | CI, by itself                      |
 | `1.0.0`, `1.0`, `latest` | A version. **It is the image that was tried, with its name** | `pnpm release`, when Borja says so |
 
-They are for Intel and ARM, with the list of what is inside and where it was made. The first time that something arrives, the package is private: it is made public in its settings on GitHub, or the server says who it is with `docker login ghcr.io`. None of this deploys anything.
+They are for Intel and ARM, with the list of what is inside and where it was made. They are public, as this repository is, and weigh about 145 MB: a server brings them without saying who it is. None of this deploys anything.
 
 ## A new version
 
