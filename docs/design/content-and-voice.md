@@ -115,7 +115,7 @@ A few things, few times each, and **two or three words at a time**: if everythin
 | It is written            | It is                                                                             | For                                                       |
 | ------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `:light[these words]`    | The marker, which is the light of the lighthouse                                  | What has to be remembered. One in a section, or none      |
-| `:brush[these words]`    | A line made with a brush, that is drawn when it is reached                        | A phrase with a turn in it                                |
+| `:brush[these words]`    | A line made with a brush, always whole                                            | A phrase with a turn in it                                |
 | `:circle[4.2]`           | A circle made by hand                                                             | A number, or two words                                    |
 | `:::figures` with a list | Big numbers, side by side. Each one is `- **188** comments`                       | Three or four numbers that the text has already explained |
 | `:::note`                | A piece of the paper of the drawing                                               | What is said by the way                                   |

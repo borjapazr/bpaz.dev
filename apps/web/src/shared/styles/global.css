@@ -36,6 +36,11 @@
   --sun: #ffcd2e;
   /* What is written over it, by day and by night */
   --on-sun: #0e2256;
+  /* A line in ink leads somewhere. A line in yellow says which one is chosen. See docs/design/experience.md */
+  --link-line: 2px;
+  --link-gap: 4px;
+  --chosen-line: 3px;
+  --chosen-gap: 5px;
   --body: 'Bricolage Grotesque Variable', 'Bricolage meanwhile', system-ui, sans-serif;
   --display: 'Piazzolla Variable', 'Piazzolla meanwhile', serif;
   /* What the bar takes from the bottom of the screen */
@@ -173,8 +178,8 @@ p {
 
 a {
   color: var(--ink);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-decoration-thickness: var(--link-line);
+  text-underline-offset: var(--link-gap);
 }
 
 button {

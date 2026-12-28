@@ -73,24 +73,6 @@ export function withoutMarks(source: string): string {
     );
 }
 
-/** Each number of a note knows what the note says, so that it can be read without going down there. */
-function notesAtHand() {
-  return (tree: HtmlRoot) => {
-    const said = new Map<string, string>();
-    visit(tree, 'element', (node) => {
-      const id = node.properties['id'];
-      if (node.tagName === 'li' && typeof id === 'string') {
-        said.set(`#${id}`, htmlToString(node).replaceAll('↩', '').replaceAll(/\s+/g, ' ').trim());
-      }
-    });
-    visit(tree, 'element', (node) => {
-      const { href, dataFootnoteRef } = node.properties;
-      const note = typeof href === 'string' ? said.get(href) : undefined;
-      if (dataFootnoteRef !== undefined && note) node.properties['dataNote'] = note;
-    });
-  };
-}
-
 /** Tables scroll inside their own box, so a narrow screen never scrolls the whole page. */
 function scrollableTables() {
   return (tree: HtmlRoot) => {
@@ -199,7 +181,6 @@ async function compile<Front>(source: string, locale: Locale, schema: z.ZodType<
     .use(rehypeSlug)
     .use(scrollableTables)
     .use(externalLinks)
-    .use(notesAtHand)
     // No languages beforehand: it would read the grammar of every one it knows
     .use(rehypeShiki, {
       theme: 'night-owl',

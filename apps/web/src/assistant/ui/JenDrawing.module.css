@@ -49,8 +49,8 @@
   font-size: 17px;
   font-weight: 700;
   text-align: start;
-  text-decoration: underline 2px;
-  text-underline-offset: 4px;
+  text-decoration: underline var(--link-line);
+  text-underline-offset: var(--link-gap);
   background: none;
   border: 0;
 }

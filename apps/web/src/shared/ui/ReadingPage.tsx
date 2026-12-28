@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 
+import { followSources } from './follow-sources.ts';
 import { PageIndex, type PageIndexProps } from './PageIndex.tsx';
 import { Sheet } from './Sheet.tsx';
 
@@ -45,12 +46,16 @@ async function copyFrom(target: EventTarget | null): Promise<void> {
 export function ReadingText({ html, children }: Readonly<{ html?: string; children?: ReactNode }>) {
   const className = styles['text'];
   const text = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const listen = ({ target }: Event) => void copyFrom(target);
     const listened = text.current;
-    listened?.addEventListener('click', listen);
+    if (!listened || !card.current) return;
+    const listen = ({ target }: Event) => void copyFrom(target);
+    listened.addEventListener('click', listen);
+    const letGo = followSources(listened, card.current);
     return () => {
-      listened?.removeEventListener('click', listen);
+      letGo();
+      listened.removeEventListener('click', listen);
     };
   }, []);
   return html === undefined ? (
@@ -58,8 +63,11 @@ export function ReadingText({ html, children }: Readonly<{ html?: string; childr
       {children}
     </div>
   ) : (
-    // Compiled from our own files at build time: nothing a visitor writes gets here
-    <div ref={text} className={className} data-text dangerouslySetInnerHTML={{ __html: html }} />
+    <>
+      {/* Compiled from our own files at build time: nothing a visitor writes gets here */}
+      <div ref={text} className={className} data-text dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={card} className={styles['source']} popover="manual" role="tooltip" />
+    </>
   );
 }
 

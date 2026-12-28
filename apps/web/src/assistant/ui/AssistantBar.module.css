@@ -246,8 +246,8 @@
   }
 
   .jen:focus-visible > span {
-    text-decoration: underline 2px;
-    text-underline-offset: 3px;
+    text-decoration: underline var(--link-line);
+    text-underline-offset: var(--link-gap);
   }
 
   /* She stands on the line of the words, and her head goes over the bar */

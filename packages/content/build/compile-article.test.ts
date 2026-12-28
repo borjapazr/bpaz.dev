@@ -56,14 +56,6 @@ describe('compiling an article', () => {
     );
   });
 
-  it('gives each number what its note says', async () => {
-    const { html } = await compileArticle(
-      `${frontMatter}\nIt is known.[^one]\n\n[^one]: Somebody, [A paper](https://example.com), 2026.`,
-      identity,
-    );
-    expect(html).toContain('data-note="Somebody, A paper, 2026."');
-  });
-
   it('serves the Markdown clean of marks', () => {
     expect(
       withoutMarks(

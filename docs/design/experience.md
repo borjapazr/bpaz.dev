@@ -34,12 +34,30 @@ Borja asked for one standard, and there is only one. Every page with a text, fro
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | The width         | **1040 px at most, for all of them.** There is no narrow one, and no option to ask for it                                                  |
 | The text          | A column of 49 rem in the middle, about 70 characters. Titles, tables, code and pictures begin at the same edge                            |
-| The titles        | In the letters of the site, each one underlined by hand with a felt pen, as wide as its words. The line is drawn when it is reached        |
+| The titles        | In the letters of the site, each one underlined by hand with a felt pen, as wide as its words and always whole                             |
 | The list of parts | Next to the sheet, if the page has several. A line goes down as one reads, and the part where one is, is in bold. An article adds its buoy |
 | The drawing       | What is left under the list. The light goes to what is being read, and never under the list                                                |
 | On a phone        | The sheet takes the screen, with 20 px on each side of the text, and there is no list                                                      |
 
 It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.tsx). A new page uses it and has all of this without asking for anything: `parts` for its list, `data-column` for its content and `ReadingText` for a long text. **A page that looks different is a page that does not use it.**
+
+### Every line and every mark
+
+A line under some words says something, so the same one cannot say two things, nor two say the same. These are all that there are:
+
+| What it is                             | What it says                      | How                                                                                 |
+| -------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------- |
+| A straight line **in ink**             | It leads somewhere                | `--link-line`, `--link-gap`. Everywhere, also on the parchment and in what Jen says |
+| A straight line **in yellow**          | This one is chosen                | `--chosen-line`, `--chosen-gap`: the language, the topic of the articles            |
+| A wavy stroke of a **felt pen**        | Here begins another part          | Under each `h2` of a sheet, from its first letter to the last one                   |
+| A stroke that is almost straight       | Notice these two or three words   | `:brush[…]`                                                                         |
+| Under the **light**                    | Remember these two or three words | `:light[…]`. What a visitor selects looks the same                                  |
+| A **circle** made by hand              | Notice this number                | `:circle[…]`                                                                        |
+| A line of ink made by hand, in the bar | You are here                      | Only in the bar                                                                     |
+| A small **tab** with a number          | Somebody said it, and this is who | One card for all: next to its number, inside the screen, with its link              |
+
+- **They are always whole.** Nothing is half drawn because of where the page is. One was, and it looked like a mistake.
+- The card of a source goes under its number and in its middle, over it if there is no room below, and never on top of it. It opens by pointing, with the keyboard and with a finger; it stays while it is pointed at, and Escape sends it away (WCAG 1.4.13). Where it goes is worked out in [`place-card.ts`](../../apps/web/src/shared/reading/place-card.ts), and a journey opens all of them in seven browsers.
 
 ### Writing
 

@@ -252,8 +252,8 @@
 .sources[data-brief='true'] a {
   display: inline;
   padding: 0;
-  text-decoration: underline var(--line) 2px;
-  text-underline-offset: 3px;
+  text-decoration: underline var(--line) var(--link-line);
+  text-underline-offset: var(--link-gap);
   border: 0;
 }
 

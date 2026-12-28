@@ -39,20 +39,3 @@
   padding-block-end: 0.34em;
   background: var(--pen) 0 100% / 100% 12px no-repeat;
 }
-
-/* Where the browser knows how, the line is drawn when it is reached */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .sheet h2 {
-      animation: underlined linear both;
-      animation-timeline: view();
-      animation-range: entry 60% cover 30%;
-    }
-  }
-}
-
-@keyframes underlined {
-  from {
-    background-size: 0 12px;
-  }
-}

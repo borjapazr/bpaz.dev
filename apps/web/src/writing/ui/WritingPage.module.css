@@ -37,6 +37,6 @@
 .topics button[aria-pressed='true'] {
   color: var(--ink);
   font-weight: 800;
-  text-decoration: underline 3px var(--sun);
-  text-underline-offset: 6px;
+  text-decoration: underline var(--chosen-line) var(--sun);
+  text-underline-offset: var(--chosen-gap);
 }

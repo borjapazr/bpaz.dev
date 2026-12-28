@@ -337,7 +337,7 @@
   color: inherit;
 }
 
-/* A brush under them */
+/* A felt pen under them: always whole, wherever the page is */
 .text :global(.brush) {
   padding-block-end: 0.16em;
   font-style: normal;
@@ -363,23 +363,6 @@
   mask: var(--round) 0 0 / 100% 100% no-repeat;
   content: '';
   pointer-events: none;
-}
-
-/* Where the browser knows how, each stroke is made when it is reached */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .text :global(.brush) {
-      animation: brushed linear both;
-      animation-timeline: view();
-      animation-range: entry 100% cover 42%;
-    }
-  }
-}
-
-@keyframes brushed {
-  from {
-    background-size: 0 9px;
-  }
 }
 
 /* Numbers that are worth seeing */
@@ -429,18 +412,11 @@
   margin-block-start: 12px;
 }
 
-/* The number of a note: small, apart from the word, and easy to press. What it says is read without going down */
+/* The number of a source: small, apart from the word, and easy to press */
 .text sup {
-  position: static;
   font-size: 0.6em;
   line-height: 0;
   vertical-align: 0.62em;
-}
-
-.text p,
-.text li,
-.text td {
-  position: relative;
 }
 
 /* Not a box of its own, which could be left alone at the beginning of the next line */
@@ -458,32 +434,48 @@
     background-color 0.15s;
 }
 
-.text sup a:is(:hover, :focus-visible, :target) {
+.text sup a:is(:hover, :focus-visible, :target, [data-open]) {
   color: var(--on-sun);
   background: var(--sun);
 }
 
-@media (hover: hover) {
-  .text sup a:is(:hover, :focus-visible)::after {
-    position: absolute;
-    inset-inline: 0;
-    z-index: 2;
-    width: fit-content;
-    max-width: 100%;
-    margin-block-start: 2.1em;
-    padding: 10px 14px 11px;
-    color: var(--text);
-    font-weight: 500;
-    font-size: 15px;
-    line-height: 1.45;
-    text-align: start;
-    white-space: normal;
-    background: var(--paper-raised);
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    content: attr(data-note) / '';
-    pointer-events: none;
-  }
+/* One for all of them, next to the number that it talks about. Where it goes is said by `follow-sources.ts` */
+.source {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  margin: 0;
+  padding: 11px 15px 12px;
+  overflow: visible;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 15.5px;
+  line-height: 1.45;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+}
+
+.source p {
+  margin: 0;
+}
+
+/* It points to its number */
+.source::before {
+  position: absolute;
+  inset: -8px auto auto var(--points);
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border: solid var(--ink);
+  border-width: 2px 0 0 2px;
+  transform: translateX(-50%) rotate(45deg);
+  content: '';
+}
+
+.source[data-side='above']::before {
+  inset-block: auto -8px;
+  border-width: 0 2px 2px 0;
 }
 
 .text :global(.footnotes) {

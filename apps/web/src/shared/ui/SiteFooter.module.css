@@ -74,7 +74,8 @@
 
 .row a:hover {
   color: var(--ink);
-  text-decoration: underline var(--sun) 2px;
+  text-decoration: underline var(--link-line);
+  text-underline-offset: var(--link-gap);
 }
 
 .networks {

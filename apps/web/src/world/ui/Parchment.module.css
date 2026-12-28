@@ -137,8 +137,8 @@
   color: #8c3322;
   font: inherit;
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: underline var(--link-line);
+  text-underline-offset: var(--link-gap);
   background: none;
   border: 0;
 }
@@ -309,8 +309,8 @@
   font: inherit;
   font-weight: 700;
   text-align: start;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: underline var(--link-line);
+  text-underline-offset: var(--link-gap);
   background: none;
   border: 0;
 }
