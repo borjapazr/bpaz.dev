@@ -4,7 +4,6 @@ summary: Dezanove bosquexos, un país en miniatura escrito en Python, unha pega 
 published: 2026-12-28
 topic: web
 emblem: windows
-draft: true
 ---
 
 Eu quería un blog. Dos normais, cos seus artigos e o seu fondo branco.
@@ -119,9 +118,9 @@ Co mapa case rematado, tocaba ensinalo. Coma os videoxogos grandes: un silencio,
 
 <figure><a href="/gl/making"><img src="/articles/how-this-site-was-made/trailer.avif" alt="Catro amigos cruzan en bici por diante da lúa chea, cunha pega voando diante" width="1400" height="788" loading="lazy" decoding="async"></a><figcaption>Un fotograma do tráiler. Está enteiro na páxina que conta como está feita a web.</figcaption></figure>
 
-Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina, coloca unha cámara coa súa lente e o seu pulso, e saca os fotogramas dun en un. Cada un mestura doce instantes, para que o movemento se vexa coma no cine. O guión é un ficheiro de TypeScript con medio cento de planos, e móntao **Bloodshot**, un estudio de vídeo que se manexa con código.
+Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina, coloca unha cámara coa súa lente e o seu pulso, e saca os fotogramas dun en un. Cada un mestura doce instantes, para que o movemento se vexa coma no cine. O guión é un ficheiro de TypeScript con trinta planos, e móntao **Bloodshot**, un estudio de vídeo que se manexa con código.
 
-A música compúxoa un modelo de ElevenLabs a partir dunha partitura escrita con palabras: aquí unha guitarra soa, aquí entran todos, aquí que respire. Tocaba ben e entraba tarde. A banda chegaba no segundo 15 e o golpe da película está no 10,5, así que outro programa busca os compases, córtaos e recolócaos para que todo caia no seu sitio.
+A música compúxoa un modelo de ElevenLabs a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. Tocaba ben e entraba tarde. A banda chegaba no segundo 8 e o golpe da película está no 6 e medio, así que outro programa busca os compases, córtaos e recolócaos para que todo caia no seu sitio.
 
 Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura. Están pedidos un a un, coa súa duración e o seu volume.
 

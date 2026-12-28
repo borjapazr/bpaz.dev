@@ -80,7 +80,34 @@ export function createSky(isBuilding: boolean): Sky {
       return vec3(0.82, 0.89, 1.0) * smoothstep(size, 0.0, length(spot)) * twinkle;
     }
 
-    // A disc lit from where the sun is, with its seas and some craters
+    // How much of a sea there is here: a stain with an uneven shore
+    float sea_(vec2 p, vec2 middle, float size, float shore) {
+      return smoothstep(1.18, 0.72, length(p - middle) / size + shore);
+    }
+
+    // Craters of one size, scattered: how the ground leans in xy, and how pale their dust is in z
+    vec3 craters(vec2 p, float cells, float chance) {
+      vec2 at = p * cells;
+      vec2 cell = floor(at);
+      vec3 all = vec3(0.0);
+      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+        vec2 one = cell + vec2(i, j);
+        float luck = random(one + cells);
+        if (luck > chance) continue;
+        vec2 from = at - one - 0.5 - (vec2(random(one + 5.2), random(one + 9.1)) - 0.5) * 0.7;
+        float size = mix(0.14, 0.44, pow(random(one + 2.7), 2.0));
+        float far = length(from) / size;
+        if (far > 1.7) continue;
+        // Down inside, and a rim that goes up at its edge
+        float slope = smoothstep(0.35, 0.9, far) * smoothstep(1.02, 0.94, far) - 0.55 * smoothstep(0.96, 1.08, far) * smoothstep(1.5, 1.08, far);
+        all.xy -= normalize(from + 0.0001) * slope;
+        all.z += (smoothstep(1.7, 0.9, far) * 0.5 - smoothstep(0.9, 0.5, far) * 0.42) * luck / chance;
+      }
+      return all;
+    }
+
+    // The side of the moon that everybody knows: its seas where they are, Tycho with its rays, and a light
+    // that comes from where the sun is and makes every rim stand out near the shadow
     vec4 moonAt(vec3 to) {
       vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), moon));
       vec3 above = cross(moon, side);
@@ -91,9 +118,37 @@ export function createSky(isBuilding: boolean): Sky {
       vec3 halo = vec3(0.5, 0.62, 0.85) * (exp(-away * 1.1) * 0.5 + exp(-away * 0.42) * 0.16) * lit;
       if (away > 1.0) return vec4(halo, 0.0);
       vec3 bulge = vec3(p, sqrt(max(0.0, 1.0 - away * away)));
-      float seas = smoothstep(0.42, 0.6, clouds(p * 2.1 + vec2(3.1, 7.4), 0.0)) * 0.5;
-      float grey = mix(0.98, 0.56, seas) * (0.88 + 0.2 * round_(p * 5.0));
-      float day = smoothstep(-0.06, 0.22, dot(bulge, normalize(moonLight)));
+      // East is on the right, as it is seen from here
+      vec2 q = vec2(-p.x, p.y);
+      float shore = (clouds(q * 4.3 + vec2(3.1, 7.4), 0.0) - 0.5) * 1.5;
+      float seas = sea_(q, vec2(-0.26, 0.5), 0.33, shore);
+      seas = max(seas, sea_(q, vec2(0.26, 0.46), 0.21, shore));
+      seas = max(seas, sea_(q, vec2(0.45, 0.17), 0.26, shore));
+      seas = max(seas, sea_(q, vec2(0.79, 0.29), 0.12, shore * 0.5));
+      seas = max(seas, sea_(q, vec2(0.71, -0.07), 0.17, shore));
+      seas = max(seas, sea_(q, vec2(0.54, -0.27), 0.11, shore));
+      seas = max(seas, sea_(q, vec2(-0.62, 0.2), 0.36, shore));
+      seas = max(seas, sea_(q, vec2(-0.6, -0.38), 0.14, shore * 0.6));
+      seas = max(seas, sea_(q, vec2(-0.22, -0.32), 0.25, shore));
+      seas *= 0.8 + 0.3 * clouds(q * 7.0 + 2.0, 0.0);
+      // Near the edge everything is seen from the side
+      vec2 ground = q * (1.0 + 0.22 * dot(q, q));
+      vec3 big = craters(ground + 0.37, 5.0, 0.5);
+      vec3 small = craters(ground * mat2(0.8, -0.6, 0.6, 0.8) + 1.7, 12.0, 0.6);
+      vec3 rims = big * vec3(0.55, 0.55, 0.16) + small * vec3(0.36, 0.36, 0.1);
+      rims *= mix(1.0, 0.3, seas);
+      // Tycho, Copernicus and Kepler, with the dust that they threw
+      vec2 tycho = q - vec2(-0.13, -0.68);
+      float turn = atan(tycho.y, tycho.x);
+      float ray = pow(0.5 + 0.5 * sin(turn * 9.0 + sin(turn * 4.0) * 2.2), 5.0) * smoothstep(1.35, 0.05, length(tycho));
+      float dust = ray * 0.2 + exp(-length(tycho) * 14.0) * 0.4;
+      dust += exp(-length(q - vec2(-0.33, 0.17)) * 13.0) * 0.42 + exp(-length(q - vec2(-0.6, 0.14)) * 17.0) * 0.32;
+      float grey = mix(0.93, 0.5, clamp(seas, 0.0, 1.0)) * (0.9 + 0.16 * clouds(q * 9.0, 0.0)) + rims.z + dust * 0.5;
+      vec3 leaning = normalize(bulge + vec3(-rims.x, rims.y, 0.0));
+      float day = smoothstep(-0.05, 0.2, dot(bulge, normalize(moonLight)));
+      // With the sun behind whoever looks there are no shadows. On the border of the night they are long
+      grey *= clamp(1.0 + (dot(leaning, normalize(moonLight)) - dot(bulge, normalize(moonLight))) * 0.95, 0.35, 1.3);
+      grey *= 0.86 + 0.14 * bulge.z;
       vec3 colour = vec3(1.0, 0.965, 0.88) * grey * day + vec3(0.09, 0.12, 0.19) * (1.0 - day);
       return vec4(colour, smoothstep(1.0, 0.94, away));
     }

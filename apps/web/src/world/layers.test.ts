@@ -28,6 +28,9 @@ const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 /** What some films left. Each one comes when somebody is near, and the dinosaur always. */
 const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'granary', 'speedboat'];
 
+/** For who greets a magpie twice, and for nobody else. */
+const onlyThen = ['partner'];
+
 /** Who is at their door. They travel when somebody comes to the village. */
 const atTheirDoor = ['father', 'milker', 'mother', 'mr-mars', 'sums'];
 
@@ -42,6 +45,7 @@ describe('the layers of the world', () => {
       ...moving,
       ...hidden,
       ...winks,
+      ...onlyThen,
       ...atTheirDoor,
       'cornfield',
       ...seasonal,

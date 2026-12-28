@@ -1,5 +1,11 @@
 import type { Point3 } from '../domain/camera.ts';
-import { hearOnce, type Listener, type MomentId, type SoundOfNow } from '../domain/soundscape.ts';
+import {
+  hearOnce,
+  type Listener,
+  type MomentId,
+  type Score,
+  type SoundOfNow,
+} from '../domain/soundscape.ts';
 import type { Sound } from '../sound/create-sound.ts';
 
 /** How often the sound asks where the visitor is, in milliseconds. An ear does not need more. */
@@ -16,7 +22,11 @@ export interface Hearing {
  * sound travels now, and only for whoever wants to hear it.
  */
 export function startHearing(
-  where: () => { readonly listener: Listener; readonly now: SoundOfNow },
+  where: () => {
+    readonly listener: Listener;
+    readonly now: SoundOfNow;
+    readonly score: Score | null;
+  },
 ): Hearing {
   const context = new AudioContext();
   void context.resume();
@@ -27,8 +37,9 @@ export function startHearing(
     if (!stopped) sound = createSound(context);
   })();
   const timer = setInterval(() => {
-    const { listener, now } = where();
+    const { listener, now, score } = where();
     sound?.listen(listener, now);
+    sound?.accompany(score);
   }, every);
   const rest = () => {
     void (document.hidden ? context.suspend() : context.resume());

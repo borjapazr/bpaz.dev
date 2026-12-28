@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { siteTexts } from '../site/index.ts';
 import { answerFromSearch, search } from './search.ts';
 
 const library = [
@@ -12,7 +13,7 @@ const library = [
   { id: 'b', title: 'El hórreo', text: 'Guarda código en pies de piedra', href: '/b' },
   { id: 'c', title: 'Vigo', text: 'Sistemas multiagente y agentes antes de la moda', href: '/c' },
 ];
-const texts = { found: 'found', nothing: 'nothing' };
+const texts = { found: 'found', nothing: 'nothing', manners: siteTexts.es.jen.manners };
 
 describe('what Jen finds by herself', () => {
   it('ignores accents and plurals', () => {

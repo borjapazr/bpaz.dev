@@ -2,7 +2,7 @@ import { placeIds } from '@bpaz/contracts';
 import { placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
-import { nearestPlace, spotAt } from './nearest-place.ts';
+import { mainSpot, nearestPlace, outlineOf, spotAt } from './nearest-place.ts';
 
 describe('pressing the map', () => {
   it('opens each place when its centre is pressed', () => {
@@ -38,5 +38,23 @@ describe('pressing the map', () => {
 
   it('opens nothing in the middle of the sea', () => {
     expect(nearestPlace(-120, 0)).toBeNull();
+  });
+});
+
+describe('a place that has several parts', () => {
+  it('is only one thing, from wherever it is pointed at', () => {
+    const [front, back] = [spotAt(-13, -27), spotAt(-24.6, -39)];
+    expect(front).not.toBeNull();
+    expect(back).toBe(front);
+  });
+
+  it('is surrounded by one line that leaves none of them out', () => {
+    const spot = mainSpot('inditex');
+    const line = outlineOf(spot, 128);
+    expect(line).toHaveLength(128);
+    for (const { x, z, reach } of [spot, ...(spot.also ?? [])]) {
+      const nearest = Math.min(...line.map((point) => Math.hypot(point.x - x, point.z - z)));
+      expect(nearest).toBeGreaterThan(reach * 0.96);
+    }
   });
 });

@@ -17,8 +17,22 @@ import { shots } from './shots.ts';
 import { tallShots, timelineOf } from './timeline.ts';
 
 /** What the three of them have. */
-const always = ['120 bpm', 'instrumental', 'driving film trailer'];
-const never = ['vocals', 'lyrics', 'orchestral braams', 'dubstep', 'lo-fi', 'fade in'];
+const always = ['120 bpm', 'driving film trailer', 'highly dynamic'];
+const never = [
+  'bagpipes',
+  'folk',
+
+  'out of tune',
+  'detuned',
+  'dissonant',
+  'pitch wobble',
+  'lyrics',
+  'spoken words',
+  'orchestral braams',
+  'dubstep',
+  'lo-fi',
+  'fade in',
+];
 
 /** Three films with the same pictures. None of them names anybody: it is a sound, and not a song. */
 const ideas = {
@@ -45,6 +59,62 @@ const ideas = {
     'overdriven guitars',
     'big drums',
   ],
+  /** A dance floor in the middle of a storm, with somebody from here at the pipes. */
+  storm: [
+    'French electro funk',
+    'distorted rubbery bass line',
+    'live disco drums with big fills',
+    'psychedelic analog synths',
+    'dreamy falsetto choir without words',
+    'Galician gaita bagpipe hook',
+    'loud from the first beat',
+  ],
+  /** The same dance, by the sea: more pipes and more people singing. */
+  tide: [
+    'psychedelic disco rock',
+    'groovy fuzz bass',
+    'tight four on the floor drums',
+    'Galician gaita bagpipe lead riff',
+    'tambourine',
+    'soulful wordless female vocal hook',
+    'phaser guitars',
+  ],
+  /** The storm again, with a tune. Asked only to be in tune, the bagpipe held one note for a minute. */
+  foliada: [
+    'French electro funk disco',
+    'punchy slap bass groove',
+    'tight live disco drums with big fills',
+    'fast ornamented Galician bagpipe melody, perfectly in tune',
+    'analog synth lead doubling the bagpipe melody',
+    'concert pitch A440',
+    'E minor',
+    'clean studio recording',
+    'explosive energy',
+  ],
+  /** A dance floor in a village: who plays the pipes has played them all their life. */
+  romaria: [
+    'modern Celtic dance rock',
+    'driving electric bass',
+    'four on the floor drums and pandeireta',
+    'fast ornamented Galician bagpipe melody, perfectly in tune',
+    'fiddle doubling the bagpipe melody',
+    'concert pitch A440',
+    'E minor',
+    'clean studio recording',
+    'explosive energy',
+  ],
+  /** With nobody at the pipes: a machine that does not stop, a dirty bass and voices that float over it. */
+  tempest: [
+    'French electro rock',
+    'relentless motorik drums',
+    'gritty driving bass riff, steady pitch',
+    'tight chugging rhythm guitar',
+    'clean bright synth lead with a memorable melody',
+    'wordless falsetto vocal hook, perfectly in tune',
+    'concert pitch A440',
+    'B minor, melancholic and euphoric',
+    'clean studio mix',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 type Idea = keyof typeof ideas;
 
@@ -59,7 +129,7 @@ interface Part {
 const parts: readonly Part[] = [
   {
     from: 'opening',
-    text: '[Intro] {one palm muted guitar, alone and close} {a pulse joins, it builds} {everything stops for one breath at the very end}',
+    text: '[Intro] {a filtered bass pulse, alone and close} {it opens little by little and builds} {everything stops for one breath at the very end}',
     styles: ['sparse', 'intimate', 'anticipation', 'no drums'],
   },
   {
@@ -70,12 +140,12 @@ const parts: readonly Part[] = [
   {
     from: 'village',
     text: '[Groove] {the riff goes down, bass and hand claps take over} {playful, with short stops on the bar}',
-    styles: ['groovy', 'hand claps', 'warm', 'syncopated bass', 'sunny'],
+    styles: ['groovy', 'hand claps', 'syncopated bass'],
   },
   {
-    from: 'phone-home',
-    text: '[Break] {drums drop out} {electric piano and one clean guitar, almost a question}',
-    styles: ['breakdown', 'quiet', 'electric piano', 'spacious'],
+    from: 'jen',
+    text: '[Break] {drums drop out} {one airy synth and one voice, almost a question}',
+    styles: ['breakdown', 'quiet', 'spacious'],
   },
   {
     from: 'nightfall',
@@ -85,11 +155,11 @@ const parts: readonly Part[] = [
   {
     from: 'granary',
     text: '[Final chorus] {everybody, twice as many notes} {the riff an octave higher} {it stops dead on the last beat}',
-    styles: ['explosive', 'double time hi hats', 'guitar solo', 'triumphant'],
+    styles: ['explosive', 'double time hi hats', 'choir of voices', 'triumphant'],
   },
   {
     from: 'end',
-    text: '[Outro] {one big open chord that rings} {the first guitar again, alone} {one last short hit}',
+    text: '[Outro] {one big open chord that rings} {the first pulse again, alone} {one last short hit}',
     styles: ['wide', 'sustained chord', 'nostalgic', 'resolved'],
   },
 ];
@@ -101,8 +171,7 @@ const { values, positionals } = parseArgs({
 const isIdea = (word: string): word is Idea => word in ideas;
 const unknown = positionals.filter((word) => !isIdea(word));
 if (unknown.length > 0) throw new Error(`Nobody has had the idea of ${unknown.join(', ')}`);
-const wanted =
-  positionals.length > 0 ? positionals.filter(isIdea) : (['road', 'night', 'pipes'] as const);
+const wanted = positionals.length > 0 ? positionals.filter(isIdea) : (['tempest'] as const);
 
 const { cuts, end } = timelineOf(values.tall ? tallShots : shots);
 const startOf = (name: string) => cuts.find((cut) => cut.name === name)?.at;

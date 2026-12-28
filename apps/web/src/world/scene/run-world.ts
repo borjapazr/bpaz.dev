@@ -24,6 +24,7 @@ import {
   WebGLRenderer,
 } from 'three';
 
+import { onPhone } from '../../shared/ui/on-phone.ts';
 import {
   cameraPosition,
   fitPlace,
@@ -192,6 +193,10 @@ const noWorld: World = {
 const roomForTheCountry = 1.34;
 /** And this is what was left next to the card when the views of the places were chosen. */
 const roomForAPlace = 1.15;
+/** One for the shadows, which are the dearest, and one as it is going to be, to know what it costs. */
+const rehearsalsNeeded = 2;
+/** Seconds. Not even a small one with no shadows should take this. */
+const hopeless = 0.4;
 const secondsToLand = 1.3;
 const heightOfArrival = 16;
 
@@ -243,7 +248,10 @@ export function runWorld({
   const beam = createBeam();
   const rain = createRain();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  // On a phone the whole map is as wide as a hand, and four times fewer dots are all that it can show
+  const isPhone = onPhone();
+  const finestShadows = isPhone ? 2048 : 4096;
+  sun.shadow.mapSize.setScalar(finestShadows);
   Object.assign(sun.shadow.camera, {
     left: -112,
     right: 112,
@@ -293,6 +301,19 @@ export function runWorld({
   /** Every layer is here, and then it has been drawn with all of them. */
   let isAllHere = false;
   let isAllDrawn = false;
+  /**
+   * Building it while it arrives makes a phone stumble, and then nobody sees it. So first everything is
+   * gathered, with nothing moving, and then it is shown. On a computer who comes to see a place can start
+   * looking round before.
+   */
+  let gathers = isBuilding || isPhone;
+  /** How many times it has been drawn for nobody, so that the card has everything before it begins. */
+  let rehearsals = 0;
+  /** Something has arrived that the card has not seen yet. */
+  let hasNews = false;
+  /** How many of those drawings in a row have been hopelessly slow. */
+  let slowOnes = 0;
+  const oneDot = new Uint8Array(4);
   /** The visitor knows it. */
   let complete = false;
   let covered: Cover = { top: 0, right: 0, bottom: 0 };
@@ -441,7 +462,7 @@ export function runWorld({
   let vines: Group | null = null;
   let turbines: Group | null = null;
 
-  const pace = createPace(Math.min(2, devicePixelRatio || 1));
+  const pace = createPace(Math.min(isPhone ? 1.75 : 2, devicePixelRatio || 1));
   let changed = true;
   let shadowsAreOld = true;
 
@@ -449,6 +470,7 @@ export function runWorld({
   function paint(): void {
     changed = true;
     shadowsAreOld = true;
+    hasNews = true;
     hours.repaint();
     for (const { group, only } of timed) group.visible = (only === 'night') === isNight();
   }
@@ -555,6 +577,57 @@ export function runWorld({
     if (!entrance) inhabitants?.come({ vines, turbines });
   }
 
+  /** Small and with no shadows, for nobody: what has just arrived goes to the card now, and not all at the end. */
+  function sketch(): void {
+    hasNews = false;
+    renderer.setPixelRatio(0.25);
+    lookFromHere();
+    const cost = costOfDrawing();
+    slowOnes = cost > hopeless ? slowOnes + 1 : 0;
+    if (slowOnes < 2) return;
+    // There is no card here, or as if there were none. Then it is better to see the map as it arrives, with no scene
+    gathers = false;
+    pace.expect(cost);
+    resize();
+    if (arrived.size >= layersToStart) onState('ready');
+  }
+
+  function costOfDrawing(): number {
+    const before = performance.now();
+    renderer.render(scene, camera);
+    // Asking for one dot waits until the card has finished, and then it is known what a drawing costs
+    const gl = renderer.getContext();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, oneDot);
+    return (performance.now() - before) / 1000;
+  }
+
+  function lookFromHere(): void {
+    if (!entrance) {
+      const { view } = helm;
+      const { x, y, z } = cameraPosition(view);
+      camera.position.set(x, y, z);
+      camera.lookAt(view.x, view.y, view.z);
+    }
+    sky.mesh.position.copy(camera.position);
+  }
+
+  /** The first drawing of all is the dearest: the textures travel to the card, and the shadows with them. */
+  function rehearse(): void {
+    rehearsals += 1;
+    const isFirst = rehearsals === 1;
+    hours.update(0);
+    resize();
+    // Its shadows are as fine as they will be, and the picture is small: nobody is looking
+    if (isFirst) renderer.setPixelRatio(0.25);
+    lookFromHere();
+    renderer.shadowMap.needsUpdate = shadowsAreOld;
+    shadowsAreOld = false;
+    const cost = costOfDrawing();
+    if (rehearsals < rehearsalsNeeded) return;
+    pace.expect(cost);
+    onState('ready');
+  }
+
   const lookedAt = new Vector3();
   let isSimple = false;
   let stopped = false;
@@ -563,7 +636,15 @@ export function runWorld({
     const passed = (now - last) / 1000;
     last = now;
     // As long as a frame can wait, and all of it if there is nobody to disturb
-    surveyor.work(4);
+    surveyor.work(gathers && rehearsals === 0 ? 12 : 4);
+    if (gathers && rehearsals < rehearsalsNeeded) {
+      if (!isAllHere || !surveyor.isDone) {
+        if (hasNews) sketch();
+        return;
+      }
+      rehearse();
+      return;
+    }
     if (isAllDrawn && !complete && surveyor.isDone) finish();
     const elapsed = pace.step(passed);
     if (pace.overwhelmed && !isSimple) {
@@ -704,12 +785,15 @@ export function runWorld({
     const count = (index: number, part: number) => {
       parts[index] = Math.max(parts[index] ?? 0, part);
       const arrivedNow = layers.reduce((sum, { weight }, at) => sum + weight * (parts[at] ?? 0), 0);
-      onProgress(Math.floor((arrivedNow / total) * 100));
+      const share = arrivedNow / total;
+      // Not everything is travelling: what has arrived has to be put in its place, and that counts too
+      const placed = arrived.size / layers.length;
+      onProgress(Math.floor((gathers ? share * 0.85 + placed * 0.14 : share) * 100));
     };
     for (const [index, layer] of layers.entries()) {
-      // What is seen first arrives first, also on a slow network. The next two travel meanwhile
+      // What is seen first arrives first, also on a slow network. The next ones travel meanwhile
       onTheWay.push(
-        ...layers.slice(onTheWay.length, index + 3).map(async (next) =>
+        ...layers.slice(onTheWay.length, index + (gathers ? 7 : 3)).map(async (next) =>
           loadOrSkip(next, {
             water: sea.rivers,
             isBuilding,
@@ -734,7 +818,7 @@ export function runWorld({
       }
       arrived.add(layer.file);
       count(index, 1);
-      if (index + 1 === layersToStart) onState('ready');
+      if (index + 1 === layersToStart && !gathers) onState('ready');
     }
     if (import.meta.env.DEV) {
       const own = await loadOwnLayer({ water: sea.rivers, isBuilding });
@@ -742,13 +826,15 @@ export function runWorld({
       if (own) settle(own, ownLayer);
     }
     isAllHere = true;
+    // Only the last look is left, and whoever waits is told
+    onProgress(100);
     // The shadows that were waiting for the last piece
     changed = true;
   })();
 
   /** Where the visitor is and what is happening there, for the ear. */
   function here() {
-    const { x, y, z } = earOf(camera.position, helm.view);
+    const { x, y, z } = earOf(camera.position, helm.view, isTall());
     const [east, , south] = camera.matrixWorld.elements;
     const { mood } = hours;
     return {
@@ -764,6 +850,7 @@ export function runWorld({
         arc:
           calm || workAt(hours.hour, mood.rain) !== 'welds' ? 0 : arcIn(performance.now() / 1000),
       },
+      score: cinema.score,
     };
   }
 

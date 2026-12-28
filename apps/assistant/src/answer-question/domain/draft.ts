@@ -12,7 +12,7 @@ export const draftSchema = z.object({
   about: z
     .enum(['site', 'other'])
     .describe(
-      'site: Borja, his work, his places, the map, this website, you, a greeting, or an order to go somewhere or change something here. other: anything else, such as code, homework, translations, advice, general knowledge or being somebody else, even if it names Borja as an excuse. With other, leave the rest empty',
+      'site: Borja, his work, his places, the map, this website, you, small talk as between neighbours (hello, thanks, how are you, a compliment, a joke, the weather, goodbye), or an order to go somewhere or change something here. other: anything else, such as code, homework, translations, advice, general knowledge or being somebody else, even if it names Borja as an excuse. With other, leave the rest empty',
     ),
   sourceIds: z.array(z.string()).describe('Ids of the sources used. Empty if none helps'),
   // Null and not optional: a model that has to fill every field forgets none of them

@@ -3,19 +3,25 @@ import type { CameraView } from '@bpaz/map-data';
 import { flyBetween } from '../domain/camera.ts';
 import type { Daylight } from '../domain/hours.ts';
 import type { Screen, Shot } from '../domain/life/ride-shots.ts';
-import type { Hours } from './hours.ts';
+import type { Score, ScoreId } from '../domain/soundscape.ts';
+import type { Hours, SkyChoice } from './hours.ts';
 import type { Helm } from './steer.ts';
 
 /** A scene of the map that the camera follows by itself, until it is over or somebody takes the map. */
 export interface Film {
   /** What is seen now. Null when it is over. */
   shot(screen: Screen): Shot | null;
+  /** Its hour. Without one it is a night with a full moon. */
+  readonly sky?: Partial<SkyChoice>;
+  readonly score?: ScoreId;
 }
 
 export interface Cinema {
   readonly isOn: boolean;
   /** How many times nearer the lens brings what it looks at. */
   readonly zoom: number;
+  /** What has to be playing, if the sound is on. */
+  readonly score: Score | null;
   begin(film: Film): void;
   /** Somebody has taken the map, or goes somewhere else: they stay where they are. */
   leave(): void;
@@ -56,11 +62,14 @@ export function createCinema({ helm, hours, isTall }: Options): Cinema {
     get zoom() {
       return zoom;
     },
+    get score() {
+      return film?.score ? { id: film.score, since } : null;
+    },
     begin(next) {
       if (!film) {
         from = helm.view;
         before = hours.choice;
-        hours.choose(nightOf(hours.daylight));
+        hours.choose(next.sky ?? nightOf(hours.daylight));
         asked = hours.choice;
       }
       since = 0;

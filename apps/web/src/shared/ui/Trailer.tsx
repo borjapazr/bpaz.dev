@@ -16,7 +16,7 @@ export function Trailer() {
   const { trailer } = useSiteText();
   const [playing, play] = useState<'wide' | 'tall' | null>(null);
   return (
-    <figure className={styles['trailer']} data-playing={playing ?? undefined}>
+    <figure className={styles['trailer']} data-wide data-playing={playing ?? undefined}>
       {playing === null ? (
         <a
           className={styles['way']}

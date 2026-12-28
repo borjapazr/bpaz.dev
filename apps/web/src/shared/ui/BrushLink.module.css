@@ -100,25 +100,17 @@
   transform: translateX(5px);
 }
 
-/* Out of the world: the other side is the drawing, on its paper */
+/* Out of the world: the ink of the drawing, flat, so it is as much of a button as the one of the way in */
 .brush[data-way='out'] {
-  --drawing: url('/blueprint/way-out-light.avif');
-
-  color: var(--ink) !important;
-}
-
-:global(html[data-theme='dark']) .brush[data-way='out'] {
-  --drawing: url('/blueprint/way-out-dark.avif');
+  color: var(--paper-raised) !important;
 }
 
 .brush[data-way='out'] .window {
-  background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--paper) 86%, transparent),
-      color-mix(in srgb, var(--paper) 62%, transparent)
-    ),
-    var(--drawing) 50% 50% / cover;
+  background: var(--ink);
+}
+
+.brush[data-way='out']:hover .window {
+  filter: brightness(1.12);
 }
 
 .sign {
@@ -126,7 +118,7 @@
 }
 
 .brush[data-way='out'] .text {
-  text-shadow: 0 0 6px var(--paper);
+  text-shadow: none;
 }
 
 /* In the bar of a phone the window is the icon, and the text goes under it like the others */

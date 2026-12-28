@@ -28,8 +28,14 @@ const site = 'apps/web/public/trailer';
 const ffmpeg = (...words: string[]) => run('ffmpeg', ['-y', '-loglevel', 'error', ...words]);
 
 /** Looks at the whole film first, and then spends the bits where they are needed. */
-async function makeTrailer(from: string, to: string, notes: string): Promise<void> {
-  const picture = ['-c:v', 'libx264', '-preset', 'slower', '-b:v', '2300k', '-passlogfile', notes];
+async function makeTrailer(
+  from: string,
+  to: string,
+  notes: string,
+  { rate, scale }: { readonly rate: string; readonly scale: string },
+): Promise<void> {
+  const look = ['-vf', `scale=${scale}:flags=lanczos`, '-b:v', rate, '-passlogfile', notes];
+  const picture = ['-c:v', 'libx264', '-preset', 'slower', ...look];
   await ffmpeg('-i', from, ...picture, '-pass', '1', '-an', '-f', 'null', '-');
   await ffmpeg(
     '-i',
@@ -53,20 +59,25 @@ async function makeTrailer(from: string, to: string, notes: string): Promise<voi
   );
 }
 
+/** The one of a phone goes over its network: as many dots as its screen can show, and no more. */
+const onAComputer = { rate: '2300k', scale: '1920:-2' };
+const onAPhone = { rate: '1250k', scale: '720:-2' };
+
 /** What the preview shows: from, to, and how many times faster. */
 const moments = [
-  [0.6, 2.8, 1.6],
-  [5.4, 10, 2.6],
-  [14.7, 16.9, 1.4],
-  [19, 20.4, 1.2],
-  [25.05, 25.8, 1],
-  [30.7, 33.4, 1.7],
-  [34.5, 35.9, 1.2],
-  [43.3, 44.4, 1],
-  [67.1, 68.9, 1.2],
-  [69.1, 70.4, 1.4],
-  [78.7, 80.2, 1.2],
-  [82.4, 84, 1.2],
+  [0.4, 1.8, 1.4],
+  [3.4, 6, 2],
+  [8.8, 10.4, 1.2],
+  [10.7, 11.9, 1.2],
+  [13.7, 15.9, 1.4],
+  [16.1, 16.9, 1],
+  [21.1, 22.9, 1.5],
+  [24.1, 25.4, 1.2],
+  [27.6, 28.9, 1.2],
+  [39.6, 41.4, 1.2],
+  [41.6, 42.9, 1.4],
+  [46.1, 47.4, 1.2],
+  [49.3, 50.9, 1.2],
 ] as const;
 
 const previewRate = 12;
@@ -155,11 +166,15 @@ async function makePosters(): Promise<void> {
 
 /** Nobody speaks in the film, so what is written is what is heard. Until which shot, and what. */
 const heard = [
-  ['skim', { es: 'Una guitarra sola', gl: 'Unha guitarra soa', en: 'A guitar on its own' }],
   [
-    'phone-home',
-    { es: 'Entra toda la banda', gl: 'Entra toda a banda', en: 'The whole band comes in' },
+    'skim',
+    {
+      es: 'La música suena a lo lejos',
+      gl: 'A música soa ao lonxe',
+      en: 'The music sounds far away',
+    },
   ],
+  ['jen', { es: 'Entra toda la banda', gl: 'Entra toda a banda', en: 'The whole band comes in' }],
   ['nightfall', { es: 'La música se aleja', gl: 'A música afástase', en: 'The music steps back' }],
   ['granary', { es: 'Vuelve, y crece', gl: 'Volve, e medra', en: 'It comes back, and grows' }],
   ['end', { es: 'Todos a la vez', gl: 'Todos á vez', en: 'Everybody at once' }],
@@ -205,11 +220,12 @@ await Promise.all([
         makePreview(folder),
         makePosters(),
         makeCaptions(),
-        makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass')),
+        makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass'), onAComputer),
         makeTrailer(
           'art/build/film/tall/master.mp4',
           'trailer-tall.mp4',
           path.join(folder, 'tall'),
+          onAPhone,
         ),
       ]),
 ]);

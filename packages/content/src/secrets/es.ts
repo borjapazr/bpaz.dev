@@ -42,6 +42,16 @@ export const secrets: SecretTexts['es'] = {
       'Skape Squad. Si no hay salida, se sale por arriba.',
     ],
   },
+  'two-magpies': {
+    name: 'Dos pegas',
+    riddle: 'Una sola trae pena, dicen. Salúdala por si acaso. Y otra vez, por si acaso del todo.',
+    how: 'En el faro, en el camino de la puerta, hay una pega. Salúdala dos veces.',
+    says: [
+      'Una pega sola. Dicen que trae pena, así que hay que saludarla. Hazlo otra vez, que con una no llega.',
+      'Dos: alegría.',
+      'Ella es la razón de que haya una pega en todas partes. Buena suerte.',
+    ],
+  },
   stone: {
     name: 'La piedra de abalar',
     riddle: 'Pesa toneladas y se mueve con un dedo, si dices la verdad.',

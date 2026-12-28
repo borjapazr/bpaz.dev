@@ -1,6 +1,7 @@
 import { DoubleSide, Group, Mesh, MeshLambertMaterial, Vector3 } from 'three';
 
 import type { BikePose } from '../../domain/life/ride.ts';
+import type { OnRoute } from '../../domain/life/route.ts';
 import { extendMaterial } from '../extend-material.ts';
 import { streetLight } from '../street-light.ts';
 import { shapeOf } from './moving.ts';
@@ -24,8 +25,25 @@ export function createMagpie(file: Group) {
   group.add(new Mesh(shapeOf(file, 'move_magpie'), skin));
   group.scale.setScalar(1.15);
   const aside = new Vector3();
+  /** From 0, with them folded over her back, to 1, open and beating. */
+  function beat(flies: number, seconds: number): void {
+    // She flaps, and then she lets herself go
+    const strength = Math.sin(seconds * 1.9) > -0.3 ? 0.85 : 0.12;
+    const flap = Math.sin(seconds * 15) * strength * flies;
+    for (const { wing, side } of wings) {
+      wing.rotation.set(side * (flap - 0.35 * (1 - flies)), side * 1.32 * (1 - flies), 0);
+      wing.scale.setScalar(0.62 + 0.38 * flies);
+      wing.scale.z *= side;
+    }
+  }
   return {
     group,
+    /** On her own, anywhere. */
+    put({ x, y, z, turn, climb }: OnRoute, flies: number, seconds: number): void {
+      group.position.set(x, y + 0.09 * (1 - flies), z);
+      group.rotation.set(0, turn, climb * 0.7 + 0.3 * (1 - flies), 'YZX');
+      beat(flies, seconds);
+    },
     /** Next to somebody who flies worse than her: from 0, far away, to 1, there. */
     follow({ x, y, z, turn }: BikePose, amount: number, seconds: number): void {
       group.visible = amount > 0.01;
@@ -36,10 +54,7 @@ export function createMagpie(file: Group) {
         .addScaledVector(fromAfar, 1 - amount);
       group.position.set(x, y, z).add(aside);
       group.rotation.set(0, turn, 0.06);
-      // She flaps, and then she lets herself go
-      const strength = Math.sin(seconds * 1.9) > -0.3 ? 0.85 : 0.12;
-      const flap = Math.sin(seconds * 15) * strength;
-      for (const { wing, side } of wings) wing.rotation.x = side * flap;
+      beat(1, seconds);
     },
   };
 }

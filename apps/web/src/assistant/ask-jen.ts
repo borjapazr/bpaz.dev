@@ -30,8 +30,14 @@ const eventSchema = z.discriminatedUnion('type', [
 ]);
 const lookupSchema = z.object({ query: z.string() });
 
+/** `crypto.randomUUID` is only there on a safe page, and who works on this opens it from a phone without one. */
+const newId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+
 const message = (role: 'user' | 'assistant', content: string) => ({
-  id: crypto.randomUUID(),
+  id: newId(),
   role,
   content,
 });
@@ -39,8 +45,8 @@ const message = (role: 'user' | 'assistant', content: string) => ({
 /** The question as a run of AG-UI: what was said, and where the visitor is. */
 function runOf({ question, locale, path, history = [] }: AskRequest) {
   return {
-    threadId: crypto.randomUUID(),
-    runId: crypto.randomUUID(),
+    threadId: newId(),
+    runId: newId(),
     state: {},
     tools: [],
     forwardedProps: {},

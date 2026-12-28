@@ -8,10 +8,16 @@ import { defineConfig } from 'vite';
 import { compressWorld } from './build/compress-world.ts';
 import { serveOwnLayer } from './build/serve-own-layer.ts';
 import { serveOwnSounds } from './build/serve-own-sounds.ts';
+import { versionOf } from './build/version-of.ts';
 import { cacheAndSecurity } from './src/shared/headers.ts';
 import { feeds, prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
 
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_WORLD_VERSION': JSON.stringify(
+      versionOf(resolve(import.meta.dirname, 'public/world')),
+    ),
+  },
   plugins: [
     serveOwnLayer(resolve(import.meta.dirname, '../..')),
     serveOwnSounds(resolve(import.meta.dirname, '../..')),

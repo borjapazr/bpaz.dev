@@ -1,14 +1,48 @@
 import { festivalTexts, type NoteId, noteIds, parchmentTexts, secretTexts } from '@bpaz/content';
 import { festivalIds, type SecretId, secretIds } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useId, useRef } from 'react';
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 
 import { useLocale } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+import { tornEdge } from '../domain/torn-edge.ts';
 import { SecretDrawing } from './SecretDrawing.tsx';
 
 import styles from './Parchment.module.css';
+
+/** What the style sheet needs to know about one paper. */
+declare module 'react' {
+  interface CSSProperties {
+    '--torn'?: string;
+    '--torn-inside'?: string;
+    '--lean'?: string;
+  }
+}
+
+/** The paper and each of its cards were torn by hand, so no two edges are the same. */
+const tornSheet: CSSProperties = {
+  '--torn': tornEdge(3, { across: 26, down: 150, bite: 15 }),
+  '--torn-inside': tornEdge(4, { across: 26, down: 150, bite: 13, inset: 5 }),
+};
+const edges = secretIds.map((_, index): CSSProperties => ({
+  '--torn': tornEdge(index * 2 + 11, { across: 26, down: 34, bite: 6 }),
+  '--torn-inside': tornEdge(index * 2 + 12, { across: 26, down: 34, bite: 5, inset: 2.5 }),
+  '--lean': `${(((index * 37) % 9) - 4) * 0.2}deg`,
+}));
+
+const numerals = [
+  [40, 'XL'],
+  [10, 'X'],
+  [9, 'IX'],
+  [5, 'V'],
+  [4, 'IV'],
+  [1, 'I'],
+] as const;
+function roman(value: number): string {
+  const next = numerals.find(([worth]) => worth <= value);
+  return next ? next[1] + roman(value - next[0]) : '';
+}
 
 /** A rose of the winds, as on the maps of when there was treasure. */
 const petals = [0, 90, 180, 270].flatMap((turn) => [
@@ -149,6 +183,14 @@ export function Parchment({ found, onClose, onOldCode }: ParchmentProps) {
   const secrets = secretTexts[locale];
   const scroll = useRef<HTMLDialogElement>(null);
   const title = useId();
+  const [turned, setTurned] = useState<ReadonlySet<SecretId>>(new Set());
+  const turn = (id: SecretId) => {
+    setTurned((before) => {
+      const next = new Set(before);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     const dialog = scroll.current;
@@ -177,73 +219,102 @@ export function Parchment({ found, onClose, onOldCode }: ParchmentProps) {
       }}
     >
       <div className={styles['roll']} />
-      <div className={styles['paper']}>
-        <header>
-          <h2 id={title}>{text.title}</h2>
+      <div className={styles['sheet']} style={tornSheet}>
+        <div className={styles['paper']}>
+          <header>
+            <h2 id={title}>{text.title}</h2>
+            <button
+              type="button"
+              className={styles['close']}
+              aria-label={text.close}
+              title={text.close}
+              onClick={onClose}
+            >
+              <LineIcon name="close" />
+            </button>
+          </header>
+          <RoseOfTheWinds />
+          <OldChart />
+          <p className={styles['lead']}>{text.lead}</p>
+          <p className={styles['still']}>{text.still}</p>
           <button
             type="button"
-            className={styles['close']}
-            aria-label={text.close}
-            title={text.close}
-            onClick={onClose}
+            className={styles['all']}
+            onClick={() => {
+              setTurned(new Set(secretIds));
+            }}
           >
-            <LineIcon name="close" />
+            {text.turnAll}
           </button>
-        </header>
-        <RoseOfTheWinds />
-        <OldChart />
-        <p className={styles['lead']}>{text.lead}</p>
-        <p className={styles['still']}>{text.still}</p>
-        <button
-          type="button"
-          className={styles['all']}
-          onClick={() => {
-            for (const one of scroll.current?.querySelectorAll('details') ?? []) one.open = true;
-          }}
-        >
-          {text.turnAll}
-        </button>
-        <ol className={styles['secrets']}>
-          {secretIds.map((id) => (
-            <li key={id} data-found={found.includes(id)}>
-              <SecretDrawing id={id} />
-              {found.includes(id) ? (
-                <>
-                  <span className={styles['seal']}>
-                    <LineIcon name="tick" />
-                    <span>{text.found}</span>
+          <ol className={styles['secrets']}>
+            {secretIds.map((id, index) => (
+              <li
+                key={id}
+                data-found={found.includes(id)}
+                data-turned={turned.has(id)}
+                style={edges[index]}
+              >
+                <div className={styles['front']}>
+                  <span className={styles['number']} aria-hidden="true">
+                    {roman(index + 1)}
                   </span>
-                  <strong>{secrets[id].name}</strong>
-                </>
-              ) : (
-                <span className={styles['riddle']}>{secrets[id].riddle}</span>
-              )}
-              <details>
-                <summary>{text.turn}</summary>
-                <p>{secrets[id].how}</p>
-                {id === 'konami' ? (
-                  <button type="button" className={styles['go']} onClick={onOldCode}>
-                    {text.doIt}
+                  <SecretDrawing id={id} />
+                  {found.includes(id) ? (
+                    <>
+                      <span className={styles['seal']}>
+                        <LineIcon name="tick" />
+                        <span>{text.found}</span>
+                      </span>
+                      <strong>{secrets[id].name}</strong>
+                    </>
+                  ) : (
+                    <span className={styles['riddle']}>{secrets[id].riddle}</span>
+                  )}
+                  <button
+                    type="button"
+                    className={styles['turn']}
+                    onClick={() => {
+                      turn(id);
+                    }}
+                  >
+                    {text.turn}
                   </button>
-                ) : (
-                  <Go search={{ secret: id }}>{text.take}</Go>
-                )}
-              </details>
-            </li>
-          ))}
-        </ol>
-        <h3>{text.notesTitle}</h3>
-        <dl className={styles['notes']}>
-          {noteIds.map((note) => (
-            <div key={note}>
-              <dt>{text.notes[note].title}</dt>
-              <dd>
-                {text.notes[note].text}
-                <WayOf note={note} />
-              </dd>
-            </div>
-          ))}
-        </dl>
+                </div>
+                <div className={styles['back']}>
+                  <p>{secrets[id].how}</p>
+                  {id === 'konami' ? (
+                    <button type="button" className={styles['go']} onClick={onOldCode}>
+                      {text.doIt}
+                    </button>
+                  ) : (
+                    <Go search={{ secret: id }}>{text.take}</Go>
+                  )}
+                  <button
+                    type="button"
+                    className={styles['turn']}
+                    onClick={() => {
+                      turn(id);
+                    }}
+                  >
+                    {text.turnBack}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <h3>{text.notesTitle}</h3>
+          <dl className={styles['notes']}>
+            {noteIds.map((note) => (
+              <div key={note}>
+                <dt>{text.notes[note].title}</dt>
+                <dd>
+                  {text.notes[note].text}
+                  <WayOf note={note} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
       <div className={styles['roll']} />
     </dialog>

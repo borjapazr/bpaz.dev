@@ -668,6 +668,11 @@ if __name__ == "__main__":
     forecourt(campus)
     garden(campus)
     by_the_road(campus)
+    # On the building of Zara, where it is read from the road and from above:
+    # a white wall over two floors
+    face, up = 10.9 + (5.4 / 2) + 0.05 / ALONG, 2.75 * UP / 5 * 3.98
+    campus.works.box(campus.at(0.6, face, up), (5.3, 2.75 * UP / 5 * 1.98, 0.12), WHITE, TURN)
+    campus.sign(0.72, ink("#14181c"), 0.6, face + 0.07 / ALONG, up, 0.05)
     # On the granite of the door, and on the wall by the road
     campus.sign(0.2, ink("#eef0ef"), -8.75, 4.3 + 2.8 / 2 + 0.035, 1.35 * UP - 0.2, 0.025)
     campus.sign(0.27, ink("#eef0ef"), 16.5, 12.2 + 0.16 / ALONG + 0.02, 0.36, 0.025)

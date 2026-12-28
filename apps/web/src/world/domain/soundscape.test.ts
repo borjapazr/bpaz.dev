@@ -34,6 +34,12 @@ const seaAt = (place: PlaceId): number => {
   return listenFrom({ ...earOf(cameraPosition(view), view), ...facingNorth }, calmDay).sea.volume;
 };
 
+const weldingFrom = (place: PlaceId) => {
+  const view = placesOnMap[place].wide;
+  const listener = { ...earOf(cameraPosition(view), view), ...facingNorth };
+  return listenFrom(listener, { ...calmDay, arc: 1 }).welding.volume;
+};
+
 describe('what is heard on the map (SND-01)', () => {
   it('is the sea at the lighthouse, and the fountain in the square', () => {
     expect(loudest(lighthouse, calmDay)).toBe('sea');
@@ -99,7 +105,7 @@ describe('what is heard on the map (SND-01)', () => {
     const everywhere = new Set<SoundId>(['wind', 'rain', 'sea', 'birds', 'crickets', 'gulls']);
     const heardFrom = (place: PlaceId, now: SoundOfNow, isTall = false) => {
       const view = placesOnMap[place][isTall ? 'tall' : 'wide'];
-      const listener = { ...earOf(cameraPosition(view), view), ...facingNorth };
+      const listener = { ...earOf(cameraPosition(view), view, isTall), ...facingNorth };
       const heard = listenFrom(listener, now);
       const own = soundIds.filter((id) => !everywhere.has(id) && heard[id].volume > 0.05);
       return own.toSorted((one, other) => heard[other].volume - heard[one].volume);
@@ -121,8 +127,7 @@ describe('what is heard on the map (SND-01)', () => {
       ['lp45', 'club', night],
     ])('%s is heard by its %s, also on a phone', (place, sound, now) => {
       expect(heardFrom(place, now)[0]).toBe(sound);
-      // A phone looks from farther, over what is in front
-      expect(heardFrom(place, now, true).slice(0, 2)).toContain(sound);
+      expect(heardFrom(place, now, true)[0]).toBe(sound);
     });
 
     it.each<[PlaceId, SoundId]>([
@@ -143,6 +148,21 @@ describe('what is heard on the map (SND-01)', () => {
       expect(crowded).toEqual([]);
     });
 
+    it('and always so loud, also where there is nobody: from every place and from the open sea', () => {
+      const seen = placeIds.flatMap((place) =>
+        (['wide', 'tall'] as const).map((shape) => {
+          const view = placesOnMap[place][shape];
+          return Object.assign(earOf(cameraPosition(view), view, shape === 'tall'), facingNorth);
+        }),
+      );
+      const volumes = [...seen, { x: -160, y: 6, z: 40, ...facingNorth }].flatMap((listener) =>
+        [works, night].flatMap((now) =>
+          Object.values(listenFrom(listener, now)).map(({ volume }) => volume),
+        ),
+      );
+      expect(volumes.every((volume) => Number.isFinite(volume))).toBe(true);
+    });
+
     it('has the sea on the coast, and not in a village of the interior', () => {
       const inland = ['frades', 'farm', 'house', 'ordes', 'santiago', 'antenna'] as const;
       expect(Math.max(...inland.map(seaAt))).toBeLessThan(0.02);
@@ -160,8 +180,14 @@ describe('what is heard on the map (SND-01)', () => {
     });
   });
 
+  it('is not welded for the whole council: only for who comes near (SND-04)', () => {
+    const others = ['ordes', 'alameda', 'lp45', 'borja', 'brother', 'hairdressers'] as const;
+    expect(Math.max(...others.map(weldingFrom))).toBeLessThan(0.1);
+    expect(weldingFrom('farm')).toBeGreaterThan(0.3);
+  });
+
   it('is only welded while there is light in the arc', () => {
-    const roof: Listener = { x: 39, y: 7, z: -6, ...facingNorth };
+    const roof: Listener = { x: 39, y: 7, z: -10, ...facingNorth };
     expect(listenFrom(roof, calmDay).welding.volume).toBe(0);
     expect(listenFrom(roof, { ...calmDay, arc: 1 }).welding.volume).toBeGreaterThan(0.5);
   });

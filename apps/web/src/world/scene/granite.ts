@@ -1,6 +1,7 @@
 import { RepeatWrapping, SRGBColorSpace, TextureLoader } from 'three';
 
 import type { Extension } from './extend-material.ts';
+import { worldFile } from './world-file.ts';
 
 /** Metres of the model that the picture covers before it repeats. */
 const size = 5.5;
@@ -10,7 +11,7 @@ const loading = Promise.withResolvers<void>();
 export const graniteIsHere = loading.promise;
 
 const picture = new TextureLoader().load(
-  '/world/rock.avif',
+  worldFile('rock.avif'),
   () => {
     loading.resolve();
   },

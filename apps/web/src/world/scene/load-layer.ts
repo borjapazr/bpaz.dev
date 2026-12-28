@@ -28,6 +28,7 @@ import { createRoadMaterial } from './road-material.ts';
 import { soil } from './soil.ts';
 import { streetLight } from './street-light.ts';
 import { autumn, isWood } from './woods.ts';
+import { worldFile } from './world-file.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -91,7 +92,7 @@ function layPicture(
 }
 
 async function groundPicture(name: string): Promise<Texture> {
-  const picture = await loadPicture(`/world/${name}.avif`);
+  const picture = await loadPicture(worldFile(`${name}.avif`));
   picture.colorSpace = SRGBColorSpace;
   picture.anisotropy = sharpness;
   return picture;
@@ -114,7 +115,7 @@ async function loadLayer(
   { water, isBuilding, onPart }: Loading,
 ): Promise<Group> {
   const [{ scene }, picture] = await Promise.all([
-    loader.loadAsync(`/world/${file}.glb`, ({ loaded }) => {
+    loader.loadAsync(worldFile(`${file}.glb`), ({ loaded }) => {
       // What travels is smaller than what arrives, and nobody says how big it will be
       onPart?.(Math.min(0.9, loaded / (weight * 1024 * unpacked)));
     }),
@@ -172,7 +173,7 @@ export async function loadOwnLayer(loading: Loading): Promise<Group | null> {
 
 /** A model with its own materials, for what does not belong to any layer. */
 export async function loadModel(file: string): Promise<Group> {
-  return (await loader.loadAsync(`/world/${file}.glb`)).scene;
+  return (await loader.loadAsync(worldFile(`${file}.glb`))).scene;
 }
 
 /** Networks fail: each layer gets a second chance, and then the world goes on without it. */

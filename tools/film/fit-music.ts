@@ -22,6 +22,8 @@ const seam = 0.018;
 interface Piece {
   readonly from: number;
   readonly seconds: number;
+  /** How many decibels louder. */
+  readonly louder?: number;
   /** As heard through a wall. */
   readonly isFar?: boolean;
   /** It goes away by itself. */
@@ -71,6 +73,22 @@ async function restOf(file: string, blow: number): Promise<number | null> {
   return null;
 }
 
+/** The bar where the loudest stretch of so many seconds begins: that is the chorus, wherever they played it. */
+async function chorusOf(file: string, blow: number, seconds: number): Promise<number> {
+  const all = await samplesOf(file, 'anull');
+  const last = Math.floor((all.length / rate - blow - seconds) / bar);
+  let [best, most] = [0, -Infinity];
+  // The later ones have more in them: of two that are as loud, the last
+  for (let index = 2; index <= last; index++) {
+    const from = blow + index * bar;
+    // It has to begin with a blow, and not with the breath that some take before it
+    if (loudness(all, from, from + bar) < loudness(all, from, from + seconds) - 1.5) continue;
+    const loud = loudness(all, from, from + seconds) + index * 0.12;
+    if (loud > most) [best, most] = [index, loud];
+  }
+  return best;
+}
+
 /** So many seconds of bars, from one of them, going back when they run out. */
 function barsFrom(blow: number, first: number, seconds: number, last: number): Piece[] {
   const most = (last - first) * bar;
@@ -89,38 +107,52 @@ async function fit(file: string, isTall: boolean): Promise<string> {
   const quiet = await restOf(file, blow);
   const first = startOf('skim') ?? startOf('hello') ?? 0;
   const dark = startOf('nightfall') ?? startOf('lp45') ?? end;
-  const phones = startOf('phone-home') ?? dark;
+  const phones = startOf('jen') ?? dark;
   const chorus = startOf('granary') ?? end;
   const ring = startOf('end') ?? end;
   const him = startOf('him') ?? end;
-  const lively = quiet ?? 20;
+  const peak = await chorusOf(file, blow, ring - chorus);
+  // Before it changes there are bars enough to go on as long as it takes
+  const lively = Math.max(6, quiet ?? Math.min(20, peak + 4));
+  // A guitar on its own has to be heard too, on the speaker of a phone
+  const alone = loudness(await samplesOf(file, 'anull'), Math.max(0, blow - first), blow - 1);
+  const louder = Math.min(20, Math.max(0, -27 - alone));
+  const afterwards = blow + peak * bar + ring - chorus;
+  const isShort = afterwards + him - ring > (await samplesOf(file, 'anull')).length / rate - 1;
   const pieces: Piece[] = [
-    { from: Math.max(0, blow - first), seconds: Math.min(first, blow) },
+    // If they were all playing from the start, they are heard through a wall until the country is there
+    { from: Math.max(0, blow - first), seconds: Math.min(first, blow), louder, isFar: alone > -20 },
     ...barsFrom(blow, 0, phones - first, lively),
-    // The phones talk
+    // Somebody asks
     ...(dark > phones
       ? [
           quiet === null
-            ? { from: blow + 20 * bar, seconds: dark - phones, isFar: true }
+            ? { from: blow + 4 * bar, seconds: dark - phones, isFar: true }
             : { from: blow + quiet * bar, seconds: dark - phones },
         ]
       : []),
     ...barsFrom(blow, 1, chorus - dark - bar, lively),
     // A breath before everybody comes back
-    { from: blow + ((quiet ?? 21) + 1) * bar, seconds: bar, isFar: quiet === null },
-    { from: blow + 24 * bar, seconds: ring - chorus },
+    { from: blow + (quiet === null ? 5 : quiet + 1) * bar, seconds: bar, isFar: quiet === null },
+    { from: blow + peak * bar, seconds: ring - chorus },
     // It rings, and at the end there is one blow more
-    { from: blow + 36 * bar, seconds: him - ring, fades: true },
+    // If the piece is over by then, the party goes on far away while the country is seen from the sea
+    isShort
+      ? { from: blow + 4 * bar, seconds: him - ring, isFar: true, fades: true }
+      : { from: afterwards, seconds: him - ring, fades: true },
     { from: blow, seconds: end - him, fades: true },
   ].filter(({ seconds }) => seconds > 0.05);
-  console.log(`${path.basename(file)}: ${blow.toFixed(2)} s, rests at bar ${String(quiet)}`);
+  console.log(
+    `${path.basename(file)}: ${blow.toFixed(2)} s, rests at bar ${String(quiet)}, chorus at bar ${String(peak)}`,
+  );
 
-  const parts = pieces.map(({ from, seconds, isFar, fades }, index) => {
+  const parts = pieces.map(({ from, seconds, isFar, fades, louder: more = 0 }, index) => {
     const isLast = index === pieces.length - 1;
     const filters = [
       `atrim=${from.toFixed(3)}:${(from + seconds + (isLast ? 0 : seam)).toFixed(3)}`,
       'asetpts=PTS-STARTPTS',
       `apad=whole_dur=${(seconds + (isLast ? 0 : seam)).toFixed(3)}`,
+      ...(more > 0 ? [`volume=${more.toFixed(1)}dB`, 'alimiter=limit=0.5'] : []),
       ...(isFar ? ['lowpass=f=420', 'volume=-5dB'] : []),
       ...(fades
         ? [`afade=t=out:st=${(seconds * 0.45).toFixed(2)}:d=${(seconds * 0.55).toFixed(2)}`]

@@ -90,6 +90,20 @@ export function viewAt(milestones: readonly Milestone[], centre: number): View {
   );
 }
 
+/**
+ * Where, on the page, what is looked at has to be: in the gap of its section. From one gap to the next it goes
+ * as the view does, with no jumps.
+ */
+export function anchorAt(milestones: readonly Milestone[], centre: number): number {
+  const next = milestones.findIndex((milestone) => milestone.centre > centre);
+  const before = milestones[next === -1 ? milestones.length - 1 : Math.max(0, next - 1)];
+  const after = milestones[next === -1 ? milestones.length - 1 : next];
+  if (!before || !after) return centre;
+  if (before.centre >= after.centre || centre <= before.centre) return before.centre;
+  const walked = (centre - before.centre) / (after.centre - before.centre);
+  return mix(before.centre, after.centre, smooth(walked));
+}
+
 export interface Placement {
   readonly scale: number;
   readonly x: number;
@@ -104,12 +118,31 @@ export interface Opening {
 
 /** What the page leaves free for the drawing, on the screen, and how it is reached. */
 export interface Free {
-  /** Only on a phone. */
+  /** Only on a phone: where the drawing has to be seen, as high as the first gap of the page. */
   readonly opening: Opening | null;
+  /** The one that is nearest to the middle of the screen, whichever it is. */
+  readonly gap: Opening | null;
   /** The middle of the free side. Only on a computer. */
   readonly room: Point | null;
 }
-const nothingFree: Free = { opening: null, room: null };
+/** What decides where the sheet goes. The other gaps are only for the light. */
+type Anchors = Pick<Free, 'opening' | 'room'>;
+const nothingFree: Anchors = { opening: null, room: null };
+
+/** Which gap is in front of who reads, if there is one that is mostly on the screen. */
+export function gapInSight(
+  gaps: readonly Opening[],
+  scrolled: number,
+  height: number,
+): Opening | null {
+  const seen = gaps
+    .map((gap) => ({ ...gap, centre: gap.centre - scrolled }))
+    .filter(({ centre }) => centre > 0 && centre < height)
+    .toSorted(
+      (one, other) => Math.abs(one.centre - height / 2) - Math.abs(other.centre - height / 2),
+    );
+  return seen[0] ?? null;
+}
 
 /** What has to fit in the opening, on the sheet: from the lighthouse to the cathedral. */
 const throughTheWindow = { focus: { x: 1090, y: 415 }, width: 760 } as const;
@@ -138,7 +171,7 @@ export function placeSheet(
   width: number,
   height: number,
   view: View,
-  free: Free = nothingFree,
+  free: Anchors = nothingFree,
 ): Placement {
   const page = placeUnderPage(width, height, view, free);
   if (view.alone === 0) return page;
@@ -154,7 +187,7 @@ function placeUnderPage(
   width: number,
   height: number,
   view: View,
-  { opening, room }: Free,
+  { opening, room }: Anchors,
 ): Placement {
   const wide = width > 760;
   const fit = wide ? Math.min(2, Math.max(0.9, (1.55 * height) / width)) : 1.75;
@@ -162,7 +195,7 @@ function placeUnderPage(
   const side = wide ? width * (0.5 + 0.14 * (view.veilStart - view.veilEnd)) : width / 2;
   const middle = height * (wide ? 0.5 : 0.74);
   const anchorX = wide && room ? mix(side, room.x, view.room) : side;
-  const anchorY = wide && room ? mix(middle, room.y, view.room) : middle;
+  const anchorY = wide ? mix(middle, room?.y ?? middle, view.room) : (opening?.centre ?? middle);
   if (wide || !opening) {
     return { scale, x: anchorX - view.focus.x * scale, y: anchorY - view.focus.y * scale };
   }
@@ -173,6 +206,6 @@ function placeUnderPage(
   return {
     scale: mixed,
     x: anchorX - between(view.focus.x, focus.x) * mixed,
-    y: between(anchorY, opening.centre) - between(view.focus.y, focus.y) * mixed,
+    y: anchorY - between(view.focus.y, focus.y) * mixed,
   };
 }

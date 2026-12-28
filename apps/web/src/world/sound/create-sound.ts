@@ -3,6 +3,8 @@ import {
   type Listener,
   listenFrom,
   type MomentId,
+  type Score,
+  type ScoreId,
   type SoundId,
   soundIds,
   type SoundOfNow,
@@ -76,6 +78,9 @@ const hands: Partial<Readonly<Record<SoundId, number>>> = { welding: 0.03 };
 const usualHand = 0.35;
 /** Below this nobody hears it: it is not worth working for. */
 const silence = 0.004;
+/** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
+const underMusic = 0.3;
+const givesWay = 0.4;
 
 interface Speaking {
   voice: Voice;
@@ -89,6 +94,8 @@ export interface Sound {
   listen(listener: Listener, now: SoundOfNow): void;
   /** Something has happened: how it is heard from here, and how big it was. */
   once(moment: MomentId, heard: Heard, strength: number): void;
+  /** The music of what is being watched. Null when there is nothing to accompany. */
+  accompany(score: Score | null): void;
   /** Goes quiet little by little, and leaves nothing working. */
   stop(): void;
 }
@@ -103,9 +110,12 @@ export function createSound(context: AudioContext): Sound {
   const roof = new DynamicsCompressorNode(context, { threshold: -14, ratio: 6, attack: 0.01 });
   out.connect(roof).connect(context.destination);
   out.gain.setTargetAtTime(master, context.currentTime, 0.7);
+  const map = new GainNode(context);
+  map.connect(out);
   const noises = createNoises(context);
   const speaking = new Map<SoundId, Speaking>();
   let recordings: Recordings | null = null;
+  let playing: { readonly id: ScoreId; stop(): void } | null = null;
   void (async () => {
     recordings = await openRecordings(context);
   })();
@@ -116,7 +126,7 @@ export function createSound(context: AudioContext): Sound {
     if (known) return known;
     const gain = new GainNode(context, { gain: 0 });
     const side = new StereoPannerNode(context);
-    gain.connect(side).connect(out);
+    gain.connect(side).connect(map);
     const [create, loud] = voices[id];
     const make = () => create({ context, noises, out: gain });
     const isRecorded = recordings?.has(id) ?? false;
@@ -133,6 +143,35 @@ export function createSound(context: AudioContext): Sound {
       })();
     }
     return one;
+  }
+
+  /** It arrives when it arrives, and then it goes on from where the scene is. */
+  function play({ id, since }: Score) {
+    const startedAt = context.currentTime - since;
+    const gain = new GainNode(context, { gain: 0 });
+    gain.connect(out);
+    let isOver = false;
+    void (async () => {
+      const buffer = await recordings?.score(id);
+      const from = Math.max(0, context.currentTime - startedAt);
+      if (!buffer || isOver || from > buffer.duration) return;
+      const source = new AudioBufferSourceNode(context, { buffer });
+      source.connect(gain);
+      source.start(0, from);
+      gain.gain.setTargetAtTime(1, context.currentTime, 0.08);
+      map.gain.setTargetAtTime(underMusic, context.currentTime, givesWay);
+    })();
+    return {
+      id,
+      stop() {
+        isOver = true;
+        gain.gain.setTargetAtTime(0, context.currentTime, givesWay);
+        map.gain.setTargetAtTime(1, context.currentTime, givesWay);
+        setTimeout(() => {
+          gain.disconnect();
+        }, givesWay * 6000);
+      },
+    };
   }
 
   return {
@@ -161,6 +200,11 @@ export function createSound(context: AudioContext): Sound {
       const loud = Math.min(1, volume * strength * 1.4);
       if (recordings?.play(moment, place, loud)) return;
       moments[moment]({ context, noises, out: place }, loud);
+    },
+    accompany(score) {
+      if (!recordings || score?.id === playing?.id) return;
+      playing?.stop();
+      playing = score && play(score);
     },
     stop() {
       out.gain.setTargetAtTime(0, context.currentTime, 0.18);

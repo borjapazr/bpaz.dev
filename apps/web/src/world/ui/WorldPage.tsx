@@ -39,7 +39,7 @@ import { coverOf } from './cover-of.ts';
 import { Credential } from './Credential.tsx';
 import { Drawer } from './Drawer.tsx';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
-import { visitMemory } from './memories.ts';
+import { secretsMemory, visitMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
 import { moveMap } from './move-map.ts';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
@@ -72,6 +72,9 @@ interface WorldPageProps {
   readonly moment: MomentOfDay | undefined;
   readonly weather: WeatherId | undefined;
 }
+
+/** How long somebody has to be looking at a secret for it to be theirs, in milliseconds. */
+const timeToSee = 5000;
 
 /** The middle of the day and of the night: what each theme of the page asks for. */
 const hourOf = (theme: Theme) => (theme === 'dark' ? 23 : 13);
@@ -154,6 +157,11 @@ export function WorldPage({
   useEffect(() => {
     last.current = { open, read, tell };
   }, [open, read, tell]);
+
+  const skip = useCallback(() => {
+    world.current?.skip();
+    canvas.current?.focus();
+  }, []);
 
   const goToOverview = useCallback(() => {
     world.current?.goToOverview();
@@ -313,11 +321,12 @@ export function WorldPage({
     );
   }, [isDrawn]);
 
+  const progress = percent < 100 ? text.loading(percent) : text.almost;
   const guided = visitTexts[locale];
   const note = (
     <p className="note" aria-live="polite">
       {state === 'failed' ? text.failed : null}
-      {state === 'loading' || state === 'ready' ? text.loading(percent) : null}
+      {state === 'loading' || state === 'ready' ? progress : null}
       {state === 'complete' ? (
         <>
           <span className={styles['withMouse']}>{text.hint}</span>
@@ -337,6 +346,17 @@ export function WorldPage({
   }, [isHere, moment, weather]);
 
   const isStaged = visit !== null || sight?.kind === 'secret';
+  // Who is taken there from the parchment and stays to look has found it too. It is written down when they go:
+  // if they press it before, Jen has something to say
+  const shownSecret = isHere && sight?.kind === 'secret' ? sight.id : null;
+  useEffect(() => {
+    if (!shownSecret) return;
+    const since = performance.now();
+    return () => {
+      if (performance.now() - since > timeToSee) secretsMemory.add(shownSecret);
+    };
+  }, [shownSecret]);
+
   const wasStaged = useRef(false);
   useEffect(() => {
     // The visit and the secrets choose their hour. After them, the map goes back to the one that it is
@@ -399,15 +419,7 @@ export function WorldPage({
         aria-label={text.hint}
       />
       <NamePlate ref={plate} articles={articles} />
-      {isBuilding ? (
-        <Builders
-          ref={builders}
-          onSkip={() => {
-            world.current?.skip();
-            canvas.current?.focus();
-          }}
-        />
-      ) : null}
+      {isBuilding ? <Builders ref={builders} onSkip={state === 'loading' ? null : skip} /> : null}
       <div className={styles['instrument']}>
         <MapInstrument
           ref={instrument}
@@ -429,9 +441,10 @@ export function WorldPage({
           />
         ) : null}
       </div>
-      {state === 'loading' && !isBuilding ? (
+      {state === 'loading' ? (
         <output className={styles['loading']}>
-          {text.loading(percent)}
+          <i aria-hidden="true" />
+          {progress}
           <span style={{ scale: `${percent / 100} 1` }} />
         </output>
       ) : null}

@@ -118,7 +118,7 @@ export const site: SiteText = {
   },
   trailer: {
     title: 'The trailer',
-    text: 'A minute and a half of my world, as if it were a video game. It was filmed on the site itself, frame by frame.',
+    text: 'A minute of my world, as if it were a video game. It was filmed on the site itself, frame by frame.',
     play: 'Watch the trailer',
     shows:
       'The home page draws itself, Galicia is built piece by piece, and then come the sea, the village, the night and a secret or two. Nobody speaks: there is music and a few words on the screen.',
@@ -355,6 +355,7 @@ export const site: SiteText = {
     },
     near: 'Near here',
     loading: (percent) => `Building Galicia: ${percent}%`,
+    almost: 'Lighting the lighthouse',
     failed: 'Your browser cannot show the 3D map. Here are all the places, in writing.',
     overview: 'Overview',
     close: 'Close',
@@ -481,6 +482,14 @@ export const site: SiteText = {
       'It is at the very bottom. One moment…',
     ],
     nothing: 'I have nothing about that. Try another word.',
+    manners: {
+      hello:
+        'Hello, neighbour. Here I am, at the lighthouse. Shall I show you the map, or tell you who Borja is?',
+      howAreYou: 'Fine, with the usual wind. And you, what brings you here?',
+      thanks: 'You are welcome. If you think of anything else, I am not leaving the lighthouse.',
+      goodbye: 'See you. The lighthouse stays on.',
+      kind: 'The things you say. My feathers are blushing.',
+    },
     notMine: [
       'That is outside my nest: I only know about this site. Ask me about Borja, the map or what he writes.',
       'Magpies pick up what shines, but we do not run errands. About Borja and his miniature Galicia, ask away.',
@@ -492,7 +501,7 @@ export const site: SiteText = {
     suggestions: {
       home: ['Where does Borja work?', 'What is a furancho?', 'Take me to the lighthouse'],
       writing: ['Where was Borja born?', 'Who is Mr. Mars?', 'Take me to the antenna'],
-      about: ['What did he do at Plexus?', 'What did he study?', 'How can I contact him?'],
+      about: ['Who is Borja?', 'What did he study?', 'How can I contact him?'],
       world: ['Take me to Vigo', 'What is a hórreo for?', 'Make it night'],
       making: [
         'How is the map made?',
@@ -531,7 +540,6 @@ export const site: SiteText = {
     back: 'Back to the start',
   },
   footer: {
-    who: 'Software Architect and AI Builder. From Frades, Galicia.',
     find: 'Where to find me',
     feed: 'The articles, by RSS',
     inside: 'Inside',

@@ -20,6 +20,8 @@ import { createNight, type Night } from './life/night.ts';
 import { createRockingStone } from './life/rocking-stone.ts';
 import { createSeaCreatures, type SeaCreatures } from './life/sea-creatures.ts';
 import { createTractor } from './life/tractor.ts';
+import type { Walker } from './life/traffic.ts';
+import { createTwoMagpies, type TwoMagpies } from './life/two-magpies.ts';
 import { createWinks, isWink } from './life/winks.ts';
 import { loadModel } from './load-layer.ts';
 import { createToys, roundToy, type Toy, type Toys } from './toys.ts';
@@ -60,7 +62,7 @@ export interface Secrets extends Pick<Toys, 'find'> {
   /** What some films left on the map. */
   bringWinks(isStill: boolean, onArrival: () => void, boatsIn: Life['boatsIn']): Moving;
   /** Who is on the road: cars wait for them. */
-  onFoot(): readonly Point3[];
+  onFoot(): readonly Walker[];
   /** How far on the road the cows by the river are, from 0 to 1. */
   cowsCross(): number;
   /** What only happens when it is dark. */
@@ -97,6 +99,7 @@ export function createSecrets({
   const toys = createToys(tops);
   let letters: Letters | null = null;
   let bikes: Bikes | null = null;
+  let magpies: TwoMagpies | null = null;
   let creatures: SeaCreatures | null = null;
   let night: Night | null = null;
   let brothers: Brothers | null = null;
@@ -151,8 +154,8 @@ export function createSecrets({
       return creatures;
     },
     async bringToys(isRoadFree, isStill) {
-      const [file, guests] = await Promise.all([loadModel('toys'), loadModel('night')]);
-      bikes = createBikes(file, guests, {
+      const file = await loadModel('toys');
+      bikes = createBikes(file, {
         isStill,
         eye,
         heightAt: (x, z) => ground.smoothAt(x, z),
@@ -162,7 +165,18 @@ export function createSecrets({
         onSound: (at) => hearing()?.once('takeOff', at, 0.8),
         onFilm,
       });
+      magpies = createTwoMagpies(file, {
+        isStill,
+        borja,
+        heightAt: (x, z) => ground.smoothAt(x, z),
+        onSay(saying) {
+          onSecret('two-magpies', saying);
+        },
+        onSound: (what, at) => hearing()?.once(what, at, 0.6),
+        onFilm,
+      });
       const all = [
+        magpies,
         bikes,
         createTractor(file, {
           isStill,
@@ -229,7 +243,11 @@ export function createSecrets({
       tellThem();
       return winks;
     },
-    onFoot: () => [...(winks?.onFoot() ?? []), ...(bikes?.onTheRoad() ?? [])],
+    onFoot: () => [
+      ...(winks?.onFoot() ?? []),
+      ...(bikes?.onTheRoad() ?? []),
+      ...(magpies?.onTheRoad() ?? []),
+    ],
     cowsCross: () => bikes?.cowsCross() ?? 0,
     async bringNight() {
       const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);

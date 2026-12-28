@@ -96,10 +96,17 @@ const onPhones = ['phone-home', 'phone-map', 'phone-jen'];
 async function placeShots(): Promise<void> {
   const onScreen = cuts.filter(({ name }) => !onPhones.includes(name));
   const list = path.join(takes, 'reel.txt');
-  await writeFile(list, onScreen.map(({ name }) => `file '${name}.mp4'`).join('\n'));
+  await writeFile(
+    list,
+    onScreen
+      .map(({ name, seconds }) => `file '${name}.mp4'\noutpoint ${String(seconds)}`)
+      .join('\n'),
+  );
+  // Some takes are longer than what the cut wants of them, and a copy can only be cut where it was compressed
+  const almostWithoutLoss = ['-c:v', 'libx264', '-crf', '10', '-preset', 'fast', '-an'];
   const reel = path.join(takes, 'reel.mp4');
   const input = ['-y', '-loglevel', 'error', '-f', 'concat', '-i', list];
-  await run('ffmpeg', [...input, '-c', 'copy', reel]);
+  await run('ffmpeg', [...input, ...almostWithoutLoss, reel]);
   media['reel'] = path.relative(folder, reel);
   let from = 0;
   for (const { name, seconds, at } of onScreen) {
@@ -266,7 +273,13 @@ function placeTitles(): void {
   const scale = isTall ? 0.6 : 1;
   const said = [
     { shot: 'skim', first: 'Galicia', second: 'en miniatura.', sizes: [300, 168], line: 900 },
-    { shot: 'buoys', first: 'El mar,', second: 'lo que escribo.', sizes: [270, 168], line: 1020 },
+    {
+      shot: 'speedboat',
+      first: 'El mar,',
+      second: 'lo que escribo.',
+      sizes: [270, 168],
+      line: 1020,
+    },
     {
       shot: 'village',
       first: 'La tierra',
@@ -344,7 +357,7 @@ function placeColour(): void {
   };
   if (isTall) isMap('skim', undefined, 0);
   else {
-    isMap('skim', 'phone-home', 0);
+    isMap('skim', 'jen', 0);
     isMap('nightfall', undefined, 1);
   }
   media['dark'] = { type: 'solid', color: '#000000' };

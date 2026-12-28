@@ -12,6 +12,8 @@ export interface ParchmentText {
   readonly close: string;
   /** On the back of each riddle. */
   readonly turn: string;
+  /** On the back of it, to see the riddle again. */
+  readonly turnBack: string;
   readonly turnAll: string;
   readonly take: string;
   /** For the old code, which a phone cannot type. */

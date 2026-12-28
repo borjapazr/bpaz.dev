@@ -92,7 +92,6 @@ async function until(
   }
   throw new Error(`${who[0] ?? 'Nobody'} never got there`);
 }
-const cars = Array.from({ length: 43 }, (_, index) => `cars:${String(index)}`);
 
 /** Somebody takes the torc, and so many seconds go by. */
 const takeTheTorc = (seconds: number) => async (film: FilmPage) => {
@@ -262,13 +261,16 @@ async function point(
 
 const phone = { day: summer, theme: 'light', phone: true } as const satisfies Opening;
 
+/** It was written for ten seconds, and it is told in six. */
+const hurry = 10 / 6;
+
 /** One, silence: a page of paper, a pencil and a light. */
 const cold: readonly Shot[] = [
   {
     // One take, as if somebody were there: a pencil, a light that looks for something, a hand that presses,
     // and the country. The lighthouse lights up on the last beat, and with it everything else
     name: 'opening',
-    seconds: 10,
+    seconds: 6,
     dark: 0.5,
     path: '/es',
     opening: home,
@@ -279,7 +281,8 @@ const cold: readonly Shot[] = [
         content: '[data-view="overview"] > :not(h1) { opacity: var(--said, 0); }',
       });
     },
-    async act(film, seconds, isMoment) {
+    async act(film, passed, isMoment) {
+      const seconds = passed * hurry;
       const said = Math.min(1, Math.max(0, (seconds - 2.2) / 1));
       await film.page.evaluate(
         (now) => {
@@ -295,7 +298,7 @@ const cold: readonly Shot[] = [
           [5.4, 0.125, 0.835],
         ]);
       }
-      if (!isMoment(5.3)) return;
+      if (!isMoment(5.3 / hurry)) return;
       await film.page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
       // Its pieces come by the real clock, and the one of the film waits for them. What the browser moves by
       // itself from one page to the next has to wait too, or it is over before the next frame
@@ -308,15 +311,15 @@ const cold: readonly Shot[] = [
         await film.page.waitForTimeout(100);
       }
     },
-    pace: (seconds) => (seconds < 5.5 ? 1 : 1.62),
+    pace: (seconds) => (seconds * hurry < 5.5 ? 1 : 1.62) * hurry,
     page: [
       // The name, whole. Then the page that it is on: nothing is cut in half and left there
       { at: 0, x: 0.215, y: 0.215, wide: 0.42 },
-      { at: 0.9, x: 0.22, y: 0.215, wide: 0.43 },
-      { at: 3.4, x: 0.5, y: 0.5, wide: 1 },
-      { at: 5.3, x: 0.47, y: 0.54, wide: 0.94 },
-      { at: 5.95, x: 0.5, y: 0.5, wide: 1 },
-      { at: 10, x: 0.5, y: 0.5, wide: 0.93 },
+      { at: 0.9 / hurry, x: 0.22, y: 0.215, wide: 0.43 },
+      { at: 3.4 / hurry, x: 0.5, y: 0.5, wide: 1 },
+      { at: 5.3 / hurry, x: 0.47, y: 0.54, wide: 0.94 },
+      { at: 5.95 / hurry, x: 0.5, y: 0.5, wide: 1 },
+      { at: 10 / hurry, x: 0.5, y: 0.5, wide: 0.93 },
     ],
     tall: {
       seconds: 3,
@@ -484,6 +487,38 @@ const country: readonly Shot[] = [
     tall: { calm: 0.5, shutter: 1 },
   },
   {
+    // Both of them, on the road of the village
+    name: 'both',
+    seconds: 2,
+    path: world('moment=sunset&weather=clear'),
+    opening: day,
+    // Houses that go by at full speed are a flicker
+    shutter: 1,
+    pace: () => 0.2,
+    async prepare(film) {
+      await at(20.6, [-51, 4, 8])(film);
+      await film.press(-51.3, 3.95, 8.6);
+      await film.wait(1);
+      await film.press(-51.3, 3.95, 8.6);
+      await film.page.waitForTimeout(3000);
+      await film.wait(8);
+    },
+    async rig(film) {
+      await until(film, ['moto'], ([x, , z]) => x > 44 && z > 3.5, 0.05);
+      // Past the wall and the tree that hangs over the road, where it opens and there is only sky
+      await film.wait(2.1);
+      return {
+        on: { who: 'moto', ahead: 'east', soft: 0.02 },
+        shake: 0.6,
+        keys: [
+          key(0, [3.2, 0.7, -0.7], [0, 1.02, 0], 40, 0.04),
+          key(2, [2.7, 0.85, -1.7], [0, 1.05, 0], 38, -0.02),
+        ],
+      };
+    },
+    tall: {},
+  },
+  {
     // Whose world it is
     name: 'hello',
     seconds: 1,
@@ -498,14 +533,22 @@ const country: readonly Shot[] = [
     },
     shutter: 1,
     rig: {
-      whip: [0, 0.7],
       shake: 0.4,
       keys: [
         key(0, [35.5, 4.78, 1.9], [36.62, 5.5, 0.1], 48, -0.05),
         key(1, [35.75, 4.85, 1.5], [36.62, 5.58, 0.1], 42, 0.02),
       ],
     },
-    tall: {},
+    // In a narrow frame the turn is all that is seen, and it was a flicker
+    tall: {
+      rig: {
+        shake: 0.3,
+        keys: [
+          key(0, [35.55, 4.8, 1.8], [36.62, 5.5, 0.1], 46, -0.03),
+          key(1, [35.75, 4.85, 1.5], [36.62, 5.58, 0.1], 42, 0.02),
+        ],
+      },
+    },
   },
   {
     name: 'cathedral',
@@ -844,9 +887,9 @@ const people: readonly Shot[] = [
 
 /** Four, somebody asks. The film holds its breath. */
 const asked: Asking = {
-  question: '¿Qué hizo en Plexus?',
+  question: '¿Quién es Borja?',
   answer:
-    'Casi diez años: entró de desarrollador, salió de arquitecto y, por el camino, formó parte del equipo de I+D.',
+    'Software Architect y AI Builder en Inditex. Es de Frades y curioso de serie: le gusta entender el problema antes de elegir la solución.',
   presses: 1.2,
   answers: 1.9,
   says: 1.2,
@@ -1243,7 +1286,8 @@ const last: readonly Shot[] = [
   },
 ];
 
-export const shots: readonly Shot[] = [
+/** Everything that has been filmed. What is not in the cut stays here, for another one. */
+const takes: readonly Shot[] = [
   ...cold,
   ...country,
   ...people,
@@ -1252,3 +1296,46 @@ export const shots: readonly Shot[] = [
   ...secrets,
   ...last,
 ];
+
+/** The cut: which ones, in which order, and how many seconds of each one on a computer and on a phone. */
+const cut: readonly (readonly [name: string, wide: number, tall?: number])[] = [
+  ['opening', 6, 3],
+  ['skim', 2, 1.5],
+  ['speedboat', 2, 2],
+  ['whale', 1.5, 1.5],
+  ['rande', 2],
+  ['both', 2, 2],
+  ['hello', 1, 1],
+  ['cathedral', 1.5, 1],
+  ['tower', 1],
+  ['inditex', 1.5],
+  ['village', 2, 2],
+  ['forge', 1],
+  ['letters', 1.5, 1.5],
+  ['copita', 1, 1],
+  ['horns', 1],
+  ['football', 1.5, 1.5],
+  ['jen', 3.5],
+  ['nightfall', 1.5, 2],
+  ['lp45', 1.5, 1.5],
+  ['fiesta', 1.5, 1],
+  ['christmas', 1],
+  ['duel', 1.5, 1.5],
+  ['bikes', 2, 2],
+  ['goodbye', 1.5, 1.5],
+  ['granary', 1.5, 1.5],
+  ['chase', 1.5, 1.5],
+  ['crane', 1.5, 1.5],
+  ['dinoseto', 1.5, 1.5],
+  ['tractor', 2, 2],
+  ['end', 5.5, 4],
+  ['him', 2, 2],
+];
+
+export const shots: readonly Shot[] = cut.map(([name, seconds, onPhone]) => {
+  const take = takes.find((one) => one.name === name);
+  if (!take) throw new Error(`Nobody has filmed ${name}`);
+  const lasts = Object.assign({}, take, { seconds, tall: undefined });
+  if (onPhone === undefined) return lasts;
+  return Object.assign(lasts, { tall: Object.assign({}, take.tall, { seconds: onPhone }) });
+});

@@ -193,7 +193,6 @@ function createPassenger(file: Group) {
  */
 export function createBikes(
   file: Group,
-  saucerFile: Group,
   { isStill, eye, heightAt, onTouch, onSound, onFilm }: Options,
 ): Bikes {
   const count: number = parkedBikes.length;
@@ -217,7 +216,7 @@ export function createBikes(
   const alive = createSkin();
   const passenger = createPassenger(file);
   passenger.guest.name = 'guest';
-  const visitor = createSaucer(saucerFile);
+  const visitor = createSaucer();
   const { saucer, pool } = visitor;
   const magpie = createMagpie(file);
   for (const one of [saucer, pool, magpie.group]) one.visible = false;
@@ -327,7 +326,7 @@ export function createBikes(
     said = 0;
     isEmpty = false;
     onSound(bikesPlace);
-    onFilm({ shot: (screen) => rideShot(since, screen) });
+    onFilm({ shot: (screen) => rideShot(since, screen), score: 'ride' });
   }
 
   show(0);

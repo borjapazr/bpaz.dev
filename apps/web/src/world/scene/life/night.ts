@@ -121,7 +121,7 @@ export function createNight(
 ): Night {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
-  const visitor = createSaucer(parts);
+  const visitor = createSaucer();
   const { saucer, pool } = visitor;
   const place = new Matrix4();
   const size = new Vector3();

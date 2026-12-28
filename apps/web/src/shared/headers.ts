@@ -21,7 +21,7 @@ const day = 86_400;
 
 const cachedForever = { headers: { 'cache-control': `public, max-age=${365 * day}, immutable` } };
 const cachedForADay = {
-  headers: { 'cache-control': `public, max-age=${day}, stale-while-revalidate=${7 * day}` },
+  headers: { 'cache-control': `public, max-age=${day}, stale-while-revalidate=${30 * day}` },
 };
 
 export const cacheAndSecurity = {
@@ -36,8 +36,10 @@ export const cacheAndSecurity = {
   },
   // Their names carry a hash of what is inside
   '/assets/**': cachedForever,
-  // These keep their name when they change
-  '/world/**': cachedForADay,
+  // Their address says which version they are: `world/scene/world-file.ts`
+  '/world/**': cachedForever,
+  // These keep their address when they change
+  '/trailer/**': cachedForADay,
   '/blueprint/**': cachedForADay,
   // The recordings have a hash in their name, and their list does not
   '/sounds/list.json': { headers: { 'cache-control': 'no-cache' } },
