@@ -93,6 +93,9 @@ describe('AG-UI: the answer while it is written (AGT-02)', () => {
     );
     const response = await post('/api/agent', run);
     expect(response.headers.get('content-type')).toContain('text/event-stream');
+    // Whoever is in the middle must not keep her words until the end
+    expect(response.headers.get('cache-control')).toContain('no-transform');
+    expect(response.headers.get('x-accel-buffering')).toBe('no');
     const events = (await response.text())
       .split('\n\n')
       .filter(Boolean)

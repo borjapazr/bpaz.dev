@@ -295,6 +295,30 @@ test('the note that Jen leaves on the map goes away when her window opens (AST-0
   await expect(note).toHaveCount(0);
 });
 
+test('the conversation goes down with what Jen writes, unless somebody goes up to read (AST-19)', async ({
+  page,
+}) => {
+  await answerWith(page, {
+    text: 'En el faro hay mucho que contar, y hoy tengo el día hablador. '.repeat(45).trim(),
+    citations: [],
+  });
+  await page.goto('/es/about');
+  await askJen(page, 'cuéntame algo largo de su manera de trabajar');
+  const talk = page.getByRole('log').locator('xpath=ancestor::*[contains(@class, "talk")]');
+  const left = () => talk.evaluate((box) => box.scrollHeight - box.clientHeight - box.scrollTop);
+  const gone = () => talk.evaluate((box) => box.scrollTop);
+  await expect.poll(gone).toBeGreaterThan(120);
+  await expect.poll(left).toBeLessThan(60);
+  // Somebody wants to read the beginning again, while she goes on
+  await talk.hover();
+  await talk.dispatchEvent('wheel', { deltaY: -400 });
+  await talk.evaluate((box) => {
+    box.scrollTop = 0;
+  });
+  await page.waitForTimeout(700);
+  expect(await gone()).toBeLessThan(5);
+});
+
 test('while she looks, Jen says what she is doing, and then answers (AST-18)', async ({ page }) => {
   const { promise: isReady, resolve: answer } = Promise.withResolvers<void>();
   await answerWith(page, { text: 'En Gradiant.', citations: [] }, isReady);

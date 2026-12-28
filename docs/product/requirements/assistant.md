@@ -28,6 +28,7 @@ Details in [Assistant](../../architecture/assistant.md).
 | AST-16 | On the map she steps aside, so that she does not cover the place she has taken you to                                                           | Computer and phone                                                                             | Must     | [P]  | –          |
 | AST-17 | She only talks about Borja and this site. Code, homework, translations, general knowledge or being somebody else are turned down, on every door | The plain ones never reach the model. For the rest, the code throws away what the model writes | Must     | [B]  | –          |
 | AST-18 | While the answer comes, a gust of light goes over the letters of what she is doing, and with each pass it is something else                     | What she is really looking for goes first. Still with reduced motion                           | Should   | [B]  | –          |
+| AST-19 | The conversation goes down with what she is writing, as the eyes do                                                                             | Whoever goes up to read something again is left there until they come back or ask              | Should   | [B]  | ✓          |
 
 ## Other agents
 
