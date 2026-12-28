@@ -16,13 +16,14 @@ import {
   type WeatherId,
 } from '@bpaz/contracts';
 import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { again } from '../../shared/stage/again.ts';
 import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
 import { farewell } from '../../shared/stage/farewell.ts';
+import { mapRemote, type MapState, type MapWish } from '../../shared/stage/map-remote.ts';
 import { soundSwitch } from '../../shared/stage/sound-switch.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
@@ -40,6 +41,7 @@ import { Drawer } from './Drawer.tsx';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { visitMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
+import { moveMap } from './move-map.ts';
 import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
 import { Parchment } from './Parchment.tsx';
 import { PlacesByZone, PlacesNear } from './PlaceTags.tsx';
@@ -284,6 +286,32 @@ export function WorldPage({
       }),
     [],
   );
+
+  const isDrawn = state === 'ready' || state === 'complete';
+  const lookAtTheMap = useEffectEvent((): MapState | null =>
+    sky
+      ? {
+          hour: `${String(Math.floor(sky.hour)).padStart(2, '0')}:${String(Math.floor((sky.hour % 1) * 60)).padStart(2, '0')}`,
+          isNight: sky.hour < sky.daylight.rises || sky.hour > sky.daylight.sets,
+          weather: sky.weather,
+          secretsFound: found.length,
+        }
+      : null,
+  );
+  const obey = useEffectEvent((wish: MapWish) => {
+    if ('fireworks' in wish) world.current?.celebrate();
+    else if (wish.move === 'whole-country') goToOverview();
+    else if (world.current) moveMap(world.current.steering, wish.move);
+  });
+  useEffect(() => {
+    if (!isDrawn) return;
+    return mapRemote.hold(
+      (wish) => {
+        obey(wish);
+      },
+      () => lookAtTheMap(),
+    );
+  }, [isDrawn]);
 
   const guided = visitTexts[locale];
   const note = (

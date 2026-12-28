@@ -165,13 +165,19 @@ export function AssistantBar() {
   );
 }
 
-function isOnTheMap(action: Action): boolean {
-  return (
-    action.type === 'go-to-place' ||
-    action.type === 'start-tour' ||
-    (action.type === 'open-page' && action.page === 'world')
-  );
-}
+const onTheMap = new Set<Action['type']>([
+  'go-to-place',
+  'start-tour',
+  'follow-tour',
+  'set-sky',
+  'show-festival',
+  'show-secret',
+  'show-buoys',
+  'move-map',
+  'celebrate',
+]);
+const isOnTheMap = (action: Action): boolean =>
+  onTheMap.has(action.type) || (action.type === 'open-page' && action.page === 'world');
 
 interface BothSidesProps {
   readonly of: readonly [inTheWebsite: string, inTheWorld: string];

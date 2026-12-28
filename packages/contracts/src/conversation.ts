@@ -41,6 +41,8 @@ export const answerSchema = z.object({
   text: z.string(),
   citations: z.array(citationSchema),
   action: actionSchema.optional(),
+  /** What comes after it, in its order, when somebody asks for several things at once. */
+  also: z.array(actionSchema).optional(),
   /** Something drawn with our own pieces, when it says it better than words. */
   surface: surfaceSchema.optional(),
   /** What could be asked next. */

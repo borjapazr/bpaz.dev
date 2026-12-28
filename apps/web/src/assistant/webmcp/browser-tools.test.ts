@@ -80,6 +80,24 @@ describe('tools for the agent of the browser (AGT-05)', () => {
     expect(site.open).toHaveBeenCalledExactlyOnceWith('/en/world/vigo');
   });
 
+  it('brings something out on the map, or says what is missing', async () => {
+    vi.stubGlobal('location', { pathname: '/es/world', search: '' });
+    const { site, use } = setUp();
+    expect(await use('show_on_map', { what: 'secret' })).toHaveProperty('error');
+    expect(await use('show_on_map', { what: 'secret', secret: 'atlantis' })).toHaveProperty(
+      'error',
+    );
+    expect(await use('follow_tour', { step: 'next' })).toHaveProperty('error');
+    await use('show_on_map', { what: 'secret', secret: 'whale' });
+    await use('show_on_map', { what: 'fireworks' });
+    await use('move_map', { how: 'from-above' });
+    expect(site.act.mock.calls.slice(1)).toEqual([
+      [{ type: 'show-secret', secret: 'whale' }],
+      [{ type: 'celebrate' }],
+      [{ type: 'move-map', how: 'from-above' }],
+    ]);
+  });
+
   it('uses the same actions as the buttons', async () => {
     vi.stubGlobal('location', { pathname: '/es/world/vigo', search: '' });
     const { site, use } = setUp();

@@ -19,6 +19,7 @@ const draft = (change: Partial<Draft>): Draft => ({
   about: 'site',
   sourceIds: [],
   action: null,
+  also: [],
   show: null,
   text: 'Something.',
   next: [],
@@ -53,6 +54,17 @@ describe('answers need something to stand on (AST-03)', () => {
   it('accepts a bare action, such as changing the theme', () => {
     const action = { type: 'set-theme', theme: 'dark' } as const;
     expect(groundedAnswer(draft({ action }), given)?.action).toEqual(action);
+  });
+
+  it('does several things in the order in which they were asked for, and not too many', () => {
+    const [go, rain] = [
+      { type: 'go-to-place', place: 'vigo' },
+      { type: 'set-sky', moment: null, weather: 'rain' },
+    ] as const;
+    const answer = groundedAnswer(draft({ action: go, also: [rain, rain, rain, rain] }), given);
+    expect(answer).toMatchObject({ action: go, also: [rain, rain] });
+    const madeUp = { type: 'open-article', slug: 'made-up' } as const;
+    expect(groundedAnswer(draft({ action: go, also: [madeUp] }), given)).toBeNull();
   });
 
   it('refuses to open an article that the search did not return', () => {

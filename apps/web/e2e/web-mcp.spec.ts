@@ -7,10 +7,14 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chrome has WebM
 const names = [
   'ask_jen',
   'change_display',
+  'follow_tour',
   'go_to_place',
+  'look_at_screen',
+  'move_map',
   'open_page',
   'read_page',
   'search_site',
+  'show_on_map',
   'start_tour',
 ];
 
@@ -44,6 +48,16 @@ test('the agent of the browser finds something, reads it and shows it (AGT-05)',
   expect(await use('go_to_place', { place: 'atlantis' })).toHaveProperty('error');
   expect(await use('open_page', { page: 'about' })).toEqual({ nowAt: '/es/about' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola, soy Borja');
+  expect(await use('look_at_screen', {})).toMatchObject({
+    address: '/es/about',
+    language: 'es',
+    map: null,
+  });
+  await use('start_tour', { stops: ['vigo', 'santiago'] });
+  expect(await use('follow_tour', { step: 'next' })).toEqual({
+    nowAt: '/es/world/santiago?tour=vigo.santiago',
+  });
+  await use('open_page', { page: 'about' });
   await use('change_display', { language: 'gl', theme: 'dark' });
   await expect(page).toHaveURL(/\/gl\/about$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

@@ -13,6 +13,8 @@ export interface Given {
 const longestText = 600;
 const longestSuggestion = 90;
 const mostSuggestions = 2;
+/** Besides the first one. More than this is somebody playing with her. */
+const mostActions = 2;
 
 /**
  * Whether a draft leaves the site: the model says so itself, or has begun to write a program. Until
@@ -28,7 +30,7 @@ export function leavesTheSite({ about, text = '' }: UnfinishedDraft): boolean {
  * model involved. It needs no text, so it is known before the first word goes out.
  */
 export function standsOnSomething(draft: UnfinishedDraft, { sources }: Given): boolean {
-  if (draft.action && !isKnown(draft.action, sources)) return false;
+  if (!areKnown(draft, sources)) return false;
   const named = draft.sourceIds ?? [];
   return (
     sources.some(({ id }) => named.includes(id)) || Boolean(draft.action) || Boolean(draft.show)
@@ -37,12 +39,13 @@ export function standsOnSomething(draft: UnfinishedDraft, { sources }: Given): b
 
 /** Turns a draft into an answer, or into nothing if it cannot be trusted. */
 export function groundedAnswer(draft: Draft, given: Given): Answer | null {
-  if (draft.action && !isKnown(draft.action, given.sources)) return null;
+  if (!areKnown(draft, given.sources)) return null;
   if (!standsOnSomething(draft, given) && !isModest(draft.text, given)) return null;
   // A tour that starts is seen on the map, so it is not drawn too
   const isLeaving = draft.action?.type === 'start-tour';
   const drawing =
     draft.show && !isLeaving ? drawingOf(draft.show, given.locale, { drafts: false }) : null;
+  const also = draft.also.slice(0, mostActions);
   const next = draft.next
     .filter((question) => question.length <= longestSuggestion)
     .slice(0, mostSuggestions);
@@ -53,10 +56,14 @@ export function groundedAnswer(draft: Draft, given: Given): Answer | null {
       .map(({ id, title, href }) => ({ id, title, href })),
     source: 'model',
     ...(draft.action ? { action: draft.action } : {}),
+    ...(draft.action && also.length > 0 ? { also } : {}),
     ...(drawing ? { surface: surfaceWith(crypto.randomUUID(), drawing) } : {}),
     ...(next.length > 0 ? { next } : {}),
   };
 }
+
+const areKnown = ({ action, also = [] }: UnfinishedDraft, sources: readonly Findable[]) =>
+  [...(action ? [action] : []), ...also].every((one) => isKnown(one, sources));
 
 function isKnown(action: Action, sources: readonly Findable[]): boolean {
   return (

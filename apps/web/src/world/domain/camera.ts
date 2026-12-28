@@ -62,7 +62,7 @@ export function isSameView(one: CameraView, other: CameraView): boolean {
 
 /** Straight from above there is no up. A bit less is the same to the eye. */
 const above = 1.5;
-const isAbove = ({ elevation }: CameraView): boolean => elevation > 1.3;
+export const isAbove = ({ elevation }: CameraView): boolean => elevation > 1.3;
 
 /** The same place seen as a map, with the north up, or standing in it again. */
 export function flipView(view: CameraView): CameraView {

@@ -24,7 +24,15 @@ import {
   WebGLRenderer,
 } from 'three';
 
-import { cameraPosition, fitPlace, fitTo, flipView, isSameView, lookAt } from '../domain/camera.ts';
+import {
+  cameraPosition,
+  fitPlace,
+  fitTo,
+  flipView,
+  isAbove,
+  isSameView,
+  lookAt,
+} from '../domain/camera.ts';
 import { distanceOf } from '../domain/dial.ts';
 import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
@@ -127,6 +135,9 @@ export interface Steering {
   lookAt(x: number, z: number): void;
   /** From the side to straight from above, and back. */
   flip(): void;
+  /** So many times farther. Less than one is nearer. */
+  zoomBy(times: number): void;
+  readonly isFromAbove: boolean;
 }
 
 export interface World {
@@ -164,6 +175,8 @@ const noWorld: World = {
     zoomTo: nothing,
     lookAt: nothing,
     flip: nothing,
+    zoomBy: nothing,
+    isFromAbove: false,
   },
   chooseSky: nothing,
   skip: nothing,
@@ -801,6 +814,12 @@ export function runWorld({
       flip() {
         helm.flyTo(flipView(helm.view));
       },
+      zoomBy(times) {
+        helm.comeTo(helm.view.distance * times);
+      },
+      get isFromAbove() {
+        return isAbove(helm.view);
+      },
     },
     chooseSky(choice) {
       hours.choose(choice);
@@ -843,6 +862,11 @@ export function runWorld({
     },
     celebrate() {
       fireworks.begin();
+      // From the door of a house nobody sees them: a step back, and the eyes up
+      const { view } = helm;
+      if (view.distance < 60 || view.elevation > 0.4) {
+        helm.flyTo({ ...view, distance: Math.max(74, view.distance), elevation: 0.16 });
+      }
     },
     listen(isOn) {
       if (isOn) hearing ??= startHearing(here);

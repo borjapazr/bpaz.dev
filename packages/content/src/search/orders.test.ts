@@ -42,6 +42,8 @@ describe('orders Jen understands without a model (AST-04)', () => {
     'Why is there a dinosaur in Vigo?',
     'Quiero saber qué estudió',
     'Llévame a la luna',
+    'Llévame a Vigo, pon lluvia y acércate un poco',
+    'Take me to the lighthouse and make it night',
     '¿Llueve mucho en Galicia?',
     '¿Cuándo es el magosto?',
     'Hazme una ruta por los sitios donde trabajó',

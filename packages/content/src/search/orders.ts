@@ -12,6 +12,7 @@ import { festivalTexts } from '../festivals/index.ts';
 import { makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyTexts } from '../privacy/index.ts';
+import { secretTexts } from '../secrets/index.ts';
 import { siteTexts } from '../site/index.ts';
 import { visitTexts } from '../visit/index.ts';
 import { plain } from './plain.ts';
@@ -92,6 +93,10 @@ const places = placeIds.map((id) => ({
   names: locales.map((locale) => plain(placeTexts[locale][id].name).replace(article, '')),
 }));
 
+/** "Take me to Vigo and make it rain" are two, and only the first one would be done: that needs a head. */
+const several =
+  /\b(?:y|e|and|then|luego|despues|logo|ademas|tamen|tambien|also) (?:.*\b)?(?:pon|ponme|ponlo|pono|haz|que|acercate|acerca|achegate|achega|alejate|afastate|gira|xira|sube|baja|cambia|lanza|enciende|acende|fai|make|put|come|turn|light|change|zoom|go|show|let)\b/;
+
 function themeIn(text: string): 'light' | 'dark' | null {
   if (tooBright.test(text)) return 'dark';
   if (tooDark.test(text)) return 'light';
@@ -115,6 +120,7 @@ function skyIn(text: string): Action | null {
 
 export function orderIn(question: string): Action | null {
   const text = plain(question);
+  if (several.test(text)) return null;
   const language = languageIn(text);
   if (language) return { type: 'set-language', language };
   const theme = themeIn(text);
@@ -151,7 +157,14 @@ export function answerToOrder(action: Action, locale: Locale): string {
       if (action.page === 'making') return jen.going(makingTexts[locale].title);
       if (action.page === 'privacy') return jen.going(privacyTexts[locale].title);
       return jen.going(navigation[action.page]);
+    case 'show-secret':
+      return jen.going(secretTexts[locale][action.secret].name);
+    case 'show-buoys':
+      return jen.going(world.buoys.title);
     case 'open-article':
+    case 'move-map':
+    case 'follow-tour':
+    case 'celebrate':
     case 'set-language':
     case 'set-theme':
     case 'set-sky':
