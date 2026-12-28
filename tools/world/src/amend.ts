@@ -19,6 +19,7 @@ import { digGround, Ground, layOnGround, worked } from './amend/ground.ts';
 import { ageStone } from './amend/old-stone.ts';
 import { paintGround } from './amend/paint.ts';
 import { parkCars } from './amend/park.ts';
+import { sendHome } from './amend/people.ts';
 import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
 import { movePlants, takeAway } from './amend/take-away.ts';
 
@@ -58,7 +59,7 @@ const isWet = (x: number, z: number) => (shore(x, z)?.away ?? 9) < 0.15;
 for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'ground.glb')) {
   const document = await io.read(path.join(input, file));
   const { name } = path.parse(file);
-  const gone = takeAway(document, name);
+  const gone = takeAway(document, name) + sendHome(document);
   // The castle of San Antón is as old as the cathedral
   if (name === 'coruna')
     console.log(`${name.padEnd(14)} ${ageStone(document)} points of old stone`);

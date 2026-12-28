@@ -8,7 +8,6 @@ import type { Moving } from './moving.ts';
 import { loadRoutes } from './routes.ts';
 import { createTraffic, type Traffic } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
-import { createWalkers } from './walkers.ts';
 import { createWelder } from './welder.ts';
 
 export interface Life extends Moving {
@@ -26,21 +25,20 @@ export async function createLife(
   turbinesLayer: Group | null,
   /** Who is on the road without a car. */
   onFoot: () => readonly Point3[],
+  hour: () => number,
 ): Promise<Life> {
-  const [routes, vehicles, boats, people] = await Promise.all([
+  const [routes, vehicles, boats] = await Promise.all([
     loadRoutes(),
     loadModel('vehicles'),
     loadModel('boats'),
-    loadModel('people'),
   ]);
   const fleet = createBoats(boats, routes);
   const traffic = createTraffic(vehicles, routes, onFoot);
   const everything: readonly Moving[] = [
     traffic,
     fleet,
-    createWalkers(people, routes),
     createGulls(),
-    createWelder(),
+    createWelder(hour),
     ...(turbinesLayer ? [createTurbines(turbinesLayer)] : []),
   ];
   return {

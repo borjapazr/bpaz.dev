@@ -28,9 +28,9 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     en: 'mother hairdresser hair María Jesús',
   },
   'place:farm': {
-    es: 'padre ganadero suelda soldando soldador soldadura hierro escultura vacas silo',
-    gl: 'pai gandeiro solda soldando soldador soldadura ferro escultura vacas silo',
-    en: 'father farmer welder welding iron sculpture cows silo',
+    es: 'padre ganadero suelda soldando soldador soldadura hierro escultura pega urraca vacas silo',
+    gl: 'pai gandeiro solda soldando soldador soldadura ferro escultura pega vacas silo',
+    en: 'father farmer welder welding iron sculpture magpie cows silo',
   },
   'place:plexus': {
     es: 'Santiago trabajó consultora diez años edificio letras verdes',

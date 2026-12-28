@@ -56,6 +56,10 @@ interface Options {
 
 export interface Hours {
   readonly mood: Mood;
+  /** The one of the map: the real one, or the one that somebody has asked for. */
+  readonly hour: number;
+  /** Days since 1970, of the map too. */
+  readonly day: number;
   /** Changes on their own, such as the first light, take some seconds. */
   choose(choice: Partial<SkyChoice>): void;
   /** Moves the light on. Says if something has to be drawn, and if the shadows are old. */
@@ -93,6 +97,8 @@ export function createHours({
   let choice: Chosen = { hour: null, weather: null, day: null };
   let now: (Changing & { moon: number }) | null = null;
   let told = '';
+  let hourNow = 12;
+  let dayNow = 0;
   let sinceAsked = Number.POSITIVE_INFINITY;
   let goal = read();
   const shadowsFrom = new Vector3();
@@ -108,6 +114,8 @@ export function createHours({
   function read(): Moment {
     const time = readTime();
     const hour = choice.hour ?? time.hour;
+    hourNow = hour;
+    dayNow = time.day;
     const weather = choice.weather ?? weatherOf(time.day, hour);
     const daylight = daylightOf(time.day, time.offset);
     const said = `${hour.toFixed(2)} ${weather} ${choice.hour === null && choice.weather === null}`;
@@ -147,6 +155,12 @@ export function createHours({
 
   return {
     mood,
+    get hour() {
+      return hourNow;
+    },
+    get day() {
+      return dayNow;
+    },
     choose({ moment, ...next }) {
       choice = { ...choice, ...next };
       if (moment) {

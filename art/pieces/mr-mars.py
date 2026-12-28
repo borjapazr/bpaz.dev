@@ -15,8 +15,9 @@ import bpy
 import numpy as np
 
 sys.path.append(str(Path(__file__).parents[1]))
+from lib.heads import head
+from lib.looks import BORJA
 from lib.piece import bead, export, finish, new_scene, points_of, together
-from lib.portrait import head
 from lib.solid import Points, capsule, ellipsoid, join, to_mesh
 from lib.somebody import ELBOW, NECK, SHOULDER, SIDES, chest, hem, mix, on_front, thread
 from lib.works import Works, ink
@@ -250,5 +251,5 @@ def legs() -> bpy.types.Object:
 
 if __name__ == "__main__":
     new_scene()
-    him = together("move_head", NECK, [head(), helmet()])
+    him = together("move_head", NECK, [head(BORJA), helmet()])
     export("mr-mars", [him, visor(), body(), legs(), *arms()])

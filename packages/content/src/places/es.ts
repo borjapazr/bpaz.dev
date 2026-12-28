@@ -46,14 +46,14 @@ export const places: PlaceTexts = {
   hairdressers: {
     name: 'La peluquería',
     paragraphs: [
-      'La de mi madre, detrás de casa. Escaparate, dos sillones y las toallas siempre tendidas.',
+      'La de mi madre, detrás de casa. Escaparate, dos sillones y las toallas siempre tendidas. Si hace bueno, saca uno a la acera.',
       'En una aldea, la peluquería es el primer sistema de mensajería. Todo entra, todo sale y no se pierde ni un mensaje.',
     ],
   },
   farm: {
     name: 'La granja',
     paragraphs: [
-      'Mi padre tiene una granja de vacas y le apasiona soldar. Bajo el cobertizo está ahora con una de hierro. Soldar es integrar: unir dos piezas que no nacieron juntas, y que aguante.',
+      'Mi padre tiene una granja de vacas y le apasiona soldar. Bajo el cobertizo está ahora con una pega de hierro, a la que aún le falta un ala. Soldar es integrar: unir dos piezas que no nacieron juntas, y que aguante.',
       'Lo negro de al lado es el silo. Hierba prensada, un plástico y ruedas viejas encima para que no entre el aire: así comen las vacas en invierno. Es una caché, pero huele más.',
     ],
   },
@@ -112,7 +112,7 @@ export const places: PlaceTexts = {
   fiesta: {
     name: 'La verbena',
     paragraphs: [
-      'La orquesta es un camión que se abre y se convierte en escenario. Esta se llama Latencia Cero y toca de nueve y media a tres: todas las noches en verano y los sábados el resto del año.',
+      'La orquesta es un camión que se abre y se convierte en escenario. Esta se llama Latencia Cero y toca de nueve y media a tres: todas las noches en verano y los sábados el resto del año. Si vienes otro día, la pillas ensayando.',
       'Si llueve, se suspende. Alta disponibilidad, pero no tanta.',
     ],
   },

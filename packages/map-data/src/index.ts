@@ -62,8 +62,8 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   hairdressers: {
     reach: 2.8,
     also: [[38.8, -25.6, 3]],
-    wide: { x: 38.8, y: 5.8, z: -24, distance: 11, azimuth: -0.3, elevation: 0.24 },
-    tall: { x: 38.8, y: 5.8, z: -24, distance: 23, azimuth: -0.26, elevation: 0.3 },
+    wide: { x: 39.5, y: 5.55, z: -23.4, distance: 9, azimuth: -0.46, elevation: 0.17 },
+    tall: { x: 39.5, y: 5.6, z: -23.4, distance: 15, azimuth: -0.46, elevation: 0.18 },
   },
   farm: {
     reach: 2.2,

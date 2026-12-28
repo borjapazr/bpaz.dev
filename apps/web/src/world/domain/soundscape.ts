@@ -1,7 +1,7 @@
 import { fires } from '@bpaz/map-data';
 
 import type { Point3 } from './camera.ts';
-import { joint } from './life/welder.ts';
+import { joint } from './life/shed.ts';
 
 /** Everything that can be heard on the map. The ones of each place come after the ones of the weather. */
 export const soundIds = [
@@ -46,6 +46,8 @@ export interface SoundOfNow {
   readonly wind: number;
   readonly mist: number;
   readonly festival: string | null;
+  /** The band is on the stage. */
+  readonly band: boolean;
   /** How strong the arc of who welds is at this moment. */
   readonly arc: number;
 }
@@ -220,7 +222,7 @@ const high = { from: 45, to: 110 } as const;
 
 /** What is heard from a place, at this hour and with this weather. */
 export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
-  const { night, rain, wind, mist, festival, arc } = now;
+  const { night, rain, wind, mist, festival, band, arc } = now;
   const day = 1 - night;
   const quiet = 1 - Math.min(1, rain + Math.max(0, wind - 0.4));
   const of = (id: SoundId, amount = 1): Heard => {
@@ -242,7 +244,7 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
     birds: of('birds', day * quiet * 0.8),
     crickets: of('crickets', night * quiet),
     fountain: of('fountain'),
-    party: of('party', night),
+    party: of('party', band ? 1 : 0),
     club: of('club', night),
     fire: hear(listener, burning),
     cowbells: hear(listener, festival === 'carnival' ? [at(39.5, 5, 2.7, 30)] : []),

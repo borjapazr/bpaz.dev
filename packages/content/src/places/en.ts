@@ -46,14 +46,14 @@ export const places: PlaceTexts = {
   hairdressers: {
     name: "The hairdresser's",
     paragraphs: [
-      "My mother's, behind the house. A shop window, two chairs and towels that are always out to dry.",
+      "My mother's, behind the house. A shop window, two chairs and towels that are always out to dry. When it is fine, one of the chairs goes out too.",
       "In a village, the hairdresser's is the first message broker. Everything comes in, everything goes out, and not one message is lost.",
     ],
   },
   farm: {
     name: 'The farm',
     paragraphs: [
-      'My father has a dairy farm, and welding is his passion. Under that roof he is at work on a cow made of iron. Welding is integration: joining two pieces that were not born together, and making it hold.',
+      'My father has a dairy farm, and welding is his passion. Under that roof he is at work on a magpie made of iron, still short of one wing. Welding is integration: joining two pieces that were not born together, and making it hold.',
       'The black thing beside him is the silo. Pressed grass, a plastic sheet and old tyres on top to keep the air out: that is what cows eat in winter. It is a cache, but it smells more.',
     ],
   },
@@ -112,7 +112,7 @@ export const places: PlaceTexts = {
   fiesta: {
     name: 'The fiesta',
     paragraphs: [
-      'The orchestra is a lorry that opens up and becomes a stage. This one is called Latencia Cero, Zero Latency, and plays from half past nine until three: every night in summer, Saturdays the rest of the year.',
+      'The orchestra is a lorry that opens up and becomes a stage. This one is called Latencia Cero, Zero Latency, and plays from half past nine until three: every night in summer, Saturdays the rest of the year. Come on any other day and you will catch them rehearsing.',
       'If it rains, it is called off. High availability, within reason.',
     ],
   },

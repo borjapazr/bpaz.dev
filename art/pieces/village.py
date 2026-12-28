@@ -22,7 +22,7 @@ from lib.frades.salon import SIGN, clothes_line, salon
 from lib.frades.walls import WINE, writing
 from lib.frades.yard import barn, forge, lean_to, silos
 from lib.homestead import put
-from lib.living import Pose, blonde, cow, person
+from lib.living import blonde, cow
 from lib.piece import export, new_scene
 from lib.works import Ground, Works, ink, lamp_material
 
@@ -31,7 +31,7 @@ HOUSE, STABLE, RED = (45.4, -12.2), (50.05, -13.5), (56.3, -12.2)
 # Behind, up the lane: the barn with its silos, where iron is mended, and the hairdresser's
 BARN, SILOS, FORGE = (40.4, -16.2), (36.3, -15.5), (39.0, -12.4)
 SALON, SALON_TURN = (38.8, -25.6), -0.12
-DARK, CEMENT = ink("#22262b"), ink("#a5a298")
+CEMENT = ink("#a5a298")
 
 
 class Village:
@@ -113,42 +113,8 @@ def hairdressers(village: Village) -> None:
     front = SALON_DEEP / 2
     for text, size, up in (("PELUQUERÍA", 0.105, 0.078), ("María Jesús", 0.185, -0.062)):
         village.write(text, size, WINE, there(SIGN.x, SIGN.y + up, front + 0.064), SALON_TURN)
-    hairdresser = person(
-        "hairdresser",
-        (0.86, 0.85, 0.82),
-        (0.035, 0.05, 0.1),
-        (0.2, 0.075, 0.03),
-        Pose(
-            (
-                ((-0.175, -0.01, 0.6), (-0.14, -0.06, 0.47)),
-                ((0.19, -0.02, 0.68), (0.23, -0.07, 0.87)),
-            ),
-            coat=0.16,
-            long_hair=True,
-        ),
-    )
-    village.stand(hairdresser, there(1.78, 0.03, front + 0.78), SALON_TURN + 0.1, 1.06)
-    # Somebody goes in, with her bag on her arm
-    customer = person(
-        "customer",
-        (0.14, 0.2, 0.28),
-        (0.05, 0.045, 0.05),
-        (0.62, 0.6, 0.57),
-        Pose(
-            (
-                ((-0.17, -0.02, 0.6), (-0.15, -0.1, 0.5)),
-                ((0.17, -0.02, 0.6), (0.13, -0.17, 0.56)),
-            ),
-            coat=0.2,
-            long_hair=True,
-        ),
-    )
-    village.stand(customer, there(0.62, 0.03, front + 0.42), SALON_TURN + math.pi - 0.2, 1.02)
-    bag = Works(66)
-    bag.box((0.17, 0.42, 0.12), (0.05, 0.13, 0.17), ink("#8a4a34"))
-    for end in (0.06, 0.18):
-        bag.beam((0.17, 0.48, end), (0.15, 0.58, 0.13), 0.012, 0.012, ink("#6b3827"))
-    put(village.works, bag, there(0.62, 0.03, front + 0.42), SALON_TURN + math.pi - 0.2)
+    # Who has it is alive, and so is her customer: `mother.py`
+    print(f"the pavement of the salon is at {there(1.9, 0.03, front + 0.8)}")
     line = Works(63)
     clothes_line(line)
     east, _, south = there(3.4, 0, -0.1)
@@ -180,7 +146,7 @@ def farm(village: Village) -> None:
 
 
 def where_iron_is_mended(village: Village) -> None:
-    """A roof, a cow of iron and who makes it, kneeling next to one of its legs."""
+    """A roof, and under it a magpie of iron."""
     level = village.raise_(lean_to(), FORGE, (2.9, 2.6))
     x, z = FORGE
     ground = Works(64)
@@ -188,18 +154,9 @@ def where_iron_is_mended(village: Village) -> None:
     put(village.works, ground, (0, 0, 0))
     iron = Works(65)
     forge(iron)
-    put(village.works, iron, (x - 0.1, level + 0.01, z + 0.25), math.pi - 0.12)
-    blue = (0.05, 0.12, 0.32)
-    arms = (((-0.17, -0.1, 0.6), (-0.05, -0.27, 0.56)), ((0.17, -0.1, 0.6), (0.06, -0.3, 0.55)))
-    welder = person("welder", blue, blue, (0.75, 0.73, 0.7), Pose(arms, kneels=True))
-    place, turn = (x + 0.92, level + 0.01, z + 0.42), -math.pi / 2 - 0.1
-    village.stand(welder, place, turn, 1.02)
-    mask = Works(71)
-    mask.box((0, 0.7, 0.125), (0.15, 0.2, 0.03), DARK)
-    mask.box((0, 0.735, 0.145), (0.1, 0.045, 0.012), ink("#3f7f5a"))
-    for side in (-1, 1):
-        mask.box((side * 0.085, 0.7, 0.07), (0.02, 0.18, 0.12), DARK)
-    put(village.works, mask, place, turn)
+    put(village.works, iron, (x - 0.2, level + 0.01, z + 0.05), -0.12)
+    # Who works here is alive: `father.py`. He needs to know how high the floor is
+    print(f"the floor of the shed is at {level + 0.01:.3f}")
 
 
 new_scene()

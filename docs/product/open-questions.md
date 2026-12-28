@@ -26,18 +26,17 @@ Only Borja can answer these. Each one has a recommendation and says what it bloc
 | 13  | Real weight of each skill on the furancho board                  | The menu                                        |
 | 14  | Which networks go on the stones, besides GitHub, LinkedIn and X  | The stones                                      |
 | 15  | A photo of the outside of LP45                                   | It is our own design now                        |
-| 18  | How his brother looks: hair, build, what he wears                | His model, in `art/pieces/mauro.py`             |
 
 ## Answered
 
-| Question                                       | Answer                                                                                           | When             |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------- |
-| TanStack Start or something else?              | TanStack Start. See [0002](../architecture/decisions/0002-tanstack-start-for-the-website.md)     | 27 December 2026 |
-| Linter and formatter                           | Oxc. See [0013](../architecture/decisions/0013-oxc-and-lefthook.md)                              | 27 December 2026 |
-| Code, comments and commits in English          | Yes. See [0010](../architecture/decisions/0010-english-code-three-language-site.md)              | 26 December 2026 |
-| Can the logos of Inditex and Plexus be used?   | Yes                                                                                              | 27 December 2026 |
-| What does he look like, and what does he wear? | As in the photo that he sent: `art/lib/portrait.py`. A grey sweatshirt, jeans and white sneakers | 27 December 2026 |
-| Basketball or football?                        | Football, on a meadow and in normal clothes                                                      | 27 December 2026 |
-| Does the Max subscription pay for Jen?         | No. She needs something cheap of her own                                                         | 27 December 2026 |
-| Do the people of the village agree to appear?  | Yes. Borja keeps their consent, and it never goes with an address                                | 27 December 2026 |
-| Who makes the music of the trailer?            | A model, and not our code                                                                        | 27 December 2026 |
+| Question                                       | Answer                                                                                                    | When             |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------- |
+| TanStack Start or something else?              | TanStack Start. See [0002](../architecture/decisions/0002-tanstack-start-for-the-website.md)              | 27 December 2026 |
+| Linter and formatter                           | Oxc. See [0013](../architecture/decisions/0013-oxc-and-lefthook.md)                                       | 27 December 2026 |
+| Code, comments and commits in English          | Yes. See [0010](../architecture/decisions/0010-english-code-three-language-site.md)                       | 26 December 2026 |
+| Can the logos of Inditex and Plexus be used?   | Yes                                                                                                       | 27 December 2026 |
+| What does he look like, and what does he wear? | As in the photo that he sent: `art/lib/looks.py`. Black hair, a grey sweatshirt, jeans and white sneakers | 27 December 2026 |
+| Basketball or football?                        | Football, on a meadow and in normal clothes                                                               | 27 December 2026 |
+| Does the Max subscription pay for Jen?         | No. She needs something cheap of her own                                                                  | 27 December 2026 |
+| Do the people of the village agree to appear?  | Yes. Borja keeps their consent, and it never goes with an address                                         | 27 December 2026 |
+| Who makes the music of the trailer?            | A model, and not our code                                                                                 | 27 December 2026 |

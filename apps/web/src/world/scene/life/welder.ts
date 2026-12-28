@@ -7,7 +7,9 @@ import {
   ShaderMaterial,
 } from 'three';
 
-import { arcAt, drop, joint } from '../../domain/life/welder.ts';
+import { smoothstep } from '../../domain/entrance/timeline.ts';
+import { drop, joint, workAt } from '../../domain/life/shed.ts';
+import { arcIn } from '../../domain/life/welder.ts';
 import type { Moving } from './moving.ts';
 import { createSpot } from './swords.ts';
 
@@ -77,29 +79,38 @@ function createSparks() {
 }
 
 /** Under his roof, the blue light of the arc and what jumps from it. By night it is seen from the road. */
-export function createWelder(): Moving {
+export function createWelder(hour: () => number): Moving {
   const [arc, floor] = [createSpot(1.7, false), createSpot(4.4, true)];
-  const rain = createSparks();
+  // What the lamps of the shed leave on its floor
+  const lamps = createSpot(5, true);
+  const shower = createSparks();
   arc.uniforms.tint.value.set('#bcd8ff');
   floor.uniforms.tint.value.set('#8fbcff');
   arc.mesh.position.set(joint.x, joint.y, joint.z);
-  rain.mesh.position.set(joint.x, joint.y, joint.z);
+  shower.mesh.position.set(joint.x, joint.y, joint.z);
   floor.mesh.position.set(joint.x, joint.y - drop + 0.03, joint.z);
   arc.mesh.name = 'arc';
+  lamps.uniforms.tint.value.set('#ffcf8f');
+  lamps.mesh.position.set(joint.x + 0.1, joint.y - drop + 0.025, joint.z + 0.2);
   let dark = 0;
+  let raining = 0;
   return {
-    objects: [arc.mesh, floor.mesh, rain.mesh],
-    paint({ night }) {
+    objects: [lamps.mesh, arc.mesh, floor.mesh, shower.mesh],
+    paint({ night, rain }) {
       dark = night;
+      raining = rain;
+      const lit = smoothstep(0.25, 0.8, night);
+      lamps.mesh.visible = lit > 0.01;
+      lamps.uniforms.power.value = lit * 0.62;
     },
     move(_, seconds) {
-      const power = arcAt(seconds);
+      const power = workAt(hour(), raining) === 'welds' ? arcIn(seconds) : 0;
       const isLit = power > 0.01;
-      for (const { mesh } of [arc, floor, rain]) mesh.visible = isLit;
+      for (const { mesh } of [arc, floor, shower]) mesh.visible = isLit;
       arc.uniforms.power.value = power * 1.25;
       floor.uniforms.power.value = power * (0.22 + dark * 0.5);
-      rain.uniforms.power.value = Math.min(1, power * 1.4);
-      rain.uniforms.time.value = seconds;
+      shower.uniforms.power.value = Math.min(1, power * 1.4);
+      shower.uniforms.time.value = seconds;
     },
   };
 }

@@ -51,8 +51,14 @@ function isThere({ within, between }: TakenAway, [x, y, z]: Point): boolean {
   return !between || (y >= between[0] && y <= between[1]);
 }
 
-/** Takes out of a merged mesh the things whose middle is where it says. Returns how many. */
-function cut(primitive: Primitive, matrix: Matrix, rule: TakenAway): number {
+/** Something of a merged mesh that touches nothing else. */
+export interface Loose {
+  readonly middle: Point;
+  readonly size: Point;
+}
+
+/** Takes out of a merged mesh the things that somebody chooses. Returns how many. */
+function cut(primitive: Primitive, matrix: Matrix, isChosen: (thing: Loose) => boolean): number {
   const position = primitive.getAttribute('POSITION');
   if (!position) return 0;
   const points = Array.from({ length: position.getCount() }, (_, index): Point => {
@@ -76,8 +82,10 @@ function cut(primitive: Primitive, matrix: Matrix, rule: TakenAway): number {
   }
   const gone = new Set<number>();
   for (const [group, { low, high }] of rooms) {
-    const middle = low.map((value, axis) => (value + (high[axis] ?? 0)) / 2);
-    if (isThere(rule, [middle[0] ?? 0, middle[1] ?? 0, middle[2] ?? 0])) gone.add(group);
+    const [x = 0, y = 0, z = 0] = low;
+    const [toX = 0, toY = 0, toZ = 0] = high;
+    const middle: Point = [(x + toX) / 2, (y + toY) / 2, (z + toZ) / 2];
+    if (isChosen({ middle, size: [toX - x, toY - y, toZ - z] })) gone.add(group);
   }
   if (gone.size === 0) return 0;
   const kept: number[] = [];
@@ -95,6 +103,20 @@ function cut(primitive: Primitive, matrix: Matrix, rule: TakenAway): number {
   return gone.size;
 }
 
+/** The same in every mesh of a piece. */
+export function takeGroups(document: Document, isChosen: (thing: Loose) => boolean): number {
+  let count = 0;
+  for (const node of document.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh || node.getExtension('EXT_mesh_gpu_instancing')) continue;
+    for (const primitive of mesh.listPrimitives()) {
+      count += cut(primitive, node.getWorldMatrix(), isChosen);
+    }
+    if (mesh.listPrimitives().length === 0) node.dispose();
+  }
+  return count;
+}
+
 /** Everything in the list that belongs to this file. */
 export function takeAway(document: Document, file: string): number {
   let count = 0;
@@ -110,7 +132,7 @@ export function takeAway(document: Document, file: string): number {
       }
       if (node.getExtension('EXT_mesh_gpu_instancing')) continue;
       for (const primitive of mesh.listPrimitives()) {
-        own += cut(primitive, node.getWorldMatrix(), rule);
+        own += cut(primitive, node.getWorldMatrix(), ({ middle }) => isThere(rule, middle));
       }
       if (mesh.listPrimitives().length === 0) node.dispose();
     }

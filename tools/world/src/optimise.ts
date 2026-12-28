@@ -62,6 +62,10 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   // The two brothers, who are seen from closer than anybody
   'borja.glb': { ratio: 0.26, error: 0.005 },
   'mauro.glb': { ratio: 0.24, error: 0.004 },
+  'father.glb': { ratio: 0.26, error: 0.0045 },
+  'mother.glb': { ratio: 0.22, error: 0.0055 },
+  // There are a hundred of them, and most are seen from some metres
+  'crowd.glb': { ratio: 0.42, error: 0.011 },
   'explorer.glb': { ratio: 0.3, error: 0.003 },
   'fighter.glb': { ratio: 0.3, error: 0.003 },
   'sums.glb': { ratio: 0.42, error: 0.004 },
@@ -77,10 +81,31 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'sea-life.glb': { ratio: 0.3, error: 0.0025 },
 };
 
+const kinds = ['young', 'bearded', 'old', 'woman', 'sporty', 'lady', 'gentleman'];
+/** Of who is one more among a hundred: the face keeps the most, and the trousers almost nothing. */
+const looksOfTheCrowd = [
+  ['head', { ratio: 0.62, error: 0.008 }],
+  ['chest', { ratio: 0.12, error: 0.03 }],
+  ['legs', { ratio: 0.13, error: 0.03 }],
+  ...['left', 'right'].flatMap((side) => [
+    [`arm-${side}`, { ratio: 0.18, error: 0.05 }] as const,
+    [`forearm-${side}`, { ratio: 0.14, error: 0.05 }] as const,
+  ]),
+] as const;
+
 /** Parts that lose more, or less, than the piece they belong to. */
 const looksOfPart: Readonly<Record<string, typeof looks>> = {
+  ...Object.fromEntries(
+    kinds.flatMap((kind) =>
+      looksOfTheCrowd.map(([part, own]) => [`crowd.glb move_${kind}-${part}`, own]),
+    ),
+  ),
   'mauro.glb move_jumper-one': { ratio: 0.5, error: 0.02 },
   'mauro.glb move_jumper-other': { ratio: 0.5, error: 0.02 },
+  // Their faces are what is looked at
+  'mauro.glb move_head': { ratio: 0.46, error: 0.0022 },
+  'father.glb move_head': { ratio: 0.5, error: 0.0022 },
+  'mother.glb move_head': { ratio: 0.5, error: 0.0022 },
   // His face is the one of Borja, with a beard that is painted on its points
   'mr-mars.glb move_head': { ratio: 0.47, error: 0.0026 },
   'neighbours.glb move_surfer': { ratio: 0.16, error: 0.012 },
@@ -94,6 +119,8 @@ const looksOfPart: Readonly<Record<string, typeof looks>> = {
 const untouched = new Set([
   'sea-life.glb move_arm',
   'mauro.glb move_ball',
+  'mauro.glb move_shirt',
+  'mother.glb move_glasses',
   'borja.glb move_head',
   'borja.glb move_coat',
   'borja.glb move_sleeve-left',

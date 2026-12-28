@@ -180,6 +180,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 - **Six right sounds are a wrong one.** Each source of the map was where it had to be and as loud as it had to be, and in the square one heard a fountain, birds, an arc, cows, the wind and a sea that was ten kilometres away: noise. A film does not add, it mixes. What is nearest leads, one more goes with it, and the rest goes down.
 - **A test can listen.** Nobody who works on this can hear, but which sound is the loudest of a place is a number. The first time that it was asked, the farm sounded like the fountain of the square, because the camera is beside it: the ear had to go nearer to what is looked at. And who welds is heard when his light is seen because both ask the same clock, not because somebody made them agree.
+- **An arm that is nowhere.** His mother had only one arm for an hour. The time since the last visit was infinity, the rest of dividing infinity is not a number, and a joint turned by that disappears without an error. It was Borja who saw it, in a picture that had already been called good. Poses are now tested one by one, at every tenth of a second: all their numbers have to be numbers.
+- **Many people, and one drawing.** Fifty people made of parts were a third of a megabyte and stood still. A hundred, with a face, are 90 KB and move: seven bodies, painted in pure red, green and blue, and each copy brings its own colours and the angle of each joint.
+- **What does not move is not alive, even with the best model.** The band was on its stage with its instruments, and it was a photograph. The second question about any piece is what it does.
 
 ## Blender
 
@@ -203,6 +206,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A light that changes by chance is not a change.** Baking the whole map again touched twenty files, and in seventeen of them nobody could have told the difference. Only the pieces next to the new one went in.
 - **A picture from above is not a plan if something covers the page.** A piece went eight metres to the west because the card of the map moves what is looked at, and the lines of metres were drawn from the middle of the screen. A tree that was next to it said so. Measure from something whose place is known.
 - **Shade baked in the corners is for small faces.** A plaster wall is one face, its corners are its darkest points, and all of it came out brown. Big faces take a fifth of the shade that small ones do.
+- **One good face, and not ten recipes.** Borja had a head measured on his portrait, and everybody else had one of the four simpler recipes that came before it. Next to him they looked like toys. Now there is one skull, and a list of what is different in each person: a jaw, a nose, a haircut, the years. A new neighbour is twenty lines, and none of them is worse than the first one.
+- **What a hand holds is asked to the arm.** The rod of who welds ended a palm lower than its spark. Now his feet and his arm are worked out from where the iron is, and not the other way round.
 
 ## Film
 

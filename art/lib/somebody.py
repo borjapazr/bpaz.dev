@@ -157,7 +157,9 @@ def back_of_hair(colour) -> bpy.types.Object:
     return finish(to_mesh("hair", hair, low, high, 0.006, 700), colour)
 
 
-def arm(side: int, upper=SKIN, lower=SKIN, thick: float = 0.0, band=None) -> list[bpy.types.Object]:
+def arm(
+    side: int, upper=SKIN, lower=SKIN, thick: float = 0.0, band=None, hand=SKIN
+) -> list[bpy.types.Object]:
     """Its three parts: upper arm, forearm and hand. The first two may be in a sleeve."""
     name = "left" if side > 0 else "right"
     x = side * SHOULDER[0]
@@ -187,7 +189,7 @@ def arm(side: int, upper=SKIN, lower=SKIN, thick: float = 0.0, band=None) -> lis
 
     low, high = (min(x, 0) - 0.07, -0.07, 0.2), (max(x, 0) + 0.07, 0.07, 0.67)
     limb = finish(to_mesh("lower", to_wrist, low, high, 0.006, 260), lower)
-    hand = finish(to_mesh("fingers", fingers, low, high, 0.005, 640), SKIN)
+    palm = finish(to_mesh("fingers", fingers, low, high, 0.005, 640), hand)
     lower_arm = [limb]
     if band is not None and side < 0:
         # On the right wrist, to dry the forehead
@@ -199,7 +201,7 @@ def arm(side: int, upper=SKIN, lower=SKIN, thick: float = 0.0, band=None) -> lis
             [finish(to_mesh("upper", to_elbow, low, high, 0.007, 420), upper)],
         ),
         together(f"move_forearm-{name}", (x, 0, ELBOW[2]), lower_arm),
-        together(f"move_fingers-{name}", (x, 0, ELBOW[2]), [hand]),
+        together(f"move_fingers-{name}", (x, 0, ELBOW[2]), [palm]),
     ]
 
 
