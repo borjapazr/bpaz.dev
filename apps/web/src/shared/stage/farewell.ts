@@ -63,4 +63,13 @@ export const farewell = {
     loose = [];
     return taken;
   },
+  /** Whoever took them goes away. React mounts twice while working, and then the second one wants them. */
+  leave(letters: readonly LooseLetter[]): void {
+    loose = letters;
+    queueMicrotask(() => {
+      if (loose !== letters) return;
+      for (const { element } of letters) element.remove();
+      loose = [];
+    });
+  },
 };

@@ -128,9 +128,15 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     Object.assign(cursor, { x: event.clientX, y: event.clientY, at: performance.now() });
   };
   const measure = (): void => {
-    paper = resize(lines, linePaper, lightPainter);
     page = readPage();
+    if (isAsBig(lines, paper)) return;
+    // A canvas with a new size is empty, and this comes after the turn of the drawing: without one more
+    // turn there would be a frame with nothing on the paper
+    paper = resize(lines, linePaper, lightPainter);
     drawn = null;
+    if (frame === 0) return;
+    cancelAnimationFrame(frame);
+    tick(performance.now());
   };
   const repaint = (): void => {
     paper = { ...paper, ink: inkColour() };
@@ -166,6 +172,12 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   };
 }
 
+const densityNow = () => Math.min(2, devicePixelRatio || 1);
+
+function isAsBig(lines: HTMLCanvasElement, { width, height, density }: LinePaper): boolean {
+  return lines.clientWidth === width && lines.clientHeight === height && densityNow() === density;
+}
+
 function resize(
   lines: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
@@ -173,7 +185,7 @@ function resize(
 ): LinePaper {
   const width = lines.clientWidth;
   const height = lines.clientHeight;
-  const density = Math.min(2, devicePixelRatio || 1);
+  const density = densityNow();
   lines.width = Math.round(width * density);
   lines.height = Math.round(height * density);
   light?.resize(width, height, density);

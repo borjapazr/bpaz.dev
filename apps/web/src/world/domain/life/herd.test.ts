@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cowAt, herd, neckTowards } from './herd.ts';
+import { cowAt, cowOnItsWay, cowsInTheWay, herd, neckTowards } from './herd.ts';
 
 const minute = Array.from({ length: 60 * 30 }, (_, frame) => frame / 30);
 
@@ -35,4 +35,14 @@ describe('cows that are alive (LIF-04)', () => {
     expect(neckTowards(cow, { x: 5, z: 5 })).toBeCloseTo(Math.PI / 4);
     expect(neckTowards(cow, { x: -5, z: -1 })).toBe(-1);
   });
+});
+
+it('a car waits for every cow that is crossing, and not only for the one in the middle', () => {
+  expect(cowsInTheWay(0)).toEqual([]);
+  const there = cowsInTheWay(1);
+  for (const [index, cow] of herd.entries()) {
+    const goal = cowOnItsWay(cow, index, 1);
+    if (goal.x === cow.x) continue;
+    expect(there.some(({ x, z }) => Math.hypot(x - goal.x, z - goal.z) < 0.45)).toBe(true);
+  }
 });

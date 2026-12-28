@@ -14,6 +14,8 @@ const stepsPerSecond = 60;
 export interface Sky {
   readonly hour?: number;
   readonly weather?: 'clear' | 'rain' | 'fog' | 'storm';
+  /** From one new moon, 0, to the next, 1. */
+  readonly moon?: number;
 }
 
 /** What the page has while it is on the set. The camera is of `scene/film-set.ts`, and the clock is ours. */
@@ -351,16 +353,46 @@ export async function openSet({ site, size, framesPerSecond, density }: FilmSetO
         }
         // What is asked for never goes out of the page
         const wide = Math.min(1, part.wide);
-        const [across, down] = [wide * width, wide * width * (size.height / size.width)];
-        const clip = {
-          x: Math.min(width - across, Math.max(0, part.x * width - across / 2)),
-          y: Math.min(height - down, Math.max(0, part.y * height - down / 2)),
-          width: across,
-          height: down,
+        const high = (wide * width * (size.height / size.width)) / height;
+        const left = Math.min(1 - wide, Math.max(0, part.x - wide / 2));
+        const top = Math.min(1 - high, Math.max(0, part.y - high / 2));
+        // Asked for a part of it, the browser goes by whole pixels of the page, and the picture trembles.
+        // So the whole page is taken, and it is cut by quarters of a pixel of the film
+        const fine = 2;
+        const [across, down] = [size.width * density * fine, size.height * density * fine];
+        const [allAcross, allDown] = [Math.round(across / wide), Math.round(down / high)];
+        const whole = await page.screenshot({ type: 'jpeg', quality: 100 });
+        const around = await sharp(whole).metadata();
+        // Only what is going to be seen is made bigger, with a bit more on each side
+        const [real, tall] = [around.width / allAcross, around.height / allDown];
+        const from = {
+          left: Math.max(0, Math.floor(left * around.width) - 4),
+          top: Math.max(0, Math.floor(top * around.height) - 4),
         };
-        const picture = await page.screenshot({ type: 'png', clip });
-        await sharp(picture)
-          .resize(size.width * density, size.height * density, { fit: 'fill' })
+        const taken = {
+          width: Math.min(around.width - from.left, Math.ceil(wide * around.width) + 8),
+          height: Math.min(around.height - from.top, Math.ceil(high * around.height) + 8),
+        };
+        const bigger = await sharp(whole)
+          .extract({ ...from, ...taken })
+          .resize(Math.round(taken.width / real), Math.round(taken.height / tall), { fit: 'fill' })
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const { width: most, height: highest, channels } = bigger.info;
+        const cut = await sharp(bigger.data, { raw: { width: most, height: highest, channels } })
+          .extract({
+            left: Math.max(
+              0,
+              Math.min(most - across, Math.round(left * allAcross - from.left / real)),
+            ),
+            top: Math.max(0, Math.min(highest - down, Math.round(top * allDown - from.top / tall))),
+            width: across,
+            height: down,
+          })
+          .raw()
+          .toBuffer();
+        await sharp(cut, { raw: { width: across, height: down, channels } })
+          .resize(across / fine, down / fine)
           .jpeg({ quality: 95 })
           .toFile(file);
       },

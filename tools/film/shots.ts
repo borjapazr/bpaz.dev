@@ -1,8 +1,23 @@
-import { cameraPosition } from '../../apps/web/src/world/domain/camera.ts';
+import { cameraPosition, type Point3 } from '../../apps/web/src/world/domain/camera.ts';
+import {
+  daylightOf,
+  galicianTime,
+  lightAt,
+  moonAt,
+} from '../../apps/web/src/world/domain/hours.ts';
 import { ballAt, meadow } from '../../apps/web/src/world/domain/life/game.ts';
-import { bikeAt } from '../../apps/web/src/world/domain/life/ride.ts';
+import { rideShot } from '../../apps/web/src/world/domain/life/ride-shots.ts';
+import {
+  bikeAt,
+  farewell,
+  goodbye,
+  guestPlace,
+  looksBack,
+  marks,
+  secondOf,
+} from '../../apps/web/src/world/domain/life/ride.ts';
 import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedboat.ts';
-import { arcAt } from '../../apps/web/src/world/domain/life/welder.ts';
+import { arcIn } from '../../apps/web/src/world/domain/life/welder.ts';
 import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
 import { type Asking, askJen } from './jen.ts';
 import type { Key, Place } from './rig.ts';
@@ -21,6 +36,8 @@ const world = (query = '') => `/es/world${query && `?${query}`}`;
 const day = { day: summer, theme: 'light' } as const satisfies Opening;
 const woods = { day: autumn, theme: 'light' } as const satisfies Opening;
 const night = { day: summer, theme: 'dark' } as const satisfies Opening;
+/** In July there is still light at that hour, and the moon needs a black sky. */
+const longNight = { day: autumn, theme: 'dark' } as const satisfies Opening;
 
 const key = (at: number, eye: Place, look: Place, fov?: number, roll?: number): Key => ({
   at,
@@ -39,9 +56,9 @@ function from(view: CameraView, at: number, fov = 30): Key {
 type Weather = 'clear' | 'rain' | 'fog' | 'storm';
 /** Sets the hour, lets the sky get there and looks at the place, so that whoever lives there comes. */
 const at =
-  (hour: number, look: Place, seconds = 3, weather: Weather = 'clear') =>
+  (hour: number, look: Place, seconds = 3, weather: Weather = 'clear', moon?: number) =>
   async (film: FilmPage): Promise<void> => {
-    await film.sky({ hour, weather });
+    await film.sky({ hour, weather, ...(moon === undefined ? {} : { moon }) });
     await film.look({
       x: look[0],
       y: look[1],
@@ -100,7 +117,7 @@ const takeTheBoat = (seconds: number) => async (film: FilmPage) => {
 /** Waits until who welds begins a stretch that lasts for the whole shot. */
 async function untilHeWelds(film: FilmPage, seconds: number): Promise<void> {
   const isWelding = (now: number) =>
-    Array.from({ length: 12 }, (_, index) => arcAt(now + (index / 11) * seconds)).every(
+    Array.from({ length: 12 }, (_, index) => arcIn(now + (index / 11) * seconds)).every(
       (power) => power > 0.2,
     );
   for (let tries = 0; tries < 400; tries++) {
@@ -143,14 +160,58 @@ const playing = (seconds: number) => async (film: FilmPage) => {
   await film.wait(seconds);
 };
 
-/** Next to the four bikes, in the air. */
-const flightKeys = (starts: number, seconds: number, aside: Place, fov: number) =>
-  Array.from({ length: 10 }, (_, index) => {
-    const now = (index / 9) * seconds;
-    const [first, last] = [bikeAt(starts + now, 0), bikeAt(starts + now, 3)];
-    const middle: Place = [(first.x + last.x) / 2, (first.y + last.y) / 2, (first.z + last.z) / 2];
-    const eye: Place = [middle[0] + aside[0], middle[1] + aside[1], middle[2] + aside[2]];
-    return key(now, eye, [middle[0], middle[1] + 0.4, middle[2]], fov);
+/**
+ * The four bikes at a second of their story. Their riders take a moment to come out of the hut, so the clock
+ * starts when they take off, and the last bit is by eye.
+ */
+const riding =
+  (seconds: number, who: 'bikes:0' | 'guest' = 'bikes:0') =>
+  async (film: FilmPage) => {
+    await at(22.6, [-22.4, 5, 20.8], 3, 'clear', 0.5)(film);
+    await film.press(-23.35, 4.5, 20.25);
+    const waitFor = (name: string, wanted: Point3, near: number) =>
+      until(
+        film,
+        [name],
+        ([x, y, z]) => Math.hypot(x - wanted.x, y - wanted.y, z - wanted.z) < near,
+        0.03,
+      );
+    const first = Math.min(seconds, secondOf(marks.takesOff) - 0.1);
+    await waitFor('bikes:0', bikeAt(first, 0), 0.35);
+    if (seconds - first < 1) return;
+    await film.wait(seconds - first - 0.8);
+    await (who === 'guest'
+      ? waitFor(who, guestPlace(seconds), 0.2)
+      : waitFor(who, bikeAt(seconds, 0), 0.35));
+  };
+
+/** From so far that they are as big as the moon behind them. */
+function acrossTheMoon(seconds: number): Key[] {
+  const { day: date, offset } = galicianTime(new Date(autumn));
+  const { nightCourse } = lightAt(22.6, daylightOf(date, offset));
+  const moon = moonAt(nightCourse);
+  const { view, zoom } = rideShot(secondOf(marks.moon), { isTall: false, moon }) ?? {};
+  if (!view || !zoom) throw new Error('There is no moon');
+  const eye = cameraPosition(view);
+  const fov = (2 * Math.atan(Math.tan(Math.PI / 12) / zoom) * 180) / Math.PI;
+  const still = (now: number, closer: number) =>
+    key(now, [eye.x, eye.y, eye.z], [view.x, view.y + 0.2, view.z], fov * closer);
+  return [still(0, 1.6), still(seconds, 1.45)];
+}
+
+/** With who goes up in the light, and looks back. */
+const goingHome = (seconds: number): Key[] =>
+  [0, 0.5, 1].map((part) => {
+    const now = part * seconds;
+    const { x, y, z } = guestPlace(farewell + goodbye.rises + 0.65 + now);
+    const away = 1.9 + part * 0.5;
+    return key(
+      now,
+      [x + Math.sin(looksBack) * away, y + 0.12, z + Math.cos(looksBack) * away],
+      [x, y + 0.24, z],
+      46,
+      0.02 - part * 0.04,
+    );
   });
 
 /** Slower between two seconds, and softly. */
@@ -200,70 +261,54 @@ const phone = { day: summer, theme: 'light', phone: true } as const satisfies Op
 /** One, silence: a page of paper, a pencil and a light. */
 const cold: readonly Shot[] = [
   {
-    name: 'pen',
-    seconds: 3,
+    // One take, as if somebody were there: a pencil, a light that looks for something, a hand that presses,
+    // and the country. The lighthouse lights up on the last beat, and with it everything else
+    name: 'opening',
+    seconds: 10,
+    dark: 0.5,
     path: '/es',
     opening: home,
     prepare: hideSkip,
+    async act(film, seconds, isMoment) {
+      if (seconds > 3 && seconds < 5.4) {
+        await point(film, seconds, [
+          [3, 0.86, 0.3],
+          [4.1, 0.84, 0.72],
+          [5, 0.125, 0.835],
+          [5.4, 0.125, 0.835],
+        ]);
+      }
+      if (!isMoment(5.3)) return;
+      await film.page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
+      // Its pieces come by the real clock, and the one of the film waits for them. What the browser moves by
+      // itself from one page to the next has to wait too, or it is over before the next frame
+      for (let tries = 0; tries < 60; tries++) {
+        // eslint-disable-next-line no-await-in-loop
+        await film.page.evaluate(() => {
+          window.filmClock.step(0);
+        });
+        // eslint-disable-next-line no-await-in-loop
+        await film.page.waitForTimeout(100);
+      }
+    },
+    pace: (seconds) => (seconds < 5.5 ? 1 : 1.62),
     page: [
-      { at: 0, x: 0.2, y: 0.22, wide: 0.36 },
-      { at: 3, x: 0.28, y: 0.31, wide: 0.56 },
+      // The name, whole. Then the page that it is on: nothing is cut in half and left there
+      { at: 0, x: 0.215, y: 0.215, wide: 0.42 },
+      { at: 0.9, x: 0.22, y: 0.215, wide: 0.43 },
+      { at: 3, x: 0.5, y: 0.5, wide: 1 },
+      { at: 5.3, x: 0.47, y: 0.54, wide: 0.94 },
+      { at: 5.95, x: 0.5, y: 0.5, wide: 1 },
+      { at: 10, x: 0.5, y: 0.5, wide: 0.93 },
     ],
     tall: {
+      seconds: 3,
+      dark: 0,
       page: [
         { at: 0, x: 0.5, y: 0.2, wide: 0.9 },
         { at: 3, x: 0.5, y: 0.3, wide: 1 },
       ],
     },
-  },
-  {
-    name: 'light',
-    seconds: 2,
-    path: '/es',
-    opening: home,
-    async prepare(film) {
-      await hideSkip(film);
-      await film.wait(3.4);
-    },
-    act: (film, seconds) =>
-      point(film, seconds, [
-        [0, 0.86, 0.72],
-        [2.2, 0.74, 0.32],
-      ]),
-    page: [
-      { at: 0, x: 0.76, y: 0.6, wide: 0.46 },
-      { at: 2, x: 0.7, y: 0.46, wide: 0.58 },
-    ],
-  },
-  {
-    // The lighthouse lights up on the last beat, and with it everything else
-    name: 'enter',
-    seconds: 5,
-    dark: 0.5,
-    path: '/es',
-    opening: home,
-    async prepare(film) {
-      await hideSkip(film);
-      await film.wait(5);
-      await point(film, 1, [
-        [0, 0.125, 0.835],
-        [1, 0.125, 0.835],
-      ]);
-      await film.wait(0.4);
-    },
-    async act({ page }, _seconds, isMoment) {
-      if (isMoment(0.3)) {
-        await page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
-      }
-    },
-    pace: (seconds) => (seconds < 0.5 ? 1 : 1.62),
-    page: [
-      // The page is still when the first piece lands
-      { at: 0, x: 0.3, y: 0.64, wide: 0.6 },
-      { at: 0.3, x: 0.31, y: 0.63, wide: 0.62 },
-      { at: 0.95, x: 0.5, y: 0.5, wide: 1 },
-      { at: 5, x: 0.5, y: 0.5, wide: 0.93 },
-    ],
   },
 ];
 
@@ -420,23 +465,26 @@ const country: readonly Shot[] = [
     tall: { calm: 0.5, shutter: 1 },
   },
   {
-    name: 'bus',
+    // Whose world it is
+    name: 'hello',
     seconds: 1,
     path: world('moment=midday&weather=clear'),
-    opening: woods,
-    prepare: at(12, [44, 5, -8]),
-    shutter: 1,
-    async rig(film) {
-      const who = await until(film, ['bus'], ([x, , z]) => x > 40 && x < 60 && z < -5);
-      return {
-        on: { who, ahead: 'east', soft: 0.1 },
-        shake: 0.6,
-        keys: [
-          key(0, [2.9, 0.22, 1.15], [-1, 0.75, 0], 66, 0.07),
-          key(1, [2.5, 0.3, 1.5], [-0.4, 0.75, 0], 66, 0.02),
-        ],
-      };
+    opening: day,
+    async prepare(film) {
+      await at(18.9, [36.6, 5, 0.1])(film);
+      await film.standAt([36, 5.4, 4]);
+      await film.wait(1.3);
     },
+    shutter: 1,
+    rig: {
+      whip: [0, 0.7],
+      shake: 0.4,
+      keys: [
+        key(0, [35.5, 4.78, 1.9], [36.62, 5.5, 0.1], 48, -0.05),
+        key(1, [35.75, 4.85, 1.5], [36.62, 5.58, 0.1], 42, 0.02),
+      ],
+    },
+    tall: {},
   },
   {
     name: 'cathedral',
@@ -528,8 +576,9 @@ const people: readonly Shot[] = [
     rig: {
       shake: 0.5,
       keys: [
-        key(0, [36.4, 5.3, -20.2], [39.1, 5.75, -24], 50, -0.03),
-        key(1, [37.5, 5.4, -21.1], [39.4, 5.8, -24], 48, 0.01),
+        key(0, [36.7, 5.3, -20.3], [39.1, 5.75, -24], 50, -0.03),
+        // Round to the side where both are seen, who cuts and who waits
+        key(1, [35.9, 5.4, -21.7], [39.7, 5.8, -23.9], 44, 0.01),
       ],
     },
     tall: {},
@@ -581,7 +630,8 @@ const people: readonly Shot[] = [
     pace: () => 0.6,
     shutter: 1,
     async rig(film) {
-      // Until she is in the middle of her lap
+      // Until she is in the middle of her lap, with the brothers at their game behind
+      await film.brothers('game');
       await until(film, ['copita'], ([x, , z]) => x < 34.6 && z < -2);
       return {
         on: { who: 'copita', ahead: 'south', soft: 0.06 },
@@ -935,45 +985,37 @@ const dark: readonly Shot[] = [
     tall: { calm: 0.7, pace: () => 0.5 },
   },
   {
-    name: 'storm',
+    // Cows. Here there are always cows
+    name: 'over-the-cows',
     seconds: 1,
-    path: world('moment=night&weather=storm'),
-    opening: night,
-    prepare: at(22.6, [-55, 8, 9], 4, 'storm'),
+    path: world('secret=bikes'),
+    opening: longNight,
+    prepare: riding(secondOf(marks.takesOff) - 0.1),
     shutter: 1,
     rig: {
-      shake: 1.2,
+      shake: 0.5,
       keys: [
-        key(0, [-69, 1.5, 17], [-55, 8.4, 9], 56, 0.08),
-        key(1, [-67.6, 1.2, 16.2], [-55, 8.6, 9], 54, -0.07),
-      ],
-    },
-  },
-  {
-    name: 'saucer',
-    seconds: 1,
-    path: world('secret=saucer'),
-    opening: night,
-    prepare: at(23.3, [64, 6, 1], 8.2),
-    rig: {
-      shake: 0.8,
-      keys: [
-        key(0, [61.6, 4.95, -4], [64.3, 8.2, 0.9], 66, 0.05),
-        key(1, [62, 5, -3.6], [64.3, 8.8, 0.9], 66, -0.03),
+        key(0, [-16.9, 3.3, 3.6], [-14.3, 4.1, 7.4], 62, 0.05),
+        key(1, [-16.9, 3.3, 3.4], [-13.9, 6.1, 4.6], 62, -0.04),
       ],
     },
   },
   {
     name: 'bikes',
-    seconds: 2.5,
+    seconds: 2,
     path: world('secret=bikes'),
-    opening: night,
-    async prepare(film) {
-      await at(22, [-22.4, 5, 20.8])(film);
-      await film.press(-22.5, 4.6, 20.8);
-      await film.wait(14.5);
-    },
-    rig: { shake: 0.4, keys: flightKeys(14.5, 2.5, [5.4, -0.7, 5], 48) },
+    opening: longNight,
+    prepare: riding(secondOf(marks.moon) - 0.75),
+    rig: { keys: acrossTheMoon(2) },
+    tall: {},
+  },
+  {
+    name: 'goodbye',
+    seconds: 1.5,
+    path: world('secret=bikes'),
+    opening: longNight,
+    prepare: riding(farewell + goodbye.rises + 0.65, 'guest'),
+    rig: { shake: 0.2, keys: goingHome(1.5) },
     tall: {},
   },
 ];
@@ -1126,7 +1168,7 @@ const secrets: readonly Shot[] = [
   },
 ];
 
-/** Seven, the whole of it. And a hat. */
+/** Seven, the whole of it. And whose it is. */
 const last: readonly Shot[] = [
   {
     name: 'end',
@@ -1143,16 +1185,21 @@ const last: readonly Shot[] = [
     tall: {},
   },
   {
-    name: 'hat',
+    // The one who has built it, and the one who does not let him alone
+    name: 'him',
     seconds: 2,
-    path: world('secret=torc'),
+    path: world('moment=sunset&weather=clear'),
     opening: day,
-    prepare: takeTheTorc(12),
+    async prepare(film) {
+      await at(21, [36.6, 5, 0.1])(film);
+      await film.standAt([36.1, 5.4, 4]);
+      await film.wait(0.7);
+    },
     rig: {
-      shake: 0.3,
+      shake: 0.2,
       keys: [
-        key(0, [-22.6, 4.85, 19.6], [-24.4, 4.55, 18.2], 50, 0.02),
-        key(2, [-22.75, 4.8, 19.4], [-24.4, 4.7, 18.2], 48, -0.01),
+        key(0, [35.7, 5.35, 2.9], [36.75, 5.42, 0.1], 38, 0.01),
+        key(2, [35.85, 5.4, 2.45], [36.72, 5.5, 0.1], 36, -0.01),
       ],
     },
     tall: {},

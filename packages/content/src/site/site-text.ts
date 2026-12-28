@@ -107,6 +107,13 @@ export interface SiteText {
     readonly askJenText: readonly string[];
     readonly climb: string;
   };
+  readonly trailer: {
+    readonly title: string;
+    readonly text: string;
+    readonly play: string;
+    /** What is seen in it, for who cannot see it. */
+    readonly shows: string;
+  };
   readonly writing: {
     readonly title: string;
     readonly lead: string;

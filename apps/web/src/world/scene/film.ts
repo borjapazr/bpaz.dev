@@ -1,6 +1,7 @@
 import type { CameraView } from '@bpaz/map-data';
 
 import { flyBetween } from '../domain/camera.ts';
+import type { Daylight } from '../domain/hours.ts';
 import type { Screen, Shot } from '../domain/life/ride-shots.ts';
 import type { Hours } from './hours.ts';
 import type { Helm } from './steer.ts';
@@ -24,14 +25,15 @@ export interface Cinema {
 
 interface Options {
   readonly helm: Pick<Helm, 'view' | 'flyTo'>;
-  readonly hours: Pick<Hours, 'choice' | 'choose' | 'mood'>;
+  readonly hours: Pick<Hours, 'choice' | 'choose' | 'daylight' | 'mood'>;
   readonly isTall: () => boolean;
 }
 
 /** Seconds from where the visitor was to the first shot. After it there are cuts, as in the cinema. */
 const goesIn = 1.8;
-/** A night with a full moon, before midnight: the moon is low then. */
-const night = { hour: 22.6, weather: 'clear', moon: 0.5 } as const;
+/** A night with a full moon, before midnight: the moon is low then. In July one has to wait for it. */
+const nightOf = ({ sets }: Daylight) =>
+  ({ hour: Math.max(22.6, sets + 1.3), weather: 'clear', moon: 0.5 }) as const;
 
 /** Shows the scenes of the map: it brings the night, moves the camera and leaves everything as it was. */
 export function createCinema({ helm, hours, isTall }: Options): Cinema {
@@ -58,7 +60,7 @@ export function createCinema({ helm, hours, isTall }: Options): Cinema {
       if (!film) {
         from = helm.view;
         before = hours.choice;
-        hours.choose(night);
+        hours.choose(nightOf(hours.daylight));
         asked = hours.choice;
       }
       since = 0;

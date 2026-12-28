@@ -256,7 +256,7 @@ export function WorldPage({
     void enter();
     return () => {
       left = true;
-      putAwayLetters();
+      farewell.leave(letters);
       world.current?.stop();
       world.current = null;
       delete dataset['entrance'];

@@ -211,10 +211,12 @@ export function createBikes(
   for (const index of parkedBikes.keys()) {
     frame.setColorAt(index, paint.set(frames[index % frames.length] ?? '#fff'));
   }
+  machine.name = 'bikes';
   const machines = [machine, frame, wheels, cranks];
   /** Of who rides: it says how much light falls on them. */
   const alive = createSkin();
   const passenger = createPassenger(file);
+  passenger.guest.name = 'guest';
   const visitor = createSaucer(saucerFile);
   const { saucer, pool } = visitor;
   const magpie = createMagpie(file);

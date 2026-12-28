@@ -58,7 +58,7 @@ interface Part {
 /** What happens in the picture, said to whoever plays. */
 const parts: readonly Part[] = [
   {
-    from: 'pen',
+    from: 'opening',
     text: '[Intro] {one palm muted guitar, alone and close} {a pulse joins, it builds} {everything stops for one breath at the very end}',
     styles: ['sparse', 'intimate', 'anticipation', 'no drums'],
   },
