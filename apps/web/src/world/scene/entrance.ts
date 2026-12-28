@@ -1,16 +1,13 @@
 import type { CameraView } from '@bpaz/map-data';
 import {
-  CustomBlending,
   DataTexture,
   type Group,
   LinearFilter,
-  OneFactor,
   type PerspectiveCamera,
   type Scene,
   Sprite,
   SpriteMaterial,
   Vector3,
-  ZeroFactor,
 } from 'three';
 
 import { cameraPosition } from '../domain/camera.ts';
@@ -35,6 +32,7 @@ import { createTimeMap } from '../domain/entrance/time-map.ts';
 import { createClock, lightReach, moments, smoothstep } from '../domain/entrance/timeline.ts';
 import type { LayerFile } from '../layers.ts';
 import { forgetTimes, timeLayer } from './land-pieces.ts';
+import { lightOverPage } from './light-over-page.ts';
 import { finished, reveal } from './reveal.ts';
 
 /** The lamp of the lighthouse. */
@@ -68,6 +66,8 @@ export interface Entrance {
   readonly isOver: boolean;
   /** The lighthouse is on, and its light brings the hour that it really is. */
   readonly isLit: boolean;
+  /** How much of its light the lighthouse gives, from none to all. */
+  readonly lamp: number;
   prepare(layer: Group): void;
   /** Moves everything on and leaves the camera where it has to be. */
   advance(elapsed: number): void;
@@ -94,12 +94,7 @@ function createGlow(): Sprite {
     new SpriteMaterial({
       map: picture,
       depthTest: false,
-      // Light is added to whatever is behind, also to the page, where the canvas is empty
-      blending: CustomBlending,
-      blendSrc: OneFactor,
-      blendDst: OneFactor,
-      blendSrcAlpha: ZeroFactor,
-      blendDstAlpha: OneFactor,
+      ...lightOverPage,
     }),
   );
   glow.position.set(lantern.x, lantern.y, lantern.z);
@@ -210,6 +205,9 @@ export function createEntrance({
     },
     get isLit() {
       return clock.now >= moments.ignite;
+    },
+    get lamp() {
+      return smoothstep(moments.ignite, moments.ignite + 1.4, clock.now);
     },
     prepare(layer) {
       timeLayer(layer, map);

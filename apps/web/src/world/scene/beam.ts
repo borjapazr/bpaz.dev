@@ -1,5 +1,6 @@
-import { AdditiveBlending, ConeGeometry, DoubleSide, Mesh, ShaderMaterial } from 'three';
+import { ConeGeometry, DoubleSide, Mesh, ShaderMaterial } from 'three';
 
+import { lightOverPage } from './light-over-page.ts';
 import type { Mood } from './moods.ts';
 
 const lantern = { x: -54.6, y: 11.48, z: 8.9 } as const;
@@ -12,9 +13,11 @@ const turn = 17;
 export function createBeam(): {
   readonly mesh: Mesh;
   paint(mood: Mood): void;
-  move(seconds: number): void;
+  /** `lamp` is how much of its light it gives: while the map is being built, none until it is lit. */
+  move(seconds: number, lamp: number): void;
 } {
   const uniforms = { power: { value: 0 } };
+  let ofTheNight = 0;
   const mesh = new Mesh(
     new ConeGeometry(Math.tan(opening) * length, length, 40, 1, true)
       .translate(0, -length / 2, 0)
@@ -24,7 +27,7 @@ export function createBeam(): {
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
-      blending: AdditiveBlending,
+      ...lightOverPage,
       vertexShader: `varying float along; varying vec3 face; varying vec3 eye;
       void main() {
         along = uv.y;
@@ -49,10 +52,11 @@ export function createBeam(): {
   return {
     mesh,
     paint({ night, rain }) {
-      uniforms.power.value = night * (0.34 + rain * 0.2);
-      mesh.visible = night > 0.05;
+      ofTheNight = night > 0.05 ? night * (0.34 + rain * 0.2) : 0;
     },
-    move(seconds) {
+    move(seconds, lamp) {
+      uniforms.power.value = ofTheNight * lamp;
+      mesh.visible = uniforms.power.value > 0;
       mesh.rotation.y = (seconds / turn) * Math.PI * 2;
     },
   };
