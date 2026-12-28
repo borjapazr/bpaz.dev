@@ -17,9 +17,12 @@ export interface Hearing {
   stop(): void;
 }
 
+/** What a browser takes for somebody being there. Moving the mouse is not enough. */
+const presses = ['pointerup', 'touchend', 'keydown'] as const;
+
 /**
- * Turns the sound on. It has to be called inside a press, or the browser says no. The code of the
- * sound travels now, and only for whoever wants to hear it.
+ * Turns the sound on. No browser lets a page sound before somebody presses something, so until then it
+ * waits. The code of the sound travels when it can be heard, and only for whoever wants to.
  */
 export function startHearing(
   where: () => {
@@ -29,13 +32,27 @@ export function startHearing(
   },
 ): Hearing {
   const context = new AudioContext();
-  void context.resume();
   let sound: Sound | null = null;
   let stopped = false;
-  void (async () => {
+  const wake = () => {
+    void context.resume();
+  };
+  const stopWaiting = () => {
+    for (const press of presses) document.removeEventListener(press, wake, true);
+  };
+  async function load() {
     const { createSound } = await import('../sound/create-sound.ts');
     if (!stopped) sound = createSound(context);
-  })();
+  }
+  function begin() {
+    if (context.state !== 'running') return;
+    context.removeEventListener('statechange', begin);
+    stopWaiting();
+    void load();
+  }
+  context.addEventListener('statechange', begin);
+  for (const press of presses) document.addEventListener(press, wake, true);
+  wake();
   const timer = setInterval(() => {
     const { listener, now, score } = where();
     sound?.listen(listener, now);
@@ -52,6 +69,7 @@ export function startHearing(
     stop() {
       stopped = true;
       clearInterval(timer);
+      stopWaiting();
       document.removeEventListener('visibilitychange', rest);
       if (sound) sound.stop();
       else void context.close();

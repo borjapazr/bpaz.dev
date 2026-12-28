@@ -1,6 +1,6 @@
 # 0022. The sound of the map is made on the spot
 
-**Status:** Accepted, and under it [0023](0023-recordings-over-the-sound-made-on-the-spot.md) · **Date:** 27 December 2026
+**Status:** Accepted, and under it [0023](0023-recordings-over-the-sound-made-on-the-spot.md) · **Date:** 27 December 2026 · **Changed on 28 December:** it is no longer quiet at first (`SND-02`)
 
 ## Context
 

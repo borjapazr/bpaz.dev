@@ -161,11 +161,6 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
     await page.getByRole('button', { name: 'Vista general' }).click();
     await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
   });
-  await test.step('it is silent until somebody asks for the sound (SND-02)', async () => {
-    await page.getByRole('button', { name: 'Poner el sonido' }).click();
-    await page.getByRole('button', { name: 'Quitar el sonido' }).click();
-    await expect(page.getByRole('button', { name: 'Poner el sonido' })).toBeVisible();
-  });
   await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
     const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
     await clock.click();
@@ -176,6 +171,24 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/es\/world$/);
   });
+});
+
+test('the map has its sound on, and whoever turns it off is not asked again (SND-02)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/es/world');
+  const turnOff = page.getByRole('button', { name: 'Quitar el sonido' });
+  const turnOn = page.getByRole('button', { name: 'Poner el sonido' });
+  await expect(async () => {
+    await turnOff.click({ timeout: 2000 });
+    await expect(turnOn).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await page.reload();
+  await expect(turnOn).toBeVisible();
+  await turnOn.click();
+  await page.reload();
+  await expect(turnOff).toBeVisible();
 });
 
 test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-06)', async ({
@@ -226,7 +239,10 @@ test('each place leaves its stamp on the credential, and stays there', async ({ 
   await page.getByRole('link', { name: 'Sello: Santiago' }).click();
   await expect(page).toHaveURL(/\/es\/world\/santiago$/);
   await page.goto('/gl/world');
-  await expect(page.locator('summary', { hasText: /A credencial\s*1 de/ })).toBeVisible();
+  // With no graphics card the page does not answer while the map gets ready
+  await expect(page.locator('summary', { hasText: /A credencial\s*1 de/ })).toBeVisible({
+    timeout: 60_000,
+  });
 });
 
 test('a terminal gets the profile and a browser its language (WEB-16)', async ({ request }) => {
@@ -310,8 +326,6 @@ test('the conversation goes down with what Jen writes, unless somebody goes up t
   await expect.poll(gone).toBeGreaterThan(120);
   await expect.poll(left).toBeLessThan(60);
   // Somebody wants to read the beginning again, while she goes on
-  await talk.hover();
-  await talk.dispatchEvent('wheel', { deltaY: -400 });
   await talk.evaluate((box) => {
     box.scrollTop = 0;
   });

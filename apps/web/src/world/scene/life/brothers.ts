@@ -68,6 +68,8 @@ interface Options {
 }
 
 export interface Brothers extends Moving {
+  /** They have their swords out. */
+  readonly areFencing: boolean;
   readonly toys: readonly Toy[];
   /** Somebody has come only to see this. Null when they have gone. */
   summon(who: BrotherSecret | null): void;
@@ -443,6 +445,9 @@ export function createBrothers(
     else onFound('mauro', sayingOf[plan]);
   };
   return {
+    get areFencing() {
+      return plan === 'duel' && !isRunningHome;
+    },
     objects: everything,
     toys: [
       toyWhile(

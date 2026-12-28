@@ -57,6 +57,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
   /** Mauro, who is not always there. */
   bringBrothers(isStill: boolean): Promise<Moving>;
+  /** The swords are out: there is something else to hear. */
+  readonly areFencing: boolean;
   /** What they do from now on, for whoever makes a film. */
   askBrothers(plan: Plan): void;
   /** What some films left on the map. */
@@ -222,6 +224,9 @@ export function createSecrets({
       toys.add(...brothers.toys);
       tellThem();
       return brothers;
+    },
+    get areFencing() {
+      return brothers?.areFencing ?? false;
     },
     askBrothers(plan) {
       brothers?.begin(plan);

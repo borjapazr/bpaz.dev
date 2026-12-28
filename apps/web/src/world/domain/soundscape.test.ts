@@ -1,10 +1,11 @@
 import { type PlaceId, placeIds } from '@bpaz/contracts';
-import { placesOnMap } from '@bpaz/map-data';
+import { type CameraView, placesOnMap, secretViews } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
 import { cameraPosition } from './camera.ts';
 import {
   earOf,
+  hearOnce,
   type Listener,
   listenFrom,
   type SoundId,
@@ -20,10 +21,12 @@ const calmDay: SoundOfNow = {
   festival: null,
   band: false,
   arc: 0,
+  duel: false,
 };
 const facingNorth = { right: { x: 1, z: 0 } };
 const lighthouse: Listener = { x: -50, y: 9, z: 20, ...facingNorth };
 const square: Listener = { x: 38, y: 7, z: 6, ...facingNorth };
+const earFrom = (view: CameraView) => earOf(cameraPosition(view), view);
 const loudest = (listener: Listener, now: SoundOfNow) => {
   const heard = listenFrom(listener, now);
   return soundIds.toSorted((one, other) => heard[other].volume - heard[one].volume)[0];
@@ -51,6 +54,24 @@ describe('what is heard on the map (SND-01)', () => {
     expect(listenFrom(lighthouse, calmDay).sea.volume).toBeGreaterThan(
       listenFrom(far, calmDay).sea.volume * 2,
     );
+  });
+
+  it('is the swords or the music of LP45, but never both (SND-06)', () => {
+    const [meadow, club] = [earFrom(secretViews.swords.wide), earFrom(placesOnMap.lp45.wide)];
+    const walk = Array.from({ length: 21 }, (_, step) => {
+      const on = (axis: 'x' | 'y' | 'z') =>
+        meadow[axis] + (club[axis] - meadow[axis]) * (step / 20);
+      const listener = { x: on('x'), y: on('y'), z: on('z'), ...facingNorth };
+      return {
+        clash: hearOnce(listener, 'clash', { x: 32.8, y: 5.6, z: -6.9 }).volume,
+        music: listenFrom(listener, { ...calmDay, night: 1, duel: true }).club.volume,
+        alone: listenFrom(listener, { ...calmDay, night: 1 }).club.volume,
+      };
+    });
+    for (const { clash, music } of walk) expect(Math.min(clash, music)).toBeLessThan(0.02);
+    expect(walk[0]?.clash).toBeGreaterThan(0.5);
+    expect(walk.at(-1)?.music).toBeCloseTo(walk.at(-1)?.alone ?? 0);
+    expect(walk.at(-1)?.music).toBeGreaterThan(0.2);
   });
 
   it('comes from its side', () => {
@@ -93,6 +114,7 @@ describe('what is heard on the map (SND-01)', () => {
       mist: 1,
       festival: 'san-juan',
       arc: 1,
+      duel: true,
     };
     const volumes = [lighthouse, square].flatMap((who) =>
       Object.values(listenFrom(who, wild)).map(({ volume }) => volume),

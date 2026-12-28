@@ -1,6 +1,7 @@
 import { fires } from '@bpaz/map-data';
 
 import type { Point3 } from './camera.ts';
+import { meadow } from './life/game.ts';
 import { joint } from './life/shed.ts';
 
 /** Everything that can be heard on the map. The ones of each place come after the ones of the weather. */
@@ -50,6 +51,8 @@ export interface SoundOfNow {
   readonly band: boolean;
   /** How strong the arc of who welds is at this moment. */
   readonly arc: number;
+  /** The brothers have their swords out. */
+  readonly duel: boolean;
 }
 
 export interface Heard {
@@ -181,8 +184,27 @@ export interface Score {
   readonly since: number;
 }
 
-export const hearOnce = (listener: Listener, moment: MomentId, { x, y, z }: Point3): Heard =>
-  hear(listener, [at(x, y, z, moments[moment])]);
+/** The duel, as if it were one more place. LP45 is fifteen metres away, and by night both of them sound. */
+const duelPlace = at(meadow.x, meadow.y + 0.7, meadow.z, 34);
+
+/**
+ * How much is left of the swords, and of everything else, for who is so near each of them. On the way from
+ * one to the other the first one goes before the second one comes: there is no point with both.
+ */
+function shareOut(duel: number, rest: number): { readonly swords: number; readonly rest: number } {
+  if (duel === 0) return { swords: 0, rest: 1 };
+  const nearer = duel / Math.max(rest, 0.001);
+  return { swords: soft((nearer - 0.95) / 0.25), rest: 1 - soft((nearer - 0.7) / 0.25) };
+}
+
+export function hearOnce(listener: Listener, moment: MomentId, { x, y, z }: Point3): Heard {
+  const heard = hear(listener, [at(x, y, z, moments[moment])]);
+  if (moment !== 'clash') return heard;
+  // For who is at the door of LP45, the swords are behind the music
+  const club = hear(listener, sources.club ?? []).volume;
+  const { swords } = shareOut(hear(listener, [duelPlace]).volume, club);
+  return { ...heard, volume: heard.volume * swords };
+}
 
 const everywhere = (volume: number): Heard => ({ volume: Math.min(1, volume), side: 0 });
 
@@ -207,19 +229,23 @@ const soft = (value: number) => {
  *
  * `could` is how loud each one would be if it did not stop: who welds stops to look, and the cows do not
  * come and go with his arc.
+ *
+ * `duel` is how near the swords are. They only sound when they meet, so what is under them has to go quiet by
+ * itself: music that comes and goes with each blow is worse than both at once.
  */
-export function mix(heard: Heards, could: Heards = heard): Heards {
+export function mix(heard: Heards, could: Heards = heard, duel = 0): Heards {
   const voices = soundIds
     .filter((id) => isVoice(id) && could[id].volume > 0)
     .toSorted((one, other) => could[other].volume - could[one].volume);
   const lead = voices[0] ? could[voices[0]].volume : 0;
+  const underSwords = shareOut(duel, lead).rest;
   const shareOf = (id: SoundId): number => {
     if (warnings.has(id)) return 1;
-    if (!isVoice(id)) return 1 - 0.74 * soft(lead / 0.55);
+    if (!isVoice(id)) return 1 - 0.74 * soft((lead * underSwords) / 0.55);
     const place = voices.indexOf(id);
     // Where nobody is near there is no leader either, and nothing to compare with
     if (place === -1 || place >= voicesAtOnce) return 0;
-    return soft((could[id].volume / lead - 0.36) / 0.4);
+    return soft((could[id].volume / lead - 0.36) / 0.4) * underSwords;
   };
   const mixed: Record<SoundId, Heard> = { ...heard };
   for (const id of soundIds) {
@@ -233,7 +259,7 @@ const high = { from: 45, to: 110 } as const;
 
 /** What is heard from a place, at this hour and with this weather. */
 export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
-  const { night, rain, wind, mist, festival, band, arc } = now;
+  const { night, rain, wind, mist, festival, band, arc, duel } = now;
   const day = 1 - night;
   const quiet = 1 - Math.min(1, rain + Math.max(0, wind - 0.4));
   const of = (id: SoundId, amount = 1): Heard => {
@@ -279,5 +305,6 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
     workshop: of('workshop'),
     christmas: of('christmas', festival === 'christmas' ? 0.85 + night * 0.15 : 0),
   };
-  return mix(all, { ...all, welding: of('welding') });
+  const swords = duel ? hear(listener, [duelPlace]).volume : 0;
+  return mix(all, { ...all, welding: of('welding') }, swords);
 }

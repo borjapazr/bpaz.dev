@@ -151,7 +151,7 @@ export interface World {
   goTo(goal: Goal | undefined): void;
   goToOverview(): void;
   cover(cover: Cover): void;
-  /** Turns the sound on or off. On, only from a press. */
+  /** Turns the sound on or off. If nobody has pressed anything yet, it begins with the first press. */
   listen(isOn: boolean): void;
   /** Fireworks for a few seconds, over whatever the visitor is looking at. */
   celebrate(): void;
@@ -514,6 +514,8 @@ export function runWorld({
       clientWidth,
       clientHeight,
     );
+    // The entrance looks through a window of its own, and the line above has just taken it away
+    entrance?.advance(0);
     changed = true;
   }
 
@@ -849,6 +851,7 @@ export function runWorld({
         // The same clock as the light that is seen
         arc:
           calm || workAt(hours.hour, mood.rain) !== 'welds' ? 0 : arcIn(performance.now() / 1000),
+        duel: secrets.areFencing,
       },
       score: cinema.score,
     };
