@@ -108,7 +108,9 @@ for (const { job, count } of missing) {
 async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
   const trimmed = isLoop ? '' : 'silenceremove=start_periods=1:start_threshold=-50dB,';
   const draft = path.join(workshop, 'draft.mp3');
-  const filters = `${trimmed}loudnorm=I=${order.loudness}:TP=-2:LRA=11`;
+  const touch = order.touch ? `,${order.touch}` : '';
+  const cut = order.cut ? `${order.cut},` : '';
+  const filters = `${trimmed}${cut}loudnorm=I=${order.loudness}:TP=-2:LRA=11${touch}`;
   const [ears, weight] = isLoop || order.music ? ['2', '96k'] : ['1', '80k'];
   await run(
     'ffmpeg',

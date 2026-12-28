@@ -13,6 +13,10 @@ export interface Order {
   readonly takes?: number;
   /** If it is music, what it has to be from one moment to the next, instead of `text`. */
   readonly music?: readonly Stretch[];
+  /** What is done to it before anything else, in the words of FFmpeg: the part that is good, without its hum. */
+  readonly cut?: string;
+  /** What is done to it at the end, in the words of FFmpeg: a part that has to be heard more. */
+  readonly touch?: string;
 }
 
 const field =
@@ -192,11 +196,13 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     close: 0.4,
     loudness: -28,
   },
+  // The dryer is apart: it is turned on and off, and she decides when
   salon: {
-    text: `A small village hairdresser's: a hand dryer that starts and stops, quick scissors, a spray, water in a basin. No voices, no radio. ${field}`,
-    seconds: 30,
-    close: 0.6,
-    loudness: -26,
+    text: `A small village hairdresser's, close: quick scissors that snip hair in short bursts, with pauses between them, a comb, and a spray bottle now and then. No hair dryer, no motor, no voices, no radio. ${field}`,
+    seconds: 22,
+    close: 0.7,
+    loudness: -31,
+    cut: 'atrim=start=5.75:end=15.5,asetpts=PTS-STARTPTS,highpass=f=1100:p=2,highpass=f=1100:p=2',
   },
   workshop: {
     text: 'A tiny workshop where somebody builds a friendly robot: typing on a mechanical keyboard, a small servo, a screwdriver, and soft curious robot beeps now and then. No music.',
@@ -259,7 +265,8 @@ export const effects: Readonly<Record<MomentId, Order>> = {
     text: 'Two glowing energy blades that clash once: an electric crack and a short hum that fades. Original design.',
     seconds: 1.1,
     close: 0.6,
-    loudness: -16,
+    // They clash every second, and nobody wants to be shouted at every second
+    loudness: -22,
     takes: 3,
   },
   roar: {
@@ -297,6 +304,38 @@ export const effects: Readonly<Record<MomentId, Order>> = {
     loudness: -17,
     takes: 3,
   },
+  dryer: {
+    text: 'A hand hair dryer in a small room: it is switched on with a click, blows for three seconds and is switched off, with its motor that winds down. Nothing else.',
+    seconds: 5,
+    close: 0.75,
+    loudness: -25,
+    takes: 2,
+  },
+  saucer: {
+    text: 'A small flying saucer of a fifties film comes from far away and brakes softly over a meadow: a round whirr that wobbles and goes down in pitch until it hangs in the air. Charming, not scary.',
+    seconds: 4,
+    close: 0.6,
+    loudness: -20,
+  },
+  beam: {
+    text: 'A flying saucer takes somebody up in its beam of light: a playful little theremin tune that climbs step by step, over a warm hum that wobbles and small sparkles, and at the end a soft pop. Original tune, funny and magical, not scary.',
+    seconds: 5,
+    close: 0.6,
+    loudness: -17,
+    takes: 2,
+  },
+  rumble: {
+    text: 'A sea cave that wakes up: a deep rumble that grows, and stones that come loose and fall into the water.',
+    seconds: 5,
+    close: 0.7,
+    loudness: -17,
+  },
+  sails: {
+    text: 'An old wooden sailing ship sets off: timber that creaks, ropes that run through their blocks, and big sails that open one after another with a clap of the wind.',
+    seconds: 6,
+    close: 0.7,
+    loudness: -18,
+  },
 };
 
 const adventure = [
@@ -325,6 +364,8 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
     seconds: 42,
     close: 1,
     loudness: -18,
+    // The farewell came almost in silence, and it is what one remembers
+    touch: "volume='1+0.95*clip((t-26)/3,0,1)':eval=frame,alimiter=limit=0.8:level=false",
     music: [
       {
         text: '[Intro] {pizzicato strings that hurry, small and playful} {it grows as they pedal downhill}',
@@ -354,6 +395,39 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
         text: '[Farewell] {one french horn says goodbye} {it swells once and ends on a long bright chord}',
         seconds: 10.5,
         styles: ['bittersweet', 'moving', 'resolved', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // A galleon that has waited for three hundred years: `domain/life/galleon.ts` says when each thing happens
+  galleon: {
+    text: 'A galleon comes out of its cave',
+    seconds: 32,
+    close: 1,
+    loudness: -18,
+    music: [
+      {
+        text: '[The coin] {a music box and low strings that hold their breath: somebody has found something}',
+        seconds: 5,
+        styles: [...adventure, 'mysterious', 'curious', 'hushed'],
+        avoid: notOurs,
+      },
+      {
+        text: '[The cave] {timpani far away, basses that tremble and climb} {something big is coming}',
+        seconds: 5,
+        styles: ['suspense', 'growing', 'timpani roll', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[The ship] {the whole orchestra opens at once: a swashbuckling theme in the horns, cymbals and snare} {a theme of its own}',
+        seconds: 14,
+        styles: ['swashbuckling', 'triumphant', 'full orchestra', 'seafaring', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[Farewell] {the theme again, far away, on a solo horn over soft strings} {it ends on a long warm chord}',
+        seconds: 8,
+        styles: ['nostalgic', 'sunset', 'resolved', ...adventure],
         avoid: notOurs,
       },
     ],

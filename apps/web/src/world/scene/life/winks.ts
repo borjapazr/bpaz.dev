@@ -5,6 +5,7 @@ import type { Point3 } from '../../domain/camera.ts';
 import { plinth } from '../../domain/life/chase.ts';
 import { post } from '../../domain/life/crane.ts';
 import { dinosetoPlace } from '../../domain/life/dinoseto.ts';
+import { doubloon } from '../../domain/life/galleon.ts';
 import { clearing } from '../../domain/life/granary.ts';
 import { mooring } from '../../domain/life/speedboat.ts';
 import { loadModel } from '../load-layer.ts';
@@ -12,6 +13,7 @@ import type { Toys } from '../toys.ts';
 import { createDinoseto } from './dinoseto.ts';
 import { createExplorer } from './explorer.ts';
 import { createFighter } from './fighter.ts';
+import { createGalleon } from './galleon.ts';
 import { createGranary } from './granary.ts';
 import type { Moving } from './moving.ts';
 import { createSpeedboat } from './speedboat.ts';
@@ -23,6 +25,7 @@ const winkIds = [
   'dinoseto',
   'crane',
   'speedboat',
+  'galleon',
 ] as const satisfies readonly SecretId[];
 export type WinkId = (typeof winkIds)[number];
 export const isWink = (secret: SecretId): secret is WinkId =>
@@ -62,6 +65,11 @@ const plans: Readonly<Record<WinkId, Plan>> = {
     at: mooring,
     reach: 110,
     bring: async (options) => createSpeedboat(await loadModel('speedboat'), options),
+  },
+  galleon: {
+    at: doubloon,
+    reach: 90,
+    bring: async (options) => createGalleon(await loadModel('galleon'), options),
   },
 };
 

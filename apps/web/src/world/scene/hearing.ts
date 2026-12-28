@@ -14,6 +14,8 @@ const every = 100;
 export interface Hearing {
   /** Something has happened at a place, and how big it was: 1 is as big as it gets. */
   once(moment: MomentId, at: Point3, strength: number): void;
+  /** Something is about to happen that only happens once: its sound comes before it. */
+  prepare(...moments: readonly MomentId[]): void;
   stop(): void;
 }
 
@@ -82,6 +84,9 @@ export function startHearing(
   return {
     once(moment, at, strength) {
       sound?.once(moment, hearOnce(where().listener, moment, at), strength);
+    },
+    prepare(...moments) {
+      for (const moment of moments) sound?.prepare(moment);
     },
     stop() {
       stopped = true;

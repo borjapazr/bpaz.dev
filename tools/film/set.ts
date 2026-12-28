@@ -301,23 +301,28 @@ export async function openSet({ site, size, framesPerSecond, density }: FilmSetO
     {
       day,
       theme,
-      zoom = 1,
+      zoom,
       isHeld = false,
       sharper = 1,
       phone = false,
       storage = { entrance: 'seen', visit: '["offered"]' },
     }: Opening,
   ) {
+    // One that is seen in a hand has its own shape. One that is the whole picture has the one of the film: with
+    // the other it would be stretched, and its letters with it
+    const isInHand = phone && zoom === undefined;
+    const nearer = zoom ?? 1;
     const context: BrowserContext = await browser.newContext({
-      ...(phone
-        ? { viewport: hand, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+      ...(isInHand
+        ? { viewport: hand, deviceScaleFactor: 2 }
         : {
             viewport: {
-              width: Math.round(size.width / zoom),
-              height: Math.round(size.height / zoom),
+              width: Math.round(size.width / nearer),
+              height: Math.round(size.height / nearer),
             },
-            deviceScaleFactor: zoom * density * sharper,
+            deviceScaleFactor: nearer * density * sharper,
           }),
+      ...(phone ? { isMobile: true, hasTouch: true } : {}),
       colorScheme: theme,
       locale: 'es-ES',
     });
@@ -400,7 +405,7 @@ export async function openSet({ site, size, framesPerSecond, density }: FilmSetO
         if (!isThere) throw new Error(`There is nothing to press at ${x}, ${y}, ${z}`);
       },
       async shoot(file, parts = []) {
-        if (parts.length === 0 || phone) {
+        if (parts.length === 0 || isInHand) {
           await page.screenshot({ path: file, type: 'jpeg', quality: 95 });
           return;
         }

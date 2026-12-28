@@ -191,6 +191,10 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A limit on an angle does not keep the camera out of a hill.** The elevation had a minimum, and over flat ground it was enough; next to a slope the eye ended up inside, and the map was seen hollow and from below. What is asked now is the height of the ground under the eye, each time that somebody moves it.
 
 - **A story needs somebody who holds the camera.** The four bikes flew round the lighthouse and nobody saw it: they went behind the visitor in three seconds. The sketch had shots, cows, a moon and a farewell, and on the way here only the flight had been kept, because the list said "the bikes fly". What is brought from the sketch is what happens, not what moves.
+- **Arriving at a place twice looks like a hiccup.** The page read its data again when it got there, that made another object that said the same, and the camera began the same flight from the middle of it. What decides if something has changed is what it says, and not who made it.
+- **A flight that begins in the middle of another has to begin with its speed.** Pressing one house after another stopped the camera dead each time. It carries on now, less and less, while it turns to the new place.
+- **When the map moves, the mouse does not point.** It was still, the houses went by under it, and each one lit up and went out.
+- **A camera sees nothing nearer than a metre.** The first shot through the coin went through the coin. The lens comes closer; the camera stays.
 
 ## Life
 
@@ -212,6 +216,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What does not move is not alive, even with the best model.** The band was on its stage with its instruments, and it was a photograph. The second question about any piece is what it does.
 
 - **The light of a car is what it does to the road.** The cars had lamps at night, and they looked like cars with two stickers. With the beam on the asphalt, the tail in red and both of them going out by day, they drive.
+- **A sun that is where it has to be is behind whoever looks.** The light of the map comes from the south for everything to have a face, so the sun could never be in front. The one that is seen is another one, as with the moon, and nobody has asked why there are no shadows towards it.
+- **Music that ends before the farewell leaves it alone.** The ride of the bikes had its music, and Borja said that there was none: it was twelve decibels down just when the saucer came. Listen to what is remembered, and not to the whole.
 
 ## Blender
 
@@ -256,6 +262,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 ## Cards
 
 - **Folded is a state to design, not what is left.** The card of the map was a whole column, and folded it was the same column with its text taken away: a wide empty bar, which in the guided visit cut a button in half. Its height was a number that somebody had measured once. Now what it says decides how high it is.
+- **Taking something away leaves its room.** The line of the card went, and the eight pixels that were for it stayed over the title.
 
 ## Words
 

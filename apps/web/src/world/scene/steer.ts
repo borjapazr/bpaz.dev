@@ -1,6 +1,7 @@
 import { type CameraView, fieldOfView } from '@bpaz/map-data';
 
 import {
+  carryOn,
   flightSeconds,
   flyBetween,
   groundUnder,
@@ -8,6 +9,7 @@ import {
   keepInside,
   type OnScreen,
   stayOverGround,
+  speedBetween,
   turnTowards,
 } from '../domain/camera.ts';
 
@@ -47,6 +49,16 @@ interface Options {
 }
 
 const parts = ['x', 'y', 'z', 'distance', 'azimuth', 'elevation'] as const;
+const still: CameraView = { x: 0, y: 0, z: 0, distance: 0, azimuth: 0, elevation: 0 };
+
+interface Flight {
+  readonly from: CameraView;
+  readonly to: CameraView;
+  seconds: number;
+  readonly total: number;
+  /** How it was moving when it began. */
+  readonly push: CameraView;
+}
 
 /** Half of what is seen from top to bottom, from a distance of one. */
 const halfHeight = Math.tan((fieldOfView * Math.PI) / 360);
@@ -99,7 +111,9 @@ export function createHelm({
   const { signal } = abort;
   let view = start;
   let goal = start;
-  let flight: { from: CameraView; to: CameraView; seconds: number; total: number } | null = null;
+  let flight: Flight | null = null;
+  /** How fast each thing changes now, in a second. */
+  let going = still;
   const fingers = new Map<number, { x: number; y: number }>();
   const keys = new Set<string>();
   let travelled = 0;
@@ -321,9 +335,10 @@ export function createHelm({
       goal = to;
       if (atOnce || calm) {
         view = to;
+        going = still;
         flight = null;
       } else {
-        flight = { from: view, to, seconds: 0, total: flightSeconds(view, to) };
+        flight = { from: view, to, seconds: 0, total: flightSeconds(view, to), push: going };
       }
     },
     turn,
@@ -335,8 +350,18 @@ export function createHelm({
       if (flight) {
         flight.seconds += elapsed;
         const progress = Math.min(1, flight.seconds / flight.total);
-        view = flyBetween(flight.from, flight.to, progress);
-        if (progress === 1) flight = null;
+        const next = carryOn(
+          flyBetween(flight.from, flight.to, progress),
+          flight.push,
+          flight.seconds,
+          progress,
+        );
+        going = speedBetween(view, next, elapsed);
+        view = next;
+        if (progress === 1) {
+          flight = null;
+          going = still;
+        }
         return true;
       }
       // In the hand it goes with it. Let go, it slows down by itself
@@ -358,6 +383,7 @@ export function createHelm({
         Math.abs(next.distance - view.distance) +
         Math.abs(next.azimuth - view.azimuth) +
         Math.abs(next.elevation - view.elevation);
+      going = speedBetween(view, next, elapsed);
       view = next;
       return difference > 1e-5;
     },

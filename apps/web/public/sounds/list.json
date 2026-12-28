@@ -96,7 +96,7 @@
     "gain": 1
   },
   "salon": {
-    "files": ["salon-1.2edec15c.mp3"],
+    "files": ["salon-1.8bdf4364.mp3"],
     "gain": 1
   },
   "workshop": {
@@ -132,7 +132,7 @@
     "gain": 1
   },
   "clash": {
-    "files": ["clash-1.43402035.mp3", "clash-2.cc4998d3.mp3", "clash-3.0b50a3f5.mp3"],
+    "files": ["clash-1.cbe38041.mp3", "clash-2.da31258a.mp3", "clash-3.425dafdb.mp3"],
     "gain": 1
   },
   "roar": {
@@ -155,8 +155,32 @@
     "files": ["outboards-1.0483420c.mp3", "outboards-2.8c0842df.mp3", "outboards-3.906f422c.mp3"],
     "gain": 1
   },
+  "dryer": {
+    "files": ["dryer-1.fe0282c3.mp3", "dryer-2.7bdaacaf.mp3"],
+    "gain": 1
+  },
+  "saucer": {
+    "files": ["saucer-1.86b13b16.mp3"],
+    "gain": 1
+  },
+  "beam": {
+    "files": ["beam-1.94108289.mp3", "beam-2.d5418939.mp3"],
+    "gain": 1
+  },
+  "rumble": {
+    "files": ["rumble-1.5c2388fe.mp3"],
+    "gain": 1
+  },
+  "sails": {
+    "files": ["sails-1.b0c5cf69.mp3"],
+    "gain": 1
+  },
   "ride": {
-    "files": ["ride-1.d573b93e.mp3"],
+    "files": ["ride-1.f9a939f3.mp3"],
+    "gain": 1
+  },
+  "galleon": {
+    "files": ["galleon-1.79ccce05.mp3"],
     "gain": 1
   },
   "road": {

@@ -33,6 +33,7 @@ export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
   granary: 'sunset',
   crane: 'sunset',
   speedboat: 'midday',
+  galleon: 'sunset',
   whale: 'midday',
   dolphins: 'midday',
   octopus: 'midday',
@@ -55,6 +56,10 @@ export function sightOf(
   if (secret) return { kind: 'secret', id: secret };
   return festival ? { kind: 'festival', id: festival } : null;
 }
+
+/** Two that say the same are the same one, whoever made them. */
+export const nameOf = (sight: Sight | null): string =>
+  sight ? `${sight.kind} ${sight.id}${'isGuided' in sight && sight.isGuided ? ' guided' : ''}` : '';
 
 /** The same, as the map knows it: an article is its buoy. */
 export function goalOf(sight: Sight | null, buoys: readonly Buoy[]): Goal | undefined {

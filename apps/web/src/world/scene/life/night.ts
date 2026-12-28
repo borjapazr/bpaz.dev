@@ -26,6 +26,7 @@ import {
   nightTakes,
   riderAt,
   saucerAt,
+  saucerSounds,
   whoMayCome,
 } from '../../domain/life/night.ts';
 import { add } from '../../domain/vector.ts';
@@ -51,6 +52,9 @@ interface Options {
   readonly isSeen: (at: Point3) => boolean;
   readonly heightAt: (x: number, z: number) => number;
   readonly onFound: (who: SecretId, saying: number) => void;
+  readonly onSound: (what: 'saucer' | 'beam', at: Point3) => void;
+  /** The saucer is on its way. */
+  readonly onBegin: () => void;
 }
 
 export interface Night extends Moving {
@@ -117,7 +121,7 @@ function drawRider(): CanvasTexture {
 export function createNight(
   parts: Group,
   cows: Group,
-  { eye, isSeen, heightAt, onFound }: Options,
+  { eye, isSeen, heightAt, onFound, onSound, onBegin }: Options,
 ): Night {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
@@ -194,6 +198,7 @@ export function createNight(
       return;
     }
     for (const one of guests[here]) one.visible = true;
+    if (here === 'saucer') onBegin();
   }
 
   function leave(): void {
@@ -308,6 +313,7 @@ export function createNight(
       const guest = who === 'trasno' ? null : who;
       if (guest === called) return;
       called = guest;
+      if (guest === 'saucer') onBegin();
       if (!guest || here === guest) return;
       leave();
       waiting = patience.called;
@@ -323,7 +329,13 @@ export function createNight(
         if (waiting < 0) choose();
         return;
       }
+      const before = since;
       since += elapsed;
+      if (here === 'saucer') {
+        for (const { at, what } of saucerSounds) {
+          if (before < at && since >= at) onSound(what, saucer.position);
+        }
+      }
       // With the first light of the day everybody goes home
       if (since > nightTakes[here] || (sky?.night ?? 0) < 0.4) leave();
       else if (here === 'saucer') showSaucer(seconds);

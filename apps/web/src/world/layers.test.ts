@@ -26,7 +26,7 @@ const moving = ['boats', 'buoys', 'crowd', 'herd', 'neighbours', 'plane', 'vehic
 /** Who lives in the sea, who comes at night, and Mauro, who is not always there. */
 const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 /** What some films left. Each one comes when somebody is near, and the dinosaur always. */
-const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'granary', 'speedboat'];
+const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'galleon', 'granary', 'speedboat'];
 
 /** For who greets a magpie twice, and for nobody else. */
 const onlyThen = ['partner'];

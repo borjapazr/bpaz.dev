@@ -1,11 +1,34 @@
 import { weatherIds } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { daylightOf, galicianTime, lightAt, moonPhase } from './hours.ts';
+import { daylightOf, galicianTime, lightAt, moonPhase, sunAt } from './hours.ts';
 import { weatherOf } from './weather.ts';
 
 const dayOf = (year: number, month: number, day: number) =>
   Date.UTC(year, month - 1, day) / 86_400_000;
+
+const wayOf = (course: number) => Math.atan2(sunAt(course).x, -sunAt(course).z);
+
+describe('where the sun is seen (LIF-10)', () => {
+  /** What there is of sky in the general view, from the horizon up. */
+  const skyOfTheCountry = 0.077;
+
+  it('is over the sea of the north by day, where the whole country has it in front', () => {
+    for (const course of [0.12, 0.3, 0.5, 0.7]) {
+      expect(sunAt(course).y).toBeGreaterThan(0.02);
+      expect(sunAt(course).y).toBeLessThan(skyOfTheCountry - 0.02);
+    }
+    // Next to where the general view looks, which is to the north-east
+    expect(Math.abs(wayOf(0.5) - 0.54)).toBeLessThan(0.2);
+  });
+
+  it('comes up on the right, goes down in the west and is not there at night', () => {
+    const ways = [0.05, 0.2, 0.4, 0.6, 0.8, 0.95].map(wayOf);
+    expect(ways).toEqual(ways.toSorted((one, other) => other - one));
+    expect(wayOf(0.97)).toBeLessThan(-0.6);
+    for (const course of [0, 1]) expect(sunAt(course).y).toBeLessThan(0.005);
+  });
+});
 
 describe('the hour of Galicia (LIF-01)', () => {
   it('is the one of there, whatever the clock of the visitor says', () => {

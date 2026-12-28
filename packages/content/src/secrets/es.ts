@@ -109,6 +109,17 @@ export const secrets: SecretTexts['es'] = {
       'En el costado pone que no hay prisa. Alguien tiene sentido del humor.',
     ],
   },
+  galleon: {
+    name: 'El galeón',
+    riddle:
+      'Encima de la cueva hay una moneda con tres agujeros. Lleva trescientos años esperando a que alguien mire por ella.',
+    how: 'Encima de la cueva, al lado del castro, hay un doblón de oro entre dos piedras. Púlsalo y no pierdas de vista la boca de la cueva.',
+    says: [
+      'Un doblón con tres agujeros. Mira por el de abajo: ahí está el faro. Y debajo de los pies, algo se ha movido.',
+      'Un galeón de los de Rande. Trescientos años escondido en una cueva, y sin una sola actualización.',
+      'El capitán no ha soltado el timón. Por aquí nadie dice muerto.',
+    ],
+  },
   whale: {
     name: 'La ballena',
     riddle: 'Respira tres veces y se despide con la cola.',

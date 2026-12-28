@@ -72,6 +72,8 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       ...(sky.weather ? { weather: sky.weather } : {}),
     };
   },
+  // They came with the page, and will not change while somebody looks at it
+  staleTime: Infinity,
   loader: ({ params }) => listArticles(params.locale, { drafts: showDrafts }),
   head: ({ params }) => {
     const place = params.place && placeTexts[params.locale][params.place];

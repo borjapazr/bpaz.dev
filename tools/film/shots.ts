@@ -968,7 +968,8 @@ const words: readonly Shot[] = [
       { at: 6, x: 0.25, y: 0.745, wide: 0.42 },
     ],
     tall: {
-      opening: { ...phone, theme: 'dark', zoom: 1080 / 412, sharper: 1.5 },
+      // As wide as a phone, and as tall as the film
+      opening: { ...phone, theme: 'dark', zoom: 1080 / 390, sharper: 1.5 },
       async prepare(film) {
         await jen.prepare(film);
         // It is under the sheet, and in some frames the browser painted it on top
@@ -977,8 +978,9 @@ const words: readonly Shot[] = [
         });
       },
       page: [
+        // A bit closer, and no more: what she says goes from one side to the other
         { at: 0, x: 0.5, y: 0.5, wide: 1 },
-        { at: 6, x: 0.5, y: 0.56, wide: 0.9 },
+        { at: 6, x: 0.5, y: 0.515, wide: 0.965 },
       ],
     },
   },

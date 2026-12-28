@@ -1,5 +1,6 @@
 import type { Point3 } from '../../domain/camera.ts';
 import type { OnTheWater } from '../../domain/life/sea-creatures.ts';
+import type { Film } from '../film.ts';
 import type { Toy } from '../toys.ts';
 import type { Moving } from './moving.ts';
 
@@ -19,9 +20,22 @@ export interface WinkOptions {
   readonly boatsIn: (seconds: number) => readonly OnTheWater[];
   readonly onTouch: (saying: number) => void;
   readonly onSound: (
-    what: 'stone' | 'roar' | 'step' | 'shoot' | 'kick' | 'outboards' | 'splash',
+    what:
+      | 'stone'
+      | 'roar'
+      | 'step'
+      | 'shoot'
+      | 'kick'
+      | 'outboards'
+      | 'splash'
+      | 'rumble'
+      | 'sails',
     at: Point3,
     strength: number,
   ) => void;
+  /** What is about to be heard, for it to be here in time. */
+  readonly onBegin: (...sounds: readonly ('rumble' | 'sails' | 'splash')[]) => void;
   readonly onDust: (at: Point3, strength: number) => void;
+  /** Something has begun that the camera should follow. */
+  readonly onFilm: (film: Film) => void;
 }
