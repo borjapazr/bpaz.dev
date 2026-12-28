@@ -47,7 +47,10 @@ It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Appl
 | `frades/`      | The village, building by building: the house, the red one, the stable, the yard with its barn and the hairdresser's              |
 | `somebody.py`  | People with joints, as Borja has them: a face, hair, arms with sleeves, trousers, and how to sew something on a surface          |
 | `wardrobe.py`  | What they wear when it is not a uniform: jeans, sneakers, a sweatshirt, a hoodie, a rain hood                                    |
-| `portrait.py`  | The head of Borja                                                                                                                |
+| `garments.py`  | What each one wears: a polo and a leather apron, a blouse, a jacket, a cardigan with its band                                    |
+| `heads.py`     | A head, sculpted. All of them share a skull, and a `Look` says how each one is different                                         |
+| `haircuts.py`  | Haircuts that fit any head                                                                                                       |
+| `looks.py`     | The features of each one, and nothing else                                                                                       |
 | `living.py`    | Cows and people, sculpted as volumes. A person is three colours and a `Pose`                                                     |
 | `solid.py`     | How to sculpt a volume                                                                                                           |
 

@@ -1,4 +1,4 @@
-"""Mauro, the brother, in a hoodie and jeans. And what they need to play: a ball and two goalposts.
+"""Mauro, the brother, in a cardigan and jeans. And what they need to play: a ball and two posts.
 
 He has the joints of Borja, in the same places: the website moves both with the same code, see
 `apps/web/src/world/scene/figure.ts`. He is modelled standing, with his arms down.
@@ -15,6 +15,9 @@ import bpy
 import numpy as np
 
 sys.path.append(str(Path(__file__).parents[1]))
+from lib.garments import cardigan, cardigan_arm
+from lib.heads import head
+from lib.looks import BROTHER
 from lib.piece import (
     Colour,
     Place,
@@ -27,68 +30,32 @@ from lib.piece import (
     together,
 )
 from lib.solid import Noise, Points, capsule, ellipsoid, join, to_mesh
-from lib.somebody import (
-    NECK,
-    SHOULDER,
-    SIDES,
-    SKIN,
-    WHITE,
-    arm,
-    eyes,
-    mix,
-    short_hair,
-    skin_of_face,
-    smile,
-    thread,
-)
-from lib.wardrobe import RUBBER, hoodie, jeans, sneakers
+from lib.somebody import ELBOW, SHOULDER, SIDES, arm, mix, thread
+from lib.wardrobe import RUBBER, jeans, sneakers
 from lib.works import Works, ink
 
-BRICK, BRICK_DARK = ink("#b8402f"), ink("#8f2f22")
+WOOL, SHAWL = ink("#a9aaac"), ink("#23262d")
+INKS = {"G": WOOL, "N": SHAWL, "R": ink("#9c2430"), "W": ink("#efe6cf")}
 DENIM, DENIM_INSIDE = ink("#5f7fa3"), ink("#a9bdd0")
 GRASS, NAVY = ink("#5d7d36"), ink("#23395f")
-HAIR = ink("#3a2318")
 # Where the ball touches the ground, from its middle. `domain/life/game.ts` has the same number
 BALL = 0.085
 
 
-def tousled(points: Points) -> np.ndarray:
-    """Short, and nobody has combed it since the morning."""
-    solid = short_hair(points)
-    locks = (
-        ((-0.05, -0.05, 0.876), (-0.03, -0.098, 0.852)),
-        ((-0.012, -0.05, 0.89), (0.012, -0.108, 0.866)),
-        ((0.03, -0.045, 0.884), (0.056, -0.092, 0.852)),
-        ((-0.03, 0.01, 0.9), (-0.045, -0.02, 0.928)),
-        ((0.02, 0.02, 0.902), (0.034, -0.008, 0.932)),
-        ((0.0, 0.05, 0.895), (-0.01, 0.075, 0.918)),
-    )
-    for root, tip in locks:
-        solid = join(solid, capsule(points, root, tip, 0.02, 0.006), 0.012)
-    return solid
-
-
-def head() -> bpy.types.Object:
-    low, high = (-0.13, -0.14, 0.68), (0.13, 0.14, 0.96)
-    parts = [
-        skin_of_face(),
-        finish(to_mesh("hair", tousled, low, high, 0.0055, 1100), HAIR),
-        smile(),
-        # One eyebrow up: he has just had an idea
-        *eyes(HAIR, (0.824, 0.8315)),
-    ]
-    return together("move_head", NECK, parts)
-
-
 def sleeves() -> list[bpy.types.Object]:
-    """Long, with the cuffs of the hoodie at the wrists."""
+    """Long, each with its band. The hands are on their own: sometimes there are two others."""
     parts = []
     for side in SIDES:
-        upper, lower, hand = arm(side, BRICK, BRICK, 0.0085)
-        x = side * SHOULDER[0]
-        cuff = thread("cuff", [(x, 0, 0.308), (x, 0, 0.33)], 0.0325, BRICK_DARK, 180)
-        name, pivot = lower.name, tuple(lower.location)
-        parts += [upper, together(name, pivot, [lower, cuff]), hand]
+        name, x = "left" if side > 0 else "right", side * SHOULDER[0]
+        hand = arm(side, hand=BROTHER.skin)
+        for spare in hand[:2]:
+            bpy.data.objects.remove(spare)
+        upper, lower = cardigan_arm(side, WOOL, SHAWL, INKS)
+        parts += [
+            together(f"move_arm-{name}", (x, 0, SHOULDER[2]), upper),
+            together(f"move_forearm-{name}", (x, 0, ELBOW[2]), lower),
+            hand[2],
+        ]
     return parts
 
 
@@ -219,7 +186,7 @@ def horns() -> bpy.types.Object:
         return fist
 
     hand = to_mesh("two", two, (-0.05, -0.04, -0.05), (0.05, 0.04, 0.08), 0.004, 420)
-    return together("move_horns", (0, 0, 0), [finish(hand, SKIN)])
+    return together("move_horns", (0, 0, 0), [finish(hand, BROTHER.skin)])
 
 
 def hilt() -> bpy.types.Object:
@@ -235,10 +202,10 @@ def hilt() -> bpy.types.Object:
 
 if __name__ == "__main__":
     new_scene()
-    clothes = hoodie(BRICK, BRICK_DARK, WHITE, SKIN)
+    clothes = cardigan(WOOL, SHAWL, ink("#efece4"), BROTHER.skin, INKS)
     below = [*jeans(DENIM, DENIM_INSIDE, GRASS), *sneakers(RUBBER, NAVY, RUBBER)]
     everything = [
-        head(),
+        head(BROTHER),
         together("move_shirt", (0, 0, 0), clothes),
         together("move_body", (0, 0, 0), below),
         *sleeves(),

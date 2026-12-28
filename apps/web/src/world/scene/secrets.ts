@@ -21,7 +21,7 @@ import { createSeaCreatures, type SeaCreatures } from './life/sea-creatures.ts';
 import { createTractor } from './life/tractor.ts';
 import { createWinks, isWink } from './life/winks.ts';
 import { loadModel } from './load-layer.ts';
-import { createToys, roundToy, type Toys } from './toys.ts';
+import { createToys, roundToy, type Toy, type Toys } from './toys.ts';
 
 interface Options {
   readonly ground: HeightMap;
@@ -41,6 +41,8 @@ interface Options {
 }
 
 export interface Secrets extends Pick<Toys, 'find'> {
+  /** More of what answers when it is pressed. */
+  addToys(more: readonly Toy[]): void;
   /** The stones of the name are here. */
   bringLetters(layer: Group): void;
   bringCopita(copita: Copita): void;
@@ -102,6 +104,9 @@ export function createSecrets({
   }
   return {
     find: (from, way) => toys.find(from, way),
+    addToys(more) {
+      toys.add(...more);
+    },
     bringLetters(layer) {
       letters = createLetters({
         layer,

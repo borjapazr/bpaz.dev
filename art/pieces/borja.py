@@ -1,6 +1,6 @@
 """Borja, dressed as he likes: a grey sweatshirt over a white tee, jeans and white sneakers.
 
-His head is in `lib/portrait.py` and what he wears in `lib/wardrobe.py`. His forearms, with the
+His head is in `lib/heads.py` and what he wears in `lib/wardrobe.py`. His forearms, with the
 watch, and the yellow raincoat come from the sketch, already packed, in `borja-himself.glb`.
 
 Usage: blender --background --python art/pieces/borja.py
@@ -13,8 +13,9 @@ import bmesh
 import bpy
 
 sys.path.append(str(Path(__file__).parents[1]))
+from lib.heads import head
+from lib.looks import BORJA
 from lib.piece import PIECES, export, new_scene, paint_material, together
-from lib.portrait import head
 from lib.somebody import ELBOW, SIDES, SKIN
 from lib.wardrobe import jeans, pushed_up, rain_hood, sleeve, sneakers, sweatshirt
 from lib.works import ink
@@ -59,7 +60,7 @@ def forearm(side: int, bare: bpy.types.Object) -> bpy.types.Object:
 if __name__ == "__main__":
     new_scene()
     parts = himself()
-    parts["move_head"] = head()
+    parts["move_head"] = head(BORJA)
     parts["move_coat"] = raincoat(parts["move_coat"])
     for side, name in zip(SIDES, ("right", "left"), strict=True):
         parts[f"move_forearm-{name}"] = forearm(side, parts[f"move_forearm-{name}"])

@@ -1,23 +1,34 @@
 import { smoothstep } from '../entrance/timeline.ts';
 
-/** Where iron meets iron: at the end of his hands, as `art/pieces/village.py` left him. */
-export const joint = { x: 39.55, y: 5.17, z: -12.02 } as const;
-/** From the joint to the floor. */
-export const drop = 0.54;
-
 /** Nobody welds without stopping: he does a stretch, looks at it and goes on. Seconds of each stretch. */
 const stretches = [
-  [0.6, 3.5],
-  [4.7, 6.1],
-  [8.4, 12.7],
-  [15.2, 17.3],
-  [18.2, 21.6],
+  [1.2, 4.1],
+  [5.3, 6.7],
+  [10.4, 14.7],
+  [17.2, 19.3],
+  [20.2, 23.6],
 ] as const;
-const round = 24;
+const round = 28;
+
+const timeIn = (seconds: number) => ((seconds % round) + round) % round;
+
+/** From 0 to 1, whether he is at it. It begins some time before the arc and ends some time later. */
+export function burnsAt(seconds: number, before: number, after: number): number {
+  const time = timeIn(seconds);
+  return stretches.reduce(
+    (most, [from, to]) =>
+      Math.max(
+        most,
+        smoothstep(from - before - 0.35, from - before + 0.15, time) *
+          (1 - smoothstep(to + after - 0.2, to + after + 0.35, time)),
+      ),
+    0,
+  );
+}
 
 /** How strong the arc is, from 0 to 1. It trembles, as all of them do. */
-export function arcAt(seconds: number): number {
-  const time = ((seconds % round) + round) % round;
+export function arcIn(seconds: number): number {
+  const time = timeIn(seconds);
   const burning = stretches.reduce(
     (most, [from, to]) =>
       Math.max(most, smoothstep(from, from + 0.12, time) * (1 - smoothstep(to - 0.08, to, time))),

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { arcAt } from './welder.ts';
+import { arcIn } from './welder.ts';
 
-const minute = Array.from({ length: 3600 }, (_, frame) => arcAt(frame / 60));
+const minute = Array.from({ length: 3600 }, (_, frame) => arcIn(frame / 60));
 
 describe('who welds under the roof', () => {
   it('works more than he rests, and he also rests', () => {

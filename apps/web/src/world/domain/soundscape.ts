@@ -1,7 +1,7 @@
 import { fires } from '@bpaz/map-data';
 
 import type { Point3 } from './camera.ts';
-import { joint } from './life/welder.ts';
+import { joint } from './life/shed.ts';
 
 /** Everything that can be heard on the map. The ones of each place come after the ones of the weather. */
 export const soundIds = [

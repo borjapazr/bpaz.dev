@@ -29,7 +29,8 @@ import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
 import { createHeightMap } from '../domain/height-map.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
-import { arcAt } from '../domain/life/welder.ts';
+import { workAt } from '../domain/life/shed.ts';
+import { arcIn } from '../domain/life/welder.ts';
 import { createPace } from '../domain/pace.ts';
 import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
@@ -424,6 +425,12 @@ export function runWorld({
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
     bringWinks: (isStill, onArrival, boatsIn) => secrets.bringWinks(isStill, onArrival, boatsIn),
     bringNight: () => secrets.bringNight(),
+    onToys: (toys) => {
+      secrets.addToys(toys);
+    },
+    onNeighbour(opens) {
+      if (opens) onPlace(opens);
+    },
     onFoot: () => secrets.onFoot(),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
@@ -688,7 +695,8 @@ export function runWorld({
         mist: mood.mist,
         festival: inhabitants?.festival ?? null,
         // The same clock as the light that is seen
-        arc: calm ? 0 : arcAt(performance.now() / 1000),
+        arc:
+          calm || workAt(hours.hour, mood.rain) !== 'welds' ? 0 : arcIn(performance.now() / 1000),
       },
     };
   }

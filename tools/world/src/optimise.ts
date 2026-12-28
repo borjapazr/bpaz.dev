@@ -62,6 +62,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   // The two brothers, who are seen from closer than anybody
   'borja.glb': { ratio: 0.26, error: 0.005 },
   'mauro.glb': { ratio: 0.24, error: 0.004 },
+  'father.glb': { ratio: 0.26, error: 0.0045 },
+  'mother.glb': { ratio: 0.26, error: 0.0045 },
   'explorer.glb': { ratio: 0.3, error: 0.003 },
   'fighter.glb': { ratio: 0.3, error: 0.003 },
   'sums.glb': { ratio: 0.42, error: 0.004 },
@@ -81,6 +83,10 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
 const looksOfPart: Readonly<Record<string, typeof looks>> = {
   'mauro.glb move_jumper-one': { ratio: 0.5, error: 0.02 },
   'mauro.glb move_jumper-other': { ratio: 0.5, error: 0.02 },
+  // Their faces are what is looked at
+  'mauro.glb move_head': { ratio: 0.46, error: 0.0022 },
+  'father.glb move_head': { ratio: 0.5, error: 0.0022 },
+  'mother.glb move_head': { ratio: 0.5, error: 0.0022 },
   // His face is the one of Borja, with a beard that is painted on its points
   'mr-mars.glb move_head': { ratio: 0.47, error: 0.0026 },
   'neighbours.glb move_surfer': { ratio: 0.16, error: 0.012 },
@@ -94,6 +100,7 @@ const looksOfPart: Readonly<Record<string, typeof looks>> = {
 const untouched = new Set([
   'sea-life.glb move_arm',
   'mauro.glb move_ball',
+  'mauro.glb move_shirt',
   'borja.glb move_head',
   'borja.glb move_coat',
   'borja.glb move_sleeve-left',

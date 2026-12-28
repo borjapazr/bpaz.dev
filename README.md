@@ -77,7 +77,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="A village from above: a hairdresser's with its cars, a barn with two silos, a roof where somebody works, a house with a palm tree and a red house along the road" src="docs/media/village.jpg"><br/><sub><b>The village</b>, as it is and with the permission of who lives there. Built in Blender, stone by stone</sub></td>
-    <td width="50%" valign="top"><img alt="Under a roof of sheets, somebody on one knee welds a cow made of iron. The arc lights the whole shed" src="docs/media/forge.jpg"><br/><sub><b>Welding is integration.</b> And it is heard when it is seen</sub></td>
+    <td width="50%" valign="top"><img alt="Under a roof of sheets, somebody in a leather apron welds a magpie made of iron. The arc lights the whole shed" src="docs/media/forge.jpg"><br/><sub><b>Welding is integration.</b> And it is heard when it is seen</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="Seven cows, brown and black and white, graze in a meadow with stone walls. The oaks behind are orange" src="docs/media/cows.jpg"><br/><sub><b>November.</b> The oaks turn, and the cows look at who comes</sub></td>

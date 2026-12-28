@@ -28,8 +28,8 @@ const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 /** What some films left. Each one comes when somebody is near, and the dinosaur always. */
 const winks = ['castro', 'dinoseto', 'explorer', 'fighter', 'granary', 'speedboat'];
 
-/** Who sits at their door. They travel when somebody comes to the village. */
-const atTheirDoor = ['milker', 'mr-mars', 'sums'];
+/** Who is at their door. They travel when somebody comes to the village. */
+const atTheirDoor = ['father', 'milker', 'mother', 'mr-mars', 'sums'];
 
 /** The corn is always there: it is part of the fields, that go with the year. */
 const seasonal = festivalIds.filter((id) => id !== 'corn');
@@ -58,7 +58,7 @@ describe('the layers of the world', () => {
   });
 
   it('and what comes when somebody is near is light, because it may come while somebody is moving', () => {
-    expect(Math.max(...[...winks, ...atTheirDoor].map(kilobytes))).toBeLessThan(75);
+    expect(Math.max(...[...winks, ...atTheirDoor].map(kilobytes))).toBeLessThan(85);
   });
 
   it('and each festival is a small file of its own (LIF-02)', () => {

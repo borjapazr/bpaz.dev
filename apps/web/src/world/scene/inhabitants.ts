@@ -1,4 +1,4 @@
-import type { FestivalId } from '@bpaz/contracts';
+import type { FestivalId, PlaceId } from '@bpaz/contracts';
 import type { Group, Object3D, Scene, Vector3 } from 'three';
 
 import type { Point3 } from '../domain/camera.ts';
@@ -11,16 +11,19 @@ import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
 import { createFields, type Fields } from './fields.ts';
 import type { Hours } from './hours.ts';
-import { createAtTheDoor } from './life/at-the-door.ts';
+import { createAtTheDoor, type Neighbour } from './life/at-the-door.ts';
 import { createLife, type Life } from './life/create-life.ts';
+import { whoWelds } from './life/father.ts';
 import { createHerd } from './life/herd.ts';
 import { cowAtTheDoor } from './life/milker.ts';
+import { whoCutsHair } from './life/mother.ts';
 import type { Moving } from './life/moving.ts';
 import { mrMars } from './life/mr-mars.ts';
 import { createNeighbours } from './life/neighbours.ts';
 import { whoDoesSums } from './life/sitter.ts';
 import { loadModel } from './load-layer.ts';
 import type { Mood } from './moods.ts';
+import type { Toy } from './toys.ts';
 
 /** When each time of the year looks its best. */
 const bestHour: Readonly<Record<FestivalId, number>> = {
@@ -52,6 +55,10 @@ interface Options {
     boatsIn: Life['boatsIn'],
   ) => Moving;
   readonly bringNight: () => Promise<Moving>;
+  /** Who answers when they are pressed. */
+  readonly onToys: (toys: readonly Toy[]) => void;
+  /** Somebody has pressed a neighbour, and this is where the map tells who they are. */
+  readonly onNeighbour: (opens: PlaceId | undefined) => void;
   /** Who is on the road without a car. */
   readonly onFoot: () => readonly Point3[];
   /** Makes the shaders of what is about to come. */
@@ -100,6 +107,8 @@ export function createInhabitants({
   bringBrothers,
   bringWinks,
   bringNight,
+  onToys,
+  onNeighbour,
   onFoot,
   prepare,
   onArrival,
@@ -115,7 +124,7 @@ export function createInhabitants({
   let toys: Moving | null = null;
   let brothers: Moving | null = null;
   let neighbours: Moving | null = null;
-  let atTheirDoor: readonly Moving[] = [];
+  let atTheirDoor: readonly Neighbour[] = [];
   let winks: Moving | null = null;
   let night: Moving | null = null;
   let celebrated: Moving | null = null;
@@ -231,12 +240,18 @@ export function createInhabitants({
       });
       winks = bringWinks(isStill, onArrival, boatsIn);
       settle(winks);
+      const around = { eye, hour: () => hours.hour, isStill, onArrival, onTouch: onNeighbour };
       atTheirDoor = [
-        createAtTheDoor(whoDoesSums, eye, isStill, onArrival),
-        createAtTheDoor(cowAtTheDoor, eye, isStill, onArrival),
-        createAtTheDoor(mrMars, eye, isStill, onArrival),
+        createAtTheDoor(whoDoesSums, around),
+        createAtTheDoor(cowAtTheDoor, around),
+        createAtTheDoor(mrMars, around),
+        createAtTheDoor(whoWelds, around),
+        createAtTheDoor(whoCutsHair, around),
       ];
-      for (const one of atTheirDoor) settle(one);
+      for (const one of atTheirDoor) {
+        settle(one);
+        onToys(one.toys);
+      }
       void bring('his brother', async () => {
         brothers = await ready(bringBrothers(isStill));
         settle(brothers);
@@ -250,7 +265,7 @@ export function createInhabitants({
       void celebrate();
       if (isStill) return;
       void bring('its traffic', async () => {
-        life = await ready(createLife(turbines, onFoot));
+        life = await ready(createLife(turbines, onFoot, () => hours.hour));
         settle(life);
       });
       void bring('what happens at night', async () => {

@@ -203,6 +203,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A light that changes by chance is not a change.** Baking the whole map again touched twenty files, and in seventeen of them nobody could have told the difference. Only the pieces next to the new one went in.
 - **A picture from above is not a plan if something covers the page.** A piece went eight metres to the west because the card of the map moves what is looked at, and the lines of metres were drawn from the middle of the screen. A tree that was next to it said so. Measure from something whose place is known.
 - **Shade baked in the corners is for small faces.** A plaster wall is one face, its corners are its darkest points, and all of it came out brown. Big faces take a fifth of the shade that small ones do.
+- **One good face, and not ten recipes.** Borja had a head measured on his portrait, and everybody else had one of the four simpler recipes that came before it. Next to him they looked like toys. Now there is one skull, and a list of what is different in each person: a jaw, a nose, a haircut, the years. A new neighbour is twenty lines, and none of them is worse than the first one.
+- **What a hand holds is asked to the arm.** The rod of who welds ended a palm lower than its spark. Now his feet and his arm are worked out from where the iron is, and not the other way round.
 
 ## Film
 
