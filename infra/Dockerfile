@@ -20,13 +20,16 @@ RUN pnpm install --frozen-lockfile --offline --ignore-scripts && pnpm exec turbo
 
 # --- What runs: Node.js, without a shell or a package manager ---------------------------------
 FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS runtime
-LABEL org.opencontainers.image.source="https://github.com/borjapazr/bpaz.dev" \
-      org.opencontainers.image.licenses="MIT"
 ENV NODE_ENV=production
 WORKDIR /app
 
 LABEL org.opencontainers.image.title="bpaz.dev" \
-      org.opencontainers.image.description="The site of Borja Paz: a website that turns into Galicia, and Jen"
+      org.opencontainers.image.description="The site of Borja Paz: a website that turns into Galicia, and Jen" \
+      org.opencontainers.image.authors="Borja Paz (https://bpaz.dev)" \
+      org.opencontainers.image.url="https://bpaz.dev" \
+      org.opencontainers.image.source="https://github.com/borjapazr/bpaz.dev" \
+      org.opencontainers.image.documentation="https://github.com/borjapazr/bpaz.dev/blob/main/docs/contributing/deployment.md" \
+      org.opencontainers.image.licenses="MIT"
 ENV PORT=3000 DATABASE_FILE=/data/assistant.sqlite
 COPY --from=build /repo/apps/web/.output ./web
 COPY --from=build /repo/apps/assistant/dist ./assistant

@@ -79,12 +79,11 @@ jobs:
     needs: plan
     if: needs.plan.outputs.site == 'true'
     runs-on: ubuntu-24.04
-    # Safari needs half a Linux that is not here, and installing it takes from half a minute to ten. The image of
-    # Playwright has it: always twenty seconds. With no name there is no container
-    container:
-      image: ${{ matrix.isBoxed && 'mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199' || '' }}
-      options: --user 1001 --ipc=host
     timeout-minutes: 15
+    env:
+      BOX: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      PROJECT: ${{ matrix.project }}
+      PART: ${{ matrix.part }}
     strategy:
       fail-fast: false
       matrix:
@@ -109,19 +108,28 @@ jobs:
             apps
             packages
             tools
+      # Safari needs half a Linux that is not on this machine, and to install it takes from half a minute to ten. The image
+      # of Playwright has it. It comes while the rest is being prepared
+      - if: matrix.isBoxed
+        run: nohup docker pull --quiet "$BOX" > /dev/null 2>&1 &
       - uses: $/.github/actions/setup
         with: { tools: node pnpm }
-      # What they need from Linux is already on this machine
+      # What these need from Linux is already here
       - if: matrix.engine
         run: pnpm exec playwright install "$ENGINE"
         env:
           ENGINE: ${{ matrix.engine }}
       - run: pnpm build
       # With a screen that nobody looks at: without one, Firefox says that this machine cannot draw in 3D
-      - run: xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
-        env:
-          PROJECT: ${{ matrix.project }}
-          PART: ${{ matrix.part }}
+      - if: ${{ !matrix.isBoxed }}
+        run: xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
+      - if: matrix.isBoxed
+        run: |
+          node=$(dirname "$(dirname "$(mise which node)")")
+          docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" --env CI --env GITHUB_ACTIONS --env HOME=/tmp \
+            --env "PATH=$node/bin:/usr/local/bin:/usr/bin:/bin" --volume "$node:$node:ro" \
+            --volume "$PWD:$PWD" --workdir "$PWD/apps/web" "$BOX" \
+            xvfb-run --auto-servernum node "$PWD/node_modules/@playwright/test/cli.js" test --project "$PROJECT" --shard "$PART/2"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

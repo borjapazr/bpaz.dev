@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "vite build",
+    "build": "vite build && node build/check-pages.ts",
     "start": "node .output/server/index.mjs",
     "typecheck": "tsc -p .",
     "test:e2e": "playwright test"
