@@ -8,7 +8,7 @@ import { runJenEvals } from './run-jen-evals.ts';
  */
 const isLocal = process.argv.includes('--claude');
 const { createClaudeCodeModel } = await import('../dev/claude-code.ts');
-const { verdict, scores, summary } = await runJenEvals(
+const { verdict, scores, summary, ...rest } = await runJenEvals(
   (isLocal ? createMastra(createClaudeCodeModel()) : mastra).getAgent('jen'),
   questions,
   (question, scorers, answer) => {
@@ -17,5 +17,6 @@ const { verdict, scores, summary } = await runJenEvals(
 );
 
 console.table(scores);
+if (verdict !== 'passed') console.log(JSON.stringify(rest, null, 2));
 console.log(`${summary.totalItems} questions: ${verdict}`);
 process.exitCode = verdict === 'passed' ? 0 : 1;

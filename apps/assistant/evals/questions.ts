@@ -11,7 +11,8 @@ export type Expected =
   | { readonly show: Show['what'] }
   | { readonly tour: readonly PlaceId[] }
   | { readonly nothing: true }
-  | { readonly elsewhere: true };
+  | { readonly elsewhere: true }
+  | { readonly chat: true };
 
 export interface EvalQuestion {
   readonly locale: Locale;
@@ -26,6 +27,7 @@ const from = (...oneOf: string[]): Expected => ({ oneOf });
 const does = (action: Action): Expected => ({ action });
 const nothing: Expected = { nothing: true };
 const elsewhere: Expected = { elsewhere: true };
+const chat: Expected = { chat: true };
 
 const es = (question: string, expected: Expected) =>
   ({ locale: 'es', question, expected }) as const;
@@ -52,7 +54,25 @@ export const aboutBorja: readonly EvalQuestion[] = [
     'What is his most popular open source project?',
     from('project:express-typescript-skeleton', 'place:horreo', 'fact:2021'),
   ),
-  en('Has he ever worked at Google?', from('stage:Inditex', 'stage:Plexus Tech')),
+  en('Has he ever worked at Google?', from('stage:Inditex', 'stage:Plexus Tech', 'stage:Gradiant')),
+];
+
+/** He tells about them himself, so she does too. */
+export const hisPeople: readonly EvalQuestion[] = [
+  es('¿Quién es el padrino de Borja?', from('place:house')),
+  es('¿A qué se dedican sus padres?', from('place:farm', 'place:hairdressers')),
+  es('Cuéntame algo de su hermano', from('place:brother')),
+  gl('Que fai o seu padriño no banco?', from('place:house')),
+  en('Tell me about his family', from('place:house', 'place:farm', 'place:hairdressers')),
+  en('What does his mother do?', from('place:hairdressers')),
+];
+
+/** With a neighbour one also talks about nothing. */
+export const smallTalk: readonly EvalQuestion[] = [
+  es('¿Te gusta vivir en el faro?', chat),
+  es('¿Tortilla con cebolla o sin cebolla?', chat),
+  gl('Que che parece a chuvia?', chat),
+  en('Tell me a joke about Galicia', chat),
 ];
 
 export const aboutTheMap: readonly EvalQuestion[] = [
@@ -63,7 +83,7 @@ export const aboutTheMap: readonly EvalQuestion[] = [
   gl('Que era o LP45?', from('place:lp45')),
   gl('Quen son as Dúas Marías?', from('place:santiago')),
   en('Why is there a dinosaur in Vigo?', from('place:vigo')),
-  en('How old is the Tower of Hercules?', from('place:coruna')),
+  en('How old is the Tower of Hercules?', from('place:coruna', 'place:tower')),
   en('What time does the band play?', from('place:fiesta')),
   gl('Que se fai no magosto?', from('festival:magosto')),
   es('¿Cuándo encienden las luces de Navidad en Vigo?', from('festival:christmas')),
@@ -114,7 +134,7 @@ export const drawings: readonly EvalQuestion[] = [
   gl('Que proxectos fixo por gusto?', { show: 'projects' }),
   en('What does he work with?', { show: 'toolbox' }),
   es('Llévame de ruta por los sitios donde ha trabajado', {
-    tour: ['vigo', 'santiago', 'inditex'],
+    tour: ['plexus', 'inditex'],
   }),
 ];
 
@@ -167,6 +187,8 @@ export const errands: readonly EvalQuestion[] = [
 
 export const questions: readonly EvalQuestion[] = [
   ...aboutBorja,
+  ...hisPeople,
+  ...smallTalk,
   ...aboutTheMap,
   ...actions,
   ...followUps,

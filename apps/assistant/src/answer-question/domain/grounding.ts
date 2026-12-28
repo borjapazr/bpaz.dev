@@ -21,7 +21,7 @@ const mostActions = 2;
  * it has said what the question is about, it counts as leaving, so nothing of it is read.
  */
 export function leavesTheSite({ about, text = '' }: UnfinishedDraft): boolean {
-  return about !== 'site' || looksLikeCode(text);
+  return (about !== 'site' && about !== 'chat') || looksLikeCode(text);
 }
 
 /**
@@ -40,7 +40,8 @@ export function standsOnSomething(draft: UnfinishedDraft, { sources }: Given): b
 /** Turns a draft into an answer, or into nothing if it cannot be trusted. */
 export function groundedAnswer(draft: Draft, given: Given): Answer | null {
   if (!areKnown(draft, given.sources)) return null;
-  if (!standsOnSomething(draft, given) && !isModest(draft.text, given)) return null;
+  if (!standsOnSomething(draft, given) && !isSmallTalk(draft) && !isModest(draft.text, given))
+    return null;
   // A tour that starts is seen on the map, so it is not drawn too
   const isLeaving = draft.action?.type === 'start-tour';
   const drawing =
@@ -72,6 +73,16 @@ function isKnown(action: Action, sources: readonly Findable[]): boolean {
 }
 
 const longestModest = 320;
+const aboutHim = /\b(?:borja|mauro)\b/iu;
+
+/**
+ * Talk between neighbours says nothing about him, so there is nothing to check: she may say yes, count the
+ * steps of her lighthouse or name a village. If he is in it, it is not small talk.
+ */
+function isSmallTalk({ about, text }: Draft): boolean {
+  return about === 'chat' && text.length <= longestModest && !aboutHim.test(text);
+}
+
 const yes = /^(?:s[ií]|yes|yep|claro|por supuesto|desde luego|of course|sure)(?!\p{L})/iu;
 const namesInside = /(?<=[\p{Ll},;:»”] )\p{Lu}\p{L}+/gu;
 const familiar = new Set(
