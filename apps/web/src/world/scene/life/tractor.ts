@@ -106,7 +106,7 @@ function createCharge() {
       }`,
       fragmentShader: `uniform float power; uniform vec3 tint; varying vec2 at; void main() {
         float far = length(at);
-        float ring = exp(-pow((far - 0.42 * power) * 7.0, 2.0)) * 0.55;
+        float ring = exp(-pow(abs((far - 0.42 * power) * 7.0), 2.0)) * 0.55;
         float light = exp(-far * 5.5) * 0.9;
         gl_FragColor = vec4(tint * (ring + light) * power * smoothstep(1.0, 0.6, far), 1.0);
         #include <colorspace_fragment>

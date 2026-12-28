@@ -98,7 +98,7 @@ export function createSea(isBuilding: boolean): {
         float aside = atan(ahead.x * there.y - ahead.y * there.x, dot(ahead, there));
         float down = max(eye.y, 0.0);
         float wide = 0.02 + down * 0.34;
-        float road = exp(-pow(aside / wide, 2.0)) * exp(-down * mix(5.5, 3.6, evening));
+        float road = exp(-pow(abs(aside / wide), 2.0)) * exp(-down * mix(5.5, 3.6, evening));
         // Each wave gives back its own bit. Far away they are too many to be told apart
         float bits = 0.5 + 0.5 * leaning.x + 0.45 * leaning.y;
         float broken = mix(smoothstep(0.5, 0.95, bits), 0.42 + 0.3 * bits, smoothstep(0.16, 0.03, down));

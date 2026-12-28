@@ -192,7 +192,7 @@ export function createSky(isBuilding: boolean): Sky {
       if (night > 0.01) {
         float clear = night * (1.0 - veil * 0.9) * (1.0 - cloud * 0.6) * smoothstep(0.0, 0.12, height);
         colour += stars(to) * clear;
-        float band = exp(-pow(dot(to, normalize(vec3(0.62, 0.5, 0.52))) * 3.1, 2.0));
+        float band = exp(-pow(abs(dot(to, normalize(vec3(0.62, 0.5, 0.52))) * 3.1), 2.0));
         colour += vec3(0.1, 0.12, 0.2) * clouds(to.xz / (height + 0.3) * 5.0, 2.0) * band * clear;
         vec4 disc = moonAt(to);
         float seen = night * (1.0 - smoothstep(0.75, 1.0, cloud)) * smoothstep(0.0, 0.022, height);

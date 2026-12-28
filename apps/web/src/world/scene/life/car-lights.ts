@@ -105,7 +105,7 @@ const material = new ShaderMaterial({
       if (isRoad > 0.5) {
         float along = at.y * 0.5 + 0.5;
         // Two pools that become one
-        float lanes = exp(-pow((abs(at.x) - 0.42 * (1.0 - along)) * 2.3, 2.0));
+        float lanes = exp(-pow(abs((abs(at.x) - 0.42 * (1.0 - along)) * 2.3), 2.0));
         light = lanes * smoothstep(0.0, 0.14, along) * pow(1.0 - along, 1.5) * (1.0 - abs(at.x) * 0.55) * 0.5;
       } else {
         float away = length(at);
