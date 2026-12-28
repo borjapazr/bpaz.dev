@@ -16,6 +16,7 @@ import {
 import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router';
 import { useMemo } from 'react';
 
+import { inShort } from '../shared/i18n/in-short.ts';
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { showDrafts } from '../shared/show-drafts.ts';
 import { hourOfSecret, sightOf } from '../world/ui/sight.ts';
@@ -81,7 +82,7 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       locale: params.locale,
       path,
       title,
-      description: place ? place.paragraphs[0] : pages.world.description,
+      description: place ? inShort(place.paragraphs[0]) : pages.world.description,
       picture: 'world',
       data: pageData(params.locale, path, place ? place.name : title),
     });

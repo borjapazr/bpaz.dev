@@ -24,13 +24,13 @@ There is a plain one too: `POST /api/ask`, described in `/api/openapi.json`.
 
 An agent that knows nothing but the domain starts at the catalogue, and from there every link leads to a document that exists. Each one follows its specification:
 
-| Document                               | Follows                                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `/.well-known/ai-catalog.json`         | [Agentic Resource Discovery](https://github.com/ards-project/ard-spec)                           |
-| `/api/mcp/server-card`                 | [SEP-2127](https://modelcontextprotocol.io/seps/2127-mcp-server-cards), final since October 2026 |
-| `/.well-known/agent-card.json`         | [A2A](https://a2a-protocol.org/latest/specification)                                             |
-| `/.well-known/agent-skills/index.json` | [Agent Skills Discovery](https://github.com/cloudflare/agent-skills-discovery-rfc) 0.2           |
-| `/.well-known/api-catalog`             | [RFC 9727](https://www.rfc-editor.org/info/rfc9727)                                              |
+| Document                               | Follows                                                                                                               |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `/.well-known/ard.json`                | [Agentic Resource Discovery](https://github.com/ards-project/ard-spec), also at `ai-catalog.json`, its name of before |
+| `/api/mcp/server-card`                 | [SEP-2127](https://modelcontextprotocol.io/seps/2127-mcp-server-cards), final since October 2026                      |
+| `/.well-known/agent-card.json`         | [A2A](https://a2a-protocol.org/latest/specification)                                                                  |
+| `/.well-known/agent-skills/index.json` | [Agent Skills Discovery](https://github.com/cloudflare/agent-skills-discovery-rfc) 0.2                                |
+| `/.well-known/api-catalog`             | [RFC 9727](https://www.rfc-editor.org/info/rfc9727)                                                                   |
 
 Every page names its Markdown and the catalogues in its `Link` header, and `robots.txt` says that assistants may read and quote. **It says nothing about training: that is for Borja to decide.** [P]
 
@@ -64,7 +64,7 @@ The agent of the visitor uses the page in front of them, and they see it happen.
 pnpm dev:claude                                          # the site, with Jen on your own Claude
 claude mcp add --transport http bpaz http://localhost:3001/api/mcp
 curl http://localhost:3000/es/world/vigo.md
-curl http://localhost:3000/.well-known/ai-catalog.json
+curl http://localhost:3000/.well-known/ard.json
 ```
 
 WebMCP needs Chrome with `chrome://flags/#enable-webmcp-testing`. The tools appear in the developer tools, in **Application › WebMCP**, where they can be used by hand. A [journey](testing.md) does it in every commit.

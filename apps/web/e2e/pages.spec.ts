@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { surfaceWith } from '@bpaz/contracts';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { answerWith, askJen, openJen } from './ask-jen.ts';
 
@@ -79,10 +79,41 @@ test('every page says where it is in the other languages', async ({ page }) => {
   );
 });
 
+test('search engines find the map of the site, and no page leads nowhere', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  const address = /^Sitemap: https:\/\/bpaz\.dev(.+)$/m.exec(robots)?.[1] ?? '';
+  const answer = await request.get(address);
+  expect(answer.headers()['content-type']).toContain('xml');
+  const addresses = [...(await answer.text()).matchAll(/<loc>https:\/\/bpaz\.dev([^<]+)<\/loc>/g)];
+  expect(addresses.length).toBeGreaterThan(100);
+  const written = new Set(addresses.map(([, path = '']) => path));
+  const wrong: string[] = [];
+  await Promise.all(
+    [...written].map(async (path) => {
+      const page = await request.get(path);
+      const html = await page.text();
+      if (page.status() !== 200) wrong.push(`${path}: ${String(page.status())}`);
+      // One address for each page, and it is the one that the map says
+      if (!html.includes(`<link rel="canonical" href="https://bpaz.dev${path}"`)) {
+        wrong.push(`${path} says that it is another one`);
+      }
+      for (const [, link = ''] of html.matchAll(/<a [^>]*href="(\/(?:es|gl|en)\b[^"#?]*)/g)) {
+        if (!written.has(link) && !link.endsWith('.xml')) wrong.push(`${path} leads to ${link}`);
+      }
+    }),
+  );
+  expect(wrong).toEqual([]);
+});
+
 test('an address that does not exist says so', async ({ page }) => {
   await page.goto('/es/world/atlantis');
   await expect(page.getByRole('heading', { name: 'Aquí no hay nada' })).toBeVisible();
 });
+
+async function sizeOf(what: Locator) {
+  const { width, height } = (await what.boundingBox()) ?? { width: 0, height: 0 };
+  return [Math.round(width), Math.round(height)];
+}
 
 test('the trailer waits until somebody presses, and then it plays (PRJ-03)', async ({ page }) => {
   const films: string[] = [];
@@ -94,10 +125,13 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   await way.scrollIntoViewIfNeeded();
   await expect(way.locator('img')).toHaveJSProperty('complete', true);
   expect(films).toEqual([]);
+  const before = await sizeOf(way);
 
   await way.click();
   const film = page.getByLabel('El tráiler');
   await expect(film).toBeFocused();
+  // The picture had the shape of its film already: nothing changes its place
+  expect(await sizeOf(film)).toEqual(before);
   await expect.poll(() => films.length).toBeGreaterThan(0);
   // Each one gets the film with the shape of its screen
   const isTall = (page.viewportSize()?.width ?? 0) < 760;

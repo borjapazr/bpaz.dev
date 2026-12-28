@@ -38,6 +38,7 @@ import { Builders, type BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { Credential } from './Credential.tsx';
 import { Drawer } from './Drawer.tsx';
+import { LoadingSign, progressIn } from './LoadingSign.tsx';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { secretsMemory, visitMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
@@ -322,12 +323,12 @@ export function WorldPage({
     );
   }, [isDrawn]);
 
-  const progress = percent < 100 ? text.loading(percent) : text.almost;
   const guided = visitTexts[locale];
   const note = (
     <p className="note" aria-live="polite">
       {state === 'failed' ? text.failed : null}
-      {state === 'loading' || state === 'ready' ? progress : null}
+      {/* Until there is a map it is said by its sign, and only once */}
+      {state === 'ready' ? progressIn(text, percent) : null}
       {state === 'complete' ? (
         <>
           <span className={styles['withMouse']}>{text.hint}</span>
@@ -336,6 +337,8 @@ export function WorldPage({
       ) : null}
     </p>
   );
+  /** Who comes for a place reads while the map arrives. The card of the whole country has nothing to say until then. */
+  const hasSomethingToRead = sight !== null || visit !== null || isVisitOver;
   const isShort = isInvited || isVisitOver || visit !== null || sight?.kind === 'secret';
   const isHere = state === 'ready' || state === 'complete';
   useEffect(() => {
@@ -409,7 +412,8 @@ export function WorldPage({
       data-state={state}
       data-building={isBuilding}
       data-opens={!wasBuilt}
-      data-inside={comesFromInside}
+      data-waits={comesFromInside || !hasSomethingToRead}
+      data-live={isHydrated}
       data-view="stage"
     >
       <canvas
@@ -442,13 +446,7 @@ export function WorldPage({
           />
         ) : null}
       </div>
-      {state === 'loading' ? (
-        <output className={styles['loading']}>
-          <i aria-hidden="true" />
-          {progress}
-          <span style={{ scale: `${percent / 100} 1` }} />
-        </output>
-      ) : null}
+      {state === 'loading' ? <LoadingSign percent={percent} /> : null}
       <WorldCard
         ref={card}
         title={isVisitOver ? guided.end.title : sight ? titleOf(sight, locale) : text.title}

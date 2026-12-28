@@ -172,7 +172,7 @@ async function makePosters(): Promise<void> {
       .jpeg({ quality: 82, mozjpeg: true })
       .toFile(path.join(site, 'poster.jpg')),
     sharp(tall)
-      .resize({ width: 1080, height: 1350, fit: 'cover' })
+      .resize({ width: 1080 })
       .avif({ quality: 54 })
       .toFile(path.join(site, 'poster-tall.avif')),
   ]);

@@ -22,7 +22,7 @@ Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e 
 
 ## Tirar dezanove webs ao lixo
 
-Antes de escribir a primeira liña houbo dezanove versións de proba, feitas á présa e pensadas para tirar. Eu contaba o que quería, moitas veces de viva voz. **Claude** convertíao nunha páxina que se podía abrir e tocar. Eu mirábaa e dicía que estaba mal.
+Antes de escribir a primeira liña houbo dezanove versións de proba, feitas á présa e pensadas para tirar. Eu contaba o que quería, moitas veces de viva voz. **[Claude](https://claude.com/product/overview)** convertíao nunha páxina que se podía abrir e tocar. Eu mirábaa e dicía que estaba mal.
 
 Saíron 188 comentarios, cada un co seu número. Moitos son hoxe requisitos do proxecto.
 
@@ -34,22 +34,22 @@ Daqueles días quedaron tres costumes:
 
 ## Entón, fíxoa unha IA?
 
-O código escríbeo un axente, **Claude Code**, e unha boa parte dos textos tamén nace aí e corríxese despois. A idea, as decisións e as teimas son miñas. Sería raro contar como se fixo isto e calar esa parte.
+O código escríbeo un axente, **[Claude Code](https://code.claude.com/docs/es/overview)**, e unha boa parte dos textos tamén nace aí e corríxese despois. A idea, as decisións e as teimas son miñas. Sería raro contar como se fixo isto e calar esa parte.
 
 Traballar así cambia de sitio o esforzo. Escribir código sae case de balde. O caro é saber que queres, explicalo sen deixar ocos e comprobar que che dan o que pediches. Aseméllase bastante a levar un equipo, coa diferenza de que este compañeiro empeza cada mañá sen lembrar nada.
 
 Por iso o repositorio está cheo de cousas que non son código:
 
-- **Un `AGENTS.md`** dunha páxina, coas ordes, onde vai cada cousa e o que non se fai nunca.
-- **Vinte e tres decisións de arquitectura**, cos seus motivos e co que se descartou.
-- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Vai camiño das douscentas, e é do primeiro que le o axente ao chegar.
-- **Cambios pequenos.** Máis de oitenta, un detrás doutro, cada un coa súa explicación.
+- **Un [`AGENTS.md`](https://agents.md)** dunha páxina, coas ordes, onde vai cada cousa e o que non se fai nunca.
+- **Vinte e cinco decisións de arquitectura**, cos seus motivos e co que se descartou.
+- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Pasa das douscentas, e é do primeiro que le o axente ao chegar.
+- **Cambios pequenos.** Case cen, un detrás doutro, cada un coa súa explicación.
 
 E como quen escribe é unha máquina, vixíana outras. Hai máis de mil probas. Hai regras de formato, de tipos e de fronteiras entre módulos. Hai un garda que busca datos privados antes de cada cambio, porque o repositorio é público. Ao final, un navegador de verdade percorre a web coma se fose unha visita: en ordenador, en móbil e co motor de Safari.
 
 ## O repositorio por dentro
 
-É un monorepo, con pnpm e Turborepo:
+É un monorepo, con [pnpm](https://pnpm.io/es) e [Turborepo](https://turborepo.dev/docs):
 
 ```text title="bpaz.dev"
 apps/
@@ -69,26 +69,26 @@ Os cartafoles chámanse como o que pode facer unha visita: `home`, `writing`, `w
 
 Hai unha idea que sostén o resto: **cada acción defínese unha soa vez**. Ir a un sitio, abrir un artigo ou poñer o mapa de noite é a mesma peza para un botón, para un enderezo, para a asistente e para o axente que teñas ti no teu navegador.
 
-| Para que                | Con que                                            |
-| ----------------------- | -------------------------------------------------- |
-| A web                   | TanStack Start, React 19, TypeScript e Vite        |
-| O mapa                  | Three.js, con sombreadores propios                 |
-| As pezas e a luz        | Blender, manexado con Python                       |
-| Jen                     | Mastra, sobre un servidor de Hono e SQLite         |
-| O son e a música        | ElevenLabs                                         |
-| O tráiler               | Un plató propio, Bloodshot e FFmpeg                |
-| As probas               | Vitest e Playwright                                |
-| A orde                  | Oxlint, Oxfmt, lefthook, knip e dependency-cruiser |
-| Que todos teñan o mesmo | mise e pnpm                                        |
-| Publicala               | Docker, Caddy e GitHub Actions                     |
+| Para que                | Con que                                                                                                                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A web                   | [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/overview), [React 19](https://es.react.dev), [TypeScript](https://www.typescriptlang.org/docs/) e [Vite](https://es.vite.dev/guide/)                            |
+| O mapa                  | [Three.js](https://threejs.org/docs/), con sombreadores propios                                                                                                                                                                         |
+| As pezas e a luz        | [Blender](https://docs.blender.org/api/current/), manexado con [Python](https://docs.python.org/es/3/)                                                                                                                                  |
+| Jen                     | [Mastra](https://mastra.ai/docs), sobre un servidor de [Hono](https://hono.dev/docs) e [SQLite](https://sqlite.org/docs.html)                                                                                                           |
+| O son e a música        | [ElevenLabs](https://elevenlabs.io/docs)                                                                                                                                                                                                |
+| O tráiler               | Un plató propio, [Bloodshot](https://github.com/anomalyco/bloodshot) e [FFmpeg](https://ffmpeg.org/documentation.html)                                                                                                                  |
+| As probas               | [Vitest](https://vitest.dev/guide/) e [Playwright](https://playwright.dev/docs/intro)                                                                                                                                                   |
+| A orde                  | [Oxlint](https://oxc.rs/docs/guide/usage/linter), [Oxfmt](https://oxc.rs/docs/guide/usage/formatter), [lefthook](https://lefthook.dev), [knip](https://knip.dev) e [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) |
+| Que todos teñan o mesmo | [mise](https://mise.jdx.dev) e [pnpm](https://pnpm.io/es)                                                                                                                                                                               |
+| Publicala               | [Docker](https://docs.docker.com), [Caddy](https://caddyserver.com/docs/), [GitHub Actions](https://docs.github.com/es/actions) e [semantic-release](https://semantic-release.org)                                                      |
 
 Dúas teimas que recomendo. Todas as ferramentas saen dun só ficheiro, así que un ordenador novo está listo cunha orde. E ningunha versión se instala ata que leva sete días publicada: en maio de 2026 alguén coou código malicioso en 42 paquetes de TanStack, e retiráronse en cuestión de horas. Chegar unha semana tarde, ás veces, é a mellor defensa.
 
 ## Un país escrito en Python
 
-A costa, os ríos, o relevo e as estradas saen de OpenStreetMap e Terrain Tiles. As distancias fan trampa para que caiba todo. Os rumbos, non.
+A costa, os ríos, o relevo e as estradas saen de [OpenStreetMap](https://www.openstreetmap.org/about) e [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). As distancias fan trampa para que caiba todo. Os rumbos, non.
 
-Ninguén modelou nada co rato. Cada peza é un programa: o peirao, a cova, a catedral ou Copita, que é unha cadela. Escríbense en Python e Blender constrúeas, así que Git ensina que cambiou nunha pedra igual que o ensina nunha función.
+Ninguén modelou nada co rato. Cada peza é un programa: o peirao, a cova, a catedral ou Copita, que é unha cadela. Escríbense en [Python](https://docs.python.org/es/3/) e [Blender](https://docs.blender.org/api/current/) constrúeas, así que [Git](https://git-scm.com/doc) ensina que cambiou nunha pedra igual que o ensina nunha función.
 
 Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a 4,2 ao refacelo con esa idea.
 
@@ -100,7 +100,7 @@ O plano da portada sae do mesmo sitio. Son miles de trazos sacados das arestas d
 
 As pegas gardan o que brilla. Jen garda o que escribín, e pódesllo preguntar.
 
-Por dentro é unha axente feita con Mastra. Ten unha norma que non se lle pide por favor, porque un modelo pode non facer caso: se non nomea unha fonte que de verdade lle desen, o código non deixa saír a súa resposta. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de toda a vida.
+Por dentro é unha axente feita con [Mastra](https://mastra.ai/docs). Ten unha norma que non se lle pide por favor, porque un modelo pode non facer caso: se non nomea unha fonte que de verdade lle desen, o código non deixa saír a súa resposta. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de toda a vida.
 
 Tamén ten mans. Dislle «lévame a Santiago e ponlle a noite» e move o mapa. Pídeslle unha pista e ensínache onde mirar.
 
@@ -108,9 +108,11 @@ Tamén ten mans. Dislle «lévame a Santiago e ponlle a noite» e move o mapa. P
 
 Nesta web entran persoas, buscadores e, cada vez máis, axentes que len en nome de alguén. Aos tres válelles o mesmo: que cada páxina diga que é.
 
-Cada unha ten o seu título, a súa descrición, a súa imaxe para compartir e os seus datos ordenados segundo schema.org, nas tres linguas e ligadas entre si. Todas están escritas de antemán, así que chegan enteiras. E se a un enderezo lle engades `.md`, recíbelo en texto limpo, sen debuxos.
+Cada unha ten o seu título, a súa descrición, a súa imaxe para compartir e os seus datos ordenados segundo [schema.org](https://schema.org), nas tres linguas e ligadas entre si. Todas están escritas de antemán, así que chegan enteiras. E se a un enderezo lle engades `.md`, recíbelo en texto limpo, sen debuxos.
 
-Para os axentes hai unha porta máis, **WebMCP**. É unha proposta recente para que unha páxina lle diga ao navegador que sabe facer. Se o teu a entende, o teu asistente pode buscar aquí, abrir un artigo ou pasear polo mapa sen ir adiviñando onde está cada botón. Son as mesmas accións que usa Jen, e as mesmas que usas ti co rato.
+Para os axentes hai unha porta máis, **[WebMCP](https://webmachinelearning.github.io/webmcp/)**. É unha proposta recente para que unha páxina lle diga ao navegador que sabe facer. Se o teu a entende, o teu asistente pode buscar aquí, abrir un artigo ou pasear polo mapa sen ir adiviñando onde está cada botón. Son as mesmas accións que usa Jen, e as mesmas que usas ti co rato.
+
+E se o teu non vive nun navegador, pode preguntarlle a Jen directamente. Entende os idiomas nos que xa falan as máquinas: [MCP](https://modelcontextprotocol.io) para prestarlle as súas ferramentas a outro asistente, [A2A](https://a2a-protocol.org) para conversar de axente a axente e [AG-UI](https://docs.ag-ui.com) para contestar palabra a palabra nunha pantalla. O que debuxa, como unha lista de sitios ou a miña traxectoria, descríbeo con [A2UI](https://a2ui.org), e cada pantalla píntao á súa maneira.
 
 ## O tráiler
 
@@ -118,9 +120,9 @@ Co mapa case rematado, tocaba ensinalo. Coma os videoxogos grandes: un silencio,
 
 <figure><a href="/gl/making"><img src="/articles/how-this-site-was-made/trailer.avif" alt="Catro amigos cruzan en bici por diante da lúa chea, cunha pega voando diante" width="1400" height="788" loading="lazy" decoding="async"></a><figcaption>Un fotograma do tráiler. Está enteiro na páxina que conta como está feita a web.</figcaption></figure>
 
-Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina, coloca unha cámara coa súa lente e o seu pulso, e saca os fotogramas dun en un. Cada un mestura doce instantes, para que o movemento se vexa coma no cine. O guión é un ficheiro de TypeScript con trinta planos, e móntao **Bloodshot**, un estudio de vídeo que se manexa con código.
+Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina, coloca unha cámara coa súa lente e o seu pulso, e saca os fotogramas dun en un. Cada un mestura doce instantes, para que o movemento se vexa coma no cine. O guión é un ficheiro de [TypeScript](https://www.typescriptlang.org/docs/) con trinta planos, e móntao **[Bloodshot](https://github.com/anomalyco/bloodshot)**, un estudio de vídeo que se manexa con código.
 
-A música compúxoa un modelo de ElevenLabs a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. Tocaba ben, pero nun minuto perdíase e entraba cando quería. Así que toca vinte e dous segundos, estrofa e retrouso, e outro programa córtaos por compases e colócaos para que cada golpe caia no seu plano.
+A música compúxoa un modelo de [ElevenLabs](https://elevenlabs.io/docs) a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. Tocaba ben, pero nun minuto perdíase e entraba cando quería. Así que toca vinte e dous segundos, estrofa e retrouso. Un programa tócalle por debaixo o baixo que lle faltaba, seguindo os seus acordes, e outro córtao todo por compases e colócao para que cada golpe caia no seu plano.
 
 Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura. Están pedidos un a un, coa súa duración e o seu volume.
 

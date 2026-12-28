@@ -202,7 +202,7 @@ export function MapInstrument({
       <button
         type="button"
         className={styles['flip']}
-        aria-label={isAbove ? text.fromTheSide : text.fromAbove}
+        aria-label={isAbove ? `3D, ${text.fromTheSide}` : `2D, ${text.fromAbove}`}
         title={isAbove ? text.fromTheSide : text.fromAbove}
         onClick={() => {
           steering()?.flip();

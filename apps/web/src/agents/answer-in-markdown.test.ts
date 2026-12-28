@@ -32,6 +32,6 @@ describe('pages for agents (AGT-01)', () => {
 
   it('says in the headers where the Markdown and the catalogues are', () => {
     expect(linksForAgents('/es')).toContain('</es.md>; rel="alternate"; type="text/markdown"');
-    expect(linksForAgents('/es')).toContain('rel="ai-catalog"');
+    expect(linksForAgents('/es')).toContain('rel="ard"');
   });
 });

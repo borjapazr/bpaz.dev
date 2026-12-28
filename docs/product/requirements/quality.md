@@ -8,13 +8,16 @@ How to read the tables: [Requirements](README.md).
 
 Budgets in [Performance and loading](../../architecture/performance.md).
 
-| Id     | Requirement                                        | Accepted when                                                             | Priority | From | Sketch                             |
-| ------ | -------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
-| PRF-01 | Runs on almost any modern PC                       | 60 fps on a laptop with integrated graphics, lowering sharpness if needed | Must     | N118 | ✓ on M5; integrated GPU not tested |
-| PRF-02 | Loading is progressive, designed for slow networks | Readable text on slow 3G in under 3 s; the world arrives in stages        | Must     | N146 | ~                                  |
-| PRF-03 | Reading never loads the world                      | Under 250 KB for an article                                               | Must     | [P]  | –                                  |
-| PRF-04 | No visible regressions between versions            | Effects compared side by side                                             | Must     | N157 | ✓                                  |
-| PRF-05 | Drawing stops when the tab is hidden               |                                                                           | Must     | [P]  | ✓                                  |
+| Id     | Requirement                                                       | Accepted when                                                                 | Priority | From | Sketch                             |
+| ------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
+| PRF-01 | Runs on almost any modern PC                                      | 60 fps on a laptop with integrated graphics, lowering sharpness if needed     | Must     | N118 | ✓ on M5; integrated GPU not tested |
+| PRF-02 | Loading is progressive, designed for slow networks                | Readable text on slow 3G in under 3 s; the world arrives in stages            | Must     | N146 | ~                                  |
+| PRF-03 | Reading never loads the world                                     | Under 250 KB for an article                                                   | Must     | [P]  | –                                  |
+| PRF-04 | No visible regressions between versions                           | Effects compared side by side                                                 | Must     | N157 | ✓                                  |
+| PRF-05 | Drawing stops when the tab is hidden                              |                                                                               | Must     | [P]  | ✓                                  |
+| PRF-06 | Going in and out of the map leaves nothing in memory              | After three visits, the same as after one                                     | Must     | [B]  | –                                  |
+| PRF-07 | A phone rests when nobody moves the map                           | Thirty drawings a second instead of sixty, and it wakes up at the first touch | Must     | [B]  | –                                  |
+| PRF-08 | One sign says that the map is coming, and it is never over a text | A journey counts them, on a phone and on a computer                           | Must     | [B]  | –                                  |
 
 ## Devices and accessibility
 
@@ -28,14 +31,15 @@ Budgets in [Performance and loading](../../architecture/performance.md).
 
 ## Privacy, security and operations
 
-| Id     | Requirement                                                       | Accepted when                                        | Priority | From | Sketch |
-| ------ | ----------------------------------------------------------------- | ---------------------------------------------------- | -------- | ---- | ------ |
-| SEC-01 | No private address appears in code, content, metadata or commits  | CI fails if it does                                  | Must     | [B]  | ✓      |
-| SEC-02 | People who are not public appear only with their written consent  | Written OK before publishing                         | Must     | [B]  | –      |
-| SEC-03 | Jen reads public content only, and cannot write or browse outside |                                                      | Must     | [B]  | –      |
-| SEC-04 | No analytics cookies. Privacy page in three languages             | Visits are counted by Cloudflare, with no cookies    | Must     | [P]  | –      |
-| OPS-01 | Hetzner VPS, Caddy and Cloudflare                                 | Deploys from GitHub Actions, rollback in one command | Must     | [B]  | –      |
-| OPS-02 | Daily backup of the database, restore tested                      |                                                      | Must     | [P]  | –      |
+| Id     | Requirement                                                       | Accepted when                                                             | Priority | From | Sketch |
+| ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ---- | ------ |
+| SEC-01 | No private address appears in code, content, metadata or commits  | CI fails if it does                                                       | Must     | [B]  | ✓      |
+| SEC-02 | People who are not public appear only with their written consent  | Written OK before publishing                                              | Must     | [B]  | –      |
+| SEC-03 | Jen reads public content only, and cannot write or browse outside |                                                                           | Must     | [B]  | –      |
+| SEC-04 | No analytics cookies. Privacy page in three languages             | Visits are counted by Cloudflare, with no cookies                         | Must     | [P]  | –      |
+| OPS-01 | Hetzner VPS, Caddy and Cloudflare                                 | Deploys from GitHub Actions, rollback in one command                      | Must     | [B]  | –      |
+| OPS-02 | Daily backup of the database, restore tested                      |                                                                           | Must     | [P]  | –      |
+| OPS-03 | Nobody writes a version by hand                                   | One command chooses the number, tells what is new and publishes the image | Must     | [B]  | –      |
 
 ## Project
 

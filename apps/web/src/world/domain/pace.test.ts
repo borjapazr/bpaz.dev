@@ -22,6 +22,23 @@ describe('the pace of the world (PRF-01)', () => {
     expect(pace.sharpness).toBe(2);
   });
 
+  it('rests in a hand when nobody moves the map, and wakes up at once (PRF-07)', () => {
+    const quiet: Situation = { ...still, quiet: true };
+    const [phone, computer] = [createPace(1.75, true), createPace(2)];
+    expect(turns(120, () => phone.shouldDraw(1 / 60, quiet))).toBe(60);
+    expect(turns(120, () => computer.shouldDraw(1 / 60, quiet))).toBe(120);
+    phone.shouldDraw(1 / 60, moving);
+    expect(turns(60, () => phone.shouldDraw(1 / 60, moving))).toBe(60);
+    // Resting is not being quick: it does not ask for more dots
+    expect(phone.sharpness).toBe(1.75);
+  });
+
+  it('does not draw a hundred and twenty times a second in a hand', () => {
+    const phone = createPace(1.75, true);
+    expect(turns(120, () => phone.shouldDraw(1 / 120, moving))).toBe(60);
+    expect(turns(90, () => phone.shouldDraw(1 / 90, moving))).toBe(90);
+  });
+
   it('loses sharpness on a slow machine, but keeps drawing', () => {
     const pace = createPace(2);
     expect(turns(300, () => pace.shouldDraw(0.04, still))).toBe(300);

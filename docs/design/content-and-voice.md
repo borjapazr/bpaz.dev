@@ -87,6 +87,7 @@ Checked on 26 December 2026. Any text that uses one keeps its source in the cont
 ## People
 
 - **People who are not public:** only what they agree to in writing. Until then, nothing about them is written here or published.
+- **His people:** his brother Mauro, his parents, María Jesús and Lucho, and his godfather José, by their first name and only that. They agree, and Borja keeps it. [B]
 - **Neighbours and sellers:** no names.
 - **The two Marías:** with respect. Their story includes political repression.
 - **The mayor of Vigo** is not on the map. Borja decided it on 28 December 2026.

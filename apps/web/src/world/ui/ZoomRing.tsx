@@ -65,6 +65,7 @@ export function ZoomRing({ ref, label, onZoom }: ZoomRingProps) {
       <input
         ref={field}
         type="range"
+        name="zoom"
         min="0"
         max="100"
         defaultValue="0"

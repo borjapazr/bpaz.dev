@@ -182,18 +182,6 @@
     padding: 8px 4px 0 18px;
   }
 
-  /* The mark of everything that can be pulled with a finger */
-  .card header::before {
-    position: absolute;
-    inset: 6px auto auto 50%;
-    width: 36px;
-    height: 4px;
-    background: var(--line);
-    border-radius: 2px;
-    translate: -50%;
-    content: '';
-  }
-
   .card h1 {
     font-size: 28px;
   }

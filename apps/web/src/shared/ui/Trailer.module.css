@@ -82,11 +82,9 @@
   stroke-linejoin: round;
 }
 
+/* On a phone the picture is already as tall as its film: when it is pressed, nothing changes its place */
 @media (width <= 760px) and (orientation: portrait) {
-  .way {
-    aspect-ratio: 4 / 5;
-  }
-
+  .way,
   .trailer[data-playing='tall'] video {
     width: min(100%, calc((100svh - var(--bar-room) - 40px) * 9 / 16));
     margin-inline: auto;

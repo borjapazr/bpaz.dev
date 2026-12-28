@@ -85,5 +85,8 @@ jobs:
           curl --fail --silent --show-error http://localhost:3000/api/health
           curl --fail --silent --show-error http://localhost:3000/api/ask \
             --header 'content-type: application/json' --data '{"question":"Where does Borja work?","locale":"en"}'
+          # The recordings of the map are inside, and nothing of who prepares them is
+          [[ $(curl --fail --silent --show-error http://localhost:3000/sounds/list.json) == *mp3* ]]
+          curl --fail --silent --show-error --output /dev/null http://localhost:3000/sitemap.xml
           docker stop app
           [ "$(docker inspect --format '{{.State.ExitCode}}' app)" = 0 ]

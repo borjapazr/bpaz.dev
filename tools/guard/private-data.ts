@@ -25,7 +25,8 @@ const generic: readonly Rule[] = [
   { name: 'home folder path', pattern: /\/Users\/(?!\*|\$|you\b|<)[a-z][\w.-]+\//i },
 ];
 
-const binary = /\.(?:png|jpe?g|webp|avif|gif|glb|mp4|webm|woff2?|ico|strokes|heights|bin|pdf)$/i;
+const binary =
+  /\.(?:png|jpe?g|webp|avif|gif|glb|mp3|mp4|webm|woff2?|ico|strokes|heights|bin|pdf)$/i;
 const vendored = /^(?:\.agents\/|pnpm-lock\.yaml$)/;
 const itself = 'tools/guard/private-data.ts';
 

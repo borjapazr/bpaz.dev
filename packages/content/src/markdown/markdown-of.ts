@@ -9,7 +9,7 @@ import {
 
 import { articleSources } from '../../generated/article-sources.ts';
 import { findArticle, type LibraryOptions, listArticles } from '../articles/library.ts';
-import { makingIds, makingTexts, repository } from '../making/index.ts';
+import { makingIds, makingTexts, repository, withDocumentation } from '../making/index.ts';
 import { noteIds, parchmentTexts } from '../parchment/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyIds, privacyTexts } from '../privacy/index.ts';
@@ -95,10 +95,14 @@ function about(locale: Locale): string {
 
 function making(locale: Locale): string {
   const { title, lead, sections, code } = makingTexts[locale];
+  const linked = (text: string) =>
+    withDocumentation(text, locale)
+      .map(({ text: piece, href }) => (href ? link(piece, href) : piece))
+      .join('');
   return lines(
     `# ${title}`,
     lead,
-    ...makingIds.map((id) => `## ${sections[id].title}\n\n${sections[id].text}`),
+    ...makingIds.map((id) => `## ${sections[id].title}\n\n${linked(sections[id].text)}`),
     link(code, repository),
   );
 }
@@ -219,7 +223,7 @@ export function indexForAgents(options: LibraryOptions): string {
       ),
     '## For agents',
     list([
-      `${link('Everything that can be used here', `${origin}/.well-known/ai-catalog.json`)}, in one catalogue`,
+      `${link('Everything that can be used here', `${origin}/.well-known/ard.json`)}, in one catalogue`,
       `MCP server, only for reading: \`${origin}/api/mcp\` (Streamable HTTP, no key). Tools: search, read, ask_jen`,
       `Jen, his assistant, through A2A: ${link('agent card', `${origin}/.well-known/agent-card.json`)}`,
       `The profile as JSON: \`curl ${origin}\``,

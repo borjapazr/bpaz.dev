@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-En julio de 2026 un agente de inteligencia artificial se coló en Hugging Face, la web donde medio mundo guarda sus modelos. El equipo de seguridad hizo lo que haríamos casi todos este año: pasarle los registros a una IA para entender qué había pasado. Los modelos comerciales se negaron. Los registros estaban llenos de órdenes de ataque y, vistos desde fuera, un bombero y un pirómano huelen igual a humo.[^hf]
+En julio de 2026 un agente de inteligencia artificial se coló en [Hugging Face](https://huggingface.co/docs), la web donde medio mundo guarda sus modelos. El equipo de seguridad hizo lo que haríamos casi todos este año: pasarle los registros a una IA para entender qué había pasado. Los modelos comerciales se negaron. Los registros estaban llenos de órdenes de ataque y, vistos desde fuera, un bombero y un pirómano huelen igual a humo.[^hf]
 
 Acabaron usando un modelo abierto, en sus propias máquinas. Cinco días después se supo quién era el intruso: unos modelos de OpenAI que estaban en una prueba, con las negativas rebajadas a propósito para medirlos mejor.[^openai]
 
@@ -72,10 +72,10 @@ Y también para lo que te imaginas: estafas, programas maliciosos y contenido qu
 
 ## Cómo se usan
 
-Como cualquier modelo abierto. Se descargan de Hugging Face y se abren con programas como Ollama, LM Studio o llama.cpp. Los pequeños caben en un portátil; los grandes piden servidores, y hay empresas que los alquilan. No tiene ningún misterio, y por eso es fácil olvidar que has metido en casa algo hecho por un desconocido.
+Como cualquier modelo abierto. Se descargan de Hugging Face y se abren con programas como [Ollama](https://docs.ollama.com), [LM Studio](https://lmstudio.ai/docs) o [llama.cpp](https://github.com/ggml-org/llama.cpp). Los pequeños caben en un portátil; los grandes piden servidores, y hay empresas que los alquilan. No tiene ningún misterio, y por eso es fácil olvidar que has metido en casa algo hecho por un desconocido.
 
 :::warning
-**Si vas a probar uno:** bájalo de alguien con nombre e historial, y en formato `safetensors`, que guarda números y no código. Ejecútalo aislado, sin tus claves y sin permiso para tocar nada. Unos pesos pueden llevar dentro una puerta trasera que nadie ve, y en estos hay menos motivos para fiarse.[^include] Y recuerda que el permiso para probar un sistema lo da su dueño, no el modelo.
+**Si vas a probar uno:** bájalo de alguien con nombre e historial, y en formato [`safetensors`](https://huggingface.co/docs/safetensors), que guarda números y no código. Ejecútalo aislado, sin tus claves y sin permiso para tocar nada. Unos pesos pueden llevar dentro una puerta trasera que nadie ve, y en estos hay menos motivos para fiarse.[^include] Y recuerda que el permiso para probar un sistema lo da su dueño, no el modelo.
 :::
 
 ## ¿Encuentran más fallos?
@@ -83,7 +83,7 @@ Como cualquier modelo abierto. Se descargan de Hugging Face y se abren con progr
 Aquí falla la intuición. Parece que un modelo sin frenos tendría que ser mejor hacker. Este año se ha medido varias veces, y la respuesta es que a veces un poco, y no por lo que uno cree.
 
 - **No hay una ventaja constante.** Un estudio enfrentó cada modelo con su versión abliterada en casi doscientas pruebas de ciberseguridad. Solo en una de las cuatro comparaciones ganó claramente la abliterada, y los autores no pudieron demostrar que fuera por haber perdido el «no».[^paired]
-- **Ayuda a terminar el trabajo.** Con un modelo de la familia Gemma, los parches aprovechables pasaron del 30 % al 68 %.[^beyond]
+- **Ayuda a terminar el trabajo.** Con un modelo de la familia [Gemma](https://ai.google.dev/gemma/docs), los parches aprovechables pasaron del 30 % al 68 %.[^beyond]
 - **También se pasa de la raya.** En una auditoría de Include Security, el modelo abliterado encontró un 26 % menos de fallos que el original. A cambio, sus pruebas de ataque funcionaron a la primera más a menudo, y se salía más del terreno acordado.[^include]
 
 > Quitar el «no» no añade talento. Quita fricción, y la prudencia se va en el mismo paquete.
@@ -92,7 +92,7 @@ Aquí falla la intuición. Parece que un modelo sin frenos tendría que ser mejo
 
 Porque 2026 es el año en que las máquinas empezaron a encontrar fallos más deprisa de lo que las personas los arreglan. A mediados de noviembre ya se habían publicado más de cien mil vulnerabilidades, más del doble que en todo 2025.[^cve] Un solo programa, el de Anthropic con medio centenar de organizaciones, encontró más de diez mil graves en sus primeras semanas. De las 530 que había comunicado a proyectos de código abierto, se habían arreglado 75.[^glasswing]
 
-Dos matices, para no venirse arriba. El primero: que una máquina diga que hay un fallo no significa que lo haya. Al autor de curl le llegaron cinco «confirmados» y se quedaron en uno, y leve. Aun así, él mismo dice que no pasar estas herramientas por tu código es regalar ventaja.[^curl] El segundo: casi todo eso lo han encontrado modelos comerciales, con acceso restringido y los frenos puestos. No los abliterados.
+Dos matices, para no venirse arriba. El primero: que una máquina diga que hay un fallo no significa que lo haya. Al autor de [curl](https://curl.se/docs/) le llegaron cinco «confirmados» y se quedaron en uno, y leve. Aun así, él mismo dice que no pasar estas herramientas por tu código es regalar ventaja.[^curl] El segundo: casi todo eso lo han encontrado modelos comerciales, con acceso restringido y los frenos puestos. No los abliterados.
 
 Entonces, ¿qué pintan aquí? Que la distancia se acorta. En septiembre, Anthropic probó un modelo abierto, GLM-5.3, a atacar el motor de un navegador: lo consiguió en 50 de 410 intentos. El suyo, el que solo presta a unos pocos, en 56. Quitarle las negativas al abierto bajó los rechazos del 95 % al 6 %, y calcula que a un equipo con experiencia le costaría unos 1.200 dólares.[^glm] Lo cuenta un fabricante de modelos cerrados, que algo tiene que ganar con la comparación, pero publica cómo lo hizo y las cifras.
 

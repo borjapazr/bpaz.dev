@@ -22,6 +22,7 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 | `pnpm agents:check`                                   | Starts every MCP server and asks for its tools                                        |
 | `pnpm check`                                          | Everything CI checks, except the browser. Run it before saying something is done      |
 | `pnpm test:e2e`                                       | Journeys in a real browser                                                            |
+| `pnpm release:next`                                   | Which version would be the next one. `pnpm release` makes it: only if Borja asks      |
 | `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                                |
 
 **Every tool comes from [mise.toml](mise.toml).** If mise is not active in your shell, write `mise exec -- pnpm …`.

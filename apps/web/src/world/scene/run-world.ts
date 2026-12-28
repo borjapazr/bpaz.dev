@@ -59,6 +59,7 @@ import { type Hearing, startHearing } from './hearing.ts';
 import { createSurveyor } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createInhabitants, type Inhabitants } from './inhabitants.ts';
+import { letGo } from './let-go.ts';
 import { lightLetters } from './letters.ts';
 import { loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
@@ -197,6 +198,10 @@ const roomForAPlace = 1.15;
 const rehearsalsNeeded = 2;
 /** Seconds. Not even a small one with no shadows should take this. */
 const hopeless = 0.4;
+/** Seconds that a visitor waits for everything to be here. After that, the map opens with what there is. */
+const patience = 10;
+/** Milliseconds with nothing big moving, and then a phone may rest. */
+const restsAfter = 1500;
 const secondsToLand = 1.3;
 const heightOfArrival = 16;
 
@@ -462,7 +467,13 @@ export function runWorld({
   let vines: Group | null = null;
   let turbines: Group | null = null;
 
-  const pace = createPace(Math.min(isPhone ? 1.75 : 2, devicePixelRatio || 1));
+  // What is held in a hand has a battery, and gets hot
+  const isInHand = isPhone || matchMedia('(pointer: coarse)').matches;
+  const pace = createPace(Math.min(isPhone ? 1.75 : 2, devicePixelRatio || 1), isInHand);
+  /** When something big moved for the last time: the camera, a scene, a piece that lands. In milliseconds. */
+  let lastMove = 0;
+  /** Seconds since the last drawing. What lives on the map has to live all of them. */
+  let unseen = 0;
   let changed = true;
   let shadowsAreOld = true;
 
@@ -588,8 +599,13 @@ export function runWorld({
     slowOnes = cost > hopeless ? slowOnes + 1 : 0;
     if (slowOnes < 2) return;
     // There is no card here, or as if there were none. Then it is better to see the map as it arrives, with no scene
-    gathers = false;
     pace.expect(cost);
+    openAsItIs();
+  }
+
+  /** The rest lands while they look. */
+  function openAsItIs(): void {
+    gathers = false;
     resize();
     if (arrived.size >= layersToStart) onState('ready');
   }
@@ -634,14 +650,19 @@ export function runWorld({
   let isSimple = false;
   let stopped = false;
   let last = performance.now();
+  const began = last;
   renderer.setAnimationLoop((now) => {
     const passed = (now - last) / 1000;
     last = now;
+    unseen += passed;
     // As long as a frame can wait, and all of it if there is nobody to disturb
     surveyor.work(gathers && rehearsals === 0 ? 12 : 4);
     if (gathers && rehearsals < rehearsalsNeeded) {
       if (!isAllHere || !surveyor.isDone) {
         if (hasNews) sketch();
+        // On a slow network, a map with four towns is better than a drawing with a percentage
+        const isTired = now - began > patience * 1000 && arrived.size >= layersToStart;
+        if (isTired && !isAllHere) openAsItIs();
         return;
       }
       rehearse();
@@ -668,27 +689,37 @@ export function runWorld({
         if (entrance.isOver) finishEntrance();
       }
       changed = true;
+      lastMove = now;
     } else if (helm.update(elapsed)) {
       changed = true;
+      lastMove = now;
       pointing.disturb();
       tell();
     }
     if (cinema.update(Math.min(0.1, passed))) {
       changed = true;
+      lastMove = now;
       tell();
     }
     if (landing.length > 0) {
       land(elapsed);
       changed = true;
+      lastMove = now;
     }
     const stones = secrets.move(elapsed);
-    if (stones.picture) changed = true;
+    if (stones.picture) {
+      changed = true;
+      lastMove = now;
+    }
     if (stones.shadows) shadowsAreOld = true;
     const works = lp45?.build(calm ? 99 : elapsed, isNight());
     if (works?.moved) changed = true;
     if (works?.shadow) shadowsAreOld = true;
-    if (!pace.shouldDraw(passed, { loading: !isAllHere, changed })) return;
+    const quiet = complete && now - lastMove > restsAfter;
+    if (!pace.shouldDraw(passed, { loading: !isAllHere, changed, quiet })) return;
     changed = false;
+    const step = Math.min(0.1, unseen);
+    unseen = 0;
     if (renderer.getPixelRatio() !== pace.sharpness) resize();
     if (!entrance) {
       const { view } = helm;
@@ -706,8 +737,8 @@ export function runWorld({
     }
     if (!entrance) {
       camera.updateMatrixWorld();
-      pointing.update(Math.min(0.1, passed));
-      halo.update(Math.min(0.1, passed), helm.view.distance);
+      pointing.update(step);
+      halo.update(step, helm.view.distance);
     }
     sky.mesh.position.copy(camera.position);
     if (!calm) {
@@ -718,15 +749,17 @@ export function runWorld({
       sea.move(seconds);
       bitClock.value = seconds;
       const wasGrowing = inhabitants?.isGrowing ?? false;
-      inhabitants?.move(Math.min(0.1, passed), seconds);
+      inhabitants?.move(step, seconds);
       if (wasGrowing) {
         changed = true;
         shadowsAreOld ||= !inhabitants?.isGrowing;
       }
       if (dust.move(seconds)) changed = true;
-      if (fireworks.move(Math.min(0.1, passed), seconds)) changed = true;
+      if (fireworks.move(step, seconds)) {
+        changed = true;
+        lastMove = now;
+      }
       // When he goes for a walk she goes with him
-      const step = Math.min(0.1, passed);
       if (borja?.live(step, seconds, camera.position, copita?.isResting ?? true))
         shadowsAreOld = true;
       copita?.run(step, seconds, borja?.beside ?? null);
@@ -975,7 +1008,7 @@ export function runWorld({
       helm.stop();
       pointing.stop();
       nightMaterials.clear();
-      renderer.dispose();
+      letGo(renderer, scene);
     },
   };
 }

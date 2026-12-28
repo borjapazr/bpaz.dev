@@ -22,7 +22,7 @@ Inside the map there is an older rule: the land says who I am, and the sea is wh
 
 ## Throwing nineteen websites away
 
-Before the first real line there were nineteen trial versions, made fast and meant for the bin. I said what I wanted, often out loud. **Claude** turned it into a page that could be opened and touched. I looked at it and said what was wrong.
+Before the first real line there were nineteen trial versions, made fast and meant for the bin. I said what I wanted, often out loud. **[Claude](https://claude.com/product/overview)** turned it into a page that could be opened and touched. I looked at it and said what was wrong.
 
 That left 188 comments, each one with its number. Many of them are requirements of the project today.
 
@@ -34,22 +34,22 @@ Three habits stayed from those days:
 
 ## So an AI made it?
 
-The code is written by an agent, **Claude Code**, and a good part of the texts are born there too and corrected afterwards. The idea, the decisions and the fussiness are mine. It would be odd to tell how this was made and leave that out.
+The code is written by an agent, **[Claude Code](https://code.claude.com/docs/en/overview)**, and a good part of the texts are born there too and corrected afterwards. The idea, the decisions and the fussiness are mine. It would be odd to tell how this was made and leave that out.
 
 Working like this moves the effort somewhere else. Writing code is almost free. What costs is knowing what you want, explaining it without leaving gaps and checking that you got what you asked for. It is a lot like leading a team, except that this colleague starts every morning with no memory at all.
 
 That is why the repository is full of things that are not code:
 
-- **An `AGENTS.md`** of one page, with the commands, where everything goes and what is never done.
-- **Twenty-three architecture decisions**, with their reasons and what was turned down.
-- **A notebook of lessons.** Each mistake that teaches something is written down in the same change that fixes it. It is getting close to two hundred, and it is one of the first things the agent reads when it arrives.
-- **Small changes.** More than eighty, one after another, each with its explanation.
+- **An [`AGENTS.md`](https://agents.md)** of one page, with the commands, where everything goes and what is never done.
+- **Twenty-five architecture decisions**, with their reasons and what was turned down.
+- **A notebook of lessons.** Each mistake that teaches something is written down in the same change that fixes it. There are more than two hundred, and it is one of the first things the agent reads when it arrives.
+- **Small changes.** Almost a hundred, one after another, each with its explanation.
 
 And since a machine does the writing, other machines keep watch. There are more than a thousand tests. There are rules for format, for types and for the borders between modules. A guard looks for private data before every change, because the repository is public. At the end, a real browser goes round the site as a visitor would: on a computer, on a phone and with the engine of Safari.
 
 ## The repository from inside
 
-It is a monorepo, with pnpm and Turborepo:
+It is a monorepo, with [pnpm](https://pnpm.io) and [Turborepo](https://turborepo.dev/docs):
 
 ```text title="bpaz.dev"
 apps/
@@ -69,26 +69,26 @@ Folders are named after what a visitor can do: `home`, `writing`, `world`, `assi
 
 One idea holds up the rest: **each action is defined only once**. Going to a place, opening an article or turning the map to night is the same piece for a button, for an address, for the assistant and for whatever agent you have in your browser.
 
-| For what                 | With what                                            |
-| ------------------------ | ---------------------------------------------------- |
-| The website              | TanStack Start, React 19, TypeScript and Vite        |
-| The map                  | Three.js, with its own shaders                       |
-| The pieces and the light | Blender, driven by Python                            |
-| Jen                      | Mastra, on a Hono server, and SQLite                 |
-| The sound and the music  | ElevenLabs                                           |
-| The trailer              | A film set of our own, Bloodshot and FFmpeg          |
-| The tests                | Vitest and Playwright                                |
-| Keeping it tidy          | Oxlint, Oxfmt, lefthook, knip and dependency-cruiser |
-| The same for everybody   | mise and pnpm                                        |
-| Putting it online        | Docker, Caddy and GitHub Actions                     |
+| For what                 | With what                                                                                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The website              | [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/overview), [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org/docs/) and [Vite](https://vite.dev/guide/)                                  |
+| The map                  | [Three.js](https://threejs.org/docs/), with its own shaders                                                                                                                                                                               |
+| The pieces and the light | [Blender](https://docs.blender.org/api/current/), driven by [Python](https://docs.python.org/3/)                                                                                                                                          |
+| Jen                      | [Mastra](https://mastra.ai/docs), on a [Hono](https://hono.dev/docs) server, and [SQLite](https://sqlite.org/docs.html)                                                                                                                   |
+| The sound and the music  | [ElevenLabs](https://elevenlabs.io/docs)                                                                                                                                                                                                  |
+| The trailer              | A film set of our own, [Bloodshot](https://github.com/anomalyco/bloodshot) and [FFmpeg](https://ffmpeg.org/documentation.html)                                                                                                            |
+| The tests                | [Vitest](https://vitest.dev/guide/) and [Playwright](https://playwright.dev/docs/intro)                                                                                                                                                   |
+| Keeping it tidy          | [Oxlint](https://oxc.rs/docs/guide/usage/linter), [Oxfmt](https://oxc.rs/docs/guide/usage/formatter), [lefthook](https://lefthook.dev), [knip](https://knip.dev) and [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) |
+| The same for everybody   | [mise](https://mise.jdx.dev) and [pnpm](https://pnpm.io)                                                                                                                                                                                  |
+| Putting it online        | [Docker](https://docs.docker.com), [Caddy](https://caddyserver.com/docs/), [GitHub Actions](https://docs.github.com/en/actions) and [semantic-release](https://semantic-release.org)                                                      |
 
 Two obsessions I recommend. Every tool comes from a single file, so a new computer is ready with one command. And no version is installed until it has been out for seven days: in May 2026 somebody slipped malicious code into 42 TanStack packages, and they were taken down within hours. Being a week late is sometimes the best defence.
 
 ## A country written in Python
 
-The coast, the rivers, the hills and the roads come from OpenStreetMap and Terrain Tiles. Distances cheat so that everything fits. Bearings do not.
+The coast, the rivers, the hills and the roads come from [OpenStreetMap](https://www.openstreetmap.org/about) and [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Distances cheat so that everything fits. Bearings do not.
 
-Nobody has modelled anything with a mouse. Each piece is a program: the pier, the cave, the cathedral, or Copita, who is a dog. They are written in Python and Blender builds them, so Git shows what has changed in a stone just as it does in a function.
+Nobody has modelled anything with a mouse. Each piece is a program: the pier, the cave, the cathedral, or Copita, who is a dog. They are written in [Python](https://docs.python.org/3/) and [Blender](https://docs.blender.org/api/current/) builds them, so [Git](https://git-scm.com/doc) shows what has changed in a stone just as it does in a function.
 
 Blender also does one very long sum: how much sky each corner of the map can see. The result travels inside every point, and your computer only has to multiply. That is the trick behind almost everything else: **do beforehand, and only once, whatever does not depend on who is looking**. In the sketches, a frame at night went from 27 milliseconds to 4.2 when it was made again with that idea.
 
@@ -100,7 +100,7 @@ The drawing of the home page comes from the same place. It is made of thousands 
 
 Magpies keep whatever shines. Jen keeps what I have written, and you can ask her about it.
 
-Inside she is an agent made with Mastra. She has one rule that nobody asks her nicely to follow, because a model may not listen: if she does not name a source that she was really given, the code does not let her answer out. And if there is no model, or the budget of the day runs out, she still finds things with an old-fashioned search.
+Inside she is an agent made with [Mastra](https://mastra.ai/docs). She has one rule that nobody asks her nicely to follow, because a model may not listen: if she does not name a source that she was really given, the code does not let her answer out. And if there is no model, or the budget of the day runs out, she still finds things with an old-fashioned search.
 
 She has hands as well. Tell her "take me to Santiago and make it night" and she moves the map. Ask for a clue and she shows you where to look.
 
@@ -108,9 +108,11 @@ She has hands as well. Tell her "take me to Santiago and make it night" and she 
 
 People come to this website, and so do search engines and, more and more, agents that read on somebody's behalf. The same thing helps all three: that each page says what it is.
 
-Every one has its title, its description, its picture to share and its data in the order of schema.org, in the three languages and linked to each other. They are all written beforehand, so they arrive whole. And if you add `.md` to an address, you get it as clean text, with no drawings.
+Every one has its title, its description, its picture to share and its data in the order of [schema.org](https://schema.org), in the three languages and linked to each other. They are all written beforehand, so they arrive whole. And if you add `.md` to an address, you get it as clean text, with no drawings.
 
-For agents there is one more door, **WebMCP**. It is a recent proposal that lets a page tell the browser what it can do. If yours understands it, your assistant can search here, open an article or wander round the map without guessing where each button is. They are the same actions that Jen uses, and the same that you use with the mouse.
+For agents there is one more door, **[WebMCP](https://webmachinelearning.github.io/webmcp/)**. It is a recent proposal that lets a page tell the browser what it can do. If yours understands it, your assistant can search here, open an article or wander round the map without guessing where each button is. They are the same actions that Jen uses, and the same that you use with the mouse.
+
+And if yours does not live in a browser, it can ask Jen directly. She understands the languages that machines already speak: [MCP](https://modelcontextprotocol.io) to lend her tools to another assistant, [A2A](https://a2a-protocol.org) to talk from agent to agent, and [AG-UI](https://docs.ag-ui.com) to answer word by word on a screen. What she draws, such as a list of places or my career, she describes with [A2UI](https://a2ui.org), and each screen paints it in its own way.
 
 ## The trailer
 
@@ -118,9 +120,9 @@ With the map almost finished, it was time to show it. The way big video games do
 
 <figure><a href="/en/making"><img src="/articles/how-this-site-was-made/trailer.avif" alt="Four friends ride their bikes across the full moon, with a magpie flying ahead" width="1400" height="788" loading="lazy" decoding="async"></a><figcaption>A frame of the trailer. The whole of it is on the page about how the site is made.</figcaption></figure>
 
-It was filmed on the website itself. A program plays the part of the film set: it stops the clock of the page, sets up a camera with its lens and its pulse, and takes the frames one by one. Each frame blends twelve instants, so that movement looks as it does in the cinema. The script is a TypeScript file with thirty shots, and it is edited by **Bloodshot**, a video studio that is driven by code.
+It was filmed on the website itself. A program plays the part of the film set: it stops the clock of the page, sets up a camera with its lens and its pulse, and takes the frames one by one. Each frame blends twelve instants, so that movement looks as it does in the cinema. The script is a [TypeScript](https://www.typescriptlang.org/docs/) file with thirty shots, and it is edited by **[Bloodshot](https://github.com/anomalyco/bloodshot)**, a video studio that is driven by code.
 
-The music was composed by a model from ElevenLabs, out of a score written in words: sound far away here, everybody in here, let it breathe here. It played well, but over a minute it got lost and came in whenever it liked. So it plays twenty-two seconds, a verse and a chorus, and another program cuts them by bars and places them so that each blow falls on its shot.
+The music was composed by a model from [ElevenLabs](https://elevenlabs.io/docs), out of a score written in words: sound far away here, everybody in here, let it breathe here. It played well, but over a minute it got lost and came in whenever it liked. So it plays twenty-two seconds, a verse and a chorus. One program plays under it the bass that it was missing, following its chords, and another one cuts it all by bars and places it so that each blow falls on its shot.
 
 The sounds of the map come from the same house: the sea, the gulls, the bagpipe and the welding. They were ordered one by one, each with its length and its volume.
 

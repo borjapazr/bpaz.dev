@@ -13,7 +13,7 @@ const read = <Shape>(path: string, shape: z.ZodType<Shape>) =>
 describe('how other agents find this one (AGT-06)', () => {
   it('has a catalogue that only leads to documents that exist, each with its type', () => {
     const { entries } = read(
-      '/.well-known/ai-catalog.json',
+      '/.well-known/ard.json',
       z.object({
         specVersion: z.literal('1.0'),
         entries: z.array(

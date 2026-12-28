@@ -18,11 +18,11 @@ export const visit: VisitTexts['en'] = {
   stops: {
     frades:
       'We start at home. This is where I am from: the one in the square is me, and the one running around is Copita. Sometimes my brother Mauro is on the meadow, and then there is a match. Reusing components was invented in the countryside: look for the bathtub the cows drink from.',
-    farm: "My father's farm. By day he looks after the cows, and as soon as he can he is welding: these days, a magpie made of iron. I learnt from him that almost everything can be mended, and that what does not exist can be made.",
+    farm: 'The farm of my father, Lucho. By day he looks after the cows, and as soon as he can he is welding: these days, a magpie made of iron. I learnt from him that almost everything can be mended, and that what does not exist can be made.',
     hairdressers:
-      "My mother's hairdresser's, behind the house. This is where I learnt to listen before answering, which is half the job of an architect.",
+      "The hairdresser's of my mother, María Jesús, behind the house. This is where I learnt to listen before answering, which is half the job of an architect.",
     house:
-      'And the house, with its palm tree. My godfather is usually on the stone bench, doing sums in his notebook. They always come out right, and he has always been there.',
+      'And the house, with its palm tree. My godfather, José, is usually on the stone bench, doing sums in his notebook. They always come out right, and he has always been there.',
     horreo:
       'A hórreo keeps the harvest safe from mice. This one keeps my open source projects, and that is why it blinks. The one most people have taken home is a template to start an API.',
     ordes:
