@@ -98,7 +98,11 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Do not change the set of lights while moving.** It recompiles every material: 700 ms.
 - **Compare with the previous version at the same moment.** Other programs change the numbers.
 
+- **Measure what the visitor gets, and not the workshop.** "It lags at the start" was true, and in the development server most of it was Three.js asking the card about each shader. The built website had something else: the height of each town, read at once while it came down. With the processor four times slower there were seven long stops, and now there are two. _Build it, slow it down, and look again before fixing anything._
+
 ## Looks
+
+- **A guess about the colour is worth more than a megabyte.** The houses of the coast were boxes with a red lid. Roofs, walls and flat roofs are told apart by their colour and by where they look, and the graphics card draws the tiles, the lime and the gravel. It weighs nothing and costs nothing that can be measured. The first grass was made with the picture of the granite, and it had cracks: each material needs its own noise.
 
 - **A letter of a font is not a drawing of a letter.** The ones of a variable font are built with pieces that lie over each other, and filled nobody sees it. Drawn as a line, the name showed a triangle inside the B and a cross in the r, and "the corners look odd" was all that could be said about it. `tools/pictures/outline-name.ts` joins the pieces, each line starts where there is no corner, and a test looks for lines that cross. _That test passed with the old letters the first time: it did not know how to read them. Now it refuses what it does not understand._
 - **A sign does not light its own wall.** With light all around it, the neon of LP45 was pink on pink. What lies flat on a wall gives to the street, and the wall stays dark.

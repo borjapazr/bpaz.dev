@@ -47,7 +47,7 @@ import { createCinema } from './film.ts';
 import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
-import { measure } from './heights.ts';
+import { createSurveyor } from './heights.ts';
 import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { lightLetters } from './letters.ts';
@@ -135,7 +135,7 @@ export interface World {
   chooseSky(choice: Partial<SkyChoice>): void;
   /** Gets to the end of the entrance at once. */
   skip(): void;
-  /** Without a goal, back to where the visitor was before the last one. */
+  /** Without a goal, to the whole map: it is what every button that leads there says. */
   goTo(goal: Goal | undefined): void;
   goToOverview(): void;
   cover(cover: Cover): void;
@@ -149,6 +149,11 @@ export interface World {
 /** Somebody comes to see him: he does not make them wait. */
 const isHim = (what: Goal | undefined) =>
   what !== undefined && 'place' in what && what.place === 'borja';
+/** Who has to come out for who comes to see them. His brother too, and not always is he there. */
+const whoComes = (what: Goal | undefined): SecretId | null => {
+  if (what && 'secret' in what) return what.secret;
+  return what && 'place' in what && what.place === 'brother' ? 'mauro' : null;
+};
 const dayOf = (what: Goal | undefined) => (what && 'festival' in what ? what.festival : null);
 
 const nothing = () => {};
@@ -351,12 +356,10 @@ export function runWorld({
   const tell = () => {
     onView(helm.view, !isSameView(helm.view, viewFor(undefined)));
   };
-  /** Where the visitor was before going to a place, to bring them back. */
-  let before: CameraView | null = null;
-
   /** Only the ground, and the top of everything. */
   const ground = createHeightMap(groundArea);
   const tops = createHeightMap(groundArea);
+  const surveyor = createSurveyor();
   const halo = createHalo(ground);
   /** What somebody has come to see. Without one, it is the whole country. */
   let place = goal;
@@ -546,7 +549,9 @@ export function runWorld({
   renderer.setAnimationLoop((now) => {
     const passed = (now - last) / 1000;
     last = now;
-    if (isAllDrawn && !complete) finish();
+    // As long as a frame can wait, and all of it if there is nobody to disturb
+    surveyor.work(4);
+    if (isAllDrawn && !complete && surveyor.isDone) finish();
     const elapsed = pace.step(passed);
     if (pace.overwhelmed && !isSimple) {
       isSimple = true;
@@ -652,7 +657,7 @@ export function runWorld({
       borja.group.visible = !entrance;
       borja.paint(hours.mood);
       borja.group.updateMatrixWorld(true);
-      measure(borja.group, tops);
+      surveyor.measure(borja.group, tops);
       scene.add(borja.group);
       paint();
       return;
@@ -670,24 +675,36 @@ export function runWorld({
       landing.push({ group, seconds: 0 });
     }
     scene.add(group);
-    if (file === 'ground') measure(group, ground);
+    if (file === 'ground') surveyor.measure(group, ground);
     if (file === 'letters') secrets.bringLetters(group);
     if (file === 'antenna') turbines = group;
     if (file === 'nature') vines = group;
-    if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') measure(group, tops);
+    if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') surveyor.measure(group, tops);
     paint();
   }
 
   void (async () => {
     const total = layers.reduce((sum, { weight }) => sum + weight, 0);
     const onTheWay: Promise<Group | null>[] = [];
-    let weight = 0;
+    /** How much of each layer is here, from 0 to 1. */
+    const parts = layers.map(() => 0);
+    const count = (index: number, part: number) => {
+      parts[index] = Math.max(parts[index] ?? 0, part);
+      const arrivedNow = layers.reduce((sum, { weight }, at) => sum + weight * (parts[at] ?? 0), 0);
+      onProgress(Math.floor((arrivedNow / total) * 100));
+    };
     for (const [index, layer] of layers.entries()) {
       // What is seen first arrives first, also on a slow network. The next two travel meanwhile
       onTheWay.push(
-        ...layers
-          .slice(onTheWay.length, index + 3)
-          .map((next) => loadOrSkip(next, { water: sea.rivers, isBuilding })),
+        ...layers.slice(onTheWay.length, index + 3).map(async (next) =>
+          loadOrSkip(next, {
+            water: sea.rivers,
+            isBuilding,
+            onPart: (part) => {
+              count(layers.indexOf(next), part);
+            },
+          }),
+        ),
       );
       // eslint-disable-next-line no-await-in-loop
       const group = await onTheWay[index];
@@ -703,8 +720,7 @@ export function runWorld({
         return;
       }
       arrived.add(layer.file);
-      weight += layer.weight;
-      onProgress(Math.round((weight / total) * 100));
+      count(index, 1);
       if (index + 1 === layersToStart) onState('ready');
     }
     if (import.meta.env.DEV) {
@@ -738,7 +754,7 @@ export function runWorld({
     };
   }
 
-  if (goal && 'secret' in goal) secrets.summon(goal.secret);
+  secrets.summon(whoComes(goal));
   const size = new ResizeObserver(resize);
   size.observe(canvas);
   paint();
@@ -799,14 +815,8 @@ export function runWorld({
       place = next;
       isBorjaWanted = isHim(next);
       inhabitants?.goToDay(dayOf(next));
-      secrets.summon(next && 'secret' in next ? next.secret : null);
-      if (next) {
-        before ??= helm.view;
-        helm.flyTo(viewFor(next));
-      } else {
-        helm.flyTo(before ?? viewFor(undefined));
-        before = null;
-      }
+      secrets.summon(whoComes(next));
+      helm.flyTo(viewFor(next));
     },
     goToOverview() {
       cinema.leave();
@@ -814,7 +824,6 @@ export function runWorld({
       isBorjaWanted = false;
       inhabitants?.goToDay(null);
       secrets.summon(null);
-      before = null;
       helm.flyTo(viewFor(undefined));
     },
     cover(next) {

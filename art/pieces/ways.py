@@ -440,6 +440,25 @@ def turn_by_the_tower() -> None:
     works.post((x, y + 0.08, z), 0.3, 0.09, SLAB, 0.05, 7)
 
 
+def fountain_of_ordes() -> None:
+    """The one of the Alameda was dry: water up to the rim, a jet, and what falls round it."""
+    x, y, z = 12.1, 4.66, -11.68
+    water, foam = ink("#2f7488"), ink("#dcecee")
+    works.post((x, y - 0.03, z), 0.03, 0.8, water, sides=28)
+    works.post((x, y + 0.22, z), 0.36, 0.022, foam, 0.012, 7)
+    for step in range(9):
+        a = step / 9 * math.tau
+        way = (math.cos(a), math.sin(a))
+        arc = [
+            (x + way[0] * far, y + 0.3 + high, z + way[1] * far)
+            for far, high in ((0.02, 0.26), (0.13, 0.31), (0.27, 0.16), (0.4, -0.28))
+        ]
+        for one, other in pairwise(arc):
+            works.beam(one, other, 0.013, 0.013, foam)
+        ripple = (x + way[0] * 0.41, y + 0.004, z + way[1] * 0.41)
+        works.post(ripple, 0.006, 0.07, foam, sides=8)
+
+
 def hillfort_stop(ground: Ground) -> None:
     middle, z0 = -24.9, 19.6
     for index in range(8):
@@ -561,6 +580,7 @@ gangway(-71.75, (-72.15, -71.35), ((42.34, -72.25), (41.98, -70.87)))
 castle_bridge()
 spa_square()
 turn_by_the_tower()
+fountain_of_ordes()
 hillfort_stop(land)
 furancho_wall(land)
 observatory(land)

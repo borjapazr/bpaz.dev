@@ -41,6 +41,12 @@ The map has the shape of Galicia. Coast, rivers, relief and borders come from re
 | Grelos                   | N-550, Ordes to Santiago          | Local trade                       | Best conversion rate around                                                |
 | LP45                     | Ordes                             | A nightclub that no longer exists | Ephemeral deployment                                                       |
 | Mr. Mars                 | Next to the antenna               | Borja's alter ego                 | Six wheels, zero fines                                                     |
+| The meadow               | Frades                            | Reuse                             | A bed spring for a gate, a bathtub for the cows                            |
+| His brother              | The other meadow of Frades        | Mauro                             | He comes out for who comes to see him                                      |
+| The bus stop             | Frades                            | His path, by line 1               | The bus does come. Next to it, a stone cross                               |
+| Ponte Carreira           | The Tambre, by Frades             | The way to Santiago               | The wheel of the mill turns with the river                                 |
+| The Alameda              | Ordes                             | The square                        | A bandstand, pollarded trees and the fountain                              |
+| The murals               | Ordes                             | DesOrdes Creativas                | They are made up: none copies a real one                                   |
 
 ## Places without a card
 
@@ -113,6 +119,8 @@ Tambre, Ulla and the others come from real data. They are born as a thread and g
 The village is laid out as it is, and as the eighteenth sketch had it: the house with its palm tree and the stable against it; to its right, a red house with six windows over four windows and two doors, and a wall of white lattice; to its left the barn, its two silos and the roof where iron is mended; and behind, at the end of the lane, the hairdresser's. Between the square and the river there is a meadow with nothing on it: when the two brothers play, two jumpers are the goal.
 
 **Stone is old.** The cathedral, the palaces of its square and the paving of the old town have materials of their own, [`old-stone.ts`](../../apps/web/src/world/scene/old-stone.ts): courses of blocks, none of them of the same colour, water that has come down from each ledge, a dark crust on what looks up, golden lichen and moss between the slabs. It is drawn by the graphics card from the one picture of granite that was already there, so it weighs nothing. At night they are lit from the ground, as in Santiago.
+
+**The ground and the houses have a grain.** [`soil.ts`](../../apps/web/src/world/scene/soil.ts) gives grass its blades, sand its grains and paths their grit, and [`houses.ts`](../../apps/web/src/world/scene/houses.ts) gives roofs of clay their tiles, walls their lime and flat roofs their gravel. Only from near, and with no picture of their own.
 
 **The Tower of Hercules** is modelled in [`tower.py`](../../art/pieces/tower.py), and `world:amend` puts it inside A Coruña: four façades with the band that climbs where the ramp of the Romans was, a cornice, two bodies of eight sides and the lantern. Next to it, the little house that covers the rock where its architect left his name, and the rose of the winds, where no car turns round.
 

@@ -20,6 +20,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
+import { again } from '../../shared/stage/again.ts';
 import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
 import { farewell } from '../../shared/stage/farewell.ts';
 import { soundSwitch } from '../../shared/stage/sound-switch.ts';
@@ -114,6 +115,8 @@ export function WorldPage({
   const wasOffered = useMemory(visitMemory).length > 0;
   const isInvited = isHydrated && !wasOffered && !sight && !isVisitOver;
   const [wasBuilt, setWasBuilt] = useState(false);
+  /** From another page of the site. Who opens the address of a place has come to read it. */
+  const [comesFromInside] = useState(isHydrated);
 
   const open = useCallback(
     (id: PlaceId | undefined) => {
@@ -268,6 +271,14 @@ export function WorldPage({
 
   useEffect(
     () =>
+      again.subscribe(() => {
+        world.current?.goTo(goalOf(wanted.current, afloat));
+      }),
+    [afloat],
+  );
+
+  useEffect(
+    () =>
       soundSwitch.subscribe(() => {
         world.current?.listen(soundSwitch.isOn);
       }),
@@ -349,6 +360,7 @@ export function WorldPage({
       data-state={state}
       data-building={isBuilding}
       data-opens={!wasBuilt}
+      data-inside={comesFromInside}
       data-view="stage"
     >
       <canvas
@@ -389,6 +401,12 @@ export function WorldPage({
           />
         ) : null}
       </div>
+      {state === 'loading' && !isBuilding ? (
+        <output className={styles['loading']}>
+          {text.loading(percent)}
+          <span style={{ scale: `${percent / 100} 1` }} />
+        </output>
+      ) : null}
       <WorldCard
         ref={card}
         title={isVisitOver ? guided.end.title : sight ? titleOf(sight, locale) : text.title}

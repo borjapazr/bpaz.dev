@@ -33,7 +33,7 @@ export const places: PlaceTexts = {
     name: 'Frades',
     paragraphs: [
       'This is where I am from. Frades is inland, in the Ordes area, with the river Tambre as its border. To leave for Santiago you cross at Ponte Carreira, over a stone bridge.',
-      'Nothing gets thrown away here. An old bed spring closes the meadow and a bathtub waters the cows. Reusing components was invented in the countryside, many years before npm.',
+      'The house, my mother’s hair salon, my father’s farm and the bus stop all fit in one bend of the road. Press whatever you like: each thing has its story.',
     ],
   },
   house: {
@@ -98,6 +98,34 @@ export const places: PlaceTexts = {
       'It came from America, and it began to matter in Galicia at the start of the 17th century. The hórreo has not had a day off since.',
     ],
   },
+  meadow: {
+    name: 'The meadow',
+    paragraphs: [
+      'Nothing gets thrown away here. An old bed spring closes the meadow and a bathtub waters the cows. Reusing components was invented in the countryside, many years before npm.',
+      'At night, if the sky is clear, it is worth counting the cows twice.',
+    ],
+  },
+  brother: {
+    name: 'My brother',
+    paragraphs: [
+      'Mauro is my brother. On this meadow we play with a ball and two jumpers for a goal. He swears that he is always winning.',
+      'What he does depends on the hour and on the weather: a kite if there is wind, a puddle if it rains, or swords of light at night. Some days he does not show up. Brothers are like that: not always in sight, but there.',
+    ],
+  },
+  'bus-stop': {
+    name: 'The bus stop',
+    paragraphs: [
+      'Line 1 leaves from here, and it is my own path: Vigo, where I studied; Santiago, where I spent almost ten years at Plexus; and Arteixo, where I work now.',
+      'The bus does come: wait a little and you will see it. Next to it there is a stone cross, as at so many crossroads in Galicia.',
+    ],
+  },
+  mill: {
+    name: 'Ponte Carreira',
+    paragraphs: [
+      'This is where you cross the Tambre to go from Frades to Santiago. A stone bridge and, by the water, a mill.',
+      'A mill is the closest thing to a serverless service: the river brings the power, the wheel never stops and nobody asks who maintains it. Until the day it gets stuck.',
+    ],
+  },
   fiesta: {
     name: 'The fiesta',
     paragraphs: [
@@ -108,9 +136,22 @@ export const places: PlaceTexts = {
   ordes: {
     name: 'Ordes',
     paragraphs: [
-      'Where I live now. The town hall square, the Alameda with its pollarded plane trees, the fountain and, on the walls, murals.',
-      'Since 2008 it has hosted DesOrdes Creativas, the festival that has been painting the town: more than a hundred works. Walking around Ordes is scrolling, but with your feet.',
-      'The murals on this model are made up: none of them copies a real one.',
+      'Where I live now. This is the town hall square, with its clock and its flags. In front of it is the Alameda and, on the walls, the murals.',
+      'It is halfway between Santiago and A Coruña, so from here you can go anywhere. What I build comes out of the workshop, down the street.',
+    ],
+  },
+  alameda: {
+    name: 'The Alameda',
+    paragraphs: [
+      'Pollarded plane trees, a bandstand, benches and the fountain. It is the living room of Ordes.',
+      'A good square works like a good interface: nobody explains how to use it, and everybody knows where to sit.',
+    ],
+  },
+  murals: {
+    name: 'The murals',
+    paragraphs: [
+      'Since 2008 Ordes has hosted DesOrdes Creativas, the festival that has been painting the town: more than a hundred works. Walking around here is scrolling, but with your feet.',
+      'The ones on this model are made up: none of them copies a real one. To see the real ones you have to come.',
     ],
   },
   workshop: {

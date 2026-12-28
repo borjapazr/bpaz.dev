@@ -33,7 +33,7 @@ export const places: PlaceTexts = {
     name: 'Frades',
     paragraphs: [
       'De aquí soy. Frades está tierra adentro, en la comarca de Ordes, con el Tambre haciendo de linde. Para salir hacia Santiago se cruza en Ponte Carreira, por un puente de piedra.',
-      'Aquí nada se tira. Un somier viejo cierra el prado y una bañera da de beber a las vacas. Reutilizar componentes se inventó en el rural, muchos años antes que npm.',
+      'La casa, la peluquería de mi madre, la granja de mi padre y la parada del autobús caben en una curva de la carretera. Pulsa lo que quieras: cada cosa tiene su historia.',
     ],
   },
   house: {
@@ -98,6 +98,34 @@ export const places: PlaceTexts = {
       'Vino de América, y en Galicia empezó a contar a principios del siglo XVII. Desde entonces el hórreo no ha tenido un día libre.',
     ],
   },
+  meadow: {
+    name: 'El prado',
+    paragraphs: [
+      'Aquí nada se tira. Un somier viejo cierra el prado y una bañera da de beber a las vacas. Reutilizar componentes se inventó en el rural, muchos años antes que npm.',
+      'De noche, si el cielo está despejado, conviene contar las vacas dos veces.',
+    ],
+  },
+  brother: {
+    name: 'Mi hermano',
+    paragraphs: [
+      'Mauro es mi hermano. En este prado jugamos con un balón y dos jerséis de portería. Jura que siempre va ganando.',
+      'Lo que hace depende de la hora y del tiempo: una cometa si hay viento, un charco si llueve o las espadas de luz por la noche. Hay días que no aparece. Los hermanos son así: no siempre están a la vista, pero están.',
+    ],
+  },
+  'bus-stop': {
+    name: 'La parada',
+    paragraphs: [
+      'De aquí sale la línea 1, la de mi camino: Vigo, donde estudié; Santiago, donde pasé casi diez años en Plexus; y Arteixo, donde trabajo ahora.',
+      'El autobús pasa de verdad: si esperas un poco, lo ves llegar. Al lado hay un cruceiro, como en tantos cruces de Galicia.',
+    ],
+  },
+  mill: {
+    name: 'Ponte Carreira',
+    paragraphs: [
+      'Por aquí se cruza el Tambre para ir de Frades a Santiago. Un puente de piedra y, junto al agua, un molino.',
+      'Un molino es lo más parecido a un servicio sin servidores: el río pone la energía, la rueda no para y nadie pregunta quién lo mantiene. Hasta el día que se atasca.',
+    ],
+  },
   fiesta: {
     name: 'La verbena',
     paragraphs: [
@@ -108,9 +136,22 @@ export const places: PlaceTexts = {
   ordes: {
     name: 'Ordes',
     paragraphs: [
-      'Donde vivo ahora. La plaza del ayuntamiento, la Alameda con sus plátanos podados, la fuente y, por las paredes, murales.',
-      'Desde 2008 se celebra aquí DesOrdes Creativas, el festival que ha ido pintando el pueblo: más de cien obras. Pasear por Ordes es hacer scroll, pero con los pies.',
-      'Los murales de la maqueta son inventados: ninguno copia uno real.',
+      'Donde vivo ahora. Esta es la plaza del ayuntamiento, con su reloj y sus banderas. Delante está la Alameda y, por las paredes, los murales.',
+      'Queda a medio camino entre Santiago y A Coruña, así que desde aquí se va a todas partes. Lo que construyo sale del taller, calle abajo.',
+    ],
+  },
+  alameda: {
+    name: 'La Alameda',
+    paragraphs: [
+      'Plátanos podados, un palco para la banda, bancos y la fuente. Es la sala de estar de Ordes.',
+      'Una buena plaza funciona como una buena interfaz: nadie explica cómo se usa y todo el mundo sabe dónde sentarse.',
+    ],
+  },
+  murals: {
+    name: 'Los murales',
+    paragraphs: [
+      'Desde 2008 se celebra en Ordes DesOrdes Creativas, el festival que ha ido pintando el pueblo: más de cien obras. Pasear por aquí es hacer scroll, pero con los pies.',
+      'Los de esta maqueta son inventados: ninguno copia uno real. Para ver los de verdad hay que venir.',
     ],
   },
   workshop: {

@@ -67,8 +67,26 @@
   border: 0;
 }
 
+.long,
+.short {
+  display: grid;
+  justify-items: center;
+}
+
 .short {
   display: none;
+}
+
+/* Both names share the place, and only one of them is seen or read */
+.long > span,
+.short > span {
+  display: block;
+  grid-area: 1 / 1;
+}
+
+.long > span[hidden],
+.short > span[hidden] {
+  visibility: hidden;
 }
 
 /* What she says while she does it, once she has stepped aside */
@@ -179,7 +197,7 @@
 
   .short {
     position: relative;
-    display: inline;
+    display: grid;
   }
 
   .pages {
