@@ -35,7 +35,11 @@ export const secrets: SecretTexts['es'] = {
     riddle: 'Al lado del castro alguien dejó cuatro bicis tiradas.',
     how: 'Junto a la puerta del castro, donde termina la carretera. Vale cualquiera de las cuatro. Luego mira al cielo.',
     says: [
-      'Cuatro bicis: las de Skape Squad, Borja y tres amigos que se encierran por gusto. Algo respira en una cesta. Y quiere volver a casa.',
+      'Cuatro bicis: las de Skape Squad, Borja y tres amigos que se encierran por gusto. Algo respira en una cesta. Viene de lejos, y quiere volver a casa.',
+      'Vacas. Aquí siempre hay vacas.',
+      'Pues por arriba.',
+      'El mensaje del SETI era suyo. Llevaba años esperando a que alguien lo entendiese.',
+      'Skape Squad. Si no hay salida, se sale por arriba.',
     ],
   },
   stone: {

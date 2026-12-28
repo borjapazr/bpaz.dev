@@ -132,6 +132,9 @@ export function createSky(isBuilding: boolean): Sky {
         float top = (0.014 + 0.125 * pow(clamp(big * 1.9 - 0.45, 0.0, 1.0), 1.4)) * mix(1.0, 1.4, cloud);
         float inside = top * (0.62 + 0.56 * middle + 0.22 * small) - height;
         float shown = smoothstep(-0.004, 0.009, inside) * smoothstep(0.0, 0.006, height);
+        // On a clear night they leave a gap for the moon
+        float gap = night * (1.0 - smoothstep(0.35, 0.7, cloud)) * (1.0 - smoothstep(0.026, 0.085, length(to - moon)));
+        shown *= 1.0 - gap * 0.94;
         float lit = clamp(height / max(top, 0.01) * 0.75 + (middle - 0.5) * 0.8 + (small - 0.5) * 0.42, 0.0, 1.0);
         vec3 body = mix(mix(cloudShade, low, 0.4), cloudLight, smoothstep(0.12, 0.85, lit));
         colour = mix(colour, mix(body, haze, smoothstep(0.02, 0.0, height) * 0.6 + rain * 0.4), shown * mix(0.94, 0.7, rain));

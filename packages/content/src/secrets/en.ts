@@ -35,7 +35,11 @@ export const secrets: SecretTexts['en'] = {
     riddle: 'Somebody left four bikes lying next to the hillfort.',
     how: 'By the gate of the hillfort, where the road ends. Any of the four will do. Then look at the sky.',
     says: [
-      'Four bikes: the ones of Skape Squad, Borja and three friends who lock themselves up for fun. Something is breathing in a basket. And it wants to go home.',
+      'Four bikes: the ones of Skape Squad, Borja and three friends who lock themselves up for fun. Something is breathing in a basket. It comes from far away, and it wants to go home.',
+      'Cows. Here there are always cows.',
+      'Then we go over them.',
+      'The SETI message was theirs. They had been waiting for years for somebody to understand it.',
+      'Skape Squad. If there is no way out, there is a way up.',
     ],
   },
   stone: {

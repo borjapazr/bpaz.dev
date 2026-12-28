@@ -9,7 +9,7 @@ import {
   type Vector3,
 } from 'three';
 
-import { type Coat, cowAt, herd, neckTowards } from '../../domain/life/herd.ts';
+import { type Coat, cowAt, cowOnItsWay, herd, neckTowards } from '../../domain/life/herd.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
 import { streetLight } from '../street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
@@ -53,8 +53,16 @@ const bending: Extension = {
   }`,
 };
 
+interface Options {
+  readonly eye: () => Vector3;
+  readonly isStill: boolean;
+  /** How far on the road the ones by the river are, from 0 to 1. */
+  readonly crossing: () => number;
+  readonly heightAt: (x: number, z: number) => number;
+}
+
 /** The cows of the meadows: they eat, chew, chase flies away, and look at whoever comes. */
-export function createHerd(file: Group, eye: () => Vector3, isStill: boolean): Moving {
+export function createHerd(file: Group, { eye, isStill, crossing, heightAt }: Options): Moving {
   const place = new Object3D();
   place.scale.setScalar(size);
   const groups = coats.map((coat) => {
@@ -78,8 +86,28 @@ export function createHerd(file: Group, eye: () => Vector3, isStill: boolean): M
     return { mesh, pose, cows };
   });
 
+  let wasAway = 0;
+  function walk(amount: number, seconds: number): void {
+    for (const { mesh, cows } of groups) {
+      for (const [at, { cow, index }] of cows.entries()) {
+        const { x, z, turn } = cowOnItsWay(cow, index, amount);
+        if (x === cow.x && amount > 0) continue;
+        const isWalking = amount > 0 && amount < 1;
+        const steps = isWalking ? Math.abs(Math.sin(seconds * 6 + index)) * 0.02 : 0;
+        place.position.set(x, amount > 0 ? heightAt(x, z) + steps : cow.y, z);
+        place.rotation.y = turn;
+        place.updateMatrix();
+        mesh.setMatrixAt(at, place.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
   function move(_elapsed: number, seconds: number): void {
     const who = eye();
+    const away = crossing();
+    if (away > 0 || wasAway > 0) walk(away, seconds);
+    wasAway = away;
     for (const { pose, cows } of groups) {
       for (const [at, { cow, index }] of cows.entries()) {
         const { low, attention, nod, tail } = cowAt(seconds, index);

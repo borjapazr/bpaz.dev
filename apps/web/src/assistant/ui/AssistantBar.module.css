@@ -215,6 +215,13 @@
     inset: auto 14px calc(var(--bar-room) + var(--card-height) + 14px);
   }
 
+  /* Folded it is only a tag: there is no reason to cover the middle of the map */
+  :global(html:has([data-folded='true'][data-footer='false']))
+    .bar[data-jen='start']
+    .aside:not([hidden]) {
+    inset-block-end: calc(var(--bar-room) + 70px);
+  }
+
   /* Closing the sheet leaves the focus here. A word underlined says it with less noise than a box */
   .jen:focus-visible {
     outline: none;

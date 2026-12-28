@@ -1,6 +1,6 @@
 import { cameraPosition } from '../../apps/web/src/world/domain/camera.ts';
-import { bikeAt } from '../../apps/web/src/world/domain/life/flight.ts';
 import { ballAt, meadow } from '../../apps/web/src/world/domain/life/game.ts';
+import { bikeAt } from '../../apps/web/src/world/domain/life/ride.ts';
 import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedboat.ts';
 import { arcAt } from '../../apps/web/src/world/domain/life/welder.ts';
 import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
@@ -148,7 +148,6 @@ const flightKeys = (starts: number, seconds: number, aside: Place, fov: number) 
   Array.from({ length: 10 }, (_, index) => {
     const now = (index / 9) * seconds;
     const [first, last] = [bikeAt(starts + now, 0), bikeAt(starts + now, 3)];
-    if (!first || !last) throw new Error('The bikes are not in the air');
     const middle: Place = [(first.x + last.x) / 2, (first.y + last.y) / 2, (first.z + last.z) / 2];
     const eye: Place = [middle[0] + aside[0], middle[1] + aside[1], middle[2] + aside[2]];
     return key(now, eye, [middle[0], middle[1] + 0.4, middle[2]], fov);
@@ -972,9 +971,9 @@ const dark: readonly Shot[] = [
     async prepare(film) {
       await at(22, [-22.4, 5, 20.8])(film);
       await film.press(-22.5, 4.6, 20.8);
-      await film.wait(8.2);
+      await film.wait(14.5);
     },
-    rig: { shake: 0.4, keys: flightKeys(8.2, 2.5, [5.4, -0.7, 5], 48) },
+    rig: { shake: 0.4, keys: flightKeys(14.5, 2.5, [5.4, -0.7, 5], 48) },
     tall: {},
   },
 ];

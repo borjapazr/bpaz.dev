@@ -1,12 +1,9 @@
 import type { SecretId } from '@bpaz/contracts';
 import {
-  AdditiveBlending,
   CanvasTexture,
-  CircleGeometry,
   Color,
-  ConeGeometry,
   DoubleSide,
-  Group,
+  type Group,
   InstancedMesh,
   Matrix4,
   Mesh,
@@ -14,8 +11,6 @@ import {
   MeshLambertMaterial,
   type Object3D,
   PlaneGeometry,
-  ShaderMaterial,
-  SphereGeometry,
   Vector3,
 } from 'three';
 
@@ -40,6 +35,7 @@ import { streetLight } from '../street-light.ts';
 import { roundToy, type Toy, toyWhile } from '../toys.ts';
 import { cowNamed } from './herd.ts';
 import { type Moving, shapeOf } from './moving.ts';
+import { createSaucer, glowMaterial } from './saucer.ts';
 
 /** Seconds until the first one comes, and between one and the next. */
 const patience = { first: 14, least: 30, most: 70, called: 1.5, again: 4 } as const;
@@ -48,7 +44,6 @@ const cornerWhenCalled = 3;
 /** How far the moon is drawn from whoever looks at it, and how big it is there. */
 const moonAway = 700;
 const moonRadius = 0.021 * moonAway;
-const bulbs = 12;
 
 interface Options {
   readonly eye: () => Vector3;
@@ -114,34 +109,6 @@ function drawRider(): CanvasTexture {
   return new CanvasTexture(canvas);
 }
 
-/** A soft light, for flames and for what a beam leaves on the grass. */
-function glowMaterial(colour: Color): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms: { colour: { value: colour } },
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    vertexShader: `varying vec2 at; void main() {
-      at = uv * 2.0 - 1.0;
-      vec4 centre = vec4(position, 1.0);
-      #ifdef USE_INSTANCING
-        // They look at whoever looks at them
-        vec4 seen = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        seen.xy += position.xy * length(instanceMatrix[0].xyz);
-        gl_Position = projectionMatrix * seen;
-      #else
-        gl_Position = projectionMatrix * modelViewMatrix * centre;
-      #endif
-    }`,
-    fragmentShader: `uniform vec3 colour; varying vec2 at; void main() {
-      float far = length(at);
-      float light = smoothstep(0.16, 0.05, far) + exp(-far * 5.0) * smoothstep(1.0, 0.2, far) * 0.7;
-      gl_FragColor = vec4(colour * light, 1.0);
-      #include <colorspace_fragment>
-    }`,
-  });
-}
-
 /**
  * What only happens at night, and not every night: a saucer that takes a cow and brings it back, a
  * bike that crosses the moon, seven lights on the footbridge and a goblin that changes places when
@@ -154,53 +121,10 @@ export function createNight(
 ): Night {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
-  const clock = { value: 0 };
-
-  const saucer = new Group();
-  const metal = new MeshLambertMaterial({ color: '#b9c3cd', emissive: '#1d2a3a' });
-  const dome = new Mesh(
-    new SphereGeometry(0.62, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    new MeshBasicMaterial({ color: '#7fe8c6', transparent: true, opacity: 0.82 }),
-  );
-  dome.position.y = 0.28;
-  const bulb = new InstancedMesh(new SphereGeometry(0.085, 8, 6), new MeshBasicMaterial(), bulbs);
+  const visitor = createSaucer(parts);
+  const { saucer, pool } = visitor;
   const place = new Matrix4();
   const size = new Vector3();
-  const tint = new Color();
-  for (let index = 0; index < bulbs; index++) {
-    const angle = (index / bulbs) * Math.PI * 2;
-    bulb.setMatrixAt(
-      index,
-      place.makeTranslation(Math.cos(angle) * 1.42, -0.07, Math.sin(angle) * 1.42),
-    );
-    bulb.setColorAt(index, tint.set('#000'));
-  }
-  const beamPower = { value: 0 };
-  const beam = new Mesh(
-    new ConeGeometry(1.8, 8, 32, 1, true).translate(0, -4, 0),
-    new ShaderMaterial({
-      uniforms: { power: beamPower, seconds: clock },
-      transparent: true,
-      depthWrite: false,
-      side: DoubleSide,
-      blending: AdditiveBlending,
-      vertexShader: `varying vec2 at; void main() {
-        at = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-      fragmentShader: `uniform float power; uniform float seconds; varying vec2 at; void main() {
-        float rings = 0.035 + 0.035 * step(0.5, fract(at.y * 7.0 - seconds * 1.6));
-        gl_FragColor = vec4(vec3(0.35, 0.95, 0.7) * power * rings * smoothstep(0.0, 0.2, at.y), 1.0);
-        #include <colorspace_fragment>
-      }`,
-    }),
-  );
-  const pool = new Mesh(
-    new CircleGeometry(3.4, 32).rotateX(-Math.PI / 2),
-    glowMaterial(new Color('#2c8f69')),
-  );
-  pool.position.set(meadow.x, meadow.y + 0.12, meadow.z);
-  saucer.add(new Mesh(shapeOf(parts, 'move_saucer'), metal), dome, bulb, beam);
   const cow = new Mesh(shapeOf(cows, cowNamed('blonde')), skin);
   cow.position.set(meadow.x, meadow.y, meadow.z);
   cow.rotation.y = 0.8;
@@ -288,24 +212,10 @@ export function createNight(
   function showSaucer(seconds: number): void {
     const pose = saucerAt(since);
     if (!pose) return;
-    saucer.position.set(meadow.x + pose.at.x, meadow.y + pose.at.y, meadow.z + pose.at.z);
-    saucer.rotation.set(
-      Math.sin(seconds * 1.7) * 0.05,
-      seconds * 0.8,
-      Math.cos(seconds * 1.3) * 0.05,
-    );
-    beamPower.value = pose.beam;
-    beam.visible = pose.beam > 0;
-    pool.visible = pose.beam > 0;
-    pool.scale.setScalar(0.4 + pose.beam * 0.6);
+    visitor.show(add(meadow, pose.at), pose.beam, meadow.y, seconds);
     cow.visible = pose.cow !== null;
     cow.position.y = meadow.y + (pose.cow ?? 0);
     cow.rotation.set(0, 0.8 + (pose.cow ?? 0) * 0.55, (pose.cow ?? 0) * 0.04);
-    for (let index = 0; index < bulbs; index++) {
-      const isOn = (index + Math.floor(seconds * 9)) % 3 === 0;
-      bulb.setColorAt(index, tint.set(isOn ? '#ffe9a0' : '#5a3d1a'));
-    }
-    if (bulb.instanceColor) bulb.instanceColor.needsUpdate = true;
   }
 
   function showRider(): void {
@@ -406,7 +316,6 @@ export function createNight(
       sky = mood;
     },
     move(elapsed, seconds) {
-      clock.value = seconds;
       hide(elapsed);
       if (!here) {
         // Who has been called waits for the night too: it falls while the camera is on its way
