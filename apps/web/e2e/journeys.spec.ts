@@ -275,6 +275,26 @@ test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
   await expect(page.getByText('Vamos.').filter({ visible: true }).first()).toBeVisible();
 });
 
+test('the note that Jen leaves on the map goes away when her window opens (AST-04)', async ({
+  page,
+}) => {
+  await answerWith(page, {
+    // With so much to read it does not go away by itself in the meantime
+    text: 'Mira qué puente. '.repeat(40).trim(),
+    citations: [],
+    action: { type: 'go-to-place', place: 'rande' },
+  });
+  await page.goto('/es/world');
+  await askJen(page, 'me gustaría conocer un puente que se amplió sin parar');
+  await expect(page).toHaveURL(/\/es\/world\/rande$/);
+  const note = page.getByRole('status').filter({ hasText: 'Mira qué puente.' });
+  await expect(note).toBeVisible();
+  // Her window takes a moment to go
+  await expect(page.getByRole('dialog', { name: 'Jen, la urraca' })).toBeHidden();
+  await openJen(page);
+  await expect(note).toHaveCount(0);
+});
+
 test('while she looks, Jen says what she is doing, and then answers (AST-18)', async ({ page }) => {
   const { promise: isReady, resolve: answer } = Promise.withResolvers<void>();
   await answerWith(page, { text: 'En Gradiant.', citations: [] }, isReady);

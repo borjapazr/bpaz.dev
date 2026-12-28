@@ -80,6 +80,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **An image that changes only its first line does not go up a major.** Dependabot moved the image to Node 26 alone and it broke: Corepack left Node in version 25. The version of Node lives in `mise.toml`, the two stages of the image and `@types/node`, and the four go up together.
 - **A hole in a tool is also a hole, but it is not the site's.** The eleven alerts of GitHub came from the documentation server and the command line of Mastra, which never leave the computer. `pnpm why -r` says it in a second. `overrides` closes them until who asks for the old version stops doing it.
 - **A cancelled run is a broken main for whoever looks at the badge.** Three merges in a row, and GitHub cancelled the one in the middle, even with `cancel-in-progress` off: only one run can wait in each group. On main each commit is its own group.
+- **What goes into the repository is downloaded by its robots too.** `uses: $/…` is safer than `./…`, and it brings the whole repository in one file for each job. With the trailer inside it doubled, and one day it did not arrive in time. `export-ignore` in `.gitattributes` leaves the films out of that file, and nobody who clones notices.
 
 ## Performance
 
