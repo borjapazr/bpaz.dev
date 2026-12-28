@@ -6,12 +6,13 @@ import { pageHead } from '../shared/i18n/page-head.ts';
 
 export const Route = createFileRoute('/$locale/about')({
   head: ({ params }) => {
-    const { title, lead } = siteTexts[params.locale].about;
+    const { title, description } = siteTexts[params.locale].meta.pages.about;
     return pageHead({
       locale: params.locale,
       path: '/about',
       title,
-      description: lead,
+      description,
+      picture: 'about',
       data: profileData(params.locale),
     });
   },

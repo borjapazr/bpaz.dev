@@ -6,6 +6,31 @@ export const site: SiteText = {
     title: 'Borja Paz, Software Architect and AI Builder at Inditex',
     description:
       'The site of Borja Paz, Software Architect and AI Builder at Inditex: his articles, his path and a miniature Galicia to walk around.',
+    pages: {
+      about: {
+        title: 'Who Borja Paz is: software architect and AI builder',
+        description:
+          'The path of Borja Paz: telecommunications in Vigo, almost ten years at Plexus Tech and now software architecture, agents and AI products at Inditex.',
+      },
+      writing: {
+        title: 'Articles on AI, agents and software architecture',
+        description:
+          'What Borja Paz writes about artificial intelligence, agents, security and how to build software that holds.',
+      },
+      world: {
+        title: 'A miniature Galicia in 3D to walk around',
+        description:
+          'The world of Borja Paz: a 3D model of Galicia with dozens of places, hidden secrets and a magpie who answers questions. In the browser, with nothing to install.',
+      },
+      making: {
+        title: 'How bpaz.dev is made: 3D, agents and open source',
+        description:
+          'How this site was made with AI agents: Three.js, Blender, TanStack Start, Mastra, WebMCP, the decisions behind it and the whole repository.',
+      },
+    },
+    onTheMap: (place) => `${place}, on the map of Borja Paz`,
+    share:
+      'A line drawing of the Galician coast and, where a brush has gone over it, the model in full colour',
   },
   navigation: {
     label: 'Main',

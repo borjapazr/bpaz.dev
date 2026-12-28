@@ -59,7 +59,20 @@ export interface Project extends Titled {
 
 /** Every text of the site that is neither an article nor a place. */
 export interface SiteText {
-  readonly meta: { readonly title: string; readonly description: string };
+  /** What search engines and whoever shares a link see: who the page is about goes in its title. */
+  readonly meta: {
+    readonly title: string;
+    readonly description: string;
+    readonly pages: Readonly<
+      Record<
+        'about' | 'writing' | 'world' | 'making',
+        { readonly title: string; readonly description: string }
+      >
+    >;
+    readonly onTheMap: (place: string) => string;
+    /** What is in the picture of a shared link, for who cannot see it. */
+    readonly share: string;
+  };
   readonly navigation: {
     readonly label: string;
     readonly home: string;
