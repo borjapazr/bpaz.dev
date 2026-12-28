@@ -1,6 +1,7 @@
 import { type CameraView, fieldOfView } from '@bpaz/map-data';
 
 import {
+  byTheShortWay,
   carryOn,
   flightSeconds,
   flyBetween,
@@ -332,13 +333,14 @@ export function createHelm({
       goal = holdGround(goal, there, after);
     },
     flyTo(to, atOnce = false) {
-      goal = to;
+      // Once it lands the camera follows the goal: counted another way, it would go round the place to get there
+      goal = byTheShortWay(view, to);
       if (atOnce || calm) {
-        view = to;
+        view = goal;
         going = still;
         flight = null;
       } else {
-        flight = { from: view, to, seconds: 0, total: flightSeconds(view, to), push: going };
+        flight = { from: view, to: goal, seconds: 0, total: flightSeconds(view, to), push: going };
       }
     },
     turn,

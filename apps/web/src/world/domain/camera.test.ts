@@ -2,6 +2,7 @@ import { overview, placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
 import {
+  byTheShortWay,
   carryOn,
   stayOverGround,
   cameraPosition,
@@ -59,6 +60,18 @@ describe('the camera', () => {
 
   it('turns by the short side', () => {
     expect(turnTowards(3, -3)).toBeCloseTo(Math.PI * 2 - 6);
+  });
+
+  it('lands where it is going, and has nothing left to turn', () => {
+    const views = Object.values(placesOnMap).flatMap(({ wide, tall }) => [wide, tall]);
+    for (const from of views) {
+      for (const to of views) {
+        const goal = byTheShortWay(from, to);
+        expect(flyBetween(from, goal, 1).azimuth).toBeCloseTo(goal.azimuth, 9);
+        expect(Math.abs(goal.azimuth - from.azimuth)).toBeLessThanOrEqual(Math.PI);
+        expect(Math.sin(goal.azimuth)).toBeCloseTo(Math.sin(to.azimuth), 9);
+      }
+    }
   });
 
   it('never goes under the ground or off the map', () => {
