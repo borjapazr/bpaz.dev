@@ -5,6 +5,7 @@ import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
+import { isFiesta } from '../domain/life/fiesta.ts';
 import { straight } from '../domain/life/tractor.ts';
 import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
 import { createBuoys } from './buoys.ts';
@@ -13,6 +14,7 @@ import { createFields, type Fields } from './fields.ts';
 import type { Hours } from './hours.ts';
 import { createAtTheDoor, type Neighbour } from './life/at-the-door.ts';
 import { createLife, type Life } from './life/create-life.ts';
+import { createCrowd } from './life/crowd.ts';
 import { whoWelds } from './life/father.ts';
 import { createHerd } from './life/herd.ts';
 import { cowAtTheDoor } from './life/milker.ts';
@@ -20,7 +22,9 @@ import { whoCutsHair } from './life/mother.ts';
 import type { Moving } from './life/moving.ts';
 import { mrMars } from './life/mr-mars.ts';
 import { createNeighbours } from './life/neighbours.ts';
+import { loadRoutes } from './life/routes.ts';
 import { whoDoesSums } from './life/sitter.ts';
+import { createStageLights } from './life/stage-lights.ts';
 import { loadModel } from './load-layer.ts';
 import type { Mood } from './moods.ts';
 import type { Toy } from './toys.ts';
@@ -55,6 +59,8 @@ interface Options {
     boatsIn: Life['boatsIn'],
   ) => Moving;
   readonly bringNight: () => Promise<Moving>;
+  /** Whether somebody has come to see the band: then it plays, whatever night it is. */
+  readonly isBandWanted: () => boolean;
   /** Who answers when they are pressed. */
   readonly onToys: (toys: readonly Toy[]) => void;
   /** Somebody has pressed a neighbour, and this is where the map tells who they are. */
@@ -78,6 +84,8 @@ export interface Inhabitants {
   readonly festival: FestivalId | null;
   /** The articles, once they are on the water. */
   readonly afloat: readonly Buoy[];
+  /** The band is on the stage. */
+  readonly isPlaying: boolean;
   /** The map is complete, and there is ground to stand on. */
   come(homes: Homes): void;
   /** To the day of a festival, at its best hour. With null, back to the one that it is. */
@@ -107,6 +115,7 @@ export function createInhabitants({
   bringBrothers,
   bringWinks,
   bringNight,
+  isBandWanted,
   onToys,
   onNeighbour,
   onFoot,
@@ -124,6 +133,8 @@ export function createInhabitants({
   let toys: Moving | null = null;
   let brothers: Moving | null = null;
   let neighbours: Moving | null = null;
+  let crowd: Moving | null = null;
+  let stageLights: Moving | null = null;
   let atTheirDoor: readonly Neighbour[] = [];
   let winks: Moving | null = null;
   let night: Moving | null = null;
@@ -170,11 +181,16 @@ export function createInhabitants({
     toys,
     brothers,
     neighbours,
+    crowd,
+    stageLights,
     ...atTheirDoor,
     winks,
     night,
     celebrated,
   ];
+  // If it rains, it is called off, whoever has come
+  const isPlaying = () =>
+    hours.mood.rain < 0.6 && (isBandWanted() || isFiesta(hours.hour, hours.day));
   const dayOnTheMap = () => dayOfTheYear(asked ? dayFor(asked, day) : day);
 
   async function celebrate(): Promise<void> {
@@ -208,6 +224,9 @@ export function createInhabitants({
     },
     get afloat() {
       return sea ? buoys : [];
+    },
+    get isPlaying() {
+      return crowd !== null && isPlaying();
     },
     get isGrowing() {
       return fields?.isGrowing ?? false;
@@ -262,8 +281,20 @@ export function createInhabitants({
         );
         settle(neighbours);
       });
+      void bring('its people', async () => {
+        crowd = await ready(
+          Promise.all([loadModel('crowd'), loadRoutes()]).then(([file, { people }]) =>
+            createCrowd(file, people, { eye, isStill, isPlaying }),
+          ),
+        );
+        settle(crowd);
+      });
       void celebrate();
       if (isStill) return;
+      void bring('the lights of the stage', async () => {
+        stageLights = await ready(Promise.resolve(createStageLights(isPlaying, eye)));
+        settle(stageLights);
+      });
       void bring('its traffic', async () => {
         life = await ready(createLife(turbines, onFoot, () => hours.hour));
         settle(life);

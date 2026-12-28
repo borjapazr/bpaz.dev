@@ -112,7 +112,7 @@ export const places: PlaceTexts = {
   fiesta: {
     name: 'The fiesta',
     paragraphs: [
-      'The orchestra is a lorry that opens up and becomes a stage. This one is called Latencia Cero, Zero Latency, and plays from half past nine until three: every night in summer, Saturdays the rest of the year.',
+      'The orchestra is a lorry that opens up and becomes a stage. This one is called Latencia Cero, Zero Latency, and plays from half past nine until three: every night in summer, Saturdays the rest of the year. Come on any other day and you will catch them rehearsing.',
       'If it rains, it is called off. High availability, within reason.',
     ],
   },

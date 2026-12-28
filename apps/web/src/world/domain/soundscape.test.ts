@@ -12,7 +12,15 @@ import {
   type SoundOfNow,
 } from './soundscape.ts';
 
-const calmDay: SoundOfNow = { night: 0, rain: 0, wind: 0.1, mist: 0, festival: null, arc: 0 };
+const calmDay: SoundOfNow = {
+  night: 0,
+  rain: 0,
+  wind: 0.1,
+  mist: 0,
+  festival: null,
+  band: false,
+  arc: 0,
+};
 const facingNorth = { right: { x: 1, z: 0 } };
 const lighthouse: Listener = { x: -50, y: 9, z: 20, ...facingNorth };
 const square: Listener = { x: 38, y: 7, z: 6, ...facingNorth };
@@ -71,7 +79,15 @@ describe('what is heard on the map (SND-01)', () => {
   });
 
   it('never goes over the top', () => {
-    const wild: SoundOfNow = { night: 1, rain: 1, wind: 1, mist: 1, festival: 'san-juan', arc: 1 };
+    const wild: SoundOfNow = {
+      band: true,
+      night: 1,
+      rain: 1,
+      wind: 1,
+      mist: 1,
+      festival: 'san-juan',
+      arc: 1,
+    };
     const volumes = [lighthouse, square].flatMap((who) =>
       Object.values(listenFrom(who, wild)).map(({ volume }) => volume),
     );
@@ -101,7 +117,7 @@ describe('what is heard on the map (SND-01)', () => {
       ['furancho', 'furancho', works],
       ['antenna', 'antenna', works],
       ['mr-mars', 'antenna', works],
-      ['fiesta', 'party', night],
+      ['fiesta', 'party', { ...night, band: true }],
       ['lp45', 'club', night],
     ])('%s is heard by its %s, also on a phone', (place, sound, now) => {
       expect(heardFrom(place, now)[0]).toBe(sound);

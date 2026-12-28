@@ -15,8 +15,6 @@ import {
   pitch,
   playerOnPitch,
   silAt,
-  surferAt,
-  surferCount,
   teamSize,
   wheel,
 } from '../../domain/life/neighbours.ts';
@@ -90,37 +88,23 @@ export function createNeighbours(file: Group, isStill: boolean): Moving {
   wake.scale.setScalar(0.5);
   boat.add(new Mesh(shapeOf(file, 'move_sil'), skin), wake);
   boat.name = 'sil';
-  const surfers = new InstancedMesh(shapeOf(file, 'move_surfer'), skin, surferCount);
-  surfers.name = 'surfers';
-  surfers.frustumCulled = false;
   const match = createMatch();
-  const place = new Object3D();
-  place.rotation.order = 'YXZ';
 
   function show(seconds: number): void {
     mill.rotation.z = seconds * wheel.turnsPerSecond * Math.PI * 2;
     const { x, y, z, turn } = silAt(seconds);
     boat.position.set(x, y + 0.05 + Math.sin(seconds * 1.3) * 0.012, z);
     boat.rotation.y = turn;
-    for (let index = 0; index < surferCount; index++) {
-      const own = surferAt(index, seconds);
-      place.position.set(own.x, own.y, own.z);
-      place.rotation.set(own.roll, own.turn, own.pitch);
-      place.updateMatrix();
-      surfers.setMatrixAt(index, place.matrix);
-    }
-    surfers.instanceMatrix.needsUpdate = true;
     match.move(seconds);
   }
   show(0);
   wake.visible = !isStill;
   return {
-    objects: [busy, mill, boat, surfers, match.field],
-    paint({ night, rain, seaFoam }) {
+    objects: [busy, mill, boat, match.field],
+    paint({ rain, seaFoam }) {
       foam.value.copy(seaFoam);
       // Nobody plays, nor waits for a wave, under a storm
       match.field.visible = rain < 0.8;
-      surfers.visible = rain < 0.8 && night < 0.6;
     },
     move(_, seconds) {
       if (isStill) return;

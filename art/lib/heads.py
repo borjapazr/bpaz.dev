@@ -439,7 +439,6 @@ class Head:
         whole.data.validate()
         return whole
 
-
     def glasses(self) -> bpy.types.Object:
         """On their own: they are so thin that whatever makes a head light would break them."""
         parts = self._glasses()

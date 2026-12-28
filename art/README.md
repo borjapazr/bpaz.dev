@@ -51,7 +51,7 @@ It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Appl
 | `heads.py`     | A head, sculpted. All of them share a skull, and a `Look` says how each one is different                                         |
 | `haircuts.py`  | Haircuts that fit any head                                                                                                       |
 | `looks.py`     | The features of each one, and nothing else                                                                                       |
-| `living.py`    | Cows and people, sculpted as volumes. A person is three colours and a `Pose`                                                     |
+| `living.py`    | Cows, and people who are seen from far: three colours and a `Pose`                                                               |
 | `solid.py`     | How to sculpt a volume                                                                                                           |
 
 A piece of `homestead.py` is built round its own origin, and `put` takes it to its place, turned.

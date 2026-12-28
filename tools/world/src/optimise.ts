@@ -63,7 +63,7 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'borja.glb': { ratio: 0.26, error: 0.005 },
   'mauro.glb': { ratio: 0.24, error: 0.004 },
   'father.glb': { ratio: 0.26, error: 0.0045 },
-  'mother.glb': { ratio: 0.26, error: 0.0045 },
+  'mother.glb': { ratio: 0.22, error: 0.0055 },
   // There are a hundred of them, and most are seen from some metres
   'crowd.glb': { ratio: 0.42, error: 0.011 },
   'explorer.glb': { ratio: 0.3, error: 0.003 },

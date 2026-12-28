@@ -180,6 +180,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 - **Six right sounds are a wrong one.** Each source of the map was where it had to be and as loud as it had to be, and in the square one heard a fountain, birds, an arc, cows, the wind and a sea that was ten kilometres away: noise. A film does not add, it mixes. What is nearest leads, one more goes with it, and the rest goes down.
 - **A test can listen.** Nobody who works on this can hear, but which sound is the loudest of a place is a number. The first time that it was asked, the farm sounded like the fountain of the square, because the camera is beside it: the ear had to go nearer to what is looked at. And who welds is heard when his light is seen because both ask the same clock, not because somebody made them agree.
+- **An arm that is nowhere.** His mother had only one arm for an hour. The time since the last visit was infinity, the rest of dividing infinity is not a number, and a joint turned by that disappears without an error. It was Borja who saw it, in a picture that had already been called good. Poses are now tested one by one, at every tenth of a second: all their numbers have to be numbers.
+- **Many people, and one drawing.** Fifty people made of parts were a third of a megabyte and stood still. A hundred, with a face, are 90 KB and move: seven bodies, painted in pure red, green and blue, and each copy brings its own colours and the angle of each joint.
+- **What does not move is not alive, even with the best model.** The band was on its stage with its instruments, and it was a photograph. The second question about any piece is what it does.
 
 ## Blender
 

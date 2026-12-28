@@ -1,7 +1,7 @@
 """Who was in the sketch and had not arrived yet: people and things that are busy.
 
-`neighbours.glb` is for the ones who do one thing: the customers of the furancho, who fishes from
-the jetty, the scarecrow, the wheel of the mill, the boat of the Sil and the surfers of the Orzán.
+`neighbours.glb` has the board of the furancho, the scarecrow, the wheel of the mill and the boat of
+the Sil. The people are in `crowd.py`.
 
 Usage: blender --background --python art/pieces/neighbours.py
 """
@@ -17,7 +17,6 @@ from mathutils import Matrix
 sys.path.append(str(Path(__file__).parents[1]))
 from lib.frades.walls import writing
 from lib.homestead import put
-from lib.living import Pose, person
 from lib.piece import export, new_scene, together
 from lib.works import Works, ink
 
@@ -58,57 +57,12 @@ class Busy:
 
 # The floor of the furancho, and how it is turned
 FURANCHO, FLOOR, FURANCHO_TURN = (-8.5, 26.9), 1.89, -0.3
-SEAT = 0.345
 
 
 def at_furancho(east: float, up: float, south: float) -> tuple[float, float, float]:
     cos, sin = math.cos(FURANCHO_TURN), math.sin(FURANCHO_TURN)
     x, z = FURANCHO
     return (x + east * cos + south * sin, FLOOR + up, z - east * sin + south * cos)
-
-
-def sitting(
-    name: str, top, trousers_, hair, toasts: bool, long_hair: bool = False
-) -> tuple[bpy.types.Object, tuple[float, float, float]]:
-    """At a table. Who toasts has the cup in the air, and the others have it in front."""
-    right = (
-        ((0.17, -0.12, 0.66), (0.1, -0.3, 0.86))
-        if toasts
-        else ((0.17, -0.1, 0.6), (0.09, -0.27, 0.68))
-    )
-    pose = Pose(
-        (((-0.17, -0.1, 0.6), (-0.07, -0.27, 0.68)), right),
-        legs=(
-            ((-0.065, -0.2, 0.47), (-0.065, -0.2, 0.17)),
-            ((0.065, -0.2, 0.47), (0.065, -0.2, 0.17)),
-        ),
-        long_hair=long_hair,
-    )
-    return person(name, top, trousers_, hair, pose), right[1]
-
-
-def customers(busy: Busy) -> None:
-    grey, dark = (0.55, 0.53, 0.5), (0.05, 0.035, 0.025)
-    navy, brown, denim = (0.03, 0.05, 0.12), (0.12, 0.06, 0.03), (0.06, 0.1, 0.2)
-    size = 1.04
-    for name, top, hair, table, is_north, toasts, long_hair in (
-        ("one", (0.36, 0.05, 0.05), dark, -1.72, False, True, False),
-        ("two", (0.75, 0.72, 0.64), grey, -1.42, True, True, False),
-        ("three", (0.1, 0.22, 0.14), (0.3, 0.14, 0.05), -0.38, False, False, True),
-        ("four", (0.08, 0.16, 0.36), grey, -0.1, True, False, False),
-    ):
-        who, hand = sitting(name, top, (navy, brown, denim)[len(name) % 3], hair, toasts, long_hair)
-        south, turn = (2.19, 0.0) if is_north else (3.31, math.pi)
-        x, y, z = at_furancho(table, SEAT - 0.425 * size, south)
-        busy.stand(who, (x, y, z), FURANCHO_TURN + turn, size)
-        # A white bowl for the wine, as it has to be
-        cup = Works(32)
-        cup.post((0, -0.02, 0), 0.05, 0.026, ink("#f4f1e8"), 0.046, 10)
-        cup.ring((0, 0.022, 0), 0, 0.04, ink("#5a1230"), each=0.03)
-        east, back, up = hand
-        place = Works(33)
-        put(place, cup, (east * size - 0.02, up * size + 0.03, -back * size + 0.02))
-        put(busy.works, place, (x, y, z), FURANCHO_TURN + turn)
 
 
 def menu(busy: Busy) -> None:
@@ -127,30 +81,9 @@ def menu(busy: Busy) -> None:
         busy.things.append(writing(dish, 0.105, ink("#f3eedd"), place, turn))
 
 
-def who_fishes(busy: Busy) -> None:
-    """On the jetty, with his feet over the water and no hurry. He looks to the east."""
-    level, x, z = 0.665, -38.72, 12.9
-    pose = Pose(
-        (
-            ((-0.16, -0.1, 0.6), (-0.03, -0.25, 0.6)),
-            ((0.16, -0.12, 0.6), (0.03, -0.2, 0.55)),
-        ),
-        legs=(
-            ((-0.065, -0.2, 0.46), (-0.07, -0.2, 0.14)),
-            ((0.065, -0.2, 0.46), (0.07, -0.17, 0.13)),
-        ),
-    )
-    yellow, navy, grey = (0.62, 0.42, 0.06), (0.05, 0.07, 0.12), (0.5, 0.48, 0.45)
-    who = person("who-fishes", yellow, navy, grey, pose)
-    busy.stand(who, (x, level - 0.4, z), math.pi / 2 + 0.1, 1.06)
-    works, wool = busy.works, ink("#27405c")
-    works.ball((x, level + 0.625, z), (0.102, 0.082, 0.099), wool, 9)
-    works.post((x, level + 0.59, z), 0.05, 0.106, ink("#1d3148"), 0.104, 14)
-    hands, tip = (x + 0.24, level + 0.21, z), (x + 2.1, level + 1.3, z - 0.25)
-    works.beam(hands, tip, 0.014, 0.014, ink("#7a5a34"))
-    float_ = (tip[0] + 0.12, 0.0, tip[2] - 0.03)
-    works.beam(tip, float_, 0.0045, 0.0045, ink("#e9efef"))
-    works.ball(float_, (0.03, 0.04, 0.03), ink("#d8463a"), 6)
+def what_he_brings(busy: Busy) -> None:
+    """Who fishes from the jetty is in `crowd.py`. The bucket is not in a hurry either."""
+    level, x, z, works = 0.665, -38.72, 12.9, busy.works
     works.post((x - 0.14, level, z + 0.42), 0.2, 0.085, ink("#2f6fa8"), 0.11, 12)
     works.ring((x - 0.14, level + 0.17, z + 0.42), 0, 0.1, ink("#5f97a6"), each=0.06)
 
@@ -293,37 +226,10 @@ def boat_of_the_sil() -> bpy.types.Object:
     return works.to_object("move_sil")
 
 
-def surfer() -> bpy.types.Object:
-    """On a wave of the Orzán, with his arms wide open. He goes to the east."""
-    pose = Pose(
-        (((-0.23, 0.02, 0.72), (-0.37, 0.0, 0.78)), ((0.23, -0.06, 0.7), (0.36, -0.12, 0.76))),
-        legs=(((-0.15, -0.1, 0.27), (-0.2, 0.0, 0.09)), ((0.15, -0.1, 0.27), (0.21, 0.0, 0.09))),
-    )
-    black = (0.018, 0.022, 0.03)
-    who = person("who-surfs", black, black, (0.32, 0.2, 0.08), pose)
-    board = Works(43)
-    outline = [
-        (math.cos(a) * 0.62, math.sin(a) * 0.155 * (1 - 0.25 * math.cos(a)))
-        for a in (step / 20 * math.tau for step in range(20))
-    ]
-    white, stripe = ink("#f4f1e6"), ink("#f2c230")
-    board.solid(
-        [
-            [(x * wide, up + max(0, x) ** 3 * 0.35, z * wide) for x, z in outline]
-            for up, wide in ((0.055, 0.96), (0.03, 1), (0.0, 0.9))
-        ],
-        white,
-    )
-    board.beam((-0.55, 0.06, 0), (0.42, 0.075, 0), 0.05, 0.008, stripe)
-    deck = board.to_object("board")
-    return together("move_surfer", (0, 0, 0), [who, deck])
-
-
 new_scene()
 crowd = Busy()
-customers(crowd)
 menu(crowd)
-who_fishes(crowd)
+what_he_brings(crowd)
 scarecrow(crowd)
 bed_of_the_wheel(crowd)
-export("neighbours", [crowd.whole(), wheel_of_the_mill(), boat_of_the_sil(), surfer()])
+export("neighbours", [crowd.whole(), wheel_of_the_mill(), boat_of_the_sil()])

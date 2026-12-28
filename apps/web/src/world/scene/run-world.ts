@@ -425,6 +425,7 @@ export function runWorld({
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
     bringWinks: (isStill, onArrival, boatsIn) => secrets.bringWinks(isStill, onArrival, boatsIn),
     bringNight: () => secrets.bringNight(),
+    isBandWanted: () => place !== undefined && 'place' in place && place.place === 'fiesta',
     onToys: (toys) => {
       secrets.addToys(toys);
     },
@@ -694,6 +695,7 @@ export function runWorld({
         wind: mood.wind,
         mist: mood.mist,
         festival: inhabitants?.festival ?? null,
+        band: inhabitants?.isPlaying ?? false,
         // The same clock as the light that is seen
         arc:
           calm || workAt(hours.hour, mood.rain) !== 'welds' ? 0 : arcIn(performance.now() / 1000),

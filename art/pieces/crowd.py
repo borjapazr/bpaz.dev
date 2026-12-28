@@ -1,10 +1,10 @@
 """Everybody else: the neighbours, the students, the pilgrims and the band. And what they carry.
 
-There are few of them here and many on the map. The website draws all the ones of a kind at once, puts
-each one in a pose, and dresses them: what is painted pure red is their top, pure green what they
-have on their legs, and pure blue their hair. See `apps/web/src/world/scene/life/crowd.ts`.
+There are few of them here, and many on the map. The website draws all the ones of a kind at once,
+puts each one in a pose, and dresses them: what is painted pure red is their top, pure green what
+they have on their legs, and pure blue their hair. See `apps/web/src/world/scene/life/crowd.ts`.
 
-They have the joints of everybody, and what somebody carries is modelled round the joint that takes it.
+They have the joints of everybody, and what somebody carries is modelled round its own joint.
 
 Usage: blender --background --python art/pieces/crowd.py
 """
@@ -19,7 +19,9 @@ import bpy
 import numpy as np
 
 sys.path.append(str(Path(__file__).parents[1]))
-from lib.garments import blouse, cuffed, polo, slender, sleeve_to
+import itertools
+
+from lib.garments import blouse, cuffed, polo, sleeve_to, slender
 from lib.haircuts import brushed_up, bun, cropped, forward, long, receding, tied
 from lib.heads import Beard, Look, head
 from lib.piece import Colour, export, finish, new_scene, points_of, together
@@ -51,7 +53,7 @@ def _look(**features: object) -> Look:
     return Look(hair=HAIR, hair_light=HAIR_LIGHT, detail=FAR, **features)
 
 
-def _coat(skin: Colour) -> list[bpy.types.Object]:
+def _coat(_skin: Colour) -> list[bpy.types.Object]:
     """To the knees and buttoned: it is November for somebody."""
 
     def body(points: Points) -> np.ndarray:
@@ -62,7 +64,7 @@ def _coat(skin: Colour) -> list[bpy.types.Object]:
         return np.maximum(np.maximum(solid, 0.225 - z), -hole)
 
     whole = to_mesh("coat", body, (-0.18, -0.15, 0.2), (0.18, 0.15, 0.7), 0.008, 900)
-    x, y, z = points_of(whole)
+    x, y, _ = points_of(whole)
     front = np.clip(1 - np.abs(x) / 0.004, 0, 1) * (y < 0)
     shade = np.where(front > 0.3, 0.3, 0.5)
     colours = np.stack([shade, shade * 0, shade * 0], 1)
@@ -88,27 +90,53 @@ KINDS = (
     ),
     Kind(
         "bearded",
-        _look(cut=forward, beard=Beard((0.0, 0.0, 0.34), (0.0, 0.0, 0.5), old=0.3, full=0.9), jaw=1.03),
+        _look(
+            cut=forward, beard=Beard((0.0, 0.0, 0.34), (0.0, 0.0, 0.5), old=0.3, full=0.9), jaw=1.03
+        ),
         lambda skin: polo(TOP, TOP_DARK, skin, LEATHER),
         _narrow,
     ),
     Kind(
         "old",
-        _look(cut=receding, years=0.8, teeth=False, nose=1.12, jaw=1.03, eyes=0.86, skin=(0.68, 0.36, 0.24)),
+        _look(
+            cut=receding,
+            years=0.8,
+            teeth=False,
+            nose=1.12,
+            jaw=1.03,
+            eyes=0.86,
+            skin=(0.68, 0.36, 0.24),
+        ),
         lambda skin: sweatshirt(TOP, TOP_DARK, WHITE, skin),
         _narrow,
         0.043,
     ),
     Kind(
         "woman",
-        _look(cut=long, jaw=0.94, chin=0.86, nose=0.88, brow_thick=0.65, lips=ink("#c8605c"), lashes=1.4),
+        _look(
+            cut=long,
+            jaw=0.94,
+            chin=0.86,
+            nose=0.88,
+            brow_thick=0.65,
+            lips=ink("#c8605c"),
+            lashes=1.4,
+        ),
         lambda skin: sweatshirt(TOP, TOP_DARK, WHITE, skin),
         _narrow,
         0.037,
     ),
     Kind(
         "sporty",
-        _look(cut=tied, jaw=0.94, chin=0.86, nose=0.86, brow_thick=0.65, lips=ink("#c96a63"), lashes=1.4),
+        _look(
+            cut=tied,
+            jaw=0.94,
+            chin=0.86,
+            nose=0.86,
+            brow_thick=0.65,
+            lips=ink("#c96a63"),
+            lashes=1.4,
+        ),
         lambda skin: blouse(TOP, TOP_DARK, skin),
         lambda cloth: _narrow(cloth, WHITE),
         0.035,
@@ -132,7 +160,7 @@ KINDS = (
 
 
 def person(kind: Kind) -> list[bpy.types.Object]:
-    """In seven parts: what is over the hips, the legs, both arms with their forearms, and the head."""
+    """In seven parts: from the hips up, the legs, both arms with their forearms, and the head."""
     skin = kind.look.skin
     face = head(kind.look)
     face.name = face.data.name = f"move_{kind.name}-head"
@@ -276,7 +304,13 @@ def trumpet(w: Works) -> None:
     for z in (0.16, 0.32):
         w.beam((0, y, z), (0, y - 0.045, z), 0.013, 0.013, brass)
     for valve in range(3):
-        w.beam((0, y - 0.075, 0.205 + valve * 0.026), (0, y + 0.03, 0.205 + valve * 0.026), 0.016, 0.016, ink("#f0cf74"))
+        w.beam(
+            (0, y - 0.075, 0.205 + valve * 0.026),
+            (0, y + 0.03, 0.205 + valve * 0.026),
+            0.016,
+            0.016,
+            ink("#f0cf74"),
+        )
     rings = [
         [(math.cos(a) * r, y + math.sin(a) * r, z) for a in (i / 12 * math.tau for i in range(12))]
         for z, r in ((0.35, 0.008), (0.41, 0.02), (0.44, 0.052))
@@ -287,9 +321,17 @@ def trumpet(w: Works) -> None:
 
 def sax(w: Works) -> None:
     brass = ink("#d9a733")
-    path = [(0, 0.72, 0.1), (0, 0.715, 0.15), (0.0, 0.66, 0.165), (0.0, 0.42, 0.15), (0.0, 0.375, 0.185), (0.0, 0.41, 0.225), (0.0, 0.49, 0.245)]
+    path = [
+        (0, 0.72, 0.1),
+        (0, 0.715, 0.15),
+        (0.0, 0.66, 0.165),
+        (0.0, 0.42, 0.15),
+        (0.0, 0.375, 0.185),
+        (0.0, 0.41, 0.225),
+        (0.0, 0.49, 0.245),
+    ]
     thick = [0.008, 0.01, 0.012, 0.024, 0.03, 0.032, 0.055]
-    for (one, other), size in zip(zip(path, path[1:], strict=False), thick[1:], strict=False):
+    for (one, other), size in zip(itertools.pairwise(path), thick[1:], strict=False):
         w.beam(one, other, size * 1.7, size * 1.7, brass)
     for key in range(5):
         w.ball((0.018, 0.47 + key * 0.036, 0.168), (0.011, 0.011, 0.006), ink("#f3d98c"), 4)
@@ -309,13 +351,18 @@ def rod(w: Works) -> None:
 
 
 def board(w: Works) -> None:
-    """Under both feet. It goes with the legs, that do not move from it."""
+    """Under both feet. Whoever surfs has bent knees, so it is a bit higher than the ground."""
     rings = []
     for part in range(9):
         along = part / 8 * 2 - 1
         wide = 0.125 * math.sqrt(max(0.02, 1 - along**4))
         rise = 0.05 * max(0, along - 0.4) ** 2
-        rings.append([(along * 0.5, up + rise, z) for up, z in ((-0.03, -wide), (-0.03, wide), (0.0, wide), (0.0, -wide))])
+        rings.append(
+            [
+                (along * 0.5, up + rise, z)
+                for up, z in ((0.012, -wide), (0.012, wide), (0.044, wide), (0.044, -wide))
+            ]
+        )
     w.solid(rings, WHITE)
 
 

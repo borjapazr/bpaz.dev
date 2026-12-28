@@ -112,7 +112,7 @@ export const places: PlaceTexts = {
   fiesta: {
     name: 'La verbena',
     paragraphs: [
-      'La orquesta es un camión que se abre y se convierte en escenario. Esta se llama Latencia Cero y toca de nueve y media a tres: todas las noches en verano y los sábados el resto del año.',
+      'La orquesta es un camión que se abre y se convierte en escenario. Esta se llama Latencia Cero y toca de nueve y media a tres: todas las noches en verano y los sábados el resto del año. Si vienes otro día, la pillas ensayando.',
       'Si llueve, se suspende. Alta disponibilidad, pero no tanta.',
     ],
   },

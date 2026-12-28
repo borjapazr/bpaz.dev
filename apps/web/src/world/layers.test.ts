@@ -22,7 +22,7 @@ const total = (from: number, to?: number) =>
   layers.slice(from, to).reduce((sum, { weight }) => sum + weight, 0);
 
 /** What moves on its own, which comes when the map is complete. */
-const moving = ['boats', 'buoys', 'herd', 'neighbours', 'people', 'vehicles'];
+const moving = ['boats', 'buoys', 'crowd', 'herd', 'neighbours', 'vehicles'];
 /** Who lives in the sea, who comes at night, and Mauro, who is not always there. */
 const hidden = ['mauro', 'night', 'sea-life', 'toys'];
 /** What some films left. Each one comes when somebody is near, and the dinosaur always. */
