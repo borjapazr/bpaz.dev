@@ -110,7 +110,7 @@ Every article needs an emblem for its buoy, a summary of one sentence and its so
 
 ### What makes a text worth looking at
 
-A few things, and few times each: if everything is under the light, nothing is. The build stops at a name that is not here, and who reads the article as Markdown gets the words without them.
+A few things, few times each, and **two or three words at a time**: if everything is under the light, nothing is. Never in the first paragraph, which is already bigger, and never a whole sentence: that is a quote. The build stops at a name that is not here, and who reads the article as Markdown gets the words without them.
 
 | It is written            | It is                                                                             | For                                                       |
 | ------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------- |

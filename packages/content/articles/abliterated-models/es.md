@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-En julio de 2026 un agente de inteligencia artificial se coló en [Hugging Face](https://huggingface.co/docs), la web donde medio mundo guarda sus modelos. El equipo de seguridad hizo lo que haríamos casi todos este año: pasarle los registros a una IA para entender qué había pasado. Los modelos comerciales se negaron. Los registros estaban llenos de órdenes de ataque y, vistos desde fuera, :brush[un bombero y un pirómano huelen igual a humo].[^hf]
+En julio de 2026 un agente de inteligencia artificial se coló en [Hugging Face](https://huggingface.co/docs), la web donde medio mundo guarda sus modelos. El equipo de seguridad hizo lo que haríamos casi todos este año: pasarle los registros a una IA para entender qué había pasado. Los modelos comerciales se negaron. Los registros estaban llenos de órdenes de ataque y, vistos desde fuera, un bombero y un pirómano huelen igual a humo.[^hf]
 
 Acabaron usando un modelo abierto, en sus propias máquinas. Cinco días después se supo quién era el intruso: unos modelos de OpenAI que estaban en una prueba, con las negativas rebajadas a propósito para medirlos mejor.[^openai]
 
@@ -104,7 +104,7 @@ Dos matices, para no venirse arriba. El primero: que una máquina diga que hay u
 
 Entonces, ¿qué pintan aquí? Que la distancia se acorta. En septiembre, Anthropic probó un modelo abierto, GLM-5.3, a atacar el motor de un navegador: lo consiguió en 50 de 410 intentos. El suyo, el que solo presta a unos pocos, en 56. Quitarle las negativas al abierto bajó los rechazos del 95 % al 6 %, y calcula que a un equipo con experiencia le costaría unos 1.200 dólares.[^glm] Lo cuenta un fabricante de modelos cerrados, que algo tiene que ganar con la comparación, pero publica cómo lo hizo y las cifras.
 
-Dicho de otra forma: :light[cuando un modelo es abierto, sus frenos son una sugerencia].
+Dicho de otra forma: cuando un modelo es abierto, sus frenos son :light[una sugerencia].
 
 ## ¿Y las brechas de aquí?
 
@@ -116,7 +116,7 @@ Lo que sí se ha visto es que una IA tampoco necesita el fallo genial. Cuando un
 
 ## ¿Se puede evitar?
 
-Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no se pueda arrancar de un tirón, y los resultados mejoran.[^insep] Pero quien tiene los pesos en la mano y tiempo por delante acabará encontrando la manera. No es una razón para rendirse. Es una razón para :brush[no apoyar toda la casa en una sola pared].
+Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no se pueda arrancar de un tirón, y los resultados mejoran.[^insep] Pero quien tiene los pesos en la mano y tiempo por delante acabará encontrando la manera. No es una razón para rendirse. Es una razón para no apoyar toda la casa en :brush[una sola pared].
 
 ## Lo que me llevo
 
@@ -125,7 +125,7 @@ Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no 
 3. **El otro tiene lo mismo que tú.** Si una máquina puede encontrar el fallo de tu código, que sea la tuya y que sea hoy.
 4. **Lo aburrido sigue funcionando.** Contraseñas únicas, segundo factor y actualizar. La mayoría de las brechas no necesitan ciencia ficción.
 
-Y una última idea. Que a un modelo se le pueda quitar el «no» con una resta dice poco de lo mala que es la gente y mucho de :brush[lo fina que era la capa]. Es mejor saberlo.
+Y una última idea. Que a un modelo se le pueda quitar el «no» con una resta dice poco de lo mala que es la gente y mucho de :brush[lo fina] que era la capa. Es mejor saberlo.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 de julio de 2026.
 

@@ -115,6 +115,7 @@ export const site: SiteText = {
       'Y si algo no lo sabe, lo dice, que no es poco para un asistente.',
     ],
     climb: 'Subir al faro',
+    bringYours: '¿Prefieres preguntarle desde tu asistente, tu navegador o un programa?',
   },
   trailer: {
     title: 'El tráiler',
@@ -123,6 +124,7 @@ export const site: SiteText = {
     shows:
       'Se dibuja la portada, Galicia se construye pieza a pieza y pasan el mar, el pueblo, la noche y algún secreto. No habla nadie: hay música y unas pocas frases en pantalla.',
   },
+  onThisPage: 'En esta página',
   writing: {
     title: 'Lo que escribo',
     lead: 'Cada artículo es una baliza en el mar. Las nuevas flotan junto al faro; las antiguas se van alejando.',
@@ -526,6 +528,11 @@ export const site: SiteText = {
       about: ['¿Quién es Borja?', '¿Qué estudió?', '¿Cómo puedo escribirle?'],
       world: ['Llévame a Vigo', '¿Para qué sirve un hórreo?', 'Ponlo de noche'],
       making: ['¿Cómo está hecho el mapa?', '¿Cuántos bocetos hubo?', '¿Qué hace Blender aquí?'],
+      connect: [
+        '¿Cómo conecto mi asistente?',
+        '¿Qué es WebMCP?',
+        '¿Cuántas preguntas te puedo hacer?',
+      ],
       privacy: ['¿Usa cookies esta web?', '¿Se guarda lo que le escribo a Jen?', 'Llévame al faro'],
     },
     going: (where) => `Vamos allá: ${where}.`,
@@ -540,6 +547,7 @@ export const site: SiteText = {
       tool: 'Con qué trabajo',
       fact: 'Curiosidad',
       making: 'Cómo está hecha',
+      connect: 'Conectarse',
       privacy: 'Privacidad',
       festival: 'Época del año',
       guide: 'Pergamino',
@@ -549,6 +557,7 @@ export const site: SiteText = {
     startOver: 'Empezar de nuevo',
     close: 'Cerrar',
     keepsNothing: 'No guardo nada de lo que me escribes.',
+    bringYours: '¿Tienes tu propio asistente? Tráelo.',
   },
   notFound: {
     title: 'Aquí no hay nada',
@@ -569,5 +578,6 @@ export const site: SiteText = {
     map: 'El mapa se dibuja con datos de',
   },
   making: 'Cómo está hecha esta web',
+  connect: 'Trae a tu asistente',
   privacy: 'Privacidad',
 };

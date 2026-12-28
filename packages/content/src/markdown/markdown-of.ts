@@ -10,6 +10,7 @@ import {
 import { articleSources } from '../../generated/article-sources.ts';
 import { findArticle, type LibraryOptions, listArticles } from '../articles/library.ts';
 import { makingIds, makingTexts, repository, withDocumentation } from '../making/index.ts';
+import { connectPages } from '../pages/index.ts';
 import { noteIds, parchmentTexts } from '../parchment/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyIds, privacyTexts } from '../privacy/index.ts';
@@ -46,6 +47,7 @@ function home(locale: Locale, options: LibraryOptions): string {
       link(navigation.writing, page(locale, '/writing')),
       link(siteTexts[locale].world.title, page(locale, '/world')),
       link(makingTexts[locale].title, page(locale, '/making')),
+      link(connectPages[locale].title, page(locale, '/connect')),
       link(privacyTexts[locale].title, page(locale, '/privacy')),
     ]),
   );
@@ -105,6 +107,11 @@ function making(locale: Locale): string {
     ...makingIds.map((id) => `## ${sections[id].title}\n\n${linked(sections[id].text)}`),
     link(code, repository),
   );
+}
+
+function connect(locale: Locale): string {
+  const { title, summary } = connectPages[locale];
+  return lines(`# ${title}`, summary, articleSources[`${locale}/pages/connect`] ?? '');
 }
 
 function privacy(locale: Locale): string {
@@ -185,6 +192,8 @@ export function markdownOf(address: string, options: LibraryOptions): string | n
       return about(locale);
     case 'making':
       return making(locale);
+    case 'connect':
+      return connect(locale);
     case 'privacy':
       return privacy(locale);
     case 'writing':
@@ -212,6 +221,7 @@ export function indexForAgents(options: LibraryOptions): string {
       `${link('Writing', markdown('/writing'))}: every article`,
       `${link('How it is made', markdown('/making'))}: the site itself, from the map to the assistant`,
       `${link('The world', markdown('/world'))}: the places of his miniature Galicia`,
+      `${link('Bring your assistant', markdown('/connect'))}: MCP, A2A, AG-UI, WebMCP, the API and the feeds, with examples`,
       `${link('Privacy', markdown('/privacy'))}: what happens with the data of a visitor`,
     ]),
     articles.length > 0 && '## Articles',

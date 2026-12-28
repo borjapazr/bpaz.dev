@@ -8,10 +8,10 @@ import {
 import type { SpotId } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
 
-import { useLocale } from '../../shared/i18n/use-locale.ts';
-import { Chapters } from '../../shared/ui/Chapters.tsx';
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { Chapters, headingsOf } from '../../shared/ui/Chapters.tsx';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
-import { SheetPage } from '../../shared/ui/SheetPage.tsx';
+import { ReadingPage, ReadingText } from '../../shared/ui/ReadingPage.tsx';
 import { Trailer } from '../../shared/ui/Trailer.tsx';
 
 import styles from './MakingPage.module.css';
@@ -33,46 +33,51 @@ interface Props {
 /** How the site is made, for whoever looks under the bonnet. */
 export function MakingPage({ article: slug }: Props) {
   const locale = useLocale();
+  const { onThisPage } = useSiteText();
   const { title, lead, sections, article, code, story, lessons } = makingTexts[locale];
   return (
-    <SheetPage view="land">
-      <h1>{title}</h1>
-      <p className="lead">{lead}</p>
-      <Trailer isFirst />
-      <Chapters
-        ids={makingIds}
-        sections={sections}
-        spots={spots}
-        write={(text) =>
-          withDocumentation(text, locale).map(({ text: piece, href }) =>
-            href ? (
-              <ExternalLink key={href} href={href}>
-                {piece}
-              </ExternalLink>
-            ) : (
-              piece
-            ),
-          )
-        }
-      />
-      <ul className={styles['more']}>
-        {slug === null ? null : (
+    <ReadingPage view="land" title={onThisPage} headings={headingsOf({ ids: makingIds, sections })}>
+      <article>
+        <h1>{title}</h1>
+        <p className="lead">{lead}</p>
+        <Trailer isFirst />
+        <ReadingText>
+          <Chapters
+            ids={makingIds}
+            sections={sections}
+            spots={spots}
+            write={(text) =>
+              withDocumentation(text, locale).map(({ text: piece, href }) =>
+                href ? (
+                  <ExternalLink key={href} href={href}>
+                    {piece}
+                  </ExternalLink>
+                ) : (
+                  piece
+                ),
+              )
+            }
+          />
+        </ReadingText>
+        <ul className={styles['more']}>
+          {slug === null ? null : (
+            <li>
+              <Link to="/$locale/writing/$slug" params={{ locale, slug }}>
+                {article}
+              </Link>
+            </li>
+          )}
           <li>
-            <Link to="/$locale/writing/$slug" params={{ locale, slug }}>
-              {article}
-            </Link>
+            <ExternalLink href={repository}>{code}</ExternalLink>
           </li>
-        )}
-        <li>
-          <ExternalLink href={repository}>{code}</ExternalLink>
-        </li>
-        <li>
-          <ExternalLink href={inTheRepository('story/how-it-was-made.md')}>{story}</ExternalLink>
-        </li>
-        <li>
-          <ExternalLink href={inTheRepository('contributing/lessons.md')}>{lessons}</ExternalLink>
-        </li>
-      </ul>
-    </SheetPage>
+          <li>
+            <ExternalLink href={inTheRepository('story/how-it-was-made.md')}>{story}</ExternalLink>
+          </li>
+          <li>
+            <ExternalLink href={inTheRepository('contributing/lessons.md')}>{lessons}</ExternalLink>
+          </li>
+        </ul>
+      </article>
+    </ReadingPage>
   );
 }

@@ -12,7 +12,7 @@ import styles from './HomePage.module.css';
 /** `data-view` and `data-spots` tell the drawing behind what each text is about: `blueprint/page.ts`. */
 export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[] }>) {
   const locale = useLocale();
-  const { home, trailer } = useSiteText();
+  const { home, trailer, connect } = useSiteText();
   return (
     <>
       <section className={styles['hero']} data-view="overview">
@@ -103,6 +103,12 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             {home.climb}
           </BrushLink>
         </div>
+        <p>
+          {home.bringYours}{' '}
+          <Link to="/$locale/connect" params={{ locale }}>
+            {connect}
+          </Link>
+        </p>
         <div className={styles['view']} data-window />
       </section>
     </>

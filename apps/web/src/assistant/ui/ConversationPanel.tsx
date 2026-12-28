@@ -157,6 +157,11 @@ export function ConversationPanel({
                   {privacy}
                 </Link>
               </p>
+              <p className={styles['keeps']}>
+                <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
+                  {jen.bringYours}
+                </Link>
+              </p>
             </>
           ) : null}
         </div>

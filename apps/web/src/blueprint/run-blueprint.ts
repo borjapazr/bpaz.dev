@@ -114,6 +114,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
           width,
           height,
           paperEnds,
+          listEnds: page.room?.getBoundingClientRect().top ?? 0,
           opening: gap,
           covered: coveredBy(page),
         }),

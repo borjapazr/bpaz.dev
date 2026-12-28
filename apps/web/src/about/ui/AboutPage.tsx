@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
-import { SheetPage } from '../../shared/ui/SheetPage.tsx';
+import { ReadingPage } from '../../shared/ui/ReadingPage.tsx';
 import { Postcard } from './Postcard.tsx';
 
 import styles from './AboutPage.module.css';
@@ -22,16 +22,23 @@ function MadeWith({ tools }: Readonly<{ tools: readonly string[] }>) {
 /** The light of the lighthouse goes to what is being read. See `blueprint/page.ts`. */
 export function AboutPage() {
   const locale = useLocale();
-  const { about } = useSiteText();
+  const { about, onThisPage } = useSiteText();
+  const parts = [
+    { id: 'way', text: about.way },
+    { id: 'for-fun', text: about.forFun },
+    { id: 'craft', text: about.craft },
+    { id: 'toolbox', text: about.toolbox },
+    { id: 'talk', text: about.talk },
+  ];
   return (
-    <SheetPage view="land">
-      <div className={styles['about']} data-spots="read">
+    <ReadingPage view="land" title={onThisPage} headings={parts}>
+      <div className={styles['about']} data-text>
         <h1>{about.title}</h1>
         <p className="lead">{about.lead}</p>
         <p>{about.drive}</p>
         <p>{about.team}</p>
 
-        <h2>{about.way}</h2>
+        <h2 id="way">{about.way}</h2>
         <p>
           <Link
             to="/$locale/world/{-$place}"
@@ -66,7 +73,7 @@ export function AboutPage() {
           ))}
         </ol>
 
-        <h2>{about.forFun}</h2>
+        <h2 id="for-fun">{about.forFun}</h2>
         <ul className={styles['projects']}>
           {about.projects.map((project) => (
             <li key={project.title} data-spot={project.shows}>
@@ -83,7 +90,7 @@ export function AboutPage() {
         </ul>
 
         <section data-spot="plexus">
-          <h2>{about.craft}</h2>
+          <h2 id="craft">{about.craft}</h2>
           <dl className={styles['habits']}>
             {about.habits.map((habit) => (
               <div key={habit.title}>
@@ -100,7 +107,7 @@ export function AboutPage() {
         </figure>
 
         <section data-spot="horreo">
-          <h2>{about.toolbox}</h2>
+          <h2 id="toolbox">{about.toolbox}</h2>
           <p>{about.toolboxLead}</p>
           <dl className={styles['tools']}>
             {about.tools.map((tool) => (
@@ -113,7 +120,7 @@ export function AboutPage() {
         </section>
 
         <section data-spot="harbour">
-          <h2>{about.talk}</h2>
+          <h2 id="talk">{about.talk}</h2>
           <p>
             {about.talkText}{' '}
             <ExternalLink href="https://linkedin.com/in/borjapazr">LinkedIn</ExternalLink>
@@ -124,6 +131,6 @@ export function AboutPage() {
           </p>
         </section>
       </div>
-    </SheetPage>
+    </ReadingPage>
   );
 }

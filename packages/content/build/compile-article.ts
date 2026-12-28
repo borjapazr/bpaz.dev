@@ -1,3 +1,4 @@
+import type { Locale } from '@bpaz/contracts';
 import rehypeShiki from '@shikijs/rehype';
 import type { Element, Root as HtmlRoot } from 'hast';
 import { toString as htmlToString } from 'hast-util-to-string';
@@ -13,6 +14,7 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
+import type { z } from 'zod';
 
 import {
   type Article,
@@ -20,6 +22,7 @@ import {
   frontMatterSchema,
   type Heading,
 } from '../src/articles/article.ts';
+import { pageFrontMatterSchema, type WrittenPage } from '../src/pages/written-page.ts';
 
 const wordsPerMinute = 220;
 
@@ -126,10 +129,63 @@ function headingsOf(tree: HtmlRoot): Heading[] {
   return headings;
 }
 
-export async function compileArticle(
-  source: string,
-  identity: Pick<Article, 'slug' | 'locale'>,
-): Promise<Article> {
+const copy: Readonly<Record<Locale, string>> = { es: 'Copiar', gl: 'Copiar', en: 'Copy' };
+
+/** What is said of a block of code, and a button to take it. The page listens to it: `ReadingText`. */
+function headedCode(locale: Locale) {
+  return () => (tree: HtmlRoot) => {
+    visit(tree, 'element', (node, index, parent) => {
+      const [code] = node.children;
+      if (node.tagName !== 'pre' || index === undefined || !parent) return undefined;
+      if (code?.type !== 'element' || code.tagName !== 'code') return undefined;
+      const said: unknown = code.data && 'meta' in code.data ? code.data.meta : '';
+      const title = /title="([^"]+)"/.exec(String(said))?.[1];
+      if (title === undefined) return undefined;
+      parent.children[index] = {
+        type: 'element',
+        tagName: 'figure',
+        properties: { className: ['code'] },
+        children: [
+          {
+            type: 'element',
+            tagName: 'figcaption',
+            properties: {},
+            children: [
+              { type: 'text', value: title },
+              {
+                type: 'element',
+                tagName: 'button',
+                properties: { type: 'button', dataCopy: '' },
+                children: [{ type: 'text', value: copy[locale] }],
+              },
+            ],
+          },
+          node,
+        ],
+      };
+      return index + 1;
+    });
+  };
+}
+
+/** What each part says, for whoever looks for something: from a title to the next one. */
+function sectionsOf(tree: HtmlRoot): WrittenPage['sections'] {
+  const sections: { title: string; text: string }[] = [];
+  for (const node of tree.children) {
+    if (node.type !== 'element') continue;
+    if (node.tagName === 'h2') sections.push({ title: htmlToString(node), text: '' });
+    else {
+      const last = sections.at(-1);
+      // Code is to be copied, and not to be read aloud
+      if (last && node.tagName !== 'figure') {
+        last.text = `${last.text} ${htmlToString(node)}`.replaceAll(/\s+/g, ' ').trim();
+      }
+    }
+  }
+  return sections;
+}
+
+async function compile<Front>(source: string, locale: Locale, schema: z.ZodType<Front>) {
   const processor = unified()
     .use(remarkParse)
     .use(remarkFrontmatter)
@@ -137,6 +193,8 @@ export async function compileArticle(
     .use(remarkDirective)
     .use(highlights)
     .use(remarkRehype, { allowDangerousHtml: true, footnoteLabelTagName: 'h2' })
+    // Before the next one, which forgets what is said of each block
+    .use(headedCode(locale))
     .use(rehypeRaw)
     .use(rehypeSlug)
     .use(scrollableTables)
@@ -156,17 +214,37 @@ export async function compileArticle(
   const markdown = processor.parse(source);
   const [first] = markdown.children;
   if (first?.type !== 'yaml') throw new Error('The article has no front matter');
-  const frontMatter = frontMatterSchema.parse(parseYaml(first.value));
+  const front = schema.parse(parseYaml(first.value));
 
   const html = await processor.run(markdown);
   const text = htmlToString(html).replaceAll(/\s+/g, ' ').trim();
 
-  return articleSchema.parse({
-    ...frontMatter,
-    ...identity,
-    minutes: Math.max(1, Math.round(text.split(' ').length / wordsPerMinute)),
+  return {
+    front,
     headings: headingsOf(html),
+    sections: sectionsOf(html),
     html: processor.stringify(html),
     text,
+  };
+}
+
+export async function compileArticle(
+  source: string,
+  identity: Pick<Article, 'slug' | 'locale'>,
+): Promise<Article> {
+  const { front, headings, html, text } = await compile(source, identity.locale, frontMatterSchema);
+  return articleSchema.parse({
+    ...front,
+    ...identity,
+    minutes: Math.max(1, Math.round(text.split(' ').length / wordsPerMinute)),
+    headings,
+    html,
+    text,
   });
+}
+
+/** A page that is written as an article is, and is not one: it has no date and is not in any list. */
+export async function compilePage(source: string, locale: Locale): Promise<WrittenPage> {
+  const { front, headings, sections, html } = await compile(source, locale, pageFrontMatterSchema);
+  return { ...front, headings, sections, html };
 }

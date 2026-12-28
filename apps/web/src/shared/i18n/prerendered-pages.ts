@@ -39,6 +39,7 @@ export const prerenderedPages: readonly SitePage[] = locales.flatMap((locale) =>
   ),
   pageIn(locale, '/world', 0.8),
   pageIn(locale, '/making', 0.6),
+  pageIn(locale, '/connect', 0.6),
   ...placeIds.map((place) => pageIn(locale, `/world/${place}`, 0.5)),
   pageIn(locale, '/privacy', 0.2),
 ]);

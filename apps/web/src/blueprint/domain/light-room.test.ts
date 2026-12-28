@@ -3,11 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { insideRoom, roomForLight } from './light-room.ts';
 import { mixViews, views } from './view.ts';
 
-const computer = { width: 1440, height: 900, paperEnds: 0, covered: 0, opening: null };
+const computer = {
+  width: 1440,
+  height: 900,
+  paperEnds: 0,
+  listEnds: 0,
+  covered: 0,
+  opening: null,
+};
 const phone = {
   width: 390,
   height: 760,
   paperEnds: 0,
+  listEnds: 0,
   covered: 0,
   opening: { centre: 380, height: 280 },
 };
@@ -30,6 +38,11 @@ describe('the light is never under a text (WEB-04)', () => {
 
   it('starts after the paper of a page', () => {
     expect(roomForLight(views.land, { ...computer, paperEnds: 900 })?.left).toBe(900);
+  });
+
+  it('starts under the list of what a page has', () => {
+    const beside = { ...computer, paperEnds: 760, listEnds: 340 };
+    expect(roomForLight(views.land, beside)).toMatchObject({ left: 760, top: 340 });
   });
 
   it('goes out beside something that leaves it no room for a whole circle', () => {

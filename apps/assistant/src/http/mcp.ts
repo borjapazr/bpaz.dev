@@ -1,5 +1,6 @@
 import {
   listArticles,
+  connectPages,
   makingTexts,
   markdownOf,
   placeTexts,
@@ -43,6 +44,7 @@ const pages = (locale: Locale) => [
     { path: '/about', title: 'about' },
     { path: '/writing', title: 'writing' },
     { path: '/making', title: makingTexts[locale].title },
+    { path: '/connect', title: connectPages[locale].title },
     { path: '/privacy', title: privacyTexts[locale].title },
   ].map(({ path, title }) => ({ path: `/${locale}${path}`, title })),
   ...listArticles(locale, published).map(({ slug, title }) => ({

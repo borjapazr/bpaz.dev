@@ -1,3 +1,5 @@
+import bodyLetters from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import titleLetters from '@fontsource-variable/piazzolla/files/piazzolla-latin-wght-normal.woff2?url';
 import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
@@ -5,6 +7,10 @@ import { useLocale } from '../shared/i18n/use-locale.ts';
 import { themeScript } from '../shared/theme/theme.ts';
 
 import globalStyles from '../shared/styles/global.css?url';
+
+/** The two that every page needs, asked for before the styles say so. */
+const letters = (href: string) =>
+  ({ rel: 'preload', as: 'font', type: 'font/woff2', href, crossOrigin: 'anonymous' }) as const;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -18,6 +24,8 @@ export const Route = createRootRoute({
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
+      letters(bodyLetters),
+      letters(titleLetters),
       { rel: 'stylesheet', href: globalStyles },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'icon', href: '/icons/96.png', type: 'image/png', sizes: '96x96' },

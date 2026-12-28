@@ -1,19 +1,27 @@
-import type { Article } from '@bpaz/content';
-import { Link } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { wholeMap } from '../../shared/i18n/whole-map.ts';
-import { LineIcon } from '../../shared/ui/LineIcon.tsx';
-import { eyesAt, readingPlace } from '../domain/reading-place.ts';
+import { eyesAt, readingPlace } from '../reading/reading-place.ts';
 
-import styles from './ArticleIndex.module.css';
+import styles from './PageIndex.module.css';
 
-/** The parts of an article, and a line of ink that goes down next to them as they are read. */
-export function ArticleIndex({ article }: Readonly<{ article: Article }>) {
-  const { headings } = article;
-  const locale = useLocale();
-  const { writing } = useSiteText();
+/** A part of a page, with its own address inside it. */
+export interface Heading {
+  readonly id: string;
+  readonly text: string;
+}
+
+export interface PageIndexProps {
+  /** What it is called: "In this article". */
+  readonly title: string;
+  readonly headings: readonly Heading[];
+  /** The language of the text, when it is not the one of the page. */
+  readonly lang?: string | undefined;
+  /** What goes under it, if there is something. */
+  readonly foot?: ReactNode;
+}
+
+/** The parts of a page, and a line of ink that goes down next to them as they are read. */
+export function PageIndex({ title, headings, lang, foot }: PageIndexProps) {
   const list = useRef<HTMLOListElement>(null);
   const [current, setCurrent] = useState(-1);
 
@@ -24,7 +32,7 @@ export function ArticleIndex({ article }: Readonly<{ article: Article }>) {
       const { scrollHeight } = document.documentElement;
       const parts = headings.map(({ id }) => document.getElementById(id));
       const tops = parts.map((part) => part?.getBoundingClientRect().top ?? Infinity);
-      const text = parts[0]?.parentElement;
+      const text = parts[0]?.closest('[data-text]');
       const end = text?.getBoundingClientRect().bottom ?? Infinity;
       const scrolled = window.scrollY / Math.max(1, scrollHeight - window.innerHeight);
       const { index, part } = readingPlace(tops, end, eyesAt(window.innerHeight, scrolled));
@@ -49,9 +57,9 @@ export function ArticleIndex({ article }: Readonly<{ article: Article }>) {
   }, [headings]);
 
   return (
-    <nav className={styles['index']} aria-label={writing.contents}>
-      <strong>{writing.contents}</strong>
-      <ol ref={list} lang={article.locale}>
+    <nav className={styles['index']} aria-label={title}>
+      <strong>{title}</strong>
+      <ol ref={list} lang={lang}>
         {headings.map((heading, index) => (
           <li key={heading.id}>
             <a
@@ -64,15 +72,7 @@ export function ArticleIndex({ article }: Readonly<{ article: Article }>) {
           </li>
         ))}
       </ol>
-      <Link
-        to="/$locale/world/{-$place}"
-        params={wholeMap(locale)}
-        search={{ article: article.slug }}
-        className={styles['onTheMap']}
-      >
-        <LineIcon name="buoy" />
-        {writing.onTheMap}
-      </Link>
+      {foot}
     </nav>
   );
 }

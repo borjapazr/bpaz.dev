@@ -19,7 +19,7 @@ Everything but the last two is `pnpm check`. Turborepo runs it in parallel and r
 
 ## Journeys
 
-In seven browsers and devices, each one on two machines of GitHub at once:
+In seven browsers and devices, each one on two machines of GitHub at once. **From a push to the last one, under four minutes:**
 
 | Project    | What it is                     | Why                                                                           |
 | ---------- | ------------------------------ | ----------------------------------------------------------------------------- |
@@ -30,6 +30,14 @@ In seven browsers and devices, each one on two machines of GitHub at once:
 | `iphone`   | WebKit, as an iPhone 15        | Most visitors come with one. On Mondays also on a Mac, with its graphics card |
 | `tablet`   | WebKit as an iPad lying down   | Fingers and a wide screen at once                                             |
 | `firefox`  | Firefox                        | The third engine                                                              |
+
+What makes it fast, all of it measured before it was kept:
+
+- **Nothing is run that cannot say anything new.** The first job, `Plan`, looks at what changes. With documents, models or tools no browser is needed, and `main` does not repeat what its pull request tried with exactly the same files.
+- **Chrome draws with Mesa**, the program of Linux that Firefox and Safari use too. With its own it took twice as long.
+- **Safari runs in the image of Playwright**, that comes while the site is being built. Installing what it needs took from half a minute to ten.
+- **Two journeys at once** in each machine, and the same machines as always: the ones with ARM were slower.
+- **Packages and browsers are not cached.** Bringing the cache took the same as bringing them. What each check said is, and that takes a third off.
 
 `pnpm --filter @bpaz/web exec playwright test --project iphone` runs one of them. All of them at once on one computer take an hour: without a graphics card each map needs several cores for itself.
 

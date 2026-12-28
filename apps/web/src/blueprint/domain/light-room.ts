@@ -14,6 +14,8 @@ interface Screen {
   readonly height: number;
   /** Where the paper of the page ends, if it has one. */
   readonly paperEnds: number;
+  /** Next to the paper there may be a list of what it has. Where it ends, or nothing. */
+  readonly listEnds: number;
   /** Where something opaque ends that is wider than its side, or nothing. */
   readonly covered: number;
   /** On a phone, the window that the page leaves. */
@@ -32,7 +34,7 @@ const narrowest = 400;
  */
 export function roomForLight(
   { veilStart, veilEnd, alone }: View,
-  { width, height, paperEnds, opening, covered }: Screen,
+  { width, height, paperEnds, listEnds, opening, covered }: Screen,
 ): LightRoom | null {
   if (width <= 760) {
     if (!opening) return alone > 0.5 ? { left: 0, right: width, top: 0, bottom: height } : null;
@@ -44,7 +46,10 @@ export function roomForLight(
     };
   }
   const rows = { top: -beyond, bottom: height * 0.94 };
-  if (paperEnds > 0) return { left: paperEnds, right: width + beyond, ...rows };
+  if (paperEnds > 0) {
+    const top = listEnds > 0 ? listEnds : rows.top;
+    return { left: paperEnds, right: width + beyond, top, bottom: rows.bottom };
+  }
   if (covered > width * 0.46)
     return width - covered < narrowest ? null : { left: covered, right: width + beyond, ...rows };
   if (alone > 0.5) return { left: -beyond, right: width + beyond, ...rows };

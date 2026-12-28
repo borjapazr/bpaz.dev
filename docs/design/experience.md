@@ -26,6 +26,15 @@ Scrolling is the browser's own. The camera follows a single smooth curve that go
 | First, understand the problem | Arteixo                                           | Left    |
 | Ask Jen                       | The lighthouse, up close                          | Left    |
 
+### Every sheet
+
+All the pages with a text are read on the same opaque sheet, with the same letters and with each title underlined by hand. Two things change, and only for a reason:
+
+- **The width.** The pages of the site have the sheet of always. What has code, tables or pictures, the articles and how to connect, has the wide one.
+- **The list.** A page with several parts has them next to it, in a list that says where one is. The light of the drawing stays under it.
+
+It is one component, `ReadingPage`: a page that looks different is a page that does not use it.
+
 ### Writing
 
 List with emblem, title, summary and date. Every buoy is in sight, and pointing at an article sends the light to its own. The camera does not move. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.

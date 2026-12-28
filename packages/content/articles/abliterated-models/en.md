@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-In July 2026 an artificial intelligence agent broke into [Hugging Face](https://huggingface.co/docs), the site where half the world keeps its models. The security team did what almost any of us would do this year: hand the logs to an AI to understand what had happened. The commercial models refused. The logs were full of attack commands and, from the outside, :brush[a firefighter and an arsonist smell of the same smoke].[^hf]
+In July 2026 an artificial intelligence agent broke into [Hugging Face](https://huggingface.co/docs), the site where half the world keeps its models. The security team did what almost any of us would do this year: hand the logs to an AI to understand what had happened. The commercial models refused. The logs were full of attack commands and, from the outside, a firefighter and an arsonist smell of the same smoke.[^hf]
 
 They ended up using an open model, on their own machines. Five days later we learned who the intruder was: some OpenAI models that were being tested, with their refusals turned down on purpose to measure them better.[^openai]
 
@@ -104,7 +104,7 @@ Two caveats, so that nobody gets carried away. The first: a machine saying that 
 
 So what are they doing here? The distance is closing. In September, Anthropic set an open model, GLM-5.3, to attack the engine of a browser: it made it in 50 attempts out of 410. Its own, the one it lends only to a few, in 56. Taking the refusals away from the open one brought them down from 95% to 6%, and they reckon that it would cost an experienced team about 1,200 dollars.[^glm] It is a maker of closed models saying so, and it has something to gain from the comparison, but it publishes how it was done and the figures.
 
-In other words: :light[when a model is open, its brakes are a suggestion].
+In other words: when a model is open, its brakes are :light[a suggestion].
 
 ## What about the breaches in Spain?
 
@@ -116,7 +116,7 @@ What we have seen is that an AI does not need the brilliant flaw either. When so
 
 ## Can it be prevented?
 
-There are teams looking for ways to spread the “no” inside the model so that it cannot be pulled out in one go, and results are getting better.[^insep] But whoever has the weights in their hands and time ahead will end up finding a way. That is no reason to give up. It is a reason :brush[not to lean the whole house on one wall].
+There are teams looking for ways to spread the “no” inside the model so that it cannot be pulled out in one go, and results are getting better.[^insep] But whoever has the weights in their hands and time ahead will end up finding a way. That is no reason to give up. It is a reason not to lean the whole house :brush[on one wall].
 
 ## What I take from this
 
@@ -125,7 +125,7 @@ There are teams looking for ways to spread the “no” inside the model so that
 3. **The other side has what you have.** If a machine can find the flaw in your code, let it be yours, and let it be today.
 4. **Boring things still work.** Unique passwords, a second factor and updates. Most breaches do not need science fiction.
 
-And one last thought. That a model can lose its “no” with a subtraction says little about how bad people are and a lot about :brush[how thin the layer was]. It is better to know.
+And one last thought. That a model can lose its “no” with a subtraction says little about how bad people are and a lot about :brush[how thin] the layer was. It is better to know.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 July 2026.
 

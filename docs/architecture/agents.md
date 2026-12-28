@@ -20,6 +20,8 @@ Seven doors, one house. Behind the ones that answer questions there is a single 
 
 There is a plain one too: `POST /api/ask`, described in `/api/openapi.json`.
 
+**All of it is told to people in [`/es/connect`](https://bpaz.dev/es/connect)**, with what to copy for each case, from a reader of news to a program. It is written in [`packages/content/pages/connect`](../../packages/content/pages/connect), and Jen knows it: whoever opens a new door writes it there too.
+
 ## How they find it
 
 An agent that knows nothing but the domain starts at the catalogue, and from there every link leads to a document that exists. Each one follows its specification:

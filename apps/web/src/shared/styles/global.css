@@ -1,6 +1,29 @@
 @import url('@fontsource-variable/bricolage-grotesque/wght.css');
 @import url('@fontsource-variable/piazzolla/wght.css');
 
+/*
+ * While the letters are on their way there are others, with the size of the ones to come: nothing moves when they
+ * arrive. The numbers are what both take for the same text, measured in the browser.
+ */
+@font-face {
+  font-family: 'Bricolage meanwhile';
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 104.3%;
+  ascent-override: 89.2%;
+  descent-override: 25.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Piazzolla meanwhile';
+  font-weight: 900;
+  src: local('Georgia Bold'), local('Georgia');
+  size-adjust: 87.9%;
+  ascent-override: 126.3%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
 
@@ -13,8 +36,8 @@
   --sun: #ffcd2e;
   /* What is written over it, by day and by night */
   --on-sun: #0e2256;
-  --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --display: 'Piazzolla Variable', 'Bricolage Grotesque Variable', serif;
+  --body: 'Bricolage Grotesque Variable', 'Bricolage meanwhile', system-ui, sans-serif;
+  --display: 'Piazzolla Variable', 'Piazzolla meanwhile', serif;
   /* What the bar takes from the bottom of the screen */
   --bar-room: 82px;
   --top-space: 68px;

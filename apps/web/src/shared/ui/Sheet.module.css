@@ -34,3 +34,30 @@
     margin-block-end: 26px;
   }
 }
+
+/* Each part of a page is underlined by hand, as wide as it is. All of them are, wherever they are */
+.sheet h2 {
+  /* One stroke of a felt pen, as thick from end to end and never quite straight */
+  --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23ffcd2e' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M3 7.500C28 4.500 52 4 78 5.500S128 8.500 152 6.500S184 4 197 5.500'/%3E%3C/svg%3E");
+
+  width: fit-content;
+  padding-block-end: 0.34em;
+  background: var(--pen) 0 100% / 100% 12px no-repeat;
+}
+
+/* Where the browser knows how, the line is drawn when it is reached */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sheet h2 {
+      animation: underlined linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 30%;
+    }
+  }
+}
+
+@keyframes underlined {
+  from {
+    background-size: 0 12px;
+  }
+}

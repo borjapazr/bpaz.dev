@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-En xullo de 2026 un axente de intelixencia artificial coouse en [Hugging Face](https://huggingface.co/docs), a web onde medio mundo garda os seus modelos. O equipo de seguridade fixo o que fariamos case todos este ano: pasarlle os rexistros a unha IA para entender que pasara. Os modelos comerciais negáronse. Os rexistros estaban cheos de ordes de ataque e, vistos desde fóra, :brush[un bombeiro e un pirómano cheiran igual a fume].[^hf]
+En xullo de 2026 un axente de intelixencia artificial coouse en [Hugging Face](https://huggingface.co/docs), a web onde medio mundo garda os seus modelos. O equipo de seguridade fixo o que fariamos case todos este ano: pasarlle os rexistros a unha IA para entender que pasara. Os modelos comerciais negáronse. Os rexistros estaban cheos de ordes de ataque e, vistos desde fóra, un bombeiro e un pirómano cheiran igual a fume.[^hf]
 
 Acabaron usando un modelo aberto, nas súas propias máquinas. Cinco días despois soubose quen era o intruso: uns modelos de OpenAI que estaban nunha proba, coas negativas rebaixadas a propósito para medilos mellor.[^openai]
 
@@ -104,7 +104,7 @@ Dous matices, para non virse arriba. O primeiro: que unha máquina diga que hai 
 
 Entón, que pintan aquí? Que a distancia se acurta. En setembro, Anthropic probou un modelo aberto, GLM-5.3, a atacar o motor dun navegador: conseguiuno en 50 de 410 intentos. O seu, o que só lles presta a uns poucos, en 56. Quitarlle as negativas ao aberto baixou os rexeitamentos do 95 % ao 6 %, e calcula que a un equipo con experiencia lle custaría uns 1.200 dólares.[^glm] Cóntao un fabricante de modelos pechados, que algo ten que gañar coa comparación, pero publica como o fixo e as cifras.
 
-Dito doutra forma: :light[cando un modelo é aberto, os seus freos son unha suxestión].
+Dito doutra forma: cando un modelo é aberto, os seus freos son :light[unha suxestión].
 
 ## E as fendas de aquí?
 
@@ -116,7 +116,7 @@ O que si se viu é que unha IA tampouco precisa o fallo xenial. Cando uns modelo
 
 ## Pódese evitar?
 
-Hai equipos buscando como repartir o «non» por dentro do modelo para que non se poida arrincar dun tirón, e os resultados melloran.[^insep] Pero quen ten os pesos na man e tempo por diante acabará atopando a maneira. Non é unha razón para renderse. É unha razón para :brush[non apoiar toda a casa nunha soa parede].
+Hai equipos buscando como repartir o «non» por dentro do modelo para que non se poida arrincar dun tirón, e os resultados melloran.[^insep] Pero quen ten os pesos na man e tempo por diante acabará atopando a maneira. Non é unha razón para renderse. É unha razón para non apoiar toda a casa :brush[nunha soa parede].
 
 ## O que levo de aquí
 
@@ -125,7 +125,7 @@ Hai equipos buscando como repartir o «non» por dentro do modelo para que non s
 3. **O outro ten o mesmo ca ti.** Se unha máquina pode atopar o fallo do teu código, que sexa a túa e que sexa hoxe.
 4. **O aburrido segue funcionando.** Contrasinais únicos, segundo factor e actualizar. A maioría das fendas non precisan ciencia ficción.
 
-E unha última idea. Que a un modelo se lle poida quitar o «non» cunha resta di pouco do mala que é a xente e moito do :brush[fina que era a capa]. É mellor sabelo.
+E unha última idea. Que a un modelo se lle poida quitar o «non» cunha resta di pouco do mala que é a xente e moito do :brush[fina] que era a capa. É mellor sabelo.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 de xullo de 2026.
 

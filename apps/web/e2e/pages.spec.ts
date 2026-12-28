@@ -19,6 +19,7 @@ const pages = [
   '/es/world/vigo?tour=guided',
   '/es/world?open=parchment',
   '/gl/making',
+  '/es/connect',
   '/en/privacy',
 ];
 

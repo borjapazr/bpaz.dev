@@ -114,6 +114,7 @@ export const site: SiteText = {
       'E se algo non o sabe, dío, que non é pouco para un asistente.',
     ],
     climb: 'Subir ao faro',
+    bringYours: 'Prefires preguntarlle desde o teu asistente, o teu navegador ou un programa?',
   },
   trailer: {
     title: 'O tráiler',
@@ -122,6 +123,7 @@ export const site: SiteText = {
     shows:
       'Debúxase a portada, Galicia constrúese peza a peza e pasan o mar, a aldea, a noite e algún segredo. Non fala ninguén: hai música e unhas poucas frases na pantalla.',
   },
+  onThisPage: 'Nesta páxina',
   writing: {
     title: 'O que escribo',
     lead: 'Cada artigo é unha baliza no mar. As novas aboian a carón do faro; as vellas vanse afastando.',
@@ -523,6 +525,11 @@ export const site: SiteText = {
       about: ['Quen é Borja?', 'Que estudou?', 'Como podo escribirlle?'],
       world: ['Lévame a Vigo', 'Para que serve un hórreo?', 'Pono de noite'],
       making: ['Como está feito o mapa?', 'Cantos bosquexos houbo?', 'Que fai Blender aquí?'],
+      connect: [
+        'Como conecto o meu asistente?',
+        'Que é WebMCP?',
+        'Cantas preguntas che podo facer?',
+      ],
       privacy: ['Usa cookies esta web?', 'Gárdase o que lle escribo a Jen?', 'Lévame ao faro'],
     },
     going: (where) => `Alá imos: ${where}.`,
@@ -537,6 +544,7 @@ export const site: SiteText = {
       tool: 'Con que traballo',
       fact: 'Curiosidade',
       making: 'Como está feita',
+      connect: 'Conectarse',
       privacy: 'Privacidade',
       festival: 'Época do ano',
       guide: 'Pergameo',
@@ -546,6 +554,7 @@ export const site: SiteText = {
     startOver: 'Comezar de novo',
     close: 'Pechar',
     keepsNothing: 'Non gardo nada do que me escribes.',
+    bringYours: 'Tes o teu propio asistente? Traeo.',
   },
   notFound: {
     title: 'Aquí non hai nada',
@@ -566,5 +575,6 @@ export const site: SiteText = {
     map: 'O mapa debúxase con datos de',
   },
   making: 'Como está feita esta web',
+  connect: 'Trae o teu asistente',
   privacy: 'Privacidade',
 };
