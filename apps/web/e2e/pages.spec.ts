@@ -101,7 +101,11 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   await expect.poll(() => films.length).toBeGreaterThan(0);
   // Each one gets the film with the shape of its screen
   const isTall = (page.viewportSize()?.width ?? 0) < 760;
-  expect(films[0]).toContain(isTall ? 'trailer-tall.mp4' : 'trailer.mp4');
+  expect(films[0]).toMatch(isTall ? /trailer-tall\.(?:av1\.)?mp4$/ : /trailer\.(?:av1\.)?mp4$/);
+  // Having it is not seeing it: a browser that cannot play the light one has to end with the other
+  await expect
+    .poll(() => film.evaluate((video: HTMLVideoElement) => video.videoWidth))
+    .toBeGreaterThan(0);
   // Asking for it is not enough: the build once wrote it as text, and it could not be opened
   const file = await page.request.get(films[0] ?? '');
   expect((await file.body()).toString('latin1', 0, 5000)).toContain('moov');

@@ -318,9 +318,10 @@ function placeTitles(): void {
       ...words,
     });
   }
-  const last = startOf('end') ?? 0;
-  const over = startOf('him') ?? end;
-  placeShade('end-shade', last + 1.6, over, '66');
+  // They come when the camera has got far enough for the whole country to be under them
+  const last = (startOf('farewell') ?? 0) + 2.6;
+  const over = end;
+  placeShade('end-shade', last + 1.4, over, '66');
   const address = { size: isTall ? 200 : 300, font: 'display', y: height * 0.36 } as const;
   placeWords({ id: 'address', text: 'bpaz.dev', from: last + 2, to: over, track: 10, ...address });
   const invitation = { size: isTall ? 62 : 74, font: 'body', line: isTall ? 560 : 660 } as const;
@@ -355,11 +356,8 @@ function placeColour(): void {
       ...during(at, until),
     });
   };
-  if (isTall) isMap('skim', undefined, 0);
-  else {
-    isMap('skim', 'jen', 0);
-    isMap('nightfall', undefined, 1);
-  }
+  isMap('skim', 'jen', 0);
+  isMap('nightfall', undefined, 1);
   media['dark'] = { type: 'solid', color: '#000000' };
   const goodbye = during(end - 0.3, end);
   const transform = { opacity: softly([0, 0], [goodbye.duration - 2, 1]) };

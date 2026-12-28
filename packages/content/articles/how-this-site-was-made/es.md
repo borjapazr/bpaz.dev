@@ -120,7 +120,7 @@ Con el mapa casi terminado, tocaba enseñarlo. Como los videojuegos grandes: un 
 
 Está rodado en la propia web. Un programa hace de plató: para el reloj de la página, coloca una cámara con su lente y su pulso, y saca los fotogramas de uno en uno. Cada uno mezcla doce instantes, para que el movimiento se vea como en el cine. El guion es un archivo de TypeScript con treinta planos, y lo monta **Bloodshot**, un estudio de vídeo que se maneja con código.
 
-La música la compuso un modelo de ElevenLabs a partir de una partitura escrita con palabras: aquí suena a lo lejos, aquí entran todos, aquí que respire. Tocaba bien y entraba tarde. La banda llegaba en el segundo 8 y el golpe de la película está en el 6 y medio, así que otro programa busca los compases, los corta y los recoloca para que todo caiga en su sitio.
+La música la compuso un modelo de ElevenLabs a partir de una partitura escrita con palabras: aquí suena a lo lejos, aquí entran todos, aquí que respire. Tocaba bien, pero en un minuto se perdía y entraba cuando quería. Así que toca veintidós segundos, estrofa y estribillo, y otro programa los corta por compases y los coloca para que cada golpe caiga en su plano.
 
 Los sonidos del mapa vienen de la misma casa: el mar, las gaviotas, la gaita y la soldadura. Están pedidos uno a uno, con su duración y su volumen.
 

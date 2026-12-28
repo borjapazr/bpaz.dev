@@ -5,7 +5,19 @@ import { onPhone } from './on-phone.ts';
 
 import styles from './Trailer.module.css';
 
-const film = { wide: '/trailer/trailer.mp4', tall: '/trailer/trailer-tall.mp4' } as const;
+/** Each one twice: in AV1, which weighs less than half, and for whoever cannot play it. */
+const film = {
+  wide: {
+    light: '/trailer/trailer.av1.mp4',
+    codecs: 'av01.0.08M.10',
+    plain: '/trailer/trailer.mp4',
+  },
+  tall: {
+    light: '/trailer/trailer-tall.av1.mp4',
+    codecs: 'av01.0.05M.10',
+    plain: '/trailer/trailer-tall.mp4',
+  },
+} as const;
 
 /**
  * The film of the site: a picture of it until somebody asks for it, because it weighs more than all the
@@ -20,7 +32,7 @@ export function Trailer() {
       {playing === null ? (
         <a
           className={styles['way']}
-          href={film.wide}
+          href={film.wide.plain}
           aria-label={trailer.play}
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -46,7 +58,6 @@ export function Trailer() {
         </a>
       ) : (
         <video
-          src={film[playing]}
           controls
           autoPlay
           playsInline
@@ -56,6 +67,11 @@ export function Trailer() {
           }}
           aria-label={trailer.title}
         >
+          <source
+            src={film[playing].light}
+            type={`video/mp4; codecs="${film[playing].codecs}, mp4a.40.2"`}
+          />
+          <source src={film[playing].plain} type="video/mp4" />
           {/* Nobody speaks, so what is written is the music */}
           <track kind="captions" src={`/trailer/${playing}.${locale}.vtt`} srcLang={locale} />
         </video>

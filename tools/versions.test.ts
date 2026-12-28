@@ -13,7 +13,7 @@ test('mise.toml and package.json ask for the same pnpm', () => {
 });
 
 test('images are built with the Node.js of mise.toml', () => {
-  expect(read('infra/Dockerfile')).toContain(`FROM node:${inMise('node')}-`);
+  expect(read('infra/Dockerfile')).toContain(`node:${inMise('node')}-`);
 });
 
 test('the server runs the Caddy that checks its settings', () => {

@@ -59,6 +59,19 @@ async function makeTrailer(
   );
 }
 
+/**
+ * The same film in AV1, that weighs less than half and looks the same. It is the one that almost everybody sees,
+ * and the other one is for whoever cannot play it. The grain is not sent: it is made again when it is played.
+ */
+async function makeLightTrailer(from: string, to: string, scale: string): Promise<void> {
+  const grain = 'tune=0:film-grain=8:film-grain-denoise=1';
+  const picture = ['-c:v', 'libsvtav1', '-preset', '6', '-crf', '51', '-g', '150'];
+  const look = ['-vf', `scale=${scale}:flags=lanczos`, '-pix_fmt', 'yuv420p10le'];
+  const sound = ['-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart'];
+  const film = [...look, ...picture, '-svtav1-params', grain, ...sound];
+  await ffmpeg('-i', from, ...film, path.join(site, to));
+}
+
 /** The one of a phone goes over its network: as many dots as its screen can show, and no more. */
 const onAComputer = { rate: '2300k', scale: '1920:-2' };
 const onAPhone = { rate: '1250k', scale: '720:-2' };
@@ -177,7 +190,7 @@ const heard = [
   ['jen', { es: 'Entra toda la banda', gl: 'Entra toda a banda', en: 'The whole band comes in' }],
   ['nightfall', { es: 'La música se aleja', gl: 'A música afástase', en: 'The music steps back' }],
   ['granary', { es: 'Vuelve, y crece', gl: 'Volve, e medra', en: 'It comes back, and grows' }],
-  ['end', { es: 'Todos a la vez', gl: 'Todos á vez', en: 'Everybody at once' }],
+  ['farewell', { es: 'Todos a la vez', gl: 'Todos á vez', en: 'Everybody at once' }],
   [null, { es: 'El último acorde', gl: 'O último acorde', en: 'The last chord' }],
 ] as const;
 
@@ -220,6 +233,8 @@ await Promise.all([
         makePreview(folder),
         makePosters(),
         makeCaptions(),
+        makeLightTrailer(master, 'trailer.av1.mp4', onAComputer.scale),
+        makeLightTrailer('art/build/film/tall/master.mp4', 'trailer-tall.av1.mp4', onAPhone.scale),
         makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass'), onAComputer),
         makeTrailer(
           'art/build/film/tall/master.mp4',

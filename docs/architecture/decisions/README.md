@@ -29,6 +29,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0021 | [Claude Code as a model, only on your own computer](0021-claude-code-only-on-your-own-computer.md) | Accepted [B]           |
 | 0022 | [The sound of the map is made on the spot](0022-sound-made-on-the-spot.md)                         | Accepted, under 0023   |
 | 0023 | [Recordings, over the sound made on the spot](0023-recordings-over-the-sound-made-on-the-spot.md)  | Accepted [B]           |
+| 0024 | [One image with everything](0024-one-image-with-everything.md)                                     | Accepted [B]           |
 
 ## Template
 

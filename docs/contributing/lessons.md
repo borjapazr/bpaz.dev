@@ -245,6 +245,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A proof has to be the same page, only smaller.** Half of the window was the phone layout, and what was framed there had nothing to do with the film. Now the window is the same and what changes is its density.
 - **What a set shows is public.** Working copies have layers that are only on one computer. The set closes the door to them before opening the page: it does not depend on who is filming remembering it.
 - **A still is the hardest critic of a film.** At thirty frames a second the tail of the whale was a tail; stopped, it was a stick, because its fan lay flat and was always seen from its edge. It was wrong on the map too, and nobody had said it. Now it opens for who stays behind.
+- **Let him hear twenty seconds before anybody edits a minute.** Six pieces of music were edited into the film, measured and published before he said no. A short test costs a third, is heard at once, and the one that he liked became the whole film without asking for another note.
 
 ## Fingers
 

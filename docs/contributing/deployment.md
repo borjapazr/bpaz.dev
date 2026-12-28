@@ -3,11 +3,34 @@
 **Nothing has been deployed yet.** bpaz.dev still shows the previous page. These are the steps for the day Borja says so.
 
 ```
-Cloudflare ── Caddy ─┬─ web       pages, drawing and world       port 3000, inside only
-                     └─ assistant  Jen and her limits             port 3001, inside only
+Cloudflare ── Caddy ── app:3000 ─┬─ the website   pages, drawing and world
+                                 └─ Jen           /api and /.well-known
 ```
 
-Everything is in [`infra/`](../../infra): one `Dockerfile` for two images, `compose.yaml` and `Caddyfile`. The images only carry Node.js and one program: no shell, no package manager and no `node_modules`. CI builds both on every pull request and checks that they start without permission to write or to do anything special.
+**One image has everything**: `ghcr.io/borjapazr/bpaz.dev`. It opens one port, is told what it needs with variables and works with none of them. It carries Node.js and three folders: no shell, no package manager and no `node_modules`. Why one: [0024](../architecture/decisions/0024-one-image-with-everything.md).
+
+What is needed for it is in [`infra/`](../../infra): `Dockerfile`, `start.mjs`, `compose.yaml` and `Caddyfile`. CI builds it on every pull request, starts it without permission to write or to do anything special, and asks the website and Jen for something.
+
+## The variables
+
+None is needed for the site to work. The first two are for Jen to talk, and without them she looks in her notes.
+
+| Variable                              | What for                                                             | If it is not there              | Secret  |
+| ------------------------------------- | -------------------------------------------------------------------- | ------------------------------- | ------- |
+| `JEN_MODEL`                           | Her model, as `provider/name`: `anthropic/claude-haiku-5-5`          | She searches, and does not talk |         |
+| `ANTHROPIC_API_KEY`                   | The key of that provider                                             | The same                        | **Yes** |
+| `JEN_DOLLARS_PER_DAY`                 | What she can spend in a day, among everybody                         | 0.35                            |         |
+| `JEN_QUESTIONS_PER_DAY`               | For each visitor                                                     | 20                              |         |
+| `JEN_QUESTIONS_PER_MINUTE`            | For each visitor                                                     | 4                               |         |
+| `JEN_INPUT_PRICE`, `JEN_OUTPUT_PRICE` | Dollars for a million tokens of that model, to count what she spends | 0.10 and 0.50                   |         |
+| `PORT`                                | The door                                                             | 3000                            |         |
+
+The keys of the sounds and the music are only for this computer, and Cloudflare needs none.
+
+| Volume    | What is in it                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| `/data`   | The counters of the day. It can be lost                                                                  |
+| `/sounds` | [The recordings of the map](#the-recordings-of-the-map), to read. Without it the browser makes the sound |
 
 ## Before the first time
 
@@ -18,17 +41,33 @@ Everything is in [`infra/`](../../infra): one `Dockerfile` for two images, `comp
 - [ ] In Cloudflare: **Web Analytics** for `bpaz.dev`, with [its settings](#cloudflare)
 - [ ] A key for Jen with a monthly limit, if she is going to talk
 
-If the server already has a Caddy, use its own: copy the block of `bpaz.dev` and the options at the top of our `Caddyfile`, and start only `web` and `assistant`.
+## A new version
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+[`release.yml`](../../.github/workflows/release.yml) builds the image for Intel and ARM and leaves it in the registry of GitHub as `1.0.0`, `1.0` and `latest`. The tag has to be of something that is in `main`. It deploys nothing: that is the next step, and somebody does it. The first time, the package is private: it is made public in its settings on GitHub, or the server says who it is with `docker login ghcr.io`.
 
 ## Publish
 
 ```sh
-git clone https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev/infra
-cp .env.example .env     # the key and the limits of Jen. chmod 600
-docker compose up --detach --build --wait
+git clone --depth 1 https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev/infra
+cp .env.example .env && chmod 600 .env     # the key and the limits of Jen
+docker compose up --detach --wait
 ```
 
-Later, the same without the first two lines, after `git pull`.
+Later, for another version: `VERSION=1.1.0 docker compose up --detach --wait`. With `--build` it is built there, without the registry.
+
+**If the server already has a Caddy**, or anything else in front, only the image is needed:
+
+```sh
+docker run --detach --name bpaz --restart unless-stopped --init --read-only --tmpfs /tmp \
+  --cap-drop ALL --env-file .env --volume bpaz:/data --volume ./sounds:/sounds:ro \
+  --publish 127.0.0.1:3000:3000 ghcr.io/borjapazr/bpaz.dev:latest
+```
+
+And in its `Caddyfile`, what [ours](../../infra/Caddyfile) has: the options of the top and the block of `bpaz.dev`, with `localhost:3000` where it says `app:3000`. The port is only for that computer. **Whoever is in front has to write `X-Visitor-Address`**: the limits of Jen believe it.
 
 ## Cloudflare
 
@@ -59,7 +98,7 @@ curl -N https://bpaz.dev/api/agent -H 'content-type: application/json' -d @quest
 
 ## The recordings of the map
 
-Their licence does not let anybody hand them out, so they are not in the repository nor in the images. They go to the server on their own, and Caddy serves them. Without them everything sounds too: the browser makes it.
+Their licence does not let anybody hand them out, so they are not in the repository nor in the images. They go to the server on their own, to the folder that is given to the image as `/sounds`. Without them everything sounds too: the browser makes it.
 
 ```sh
 rsync --archive --delete --exclude takes .private/sounds/ <server>:bpaz.dev/infra/sounds/
@@ -68,8 +107,7 @@ rsync --archive --delete --exclude takes .private/sounds/ <server>:bpaz.dev/infr
 ## Go back
 
 ```sh
-git checkout <the previous version>
-docker compose up --detach --build --wait
+VERSION=<the previous one> docker compose up --detach --wait
 ```
 
 ## Check it
@@ -86,9 +124,9 @@ And open it on a phone.
 
 - **Caddy writes the address of the visitor**, taking it from Cloudflare and from nobody else. Without that, everybody would share the same limit, or anybody could skip it.
 - **Files with a hash in their name are kept for a year, and the ones of the world too**: their address says which version they are. Nothing has to be purged.
-- **The only thing with memory is the volume `assistant-data`**, with counters of the day. It can be lost.
+- **The only thing with memory is `/data`**, with counters of the day. It can be lost.
 
 ## Later
 
-- Images from CI to `ghcr.io` and a deployment in one step, with the approval of Borja for each one (`OPS-01`)
+- A deployment in one step from GitHub, with the approval of Borja for each one (`OPS-01`)
 - A notice if the site goes down

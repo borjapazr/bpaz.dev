@@ -120,7 +120,7 @@ Co mapa case rematado, tocaba ensinalo. Coma os videoxogos grandes: un silencio,
 
 Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina, coloca unha cámara coa súa lente e o seu pulso, e saca os fotogramas dun en un. Cada un mestura doce instantes, para que o movemento se vexa coma no cine. O guión é un ficheiro de TypeScript con trinta planos, e móntao **Bloodshot**, un estudio de vídeo que se manexa con código.
 
-A música compúxoa un modelo de ElevenLabs a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. Tocaba ben e entraba tarde. A banda chegaba no segundo 8 e o golpe da película está no 6 e medio, así que outro programa busca os compases, córtaos e recolócaos para que todo caia no seu sitio.
+A música compúxoa un modelo de ElevenLabs a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. Tocaba ben, pero nun minuto perdíase e entraba cando quería. Así que toca vinte e dous segundos, estrofa e retrouso, e outro programa córtaos por compases e colócaos para que cada golpe caia no seu plano.
 
 Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura. Están pedidos un a un, coa súa duración e o seu volume.
 

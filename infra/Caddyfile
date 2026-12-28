@@ -15,34 +15,9 @@ bpaz.dev {
 		-Server
 	}
 
-	# The assistant, and the cards that say how to talk to it
-	@assistant path /api/* /.well-known/*
-	handle @assistant {
-		reverse_proxy assistant:3001 {
-			# Always written here, so nobody can send their own and skip the limits
-			header_up X-Visitor-Address {client_ip}
-		}
-	}
-
-	# The recordings of the map, that are not in the repository. If there is none, the website says so
-	@sounds {
-		path /sounds/*
-		file {
-			root /srv
-			try_files {path}
-		}
-	}
-	handle @sounds {
-		root /srv
-		@hashed path *.mp3
-		header @hashed Cache-Control "public, max-age=31536000, immutable"
-		header /sounds/list.json Cache-Control "no-cache"
-		header X-Content-Type-Options "nosniff"
-		file_server
-	}
-
-	handle {
-		reverse_proxy web:3000
+	reverse_proxy app:3000 {
+		# Always written here, so nobody can send their own and skip the limits of Jen
+		header_up X-Visitor-Address {client_ip}
 	}
 }
 

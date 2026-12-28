@@ -1,11 +1,11 @@
 /**
- * Asks for the music of the trailer, with the same grid as its cuts. Nobody here writes it: what is here
- * is what it has to be, stretch by stretch, and three ways of being it to choose from.
+ * Asks for the music of the trailer: a verse, a rise and a chorus of twenty-two seconds. Nobody here writes
+ * it: what is here is what it has to be, and several ways of being it to choose from. `arrange-music.ts` makes
+ * the minute of the film out of it.
  *
- * Usage: node tools/film/music.ts [--plan] [--tall] [road|night|pipes…]
+ * Usage: node tools/film/music.ts [--plan] [neon|drive…]
  *
- * It leaves each take in `art/build/film/music`. The one that is chosen goes to
- * `node tools/film/edit.ts --music <file>`. The key is in `.env`: see `tools/sound/elevenlabs.ts`.
+ * It leaves each take in `art/build/film/music`. The key is in `.env`: see `tools/sound/elevenlabs.ts`.
  */
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
@@ -13,187 +13,87 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { makeMusic, prices, type Stretch } from '../sound/elevenlabs.ts';
-import { shots } from './shots.ts';
-import { tallShots, timelineOf } from './timeline.ts';
 
-/** What the three of them have. */
-const always = ['120 bpm', 'driving film trailer', 'highly dynamic'];
 const never = [
+  'dark',
+  'industrial',
+  'techno',
+  'gloomy',
+  'heavy distortion',
   'bagpipes',
   'folk',
-
-  'out of tune',
-  'detuned',
-  'dissonant',
-  'pitch wobble',
-  'lyrics',
+  'ambient',
+  'slow',
   'spoken words',
-  'orchestral braams',
-  'dubstep',
-  'lo-fi',
+  'out of tune',
   'fade in',
 ];
 
-/** Three films with the same pictures. None of them names anybody: it is a sound, and not a song. */
+/** Everything is at 120 beats a minute, as the cuts of the film. None names anybody: it is a sound, not a song. */
 const ideas = {
-  /** Sun, a long road and a guitar that knows where it goes. */
-  road: [
-    '1980s heartland rock',
-    'jangling twelve string guitar',
-    'warm analog synth pads',
-    'big snare',
+  /** Neon, palm trees and a lot of cheek. It is the one that is heard. */
+  neon: [
+    'retro 1980s electro funk meets indie dance',
+    'tight disco drums with hand claps and cowbell',
+    'bouncy slap bass',
+    'funky rhythm guitar',
+    'brassy synth stabs',
+    'falsetto and soulful female voices answering each other',
+    'neon and palm trees',
+    'cheeky, fresh, irresistible',
+    '120 bpm',
+    'bright punchy mix',
   ],
-  /** The city from a convertible, with the lights on. */
-  night: [
-    '1980s electro funk',
-    'slap bass',
-    'bright synth brass',
-    'gated drums',
-    'talk box guitar',
-  ],
-  /** The first one, if it had been written in a village by the Atlantic. */
-  pipes: [
-    'heartland rock',
-    'Galician gaita bagpipe hook',
-    'tambourine',
-    'overdriven guitars',
-    'big drums',
-  ],
-  /** A dance floor in the middle of a storm, with somebody from here at the pipes. */
-  storm: [
-    'French electro funk',
-    'distorted rubbery bass line',
-    'live disco drums with big fills',
-    'psychedelic analog synths',
-    'dreamy falsetto choir without words',
-    'Galician gaita bagpipe hook',
-    'loud from the first beat',
-  ],
-  /** The same dance, by the sea: more pipes and more people singing. */
-  tide: [
-    'psychedelic disco rock',
-    'groovy fuzz bass',
-    'tight four on the floor drums',
-    'Galician gaita bagpipe lead riff',
-    'tambourine',
-    'soulful wordless female vocal hook',
-    'phaser guitars',
-  ],
-  /** The storm again, with a tune. Asked only to be in tune, the bagpipe held one note for a minute. */
-  foliada: [
-    'French electro funk disco',
-    'punchy slap bass groove',
-    'tight live disco drums with big fills',
-    'fast ornamented Galician bagpipe melody, perfectly in tune',
-    'analog synth lead doubling the bagpipe melody',
-    'concert pitch A440',
-    'E minor',
-    'clean studio recording',
-    'explosive energy',
-  ],
-  /** A dance floor in a village: who plays the pipes has played them all their life. */
-  romaria: [
-    'modern Celtic dance rock',
-    'driving electric bass',
-    'four on the floor drums and pandeireta',
-    'fast ornamented Galician bagpipe melody, perfectly in tune',
-    'fiddle doubling the bagpipe melody',
-    'concert pitch A440',
-    'E minor',
-    'clean studio recording',
-    'explosive energy',
-  ],
-  /** With nobody at the pipes: a machine that does not stop, a dirty bass and voices that float over it. */
-  tempest: [
-    'French electro rock',
-    'relentless motorik drums',
-    'gritty driving bass riff, steady pitch',
-    'tight chugging rhythm guitar',
-    'clean bright synth lead with a memorable melody',
-    'wordless falsetto vocal hook, perfectly in tune',
-    'concert pitch A440',
-    'B minor, melancholic and euphoric',
-    'clean studio mix',
+  /** A convertible by the sea, and a machine that never lets go. */
+  drive: [
+    'neo-psychedelic disco rock with French touch',
+    'motorik four on the floor drums that never let go',
+    'chugging palm muted electric guitar',
+    'playful rubbery bass line',
+    'shimmering bright retro synths',
+    'dreamy male falsetto hook',
+    'sunny convertible by the sea',
+    'fresh, cheeky, euphoric',
+    '120 bpm',
+    'warm punchy analog mix',
   ],
 } as const satisfies Record<string, readonly string[]>;
 type Idea = keyof typeof ideas;
 
-interface Part {
-  /** The shot in which it begins. */
-  readonly from: string;
-  readonly text: string;
-  readonly styles: readonly string[];
-}
-
-/** What happens in the picture, said to whoever plays. */
-const parts: readonly Part[] = [
+/** `arrange-music.ts` knows where each one is. The rise comes by itself, at the end of the verse. */
+const parts = [
   {
-    from: 'opening',
-    text: '[Intro] {a filtered bass pulse, alone and close} {it opens little by little and builds} {everything stops for one breath at the very end}',
-    styles: ['sparse', 'intimate', 'anticipation', 'no drums'],
+    text: '[Verse] {full band from the very first beat} {the bass and the guitar lock together} {it never stops}',
+    seconds: 10,
+    styles: ['full band', 'groovy'],
   },
   {
-    from: 'skim',
-    text: '[Main theme] {full band enters at once on the first beat} {a riff that anybody can hum}',
-    styles: ['euphoric', 'full band', 'open road', 'huge downbeat'],
+    text: '[Chorus] {a vocal hook without words that anybody can sing after hearing it once, "ooh ooh"} {synths open wide over the same groove}',
+    seconds: 12,
+    styles: ['euphoric', 'bigger', 'full band'],
   },
-  {
-    from: 'village',
-    text: '[Groove] {the riff goes down, bass and hand claps take over} {playful, with short stops on the bar}',
-    styles: ['groovy', 'hand claps', 'syncopated bass'],
-  },
-  {
-    from: 'jen',
-    text: '[Break] {drums drop out} {one airy synth and one voice, almost a question}',
-    styles: ['breakdown', 'quiet', 'spacious'],
-  },
-  {
-    from: 'nightfall',
-    text: '[Build] {synth bass and toms come back in the dark} {it grows every bar}',
-    styles: ['night drive', 'pulsing synth bass', 'rising', 'tense'],
-  },
-  {
-    from: 'granary',
-    text: '[Final chorus] {everybody, twice as many notes} {the riff an octave higher} {it stops dead on the last beat}',
-    styles: ['explosive', 'double time hi hats', 'choir of voices', 'triumphant'],
-  },
-  {
-    from: 'end',
-    text: '[Outro] {one big open chord that rings} {the first pulse again, alone} {one last short hit}',
-    styles: ['wide', 'sustained chord', 'nostalgic', 'resolved'],
-  },
-];
+] as const;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { plan: { type: 'boolean' }, tall: { type: 'boolean' } },
+  options: { plan: { type: 'boolean' } },
 });
 const isIdea = (word: string): word is Idea => word in ideas;
 const unknown = positionals.filter((word) => !isIdea(word));
 if (unknown.length > 0) throw new Error(`Nobody has had the idea of ${unknown.join(', ')}`);
-const wanted = positionals.length > 0 ? positionals.filter(isIdea) : (['tempest'] as const);
+const wanted = positionals.length > 0 ? positionals.filter(isIdea) : (['neon'] as const);
 
-const { cuts, end } = timelineOf(values.tall ? tallShots : shots);
-const startOf = (name: string) => cuts.find((cut) => cut.name === name)?.at;
-/** The film for phones has no phones: whoever is not in it leaves their time to the one before. */
-const present = parts.flatMap((part) => {
-  const at = startOf(part.from);
-  return at === undefined ? [] : [{ part, at }];
-});
 const stretchesOf = (idea: Idea): readonly Stretch[] =>
-  present.map(({ part, at }, index) => ({
-    text: part.text,
-    seconds: (present[index + 1]?.at ?? end) - at,
-    // The first one says what the whole of it is, and it is better understood with few words
-    styles:
-      index === 0
-        ? [...ideas[idea], ...always, ...part.styles.slice(0, 1)]
-        : [...part.styles, ...ideas[idea]],
+  parts.map(({ text, seconds, styles }) => ({
+    text,
+    seconds,
+    styles: [...styles, ...ideas[idea]],
     avoid: never,
   }));
+const whole = parts.reduce((sum, { seconds }) => sum + seconds, 0);
 
 console.log(
-  `${wanted.length} × ${end} seconds, some $${((wanted.length * end * prices.music) / 60).toFixed(2)}`,
+  `${wanted.length} × ${whole} seconds, some $${((wanted.length * whole * prices.music) / 60).toFixed(2)}`,
 );
 if (values.plan) {
   for (const idea of wanted) {
@@ -210,12 +110,11 @@ if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.e
 const folder = path.join(root, 'art/build/film/music');
 await mkdir(folder, { recursive: true });
 for (const idea of wanted) {
-  const name = values.tall ? `${idea}-tall` : idea;
   // eslint-disable-next-line no-await-in-loop
   const taken = (await readdir(folder)).filter((file) =>
-    new RegExp(`^${name}-\\d+\\.mp3$`).test(file),
+    new RegExp(`^${idea}-\\d+\\.mp3$`).test(file),
   );
-  const file = path.join(folder, `${name}-${taken.length + 1}.mp3`);
+  const file = path.join(folder, `${idea}-${taken.length + 1}.mp3`);
   // eslint-disable-next-line no-await-in-loop
   await writeFile(file, await makeMusic(stretchesOf(idea)));
   console.log(file);

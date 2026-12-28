@@ -10,6 +10,21 @@ x-hardened: &hardened
   logging: { driver: local, options: { max-size: 10m, max-file: '3' } }
 
 services:
+  # Everything that is bpaz.dev, in one image. It only needs what is in `.env`, and works without it
+  app:
+    <<: *hardened
+    image: ghcr.io/borjapazr/bpaz.dev:${VERSION:-latest}
+    build: { context: .., dockerfile: infra/Dockerfile }
+    env_file: [{ path: .env, required: false }]
+    tmpfs: [/tmp]
+    volumes:
+      - data:/data
+      # What `tools/sound/record.ts` leaves in `.private/sounds`, without its takes
+      - ${SOUNDS_FOLDER:-./sounds}:/sounds:ro
+    mem_limit: 640m
+    networks: [inside]
+
+  # If the server already has a Caddy, this one is not needed: see the document
   caddy:
     <<: *hardened
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -17,31 +32,11 @@ services:
     ports: ['80:80', '443:443', '443:443/udp']
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # What `tools/sound/record.ts` leaves in `.private/sounds`, without its takes
-      - ${SOUNDS:-./sounds}:/srv/sounds:ro
       - caddy-data:/data
       - caddy-config:/config
     networks: [inside]
     depends_on:
-      web: { condition: service_healthy }
-
-  web:
-    <<: *hardened
-    image: ghcr.io/borjapazr/bpaz.dev-web:${VERSION:-latest}
-    build: { context: .., dockerfile: infra/Dockerfile, target: web }
-    tmpfs: [/tmp]
-    mem_limit: 256m
-    networks: [inside]
-
-  assistant:
-    <<: *hardened
-    image: ghcr.io/borjapazr/bpaz.dev-assistant:${VERSION:-latest}
-    build: { context: .., dockerfile: infra/Dockerfile, target: assistant }
-    env_file: [{ path: .env, required: false }]
-    tmpfs: [/tmp]
-    volumes: [assistant-data:/data]
-    mem_limit: 384m
-    networks: [inside]
+      app: { condition: service_healthy }
 
 networks:
   inside:
@@ -49,4 +44,4 @@ networks:
 volumes:
   caddy-data:
   caddy-config:
-  assistant-data:
+  data:
