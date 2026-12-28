@@ -5,13 +5,21 @@ const port = 4173;
 const site = process.env['SITE'];
 const baseURL = site ?? `http://localhost:${port}`;
 
+/**
+ * On a machine with no graphics card, Chrome draws with a program of its own that takes twice as long as the one of Linux,
+ * which is what the others use.
+ */
+const drawing =
+  process.env['CI'] && process.platform === 'linux'
+    ? { launchOptions: { args: ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu'] } }
+    : {};
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 1 : 0,
-  // Without a graphics card, each world needs several cores for itself
-  workers: process.env['CI'] ? 1 : 2,
+  workers: 2,
   // And each drawing of the map takes seconds there: a turn of the camera is some of them
   expect: { timeout: process.env['CI'] ? 15_000 : 5000 },
   // The list too: while a job is running, it is the only way to know which journey is taking its time
@@ -26,8 +34,8 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: 'computer', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'computer', use: { ...devices['Desktop Chrome'], ...drawing } },
+    { name: 'phone', use: { ...devices['Pixel 7'], ...drawing } },
     { name: 'safari', use: { ...devices['Desktop Safari'] } },
     // Most visitors come with one of these in their hand
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
@@ -36,7 +44,7 @@ export default defineConfig({
     // The one that people have, and not the one of the tests: it is some versions behind
     {
       name: 'chrome',
-      use: { ...devices['Desktop Chrome'], channel: process.env['CHROME'] ?? 'chrome' },
+      use: { ...devices['Desktop Chrome'], ...drawing, channel: process.env['CHROME'] ?? 'chrome' },
     },
   ],
   ...(site

@@ -1,13 +1,20 @@
 name: Setup
 description: The tools of mise.lock and the packages of pnpm-lock.yaml, exactly those
 
+inputs:
+  tools:
+    description: Only these, when the rest is not needed. All of them if it says nothing
+    default: ''
+
 runs:
   using: composite
   steps:
     - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
       with:
         version: 2026.12.16
+        install_args: ${{ inputs.tools }}
       env:
         MISE_LOCKED: '1'
+    # Not cached: from the registry it takes six seconds, and bringing the cache takes the same
     - run: pnpm install --frozen-lockfile --ignore-scripts
       shell: bash
