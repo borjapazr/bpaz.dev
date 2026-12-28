@@ -37,7 +37,7 @@ jobs:
         # What people have in their hands and on their tables. Each one also goes through the rough weather: slow and
         # broken networks, a weak computer, no graphics card, and one that takes it back
         project: [computer, phone, safari, iphone, tablet, firefox, chrome]
-        # Two machines for each one: without a graphics card a map is slow, and most of all in Firefox
+        # Two machines for each one: without a graphics card a map is slow
         part: [1, 2]
         include:
           - { project: computer, engine: chromium }
@@ -56,7 +56,8 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
       - run: pnpm build
-      - run: pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
+      # With a screen that nobody looks at: without one, Firefox says that this machine cannot draw in 3D
+      - run: xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
         env:
           PROJECT: ${{ matrix.project }}
           PART: ${{ matrix.part }}
