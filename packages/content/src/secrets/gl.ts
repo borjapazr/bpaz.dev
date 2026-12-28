@@ -102,6 +102,17 @@ export const secrets: SecretTexts['gl'] = {
       'Chámase Sen Présa. Alguén ten sentido do humor.',
     ],
   },
+  galleon: {
+    name: 'O galeón',
+    riddle:
+      'Enriba da cova hai unha moeda con tres buratos. Leva trescentos anos agardando a que alguén mire por ela.',
+    how: 'Enriba da cova, ao lado do castro, hai un dobrón de ouro entre dúas pedras. Prémeo e non perdas de vista a boca da cova.',
+    says: [
+      'Un dobrón con tres buratos. Mira polo de abaixo: aí está o faro. E debaixo dos pés, algo se moveu.',
+      'Un galeón dos de Rande. Trescentos anos agochado nunha cova, e sen unha soa actualización.',
+      'O capitán non soltou o temón. Por aquí ninguén di morto.',
+    ],
+  },
   whale: {
     name: 'A balea',
     riddle: 'Respira tres veces e despídese co rabo.',

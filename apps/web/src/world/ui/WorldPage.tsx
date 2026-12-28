@@ -47,7 +47,7 @@ import { NamePlate, type NamePlateHandle } from './NamePlate.tsx';
 import { Parchment } from './Parchment.tsx';
 import { PlacesByZone, PlacesNear } from './PlaceTags.tsx';
 import { SecretsNotebook } from './SecretsNotebook.tsx';
-import { goalOf, type Sight } from './sight.ts';
+import { goalOf, nameOf, type Sight } from './sight.ts';
 import { ArticlesAfloat, SightText, titleOf } from './SightText.tsx';
 import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
@@ -127,6 +127,8 @@ export function WorldPage({
   const open = useCallback(
     (id: PlaceId | undefined) => {
       setIsFolded(false);
+      // They are there, and have gone for a walk: the address does not change, and the camera comes back
+      if (id !== undefined && id === place) again.ask();
       if (visit) setPaused(visit.place);
       void navigate({
         to: '/$locale/world/{-$place}',
@@ -135,7 +137,7 @@ export function WorldPage({
         resetScroll: false,
       });
     },
-    [locale, navigate, visit],
+    [locale, navigate, place, visit],
   );
   const read = useCallback(
     (slug: string | null) => {
@@ -274,8 +276,15 @@ export function WorldPage({
     };
   }, [afloat, builds]);
 
+  /** Where the camera was last sent. */
+  const sentTo = useRef<string | null>(null);
   useEffect(() => {
     wanted.current = sight;
+    // The page is told more than once about the same place, when its data arrive again. The camera goes only once: the
+    // second flight began in the middle of the first one, and whoever hides there began again too
+    const name = nameOf(sight);
+    if (name === sentTo.current) return;
+    sentTo.current = name;
     // Who has already gone somewhere knows how this works
     if (sight) visitMemory.add('offered');
     world.current?.goTo(goalOf(sight, afloat));

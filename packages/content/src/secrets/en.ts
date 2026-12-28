@@ -108,6 +108,17 @@ export const secrets: SecretTexts['en'] = {
       'Its name means "no hurry". Somebody has a sense of humour.',
     ],
   },
+  galleon: {
+    name: 'The galleon',
+    riddle:
+      'On top of the cave there is a coin with three holes. It has waited three hundred years for somebody to look through it.',
+    how: 'On top of the cave, next to the hillfort, there is a gold doubloon between two stones. Press it and keep your eyes on the mouth of the cave.',
+    says: [
+      'A doubloon with three holes. Look through the lowest one: there is the lighthouse. And under your feet, something has moved.',
+      'One of the galleons of Rande. Three hundred years hidden in a cave, and not a single update.',
+      'The captain has never let go of the wheel. Around here, nobody says die.',
+    ],
+  },
   whale: {
     name: 'The whale',
     riddle: 'It breathes three times and says goodbye with its tail.',

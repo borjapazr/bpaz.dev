@@ -76,6 +76,10 @@ const master = 0.7;
 /** What goes on and off at once needs a hand as fast as itself, in seconds. */
 const hands: Partial<Readonly<Record<SoundId, number>>> = { welding: 0.03 };
 const usualHand = 0.35;
+/** What is turned on now and then in a place, and off again: how many seconds go by between one time and the next. */
+const nowAndThen = { salon: { moment: 'dryer', least: 14, most: 30 } } as const satisfies Partial<
+  Record<SoundId, { moment: MomentId; least: number; most: number }>
+>;
 /** Below this nobody hears it: it is not worth working for. */
 const silence = 0.004;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
@@ -94,6 +98,8 @@ export interface Sound {
   listen(listener: Listener, now: SoundOfNow): void;
   /** Something has happened: how it is heard from here, and how big it was. */
   once(moment: MomentId, heard: Heard, strength: number): void;
+  /** Something is going to happen in a moment, and it only happens once. */
+  prepare(moment: MomentId): void;
   /** The music of what is being watched. Null when there is nothing to accompany. */
   accompany(score: Score | null): void;
   /** Goes quiet little by little, and leaves nothing working. */
@@ -116,6 +122,8 @@ export function createSound(context: AudioContext): Sound {
   const speaking = new Map<SoundId, Speaking>();
   let recordings: Recordings | null = null;
   let playing: { readonly id: ScoreId; stop(): void } | null = null;
+  /** When she will turn it on. Whoever has just come hears the scissors first. */
+  let turnsOn = Infinity;
   void (async () => {
     recordings = await openRecordings(context);
   })();
@@ -174,6 +182,29 @@ export function createSound(context: AudioContext): Sound {
     };
   }
 
+  function once(moment: MomentId, { volume, side }: Heard, strength: number): void {
+    if (volume < silence) return;
+    const place = new StereoPannerNode(context, { pan: side });
+    place.connect(out);
+    const loud = Math.min(1, volume * strength * 1.4);
+    if (recordings?.play(moment, place, loud)) return;
+    moments[moment]({ context, noises, out: place }, loud);
+  }
+
+  /** A dryer that is always on is a noise. One that goes on and off is a hairdresser's. */
+  function turnOnAndOff(salon: Heard): void {
+    const { moment, least, most } = nowAndThen.salon;
+    const { currentTime } = context;
+    if (salon.volume < 0.06) turnsOn = Infinity;
+    else if (turnsOn === Infinity) {
+      turnsOn = currentTime + 5 + Math.random() * 5;
+      recordings?.prepare(moment);
+    } else if (currentTime > turnsOn) {
+      once(moment, salon, 1);
+      turnsOn = currentTime + least + Math.random() * (most - least);
+    }
+  }
+
   return {
     listen(listener, now) {
       // A moment, to know what has been recorded
@@ -192,14 +223,11 @@ export function createSound(context: AudioContext): Sound {
         one.side.pan.setTargetAtTime(side, currentTime, 0.35);
         if (volume >= silence) one.voice.turn?.(currentTime, volume);
       }
+      turnOnAndOff(heard.salon);
     },
-    once(moment, { volume, side }, strength) {
-      if (volume < silence) return;
-      const place = new StereoPannerNode(context, { pan: side });
-      place.connect(out);
-      const loud = Math.min(1, volume * strength * 1.4);
-      if (recordings?.play(moment, place, loud)) return;
-      moments[moment]({ context, noises, out: place }, loud);
+    once,
+    prepare(moment) {
+      recordings?.prepare(moment);
     },
     accompany(score) {
       if (!recordings || score?.id === playing?.id) return;

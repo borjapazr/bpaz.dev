@@ -305,6 +305,12 @@ export function pickUpAt(seconds: number): HoverPose | null {
   };
 }
 
+/** Who comes to pick somebody up is heard before being seen, and then the light sings while it takes them. */
+export const pickUpSounds = [
+  { at: farewell - 3.4, what: 'saucer' },
+  { at: farewell + goodbye.lit, what: 'beam' },
+] as const;
+
 /**
  * How far on the road the cows are: they go, stay in the way, and come back when nobody is left. They
  * let the cars that were already on the road go first.

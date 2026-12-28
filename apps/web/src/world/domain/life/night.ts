@@ -52,6 +52,12 @@ export function saucerAt(seconds: number): SaucerPose | null {
   return { at, beam, cow: isBack ? 0 : null };
 }
 
+/** What is heard of it, there and back: how it brakes, and the light that takes the cow or leaves it. */
+export const saucerSounds = [0, half + visit.away].flatMap((from) => [
+  { at: from + 0.3, what: 'saucer' as const },
+  { at: from + visit.comes + visit.lights - 0.6, what: 'beam' as const },
+]);
+
 const crossing = 9;
 
 /** A bike across the moon, in radii of its disc: with a basket, and with somebody in it. */

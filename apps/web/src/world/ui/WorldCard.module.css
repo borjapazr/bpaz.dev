@@ -53,7 +53,10 @@
 }
 
 .card[data-folded='true'] h1 {
+  /* A long title ends in three dots, and not outside of the tag */
+  overflow: hidden;
   font-size: 21px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -133,6 +136,11 @@
   opacity: 0;
 }
 
+/* What is under the last line is the room of the card, and not one more line */
+.body > :last-child {
+  margin-block-end: 0;
+}
+
 /* A menu, or the years of a stage */
 .body dl {
   display: grid;
@@ -164,6 +172,7 @@
 
     inset: auto 10px calc(var(--bar-room) + 8px);
     width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
     max-height: var(--card-height);
     margin-inline: auto;
     border-radius: 14px;
@@ -178,12 +187,12 @@
     touch-action: none;
   }
 
-  .card[data-folded='true'] header {
-    padding: 8px 4px 0 18px;
-  }
-
   .card h1 {
     font-size: 28px;
+  }
+
+  .card[data-folded='true'] h1 {
+    font-size: 19.5px;
   }
 
   .card header button svg {

@@ -378,7 +378,10 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
   granary: both({ x: 68.2, y: 7.4, z: -26.6, distance: 14.5, azimuth: 0.32, elevation: 0.34 }, 1.5),
   dinoseto: both({ x: -13.2, y: 4, z: 56, distance: 7, azimuth: -0.74, elevation: 0.3 }, 1.35),
   speedboat: both({ x: -32, y: 1, z: 39.6, distance: 15, azimuth: -2.05, elevation: 0.17 }, 1.6),
-  crane: both({ x: -43.7, y: 2.3, z: -5.5, distance: 6.4, azimuth: 0.72, elevation: 0.07 }, 1.4),
+  // The coin, with the lighthouse behind
+  galleon: both({ x: -31, y: 7.3, z: 26.2, distance: 5.6, azimuth: 1.02, elevation: 0.16 }, 1.5),
+  // From farther, the sign of Arteixo is in front of the lens
+  crane: both({ x: -43.7, y: 2.3, z: -5.5, distance: 6.4, azimuth: 0.72, elevation: 0.07 }, 1.12),
   whale: {
     wide: { x: -80, y: 1, z: 17, distance: 47, azimuth: -1, elevation: 0.17 },
     tall: { x: -79.5, y: 1, z: 17.5, distance: 60, azimuth: -1, elevation: 0.17 },

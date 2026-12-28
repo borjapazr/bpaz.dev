@@ -24,7 +24,7 @@ export interface Sky {
 
 /**
  * One dome with everything: the colour of the hour, high clouds, round ones that sit on the
- * horizon, the glow of the low sun, the stars and the moon with the phase of that night.
+ * horizon, the sun and its glow when it is low, the stars and the moon with the phase of that night.
  */
 export function createSky(isBuilding: boolean): Sky {
   const uniforms = {
@@ -38,6 +38,8 @@ export function createSky(isBuilding: boolean): Sky {
     moon: { value: new Vector3() },
     moonLight: { value: new Vector3() },
     night: { value: 0 },
+    sunShown: { value: 0 },
+    evening: { value: 0 },
     cloud: { value: 0 },
     rain: { value: 0 },
     seconds: { value: 0 },
@@ -57,7 +59,7 @@ export function createSky(isBuilding: boolean): Sky {
     fragmentShader: `varying vec3 way;
     uniform vec3 high; uniform vec3 low; uniform vec3 haze; uniform vec3 cloudLight; uniform vec3 cloudShade;
     uniform vec3 glow; uniform vec3 sun; uniform vec3 moon; uniform vec3 moonLight;
-    uniform float night; uniform float cloud; uniform float rain; uniform float seconds;
+    uniform float sunShown; uniform float evening; uniform float night; uniform float cloud; uniform float rain; uniform float seconds;
     ${readNoise}
     #ifdef BUILDING
     ${spreadingColour}
@@ -153,6 +155,25 @@ export function createSky(isBuilding: boolean): Sky {
       return vec4(colour, smoothstep(1.0, 0.94, away));
     }
 
+    // A warm disc, a bit paler in its middle, with the air lit around it. Nobody has to close their eyes: it is a
+    // sun of paper over a sea of paper. In the evening it grows and gets redder, as all of them do
+    vec4 sunDisc(vec3 to) {
+      if (dot(to, sun) < 0.0) return vec4(0.0);
+      vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), sun));
+      vec2 p = vec2(dot(to, side), dot(to, cross(sun, side))) / mix(0.0155, 0.0215, evening);
+      float away = length(p);
+      if (away > 16.0) return vec4(0.0);
+      vec3 edge = mix(vec3(1.0, 0.67, 0.13), vec3(1.0, 0.24, 0.045), evening);
+      vec3 middle = mix(vec3(1.0, 0.9, 0.56), vec3(1.0, 0.56, 0.2), evening);
+      float turn = atan(p.y, p.x);
+      // Rays that hardly are: longer and shorter, and very slow
+      float rays = 0.86 + 0.14 * sin(turn * 9.0 + seconds * 0.05) * sin(turn * 5.0 - seconds * 0.03 + 1.3);
+      float air = exp(-away * 0.62) * 0.55 + exp(-away * 0.2) * 0.2 * rays;
+      float disc = smoothstep(1.04, 0.93, away);
+      vec3 body = mix(middle, edge, smoothstep(0.25, 1.0, away));
+      return vec4(mix(edge * air, body, disc), max(disc, air * 0.62));
+    }
+
     void main() {
       vec3 to = normalize(way);
       float height = max(to.y, 0.0);
@@ -165,6 +186,11 @@ export function createSky(isBuilding: boolean): Sky {
         float shape = clouds(to.xz / (height + 0.16) * 3.4, seconds * 0.35);
         veil = smoothstep(mix(0.62, 0.3, cloud), mix(0.92, 0.7, cloud), shape) * smoothstep(0.0, 0.06, height);
         colour = mix(colour, mix(cloudLight, cloudShade, shape * 0.6), veil * mix(0.55, 0.86, cloud) * (1.0 - rain * 0.3));
+      }
+      if (sunShown > 0.01) {
+        vec4 disc = sunDisc(to);
+        float seen = sunShown * (1.0 - veil * 0.6) * smoothstep(-0.002, 0.004, to.y);
+        colour = mix(colour, disc.rgb / max(disc.a, 0.0001), disc.a * seen);
       }
       if (night > 0.01) {
         float clear = night * (1.0 - veil * 0.9) * (1.0 - cloud * 0.6) * smoothstep(0.0, 0.12, height);
@@ -190,13 +216,15 @@ export function createSky(isBuilding: boolean): Sky {
         // On a clear night they leave a gap for the moon
         float gap = night * (1.0 - smoothstep(0.35, 0.7, cloud)) * (1.0 - smoothstep(0.026, 0.085, length(to - moon)));
         shown *= 1.0 - gap * 0.94;
+        // By day too, for the sun, although one of them always wants to touch it
+        shown *= 1.0 - 0.86 * sunShown * (1.0 - smoothstep(0.02, 0.075, length(to - sun)));
         float lit = clamp(height / max(top, 0.01) * 0.75 + (middle - 0.5) * 0.8 + (small - 0.5) * 0.42, 0.0, 1.0);
         vec3 body = mix(mix(cloudShade, low, 0.4), cloudLight, smoothstep(0.12, 0.85, lit));
         colour = mix(colour, mix(body, haze, smoothstep(0.02, 0.0, height) * 0.6 + rain * 0.4), shown * mix(0.94, 0.7, rain));
       }
 
       float near = max(dot(to, sun), 0.0);
-      colour += (pow(near, 900.0) * 3.0 + pow(near, 150.0) * 0.6 + pow(near, 12.0) * 0.34) * glow * (1.0 - cloud * 0.6);
+      colour += (pow(near, 150.0) * 0.5 + pow(near, 12.0) * 0.34) * evening * glow * (1.0 - cloud * 0.6);
       #endif
       gl_FragColor = vec4(colour, 1.0);
       #include <colorspace_fragment>
@@ -222,6 +250,8 @@ export function createSky(isBuilding: boolean): Sky {
       uniforms.moon.value.copy(mood.moon);
       uniforms.moonLight.value.copy(mood.moonLight);
       uniforms.night.value = mood.night;
+      uniforms.sunShown.value = mood.sunShown;
+      uniforms.evening.value = mood.evening;
       uniforms.cloud.value = mood.cloud;
       uniforms.rain.value = mood.rain;
     },

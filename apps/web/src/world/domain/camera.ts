@@ -144,6 +144,40 @@ export function flyBetween(from: CameraView, to: CameraView, progress: number): 
   };
 }
 
+/** How fast it changes, in a second. */
+export function speedBetween(before: CameraView, now: CameraView, seconds: number): CameraView {
+  const each = (from: number, to: number) => (seconds > 0 ? (to - from) / seconds : 0);
+  return {
+    x: each(before.x, now.x),
+    y: each(before.y, now.y),
+    z: each(before.z, now.z),
+    distance: each(before.distance, now.distance),
+    azimuth: each(before.azimuth, now.azimuth),
+    elevation: each(before.elevation, now.elevation),
+  };
+}
+
+/**
+ * Somebody presses another place while the camera is still on its way. It does not stop to begin again: it goes on
+ * as it went, less and less, while it turns to where it has to go now.
+ */
+export function carryOn(
+  view: CameraView,
+  push: CameraView,
+  seconds: number,
+  progress: number,
+): CameraView {
+  const left = seconds * (1 - progress) ** 3;
+  return {
+    x: view.x + push.x * left,
+    y: view.y + push.y * left,
+    z: view.z + push.z * left,
+    distance: Math.max(1, view.distance + push.distance * left),
+    azimuth: view.azimuth + push.azimuth * left,
+    elevation: Math.max(0.05, view.elevation + push.elevation * left),
+  };
+}
+
 export function flightSeconds(from: CameraView, to: CameraView): number {
   const travel = Math.hypot(to.x - from.x, to.z - from.z);
   const zoom = Math.abs(Math.log(to.distance / from.distance));

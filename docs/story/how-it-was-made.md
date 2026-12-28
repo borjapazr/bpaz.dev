@@ -24,7 +24,7 @@ The map took the real shape of Galicia, from open data. Then each building was d
 
 ## Taking things away · v16 and v17
 
-A chase from The Goonies went out and four bikes flying across the Moon came in, for the four friends of Skape Squad. The way into the world became shorter and calmer: five agents build Galicia over the drawing, piece by piece, and the ground never moves.
+A chase from The Goonies went out, although its galleon came back at the very end, and four bikes flying across the Moon came in, for the four friends of Skape Squad. The way into the world became shorter and calmer: five agents build Galicia over the drawing, piece by piece, and the ground never moves.
 
 ## Starting the engine again · v18
 

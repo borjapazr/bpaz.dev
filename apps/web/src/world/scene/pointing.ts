@@ -190,6 +190,10 @@ export function createPointing({
   return {
     find,
     disturb() {
+      // It is the map that goes by under the mouse, and not the mouse that points. If not, each house on the way
+      // lights up and goes out, one after another
+      mouse = null;
+      pointed = null;
       hinted = null;
       waiting = patience.first;
     },

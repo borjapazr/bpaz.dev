@@ -32,6 +32,7 @@ import {
   onTheRoad,
   parkedBikes,
   pickUpAt,
+  pickUpSounds,
   riderAt,
   rideTakesAll,
 } from '../../domain/life/ride.ts';
@@ -71,7 +72,9 @@ interface Options {
   readonly heightAt: (x: number, z: number) => number;
   /** One of the things that are said, in their order. */
   readonly onTouch: (saying: number) => void;
-  readonly onSound: (at: Point3) => void;
+  readonly onSound: (what: 'takeOff' | 'saucer' | 'beam', at: Point3) => void;
+  /** It is about to begin. */
+  readonly onBegin: () => void;
   /** It wants to be seen from where it was thought. */
   readonly onFilm: (film: Film) => void;
 }
@@ -193,7 +196,7 @@ function createPassenger(file: Group) {
  */
 export function createBikes(
   file: Group,
-  { isStill, eye, heightAt, onTouch, onSound, onFilm }: Options,
+  { isStill, eye, heightAt, onTouch, onSound, onBegin, onFilm }: Options,
 ): Bikes {
   const count: number = parkedBikes.length;
   const many = (name: string, size = count) => {
@@ -315,6 +318,7 @@ export function createBikes(
 
   async function begin(): Promise<void> {
     isWaiting = true;
+    onBegin();
     try {
       riders ??= await loadRiders(shapeOf(file, 'move_hood'), alive);
       company.add(...riders.map(({ group }) => group));
@@ -325,7 +329,7 @@ export function createBikes(
     since = 0;
     said = 0;
     isEmpty = false;
-    onSound(bikesPlace);
+    onSound('takeOff', bikesPlace);
     onFilm({ shot: (screen) => rideShot(since, screen), score: 'ride' });
   }
 
@@ -367,7 +371,11 @@ export function createBikes(
         beat(seconds, null);
         return;
       }
+      const before = since;
       since += elapsed;
+      for (const { at, what } of pickUpSounds) {
+        if (before < at && since >= at) onSound(what, saucer.position);
+      }
       while (since > (lines[said] ?? Infinity)) {
         onTouch(said);
         said += 1;

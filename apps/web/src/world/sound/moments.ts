@@ -368,6 +368,84 @@ function outboards(studio: Studio, loud: number): void {
   chain(exhaust, voice, studio.out);
 }
 
+/** A small motor and its air: on, a while, and off. */
+function dry(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const air = gainOf(studio, 0);
+  shape(air.gain, at, [
+    [0.35, loud * 0.3],
+    [3.2, loud * 0.28],
+    [3.9, 0.0001],
+  ]);
+  chain(burst(studio, 'pink', { at, lasts: 4 }), filterOf(studio, 'bandpass', 1500, 0.6), air);
+  const motor = new OscillatorNode(studio.context, { type: 'sawtooth', frequency: 60 });
+  motor.frequency.setValueAtTime(60, at);
+  motor.frequency.exponentialRampToValueAtTime(210, at + 0.4);
+  motor.frequency.setValueAtTime(210, at + 3.2);
+  motor.frequency.exponentialRampToValueAtTime(50, at + 3.9);
+  motor.start(at);
+  motor.stop(at + 4);
+  chain(motor, filterOf(studio, 'lowpass', 700), gainOf(studio, 0.18), air);
+  air.connect(studio.out);
+}
+
+/** Two notes that wobble, from one height to another: everything that comes from the sky sounds like this. */
+function whirr(
+  studio: Studio,
+  loud: number,
+  { from, to, lasts, trembles }: Readonly<Record<'from' | 'to' | 'lasts' | 'trembles', number>>,
+): void {
+  const at = studio.context.currentTime + 0.01;
+  const voice = gainOf(studio, 0);
+  shape(voice.gain, at, [
+    [0.4, loud * 0.3],
+    [lasts * 0.8, loud * 0.34],
+    [lasts, 0.0001],
+  ]);
+  const hand = new OscillatorNode(studio.context, { frequency: trembles });
+  const much = gainOf(studio, from * 0.04);
+  chain(hand, much);
+  for (const high of [1, 1.5]) {
+    const note = new OscillatorNode(studio.context, { frequency: from * high });
+    note.frequency.setValueAtTime(from * high, at);
+    note.frequency.exponentialRampToValueAtTime(to * high, at + lasts * 0.85);
+    much.connect(note.frequency);
+    note.start(at);
+    note.stop(at + lasts);
+    chain(note, gainOf(studio, high === 1 ? 0.7 : 0.3), voice);
+  }
+  hand.start(at);
+  hand.stop(at + lasts);
+  voice.connect(studio.out);
+}
+
+/** The ground that trembles, and what comes loose. */
+function rumble(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const earth = gainOf(studio, 0);
+  shape(earth.gain, at, [
+    [1.4, loud],
+    [3, loud * 0.8],
+    [4.4, 0.0001],
+  ]);
+  chain(burst(studio, 'pink', { at, lasts: 4.5 }), filterOf(studio, 'lowpass', 160), earth);
+  earth.connect(studio.out);
+}
+
+/** Canvas that fills, one sail after another. */
+function openSails(studio: Studio, loud: number): void {
+  for (const wait of [0, 0.5, 1.1, 1.8]) {
+    const at = studio.context.currentTime + 0.01 + wait;
+    const clap = gainOf(studio, 0);
+    shape(clap.gain, at, [
+      [0.05, loud * 0.6],
+      [0.5, 0.0001],
+    ]);
+    chain(burst(studio, 'pink', { at, lasts: 0.55 }), filterOf(studio, 'bandpass', 480, 0.8), clap);
+    clap.connect(studio.out);
+  }
+}
+
 /** What is heard once, when it happens. */
 export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
   stone: dropStone,
@@ -383,4 +461,13 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
   shoot,
   kick,
   outboards,
+  dryer: dry,
+  saucer: (studio, loud) => {
+    whirr(studio, loud, { from: 720, to: 240, lasts: 3.6, trembles: 7 });
+  },
+  beam: (studio, loud) => {
+    whirr(studio, loud, { from: 300, to: 1100, lasts: 4.6, trembles: 5.5 });
+  },
+  rumble,
+  sails: openSails,
 };

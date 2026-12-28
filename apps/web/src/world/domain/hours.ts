@@ -143,6 +143,27 @@ export function moonAt(nightCourse: number): { x: number; y: number; z: number }
   };
 }
 
+const soft = (from: number, to: number, value: number) => {
+  const part = clamp((value - from) / (to - from));
+  return part * part * (3 - 2 * part);
+};
+
+/**
+ * Towards where the sun is seen, which is not where its light comes from: that one is always in the south, behind
+ * whoever looks, and high enough for nobody to see it. As the moon does, it goes low over the sea of the north, from
+ * the right to the left, and goes down where the map says that the west is.
+ */
+export function sunAt(course: number): { x: number; y: number; z: number } {
+  const way = mix(0.82 - 0.5 * course, -0.67, soft(0.74, 0.93, course));
+  const isUp = soft(-0.01, 0.1, course) * (1 - soft(0.93, 1.02, course));
+  const height = -0.03 + 0.074 * isUp;
+  return {
+    x: Math.sin(way) * Math.cos(height),
+    y: Math.sin(height),
+    z: -Math.cos(way) * Math.cos(height),
+  };
+}
+
 /** From one new moon, 0, to the next, 1. */
 export function moonPhase(day: number, hour: number): number {
   const knownNewMoon = 10_962.76;

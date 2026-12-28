@@ -87,6 +87,10 @@ const shadow = { type: 'drop_shadow', radius: 30, dy: 5, tint: [0.01, 0.03, 0.16
 /** Bloodshot wants its rectangles in even pixels. */
 const even = (value: number) => Math.round(value / 2) * 2;
 
+const shapeSchema = z.object({
+  streams: z.tuple([z.object({ width: z.number(), height: z.number() })]),
+});
+
 const onPhones = ['phone-home', 'phone-map', 'phone-jen'];
 
 /**
@@ -95,6 +99,31 @@ const onPhones = ['phone-home', 'phone-map', 'phone-jen'];
  */
 async function placeShots(): Promise<void> {
   const onScreen = cuts.filter(({ name }) => !onPhones.includes(name));
+  // A take with another shape would be stretched without a word. It happened with the one of Jen
+  const shapes = await Promise.all(
+    onScreen.map(async ({ name }) => {
+      const asks = [
+        '-v',
+        'error',
+        '-select_streams',
+        'v:0',
+        '-show_entries',
+        'stream=width,height',
+      ];
+      const { stdout } = await run('ffprobe', [
+        ...asks,
+        '-of',
+        'json',
+        path.join(takes, `${name}.mp4`),
+      ]);
+      const { streams } = shapeSchema.parse(JSON.parse(stdout));
+      return { name, ...streams[0] };
+    }),
+  );
+  const wrong = shapes.filter((take) => take.width !== width || take.height !== height);
+  if (wrong.length > 0) {
+    throw new Error(`Another shape: ${wrong.map(({ name }) => name).join(', ')}. Film them again`);
+  }
   const list = path.join(takes, 'reel.txt');
   await writeFile(
     list,
@@ -318,6 +347,8 @@ function placeTitles(): void {
       ...words,
     });
   }
+  // Under the legs of the `p`, and not over them. The smaller the address is, the more room it leaves for its size
+  const below = isTall ? 0.98 : 0.8;
   // They come when the camera has got far enough for the whole country to be under them
   const last = (startOf('farewell') ?? 0) + 4.4;
   const over = end;
@@ -325,7 +356,7 @@ function placeTitles(): void {
   const address = { size: isTall ? 200 : 300, font: 'display', y: height * 0.36 } as const;
   placeWords({ id: 'address', text: 'bpaz.dev', from: last + 2, to: over, track: 10, ...address });
   const invitation = { size: isTall ? 62 : 74, font: 'body', line: isTall ? 560 : 660 } as const;
-  const under = height * 0.36 + address.size * 0.72;
+  const under = height * 0.36 + address.size * below;
   placeWords({
     id: 'invitation',
     text: 'Entra en mi mundo',

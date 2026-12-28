@@ -1,13 +1,17 @@
 import { Color, Vector3 } from 'three';
 
-import { type Light, moonAt } from '../domain/hours.ts';
+import { type Light, moonAt, sunAt } from '../domain/hours.ts';
 import type { Weather } from '../domain/weather.ts';
 
 /** Everything that the light of a moment changes. One object, always the same, that is repainted. */
 export interface Mood {
   readonly sun: Vector3;
-  /** Where the glow is seen: low in the evening, whatever the shadows say. */
+  /** Where it is seen: low over the sea, whatever the shadows say. */
   readonly sunInSky: Vector3;
+  /** From 0, behind the clouds or under the sea, to 1. */
+  sunShown: number;
+  /** How much of a sunset or a sunrise there is, from 0 to 1. */
+  evening: number;
   readonly moon: Vector3;
   readonly moonLight: Vector3;
   readonly sunColour: Color;
@@ -157,6 +161,8 @@ export function createMood(): Mood {
     ...colours,
     sun: new Vector3(0, 1, 0),
     sunInSky: new Vector3(0, 1, 0),
+    sunShown: 0,
+    evening: 0,
     moon: new Vector3(-0.2, 0.06, -1).normalize(),
     moonLight: new Vector3(0, 0.1, 1),
     sunPower: 1,
@@ -200,14 +206,15 @@ export function paintMood(mood: Mood, moment: Moment): void {
   if (day < 0.12) mood.sun.set(-60, 90, 50);
   else mood.sun.set(Math.cos(angle) * 88, 26 + Math.sin(angle) * 74, 66 - gold * 26);
   mood.sun.setLength(140);
-  if (gold > 0.12) {
-    mood.sunInSky.set(
-      course < 0.5 ? 0.72 : -0.62,
-      0.05 + 0.16 * (1 - gold),
-      course < 0.5 ? -0.68 : -0.78,
-    );
-  } else mood.sunInSky.copy(mood.sun);
-  mood.sunInSky.normalize();
+  const seen = sunAt(course);
+  mood.sunInSky.set(seen.x, seen.y, seen.z);
+  mood.evening = Math.max(gold, pink * 0.8);
+  // Behind a cloud it is a stain of light, and in the fog or with rain there is none
+  mood.sunShown =
+    smoothstep(0.02, 0.2, day + gold) *
+    (1 - 0.94 * smoothstep(0.28, 0.72, cloud)) *
+    (1 - smoothstep(0.1, 0.5, mist)) *
+    (1 - smoothstep(0, 0.3, rain));
   // The sun and the moon change places when both are at their weakest, so nobody sees the change
   const handover = 1 - 0.75 * Math.exp(-(((day - 0.12) / 0.09) ** 2));
   mood.sunPower =

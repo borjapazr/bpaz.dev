@@ -75,6 +75,8 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'grape-harvest.glb': { ratio: 0.18, error: 0.01 },
   'mr-mars.glb': { ratio: 0.2, error: 0.0095 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
+  // Its ropes are the first thing to go, and a ship without ropes is a bathtub
+  'galleon.glb': { ratio: 0.62, error: 0.0016 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
   'neighbours.glb': { ratio: 0.2, error: 0.00006 },
   // Seen from the shore. An arm of the octopus is mostly suckers

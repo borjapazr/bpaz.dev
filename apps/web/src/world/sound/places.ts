@@ -393,30 +393,9 @@ export const createAntenna: CreateVoice = (studio) => {
   return { turn: signal };
 };
 
-/** The dryer, that comes and goes, and scissors between one and the other. */
+/** Scissors, that never stop for long. Her dryer is apart: see `create-sound.ts`. */
 export const createSalon: CreateVoice = (studio) => {
-  const air = gainOf(studio, 0);
-  chain(
-    noiseOf(studio, 'white'),
-    filterOf(studio, 'bandpass', 1500, 0.5),
-    gainOf(studio, 0.3),
-    air,
-  );
-  const engine = new OscillatorNode(studio.context, { type: 'sawtooth', frequency: 236 });
-  engine.start();
-  chain(engine, filterOf(studio, 'bandpass', 950, 1.2), gainOf(studio, 0.09), air);
-  chain(air, filterOf(studio, 'lowpass', 3400), studio.out);
-  let snips = 0;
-  const dry = nowAndThen([11, 17], (at) => {
-    const lasts = between(4, 7);
-    air.gain.setTargetAtTime(0.5, at, 0.16);
-    engine.frequency.setTargetAtTime(236, at, 0.2);
-    air.gain.setTargetAtTime(0, at + lasts, 0.2);
-    engine.frequency.setTargetAtTime(120, at + lasts, 0.3);
-    snips = at + lasts + 0.8;
-  });
   const cut = nowAndThen([0.3, 0.75], (at) => {
-    if (at < snips) return;
     for (const [after, pitch] of [
       [0, 5200],
       [0.07, 6400],
@@ -436,7 +415,6 @@ export const createSalon: CreateVoice = (studio) => {
   });
   return {
     turn(now) {
-      dry(now);
       cut(now);
     },
   };

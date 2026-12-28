@@ -80,6 +80,7 @@ To ask for another piece, `node tools/film/music.ts --plan` says what it would a
 - The end of the entrance went back too fast, and the white walls of the coast were flashes. Now it takes a second more, on the site too.
 - The flames of the tractor trembled too fast. Now they burn slower.
 - A light that goes past the camera fills the picture and goes out at once: a flash that nobody drew. The tractor now disappears some metres before the camera, and it is better cinema too.
+- **A take with another shape is stretched, and nobody says so.** The chat of the film for phones was filmed as tall as a phone and shown as tall as the film: its letters were flat for two versions, and the checks looked for flashes. `edit.ts` asks each take for its size now.
 - A page can be photographed before it is painted. Chrome has to be told to finish: `--run-all-compositor-stages-before-draw`.
 - **A camera at the height of a knee finds what a view never shows.** A car that went over somebody on the road, and others that turned through the wall of the hillfort. Both are fixed on the site.
 - **A page needs one take, and not three shots.** The opening was cut from the home page three times, each from a different place, and the words were left in halves. Now the camera starts on the name and never stops: what is on the screen is always whole.

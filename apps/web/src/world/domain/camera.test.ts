@@ -2,12 +2,14 @@ import { overview, placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
 import {
+  carryOn,
   stayOverGround,
   cameraPosition,
   fitPlace,
   fitTo,
   flipView,
   flyBetween,
+  speedBetween,
   groundUnder,
   holdGround,
   isSameView,
@@ -33,6 +35,19 @@ describe('the camera', () => {
     const end = flyBetween(home, vigo, 1);
     expect(end.x).toBeCloseTo(vigo.x);
     expect(end.distance).toBeCloseTo(vigo.distance);
+  });
+
+  it('does not stop to begin again when somebody presses another place on its way', () => {
+    const step = 1 / 60;
+    const at = (seconds: number) => flyBetween(home, vigo, seconds / 2);
+    const here = at(1);
+    const push = speedBetween(at(1 - step), here, step);
+    const next = (seconds: number) =>
+      carryOn(flyBetween(here, home, seconds / 2), push, seconds, seconds / 2);
+    // The first step is as long as the one before, and not one that begins from nothing
+    expect(next(step).x - here.x).toBeCloseTo(push.x * step, 1);
+    // And it ends exactly where it has to
+    expect(next(2)).toEqual(flyBetween(here, home, 1));
   });
 
   it('climbs in the middle of a long flight', () => {
