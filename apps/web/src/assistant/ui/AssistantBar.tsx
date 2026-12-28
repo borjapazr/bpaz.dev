@@ -42,15 +42,17 @@ export function AssistantBar() {
   const bar = useRef<HTMLDivElement>(null);
   const bird = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [aside, setAside] = useState<string | null>(null);
   const takesOff = useFlight(bird, `${isWorld ? 'world' : 'website'} ${open ? 'window' : 'bar'}`);
   const turn = useCallback(
     (next: boolean) => {
       takesOff();
       setOpen(next);
+      // What she says there is also in the conversation, and the note would be over it
+      if (next) setAside(null);
     },
     [takesOff],
   );
-  const [aside, setAside] = useState<string | null>(null);
   const close = useCallback(() => {
     turn(false);
   }, [turn]);
