@@ -1,6 +1,6 @@
 # Trailer
 
-A film of a minute and a half, filmed on the site itself and edited with [Bloodshot](https://github.com/anomalyco/bloodshot), the film studio in code by Anomaly, the makers of OpenCode. [B] Requirement `PRJ-03`. There is another one for phones, of 58 seconds.
+A film of one minute, filmed on the site itself and edited with [Bloodshot](https://github.com/anomalyco/bloodshot), the film studio in code by Anomaly, the makers of OpenCode. [B] Requirement `PRJ-03`. There is another one for phones, of 42 seconds, with 720 by 1280 dots and 7.5 MB: it goes over the network of a phone.
 
 It has its own section on the home page and on the page about how the site is made. Its files are in [`apps/web/public/trailer`](../../apps/web/public/trailer), next to their pictures and to the captions of the music. Nothing of it is downloaded until somebody presses.
 
@@ -15,15 +15,17 @@ The README shows a preview without sound, because GitHub does not play the video
 
 It is made like the trailers of the big games: a silence, a blow, and then a cut on every beat, with nobody who explains anything. Everything falls on a grid of 120 beats a minute: a beat is half a second and a bar is two. The words are the ones of the site.
 
-| Time | What happens                                                                                                                                                         | Words                                         | Music                    |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------ |
-| 0.0  | A pencil draws the home page. Its light looks for something, somebody presses the button and five agents build the country. One take of ten seconds                  |                                               | One guitar, and a breath |
-| 10.5 | The sea at the height of a wave: the lighthouse, a speedboat that flies with an empanada, buoys, a whale, surfers. Then roads and stone                              | Galicia en miniatura. El mar, lo que escribo. | Everybody at once        |
-| 30.5 | The village: its houses, Borja who says hello, the hairdresser's, who welds. The name falls, Copita runs, two brothers play football. Cows, grelos, Mars and a toast | La tierra cuenta quién soy.                   | A groove, and hands      |
-| 50.5 | Three phones on a blueprint. Somebody asks Jen what he did at Plexus                                                                                                 |                                               | Almost nothing           |
-| 56.0 | The night falls. LP45, the fiesta, bonfires, Christmas, two swords. Four bikes take off over the cows, cross the full moon behind a magpie, and somebody goes home   | Y lo que se me ocurre.                        | It grows in the dark     |
-| 70.5 | What nobody announces: an hórreo that walks and shoots corn, a stone that runs, an octopus, a crane, the Dinoseto and a tractor at 88                                |                                               | Everybody, twice as many |
-| 84.5 | The whole country at night. And Borja, who waves                                                                                                                     | bpaz.dev. Entra en mi mundo                   | A chord that rings       |
+| Time | What happens                                                                                                                                                                                           | Words                                         | Music                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | -------------------------------- |
+| 0.0  | A pencil draws the home page, somebody presses the button and five agents build the country. One take of six seconds                                                                                   |                                               | It begins softly                 |
+| 6.5  | The lighthouse at the height of a wave, a speedboat with an empanada, a whale, the bridge. Two of them on a motorbike at sunset, and Borja who says hello. The cathedral, the tower and where he works | Galicia en miniatura. El mar, lo que escribo. | Everybody at once                |
+| 21.0 | The village, who welds, the name that falls, Copita, two brothers and a ball                                                                                                                           | La tierra cuenta quién soy.                   | The same, and it does not let go |
+| 29.0 | Somebody asks Jen who Borja is                                                                                                                                                                         |                                               | Almost nothing                   |
+| 32.5 | The night falls. LP45, the fiesta, Christmas in Vigo, two swords. Four bikes cross the full moon, and somebody goes home                                                                               | Y lo que se me ocurre.                        | It comes back in the dark        |
+| 43.0 | What nobody announces: an hórreo that walks, a stone that runs, a crane, the Dinoseto and a tractor at 88                                                                                              |                                               | The chorus                       |
+| 51.5 | The whole country at night. And Borja, who waves                                                                                                                                                       | bpaz.dev. Entra en mi mundo                   | A chord that rings               |
+
+What was filmed is in `takes`, and which of it is seen, in which order and for how long, in `cut`: both are in `shots.ts`. It was a minute and a half, and it was too long.
 
 `node tools/film/marks.ts` says at which second each of the shots begins.
 
@@ -43,15 +45,17 @@ Bloodshot is built from source, once, outside of the repository: `git clone`, `.
 
 It has to have the drive of the trailers of the big games, and it cannot be the song of any of them: those songs have an owner, and one minute of them costs more than everything else here. What can be asked for is a piece of our own with that energy.
 
-[`music.ts`](../../tools/film/music.ts) has it written, stretch by stretch, with the length that each one has in the film, and three ways of being it: `road`, with guitars and a lot of sun; `night`, with slap bass and synthesizers; and `pipes`, the first one with a bagpipe. It names no artist and no song.
+[`music.ts`](../../tools/film/music.ts) has it written, stretch by stretch, with the length that each one has in the film, and several ways of being it. The one that is heard is `tempest`: French electro rock, with a machine that does not stop, a dirty bass and voices without words. It names no artist and no song.
 
-**A model plays what it is asked for, but the band comes in when it wants.** The blow of the film is at 10.5 seconds, and in the takes it came at 13, at 14 or at 15. Asking again does not fix it. [`fit-music.ts`](../../tools/film/fit-music.ts) does: everything is at 120 beats a minute, so it finds the first blow, cuts the piece by its bars and puts each one where the picture needs it. The first blow is on the first cut, the music is heard from behind a wall while the phones talk, there is a bar to breathe before the last part, and it rings at the end. The seams last 18 milliseconds.
+**What is out of tune cannot be fixed afterwards, but it can be measured.** There was a bagpipe first, and it was twenty cents away in the chorus. Asked only to be in tune, another one held a single note for a minute, and that is in tune too. So three things are looked at in each take: how far the notes of the leading voice are from the ones of the band, how many different ones it has, and how loud each second is. In the end there is no bagpipe.
+
+**A model plays what it is asked for, but the band comes in when it wants.** The blow of the film is at 6.5 seconds, and in the takes it came at 7.5, at 10 or at 40. Asking again does not fix it. [`fit-music.ts`](../../tools/film/fit-music.ts) does: everything is at 120 beats a minute, so it finds the first blow, cuts the piece by its bars and puts each one where the picture needs it. The first blow is on the first cut, the music steps back while somebody asks, there is a bar to breathe before the last part, and it rings at the end. The seams last 18 milliseconds.
 
 ```sh
-node tools/film/music.ts --plan          # what would be asked for, and what it costs: 23 cents each
-node tools/film/music.ts road night pipes
-node tools/film/fit-music.ts art/build/film/music/night-1.mp3
-node tools/film/edit.ts --music art/build/film/music/night-1-fitted.wav
+node tools/film/music.ts --plan          # what would be asked for, and what it costs: 15 cents each
+node tools/film/music.ts tempest
+node tools/film/fit-music.ts art/build/film/music/tempest-3.mp3
+node tools/film/edit.ts --music art/build/film/music/tempest-3-fitted.wav
 ```
 
 It needs the same key as [the sounds of the map](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md).

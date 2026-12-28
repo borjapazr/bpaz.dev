@@ -25,7 +25,7 @@ What is left is for Borja to do, or to decide.
 
 - [ ] Borja reviews texts, companies and dates, page by page
 - [x] Two articles written, about models with no brakes and about how this was made (`CNT-05`, `07`)
-- [ ] Borja reads both before they go out: they speak in his name. Until then they are drafts: take `draft: true` off to publish one
+- [x] Borja has read both, and they are published since 28 December 2026
 - [x] The [trailer](../design/trailer.md), with its section on the home page (`PRJ-03`)
 - [x] Each page with its title, its picture and its data, and the map of the site (`WEB-15`)
 - [x] Pointing at a fact, or reading a stage of the career, takes the light to its place (`WEB-07`, `08`)

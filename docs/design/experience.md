@@ -9,7 +9,7 @@ How each page, transition and gesture behaves. The last sketch, v19, is the refe
 ### Home
 
 0. **Who he is, in one look.** Under the name: what he does, **where he works** and where he comes from. Language and theme are always up on the right, on every page. [B]
-   On a phone the name takes one line and the drawing gets a window of its own between the texts. Touching it moves the light.
+   On a phone the name takes one line and the drawing goes on behind the whole page: a hint under the texts, and whole in the gap that each section leaves, where the light shows the piece of the country that it talks about. The page has no other gaps. Touching it moves the light.
 
 1. **A drawing that draws itself.** Thin blue lines on white paper, stroke by stroke, starting at the lighthouse. About three seconds. While it draws, the 3D gets ready behind it. When it is ready it takes over in the same place, so nobody notices.
 2. **The light of the lighthouse.** The beam follows the cursor. **The circle where it lands becomes the real world**: coloured, with cars and wind. It behaves like light: the lantern burns, the sides of the beam blur as they go away, there are rays inside it, and what is near the lighthouse is warmer. The world takes shape along the way, and the edge of the circle is a stain of watercolour that moves as slowly as wet paint. It began as the light of sketch v18, and it is a small shader of our own. It only visits what no text covers, and it goes out while two sections change places. Beam and circle are one single shape. With no mouse, or when idle, it wanders from place to place.
@@ -112,7 +112,7 @@ Rules: the ground never moves, no screen shake, no flash, and it can be skipped 
 - **The map falls exactly on its drawing.** The drawing of the home page was made from a camera, and that camera is known. The 3D starts from it, with the part of the sheet that is on the screen, so each building comes down on its own lines and nothing jumps when the page goes away.
 - **Two canvases.** The one of the world is transparent until it has something to show. What has no colour yet lets the drawing through.
 - **One map of times.** Every two metres of Galicia have an hour: when the colour arrives, and who brings it. Every wall, roof and tree has its own: when it lands. The graphics card does the rest, and the whole entrance is one number that grows.
-- **It loads while it is seen.** The clock never gets ahead of the network: if a piece has not arrived, time slows down just before it has to fall. That is why the layers arrive in the order in which they are built.
+- **First it gathers, and then it builds.** It used to load while it was seen, and on a phone that was a scene by jumps, or none: the map took it for a slow machine and skipped it. Now there is a sign with the percentage over the drawing, nothing in 3D moves until everything is here, and it is drawn three times for nobody. The third one is measured, and a weak card starts with fewer dots. On a phone it is always so; on a computer, whoever comes to see a place can still look round while the rest arrives.
 - **The names, the colours and the times** are in [`domain/entrance`](../../apps/web/src/world/domain/entrance): `builders.ts` for the five of them, and `pieces.ts` for the choreography.
 
 ## The world
@@ -254,17 +254,19 @@ The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and w
 
 **The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/world?open=parchment`.
 
-- **Riddles in sight, and the answer on the back of each one**: where it is, when it comes out and what to do. Whoever only wants a clue does not find out more than that. One line turns them all over.
+- **Riddles in sight, and the answer on the back of each one**: where it is, when it comes out and what to do. Whoever only wants a clue does not find out more than that. One line turns them all over. A card turns in its place, and moves no other.
 - **It takes there, and what hides comes out.** Whoever goes to see the whale does not wait for its turn: `?secret=whale` calls it, with the hour and the sky that it needs, and if it leaves before anybody presses it, it comes back.
-- **The ones that have been found** have their name and a stamp.
+- **The ones that have been found** have their name and a stamp. Being taken there and seeing it counts too.
 - **At the end, what changes on its own**: the night, the bad weather, the seven dates of the year, the sounds and the credential.
-- It is old paper, by day and by night, like the credential.
+- It is old paper, by day and by night, like the credential, torn by hand: no two edges are the same.
 
 **The name falls as stone does.** Each letter weighs twelve tons and falls with one finger, away from whoever pushes it. It hits the real ground, slides, raises dust and lies there; the others tremble. A while later it stands up on its own. For who asks for less movement it is up or down, and nobody sees it fall. At night the name is lit from below, as it was in the sketch.
 
 **What is left of The Goonies:** the cave in the cliff and the word "goonie" as a secret password. Doubloon, map and pirate ship are gone. The bikes took their place.
 
-**The ride of the four bikes.** Four friends come out of the hut of the hillfort, one of them in a red hoodie. There are cows on the road, so they go over them, round the lighthouse with a magpie next to them, and across a full moon. At the gate somebody comes to pick up who was in the basket. The times are in [`ride.ts`](../../apps/web/src/world/domain/life/ride.ts), the shots in [`ride-shots.ts`](../../apps/web/src/world/domain/life/ride-shots.ts), and [`film.ts`](../../apps/web/src/world/scene/film.ts) brings the night, moves the camera, and leaves the hour and the view as they were. Whoever touches the map takes it back at once. With less movement there is no ride, only what Jen says.
+**The ride of the four bikes.** Four friends come out of the hut of the hillfort, one of them in a red hoodie. There are cows on the road, so they go over them, round the lighthouse with a magpie next to them, and across a full moon. At the gate somebody comes to pick up who was in the basket. The times are in [`ride.ts`](../../apps/web/src/world/domain/life/ride.ts), the shots in [`ride-shots.ts`](../../apps/web/src/world/domain/life/ride-shots.ts), and [`film.ts`](../../apps/web/src/world/scene/film.ts) brings the night, moves the camera, and leaves the hour and the view as they were. Whoever touches the map takes it back at once. With less movement there is no ride, only what Jen says. It has its own music, which goes with the scene and not with a place.
+
+**The two magpies.** The English say that one brings sorrow and two bring joy. Whoever greets the one on the path of the lighthouse twice sees her fly to the village and become somebody that Borja was waiting for, and the two of them cross the country on a motorbike at sunset. She agreed to be here.
 
 **How a wink to a film is made.** It is not the film: nobody has a name, nothing is copied, and the thing is from here first. An hórreo already had four legs, a hillfort already had a treasure, and Vigo already had a dinosaur. Whoever has not seen the film sees something that belongs to the map. The ones of the sky and the straight of Frades, the bikes and the tractor, were the first two.
 

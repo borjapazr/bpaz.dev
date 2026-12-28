@@ -27,6 +27,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The one who makes the pages follows every link.** A link to the trailer was enough: the build asked for the film as if it were a page, read it as text and wrote it over the good one, with the same name and twice the weight. The journey saw that the browser asked for it and was happy. It looks inside the file now.
 - **Giving a canvas its own size wipes it.** The drawing behind every page measured itself again whenever the page changed its height, and `canvas.width = canvas.width` leaves it blank until the next turn: one empty frame on each change of page. Nobody could say what was wrong, only that it felt odd. It is measured now, and touched only if it is not the same; and when it is not, it is painted in that very moment.
 - **What only happens while working is seen by who works.** React mounts twice in development. The title of the home page went into the world with whoever took its letters, and the first of the two threw them away: in production they flew to the hill, and on the screen of Borja they vanished. What is handed over once has to survive a second pair of hands.
+- **What the address says is not what is on the screen.** The footer looked at the address, that changes at once, while the page was still on its way: for a moment there was only a footer, at the top of an empty page. What goes with a page asks for the match of the router.
+- **`100%` and `100svh` move with the bar of a phone.** Each time it came or went the canvas had another size, was emptied and drawn again, and the screen looked cut. A canvas behind everything is `100lvh` high and stays.
 
 ## The world on the web
 
@@ -52,6 +54,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **One layer that fails must not stop the rest.** The first version stopped at the first error and called it finished.
 - **One thing, one name.** Pressing the headquarters of Inditex said Arteixo, and its card spoke of both. Three buildings of the campus of Vigo were one place, and three stones opened the same card as the harbour. Whoever presses something wants that thing. If its card would be the same as another one, it is not a place: the stones now open each network.
 - **An empty seat is a promise.** The sea had six buoys and two articles: four of them said that they were waiting. Now there is one for each article, and nothing to apologise for.
+- **What teaches a machine about itself cannot be the worst moment of its life.** The pace of the map learned while the pieces arrived, so a good phone was taken for a hopeless one and lost the entrance. Gather first, rehearse with nobody looking, measure, and then begin.
+- **Nothing divided by nothing is silence for ever.** Where no source was near, the loudness of the rest was compared with a leader that was not there. The browser refuses such a number, and from then on no sound changed. It was seen by listening from a phone at the lighthouse, with the console open.
+- **A file name in capitals was one that nobody found.** `takeOff` was recorded, listed and refused by a pattern of lower case letters, and what was heard was the voice made on the spot. Fifty six of fifty seven looked like all of them: a check has to ask for each file as the browser does.
 
 ## Jen and other agents
 
@@ -64,6 +69,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Read the specification, not the guide.** Of ten guides about cards for MCP, four told the shape of last year. The final text had been out for two months, at another address.
 - **A thing that throws inside WebMCP arrives as "something went wrong".** Give the reason back as an answer, with what to do next.
 - **She was covering what she was showing.** An assistant that takes you to a place has to step aside when it arrives.
+- **What only fails without `https` fails on the phone of who tries it.** `crypto.randomUUID` is not there on a plain address of the network. The error was swallowed, Jen went to her notes, and to "hello" she said that she had nothing about it. Now she needs none of that, and she has manners of her own when there is no model.
 
 ## Tools and the computer
 
@@ -103,6 +109,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Compare with the previous version at the same moment.** Other programs change the numbers.
 
 - **Measure what the visitor gets, and not the workshop.** "It lags at the start" was true, and in the development server most of it was Three.js asking the card about each shader. The built website had something else: the height of each town, read at once while it came down. With the processor four times slower there were seven long stops, and now there are two. _Build it, slow it down, and look again before fixing anything._
+- **99 % is the longest number.** The percentage only counted what travels, and what was left was putting it in its place and drawing it once. Count everything that takes time, and when only the last step is left say it with words.
+- **What never changes should never be asked for again.** The pieces of the map kept their name, so each visit asked for all of them just in case. Now the version of the folder goes in their address, and a second visit downloads none. The pages answer 304.
 
 ## Looks
 
@@ -151,6 +159,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Too many doors are no door.** The first card had tours, a credential, a notebook, buoys and twenty-one places. Who arrives for the first time only needs to choose between being shown around and wandering alone.
 
 - **A page moves when what is inside it changes its size.** On hover, a list gained eighteen pixels of margin, some titles needed one more line, and everything under it jumped. In the index of an article the current part was bold, and bold letters are wider. What answers to the mouse or to the scroll changes its place with `translate` or its ink with `-webkit-text-stroke`, and never its size.
+- **A place that has parts is one place.** Each part lit its own circle and said the same name, and it looked like the same thing twice. Now there is one line round all of them, as a rubber band.
+- **A light that is cut by a straight edge is a stain.** Beside the trailer there was no room for the whole circle. Then it goes out.
+- **What unfolds pushes.** An answer that opened in a card made its whole row grow, with a hole in each of the others. If it has two sides, give both the same room and turn it.
 
 ## Movement
 

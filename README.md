@@ -40,7 +40,7 @@
 <a href="apps/web/public/trailer/trailer.mp4">
   <img alt="Trailer: the home page draws itself, its light finds a coloured country under the lines, and somebody presses the button. Five agents build Galicia, a whale says goodbye, two brothers play football, the night falls, four bikes cross the full moon behind a magpie, a tractor leaves two lines of fire, and Borja waves" src="docs/media/trailer-preview.webp" width="820">
 </a>
-<p><sub>🔊 Press it to watch the whole of it: a minute and a half, with its own music. Every frame is the site itself, filmed by <a href="tools/film">a camera made of code</a>, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
+<p><sub>🔊 Press it to watch the whole of it: one minute, with its own music. Every frame is the site itself, filmed by <a href="tools/film">a camera made of code</a>, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
 </div>
 
 > [!NOTE]

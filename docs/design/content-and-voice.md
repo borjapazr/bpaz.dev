@@ -89,7 +89,7 @@ Checked on 26 December 2026. Any text that uses one keeps its source in the cont
 - **People who are not public:** only what they agree to in writing. Until then, nothing about them is written here or published.
 - **Neighbours and sellers:** no names.
 - **The two Marías:** with respect. Their story includes political repression.
-- **The mayor of Vigo:** undecided, see [Open questions](../product/open-questions.md).
+- **The mayor of Vigo** is not on the map. Borja decided it on 28 December 2026.
 
 ## Brands
 
