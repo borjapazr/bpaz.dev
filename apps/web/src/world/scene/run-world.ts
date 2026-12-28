@@ -43,6 +43,7 @@ import { createCopita } from './copita.ts';
 import { createDust } from './dust.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { openFilmSet, type Operator } from './film-set.ts';
+import { createCinema } from './film.ts';
 import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
@@ -89,6 +90,8 @@ interface Options {
   readonly onSecret: (secret: SecretId, saying: number) => void;
   /** The visitor has taken the map in their hands. */
   readonly onExplore: () => void;
+  /** Something has begun that has to be seen: the page makes room for it. */
+  readonly onWatch: () => void;
   /** On every drawing in which the camera has moved. Away means not in the general view. */
   readonly onView: (view: CameraView, isAway: boolean) => void;
   /** The name of the place that is lit up, on every drawing in which it moves. */
@@ -186,6 +189,7 @@ export function runWorld({
   onNetwork,
   onSecret,
   onExplore,
+  onWatch,
   onView,
   onPlate,
   onSky,
@@ -337,9 +341,13 @@ export function runWorld({
       else if ('network' in found) onNetwork(found.network);
       else onPlace(found.place);
     },
-    onLeave: onExplore,
+    onLeave() {
+      cinema.leave();
+      onExplore();
+    },
     floorAt: (x, z) => ground.smoothAt(x, z),
   });
+  const cinema = createCinema({ helm, hours, isTall });
   const tell = () => {
     onView(helm.view, !isSameView(helm.view, viewFor(undefined)));
   };
@@ -372,6 +380,10 @@ export function runWorld({
       return away < 1 && across > -0.95 && across < right && down > bottom && down < 0.95;
     },
     onSecret,
+    onFilm(film) {
+      cinema.begin(film);
+      onWatch();
+    },
   });
   scene.add(halo.group, dust.cloud, fireworks.sky);
   /** Only while a film is being made. */
@@ -384,7 +396,13 @@ export function runWorld({
     buoys: () => inhabitants?.afloat ?? [],
     toys: (eye, way) => (entrance ? null : secrets.find(eye, way)),
     isQuiet: () =>
-      complete && !calm && !place && !entrance && !document.hidden && !operator?.isFilming,
+      complete &&
+      !calm &&
+      !place &&
+      !entrance &&
+      !cinema.isOn &&
+      !document.hidden &&
+      !operator?.isFilming,
     free: () => ({
       right: canvas.clientWidth - covered.right,
       bottom: canvas.clientHeight - covered.bottom,
@@ -440,6 +458,7 @@ export function runWorld({
       if (opens) onPlace(opens);
     },
     onFoot: () => secrets.onFoot(),
+    cowsCross: () => secrets.cowsCross(),
     prepare: (objects) =>
       Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
     onArrival: paint,
@@ -553,6 +572,10 @@ export function runWorld({
       pointing.disturb();
       tell();
     }
+    if (cinema.update(Math.min(0.1, passed))) {
+      changed = true;
+      tell();
+    }
     if (landing.length > 0) {
       land(elapsed);
       changed = true;
@@ -571,6 +594,10 @@ export function runWorld({
       const { x, y, z } = cameraPosition(view);
       camera.position.set(x, y, z);
       camera.lookAt(view.x, view.y, view.z);
+      if (camera.zoom !== cinema.zoom) {
+        camera.zoom = cinema.zoom;
+        camera.updateProjectionMatrix();
+      }
     }
     if (import.meta.env.DEV && operator?.isFilming) {
       operator.hold(camera);
@@ -767,6 +794,7 @@ export function runWorld({
       entrance?.skip();
     },
     goTo(next) {
+      cinema.leave();
       if (entrance) finishEntrance();
       place = next;
       isBorjaWanted = isHim(next);
@@ -781,6 +809,7 @@ export function runWorld({
       }
     },
     goToOverview() {
+      cinema.leave();
       place = undefined;
       isBorjaWanted = false;
       inhabitants?.goToDay(null);

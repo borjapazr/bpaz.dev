@@ -34,7 +34,11 @@ export const secrets: SecretTexts['gl'] = {
     riddle: 'A carón do castro alguén deixou catro bicis tiradas.',
     how: 'A carón da porta do castro, onde remata a estrada. Vale calquera das catro. Despois mira ao ceo.',
     says: [
-      'Catro bicis: as de Skape Squad, Borja e tres amigos que se encerran por gusto. Algo respira nunha cesta. E quere volver á casa.',
+      'Catro bicis: as de Skape Squad, Borja e tres amigos que se encerran por gusto. Algo respira nunha cesta. Vén de lonxe, e quere volver á casa.',
+      'Vacas. Aquí sempre hai vacas.',
+      'Pois por arriba.',
+      'A mensaxe do SETI era súa. Levaba anos agardando a que alguén a entendese.',
+      'Skape Squad. Se non hai saída, sáese por arriba.',
     ],
   },
   stone: {

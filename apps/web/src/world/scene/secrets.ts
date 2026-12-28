@@ -9,9 +9,10 @@ import type { CreatureId } from '../domain/life/sea-creatures.ts';
 import type { Borja } from './borja.ts';
 import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
+import type { Film } from './film.ts';
 import type { Hearing } from './hearing.ts';
 import { createLetters, type Letters } from './letters.ts';
-import { createBikes } from './life/bikes.ts';
+import { type Bikes, createBikes } from './life/bikes.ts';
 import { type Brothers, createBrothers } from './life/brothers.ts';
 import type { Life } from './life/create-life.ts';
 import type { Moving } from './life/moving.ts';
@@ -38,6 +39,8 @@ interface Options {
   readonly isSeen: (at: Point3) => boolean;
   /** Some have more than one thing to say. */
   readonly onSecret: (secret: SecretId, saying: number) => void;
+  /** Something has begun that the camera should follow. */
+  readonly onFilm: (film: Film) => void;
 }
 
 export interface Secrets extends Pick<Toys, 'find'> {
@@ -58,6 +61,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringWinks(isStill: boolean, onArrival: () => void, boatsIn: Life['boatsIn']): Moving;
   /** Who is on the road: cars wait for them. */
   onFoot(): readonly Point3[];
+  /** How far on the road the cows by the river are, from 0 to 1. */
+  cowsCross(): number;
   /** What only happens when it is dark. */
   bringNight(): Promise<Moving>;
   /** Somebody comes only to see this one: it does not make them wait. Null when they have gone. */
@@ -87,9 +92,11 @@ export function createSecrets({
   eye,
   isSeen,
   onSecret,
+  onFilm,
 }: Options): Secrets {
   const toys = createToys(tops);
   let letters: Letters | null = null;
+  let bikes: Bikes | null = null;
   let creatures: SeaCreatures | null = null;
   let night: Night | null = null;
   let brothers: Brothers | null = null;
@@ -144,15 +151,19 @@ export function createSecrets({
       return creatures;
     },
     async bringToys(isRoadFree, isStill) {
-      const file = await loadModel('toys');
+      const [file, guests] = await Promise.all([loadModel('toys'), loadModel('night')]);
+      bikes = createBikes(file, guests, {
+        isStill,
+        eye,
+        heightAt: (x, z) => ground.smoothAt(x, z),
+        onTouch(saying) {
+          onSecret('bikes', saying);
+        },
+        onSound: (at) => hearing()?.once('takeOff', at, 0.8),
+        onFilm,
+      });
       const all = [
-        createBikes(file, {
-          isStill,
-          onTouch() {
-            onSecret('bikes', 0);
-          },
-          onSound: (at) => hearing()?.once('takeOff', at, 0.8),
-        }),
+        bikes,
         createTractor(file, {
           isStill,
           isRoadFree,
@@ -218,7 +229,8 @@ export function createSecrets({
       tellThem();
       return winks;
     },
-    onFoot: () => winks?.onFoot() ?? [],
+    onFoot: () => [...(winks?.onFoot() ?? []), ...(bikes?.onTheRoad() ?? [])],
+    cowsCross: () => bikes?.cowsCross() ?? 0,
     async bringNight() {
       const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);
       night = createNight(guests, cows, {

@@ -67,6 +67,8 @@ interface Options {
   readonly onNeighbour: (opens: PlaceId | undefined) => void;
   /** Who is on the road without a car. */
   readonly onFoot: () => readonly Point3[];
+  /** How far on the road the cows by the river are, from 0 to 1. */
+  readonly cowsCross: () => number;
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
   /** Something has come or gone: the light, the shadows and the picture are old. */
@@ -119,6 +121,7 @@ export function createInhabitants({
   onToys,
   onNeighbour,
   onFoot,
+  cowsCross,
   prepare,
   onArrival,
 }: Options): Inhabitants {
@@ -246,7 +249,16 @@ export function createInhabitants({
         settle(fields);
       });
       void bring('its cows', async () => {
-        cows = await ready(loadModel('herd').then((file) => createHerd(file, eye, isStill)));
+        cows = await ready(
+          loadModel('herd').then((file) =>
+            createHerd(file, {
+              eye,
+              isStill,
+              crossing: cowsCross,
+              heightAt: (x, z) => ground.smoothAt(x, z),
+            }),
+          ),
+        );
         settle(cows);
       });
       void bring('what lives in the sea', async () => {

@@ -22,6 +22,26 @@ export const herd: readonly Cow[] = [
   { coat: 'patched', x: -10.9, y: 3.79, z: 6.6, turn: 5.21 },
 ];
 
+/** Where three of them go when they feel like crossing the road, and towards where they look there. */
+const across: Readonly<Record<number, Pick<Cow, 'x' | 'z' | 'turn'>>> = {
+  6: { x: -14.05, z: 6.1, turn: 5.2 },
+  7: { x: -12.75, z: 3.75, turn: 4.5 },
+  8: { x: -13.45, z: 4.9, turn: 4.9 },
+};
+
+/** A cow on its way to the road: from 0, in its meadow, to 1, in the middle. */
+export function cowOnItsWay(cow: Cow, index: number, amount: number): Cow {
+  const goal = across[index];
+  if (!goal || amount <= 0) return cow;
+  const turned = Math.atan2(Math.sin(goal.turn - cow.turn), Math.cos(goal.turn - cow.turn));
+  return {
+    ...cow,
+    x: cow.x + (goal.x - cow.x) * amount,
+    z: cow.z + (goal.z - cow.z) * amount,
+    turn: cow.turn + turned * amount,
+  };
+}
+
 export interface CowPose {
   /** How low its head is: from 0, up, to 1, on the grass. */
   readonly low: number;

@@ -169,6 +169,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 - **A limit on an angle does not keep the camera out of a hill.** The elevation had a minimum, and over flat ground it was enough; next to a slope the eye ended up inside, and the map was seen hollow and from below. What is asked now is the height of the ground under the eye, each time that somebody moves it.
 
+- **A story needs somebody who holds the camera.** The four bikes flew round the lighthouse and nobody saw it: they went behind the visitor in three seconds. The sketch had shots, cows, a moon and a farewell, and on the way here only the flight had been kept, because the list said "the bikes fly". What is brought from the sketch is what happens, not what moves.
+
 ## Life
 
 - **A foot that is on the ground does not move.** The hórreo that walks was going to swing its legs, and it would have looked like a toy that somebody drags. Each foot stays where it was planted until its turn comes, and knees and hips are worked out from there. A test looks for feet that slide.

@@ -26,6 +26,8 @@ interface Chosen {
   readonly weather: WeatherId | null;
   /** Days since 1970: the sun of August goes down much later than the one of Christmas. */
   readonly day: number | null;
+  /** From one new moon, 0, to the next, 1. Only for who needs it full. */
+  readonly moon: number | null;
 }
 
 /** An hour can also be asked for by its name, which depends on when the sun comes up today. */
@@ -56,6 +58,8 @@ interface Options {
 
 export interface Hours {
   readonly mood: Mood;
+  /** What somebody has asked for, to be able to leave it as it was. */
+  readonly choice: Chosen;
   /** The one of the map: the real one, or the one that somebody has asked for. */
   readonly hour: number;
   /** Days since 1970, of the map too. */
@@ -94,7 +98,7 @@ export function createHours({
   const mood = createMood();
   const fog = new Fog(0, 320, 1150);
   scene.fog = fog;
-  let choice: Chosen = { hour: null, weather: null, day: null };
+  let choice: Chosen = { hour: null, weather: null, day: null, moon: null };
   let now: (Changing & { moon: number }) | null = null;
   let told = '';
   let hourNow = 12;
@@ -131,7 +135,7 @@ export function createHours({
     return {
       ...lightAt(hour, daylight),
       ...weathers[weather],
-      moon: moonPhase(time.day, hour),
+      moon: choice.moon ?? moonPhase(time.day, hour),
     };
   }
 
@@ -155,6 +159,9 @@ export function createHours({
 
   return {
     mood,
+    get choice() {
+      return choice;
+    },
     get hour() {
       return hourNow;
     },

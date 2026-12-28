@@ -167,6 +167,9 @@ export function WorldPage({
       setIsBuilding(true);
       setWasBuilt(true);
     }
+    const foldOnPhone = () => {
+      if (onPhone()) setIsFolded(true);
+    };
     const putAwayLetters = () => {
       for (const { element } of letters) element.remove();
     };
@@ -208,10 +211,9 @@ export function WorldPage({
         onSecret: (secret, saying) => {
           last.current.tell(secret, saying);
         },
-        onExplore: () => {
-          // On a phone the card has half of the screen, and now the map needs it
-          if (onPhone()) setIsFolded(true);
-        },
+        // On a phone the card has half of the screen, and now the map needs it
+        onExplore: foldOnPhone,
+        onWatch: foldOnPhone,
         onView: (view, away) => {
           instrument.current?.show(view);
           setIsAway(away);
