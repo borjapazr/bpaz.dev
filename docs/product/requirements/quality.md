@@ -33,7 +33,7 @@ Budgets in [Performance and loading](../../architecture/performance.md).
 | SEC-01 | No private address appears in code, content, metadata or commits  | CI fails if it does                                  | Must     | [B]  | ✓      |
 | SEC-02 | People who are not public appear only with their written consent  | Written OK before publishing                         | Must     | [B]  | –      |
 | SEC-03 | Jen reads public content only, and cannot write or browse outside |                                                      | Must     | [B]  | –      |
-| SEC-04 | No analytics cookies. Privacy page in three languages             |                                                      | Must     | [P]  | –      |
+| SEC-04 | No analytics cookies. Privacy page in three languages             | Visits are counted by Cloudflare, with no cookies    | Must     | [P]  | –      |
 | OPS-01 | Hetzner VPS, Caddy and Cloudflare                                 | Deploys from GitHub Actions, rollback in one command | Must     | [B]  | –      |
 | OPS-02 | Daily backup of the database, restore tested                      |                                                      | Must     | [P]  | –      |
 

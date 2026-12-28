@@ -18,19 +18,24 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     en: 'where from Borja born origin hometown village',
   },
   'place:house': {
-    es: 'casa familia hogar palmera cuadra',
-    gl: 'casa familia fogar palmeira corte',
-    en: 'home family palm tree stable',
+    es: 'casa familia hogar palmera cuadra padrino cuentas cuaderno',
+    gl: 'casa familia fogar palmeira corte padriño contas caderno',
+    en: 'home family palm tree stable godfather sums notebook',
   },
   'place:hairdressers': {
-    es: 'madre peluquera pelo María Jesús',
-    gl: 'nai perruqueira pelo María Jesús',
-    en: 'mother hairdresser hair María Jesús',
+    es: 'madre padres familia peluquera pelo María Jesús',
+    gl: 'nai pais familia perruqueira pelo María Jesús',
+    en: 'mother parents family hairdresser hair María Jesús',
+  },
+  'place:brother': {
+    es: 'hermano Mauro familia',
+    gl: 'irmán Mauro familia',
+    en: 'brother Mauro family siblings',
   },
   'place:farm': {
-    es: 'padre ganadero suelda soldando soldador soldadura hierro escultura pega urraca vacas silo',
-    gl: 'pai gandeiro solda soldando soldador soldadura ferro escultura pega vacas silo',
-    en: 'father farmer welder welding iron sculpture magpie cows silo',
+    es: 'padre padres familia ganadero suelda soldando soldador soldadura hierro escultura pega urraca vacas silo',
+    gl: 'pai pais familia gandeiro solda soldando soldador soldadura ferro escultura pega vacas silo',
+    en: 'father parents family farmer welder welding iron sculpture magpie cows silo',
   },
   'place:plexus': {
     es: 'Santiago trabajó consultora diez años edificio letras verdes',

@@ -2,15 +2,19 @@ import type { PrivacyText } from './privacy-text.ts';
 
 export const privacy: PrivacyText = {
   title: 'Privacidad',
-  lead: 'Esta web no te sigue ni te mide. Te cuento lo poco que pasa con tus datos, sin letra pequeña.',
+  lead: 'Esta web no te sigue. Cuento visitas, no personas, y te digo lo poco que pasa con tus datos, sin letra pequeña.',
   sections: {
     nothing: {
       title: 'Lo que no hay',
-      text: 'Ni cookies, ni analítica, ni publicidad, ni botones de redes que te vigilen. Las letras, los dibujos y el mapa salen de este mismo servidor: tu navegador no le pide nada a nadie más.',
+      text: 'Ni cookies, ni publicidad, ni botones de redes que te vigilen. Las letras, los dibujos y el mapa salen de este mismo servidor. Lo único que viene de otra casa es el contador de visitas, y lo tienes justo debajo.',
+    },
+    visits: {
+      title: 'Cómo cuento las visitas',
+      text: 'Quiero saber si alguien lee esto. Lo cuenta Cloudflare, que ya va delante de la web: qué páginas se abren, desde qué país, con qué tipo de aparato y desde qué otra web se llega. No usa cookies, no guarda nada en tu navegador y no conserva tu dirección de internet. Yo veo números, no a ti. Si tu bloqueador lo corta, la web funciona igual.',
     },
     device: {
       title: 'Lo que se queda en tu aparato',
-      text: 'Cuatro apuntes, para no preguntarte lo mismo dos veces: si prefieres la web en claro o en oscuro, si ya has visto cómo se monta el mapa, si ya te he ofrecido la visita guiada y lo que vas descubriendo. Los guarda tu navegador, a mí no me llegan, y desaparecen cuando borras los datos del sitio.',
+      text: 'Cinco apuntes, para no preguntarte lo mismo dos veces: si prefieres la web en claro o en oscuro, si el mapa suena o está en silencio, si ya has visto cómo se monta el mapa, si ya te he ofrecido la visita guiada y lo que vas descubriendo. Los guarda tu navegador, a mí no me llegan, y desaparecen cuando borras los datos del sitio.',
     },
     jen: {
       title: 'Lo que le escribes a Jen',

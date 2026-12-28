@@ -1,13 +1,27 @@
 .word {
+  /* The yellow of the site cannot be read on white paper */
+  --fresh: color-mix(in srgb, #a87400 75%, var(--ink));
+
   white-space: pre-wrap;
-  animation: inked 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  animation:
+    appear 0.16s ease-out backwards,
+    dry 1.1s ease-out backwards;
 }
 
-@keyframes inked {
+:global(html[data-theme='dark']) .word {
+  --fresh: color-mix(in srgb, #ffd95e 75%, var(--ink));
+}
+
+@keyframes appear {
   from {
-    color: color-mix(in srgb, var(--ink) 30%, transparent);
-    filter: blur(2.5px);
     opacity: 0;
+  }
+}
+
+/* The last words are still in the light, and the ones before are already ink: a gradient that goes with her */
+@keyframes dry {
+  from {
+    color: var(--fresh);
   }
 }
 

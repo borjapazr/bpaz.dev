@@ -45,7 +45,7 @@ export const visit: VisitTexts['es'] = {
     antenna:
       'De noche se entiende mejor. En 2016 un astrofísico se inventó un mensaje extraterrestre y retó al mundo a descifrarlo. Fui el número 53 de los 66 que lo consiguieron.',
     fiesta:
-      'No hay Galicia sin verbena. La orquesta se llama Latencia Cero y su escenario entero cabe en un camión. Pulsa el altavoz, junto a la luna, y la oirás.',
+      'No hay Galicia sin verbena. La orquesta se llama Latencia Cero y su escenario entero cabe en un camión. Si no la oyes, el altavoz está junto a la luna.',
     coruna:
       'Y se hace de día al pie de la Torre de Hércules, el faro romano más antiguo que sigue encendido. Casi dos mil años sin caerse. Eso sí que es alta disponibilidad.',
   },

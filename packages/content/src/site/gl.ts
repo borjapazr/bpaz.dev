@@ -533,7 +533,7 @@ export const site: SiteText = {
     feed: 'Os artigos, por RSS',
     inside: 'Por dentro',
     code: 'O código da web',
-    noCookies: 'Sen cookies, sen rastrexo e sen letra pequena. Bo, esta.',
+    noCookies: 'Sen cookies, sen publicidade e sen letra pequena. Bo, esta.',
     map: 'O mapa debúxase con datos de',
   },
   making: 'Como está feita esta web',

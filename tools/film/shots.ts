@@ -238,7 +238,11 @@ const home = {
 } as const satisfies Opening;
 /** Nobody is going to skip the entrance. */
 const hideSkip = async ({ page }: FilmPage) => {
-  await page.addStyleTag({ content: '[class*="skip"] { visibility: hidden !important; }' });
+  // Nor is anybody going to read the card of the map, that comes in at the end
+  await page.addStyleTag({
+    content:
+      '[class*="skip"], [class*="instrument"], main aside, output { visibility: hidden !important; }',
+  });
 };
 /** The pointer, from one place of the page to another. */
 async function point(
@@ -261,8 +265,13 @@ async function point(
 
 const phone = { day: summer, theme: 'light', phone: true } as const satisfies Opening;
 
-/** It was written for ten seconds, and it is told in six. */
-const hurry = 10 / 6;
+/**
+ * The page is told a bit faster than it goes. Then the five of them build in a hurry, and the light of the
+ * lighthouse takes its time: faster than that, the white walls that it goes over are flashes.
+ */
+const presses = 3.3;
+const hurry = 5.3 / presses;
+const lights = 6.4;
 
 /** One, silence: a page of paper, a pencil and a light. */
 const cold: readonly Shot[] = [
@@ -270,8 +279,7 @@ const cold: readonly Shot[] = [
     // One take, as if somebody were there: a pencil, a light that looks for something, a hand that presses,
     // and the country. The lighthouse lights up on the last beat, and with it everything else
     name: 'opening',
-    seconds: 6,
-    dark: 0.5,
+    seconds: 10,
     path: '/es',
     opening: home,
     async prepare(film) {
@@ -298,7 +306,13 @@ const cold: readonly Shot[] = [
           [5.4, 0.125, 0.835],
         ]);
       }
-      if (!isMoment(5.3 / hurry)) return;
+      // When the country is there its controls come in, and here there is nobody to use them
+      if (isMoment(9)) {
+        await film.page.addStyleTag({
+          content: 'header, [class*="bar"] { visibility: hidden !important; }',
+        });
+      }
+      if (!isMoment(presses)) return;
       await film.page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
       // Its pieces come by the real clock, and the one of the film waits for them. What the browser moves by
       // itself from one page to the next has to wait too, or it is over before the next frame
@@ -311,7 +325,7 @@ const cold: readonly Shot[] = [
         await film.page.waitForTimeout(100);
       }
     },
-    pace: (seconds) => (seconds * hurry < 5.5 ? 1 : 1.62) * hurry,
+    pace: (seconds) => (seconds < presses ? hurry : seconds < lights ? 2.15 : 0.84),
     page: [
       // The name, whole. Then the page that it is on: nothing is cut in half and left there
       { at: 0, x: 0.215, y: 0.215, wide: 0.42 },
@@ -319,16 +333,19 @@ const cold: readonly Shot[] = [
       { at: 3.4 / hurry, x: 0.5, y: 0.5, wide: 1 },
       { at: 5.3 / hurry, x: 0.47, y: 0.54, wide: 0.94 },
       { at: 5.95 / hurry, x: 0.5, y: 0.5, wide: 1 },
-      { at: 10 / hurry, x: 0.5, y: 0.5, wide: 0.93 },
+      { at: 10, x: 0.5, y: 0.5, wide: 0.95 },
     ],
     tall: {
-      seconds: 3,
-      dark: 0,
+      seconds: 10,
       // As wide as a phone, or it would be the page of a computer in a narrow frame
       opening: { ...home, zoom: 1080 / 412, sharper: 1.5 },
+      // So close, what is built and what goes by would flicker
+      trail: 3,
+      trailFrom: presses + 0.4,
       page: [
         { at: 0, x: 0.5, y: 0.1, wide: 0.94 },
-        { at: 3, x: 0.5, y: 0.5, wide: 1 },
+        { at: 2, x: 0.5, y: 0.5, wide: 1 },
+        { at: 10, x: 0.5, y: 0.5, wide: 1 },
       ],
     },
   },
@@ -889,10 +906,11 @@ const people: readonly Shot[] = [
 const asked: Asking = {
   question: '¿Quién es Borja?',
   answer:
-    'Software Architect y AI Builder en Inditex. Es de Frades y curioso de serie: le gusta entender el problema antes de elegir la solución.',
-  presses: 1.2,
-  answers: 1.9,
-  says: 1.2,
+    'Software Architect y AI Builder en Inditex. Es de Frades, Galicia, y curioso de serie: primero entiende el problema y luego elige la solución.',
+  presses: 1.1,
+  answers: 1.6,
+  says: 1.3,
+  marks: ['Software Architect y AI Builder en Inditex', 'Frades, Galicia', 'curioso de serie'],
 };
 const jen = askJen(asked);
 const words: readonly Shot[] = [
@@ -937,16 +955,32 @@ const words: readonly Shot[] = [
   },
   {
     name: 'jen',
-    seconds: 3.5,
+    seconds: 6,
     path: '/es/about',
-    opening: { day: summer, theme: 'dark', zoom: 1.6, sharper: 1.5 },
+    opening: { day: summer, theme: 'dark', zoom: 1.6, sharper: 2 },
     prepare: jen.prepare,
     act: jen.act,
+    // Closer and closer, until there is only what she says about him
     page: [
       { at: 0, x: 0.3, y: 0.72, wide: 0.6 },
-      { at: 1.4, x: 0.32, y: 0.72, wide: 0.6 },
-      { at: 3.5, x: 0.36, y: 0.68, wide: 0.7 },
+      { at: 1.2, x: 0.3, y: 0.74, wide: 0.56 },
+      { at: 2.8, x: 0.255, y: 0.74, wide: 0.46 },
+      { at: 6, x: 0.25, y: 0.745, wide: 0.42 },
     ],
+    tall: {
+      opening: { ...phone, theme: 'dark', zoom: 1080 / 412, sharper: 1.5 },
+      async prepare(film) {
+        await jen.prepare(film);
+        // It is under the sheet, and in some frames the browser painted it on top
+        await film.page.addStyleTag({
+          content: 'nav[class*="pages"] { visibility: hidden !important; }',
+        });
+      },
+      page: [
+        { at: 0, x: 0.5, y: 0.5, wide: 1 },
+        { at: 6, x: 0.5, y: 0.56, wide: 0.9 },
+      ],
+    },
   },
 ];
 
@@ -1093,7 +1127,7 @@ const dark: readonly Shot[] = [
     path: world('secret=bikes'),
     opening: night,
     prepare: riding(farewell + goodbye.rises + 0.65, 'guest'),
-    rig: { shake: 0.2, keys: goingHome(1.5) },
+    rig: { shake: 0.2, keys: goingHome(2) },
     tall: {},
   },
 ];
@@ -1225,7 +1259,6 @@ const secrets: readonly Shot[] = [
   {
     name: 'tractor',
     seconds: 2,
-    dark: 0.5,
     path: world('secret=tractor'),
     opening: { day: autumn, theme: 'dark' },
     async prepare(film) {
@@ -1246,43 +1279,49 @@ const secrets: readonly Shot[] = [
   },
 ];
 
-/** Seven, the whole of it. And whose it is. */
+/** Seven, whose it is, and the whole of it, without a cut. */
 const last: readonly Shot[] = [
   {
-    name: 'end',
-    seconds: 6.5,
-    path: world('moment=night&weather=clear'),
-    opening: { day: winter, theme: 'dark' },
-    prepare: at(22.3, [0, 8, 4]),
-    rig: {
-      keys: [
-        key(0, [-96, 13, 40], [-34, 8, 6], 34, 0.02),
-        key(6.5, [-112, 58, 186], [2, 13, 8], 30, 0),
-      ],
-    },
-    tall: {},
-  },
-  {
-    // The one who has built it, and the one who does not let him alone
-    name: 'him',
-    seconds: 2,
+    // He says hello, and the camera goes up and up until there is only the country, with its lights on
+    name: 'farewell',
+    seconds: 10,
     path: world('moment=sunset&weather=clear'),
     opening: day,
     async prepare(film) {
-      await at(21, [36.6, 5, 0.1])(film);
+      await at(22.1, [36.6, 5, 0.1])(film);
       // His brother has other things to do today, and he does not go for a walk
       await film.brothers('away');
       await film.standAt([36.1, 5.4, 4]);
-      await film.wait(0.7);
+      // Copita goes by, and then he has the square for himself
+      await film.wait(1.7);
     },
+    shutter: 1,
     rig: {
-      shake: 0.2,
+      shake: 0.15,
       keys: [
-        key(0, [35.7, 5.35, 2.9], [36.75, 5.42, 0.1], 38, 0.01),
-        key(2, [35.85, 5.4, 2.45], [36.72, 5.5, 0.1], 36, -0.01),
+        key(0, [35.6, 5.25, 3.1], [36.7, 5.4, 0.1], 40, 0.01),
+        key(1.6, [35.4, 5.45, 3.5], [36.7, 5.45, 0.1], 41, 0),
+        // Up before going away: from near, the white roofs that go by under it are flashes
+        key(3.6, [35.5, 14, 9], [36, 5, -1.5], 42, 0),
+        key(6, [33, 31, 29], [32, 5, -4], 42, 0),
+        key(8, [-6, 43, 80], [18, 7, 0], 40, 0),
+        key(10, [-52, 52, 138], [6, 10, 4], 37, 0),
       ],
     },
-    tall: {},
+    // In a narrow frame it has to go farther for the country to fit
+    tall: {
+      rig: {
+        shake: 0.15,
+        keys: [
+          key(0, [35.6, 5.25, 3.3], [36.7, 5.35, 0.1], 44, 0.01),
+          key(1.6, [35.4, 5.45, 3.7], [36.7, 5.4, 0.1], 45, 0),
+          key(3.4, [35, 14, 10], [36, 5, -1.5], 46, 0),
+          key(5.4, [28, 34, 36], [31, 5, -3], 46, 0),
+          key(7.6, [-12, 66, 108], [16, 5, 0], 46, 0),
+          key(10, [-62, 112, 190], [2, 3, -2], 46, 0),
+        ],
+      },
+    },
   },
 ];
 
@@ -1299,37 +1338,36 @@ const takes: readonly Shot[] = [
 
 /** The cut: which ones, in which order, and how many seconds of each one on a computer and on a phone. */
 const cut: readonly (readonly [name: string, wide: number, tall?: number])[] = [
-  ['opening', 6, 3],
-  ['skim', 2, 1.5],
+  ['opening', 10, 10],
+  ['skim', 2, 2],
   ['speedboat', 2, 2],
   ['whale', 1.5, 1.5],
   ['rande', 2],
   ['both', 2, 2],
   ['hello', 1, 1],
-  ['cathedral', 1.5, 1],
+  ['cathedral', 1.5, 1.5],
   ['tower', 1],
-  ['inditex', 1.5],
+  ['inditex', 1],
   ['village', 2, 2],
   ['forge', 1],
   ['letters', 1.5, 1.5],
   ['copita', 1, 1],
   ['horns', 1],
   ['football', 1.5, 1.5],
-  ['jen', 3.5],
-  ['nightfall', 1.5, 2],
+  ['jen', 6, 6],
+  ['nightfall', 2, 2],
   ['lp45', 1.5, 1.5],
   ['fiesta', 1.5, 1],
   ['christmas', 1],
-  ['duel', 1.5, 1.5],
+  ['duel', 2, 1.5],
   ['bikes', 2, 2],
-  ['goodbye', 1.5, 1.5],
+  ['goodbye', 2, 2],
   ['granary', 1.5, 1.5],
   ['chase', 1.5, 1.5],
   ['crane', 1.5, 1.5],
   ['dinoseto', 1.5, 1.5],
   ['tractor', 2, 2],
-  ['end', 5.5, 4],
-  ['him', 2, 2],
+  ['farewell', 10, 10],
 ];
 
 export const shots: readonly Shot[] = cut.map(([name, seconds, onPhone]) => {

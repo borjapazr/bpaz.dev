@@ -45,7 +45,7 @@ export const visit: VisitTexts['en'] = {
     antenna:
       'It makes more sense at night. In 2016 an astrophysicist made up an alien message and dared the world to decode it. I was number 53 of the 66 who did.',
     fiesta:
-      'There is no Galicia without a street party. The band is called Latencia Cero and its whole stage fits in a lorry. Press the loudspeaker, next to the moon, and you will hear them.',
+      'There is no Galicia without a street party. The band is called Latencia Cero and its whole stage fits in a lorry. If you cannot hear them, the loudspeaker is next to the moon.',
     coruna:
       'And day breaks at the foot of the Tower of Hercules, the oldest Roman lighthouse still in use. Almost two thousand years without going down. Now that is high availability.',
   },

@@ -12,6 +12,7 @@ import { Magpie, type Mood } from './Magpie.tsx';
 import { Telling } from './Telling.tsx';
 import { Thinking } from './Thinking.tsx';
 import type { Message } from './use-conversation.ts';
+import { useFollowing } from './use-following.ts';
 
 import styles from './ConversationPanel.module.css';
 
@@ -26,9 +27,6 @@ interface ConversationPanelProps {
   readonly onStartOver: () => void;
   readonly onClose: () => void;
 }
-
-/** Between the question and the top, once it has gone up. */
-const margin = 14;
 
 /** What Jen and the visitor say. Over the bar on a computer; on a phone, a sheet with its own field. */
 export function ConversationPanel({
@@ -51,6 +49,7 @@ export function ConversationPanel({
   const panel = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const talk = useRef<HTMLDivElement>(null);
+  const written = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const dialog = panel.current;
@@ -78,15 +77,8 @@ export function ConversationPanel({
     };
   }, [open]);
 
-  // It grows while she talks: the end has to be seen, but not at the price of losing the question
-  useEffect(() => {
-    const box = messages.length > 0 ? talk.current : null;
-    const questions = box?.querySelectorAll<HTMLElement>('[data-from="visitor"]');
-    const last = questions?.[questions.length - 1];
-    if (box && last) {
-      box.scrollTo({ top: last.offsetTop - box.offsetTop - margin, behavior: 'smooth' });
-    }
-  }, [messages]);
+  const asked = messages.reduce((last, { id, from }) => (from === 'visitor' ? id : last), 0);
+  useFollowing(talk, written, asked);
 
   return (
     <dialog ref={panel} className={styles['panel']} aria-label={jen.name} onClose={onClose}>
@@ -112,38 +104,21 @@ export function ConversationPanel({
         </button>
       </header>
       <div ref={talk} className={styles['talk']}>
-        <div role="log" aria-busy={isAnswering} className={styles['messages']}>
-          {messages.map((message) => (
-            <Said
-              key={message.id}
-              message={message}
-              onLeave={onClose}
-              onAct={onAct}
-              onTold={setToldId}
-            />
-          ))}
-        </div>
-        {next.length > 0 ? (
-          <ul className={styles['next']}>
-            {next.map((question) => (
-              <li key={question}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onAsk(question);
-                  }}
-                >
-                  {question}
-                </button>
-              </li>
+        <div ref={written}>
+          <div role="log" aria-busy={isAnswering} className={styles['messages']}>
+            {messages.map((message) => (
+              <Said
+                key={message.id}
+                message={message}
+                onLeave={onClose}
+                onAct={onAct}
+                onTold={setToldId}
+              />
             ))}
-          </ul>
-        ) : null}
-        {messages.length === 0 ? (
-          <>
-            <p className={styles['hello']}>{jen.hello}</p>
-            <ul className={styles['suggestions']}>
-              {suggestions.map((question) => (
+          </div>
+          {next.length > 0 ? (
+            <ul className={styles['next']}>
+              {next.map((question) => (
                 <li key={question}>
                   <button
                     type="button"
@@ -152,19 +127,38 @@ export function ConversationPanel({
                     }}
                   >
                     {question}
-                    <LineIcon name="arrow" />
                   </button>
                 </li>
               ))}
             </ul>
-            <p className={styles['keeps']}>
-              {jen.keepsNothing}{' '}
-              <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
-                {privacy}
-              </Link>
-            </p>
-          </>
-        ) : null}
+          ) : null}
+          {messages.length === 0 ? (
+            <>
+              <p className={styles['hello']}>{jen.hello}</p>
+              <ul className={styles['suggestions']}>
+                {suggestions.map((question) => (
+                  <li key={question}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAsk(question);
+                      }}
+                    >
+                      {question}
+                      <LineIcon name="arrow" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className={styles['keeps']}>
+                {jen.keepsNothing}{' '}
+                <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
+                  {privacy}
+                </Link>
+              </p>
+            </>
+          ) : null}
+        </div>
       </div>
       <div className={styles['field']}>
         <AskField isBusy={isAnswering} onAsk={onAsk} />

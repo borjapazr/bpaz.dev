@@ -12,16 +12,17 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 
 ## Commands
 
-|                                                       |                                                                                  |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `mise run setup`                                      | Tools, packages, hooks and test browsers                                         |
-| `pnpm dev`                                            | Website on 3000 and assistant on 3001                                            |
-| `pnpm dev:claude`                                     | The same, with Jen on the Claude Code of this computer. Never in production      |
-| `pnpm studio`                                         | Mastra Studio on 4111: talk to Jen and see how she thinks                        |
-| `pnpm agents:check`                                   | Starts every MCP server and asks for its tools                                   |
-| `pnpm check`                                          | Everything CI checks, except the browser. Run it before saying something is done |
-| `pnpm test:e2e`                                       | Journeys in a real browser                                                       |
-| `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                           |
+|                                                       |                                                                                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `mise run setup`                                      | Tools, packages, hooks and test browsers                                              |
+| `pnpm dev`                                            | Website on 3000 and assistant on 3001                                                 |
+| `pnpm dev:claude`                                     | The same, with Jen on the Claude Code of this computer. Never in production           |
+| `pnpm preview:phone`                                  | The built site, for a phone on the same wifi. What has to be tried on a phone is this |
+| `pnpm studio`                                         | Mastra Studio on 4111: talk to Jen and see how she thinks                             |
+| `pnpm agents:check`                                   | Starts every MCP server and asks for its tools                                        |
+| `pnpm check`                                          | Everything CI checks, except the browser. Run it before saying something is done      |
+| `pnpm test:e2e`                                       | Journeys in a real browser                                                            |
+| `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                                |
 
 **Every tool comes from [mise.toml](mise.toml).** If mise is not active in your shell, write `mise exec -- pnpm …`.
 Never install a tool globally, and never add one anywhere else: put it there and run `mise lock`.

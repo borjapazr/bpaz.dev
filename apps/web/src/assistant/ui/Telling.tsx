@@ -12,7 +12,7 @@ interface TellingProps {
 
 const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** What Jen says, word by word and at an even pace: each one comes up as ink on paper. */
+/** What Jen says, word by word and at an even pace: each one comes in the light of the lighthouse, and dries. */
 export function Telling({ text, onTold }: TellingProps) {
   const [told, setTold] = useState(() => (isStill() ? Infinity : 0));
   const progress = useRef(told);

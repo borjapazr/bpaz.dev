@@ -14,10 +14,18 @@ import { noteIds, parchmentTexts } from '../parchment/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyIds, privacyTexts } from '../privacy/index.ts';
 import { siteTexts } from '../site/index.ts';
+import { visitTexts } from '../visit/index.ts';
 import { otherWords } from './other-words.ts';
 import type { Findable } from './search.ts';
 
 type Entry = Omit<Findable, 'otherWords'>;
+
+/** What the guided tour tells of a place, which is not on its card. */
+function toldOnTheTour(locale: Locale, id: PlaceId): string[] {
+  const stops: Partial<Readonly<Record<PlaceId, string>>> = visitTexts[locale].stops;
+  const told = stops[id];
+  return told === undefined ? [] : [told];
+}
 
 function placeEntry(locale: Locale, id: PlaceId): Entry {
   const { name, paragraphs, list, links = [] } = placeTexts[locale][id];
@@ -28,6 +36,7 @@ function placeEntry(locale: Locale, id: PlaceId): Entry {
       ...paragraphs,
       ...(list?.rows ?? []).map(({ term, text }) => `${term}: ${text}`),
       ...links.flatMap(({ label, text }) => (text ? [`${label}: ${text}`] : [])),
+      ...toldOnTheTour(locale, id),
     ].join(' '),
     href: `/${locale}/world/${id}`,
   };

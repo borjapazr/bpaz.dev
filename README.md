@@ -175,6 +175,22 @@ art/                 pieces · textures · world · lib             (Blender, in
 | **Quality**   | Vitest, Playwright, axe, dependency-cruiser, knip, lefthook, Oxc   |
 | **Server**    | Docker, Caddy, Cloudflare                                          |
 
+## 🚀 How it goes out
+
+**One Docker image with everything**, that only needs its variables, and works without them:
+
+```sh
+docker run --publish 3000:3000 ghcr.io/borjapazr/bpaz.dev
+```
+
+A tag `v1.2.3` builds it for Intel and ARM and leaves it in the registry of GitHub. With a Caddy on a small server, and **Cloudflare in front, on its free plan and with no keys**:
+
+- The domain proxied, SSL in **Full (strict)** and the times of the cache as the site says them (_Respect Existing Headers_).
+- **Web Analytics** on, with the visits from Europe. No cookies, and Cloudflare writes it in the pages by itself.
+- No rule that caches everything, nothing for `/api/*`, and Rocket Loader off. The words of Jen go through one by one, with nothing to turn on.
+
+Step by step, and why: [Deployment](docs/contributing/deployment.md).
+
 ## 📚 Documentation
 
 |                                                                                                       |                                                                      |

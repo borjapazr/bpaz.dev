@@ -8,6 +8,7 @@
 !apps/
 !packages/
 !tools/*/package.json
+!infra/start.mjs
 
 **/.env*
 **/*.sqlite*

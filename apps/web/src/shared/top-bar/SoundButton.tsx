@@ -7,12 +7,13 @@ import styles from '../theme/ThemeButton.module.css';
 
 const subscribe = (listener: () => void) => soundSwitch.subscribe(listener);
 const isOnNow = () => soundSwitch.isOn;
-const alwaysOffAtFirst = () => false;
+/** The server does not know who is coming. */
+const alwaysOnAtFirst = () => true;
 
-/** The sound of the map, which nobody hears until they ask for it. */
+/** The sound of the map: on until somebody says no. */
 export function SoundButton() {
   const { sound } = useSiteText().world;
-  const isOn = useSyncExternalStore(subscribe, isOnNow, alwaysOffAtFirst);
+  const isOn = useSyncExternalStore(subscribe, isOnNow, alwaysOnAtFirst);
   const label = isOn ? sound.off : sound.on;
   return (
     <button

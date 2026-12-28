@@ -51,6 +51,16 @@ describe('answers need something to stand on (AST-03)', () => {
     expect(groundedAnswer(draft({ text }), given)).toMatchObject({ text, citations: [] });
   });
 
+  it('lets her talk as a neighbour does, if she says nothing about him', () => {
+    const chat = {
+      about: 'chat' as const,
+      text: 'Sí, y con 90 escalones. De Fisterra para arriba, todo es viento.',
+    };
+    expect(groundedAnswer(draft(chat), given)).toMatchObject({ text: chat.text });
+    const aboutHim = draft({ about: 'chat', text: 'Sí, Borja está casado.' });
+    expect(groundedAnswer(aboutHim, given)).toBeNull();
+  });
+
   it('accepts a bare action, such as changing the theme', () => {
     const action = { type: 'set-theme', theme: 'dark' } as const;
     expect(groundedAnswer(draft({ action }), given)?.action).toEqual(action);

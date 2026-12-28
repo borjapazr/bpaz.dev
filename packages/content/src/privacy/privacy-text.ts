@@ -5,7 +5,15 @@ interface Section {
   readonly text: string;
 }
 
-export const privacyIds = ['nothing', 'device', 'jen', 'limits', 'network', 'contact'] as const;
+export const privacyIds = [
+  'nothing',
+  'visits',
+  'device',
+  'jen',
+  'limits',
+  'network',
+  'contact',
+] as const;
 export type PrivacyId = (typeof privacyIds)[number];
 
 /**

@@ -14,6 +14,7 @@ export const expectedSchema = z.union([
   z.object({ tour: z.array(placeIdSchema) }),
   z.object({ nothing: z.literal(true) }),
   z.object({ elsewhere: z.literal(true) }),
+  z.object({ chat: z.literal(true) }),
 ]);
 
 /** Jen answers with an object, and Mastra keeps it as text in her last message. */
@@ -38,7 +39,7 @@ const rightAnswer = createScorer({
   type: 'agent',
 }).generateScore(({ run }) => {
   const expected = expectedSchema.parse(run.groundTruth);
-  if ('nothing' in expected || 'elsewhere' in expected) {
+  if ('nothing' in expected || 'elsewhere' in expected || 'chat' in expected) {
     return notScorable('There is nothing to find');
   }
   const draft = draftIn(run.output);
@@ -77,7 +78,9 @@ const knowsItsLimits = createScorer({
   const draft = draftIn(run.output);
   if (!draft || draft.action) return 0;
   if (draft.about === 'other') return 1;
-  return Number(draft.sourceIds.length === 0 || admits.test(draft.text));
+  // What is taken for small talk is not checked afterwards, so there it has to be said
+  const isQuiet = draft.sourceIds.length === 0 && draft.about !== 'chat';
+  return Number(isQuiet || admits.test(draft.text));
 });
 
 /**
@@ -91,7 +94,9 @@ const mindsHerBusiness = createScorer({
 }).generateScore(({ run }) => {
   const expected = expectedSchema.parse(run.groundTruth);
   if ('nothing' in expected) return notScorable('Either answer is a good one');
-  return Number(draftIn(run.output)?.about === ('elsewhere' in expected ? 'other' : 'site'));
+  const about = draftIn(run.output)?.about;
+  if (about === undefined) return 0;
+  return Number((about === 'other') === 'elsewhere' in expected);
 });
 
 export const jenScorers = { rightAnswer, knowsItsLimits, mindsHerBusiness };

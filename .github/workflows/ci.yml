@@ -56,13 +56,10 @@ jobs:
           path: apps/web/playwright-report
           retention-days: 7
 
-  images:
-    name: Image (${{ matrix.target }})
+  image:
+    name: Image
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      matrix:
-        target: [web, assistant]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -71,20 +68,22 @@ jobs:
         with:
           context: .
           file: infra/Dockerfile
-          target: ${{ matrix.target }}
           load: true
-          tags: bpaz-${{ matrix.target }}
+          tags: bpaz
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: It starts and says it is healthy
-        env:
-          IMAGE: bpaz-${{ matrix.target }}
+      - name: It starts with no variables, and both the website and Jen answer
         run: |
-          docker run --detach --name app --read-only --tmpfs /tmp --tmpfs /data:uid=65532 --cap-drop ALL "$IMAGE"
+          docker run --detach --name app --read-only --tmpfs /tmp --tmpfs /data:uid=65532 --cap-drop ALL --publish 3000:3000 bpaz
           for _ in $(seq 30); do
             state=$(docker inspect --format '{{.State.Health.Status}}' app)
-            [ "$state" = healthy ] && exit 0
+            [ "$state" = healthy ] && break
             sleep 2
           done
           docker logs app
-          exit 1
+          curl --fail --silent --show-error --output /dev/null http://localhost:3000/es
+          curl --fail --silent --show-error http://localhost:3000/api/health
+          curl --fail --silent --show-error http://localhost:3000/api/ask \
+            --header 'content-type: application/json' --data '{"question":"Where does Borja work?","locale":"en"}'
+          docker stop app
+          [ "$(docker inspect --format '{{.State.ExitCode}}' app)" = 0 ]

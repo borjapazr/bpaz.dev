@@ -120,7 +120,7 @@ With the map almost finished, it was time to show it. The way big video games do
 
 It was filmed on the website itself. A program plays the part of the film set: it stops the clock of the page, sets up a camera with its lens and its pulse, and takes the frames one by one. Each frame blends twelve instants, so that movement looks as it does in the cinema. The script is a TypeScript file with thirty shots, and it is edited by **Bloodshot**, a video studio that is driven by code.
 
-The music was composed by a model from ElevenLabs, out of a score written in words: sound far away here, everybody in here, let it breathe here. It played well and came in late. The band arrived at second 8 and the blow of the film is at six and a half, so another program finds the bars, cuts them and puts them where everything falls into place.
+The music was composed by a model from ElevenLabs, out of a score written in words: sound far away here, everybody in here, let it breathe here. It played well, but over a minute it got lost and came in whenever it liked. So it plays twenty-two seconds, a verse and a chorus, and another program cuts them by bars and places them so that each blow falls on its shot.
 
 The sounds of the map come from the same house: the sea, the gulls, the bagpipe and the welding. They were ordered one by one, each with its length and its volume.
 

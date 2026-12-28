@@ -117,8 +117,9 @@ export function eventStream(events: AsyncIterable<Event>): Response {
   return new Response(ReadableStream.from(lines()), {
     headers: {
       'content-type': 'text/event-stream; charset=utf-8',
-      'cache-control': 'no-store',
-      // Without it a proxy could keep the words until the end
+      // Her words go one by one, and whoever is in the middle has to let them go as they come: with nothing kept,
+      // nothing packed and no waiting until the end
+      'cache-control': 'no-store, no-transform',
       'x-accel-buffering': 'no',
     },
   });

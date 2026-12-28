@@ -16,6 +16,7 @@
     "dev:claude": "turbo run @bpaz/web#dev @bpaz/assistant#dev:claude",
     "build": "turbo run build",
     "start": "turbo run start",
+    "preview:phone": "node tools/preview/serve.ts",
     "studio": "turbo run studio",
     "evals": "turbo run evals",
     "check": "turbo run format:check lint lint:infra typecheck boundaries unused test guard",

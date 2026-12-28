@@ -238,6 +238,8 @@ export function WorldPage({
         onState: (next) => {
           setState(next);
           if (next === 'failed') onBuilt();
+          // Not before: on a slow network it would take its turn from the map
+          if (next === 'complete' && soundSwitch.isOn) world.current?.listen(true);
           // While they build, the drawing is still behind
           stageCover.set(isThere && (next === 'ready' || next === 'complete'));
         },
@@ -259,7 +261,6 @@ export function WorldPage({
             },
       });
       if (card.current) world.current.cover(coverOf(card.current));
-      if (soundSwitch.isOn) world.current.listen(true);
     }
     void enter();
     return () => {

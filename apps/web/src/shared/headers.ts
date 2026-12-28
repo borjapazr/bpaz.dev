@@ -2,11 +2,13 @@
  * Only this site can run code here, send data from here or put itself inside a frame.
  *
  * `unsafe-inline`: pages are files made beforehand, so their small scripts cannot carry a nonce.
+ * The one of Cloudflare counts visits. Cloudflare puts it in the pages by itself, only on bpaz.dev, and it sends
+ * what it counts to this same address: `connect-src` does not need anybody else.
  * `wasm-unsafe-eval` and `blob:`: the decoder of the pieces of the world.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "connect-src 'self' data: blob:",

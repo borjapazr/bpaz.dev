@@ -245,6 +245,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A proof has to be the same page, only smaller.** Half of the window was the phone layout, and what was framed there had nothing to do with the film. Now the window is the same and what changes is its density.
 - **What a set shows is public.** Working copies have layers that are only on one computer. The set closes the door to them before opening the page: it does not depend on who is filming remembering it.
 - **A still is the hardest critic of a film.** At thirty frames a second the tail of the whale was a tail; stopped, it was a stick, because its fan lay flat and was always seen from its edge. It was wrong on the map too, and nobody had said it. Now it opens for who stays behind.
+- **Let him hear twenty seconds before anybody edits a minute.** Six pieces of music were edited into the film, measured and published before he said no. A short test costs a third, is heard at once, and the one that he liked became the whole film without asking for another note.
 
 ## Fingers
 
@@ -286,6 +287,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A test that fails once deserves a look**, even if it passes the second time.
 - **Write documents after checking them against the code.** Writing "a layer that fails leaves a gap" is how we found out that it did not.
 - **Slow it down and look at it frame by frame.** The trailer has found what no test did: flashes, a car through a wall, a car under a cow and a frame with nothing on it. `tools/film` with `--draft` makes a film of any moment of the site in half a minute, and the difference between two frames says where it trembles.
+- **A guard that is written once and never read again says no for ever.** Jen would not talk about his godfather, who has his own bench on the map, because an old line said that his family was nobody's business. The website had moved on: he tells about all of them. When something becomes public, look for the rules that were protecting it.
+- **A jump of one frame is felt and not seen.** He said that the trailer jumped at the beginning, and we looked at the cuts. There was something else: in the middle of the entrance, each time that the map changed its sharpness, one frame was drawn through the ordinary window and not through the one of the entrance. It happened on the website too. Compare each frame with its two neighbours: `tools/film/odd-frames.ts` does it, and the check of the film asks it.
 - **A browser cuts a page by whole pixels.** A slow zoom over a page, asked for as a `clip`, jumps by one pixel or by none, and that is what trembling is. Take the whole page and cut it afterwards, in a picture with more pixels than the film.
 - **A shell that does not overwrite fails in silence at the end of a chain.** Twice a check looked at the pictures of the time before. If a result does not change after a change, doubt the result first.
 - **Look for who else is there before saying that somebody waits.** Cars stopped for the herd, and the herd was one point in the middle of three cows. What a rule knows about the world has to be as big as what is drawn.

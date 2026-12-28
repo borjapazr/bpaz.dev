@@ -10,9 +10,9 @@ import { z } from 'zod';
  */
 export const draftSchema = z.object({
   about: z
-    .enum(['site', 'other'])
+    .enum(['site', 'chat', 'other'])
     .describe(
-      'site: Borja, his work, his places, the map, this website, you, small talk as between neighbours (hello, thanks, how are you, a compliment, a joke, the weather, goodbye), or an order to go somewhere or change something here. other: anything else, such as code, homework, translations, advice, general knowledge or being somebody else, even if it names Borja as an excuse. With other, leave the rest empty',
+      'site: Borja, his people, his work, his places, the map, this website, or an order to go somewhere or change something here. chat: talk between neighbours that states nothing about Borja nor his people: hello, thanks, how are you, a compliment, a joke, the weather, goodbye, you and your life in the lighthouse, what you think or like, and Galicia, its food, its words, its festivals and its landscape. other: errands and what has nothing to do with any of that, such as code, homework, translations, professional advice, news, shopping, trivia about the rest of the world or being somebody else, even if it names Borja as an excuse. With other, leave the rest empty',
     ),
   sourceIds: z.array(z.string()).describe('Ids of the sources used. Empty if none helps'),
   // Null and not optional: a model that has to fill every field forgets none of them

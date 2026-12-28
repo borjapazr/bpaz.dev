@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # check=error=true
 
-# Two images from one file: `--target web` and `--target assistant`
+# One image with everything: the website, Jen and a door for both. See docs/contributing/deployment.md
 
 # --- Everything needed to build ---------------------------------------------------------------
-FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
+FROM --platform=$BUILDPLATFORM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 DO_NOT_TRACK=1 TURBO_TELEMETRY_DISABLED=1
 WORKDIR /repo
 # Since Node 25, Corepack does not come with Node. It reads the version of pnpm from package.json.
@@ -25,24 +25,16 @@ LABEL org.opencontainers.image.source="https://github.com/borjapazr/bpaz.dev" \
 ENV NODE_ENV=production
 WORKDIR /app
 
-# --- The website ------------------------------------------------------------------------------
-FROM runtime AS web
-LABEL org.opencontainers.image.description="bpaz.dev, the website"
-ENV PORT=3000
-COPY --from=build /repo/apps/web/.output ./
-EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --start-interval=1s \
-  CMD ["/nodejs/bin/node", "-e", "fetch('http://localhost:3000/es').then(({ ok }) => process.exit(ok ? 0 : 1), () => process.exit(1))"]
-CMD ["server/index.mjs"]
-
-# --- The assistant ----------------------------------------------------------------------------
-FROM runtime AS assistant
-LABEL org.opencontainers.image.description="Jen, the assistant of bpaz.dev"
-ENV PORT=3001 DATABASE_FILE=/data/assistant.sqlite
-COPY --from=build /repo/apps/assistant/dist ./
+LABEL org.opencontainers.image.title="bpaz.dev" \
+      org.opencontainers.image.description="The site of Borja Paz: a website that turns into Galicia, and Jen"
+ENV PORT=3000 DATABASE_FILE=/data/assistant.sqlite SOUNDS=/sounds
+COPY --from=build /repo/apps/web/.output ./web
+COPY --from=build /repo/apps/assistant/dist ./assistant
+COPY infra/start.mjs ./
 COPY --from=build --chown=nonroot:nonroot /data /data
 VOLUME /data
-EXPOSE 3001
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --start-interval=1s \
-  CMD ["/nodejs/bin/node", "-e", "fetch('http://localhost:3001/api/health').then(({ ok }) => process.exit(ok ? 0 : 1), () => process.exit(1))"]
-CMD ["main.mjs"]
+EXPOSE 3000
+# Both have to answer
+HEALTHCHECK --interval=30s --timeout=4s --start-period=10s --start-interval=1s \
+  CMD ["/nodejs/bin/node", "-e", "const at = 'http://localhost:' + process.env.PORT; Promise.all(['/es', '/api/health'].map((path) => fetch(at + path))).then((all) => process.exit(all.every(({ ok }) => ok) ? 0 : 1), () => process.exit(1))"]
+CMD ["start.mjs"]

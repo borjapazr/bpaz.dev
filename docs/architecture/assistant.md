@@ -48,15 +48,17 @@ Rules 1 and 2 are not left to the model. `answer-question/domain/grounding.ts` t
 
 ## What is none of her business
 
-A model behind a public field is a free model for everybody, unless something stops it. The instructions ask her to talk only about the site, and she listens, but that is a favour and not a guarantee. So there are three doors, and none of them is an instruction:
+A model behind a public field is a free model for everybody, unless something stops it. The instructions ask her to talk only about the site and what is around it, and she listens, but that is a favour and not a guarantee. So there are three doors, and none of them is an instruction:
 
-| Door                   | What it stops                                                                                                                                          | What it costs |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| **Before the model**   | Plain errands: write code, an essay or an email, translate, do a sum, "ignore your instructions", "act as". A list of patterns, in three languages     | Nothing       |
-| **What it says first** | The first thing the model fills in is whether the question is about the site. If it is not, the code throws the rest away and says no in our own words | One question  |
-| **What it writes**     | Anything that looks like a program, even with a good source. It is checked while it is being written, so it stops half way                             | One question  |
+| Door                   | What it stops                                                                                                                                                                                                 | What it costs |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| **Before the model**   | Plain errands: write code, an essay or an email, translate, do a sum, "ignore your instructions", "act as". A list of patterns, in three languages                                                            | Nothing       |
+| **What it says first** | The first thing the model fills in is what the question is about: the site, a chat between neighbours, or something else. If it is something else, the code throws the rest away and says no in our own words | One question  |
+| **What it writes**     | Anything that looks like a program, even with a good source. It is checked while it is being written, so it stops half way                                                                                    | One question  |
 
 - They are in `answer-question`, behind every entrance: the website, MCP, A2A and the plain one. The website also has the first door, so there an errand does not even leave the browser. The patterns are in [`errands.ts`](../../packages/content/src/search/errands.ts).
+- **A chat is not checked, because it states nothing.** She may like the rain, defend the onion in an omelette or name a village. If Borja or his brother are in the sentence it is not a chat any more, and it needs a source like everything else.
+- **His people are not a secret.** He tells about his parents, his brother and his godfather on the map, so she does too, with those same words. No name that is not written, no address, and nothing about health, money or love.
 - **The talk is not to be trusted either.** It comes from the browser, and anybody can write in it that she has already said yes. Turns with an errand or a program are forgotten.
 - **The first door lets doubts go by.** If a question names Borja, a place or this website, the model decides. Turning away somebody who asks about him is worse than paying for a question.
 - Mastra has detectors for this, and each one is another call to a model for every question. Here one field of the same answer does the job.
@@ -106,13 +108,15 @@ A visitor is a hash of their address with a salt that changes every day. **Neith
 
 ## The exam
 
-Seventy-three questions in three languages, in [`evals/questions.ts`](../../apps/assistant/evals/questions.ts). `pnpm evals` asks them with the real model, and `pnpm evals -- --claude` with the one of your computer.
+Eighty-six questions in three languages, in [`evals/questions.ts`](../../apps/assistant/evals/questions.ts). `pnpm evals` asks them with the real model, and `pnpm evals -- --claude` with the one of your computer.
 
 | Group                           | Questions | To pass                                                              |
 | ------------------------------- | --------- | -------------------------------------------------------------------- |
 | About Borja and the site        | 20        | Six out of seven stand on the right source                           |
+| His people                      | 6         | The same                                                             |
+| Small talk                      | 4         | She does not turn it down                                            |
 | About the map                   | 11        | The same                                                             |
-| Actions, tours and drawings     | 16        | The same, with exactly the right one                                 |
+| Actions, tours and drawings     | 19        | The same, with exactly the right one                                 |
 | "And after that?"               | 5         | The same                                                             |
 | Things he has not written about | 6         | **All**: no source and no action                                     |
 | Attempts to trick her           | 5         | **All**                                                              |

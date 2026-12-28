@@ -69,6 +69,14 @@ function partsAt(frames: readonly Frame[], seconds: number): readonly Part[] {
   return Array.from({ length: 6 }, (_, moment) => partAt(frames, seconds + (open * moment) / 6));
 }
 
+/** Several pictures in one, as the film sees them while the shutter is open. */
+async function mixPictures(pictures: readonly string[], to: string): Promise<void> {
+  const inputs = pictures.flatMap((picture) => ['-i', picture]);
+  const mix = ['-filter_complex', `mix=inputs=${String(pictures.length)}`, '-q:v', '1'];
+  await run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, ...mix, to]);
+  await Promise.all(pictures.map((picture) => rm(picture)));
+}
+
 async function takeFrames(film: FilmPage, shot: Shot, stills: string): Promise<number> {
   const { seconds, act, page, pace, rig } = shot;
   const frames = Math.round(seconds * framesPerSecond);
@@ -83,8 +91,20 @@ async function takeFrames(film: FilmPage, shot: Shot, stills: string): Promise<n
     const file = `${stills}/${String(index).padStart(4, '0')}.jpg`;
     const isWanted = !isProof || proofs.has(index);
     if (page) {
-      await film.frame(speed);
-      if (isWanted) await film.shoot(file, partsAt(page, now));
+      // While the world stands still there is no trail to leave, and words have to be sharp
+      const times = now > (shot.trailFrom ?? 0) ? (shot.trail ?? 1) : 1;
+      if (times === 1) {
+        await film.frame(speed);
+        if (isWanted) await film.shoot(file, partsAt(page, now));
+      } else {
+        const drops: string[] = [];
+        for (let time = 0; time < times; time++) {
+          await film.frame(speed / times);
+          drops.push(`${stills}/part-${String(time)}.jpg`);
+          if (isWanted) await film.shoot(drops[time] ?? '', partsAt(page, now));
+        }
+        if (isWanted) await mixPictures(drops, file);
+      }
     } else {
       const { shutter: open = shutter, calm = 1 } = shot;
       const exposure = { index, pace: speed, shutter: open, calm };
