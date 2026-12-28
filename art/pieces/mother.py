@@ -14,7 +14,7 @@ import numpy as np
 
 sys.path.append(str(Path(__file__).parents[1]))
 from lib.garments import blouse, cuffed, sleeve_to
-from lib.heads import head
+from lib.heads import Head, head
 from lib.looks import CUSTOMER, MOTHER
 from lib.piece import export, finish, new_scene, together
 from lib.solid import Points, capsule, ellipsoid, join, to_mesh
@@ -162,6 +162,7 @@ if __name__ == "__main__":
         "mother",
         [
             head(MOTHER),
+            Head(MOTHER).glasses(),
             together("move_shirt", (0, 0, 0), blouse(LINEN, LINEN_SHADE, MOTHER.skin)),
             together("move_body", (0, 0, 0), slim(TROUSERS, SHOE)),
             *arms(MOTHER.skin),

@@ -433,13 +433,19 @@ class Head:
             a, b, c = reach(self.face, (x, -0.2, z), (0, 1, 0))
             line.append((a, b - 0.0012, c))
         parts.append(thread("mouth", line, 0.0011, ink("#4a231c"), self._count(110)))
-        if look.glasses:
-            parts += self._glasses()
         for part in parts:
             self._shaped(part)
         whole = together("move_head", NECK, parts)
         whole.data.validate()
         return whole
+
+
+    def glasses(self) -> bpy.types.Object:
+        """On their own: they are so thin that whatever makes a head light would break them."""
+        parts = self._glasses()
+        for part in parts:
+            self._shaped(part)
+        return together("move_glasses", NECK, parts)
 
 
 def head(look: Look) -> bpy.types.Object:

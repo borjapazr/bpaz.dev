@@ -47,10 +47,10 @@ const looking: Pose = {
   yaw: 0.05,
   pitch: -0.08,
 };
-/** Her arms crossed, as whoever waits at their own door. */
+/** One hand over the other in front of her, as whoever waits at their own door. Both have to be seen. */
 const waiting: Pose = {
-  left: [0.02, 0.52, 1.36, 1.15],
-  right: [0.04, 0.42, 1.42, 1.18],
+  left: [0.3, 0.3, 1.12, 0.86],
+  right: [0.3, 0.36, 1.2, 0.86],
   crouch: 0,
   lean: 0,
   yaw: 0,

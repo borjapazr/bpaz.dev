@@ -36,6 +36,8 @@ export const whoCutsHair: AtTheDoor<Scene> = {
     sitting.scale.setScalar(hairdresserTall);
     parts.parent?.add(sitting);
     const walker = createWorker(parts, hairdresserTall);
+    const glasses = parts.getObjectByName('move_glasses');
+    if (glasses) walker.figure.head.attach(glasses);
     const comb = walker.hold('move_comb', 'left');
     const scissors = walker.hold('move_scissors', 'right');
     scissors?.rotation.set(Math.PI * 0.86, 0, 0);

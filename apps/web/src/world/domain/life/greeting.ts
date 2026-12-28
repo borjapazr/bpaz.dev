@@ -46,7 +46,8 @@ const between = 13;
  */
 export function handUp(secondsNear: number): number {
   const since = secondsNear - afterArriving;
-  if (since < 0) return 0;
+  // Nobody has come yet, and nobody ever: from infinity comes an arm that is nowhere
+  if (since < 0 || !Number.isFinite(since)) return 0;
   const seconds = since % between;
   return soft(seconds, 0, 0.55) * (1 - soft(seconds, greetingLasts - 0.7, greetingLasts));
 }

@@ -26,6 +26,19 @@ describe('who has the hairdresser’s', () => {
     expect(Math.max(...away)).toBeLessThan(0.9);
   });
 
+  it.each(['cuts', 'waits'] as const)(
+    'always has both arms somewhere, with nobody there: %s',
+    (shift) => {
+      for (const second of seconds) {
+        const her = hairdresserAt(shift, second);
+        if (!her) throw new Error('She is not there');
+        const visitor = { glance: { yaw: 0, pitch: 0 }, away: 99, sinceTouched: Infinity };
+        const { left, right } = welcomes(her, visitor, second).pose;
+        expect([...left, ...right].every(Number.isFinite)).toBe(true);
+      }
+    },
+  );
+
   it('puts the scissors away to say hello', () => {
     const her = hairdresserAt('cuts', 3);
     if (!her) throw new Error('She is not there');
