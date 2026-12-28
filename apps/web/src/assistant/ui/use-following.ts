@@ -46,8 +46,13 @@ export function useFollowing(
     const onWheel = ({ deltaY }: WheelEvent) => {
       if (deltaY < 0) letGo();
     };
+    // With a finger, a wheel, the bar or a key: here nobody but them goes up
+    let [height, top] = [seen.scrollHeight, seen.scrollTop];
     const onScroll = () => {
+      const isShorter = seen.scrollHeight < height;
+      if (seen.scrollTop < top - 1 && !isShorter) letGo();
       if (left() < near) isFollowing.current = true;
+      [height, top] = [seen.scrollHeight, seen.scrollTop];
     };
     const grows = new ResizeObserver(follow);
     grows.observe(written);

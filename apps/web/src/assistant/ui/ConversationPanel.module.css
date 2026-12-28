@@ -132,6 +132,11 @@
   margin: 0;
 }
 
+/* Before the first word there is already a line, or the sheet would shrink and grow again */
+.said p:empty::before {
+  content: '\200b';
+}
+
 .said[data-from='visitor'] {
   align-self: flex-end;
   max-width: 85%;
