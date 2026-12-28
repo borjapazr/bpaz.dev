@@ -1,7 +1,7 @@
 name: Watch
 
-# What changes although nobody touches anything here. Every Monday: the browser that people will have in a month, the
-# links of the site and, once it is on the air, the site itself
+# What changes although nobody touches anything here. Every Monday: the browser that people will have in a month, a
+# Mac with its graphics card, the links of the site and, once it is on the air, the site itself
 on:
   schedule:
     - cron: '17 6 * * 1'
@@ -28,6 +28,26 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-next-browser
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  # The nearest thing to an iPhone: its engine, and a graphics card that is a relative of its own. There are days with no
+  # Mac free, and GitHub gives up after a quarter of an hour: that is why no pull request waits for this one
+  mac:
+    name: iPhone, on a Mac
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: $/.github/actions/setup
+      - run: pnpm exec playwright install webkit
+      - run: pnpm build
+      - run: pnpm --filter @bpaz/web exec playwright test --project iphone
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-mac
           path: apps/web/playwright-report
           retention-days: 7
 

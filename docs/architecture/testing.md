@@ -2,24 +2,36 @@
 
 ## What each check is for
 
-| Check           | Tool                                             | Runs                                       | Stops                                                                  |
-| --------------- | ------------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------- |
-| Private data    | `tools/guard`                                    | Every commit, CI                           | Keys, private addresses, folders of a computer                         |
-| Format and lint | oxfmt, oxlint with type rules                    | Every commit, over what changed; CI        | Forgotten promises, `any`, hooks used badly, accessibility slips       |
-| Types           | TypeScript                                       | Push, CI                                   | A missing translation, a place without a position                      |
-| Rules           | Vitest                                           | Push, CI                                   | Broken search, camera, limits, answers without a source, a heavy world |
-| Borders         | dependency-cruiser                               | Push, CI                                   | A slice that imports another, a `domain` that touches the outside      |
-| Unused code     | knip                                             | CI                                         | Files and packages nobody uses                                         |
-| Infrastructure  | actionlint, zizmor, hadolint, shellcheck, lychee | Commit of any of it, CI                    | Unsafe workflows, bad images, broken links                             |
-| Agents          | `tools/agents`                                   | CI for skills, `pnpm agents:check` for MCP | A skill that no agent can find, a server that does not answer          |
-| Journeys        | Playwright                                       | CI, and by hand with `test:e2e`            | See below                                                              |
-| Images          | Docker                                           | CI                                         | A server that does not start, or needs more permissions than it has    |
+| Check           | Tool                                             | Runs                                       | Stops                                                                         |
+| --------------- | ------------------------------------------------ | ------------------------------------------ | ----------------------------------------------------------------------------- |
+| Private data    | `tools/guard`                                    | Every commit, CI                           | Keys, private addresses, folders of a computer                                |
+| Format and lint | oxfmt, oxlint with type rules                    | Every commit, over what changed; CI        | Forgotten promises, `any`, hooks used badly, accessibility slips              |
+| Types           | TypeScript                                       | Push, CI                                   | A missing translation, a place without a position                             |
+| Rules           | Vitest                                           | Push, CI                                   | Broken search, camera, limits, answers without a source, a heavy world        |
+| Borders         | dependency-cruiser                               | Push, CI                                   | A slice that imports another, a `domain` that touches the outside             |
+| Unused code     | knip                                             | CI                                         | Files and packages nobody uses                                                |
+| Infrastructure  | actionlint, zizmor, hadolint, shellcheck, lychee | Commit of any of it, CI                    | Unsafe workflows, bad images, broken links                                    |
+| Agents          | `tools/agents`                                   | CI for skills, `pnpm agents:check` for MCP | A skill that no agent can find, a server that does not answer                 |
+| Journeys        | Playwright                                       | CI, and by hand with `test:e2e`            | See [the journeys](#journeys) and [the rough weather](#rough-weather)         |
+| Image           | Docker and Playwright                            | CI                                         | A server that does not start, or an image that is not the site that was tried |
 
 Everything but the last two is `pnpm check`. Turborepo runs it in parallel and remembers what has not changed: two seconds the first time, a fifth of a second the next.
 
 ## Journeys
 
-On a computer, on a phone and in the engine of Safari:
+In seven browsers and devices, each one on its own machine of GitHub:
+
+| Project    | What it is                     | Why                                                                           |
+| ---------- | ------------------------------ | ----------------------------------------------------------------------------- |
+| `computer` | Chromium of the tests, 1280 px | The fastest one to say that something is wrong                                |
+| `phone`    | The same, as a Pixel 7         | Fingers, a small screen and a sheet that comes from below                     |
+| `chrome`   | **The Chrome of everybody**    | It is some versions behind, and with it the page once was blank               |
+| `safari`   | WebKit, on a computer          | Another engine                                                                |
+| `iphone`   | WebKit, as an iPhone 15        | Most visitors come with one. On Mondays also on a Mac, with its graphics card |
+| `tablet`   | WebKit as an iPad lying down   | Fingers and a wide screen at once                                             |
+| `firefox`  | Firefox                        | The third engine                                                              |
+
+`pnpm --filter @bpaz/web exec playwright test --project iphone` runs one of them. All of them at once on one computer take an hour: without a graphics card each map needs several cores for itself.
 
 - WCAG 2.2 AA with axe, on four kinds of page
 - No sideways scroll
@@ -34,6 +46,27 @@ On a computer, on a phone and in the engine of Safari:
 - Pages come from files, pieces travel compressed, nobody else can run code here
 
 The name of each test ends with the id of its requirement when it has one.
+
+## Rough weather
+
+[`rough-weather.spec.ts`](../../apps/web/e2e/rough-weather.spec.ts) is what goes wrong in the hands of people:
+
+| What happens                                                | What has to happen                                                                |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| A shader that this browser does not understand              | The test says which one. In production nobody would: the sky would be black       |
+| No graphics card, or no WebGL                               | Every place is there, in words                                                    |
+| **A phone takes the card back** to give it to somebody else | The map comes back alone                                                          |
+| A town never arrives                                        | There is a gap, and the map ends                                                  |
+| The network goes away in the middle                         | What is there stays there, and Jen still finds things                             |
+| 3G, and the network of a lift                               | One can read before anything else arrives, and the map opens with what there is   |
+| A processor six times slower                                | It answers                                                                        |
+| A browser with half of a new thing, or with one that fails  | The page is the same as always, or says that something has failed, with a way out |
+
+The slow network and the slow processor are only for Chrome, which is the one that can pretend to be so.
+
+## Every Monday
+
+[`watch.yml`](../../.github/workflows/watch.yml) looks at what changes although nobody touches anything here: the Chrome that people will have in a month, the iPhone on a Mac with a graphics card, the links of the articles and, from the day when the variable `SITE` of the repository says `https://bpaz.dev`, the site on the air.
 
 ## World sweeps
 

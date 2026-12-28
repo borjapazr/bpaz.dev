@@ -29,7 +29,7 @@ jobs:
 
   browser:
     name: Browser (${{ matrix.project }})
-    runs-on: ${{ matrix.system || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -40,8 +40,7 @@ jobs:
           - { project: computer, engine: chromium }
           - { project: phone, engine: chromium }
           - { project: safari, engine: webkit }
-          # On a Mac, with a graphics card that is a relative of the one of a phone
-          - { project: iphone, engine: webkit, system: macos-15 }
+          - { project: iphone, engine: webkit }
           - { project: tablet, engine: webkit }
           - { project: firefox, engine: firefox }
           # The Chrome of everybody, which is behind the one of the tests. It is already on the machine

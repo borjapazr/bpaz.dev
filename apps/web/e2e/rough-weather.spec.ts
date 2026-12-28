@@ -184,7 +184,7 @@ test.describe('on a slow network and a weak computer', () => {
 });
 
 test.describe('something that nobody has seen yet', () => {
-  test('an error of the page is told, with a way out', async ({ page }) => {
+  test('an error of the page is told, with a way out (DEV-04)', async ({ page }) => {
     // A browser that says that it has something, and does not
     await page.addInitScript(() => {
       Object.defineProperty(window, 'toolManager', {

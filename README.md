@@ -124,7 +124,7 @@ curl https://bpaz.dev
 You only need [mise](https://mise.jdx.dev). It brings everything else, in the exact version.
 
 ```sh
-git clone https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev
+git clone --filter=blob:none https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev     # without the old films
 mise trust && mise run setup
 mise exec -- pnpm dev     # website on :3000, assistant on :3001
 ```
@@ -132,7 +132,7 @@ mise exec -- pnpm dev     # website on :3000, assistant on :3001
 | Command         | Does                                                                |
 | --------------- | ------------------------------------------------------------------- |
 | `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds |
-| `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
+| `pnpm test:e2e` | Journeys in seven browsers and devices, also with a bad network     |
 | `pnpm build`    | Every page, the feeds and the server                                |
 | `pnpm release`  | A new version, with its number, its news and its image              |
 
@@ -184,7 +184,7 @@ art/                 pieces · textures · world · lib             (Blender, in
 docker run --publish 3000:3000 ghcr.io/borjapazr/bpaz.dev
 ```
 
-**Nobody writes a version by hand.** `pnpm release` asks [semantic-release](https://semantic-release.org) to read the commits, choose the number and write [what is new](https://github.com/borjapazr/bpaz.dev/releases). Then the image is built for Intel and ARM and left in the registry of GitHub. With a Caddy on a small server, and **Cloudflare in front, on its free plan and with no keys**:
+**Nobody writes a version by hand.** `pnpm release` asks [semantic-release](https://semantic-release.org) to read the commits, choose the number and write [what is new](https://github.com/borjapazr/bpaz.dev/releases). The image is the one that CI left in the registry of GitHub for that commit, for Intel and ARM, after going through it with a browser. With a Caddy on a small server, and **Cloudflare in front, on its free plan and with no keys**:
 
 - The domain proxied, SSL in **Full (strict)** and the times of the cache as the site says them (_Respect Existing Headers_).
 - **Web Analytics** on, with the visits from Europe. No cookies, and Cloudflare writes it in the pages by itself.

@@ -45,7 +45,7 @@ That is why the repository is full of things that are not code:
 - **A notebook of lessons.** Each mistake that teaches something is written down in the same change that fixes it. There are more than two hundred, and it is one of the first things the agent reads when it arrives.
 - **Small changes.** Almost a hundred, one after another, each with its explanation.
 
-And since a machine does the writing, other machines keep watch. There are more than a thousand tests. There are rules for format, for types and for the borders between modules. A guard looks for private data before every change, because the repository is public. At the end, a real browser goes round the site as a visitor would: on a computer, on a phone and with the engine of Safari.
+And since a machine does the writing, other machines keep watch. There are more than a thousand tests. There are rules for format, for types and for the borders between modules. A guard looks for private data before every change, because the repository is public. At the end, a real browser goes round the site as a visitor would: in seven different browsers and devices, and also with a bad signal.
 
 ## The repository from inside
 
@@ -138,6 +138,7 @@ A selection. The whole notebook is in the repository.
 - **The Nautilus hardly ever came up.** It shared its route with a trawler, and a simulation said that it found room 4% of the time.
 - **One test was testing nothing.** It watched the borders between modules and was always green, because what it looked for did not exist. Since then, every new guard has to bite once before anybody trusts it.
 - **A car parked under a cow.** Cars did stop for the herd, but they only knew about the one in the middle. It showed in the trailer, and now they know all three.
+- **With the newest browser, the site came out blank.** We asked it for something that the papers said it had, and it did not. The tests used another version. Now they also go through the browser that everybody has.
 
 <figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="A giant red octopus comes out of the sea in front of the lighthouse" width="1400" height="788" loading="lazy" decoding="async"><figcaption>One of the secrets of the map. If the sea boils in front of the lighthouse, it is not the water.</figcaption></figure>
 

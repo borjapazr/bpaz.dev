@@ -2,11 +2,15 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openJen } from './ask-jen.ts';
 
-/** A little at a time, as people read. */
+/** A little at a time, as people read. Without a wheel: the browser of an iPhone has none. */
 async function readUntil(page: Page, stage: string): Promise<Locator> {
   const lit = page.locator('[data-lit]').filter({ hasText: stage });
   await expect(async () => {
-    if ((await lit.count()) === 0) await page.mouse.wheel(0, 40);
+    if ((await lit.count()) === 0) {
+      await page.evaluate(() => {
+        scrollBy(0, 40);
+      });
+    }
     await expect(lit).toBeAttached({ timeout: 100 });
   }).toPass({ intervals: [60], timeout: 20_000 });
   return lit;
