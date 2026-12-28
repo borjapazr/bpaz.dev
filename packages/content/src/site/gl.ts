@@ -112,9 +112,9 @@ export const site: SiteText = {
     askJenText: [
       'Jen é unha pega. As pegas gardan todo o que brilla, e esta ademais leu todo o que escribín: dislle o que buscas e tráecho no peteiro.',
       'E se algo non o sabe, dío, que non é pouco para un asistente.',
+      'Tamén lle podes preguntar sen vir ata aquí: desde o teu propio asistente, desde o teu navegador ou desde un programa.',
     ],
     climb: 'Subir ao faro',
-    bringYours: 'Prefires preguntarlle desde o teu asistente, o teu navegador ou un programa?',
   },
   trailer: {
     title: 'O tráiler',
@@ -554,7 +554,7 @@ export const site: SiteText = {
     startOver: 'Comezar de novo',
     close: 'Pechar',
     keepsNothing: 'Non gardo nada do que me escribes.',
-    bringYours: 'Tes o teu propio asistente? Traeo.',
+    bringYours: 'Tes o teu propio asistente? Conéctao.',
   },
   notFound: {
     title: 'Aquí non hai nada',
@@ -575,6 +575,6 @@ export const site: SiteText = {
     map: 'O mapa debúxase con datos de',
   },
   making: 'Como está feita esta web',
-  connect: 'Trae o teu asistente',
+  connect: 'Conecta o teu asistente',
   privacy: 'Privacidade',
 };

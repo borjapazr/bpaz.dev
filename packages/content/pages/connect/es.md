@@ -1,5 +1,5 @@
 ---
-title: Trae a tu asistente
+title: Conecta tu asistente
 summary: Esta web también se deja usar por máquinas. Tu asistente, tu lector de noticias o tu programa pueden entrar, buscar y preguntarle a Jen. Sin clave y sin registro.
 ---
 

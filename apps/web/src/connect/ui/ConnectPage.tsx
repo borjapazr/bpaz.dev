@@ -8,8 +8,8 @@ export function ConnectPage() {
   const { onThisPage } = useSiteText();
   const { title, summary, headings, html } = connectPages[useLocale()];
   return (
-    <ReadingPage isWide view="land" title={onThisPage} headings={headings}>
-      <article data-spot="antenna">
+    <ReadingPage view="land" parts={{ title: onThisPage, headings: headings }}>
+      <article data-column data-spot="antenna">
         <h1>{title}</h1>
         <p className="lead">{summary}</p>
         <ReadingText html={html} />

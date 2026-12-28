@@ -102,13 +102,10 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
           <BrushLink to="/$locale/world/{-$place}" params={{ locale, place: 'lighthouse' }}>
             {home.climb}
           </BrushLink>
-        </div>
-        <p>
-          {home.bringYours}{' '}
-          <Link to="/$locale/connect" params={{ locale }}>
+          <Link to="/$locale/connect" params={{ locale }} className={styles['read']}>
             {connect}
           </Link>
-        </p>
+        </div>
         <div className={styles['view']} data-window />
       </section>
     </>

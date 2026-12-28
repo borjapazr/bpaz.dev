@@ -1,5 +1,5 @@
 ---
-title: Trae o teu asistente
+title: Conecta o teu asistente
 summary: Esta web tamén se deixa usar por máquinas. O teu asistente, o teu lector de novas ou o teu programa poden entrar, buscar e preguntarlle a Jen. Sen clave e sen rexistro.
 ---
 

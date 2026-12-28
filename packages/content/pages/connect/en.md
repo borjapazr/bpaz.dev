@@ -1,5 +1,5 @@
 ---
-title: Bring your assistant
+title: Connect your assistant
 summary: Machines may use this site too. Your assistant, your news reader or your program can come in, search and ask Jen. With no key and no account.
 ---
 

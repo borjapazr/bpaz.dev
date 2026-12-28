@@ -36,8 +36,11 @@ export function MakingPage({ article: slug }: Props) {
   const { onThisPage } = useSiteText();
   const { title, lead, sections, article, code, story, lessons } = makingTexts[locale];
   return (
-    <ReadingPage view="land" title={onThisPage} headings={headingsOf({ ids: makingIds, sections })}>
-      <article>
+    <ReadingPage
+      view="land"
+      parts={{ title: onThisPage, headings: headingsOf({ ids: makingIds, sections }) }}
+    >
+      <article data-column>
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
         <Trailer isFirst />

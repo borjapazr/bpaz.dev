@@ -22,19 +22,21 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
   } as const;
   return (
     <ReadingPage
-      isWide
       view="offing"
-      title={writing.contents}
-      headings={article.headings}
-      lang={article.locale}
-      foot={
-        <Link {...onTheMap} className={styles['onTheMap']}>
-          <LineIcon name="buoy" />
-          {writing.onTheMap}
-        </Link>
-      }
+      parts={{
+        title: writing.contents,
+        headings: article.headings,
+        lang: article.locale,
+        foot: (
+          <Link {...onTheMap} className={styles['onTheMap']}>
+            <LineIcon name="buoy" />
+            {writing.onTheMap}
+          </Link>
+        ),
+      }}
     >
       <article
+        data-column
         className={styles['article']}
         lang={article.locale}
         data-spot={`buoy-${article.emblem}`}

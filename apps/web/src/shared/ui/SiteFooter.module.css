@@ -115,6 +115,13 @@
 }
 
 @media (width <= 760px) {
+  /* Two and two, each one under another */
+  .row nav {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 6px 28px;
+  }
+
   .networks {
     margin-inline: -9px 0;
   }

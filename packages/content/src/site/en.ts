@@ -113,9 +113,9 @@ export const site: SiteText = {
     askJenText: [
       'Jen is a magpie. Magpies keep everything that shines, and this one has also read everything I have written: tell her what you are after and she brings it in her beak.',
       'And when she does not know something, she says so, which is no small thing for an assistant.',
+      'You can also ask her without coming here: from your own assistant, from your browser or from a program.',
     ],
     climb: 'Climb the lighthouse',
-    bringYours: 'Would you rather ask her from your assistant, your browser or a program?',
   },
   trailer: {
     title: 'The trailer',
@@ -565,7 +565,7 @@ export const site: SiteText = {
     startOver: 'Start again',
     close: 'Close',
     keepsNothing: 'I keep nothing of what you write to me.',
-    bringYours: 'Do you have an assistant of your own? Bring it.',
+    bringYours: 'Do you have an assistant of your own? Connect it.',
   },
   notFound: {
     title: 'Nothing here',
@@ -586,6 +586,6 @@ export const site: SiteText = {
     map: 'The map is drawn with data from',
   },
   making: 'How this website is made',
-  connect: 'Bring your assistant',
+  connect: 'Connect your assistant',
   privacy: 'Privacy',
 };

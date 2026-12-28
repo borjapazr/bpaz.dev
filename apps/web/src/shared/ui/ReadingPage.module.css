@@ -6,15 +6,6 @@
   align-items: start;
 }
 
-/* The sheet of always, and the rest for the drawing */
-.reading[data-wide-sheet='false'] {
-  grid-template-columns: minmax(0, 704px) minmax(0, 1fr);
-}
-
-.reading[data-wide-sheet='false'] nav {
-  max-width: 330px;
-}
-
 .reading h1 {
   font-size: clamp(33px, 4.6vw, 52px);
   line-height: 1.04;
@@ -33,13 +24,18 @@
 }
 
 /* Lines are as long as an eye can follow, in the middle of the sheet, and all the rest keeps to their edges */
-.reading article > *,
+.reading [data-column] > *,
 .ways {
   max-width: 49rem;
   margin-inline: auto;
 }
 
-.reading article > .text {
+/* A title is only as wide as its words: it begins where the text does, and not in the middle */
+.reading [data-column] > h2 {
+  margin-inline: max(0px, (100% - 49rem) / 2) auto;
+}
+
+.reading [data-column] > .text {
   max-width: none;
 }
 
@@ -568,11 +564,6 @@
   .reading {
     grid-template-columns: minmax(0, 820px);
     justify-content: center;
-  }
-
-  .reading[data-wide-sheet='false'] {
-    grid-template-columns: minmax(0, 704px);
-    justify-content: start;
   }
 
   .beside {

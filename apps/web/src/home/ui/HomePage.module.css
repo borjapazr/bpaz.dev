@@ -91,8 +91,10 @@
 
 .section {
   width: min(620px, 100%);
-  min-height: 100svh;
-  padding: 70px 0 120px;
+  /* A screen for each one. On a tablet that stands up a screen is twice what there is to say */
+  min-height: min(100svh, 1080px);
+  /* Under it there is the bar, and Jen on top of the bar */
+  padding: 54px 0 calc(var(--bar-room) + 72px);
 }
 
 .section[data-side='end'] {
@@ -115,7 +117,7 @@
   display: grid;
   grid-template-columns: 64px 1fr;
   gap: 3px 14px;
-  padding: 15px 12px 16px 0;
+  padding: 12px 12px 13px 0;
   color: var(--ink);
   text-decoration: none;
   border-block-end: 2px solid var(--line);
@@ -185,8 +187,15 @@
 
 .section[data-size='wide'] {
   /* The picture is never higher than what is left of the screen */
-  width: min(1000px, 100%, max(320px, (100svh - 330px) * 16 / 9));
+  width: min(1000px, 100%, max(320px, (100svh - 392px) * 16 / 9));
   margin-inline: auto;
+}
+
+@media (761px <= width <= 1000px) and (orientation: portrait) {
+  .section {
+    min-height: min(100svh, 820px);
+    padding-block-end: 90px;
+  }
 }
 
 @media (width <= 760px) {
@@ -225,8 +234,13 @@
   }
 
   .lead::before,
-  .read {
+  .hero .read {
     display: none;
+  }
+
+  /* One under the other, and both begin where the text does */
+  .read {
+    padding-inline: 0;
   }
 
   .facts a {

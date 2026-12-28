@@ -221,7 +221,7 @@ export function indexForAgents(options: LibraryOptions): string {
       `${link('Writing', markdown('/writing'))}: every article`,
       `${link('How it is made', markdown('/making'))}: the site itself, from the map to the assistant`,
       `${link('The world', markdown('/world'))}: the places of his miniature Galicia`,
-      `${link('Bring your assistant', markdown('/connect'))}: MCP, A2A, AG-UI, WebMCP, the API and the feeds, with examples`,
+      `${link('Connect your assistant', markdown('/connect'))}: MCP, A2A, AG-UI, WebMCP, the API and the feeds, with examples`,
       `${link('Privacy', markdown('/privacy'))}: what happens with the data of a visitor`,
     ]),
     articles.length > 0 && '## Articles',

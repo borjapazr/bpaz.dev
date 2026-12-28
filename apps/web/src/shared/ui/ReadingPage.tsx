@@ -5,24 +5,24 @@ import { Sheet } from './Sheet.tsx';
 
 import styles from './ReadingPage.module.css';
 
-interface ReadingPageProps extends PageIndexProps {
+interface ReadingPageProps {
   /** What the drawing shows before the text talks about anything in particular. */
   readonly view: 'land' | 'offing';
-  /** Code, tables and pictures need room. The rest of the site has the sheet of always. */
-  readonly isWide?: boolean;
+  /** What it has inside, if it has several parts. */
+  readonly parts?: PageIndexProps;
   readonly children: ReactNode;
 }
 
 /**
- * A page with several parts: its sheet, what it has inside next to it, and under that the room where the drawing puts what
- * is being read. All of them say in the same way where one is.
+ * Every page with a text: its sheet, the list of its parts next to it if there are several, and under that the room where
+ * the drawing puts what is being read. All of them are as wide, and say in the same way where one is.
  */
-export function ReadingPage({ view, isWide = false, children, ...index }: ReadingPageProps) {
+export function ReadingPage({ view, parts, children }: ReadingPageProps) {
   return (
-    <div className={styles['reading']} data-view={view} data-spots="read" data-wide-sheet={isWide}>
-      <Sheet isWide={isWide}>{children}</Sheet>
+    <div className={styles['reading']} data-view={view} data-spots="read">
+      <Sheet>{children}</Sheet>
       <div className={styles['beside']}>
-        <PageIndex {...index} />
+        {parts ? <PageIndex {...parts} /> : null}
         <div className={styles['room']} data-room />
       </div>
     </div>

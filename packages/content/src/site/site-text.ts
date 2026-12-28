@@ -108,8 +108,6 @@ export interface SiteText {
     readonly askJen: string;
     readonly askJenText: readonly string[];
     readonly climb: string;
-    /** Under it, for who would rather not come here to ask. */
-    readonly bringYours: string;
   };
   readonly trailer: {
     readonly title: string;

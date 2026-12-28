@@ -28,12 +28,18 @@ Scrolling is the browser's own. The camera follows a single smooth curve that go
 
 ### Every sheet
 
-All the pages with a text are read on the same opaque sheet, with the same letters and with each title underlined by hand. Two things change, and only for a reason:
+Borja asked for one standard, and there is only one. Every page with a text, from an article to the privacy page, is read on **the same sheet**:
 
-- **The width.** The pages of the site have the sheet of always. What has code, tables or pictures, the articles and how to connect, has the wide one.
-- **The list.** A page with several parts has them next to it, in a list that says where one is. The light of the drawing stays under it.
+| What              | How                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| The width         | **1040 px at most, for all of them.** There is no narrow one, and no option to ask for it                                                  |
+| The text          | A column of 49 rem in the middle, about 70 characters. Titles, tables, code and pictures begin at the same edge                            |
+| The titles        | In the letters of the site, each one underlined by hand with a felt pen, as wide as its words. The line is drawn when it is reached        |
+| The list of parts | Next to the sheet, if the page has several. A line goes down as one reads, and the part where one is, is in bold. An article adds its buoy |
+| The drawing       | What is left under the list. The light goes to what is being read, and never under the list                                                |
+| On a phone        | The sheet takes the screen, with 20 px on each side of the text, and there is no list                                                      |
 
-It is one component, `ReadingPage`: a page that looks different is a page that does not use it.
+It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.tsx). A new page uses it and has all of this without asking for anything: `parts` for its list, `data-column` for its content and `ReadingText` for a long text. **A page that looks different is a page that does not use it.**
 
 ### Writing
 
@@ -41,7 +47,7 @@ List with emblem, title, summary and date. Every buoy is in sight, and pointing 
 
 ### Article
 
-An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. On a computer the sheet takes the width that the index and the buoy leave, up to 1040 px. The index begins at the height of the sheet and stays beside it; a line of ink goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
+An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. The index begins at the height of the sheet and stays beside it; a line of ink goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
 
 ### About
 

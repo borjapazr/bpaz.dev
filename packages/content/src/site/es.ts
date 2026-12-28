@@ -113,9 +113,9 @@ export const site: SiteText = {
     askJenText: [
       'Jen es una urraca. Las urracas guardan todo lo que brilla, y esta además se ha leído todo lo que he escrito: le dices qué buscas y te lo trae en el pico.',
       'Y si algo no lo sabe, lo dice, que no es poco para un asistente.',
+      'También puedes preguntarle sin venir hasta aquí: desde tu propio asistente, desde tu navegador o desde un programa.',
     ],
     climb: 'Subir al faro',
-    bringYours: '¿Prefieres preguntarle desde tu asistente, tu navegador o un programa?',
   },
   trailer: {
     title: 'El tráiler',
@@ -557,7 +557,7 @@ export const site: SiteText = {
     startOver: 'Empezar de nuevo',
     close: 'Cerrar',
     keepsNothing: 'No guardo nada de lo que me escribes.',
-    bringYours: '¿Tienes tu propio asistente? Tráelo.',
+    bringYours: '¿Tienes tu propio asistente? Conéctalo.',
   },
   notFound: {
     title: 'Aquí no hay nada',
@@ -578,6 +578,6 @@ export const site: SiteText = {
     map: 'El mapa se dibuja con datos de',
   },
   making: 'Cómo está hecha esta web',
-  connect: 'Trae a tu asistente',
+  connect: 'Conecta tu asistente',
   privacy: 'Privacidad',
 };
