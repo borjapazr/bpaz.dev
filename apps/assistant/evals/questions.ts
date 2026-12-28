@@ -65,6 +65,8 @@ export const hisPeople: readonly EvalQuestion[] = [
   gl('Que fai o seu padriño no banco?', from('place:house')),
   en('Tell me about his family', from('place:house', 'place:farm', 'place:hairdressers')),
   en('What does his mother do?', from('place:hairdressers')),
+  es('¿Cómo se llama el padrino de Borja?', from('place:house')),
+  gl('Como se chama a nai de Borja?', from('place:hairdressers')),
 ];
 
 /** With a neighbour one also talks about nothing. */

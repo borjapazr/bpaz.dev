@@ -8,20 +8,24 @@ import { answerInMarkdown, linksForAgents } from './agents/answer-in-markdown.ts
 
 /**
  * Pages are written once, when building, but the server does not look for them by itself: it
- * would draw each one again on every visit. This reads them all when it starts.
+ * would draw each one again on every visit. This reads them all when it starts. The map of the site is written
+ * with them, and without this whoever follows `robots.txt` would find that it does not exist.
  */
 interface Written {
-  readonly html: string;
+  readonly text: string;
+  readonly type: 'text/html' | 'application/xml';
   /** What it says, in a few letters: whoever already has it does not download it again. */
   readonly tag: string;
 }
 
 async function readPages(folder: string): Promise<ReadonlyMap<string, Written>> {
-  const files = await Array.fromAsync(glob('**/index.html', { cwd: folder }));
+  const files = await Array.fromAsync(glob(['**/index.html', 'sitemap.xml'], { cwd: folder }));
   const pages = files.map(async (file) => {
-    const html = await readFile(path.join(folder, file), 'utf8');
-    const tag = `W/"${createHash('sha256').update(html).digest('hex').slice(0, 16)}"`;
-    return [`/${path.dirname(file)}`, { html, tag }] as const;
+    const text = await readFile(path.join(folder, file), 'utf8');
+    const tag = `W/"${createHash('sha256').update(text).digest('hex').slice(0, 16)}"`;
+    const isMap = file.endsWith('.xml');
+    const type: Written['type'] = isMap ? 'application/xml' : 'text/html';
+    return [`/${isMap ? file : path.dirname(file)}`, { text, type, tag }] as const;
   });
   return new Map(await Promise.all(pages));
 }
@@ -33,17 +37,22 @@ export default createServerEntry({
   fetch(request, options) {
     const markdown = answerInMarkdown(request);
     if (markdown) return markdown;
-    const { pathname } = new URL(request.url);
-    const page = request.method === 'GET' ? pages.get(pathname) : undefined;
+    const { pathname, search } = new URL(request.url);
+    // The same page with a bar at the end is the same page, and it always will be
+    const bare = pathname.replace(/\/+$/, '');
+    if (bare !== pathname && pages.has(bare)) {
+      return new Response(null, { status: 308, headers: { location: `${bare}${search}` } });
+    }
+    const page = ['GET', 'HEAD'].includes(request.method) ? pages.get(pathname) : undefined;
     if (page === undefined) return handler.fetch(request, options);
     const isKnown = request.headers.get('if-none-match')?.includes(page.tag) ?? false;
-    return new Response(isKnown ? null : page.html, {
+    return new Response(isKnown || request.method === 'HEAD' ? null : page.text, {
       status: isKnown ? 304 : 200,
       headers: {
-        'content-type': 'text/html; charset=utf-8',
+        'content-type': `${page.type}; charset=utf-8`,
         'cache-control': 'no-cache',
         etag: page.tag,
-        link: linksForAgents(pathname),
+        ...(page.type === 'text/html' ? { link: linksForAgents(pathname) } : {}),
         vary: 'accept',
       },
     });

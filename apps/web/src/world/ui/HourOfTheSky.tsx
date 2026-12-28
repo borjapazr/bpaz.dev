@@ -108,6 +108,7 @@ export function HourOfTheSky({ hour, daylight, said, onChoose }: HourOfTheSkyPro
       </span>
       <input
         type="range"
+        name="hour"
         min={0}
         max={lastHour}
         step={quarter}

@@ -6,21 +6,34 @@
  * `--plan` only says what would be asked for and what it would cost. `--again` asks for another take of
  * something that is already there. To choose a take, delete the ones that are worse from
  * `.private/sounds/takes` and run it once more: it only asks for what is missing.
+ *
+ * What the website plays goes to `apps/web/public/sounds`, in the repository. The takes, as they came, stay on the
+ * computer of who asked for them. On another one nothing is asked for again: what is already there counts.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs, promisify } from 'node:util';
+
+import { z } from 'zod';
 
 import { makeEffect, makeMusic, prices } from './elevenlabs.ts';
 import { ambiences, effects, type Order, scores } from './orders.ts';
 
 const run = promisify(execFile);
 const root = path.join(import.meta.dirname, '../..');
-const shelf = path.join(root, '.private/sounds');
-const takes = path.join(shelf, 'takes');
+const shelf = path.join(root, 'apps/web/public/sounds');
+const workshop = path.join(root, '.private/sounds');
+const takes = path.join(workshop, 'takes');
+
+const listSchema = z.record(z.string(), z.object({ files: z.array(z.string()), gain: z.number() }));
+type List = z.infer<typeof listSchema>;
+/** What the website plays now. */
+const published: List = listSchema.parse(
+  JSON.parse(await readFile(path.join(shelf, 'list.json'), 'utf8')),
+);
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -50,7 +63,8 @@ const recorded = async (id: string) =>
 
 /** How many are missing. The rest of the takes are not thrown away: they are another way of saying it. */
 async function missingOf({ id, order }: Job): Promise<number> {
-  const { length } = await recorded(id);
+  const takesHere = await recorded(id);
+  const { length } = takesHere.length > 0 ? takesHere : (published[id]?.files ?? []);
   return Math.max(0, (order.takes ?? 1) - length) + (values.again ? 1 : 0);
 }
 
@@ -93,7 +107,7 @@ for (const { job, count } of missing) {
 /** As loud as it has to be, with no silence before it, and as light as a picture. */
 async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
   const trimmed = isLoop ? '' : 'silenceremove=start_periods=1:start_threshold=-50dB,';
-  const draft = path.join(shelf, 'draft.mp3');
+  const draft = path.join(workshop, 'draft.mp3');
   const filters = `${trimmed}loudnorm=I=${order.loudness}:TP=-2:LRA=11`;
   const [ears, weight] = isLoop || order.music ? ['2', '96k'] : ['1', '80k'];
   await run(
@@ -109,20 +123,25 @@ async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
     .slice(0, 8);
   // The browser and the server only know names in lower case
   const name = `${file.replace('.mp3', '').toLowerCase()}.${hash}.mp3`;
-  await rename(draft, path.join(shelf, name));
+  await copyFile(draft, path.join(shelf, name));
+  await rm(draft);
   return name;
 }
 
-for (const name of await readdir(shelf)) {
-  // eslint-disable-next-line no-await-in-loop
-  if (name.endsWith('.mp3')) await rm(path.join(shelf, name));
-}
-const list: Record<string, { files: string[]; gain: number }> = {};
+const list: List = {};
 for (const job of all) {
   const files: string[] = [];
   // eslint-disable-next-line no-await-in-loop
   for (const take of await recorded(job.id)) files.push(await prepare(take, job));
+  // Without its takes on this computer, what is published stays as it is
+  const before = published[job.id];
   if (files.length > 0) list[job.id] = { files, gain: 1 };
+  else if (before) list[job.id] = before;
+}
+const used = new Set(Object.values(list).flatMap(({ files }) => files));
+for (const name of await readdir(shelf)) {
+  // eslint-disable-next-line no-await-in-loop
+  if (name.endsWith('.mp3') && !used.has(name)) await rm(path.join(shelf, name));
 }
 await writeFile(path.join(shelf, 'list.json'), `${JSON.stringify(list, null, 2)}\n`);
 console.log(`${Object.keys(list).length} of ${all.length} sounds are recorded`);

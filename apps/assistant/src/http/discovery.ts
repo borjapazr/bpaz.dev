@@ -22,6 +22,8 @@ const mediaTypes = {
 } as const;
 
 const paths = {
+  ard: '/.well-known/ard.json',
+  /** Its name of before. Whoever learnt it still finds it. */
   aiCatalog: '/.well-known/ai-catalog.json',
   apiCatalog: '/.well-known/api-catalog',
   agentCard: '/.well-known/agent-card.json',
@@ -245,6 +247,7 @@ const asJson = (path: string, document: object, type: string = mediaTypes.json) 
 });
 
 export const discoveryDocuments: readonly DiscoveryDocument[] = [
+  asJson(paths.ard, aiCatalog),
   asJson(paths.aiCatalog, aiCatalog, mediaTypes.aiCatalog),
   asJson(paths.apiCatalog, apiCatalog, mediaTypes.linkset),
   asJson(paths.agentCard, agentCard),

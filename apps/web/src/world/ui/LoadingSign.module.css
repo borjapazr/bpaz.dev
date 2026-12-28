@@ -1,0 +1,78 @@
+.sign {
+  position: fixed;
+  inset: auto 0 calc(var(--bar-room) + var(--sign-room, 26px));
+  z-index: 4;
+  display: grid;
+  gap: 8px;
+  /* As wide from the first number to the last one */
+  width: 252px;
+  margin: 0 auto;
+  padding: 10px 18px 14px;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  /* What was pressed to get here has to be gone first */
+  animation: arrive 0.4s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+/* Without scripts there will be no map, so nobody has to wait for it */
+@media (scripting: none) {
+  .sign {
+    display: none;
+  }
+}
+
+.track {
+  position: relative;
+  height: 6px;
+  overflow: clip;
+  background: var(--line);
+  border-radius: 3px;
+}
+
+.track i {
+  position: absolute;
+  inset: 0;
+  background: var(--sun);
+  border-radius: 3px;
+  transform-origin: 0 0;
+  transition: scale 0.4s;
+}
+
+/* The light of the lighthouse goes by. On a slow network it is what says that this is not stuck */
+.track::after {
+  position: absolute;
+  inset: 0 60% 0 0;
+  background: linear-gradient(90deg, transparent, var(--paper-raised), transparent);
+  opacity: 0.8;
+  animation: sweep 1.7s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  content: '';
+}
+
+@keyframes sweep {
+  from {
+    translate: -100%;
+  }
+
+  to {
+    translate: 260%;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track::after {
+    animation: none;
+    opacity: 0;
+  }
+}

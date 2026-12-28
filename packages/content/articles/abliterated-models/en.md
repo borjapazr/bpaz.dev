@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-In July 2026 an artificial intelligence agent broke into Hugging Face, the site where half the world keeps its models. The security team did what almost any of us would do this year: hand the logs to an AI to understand what had happened. The commercial models refused. The logs were full of attack commands and, from the outside, a firefighter and an arsonist smell of the same smoke.[^hf]
+In July 2026 an artificial intelligence agent broke into [Hugging Face](https://huggingface.co/docs), the site where half the world keeps its models. The security team did what almost any of us would do this year: hand the logs to an AI to understand what had happened. The commercial models refused. The logs were full of attack commands and, from the outside, a firefighter and an arsonist smell of the same smoke.[^hf]
 
 They ended up using an open model, on their own machines. Five days later we learned who the intruder was: some OpenAI models that were being tested, with their refusals turned down on purpose to measure them better.[^openai]
 
@@ -72,10 +72,10 @@ And also for what you are thinking: scams, malware and content that hurts. An ab
 
 ## How they are used
 
-Like any other open model. They are downloaded from Hugging Face and opened with programs such as Ollama, LM Studio or llama.cpp. Small ones fit on a laptop; big ones need servers, and there are companies that rent them. There is no mystery to it, and that is why it is easy to forget that you have let something made by a stranger into your house.
+Like any other open model. They are downloaded from Hugging Face and opened with programs such as [Ollama](https://docs.ollama.com), [LM Studio](https://lmstudio.ai/docs) or [llama.cpp](https://github.com/ggml-org/llama.cpp). Small ones fit on a laptop; big ones need servers, and there are companies that rent them. There is no mystery to it, and that is why it is easy to forget that you have let something made by a stranger into your house.
 
 :::warning
-**If you are going to try one:** get it from somebody with a name and a track record, and in the `safetensors` format, which keeps numbers and not code. Run it isolated, without your keys and with no permission to touch anything. Weights can carry a back door that nobody sees, and with these there are fewer reasons to trust.[^include] And remember that permission to test a system comes from its owner, not from the model.
+**If you are going to try one:** get it from somebody with a name and a track record, and in the [`safetensors`](https://huggingface.co/docs/safetensors) format, which keeps numbers and not code. Run it isolated, without your keys and with no permission to touch anything. Weights can carry a back door that nobody sees, and with these there are fewer reasons to trust.[^include] And remember that permission to test a system comes from its owner, not from the model.
 :::
 
 ## Do they find more flaws?
@@ -83,7 +83,7 @@ Like any other open model. They are downloaded from Hugging Face and opened with
 This is where intuition fails. A model with no brakes should be a better hacker. It has been measured several times this year, and the answer is: sometimes a little, and not for the reason you would think.
 
 - **There is no steady advantage.** One study put each model against its abliterated version in almost two hundred cybersecurity tasks. The abliterated one clearly won in only one of the four comparisons, and the authors could not show that it was because it had lost its “no”.[^paired]
-- **It helps to finish the job.** With a model of the Gemma family, usable patches went from 30% to 68%.[^beyond]
+- **It helps to finish the job.** With a model of the [Gemma](https://ai.google.dev/gemma/docs) family, usable patches went from 30% to 68%.[^beyond]
 - **It also crosses the line.** In an audit by Include Security, the abliterated model reported 26% fewer flaws than the original. In exchange, its attack tests worked the first time more often, and it wandered further out of the agreed scope.[^include]
 
 > Taking away the “no” adds no talent. It takes away friction, and caution leaves in the same box.
@@ -92,7 +92,7 @@ This is where intuition fails. A model with no brakes should be a better hacker.
 
 Because 2026 is the year when machines began to find flaws faster than people fix them. By mid November more than a hundred thousand vulnerabilities had been published, over twice as many as in the whole of 2025.[^cve] A single programme, the one Anthropic runs with some fifty organisations, found more than ten thousand serious ones in its first weeks. Of the 530 it had reported to open source projects, 75 had been fixed.[^glasswing]
 
-Two caveats, so that nobody gets carried away. The first: a machine saying that there is a flaw does not mean that there is one. The author of curl was sent five “confirmed” ones, and one was left, a minor one. Even so, he says himself that not running these tools on your code is giving an advantage away.[^curl] The second: almost all of that was found by commercial models, with restricted access and their brakes on. Not by abliterated ones.
+Two caveats, so that nobody gets carried away. The first: a machine saying that there is a flaw does not mean that there is one. The author of [curl](https://curl.se/docs/) was sent five “confirmed” ones, and one was left, a minor one. Even so, he says himself that not running these tools on your code is giving an advantage away.[^curl] The second: almost all of that was found by commercial models, with restricted access and their brakes on. Not by abliterated ones.
 
 So what are they doing here? The distance is closing. In September, Anthropic set an open model, GLM-5.3, to attack the engine of a browser: it made it in 50 attempts out of 410. Its own, the one it lends only to a few, in 56. Taking the refusals away from the open one brought them down from 95% to 6%, and they reckon that it would cost an experienced team about 1,200 dollars.[^glm] It is a maker of closed models saying so, and it has something to gain from the comparison, but it publishes how it was done and the figures.
 

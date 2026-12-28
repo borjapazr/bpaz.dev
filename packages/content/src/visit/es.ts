@@ -18,11 +18,11 @@ export const visit: VisitTexts['es'] = {
   stops: {
     frades:
       'Empezamos en casa. De aquí soy: el de la plaza soy yo, y la que corre alrededor es Copita. A veces anda por el prado mi hermano Mauro, y entonces hay partido. Reutilizar componentes se inventó en el rural: busca la bañera que da de beber a las vacas.',
-    farm: 'La granja de mi padre. De día cuida las vacas, y en cuanto puede se pone a soldar: ahora anda con una pega de hierro. De él aprendí que casi todo tiene arreglo, y que lo que no existe se hace.',
+    farm: 'La granja de mi padre, Lucho. De día cuida las vacas, y en cuanto puede se pone a soldar: ahora anda con una pega de hierro. De él aprendí que casi todo tiene arreglo, y que lo que no existe se hace.',
     hairdressers:
-      'La peluquería de mi madre, detrás de casa. Aquí aprendí a escuchar antes de contestar, que es medio trabajo de un arquitecto.',
+      'La peluquería de mi madre, María Jesús, detrás de casa. Aquí aprendí a escuchar antes de contestar, que es medio trabajo de un arquitecto.',
     house:
-      'Y la casa, con la palmera. En el banco de piedra suele estar mi padrino haciendo cuentas en su cuaderno. Siempre le salen, y siempre ha estado ahí.',
+      'Y la casa, con la palmera. En el banco de piedra suele estar mi padrino, José, haciendo cuentas en su cuaderno. Siempre le salen, y siempre ha estado ahí.',
     horreo:
       'Un hórreo guarda la cosecha a salvo de los ratones. Este guarda mis proyectos de código abierto, y por eso parpadea. El que más gente se ha llevado es una plantilla para empezar una API.',
     ordes:

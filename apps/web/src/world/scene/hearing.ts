@@ -20,9 +20,13 @@ export interface Hearing {
 /** What a browser takes for somebody being there. Moving the mouse is not enough. */
 const presses = ['pointerup', 'touchend', 'keydown'] as const;
 
+/** Somebody has already pressed something in this page: a link that brought them here, for example. */
+const isAwake = () => 'userActivation' in navigator && navigator.userActivation.hasBeenActive;
+
 /**
- * Turns the sound on. No browser lets a page sound before somebody presses something, so until then it
- * waits. The code of the sound travels when it can be heard, and only for whoever wants to.
+ * Turns the sound on. No browser lets a page sound before somebody presses something, and it complains in the
+ * console if the page tries. So until then there is not even an audio context. The code of the sound travels
+ * when it can be heard, and only for whoever wants to.
  */
 export function startHearing(
   where: () => {
@@ -31,39 +35,46 @@ export function startHearing(
     readonly score: Score | null;
   },
 ): Hearing {
-  const context = new AudioContext();
+  let context: AudioContext | null = null;
   let sound: Sound | null = null;
   let stopped = false;
-  const wake = () => {
+  let isComing = false;
+  function wake() {
+    if (!context) {
+      context = new AudioContext();
+      context.addEventListener('statechange', begin);
+    }
     void context.resume();
-  };
+    begin();
+  }
   const stopWaiting = () => {
     for (const press of presses) document.removeEventListener(press, wake, true);
   };
-  async function load() {
+  async function load(ready: AudioContext) {
     const { createSound } = await import('../sound/create-sound.ts');
-    if (!stopped) sound = createSound(context);
+    if (!stopped) sound = createSound(ready);
   }
   function begin() {
-    if (context.state !== 'running') return;
+    if (context?.state !== 'running') return;
     context.removeEventListener('statechange', begin);
     stopWaiting();
-    void load();
+    if (isComing) return;
+    isComing = true;
+    void load(context);
   }
-  context.addEventListener('statechange', begin);
   for (const press of presses) document.addEventListener(press, wake, true);
-  wake();
+  if (isAwake()) wake();
   const timer = setInterval(() => {
     const { listener, now, score } = where();
     sound?.listen(listener, now);
     sound?.accompany(score);
   }, every);
   const rest = () => {
-    void (document.hidden ? context.suspend() : context.resume());
+    void (document.hidden ? context?.suspend() : context?.resume());
   };
   // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser
   const leave = () => {
-    void context.suspend();
+    void context?.suspend();
   };
   document.addEventListener('visibilitychange', rest);
   window.addEventListener('pagehide', leave);
@@ -80,7 +91,7 @@ export function startHearing(
       window.removeEventListener('pagehide', leave);
       window.removeEventListener('pageshow', rest);
       if (sound) sound.stop();
-      else void context.close();
+      else void context?.close();
     },
   };
 }

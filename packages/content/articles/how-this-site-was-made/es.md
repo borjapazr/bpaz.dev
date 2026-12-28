@@ -22,7 +22,7 @@ Dentro del mapa manda otra norma, más antigua todavía: la tierra cuenta quién
 
 ## Tirar diecinueve webs a la basura
 
-Antes de escribir la primera línea hubo diecinueve versiones de prueba, hechas deprisa y pensadas para tirar. Yo contaba lo que quería, muchas veces de viva voz. **Claude** lo convertía en una página que se podía abrir y tocar. Yo la miraba y decía qué estaba mal.
+Antes de escribir la primera línea hubo diecinueve versiones de prueba, hechas deprisa y pensadas para tirar. Yo contaba lo que quería, muchas veces de viva voz. **[Claude](https://claude.com/product/overview)** lo convertía en una página que se podía abrir y tocar. Yo la miraba y decía qué estaba mal.
 
 Salieron 188 comentarios, cada uno con su número. Muchos son hoy requisitos del proyecto.
 
@@ -34,22 +34,22 @@ De aquellos días quedaron tres costumbres:
 
 ## ¿Entonces la hizo una IA?
 
-El código lo escribe un agente, **Claude Code**, y una buena parte de los textos también nace ahí y se corrige después. La idea, las decisiones y las manías son mías. Sería raro contar cómo se hizo esto y callarse esa parte.
+El código lo escribe un agente, **[Claude Code](https://code.claude.com/docs/es/overview)**, y una buena parte de los textos también nace ahí y se corrige después. La idea, las decisiones y las manías son mías. Sería raro contar cómo se hizo esto y callarse esa parte.
 
 Trabajar así cambia de sitio el esfuerzo. Escribir código sale casi gratis. Lo caro es saber qué quieres, explicarlo sin dejar huecos y comprobar que te dan lo que pediste. Se parece bastante a llevar un equipo, con la diferencia de que este compañero empieza cada mañana sin recordar nada.
 
 Por eso el repositorio está lleno de cosas que no son código:
 
-- **Un `AGENTS.md`** de una página, con las órdenes, dónde va cada cosa y lo que no se hace nunca.
-- **Veintitrés decisiones de arquitectura**, con sus motivos y con lo que se descartó.
-- **Un cuaderno de lecciones.** Cada error que enseña algo se apunta en el mismo cambio que lo arregla. Va camino de las doscientas, y es de lo primero que lee el agente al llegar.
-- **Cambios pequeños.** Más de ochenta, uno detrás de otro, cada uno con su explicación.
+- **Un [`AGENTS.md`](https://agents.md)** de una página, con las órdenes, dónde va cada cosa y lo que no se hace nunca.
+- **Veinticinco decisiones de arquitectura**, con sus motivos y con lo que se descartó.
+- **Un cuaderno de lecciones.** Cada error que enseña algo se apunta en el mismo cambio que lo arregla. Pasa de las doscientas, y es de lo primero que lee el agente al llegar.
+- **Cambios pequeños.** Casi cien, uno detrás de otro, cada uno con su explicación.
 
 Y como quien escribe es una máquina, la vigilan otras. Hay más de mil pruebas. Hay reglas de formato, de tipos y de fronteras entre módulos. Hay un guardia que busca datos privados antes de cada cambio, porque el repositorio es público. Al final, un navegador de verdad recorre la web como si fuera una visita: en ordenador, en móvil y con el motor de Safari.
 
 ## El repositorio por dentro
 
-Es un monorepo, con pnpm y Turborepo:
+Es un monorepo, con [pnpm](https://pnpm.io/es) y [Turborepo](https://turborepo.dev/docs):
 
 ```text title="bpaz.dev"
 apps/
@@ -69,26 +69,26 @@ Las carpetas se llaman como lo que puede hacer una visita: `home`, `writing`, `w
 
 Hay una idea que sostiene el resto: **cada acción se define una sola vez**. Ir a un sitio, abrir un artículo o poner el mapa de noche es la misma pieza para un botón, para una dirección, para la asistente y para el agente que tengas tú en tu navegador.
 
-| Para qué                  | Con qué                                            |
-| ------------------------- | -------------------------------------------------- |
-| La web                    | TanStack Start, React 19, TypeScript y Vite        |
-| El mapa                   | Three.js, con sombreadores propios                 |
-| Las piezas y la luz       | Blender, manejado con Python                       |
-| Jen                       | Mastra, sobre un servidor de Hono y SQLite         |
-| El sonido y la música     | ElevenLabs                                         |
-| El tráiler                | Un plató propio, Bloodshot y FFmpeg                |
-| Las pruebas               | Vitest y Playwright                                |
-| El orden                  | Oxlint, Oxfmt, lefthook, knip y dependency-cruiser |
-| Que todos tengan lo mismo | mise y pnpm                                        |
-| Publicarla                | Docker, Caddy y GitHub Actions                     |
+| Para qué                  | Con qué                                                                                                                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La web                    | [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/overview), [React 19](https://es.react.dev), [TypeScript](https://www.typescriptlang.org/docs/) y [Vite](https://es.vite.dev/guide/)                            |
+| El mapa                   | [Three.js](https://threejs.org/docs/), con sombreadores propios                                                                                                                                                                         |
+| Las piezas y la luz       | [Blender](https://docs.blender.org/api/current/), manejado con [Python](https://docs.python.org/es/3/)                                                                                                                                  |
+| Jen                       | [Mastra](https://mastra.ai/docs), sobre un servidor de [Hono](https://hono.dev/docs) y [SQLite](https://sqlite.org/docs.html)                                                                                                           |
+| El sonido y la música     | [ElevenLabs](https://elevenlabs.io/docs)                                                                                                                                                                                                |
+| El tráiler                | Un plató propio, [Bloodshot](https://github.com/anomalyco/bloodshot) y [FFmpeg](https://ffmpeg.org/documentation.html)                                                                                                                  |
+| Las pruebas               | [Vitest](https://vitest.dev/guide/) y [Playwright](https://playwright.dev/docs/intro)                                                                                                                                                   |
+| El orden                  | [Oxlint](https://oxc.rs/docs/guide/usage/linter), [Oxfmt](https://oxc.rs/docs/guide/usage/formatter), [lefthook](https://lefthook.dev), [knip](https://knip.dev) y [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) |
+| Que todos tengan lo mismo | [mise](https://mise.jdx.dev) y [pnpm](https://pnpm.io/es)                                                                                                                                                                               |
+| Publicarla                | [Docker](https://docs.docker.com), [Caddy](https://caddyserver.com/docs/), [GitHub Actions](https://docs.github.com/es/actions) y [semantic-release](https://semantic-release.org)                                                      |
 
 Dos manías que recomiendo. Todas las herramientas salen de un solo archivo, así que un ordenador nuevo está listo con una orden. Y ninguna versión se instala hasta que lleva siete días publicada: en mayo de 2026 alguien coló código malicioso en 42 paquetes de TanStack, y se retiraron en cuestión de horas. Llegar una semana tarde, a veces, es la mejor defensa.
 
 ## Un país escrito en Python
 
-La costa, los ríos, el relieve y las carreteras salen de OpenStreetMap y Terrain Tiles. Las distancias hacen trampa para que quepa todo. Los rumbos, no.
+La costa, los ríos, el relieve y las carreteras salen de [OpenStreetMap](https://www.openstreetmap.org/about) y [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Las distancias hacen trampa para que quepa todo. Los rumbos, no.
 
-Nadie ha modelado nada con el ratón. Cada pieza es un programa: el muelle, la cueva, la catedral o Copita, que es una perra. Se escriben en Python y Blender los construye, así que Git enseña qué ha cambiado en una piedra igual que lo enseña en una función.
+Nadie ha modelado nada con el ratón. Cada pieza es un programa: el muelle, la cueva, la catedral o Copita, que es una perra. Se escriben en [Python](https://docs.python.org/es/3/) y [Blender](https://docs.blender.org/api/current/) los construye, así que [Git](https://git-scm.com/doc) enseña qué ha cambiado en una piedra igual que lo enseña en una función.
 
 Blender también hace una cuenta larguísima: cuánto cielo ve cada rincón del mapa. Ese dato viaja guardado en cada punto, y tu ordenador solo tiene que multiplicar. Es el truco de casi todo lo demás: **hacer antes, y una sola vez, lo que no depende de quien mira**. En los bocetos, un fotograma de noche pasó de 27 milisegundos a 4,2 al rehacerlo con esa idea.
 
@@ -100,7 +100,7 @@ El plano de la portada sale del mismo sitio. Son miles de trazos sacados de las 
 
 Las urracas guardan lo que brilla. Jen guarda lo que he escrito, y se lo puedes preguntar.
 
-Por dentro es una agente hecha con Mastra. Tiene una norma que no se le pide por favor, porque un modelo puede no hacer caso: si no nombra una fuente que de verdad le hayan dado, el código no deja salir su respuesta. Y si no hay modelo, o se acaba el presupuesto del día, sigue encontrando cosas con un buscador de los de toda la vida.
+Por dentro es una agente hecha con [Mastra](https://mastra.ai/docs). Tiene una norma que no se le pide por favor, porque un modelo puede no hacer caso: si no nombra una fuente que de verdad le hayan dado, el código no deja salir su respuesta. Y si no hay modelo, o se acaba el presupuesto del día, sigue encontrando cosas con un buscador de los de toda la vida.
 
 También tiene manos. Le dices «llévame a Santiago y ponlo de noche» y mueve el mapa. Le pides una pista y te enseña dónde mirar.
 
@@ -108,9 +108,11 @@ También tiene manos. Le dices «llévame a Santiago y ponlo de noche» y mueve 
 
 En esta web entran personas, buscadores y, cada vez más, agentes que leen en nombre de alguien. A los tres les sirve lo mismo: que cada página diga qué es.
 
-Cada una tiene su título, su descripción, su imagen para compartir y sus datos ordenados según schema.org, en los tres idiomas y enlazadas entre sí. Todas están escritas de antemano, así que llegan enteras. Y si a una dirección le añades `.md`, la recibes en texto limpio, sin dibujos.
+Cada una tiene su título, su descripción, su imagen para compartir y sus datos ordenados según [schema.org](https://schema.org), en los tres idiomas y enlazadas entre sí. Todas están escritas de antemano, así que llegan enteras. Y si a una dirección le añades `.md`, la recibes en texto limpio, sin dibujos.
 
-Para los agentes hay una puerta más, **WebMCP**. Es una propuesta reciente para que una página le diga al navegador qué sabe hacer. Si el tuyo la entiende, tu asistente puede buscar aquí, abrir un artículo o pasear por el mapa sin ir adivinando dónde está cada botón. Son las mismas acciones que usa Jen, y las mismas que usas tú con el ratón.
+Para los agentes hay una puerta más, **[WebMCP](https://webmachinelearning.github.io/webmcp/)**. Es una propuesta reciente para que una página le diga al navegador qué sabe hacer. Si el tuyo la entiende, tu asistente puede buscar aquí, abrir un artículo o pasear por el mapa sin ir adivinando dónde está cada botón. Son las mismas acciones que usa Jen, y las mismas que usas tú con el ratón.
+
+Y si el tuyo no vive en un navegador, puede preguntarle a Jen directamente. Entiende los idiomas en los que ya hablan las máquinas: [MCP](https://modelcontextprotocol.io) para prestarle sus herramientas a otro asistente, [A2A](https://a2a-protocol.org) para charlar de agente a agente y [AG-UI](https://docs.ag-ui.com) para contestar palabra a palabra en una pantalla. Lo que dibuja, como una lista de sitios o mi trayectoria, lo describe con [A2UI](https://a2ui.org), y cada pantalla lo pinta a su manera.
 
 ## El tráiler
 
@@ -118,9 +120,9 @@ Con el mapa casi terminado, tocaba enseñarlo. Como los videojuegos grandes: un 
 
 <figure><a href="/es/making"><img src="/articles/how-this-site-was-made/trailer.avif" alt="Cuatro amigos cruzan en bici por delante de la luna llena, con una urraca volando delante" width="1400" height="788" loading="lazy" decoding="async"></a><figcaption>Un fotograma del tráiler. Está entero en la página que cuenta cómo está hecha la web.</figcaption></figure>
 
-Está rodado en la propia web. Un programa hace de plató: para el reloj de la página, coloca una cámara con su lente y su pulso, y saca los fotogramas de uno en uno. Cada uno mezcla doce instantes, para que el movimiento se vea como en el cine. El guion es un archivo de TypeScript con treinta planos, y lo monta **Bloodshot**, un estudio de vídeo que se maneja con código.
+Está rodado en la propia web. Un programa hace de plató: para el reloj de la página, coloca una cámara con su lente y su pulso, y saca los fotogramas de uno en uno. Cada uno mezcla doce instantes, para que el movimiento se vea como en el cine. El guion es un archivo de [TypeScript](https://www.typescriptlang.org/docs/) con treinta planos, y lo monta **[Bloodshot](https://github.com/anomalyco/bloodshot)**, un estudio de vídeo que se maneja con código.
 
-La música la compuso un modelo de ElevenLabs a partir de una partitura escrita con palabras: aquí suena a lo lejos, aquí entran todos, aquí que respire. Tocaba bien, pero en un minuto se perdía y entraba cuando quería. Así que toca veintidós segundos, estrofa y estribillo, y otro programa los corta por compases y los coloca para que cada golpe caiga en su plano.
+La música la compuso un modelo de [ElevenLabs](https://elevenlabs.io/docs) a partir de una partitura escrita con palabras: aquí suena a lo lejos, aquí entran todos, aquí que respire. Tocaba bien, pero en un minuto se perdía y entraba cuando quería. Así que toca veintidós segundos, estrofa y estribillo. Un programa le toca debajo el bajo que le faltaba, siguiendo sus acordes, y otro lo corta todo por compases y lo coloca para que cada golpe caiga en su plano.
 
 Los sonidos del mapa vienen de la misma casa: el mar, las gaviotas, la gaita y la soldadura. Están pedidos uno a uno, con su duración y su volumen.
 

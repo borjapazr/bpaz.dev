@@ -31,6 +31,7 @@ export function AskField({ isBusy, onAsk, onFocus }: AskFieldProps) {
     <search className={styles['search']}>
       <form className={styles['field']} onSubmit={submit}>
         <input
+          name="question"
           value={question}
           maxLength={maximumQuestionLength}
           autoComplete="off"

@@ -10,12 +10,18 @@ const shortStall = 0.1;
 const comfortable = 0.015;
 const tooDear = 0.3;
 const longestStep = 2;
+/** Turns closer than this, in seconds, are too many for a phone: some screens ask for a hundred and twenty. */
+const enough = 0.01;
+/** And this is enough when nobody moves: the sea, the birds and the cars look the same at thirty. */
+const enoughToRest = 0.026;
 
 export interface Situation {
   /** Pieces are still arriving. */
   readonly loading: boolean;
   /** Something on the screen is different from the last drawing: camera, pieces, theme or size. */
   readonly changed: boolean;
+  /** Nobody moves the map, and nothing big happens in it. */
+  readonly quiet?: boolean;
 }
 
 export interface Pace {
@@ -36,10 +42,13 @@ export interface Pace {
 /**
  * What gives way when a machine struggles is first the sharpness and then how often it draws.
  * Never what is on the map, and never the answer to a click.
+ *
+ * One that is held in a hand, `inHand`, also rests when it can: it gets hot, and its battery ends.
  */
-export function createPace(sharpest: number): Pace {
+export function createPace(sharpest: number, inHand = false): Pace {
   let sharpness = sharpest;
   let drew = false;
+  let rested = false;
   let sinceDrawn = 0;
   let lastCost = 0;
   let slow = 0;
@@ -95,9 +104,15 @@ export function createPace(sharpest: number): Pace {
       before = elapsed;
       return Math.min(elapsed, most, longestStep);
     },
-    shouldDraw(elapsed, { loading, changed }) {
+    shouldDraw(elapsed, { loading, changed, quiet = false }) {
       sinceDrawn += elapsed;
-      if (drew) learn(elapsed, loading);
+      // Between two drawings with time to spare, being on time says nothing about the machine
+      if (drew && (!rested || elapsed > lateFrame)) learn(elapsed, loading);
+      rested = inHand && quiet;
+      if (inHand && !overwhelmed && sinceDrawn < (quiet ? enoughToRest : enough)) {
+        drew = false;
+        return false;
+      }
       // While pieces arrive, most of the time is for them. Then, the page has as much time as the
       // drawing takes, or it would not answer to anybody; and what changes together is drawn once
       const breath = lastCost > lateFrame ? 2 * lastCost : 0;

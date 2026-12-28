@@ -46,7 +46,7 @@ export function linksForAgents(pathname: string): string {
   return [
     `<${pathname}.md>; rel="alternate"; type="text/markdown"`,
     '</llms.txt>; rel="service-doc"; type="text/plain"',
-    '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"',
+    '</.well-known/ard.json>; rel="ard"; type="application/json"',
     '</.well-known/api-catalog>; rel="api-catalog"',
   ].join(', ');
 }

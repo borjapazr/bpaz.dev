@@ -1,6 +1,6 @@
 /**
  * The site as it will be in production, on this computer and for the phone of whoever is on the same wifi:
- * built, with Jen behind and with the recordings of the map. It is what has to be tried on a phone, because
+ * built, with Jen behind. It is what has to be tried on a phone, because
  * the one of `pnpm dev` arrives in hundreds of files. It starts what the image starts: `infra/start.mjs`.
  *
  * Usage: `pnpm preview:phone [--built] [--dev-jen]`
@@ -31,7 +31,6 @@ const site = spawn(process.execPath, [path.join(root, 'infra/start.mjs')], {
     PORT: port,
     NODE_ENV: 'production',
     WEB_FILE: path.join(root, 'apps/web/.output/server/index.mjs'),
-    SOUNDS: path.join(root, '.private/sounds'),
     ...(hasDevJen
       ? { ASSISTANT_FILE: '', ASSISTANT_PORT: '3001' }
       : {

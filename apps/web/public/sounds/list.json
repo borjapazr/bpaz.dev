@@ -1,1 +1,166 @@
-{}
+{
+  "sea": {
+    "files": ["sea-1.18c15782.mp3"],
+    "gain": 1
+  },
+  "wind": {
+    "files": ["wind-1.12dd1d00.mp3"],
+    "gain": 1
+  },
+  "rain": {
+    "files": ["rain-1.ffcc9cfd.mp3"],
+    "gain": 1
+  },
+  "gulls": {
+    "files": ["gulls-1.b7b40edd.mp3"],
+    "gain": 1
+  },
+  "birds": {
+    "files": ["birds-1.6f238056.mp3"],
+    "gain": 1
+  },
+  "crickets": {
+    "files": ["crickets-1.7c367d62.mp3"],
+    "gain": 1
+  },
+  "fountain": {
+    "files": ["fountain-1.836884f9.mp3"],
+    "gain": 1
+  },
+  "party": {
+    "files": ["party-1.e713cbf5.mp3"],
+    "gain": 1
+  },
+  "club": {
+    "files": ["club-1.c2152725.mp3"],
+    "gain": 1
+  },
+  "fire": {
+    "files": ["fire-1.05090b67.mp3"],
+    "gain": 1
+  },
+  "christmas": {
+    "files": ["christmas-1.c56ec2f3.mp3"],
+    "gain": 1
+  },
+  "cowbells": {
+    "files": ["cowbells-1.a117ce3f.mp3"],
+    "gain": 1
+  },
+  "foghorn": {
+    "files": ["foghorn-1.a26dd550.mp3"],
+    "gain": 1
+  },
+  "welding": {
+    "files": ["welding-1.9a50d615.mp3"],
+    "gain": 1
+  },
+  "cows": {
+    "files": ["cows-1.b9ff6e9b.mp3"],
+    "gain": 1
+  },
+  "harbour": {
+    "files": ["harbour-1.5e752da4.mp3"],
+    "gain": 1
+  },
+  "shipyard": {
+    "files": ["shipyard-1.213d831b.mp3"],
+    "gain": 1
+  },
+  "traffic": {
+    "files": ["traffic-1.a98a778e.mp3"],
+    "gain": 1
+  },
+  "people": {
+    "files": ["people-1.a8be16b8.mp3"],
+    "gain": 1
+  },
+  "furancho": {
+    "files": ["furancho-1.998cea6b.mp3"],
+    "gain": 1
+  },
+  "bagpipe": {
+    "files": ["bagpipe-1.96e4c5f1.mp3"],
+    "gain": 1
+  },
+  "stadium": {
+    "files": ["stadium-1.f63d0216.mp3"],
+    "gain": 1
+  },
+  "mill": {
+    "files": ["mill-1.4b41e1b9.mp3"],
+    "gain": 1
+  },
+  "antenna": {
+    "files": ["antenna-1.f74f4aca.mp3"],
+    "gain": 1
+  },
+  "salon": {
+    "files": ["salon-1.2edec15c.mp3"],
+    "gain": 1
+  },
+  "workshop": {
+    "files": ["workshop-1.2f3c371f.mp3"],
+    "gain": 1
+  },
+  "stone": {
+    "files": ["stone-1.976db318.mp3", "stone-2.27076899.mp3", "stone-3.1250f387.mp3"],
+    "gain": 1
+  },
+  "breath": {
+    "files": ["breath-1.18bcb5ff.mp3", "breath-2.97f9ff75.mp3"],
+    "gain": 1
+  },
+  "splash": {
+    "files": ["splash-1.0158bd15.mp3", "splash-2.bdaf1dfe.mp3", "splash-3.fed399ab.mp3"],
+    "gain": 1
+  },
+  "firework": {
+    "files": ["firework-1.eb3365dd.mp3", "firework-2.a8fd1410.mp3", "firework-3.7b510da4.mp3"],
+    "gain": 1
+  },
+  "tractor": {
+    "files": ["tractor-1.35a52477.mp3"],
+    "gain": 1
+  },
+  "takeOff": {
+    "files": ["takeoff-1.9b22c30c.mp3"],
+    "gain": 1
+  },
+  "ball": {
+    "files": ["ball-1.76103770.mp3", "ball-2.e0f2ae8c.mp3", "ball-3.eb407115.mp3"],
+    "gain": 1
+  },
+  "clash": {
+    "files": ["clash-1.43402035.mp3", "clash-2.cc4998d3.mp3", "clash-3.0b50a3f5.mp3"],
+    "gain": 1
+  },
+  "roar": {
+    "files": ["roar-1.4bd7e274.mp3", "roar-2.e58ff062.mp3"],
+    "gain": 1
+  },
+  "step": {
+    "files": ["step-1.faae36ef.mp3", "step-2.77002699.mp3", "step-3.6e63d0f9.mp3"],
+    "gain": 1
+  },
+  "shoot": {
+    "files": ["shoot-1.d6736c17.mp3", "shoot-2.20378556.mp3"],
+    "gain": 1
+  },
+  "kick": {
+    "files": ["kick-1.cda6bf11.mp3", "kick-2.725d89a3.mp3"],
+    "gain": 1
+  },
+  "outboards": {
+    "files": ["outboards-1.0483420c.mp3", "outboards-2.8c0842df.mp3", "outboards-3.906f422c.mp3"],
+    "gain": 1
+  },
+  "ride": {
+    "files": ["ride-1.d573b93e.mp3"],
+    "gain": 1
+  },
+  "road": {
+    "files": ["road-1.ae00c404.mp3"],
+    "gain": 1
+  }
+}

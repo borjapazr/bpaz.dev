@@ -46,14 +46,14 @@ export const places: PlaceTexts = {
   hairdressers: {
     name: 'A perruquería',
     paragraphs: [
-      'A da miña nai, detrás da casa. Escaparate, dous sillóns e as toallas sempre tendidas. Se vai bo, saca un á beirarrúa.',
+      'A da miña nai, María Jesús, detrás da casa. Escaparate, dous sillóns e as toallas sempre tendidas. Se vai bo, saca un á beirarrúa.',
       'Nunha aldea, a perruquería é o primeiro sistema de mensaxería. Todo entra, todo sae e non se perde nin unha mensaxe.',
     ],
   },
   farm: {
     name: 'A granxa',
     paragraphs: [
-      'Meu pai ten unha granxa de vacas e apaixónalle soldar. Baixo o alpendre está agora cunha pega de ferro, á que aínda lle falta unha á. Soldar é integrar: unir dúas pezas que non naceron xuntas, e que aguante.',
+      'Meu pai, Lucho, ten unha granxa de vacas e apaixónalle soldar. Baixo o alpendre está agora cunha pega de ferro, á que aínda lle falta unha á. Soldar é integrar: unir dúas pezas que non naceron xuntas, e que aguante.',
       'O negro do lado é o silo. Herba prensada, un plástico e rodas vellas por riba para que non entre o aire: así comen as vacas no inverno. É unha caché, pero cheira máis.',
     ],
   },

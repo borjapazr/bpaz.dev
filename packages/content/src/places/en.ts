@@ -46,14 +46,14 @@ export const places: PlaceTexts = {
   hairdressers: {
     name: "The hairdresser's",
     paragraphs: [
-      "My mother's, behind the house. A shop window, two chairs and towels that are always out to dry. When it is fine, one of the chairs goes out too.",
+      'It belongs to my mother, María Jesús, and it is behind the house. A shop window, two chairs and towels that are always out to dry. When it is fine, one of the chairs goes out too.',
       "In a village, the hairdresser's is the first message broker. Everything comes in, everything goes out, and not one message is lost.",
     ],
   },
   farm: {
     name: 'The farm',
     paragraphs: [
-      'My father has a dairy farm, and welding is his passion. Under that roof he is at work on a magpie made of iron, still short of one wing. Welding is integration: joining two pieces that were not born together, and making it hold.',
+      'My father, Lucho, has a dairy farm, and welding is his passion. Under that roof he is at work on a magpie made of iron, still short of one wing. Welding is integration: joining two pieces that were not born together, and making it hold.',
       'The black thing beside him is the silo. Pressed grass, a plastic sheet and old tyres on top to keep the air out: that is what cows eat in winter. It is a cache, but it smells more.',
     ],
   },

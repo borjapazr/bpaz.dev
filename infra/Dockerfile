@@ -27,7 +27,7 @@ WORKDIR /app
 
 LABEL org.opencontainers.image.title="bpaz.dev" \
       org.opencontainers.image.description="The site of Borja Paz: a website that turns into Galicia, and Jen"
-ENV PORT=3000 DATABASE_FILE=/data/assistant.sqlite SOUNDS=/sounds
+ENV PORT=3000 DATABASE_FILE=/data/assistant.sqlite
 COPY --from=build /repo/apps/web/.output ./web
 COPY --from=build /repo/apps/assistant/dist ./assistant
 COPY infra/start.mjs ./

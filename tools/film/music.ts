@@ -3,7 +3,7 @@
  * it: what is here is what it has to be, and several ways of being it to choose from. `arrange-music.ts` makes
  * the minute of the film out of it.
  *
- * Usage: node tools/film/music.ts [--plan] [neon|drive…]
+ * Usage: node tools/film/music.ts [--plan] [fiesta|neon|drive…]
  *
  * It leaves each take in `art/build/film/music`. The key is in `.env`: see `tools/sound/elevenlabs.ts`.
  */
@@ -19,19 +19,32 @@ const never = [
   'industrial',
   'techno',
   'gloomy',
-  'heavy distortion',
-  'bagpipes',
-  'folk',
   'ambient',
   'slow',
   'spoken words',
   'out of tune',
+  'detuned',
+  'dissonant',
+  'droning single note',
   'fade in',
 ];
 
 /** Everything is at 120 beats a minute, as the cuts of the film. None names anybody: it is a sound, not a song. */
 const ideas = {
-  /** Neon, palm trees and a lot of cheek. It is the one that is heard. */
+  /** A village fiesta that plays punk. It is the one that is heard, with the bass that `add-bass.py` puts under it. */
+  fiesta: [
+    'Celtic punk rock party meets disco',
+    'fast punchy live drums with tambourine and hand claps',
+    'driving fuzzy bass',
+    'overdriven punk guitars',
+    'Galician gaita bagpipe and tin whistle playing a festive melody in unison, perfectly in tune',
+    'concert pitch A440',
+    'gang vocals "hey!"',
+    'rowdy village fiesta, joyful',
+    '120 bpm',
+    'bright punchy mix',
+  ],
+  /** Neon, palm trees and a lot of cheek. */
   neon: [
     'retro 1980s electro funk meets indie dance',
     'tight disco drums with hand claps and cowbell',
@@ -60,19 +73,28 @@ const ideas = {
 } as const satisfies Record<string, readonly string[]>;
 type Idea = keyof typeof ideas;
 
+/** What everybody waits for, in each one. */
+const hooks: Readonly<Record<Idea, string>> = {
+  fiesta: '{gaita and gang shouts answer each other} {bigger, over the same groove}',
+  neon: '{a vocal hook without words that anybody can sing after hearing it once, "ooh ooh"} {synths open wide over the same groove}',
+  drive:
+    '{a vocal hook without words that anybody can sing after hearing it once, "ooh ooh"} {synths open wide over the same groove}',
+};
+
 /** `arrange-music.ts` knows where each one is. The rise comes by itself, at the end of the verse. */
-const parts = [
+const partsOf = (idea: Idea) => [
   {
     text: '[Verse] {full band from the very first beat} {the bass and the guitar lock together} {it never stops}',
     seconds: 10,
     styles: ['full band', 'groovy'],
   },
   {
-    text: '[Chorus] {a vocal hook without words that anybody can sing after hearing it once, "ooh ooh"} {synths open wide over the same groove}',
+    text: `[Chorus] ${hooks[idea]}`,
     seconds: 12,
     styles: ['euphoric', 'bigger', 'full band'],
   },
-] as const;
+];
+const whole = 22;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -81,17 +103,15 @@ const { values, positionals } = parseArgs({
 const isIdea = (word: string): word is Idea => word in ideas;
 const unknown = positionals.filter((word) => !isIdea(word));
 if (unknown.length > 0) throw new Error(`Nobody has had the idea of ${unknown.join(', ')}`);
-const wanted = positionals.length > 0 ? positionals.filter(isIdea) : (['neon'] as const);
+const wanted = positionals.length > 0 ? positionals.filter(isIdea) : (['fiesta'] as const);
 
 const stretchesOf = (idea: Idea): readonly Stretch[] =>
-  parts.map(({ text, seconds, styles }) => ({
+  partsOf(idea).map(({ text, seconds, styles }) => ({
     text,
     seconds,
     styles: [...styles, ...ideas[idea]],
     avoid: never,
   }));
-const whole = parts.reduce((sum, { seconds }) => sum + seconds, 0);
-
 console.log(
   `${wanted.length} × ${whole} seconds, some $${((wanted.length * whole * prices.music) / 60).toFixed(2)}`,
 );

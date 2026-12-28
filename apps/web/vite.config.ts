@@ -7,7 +7,6 @@ import { defineConfig } from 'vite';
 
 import { compressWorld } from './build/compress-world.ts';
 import { serveOwnLayer } from './build/serve-own-layer.ts';
-import { serveOwnSounds } from './build/serve-own-sounds.ts';
 import { versionOf } from './build/version-of.ts';
 import { cacheAndSecurity } from './src/shared/headers.ts';
 import { feeds, prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
@@ -20,12 +19,13 @@ export default defineConfig({
   },
   plugins: [
     serveOwnLayer(resolve(import.meta.dirname, '../..')),
-    serveOwnSounds(resolve(import.meta.dirname, '../..')),
     tanstackStart({
       // Pages are plain HTML files, made once. Only `/` needs a server, to choose the language
       prerender: {
         enabled: true,
-        crawlLinks: true,
+        // The list has them all. Whoever follows links also finds the ones with a `?`, that are another way of
+        // looking at a page that is already written, and puts them in the map of the site
+        crawlLinks: false,
         failOnError: true,
         // It would add `/`, which is not a page
         autoStaticPathsDiscovery: false,

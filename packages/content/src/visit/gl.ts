@@ -18,11 +18,11 @@ export const visit: VisitTexts['gl'] = {
   stops: {
     frades:
       'Empezamos na casa. De aquí son: o da praza son eu, e a que corre arredor é Copita. Ás veces anda polo prado meu irmán Mauro, e entón hai partido. Reutilizar compoñentes inventouse no rural: busca a bañeira que lles dá de beber ás vacas.',
-    farm: 'A granxa de meu pai. De día coida as vacas, e en canto pode ponse a soldar: agora anda cunha pega de ferro. Del aprendín que case todo ten amaño, e que o que non existe faise.',
+    farm: 'A granxa de meu pai, Lucho. De día coida as vacas, e en canto pode ponse a soldar: agora anda cunha pega de ferro. Del aprendín que case todo ten amaño, e que o que non existe faise.',
     hairdressers:
-      'A perruquería de miña nai, detrás da casa. Aquí aprendín a escoitar antes de contestar, que é medio traballo dun arquitecto.',
+      'A perruquería de miña nai, María Jesús, detrás da casa. Aquí aprendín a escoitar antes de contestar, que é medio traballo dun arquitecto.',
     house:
-      'E a casa, coa palmeira. No banco de pedra adoita estar meu padriño facendo contas no seu caderno. Sempre lle saen, e sempre estivo aí.',
+      'E a casa, coa palmeira. No banco de pedra adoita estar meu padriño, José, facendo contas no seu caderno. Sempre lle saen, e sempre estivo aí.',
     horreo:
       'Un hórreo garda a colleita a salvo dos ratos. Este garda os meus proxectos de código aberto, e por iso escintila. O que máis xente levou é un modelo para empezar unha API.',
     ordes:

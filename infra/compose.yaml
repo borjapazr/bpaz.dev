@@ -17,10 +17,7 @@ services:
     build: { context: .., dockerfile: infra/Dockerfile }
     env_file: [{ path: .env, required: false }]
     tmpfs: [/tmp]
-    volumes:
-      - data:/data
-      # What `tools/sound/record.ts` leaves in `.private/sounds`, without its takes
-      - ${SOUNDS_FOLDER:-./sounds}:/sounds:ro
+    volumes: ['data:/data']
     mem_limit: 640m
     networks: [inside]
 

@@ -1,3 +1,5 @@
+import './no-eval.ts';
+
 export * from './action.ts';
 export * from './built-id.ts';
 export * from './conversation.ts';

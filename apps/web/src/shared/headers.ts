@@ -44,5 +44,6 @@ export const cacheAndSecurity = {
   '/trailer/**': cachedForADay,
   '/blueprint/**': cachedForADay,
   // The recordings have a hash in their name, and their list does not
+  '/sounds/**': cachedForever,
   '/sounds/list.json': { headers: { 'cache-control': 'no-cache' } },
 } as const;

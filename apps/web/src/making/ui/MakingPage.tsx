@@ -1,4 +1,10 @@
-import { type MakingId, makingIds, makingTexts, repository } from '@bpaz/content';
+import {
+  type MakingId,
+  makingIds,
+  makingTexts,
+  repository,
+  withDocumentation,
+} from '@bpaz/content';
 import type { SpotId } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
 
@@ -33,7 +39,22 @@ export function MakingPage({ article: slug }: Props) {
       <h1>{title}</h1>
       <p className="lead">{lead}</p>
       <Trailer />
-      <Chapters ids={makingIds} sections={sections} spots={spots} />
+      <Chapters
+        ids={makingIds}
+        sections={sections}
+        spots={spots}
+        write={(text) =>
+          withDocumentation(text, locale).map(({ text: piece, href }) =>
+            href ? (
+              <ExternalLink key={href} href={href}>
+                {piece}
+              </ExternalLink>
+            ) : (
+              piece
+            ),
+          )
+        }
+      />
       <ul className={styles['more']}>
         {slug === null ? null : (
           <li>

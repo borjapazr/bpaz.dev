@@ -56,6 +56,31 @@ test('the theme is remembered', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('one sign says that the map is coming, and never over a text (PRF-08)', async ({ page }) => {
+  // The network never brings the first piece
+  await page.route('**/world/ground.glb*', () => {});
+  const coming = page.getByText(/^Montando Galicia/).filter({ visible: true });
+  await page.goto('/es/world');
+  await expect(coming).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Mi mundo' })).toBeHidden();
+
+  // Who comes for a place reads it meanwhile
+  await page.goto('/es/world/horreo');
+  await expect(coming).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [sign, card] = await Promise.all([
+        coming.boundingBox(),
+        page.locator('aside').boundingBox(),
+      ]);
+      if (!sign || !card) return 'not there';
+      const isBeside = sign.x + sign.width <= card.x || card.x + card.width <= sign.x;
+      return isBeside || sign.y + sign.height <= card.y ? 'apart' : 'over the text';
+    })
+    .toBe('apart');
+});
+
 test('five agents build the map the first time, and only then (TRN-04, TRN-08)', async ({
   page,
 }) => {

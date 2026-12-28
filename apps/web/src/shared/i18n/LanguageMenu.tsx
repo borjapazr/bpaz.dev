@@ -21,7 +21,8 @@ export function LanguageMenu() {
           hrefLang={locale}
           lang={locale}
           aria-current={locale === current}
-          aria-label={names[locale]}
+          // What is seen goes first: whoever talks to their computer says what they see
+          aria-label={`${locale.toUpperCase()}, ${names[locale]}`}
           title={names[locale]}
         >
           {locale.toUpperCase()}

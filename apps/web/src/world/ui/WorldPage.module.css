@@ -19,62 +19,34 @@
   visibility: visible;
 }
 
-/* Until there is a map there is nothing to tell about it: a sign, and the drawing goes on behind. The
-   card comes in with the map. Who opens the address of a place has it from the beginning */
-.loading {
-  position: fixed;
-  inset: auto 0 calc(var(--bar-room) + 26px);
-  z-index: 4;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  width: fit-content;
-  margin: 0 auto;
-  padding: 10px 22px 13px 18px;
-  overflow: clip;
-  color: var(--ink);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: var(--paper-raised);
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  animation: arrive 0.4s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
+/* Until there is a map there is nothing to tell about it: a sign, and the drawing goes on behind. The card comes
+   in with the map. Who opens the address of a place has it from the beginning. Without scripts there will be no map,
+   and if they do not arrive the card does not wait for ever */
+@media (scripting: enabled) {
+  .world[data-state='loading'][data-waits='true'] > aside {
+    animation: wait 8s step-end;
+  }
 
-.loading i {
-  width: 20px;
-  height: 20px;
-  border: 3px solid var(--line);
-  border-block-start-color: var(--ink);
-  border-radius: 50%;
-  animation: turn 0.9s linear infinite;
-}
-
-@keyframes turn {
-  to {
-    rotate: 1turn;
+  .world[data-state='loading'][data-waits='true'][data-live='true'] > aside {
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(24px, 0);
+    animation: none;
   }
 }
 
-.loading span {
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  background: var(--sun);
-  transform-origin: 0 0;
-  transition: scale 0.4s;
-}
-
-.world[data-state='loading'][data-inside='true'] > aside {
-  visibility: hidden;
-  opacity: 0;
-  transform: translate(24px, 0);
-}
-
-@keyframes arrive {
-  from {
+@keyframes wait {
+  from,
+  to {
+    visibility: hidden;
     opacity: 0;
-    transform: translateY(14px);
+  }
+}
+
+/* The sign is never over what is being read: on a phone it goes over the card, where the drawing is */
+@media (width <= 760px) {
+  .world[data-state='loading'][data-waits='false'] {
+    --sign-room: calc(var(--card-height) + 22px);
   }
 }
 
