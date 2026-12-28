@@ -35,12 +35,13 @@ The world is over its limit because its pieces come from the sketch, which draws
 The last two stages only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
 
 - **A layer that fails is asked for again, and then leaves a gap in the map.** Never a broken page.
+- **On a phone they gather behind the drawing** and are seen all at once, because building and moving at the same time makes it stumble. After ten seconds nobody waits any longer: the map opens with what there is, and the rest lands while they look.
 - **While one layer goes to the graphics card, the next two are travelling.**
 - **Pieces come down softly from above; the ground never moves.** With reduced motion they just appear.
 - **The buoys come right after the last layer**, 23 KB, because they are the articles. A map that stands still has them too.
 - **Who moves comes when the map is complete**, some 180 KB: cars, boats, cows, neighbours and Mr. Mars. The budget went from 140 to 180 when half of them were still missing.
 - **What the map hides comes last of all**, some 120 KB between the sea and the night, when there is nothing else on its way. Nothing of it is drawn until it comes.
-- **The sound weighs nothing until somebody wants it.** Its code travels when the button is pressed. If there are recordings, each one comes when its place is near enough to be heard, some 300 KB; if not, the browser makes it with no file.
+- **The sound weighs nothing until it can be heard.** Its code travels with the first press on the map. Each recording comes when its place is near enough, some 300 KB; if one does not arrive, the browser makes it with no file.
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.
 - **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
 
@@ -55,6 +56,15 @@ The last two stages only exist on the page of the world. Order, weight and the w
 7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
 8. **An overwhelmed machine draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card on a machine with no graphics card went from 4.3 seconds to 0.1. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
 9. **Complete means drawn.** The first picture with every piece and its shadows takes one frame with a graphics card and six seconds without it. The map says that it is complete after that picture, never before.
+
+10. **A phone rests.** With nobody moving the map it draws thirty times a second and not sixty, and the first touch wakes it up. The sea, the cars and the birds look the same, and the processor goes from 13 to 7 % on an M5. Neither does it follow the screens that ask for a hundred and twenty.
+11. **What is shared remembers.** The grain of the stone or the lights of the cars are the same in every visit, and Three.js leaves in each of them a note of every renderer that has used it. Each visit left its whole map behind, with its canvas and its page. [`let-go.ts`](../../apps/web/src/world/scene/let-go.ts) takes the notes away and gives the graphics card back.
+
+| In memory after going in and out | First time | Third time, before | Third time, now |
+| -------------------------------- | ---------- | ------------------ | --------------- |
+| Graphics contexts                | 1          | 4                  | 1               |
+| Shader programs                  | 1          | 389                | 1               |
+| Nodes of the page                | 530        | 2,299              | 530             |
 
 ## Light that costs nothing
 

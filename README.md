@@ -40,7 +40,7 @@
 <a href="apps/web/public/trailer/trailer.mp4">
   <img alt="Trailer: the home page draws itself, its light finds a coloured country under the lines, and somebody presses the button. Five agents build Galicia, a whale says goodbye, two brothers play football, the night falls, four bikes cross the full moon behind a magpie, a tractor leaves two lines of fire, and Borja waves" src="docs/media/trailer-preview.webp" width="820">
 </a>
-<p><sub>🔊 Press it to watch the whole of it: one minute, with its own music. Every frame is the site itself, filmed by <a href="tools/film">a camera made of code</a>, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
+<p><sub>🔊 Press it to watch the whole of it: one minute, with its own music: Celtic punk, with a gaita and a bass played by a program. Every frame is the site itself, filmed by <a href="tools/film">a camera made of code</a>, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
 </div>
 
 > [!NOTE]
@@ -55,13 +55,13 @@ Press one button and you are inside. **The land is who I am**: the village I com
 |     |                                                                                                                                                                                                                                                                                                                     |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                                                                                                                                          |
-| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look.                                                                                                                                                                                        |
+| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look. A phone gathers them behind the drawing, never for more than ten seconds, and rests when nobody moves.                                                                                 |
 | 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                                                                                                                                               |
 | 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.                                                                                                                           |
 | 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody.                                                                                                                   |
 | 🧭  | **Somebody shows you around.** Seventeen stops round the map, in four minutes: it begins at noon, the evening falls on the way and it has an end.                                                                                                                                                                   |
 | 🤫  | **The map keeps secrets.** There are twenty-two, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                                                                                                                                        |
-| 🔊  | **Each place sounds like itself**: the sea, the gulls, a bagpipe, somebody who welds. It is always off until you ask, and nothing of it is downloaded before.                                                                                                                                                       |
+| 🔊  | **Each place sounds like itself**: the sea, the gulls, a bagpipe, somebody who welds. It begins with your first press, it is turned off with one button, and it remembers.                                                                                                                                          |
 | 🔎  | **It says what it is.** Every page is written beforehand in three languages that know about each other, with its own title, its picture to share and its data for search engines.                                                                                                                                   |
 | 🤝  | **Other agents are welcome.** MCP, A2A and AG-UI, every page in Markdown, and **WebMCP**: the agent of your browser can search, open an article or move the map with the same actions as the buttons. There is a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp` |
 | 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                                                                                                                                          |
@@ -134,6 +134,7 @@ mise exec -- pnpm dev     # website on :3000, assistant on :3001
 | `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds |
 | `pnpm test:e2e` | Journeys on a computer, on a phone and in the engine of Safari      |
 | `pnpm build`    | Every page, the feeds and the server                                |
+| `pnpm release`  | A new version, with its number, its news and its image              |
 
 `pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 
@@ -173,7 +174,7 @@ art/                 pieces · textures · world · lib             (Blender, in
 | **Assistant** | Mastra, Hono, Zod, `node:sqlite`, AG-UI, A2UI, MCP, A2A            |
 | **Film**      | A film set over the site, Bloodshot, FFmpeg, ElevenLabs            |
 | **Quality**   | Vitest, Playwright, axe, dependency-cruiser, knip, lefthook, Oxc   |
-| **Server**    | Docker, Caddy, Cloudflare                                          |
+| **Server**    | Docker, Caddy, Cloudflare, semantic-release                        |
 
 ## 🚀 How it goes out
 
@@ -183,7 +184,7 @@ art/                 pieces · textures · world · lib             (Blender, in
 docker run --publish 3000:3000 ghcr.io/borjapazr/bpaz.dev
 ```
 
-A tag `v1.2.3` builds it for Intel and ARM and leaves it in the registry of GitHub. With a Caddy on a small server, and **Cloudflare in front, on its free plan and with no keys**:
+**Nobody writes a version by hand.** `pnpm release` asks [semantic-release](https://semantic-release.org) to read the commits, choose the number and write [what is new](https://github.com/borjapazr/bpaz.dev/releases). Then the image is built for Intel and ARM and left in the registry of GitHub. With a Caddy on a small server, and **Cloudflare in front, on its free plan and with no keys**:
 
 - The domain proxied, SSL in **Full (strict)** and the times of the cache as the site says them (_Respect Existing Headers_).
 - **Web Analytics** on, with the visits from Europe. No cookies, and Cloudflare writes it in the pages by itself.
@@ -218,14 +219,15 @@ Step by step, and why: [Deployment](docs/contributing/deployment.md).
 - [x] The film, with its music, and the recordings of the map
 - [x] Jen has hands: she moves the map, shows a secret and takes somebody round
 - [x] What search engines and the agents of a browser need: structured data, a map of the site and WebMCP
-- [ ] The first two articles, written and waiting for Borja to read them
+- [x] The first two articles
+- [x] Versions that write themselves, and one image with everything inside
 - [ ] First version on the air
 
 The detail is in the [roadmap](docs/contributing/roadmap.md).
 
 ## 📄 Licence and credits
 
-The code is [MIT](LICENSE): take what helps you. **My texts, my image, the trailer and the models of the world are not included in it**; ask me first. Names and logos of companies belong to their owners and are here only because I have worked there.
+The code is [MIT](LICENSE): take what helps you. **My texts, my image, the trailer, its music, the recordings of the map and the models of the world are not included in it**; ask me first. The recordings and the music were made with [ElevenLabs](https://elevenlabs.io) for this site, and they are here so that it works: please do not take them to another place. Names and logos of companies belong to their owners and are here only because I have worked there.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under ODbL, and [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Typefaces: [Piazzolla](https://github.com/huertatipografica/piazzolla) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), under OFL.
 

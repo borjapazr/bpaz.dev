@@ -25,12 +25,9 @@ None is needed for the site to work. The first two are for Jen to talk, and with
 | `JEN_INPUT_PRICE`, `JEN_OUTPUT_PRICE` | Dollars for a million tokens of that model, to count what she spends | 0.10 and 0.50                   |         |
 | `PORT`                                | The door                                                             | 3000                            |         |
 
-The keys of the sounds and the music are only for this computer, and Cloudflare needs none.
+The keys of the sounds and the music are only for the computer where they are made, and Cloudflare needs none.
 
-| Volume    | What is in it                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| `/data`   | The counters of the day. It can be lost                                                                  |
-| `/sounds` | [The recordings of the map](#the-recordings-of-the-map), to read. Without it the browser makes the sound |
+There is one volume, `/data`, with the counters of the day. It can be lost. Everything else is in the image: pages, map, trailer and [recordings](#the-recordings-of-the-map).
 
 ## Before the first time
 
@@ -44,26 +41,46 @@ The keys of the sounds and the music are only for this computer, and Cloudflare 
 ## A new version
 
 ```sh
-git tag v1.0.0 && git push origin v1.0.0
+pnpm release:next     # which one would it be, and what it brings. It changes nothing
+pnpm release          # makes it
 ```
 
-[`release.yml`](../../.github/workflows/release.yml) builds the image for Intel and ARM and leaves it in the registry of GitHub as `1.0.0`, `1.0` and `latest`. The tag has to be of something that is in `main`. It deploys nothing: that is the next step, and somebody does it. The first time, the package is private: it is made public in its settings on GitHub, or the server says who it is with `docker login ghcr.io`.
+Nobody chooses the number. [semantic-release](https://semantic-release.org) reads the commits since the last version, as [`release.config.mjs`](../../release.config.mjs) says:
+
+| In the commits                                      | Version           |
+| --------------------------------------------------- | ----------------- |
+| `fix:`, `perf:`                                     | 1.0.0 → **1.0.1** |
+| `feat:`                                             | 1.0.0 → **1.1.0** |
+| `feat!:`, or `BREAKING CHANGE:` in the text         | 1.0.0 → **2.0.0** |
+| Only `docs:`, `test:`, `chore:`, `refactor:`, `ci:` | None              |
+
+The first one is 1.0.0. `pnpm release` starts [`release.yml`](../../.github/workflows/release.yml), and the **Run workflow** button of [its page](https://github.com/borjapazr/bpaz.dev/actions/workflows/release.yml) does the same. It works only on `main` and only if CI has passed there. It leaves:
+
+1. The tag and [a page with what is new](https://github.com/borjapazr/bpaz.dev/releases).
+2. The image for Intel and ARM in the registry of GitHub, as `1.0.0`, `1.0` and `latest`, with the list of what is inside and where it was made.
+
+It deploys nothing: that is the next step, and somebody does it. If the image fails, **Re-run failed jobs** makes it again from the same tag. The first time, the package is private: it is made public in its settings on GitHub, or the server says who it is with `docker login ghcr.io`. Why this tool: [0025](../architecture/decisions/0025-versions-that-write-themselves.md).
+
+Both use `gh`, the program of GitHub, with its session open. `release:next` is for `main`, up to date.
 
 ## Publish
 
 ```sh
-git clone --depth 1 https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev/infra
-cp .env.example .env && chmod 600 .env     # the key and the limits of Jen
+mkdir bpaz && cd bpaz
+for file in compose.yaml Caddyfile .env.example; do
+  curl --fail --remote-name "https://raw.githubusercontent.com/borjapazr/bpaz.dev/main/infra/$file"
+done
+cp .env.example .env && chmod 600 .env     # the version, the key and the limits of Jen
 docker compose up --detach --wait
 ```
 
-Later, for another version: `VERSION=1.1.0 docker compose up --detach --wait`. With `--build` it is built there, without the registry.
+For another version, change `VERSION` in `.env` and say `docker compose up --detach --wait` again. Written there, the server comes back with the same one after a restart. Whoever has the whole repository can also build it, without the registry: `docker compose up --build`.
 
 **If the server already has a Caddy**, or anything else in front, only the image is needed:
 
 ```sh
 docker run --detach --name bpaz --restart unless-stopped --init --read-only --tmpfs /tmp \
-  --cap-drop ALL --env-file .env --volume bpaz:/data --volume ./sounds:/sounds:ro \
+  --cap-drop ALL --env-file .env --volume bpaz:/data \
   --publish 127.0.0.1:3000:3000 ghcr.io/borjapazr/bpaz.dev:latest
 ```
 
@@ -98,16 +115,14 @@ curl -N https://bpaz.dev/api/agent -H 'content-type: application/json' -d @quest
 
 ## The recordings of the map
 
-Their licence does not let anybody hand them out, so they are not in the repository nor in the images. They go to the server on their own, to the folder that is given to the image as `/sounds`. Without them everything sounds too: the browser makes it.
-
-```sh
-rsync --archive --delete --exclude takes .private/sounds/ <server>:bpaz.dev/infra/sounds/
-```
+They are in the repository, in [`apps/web/public/sounds`](../../apps/web/public/sounds), and in the image: nothing has to be copied to the server. Borja decided it on 28 December 2026. They were made with ElevenLabs for this site, and [they are not under the MIT licence](../../README.md#-licence-and-credits) of the code. `node tools/sound/record.ts` asks for a new one and leaves it there.
 
 ## Go back
 
+The previous number in `VERSION`, and once more:
+
 ```sh
-VERSION=<the previous one> docker compose up --detach --wait
+docker compose up --detach --wait
 ```
 
 ## Check it
@@ -116,9 +131,19 @@ VERSION=<the previous one> docker compose up --detach --wait
 curl https://bpaz.dev                      # the profile, as JSON
 curl https://bpaz.dev/api/health           # {"status":"ok","model":…}
 curl -sI https://bpaz.dev/es | head -20    # the security headers
+curl -sI https://bpaz.dev/sitemap.xml      # 200, and application/xml
 ```
 
 And open it on a phone.
+
+## So that it is found
+
+Once, when it is on the air:
+
+- [ ] [Google Search Console](https://search.google.com/search-console): add the domain, checked with a record in the DNS of Cloudflare, and send it `https://bpaz.dev/sitemap.xml`
+- [ ] [Bing Webmaster Tools](https://www.bing.com/webmasters): it can bring everything from the one of Google. Other search engines and some assistants read from there
+- [ ] Try an article in the [rich results test](https://search.google.com/test/rich-results)
+- [ ] Put the address on GitHub, LinkedIn and X. The site says that those profiles are his, and they have to say that the site is his
 
 ## Details that matter
 

@@ -1,6 +1,8 @@
 # 0023. Recordings, over the sound made on the spot
 
-**Status:** Accepted [B] · **Date:** 27 December 2026
+**Status:** Accepted [B] · **Date:** 27 December 2026, changed on the 28th
+
+> **Changed on 28 December 2026 [B].** The recordings are in the repository, in `apps/web/public/sounds`, and go in the image. Borja decided it: a server that needs a folder copied by hand is a server that one day sounds wrong. They are only for this site, and the licence of the code does not include them. What came out of the model as it came, the takes, stays on the computer of who asked for it. Everything below about files out of the repository is how it was for one day.
 
 ## Context
 

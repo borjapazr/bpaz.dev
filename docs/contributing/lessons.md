@@ -270,6 +270,14 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A dead link is a fact that is no longer true.** Two of his projects had lost their domain, and the website went on sending people there. A link has to be opened, not only written.
 - **"Where does he work" and "how does he work" are the same words for a search.** It threw away the small ones, and the answer to both was the same. The words that ask say what kind of answer is wanted: they are a clue now, not noise.
 - **A number written by hand gets old without a noise.** The parchment said fifteen secrets when there were already twenty-two, next to a card that counts them. If the code knows it, the code says it; if not, the text does without it.
+- **The map of the site was written, and nobody could read it.** It is the same trap as the pages: Nitro makes its list of files before the build has finished. `robots.txt` sent search engines to an address that answered 404, and in the folder everything was in its place. A journey follows that link now, and opens every page of it. _A lesson is not learnt until it is looked for everywhere else._
+- **Whoever measures also leaves traces.** The first memory test said that each visit to the map stayed for ever, and it was the test that was holding them: Playwright keeps what it waits for. Without that there was still a leak, a real one, and the path to it was another. _Before believing a leak, ask who is holding it._
+- **What two visits share, joins them.** A material in a module is a good way of not making it twice. Three.js writes in it who has to be told when it goes, and that was enough to keep alive every map of the afternoon.
+- **A phone gets hot with a picture that does not change.** The map was drawn sixty times a second also for whoever was reading a card over it. Thirty look the same when nobody moves.
+- **Three signs that say the same say that something is wrong.** A ring, a bar and a number, and the card behind with the number again. There is one now, and never over a text.
+- **A header that only works with HTTPS is an error in the console without it.** On the wifi of home the browser complained about `Cross-Origin-Opener-Policy`. The door sends it only to who can listen to it.
+- **A library can ask for what your policy forbids, and go on as if nothing.** Zod tries `new Function` once, to see if it can. It works all the same, and leaves a complaint in the panel of whoever looks. It has a switch.
+- **The first film of a phone began lying down.** Its picture was four by five and the film nine by sixteen: at the first press everything moved. What waits has the shape of what comes.
 
 ## Working method
 
@@ -294,3 +302,4 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A browser cuts a page by whole pixels.** A slow zoom over a page, asked for as a `clip`, jumps by one pixel or by none, and that is what trembling is. Take the whole page and cut it afterwards, in a picture with more pixels than the film.
 - **A shell that does not overwrite fails in silence at the end of a chain.** Twice a check looked at the pictures of the time before. If a result does not change after a change, doubt the result first.
 - **Look for who else is there before saying that somebody waits.** Cars stopped for the herd, and the herd was one point in the middle of three cows. What a rule knows about the world has to be as big as what is drawn.
+- **Asking again for the same with more bass gives another song.** What was right stayed as it was, and what was missing was played over it. A model is asked for ideas; for a correction, a program is better.

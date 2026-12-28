@@ -89,7 +89,7 @@ By weight, each one within the budget:
 ### Sound
 
 - [x] Each view sounds like itself, and everything is ready for the recordings (`SND-04`): [why](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md)
-- [x] The recordings, made with `node tools/sound/record.ts`. They are not in the repository: [why](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md)
+- [x] The recordings, made with `node tools/sound/record.ts`. Since 28 December 2026 they are in the repository and in the image: [why](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md)
 - [x] An ambience for each area, made by the browser, at first always off and since 28 December 2026 always on (`SND-01` to `03`): [why](../architecture/decisions/0022-sound-made-on-the-spot.md)
 - [ ] Borja listens to it with headphones, place by place, and says what does not convince him
 
