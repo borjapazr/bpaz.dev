@@ -85,6 +85,7 @@ function about(locale: Locale): string {
     list(text.habits.map(({ title, text: how }) => `**${title}.** ${how}`)),
     `> ${text.quote.text}\n>\n> ${text.quote.author}`,
     `## ${text.toolbox}`,
+    text.toolboxLead,
     list(text.tools.map(({ title, text: what }) => `**${title}:** ${what}`)),
     `## ${text.talk}`,
     text.talkText,

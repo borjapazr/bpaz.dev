@@ -1,5 +1,5 @@
 import type { SiteText } from './site-text.ts';
-import { toolsOf } from './tools-of.ts';
+import { toolbox, toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
@@ -281,26 +281,24 @@ export const site: SiteText = {
       author: 'Grace Hopper',
     },
     toolbox: 'Con que traballo',
+    toolboxLead:
+      'A lista é longa e non é un límite. Hoxe, coa IA ao lado, unha tecnoloxía que non coñezo é unha tarde de traballo e non unha fronteira. O que conta é saber que problema hai que resolver, facer as preguntas boas e recoñecer unha solución que aguante. Esta web é o exemplo: varias das tecnoloxías que a moven non as coñecía a fondo cando comecei.',
     tools: [
-      { title: 'IA', text: 'Axentes, MCP, A2A e aplicacións con LLM.' },
-      { title: 'Deseño', text: 'DDD, arquitectura hexagonal, microservizos, eventos, OpenAPI.' },
       {
-        title: 'Servidor',
-        text: 'Java, Spring Boot, Spring Batch, Node.js, NestJS, Express, Fastify, Python.',
-      },
-      { title: 'Interface', text: 'React, Next.js, Angular, NgRx, Tailwind, D3.' },
-      {
-        title: 'Datos',
-        text: 'PostgreSQL, MariaDB, MongoDB, Cassandra, Redis, Elasticsearch, Kafka, RabbitMQ.',
+        title: 'IA',
+        text: 'Axentes, MCP, WebMCP, A2A, Mastra, Claude Code, avaliacións e aplicacións con LLM.',
       },
       {
-        title: 'Plataforma',
-        text: 'Docker, Kubernetes, OpenShift, AWS, Azure, GitHub Actions, Jenkins, Grafana.',
+        title: 'Deseño',
+        text: 'DDD, arquitectura hexagonal, microservizos, eventos, OpenAPI e algún AS/400 que segue en pé.',
       },
-      {
-        title: 'Probas',
-        text: 'JUnit, Mockito, Karate, Cucumber, Jest, Playwright, Cypress, SonarQube.',
-      },
+      { title: 'Servidor', text: toolbox.server },
+      { title: 'Interface', text: toolbox.screen },
+      { title: '3D', text: toolbox.space },
+      { title: 'Datos', text: toolbox.data },
+      { title: 'Moitos datos', text: toolbox.big },
+      { title: 'Plataforma', text: toolbox.platform },
+      { title: 'Probas', text: toolbox.tests },
       {
         title: 'Formación',
         text: 'Certificados de Redis University (2023) e Scrum Manager (2019). Cursos de DDD e CQRS con CodelyTV (2020) e de Spark e Hadoop con Cloudera (2018).',

@@ -72,7 +72,9 @@ function aboutEntries(locale: Locale): Entry[] {
     {
       id: 'tool:all',
       title: about.toolbox,
-      text: about.tools.map(({ title, text }) => `${title}: ${text}`).join(' '),
+      text: [about.toolboxLead, ...about.tools.map(({ title, text }) => `${title}: ${text}`)].join(
+        ' ',
+      ),
       href,
     },
     ...home.facts.map(({ year, title, text }) => ({

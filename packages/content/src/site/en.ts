@@ -1,5 +1,5 @@
 import type { SiteText } from './site-text.ts';
-import { toolsOf } from './tools-of.ts';
+import { toolbox, toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
@@ -282,26 +282,24 @@ export const site: SiteText = {
       author: 'Grace Hopper',
     },
     toolbox: 'What I work with',
+    toolboxLead:
+      'The list is long and it is not a limit. Today, with AI by my side, a technology that I do not know is an afternoon of work and not a border. What counts is knowing which problem has to be solved, asking the good questions and recognising a solution that will hold. This site is the example: I did not know several of the technologies behind it in depth when I began.',
     tools: [
-      { title: 'AI', text: 'Agents, MCP, A2A and applications with LLMs.' },
-      { title: 'Design', text: 'DDD, hexagonal architecture, microservices, events, OpenAPI.' },
       {
-        title: 'Server',
-        text: 'Java, Spring Boot, Spring Batch, Node.js, NestJS, Express, Fastify, Python.',
-      },
-      { title: 'Interface', text: 'React, Next.js, Angular, NgRx, Tailwind, D3.' },
-      {
-        title: 'Data',
-        text: 'PostgreSQL, MariaDB, MongoDB, Cassandra, Redis, Elasticsearch, Kafka, RabbitMQ.',
+        title: 'AI',
+        text: 'Agents, MCP, WebMCP, A2A, Mastra, Claude Code, evaluations and applications with LLMs.',
       },
       {
-        title: 'Platform',
-        text: 'Docker, Kubernetes, OpenShift, AWS, Azure, GitHub Actions, Jenkins, Grafana.',
+        title: 'Design',
+        text: 'DDD, hexagonal architecture, microservices, events, OpenAPI and some AS/400 that is still standing.',
       },
-      {
-        title: 'Testing',
-        text: 'JUnit, Mockito, Karate, Cucumber, Jest, Playwright, Cypress, SonarQube.',
-      },
+      { title: 'Server', text: toolbox.server },
+      { title: 'Interface', text: toolbox.screen },
+      { title: '3D', text: toolbox.space },
+      { title: 'Data', text: toolbox.data },
+      { title: 'A lot of data', text: toolbox.big },
+      { title: 'Platform', text: toolbox.platform },
+      { title: 'Testing', text: toolbox.tests },
       {
         title: 'Training',
         text: 'Certificates from Redis University (2023) and Scrum Manager (2019). Courses on DDD and CQRS with CodelyTV (2020), and on Spark and Hadoop with Cloudera (2018).',

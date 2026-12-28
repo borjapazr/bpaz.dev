@@ -126,6 +126,7 @@ export interface SiteText {
     readonly habits: readonly Titled[];
     readonly quote: { readonly text: string; readonly author: string };
     readonly toolbox: string;
+    readonly toolboxLead: string;
     readonly tools: readonly Titled[];
     readonly talk: string;
     readonly talkText: string;

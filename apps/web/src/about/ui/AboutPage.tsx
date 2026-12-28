@@ -101,6 +101,7 @@ export function AboutPage() {
 
         <section data-spot="horreo">
           <h2>{about.toolbox}</h2>
+          <p>{about.toolboxLead}</p>
           <dl className={styles['tools']}>
             {about.tools.map((tool) => (
               <div key={tool.title}>
