@@ -102,7 +102,7 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   mill: {
     reach: 4.6,
-    wide: { x: 50.4, y: 4.2, z: 6.8, distance: 12.5, azimuth: 0.12, elevation: 0.52 },
+    wide: { x: 50.4, y: 4.2, z: 7, distance: 12.5, azimuth: 0.12, elevation: 0.7 },
     tall: { x: 51.5, y: 4.6, z: 7.6, distance: 21, azimuth: 0.1, elevation: 0.66 },
   },
   fiesta: {
