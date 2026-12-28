@@ -98,17 +98,6 @@ export const places: PlaceTexts = {
       'Veu de América, e en Galicia empezou a contar a comezos do século XVII. Desde entón o hórreo non tivo un día libre.',
     ],
   },
-  stones: {
-    name: 'As pedras',
-    paragraphs: [
-      'As miñas redes, gravadas en granito e con vistas á ría. Pesan abondo, pero non caducan nin piden que aceptes as cookies.',
-    ],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/borjapazr' },
-      { label: 'LinkedIn', href: 'https://linkedin.com/in/borjapazr' },
-      { label: 'X', href: 'https://x.com/borjapazr' },
-    ],
-  },
   fiesta: {
     name: 'A verbena',
     paragraphs: [
@@ -174,12 +163,19 @@ export const places: PlaceTexts = {
       ],
     },
   },
+  inditex: {
+    name: 'Inditex',
+    paragraphs: [
+      'Aquí traballo desde maio de 2026: Software Architect e AI Builder, en Finance Tech. Converto ideas en produtos de verdade, con arquitectura de software, enxeñaría de produto e intelixencia artificial.',
+      'Cando cheguei xa coñecía a casa. Desde 2019 traballaba para a súa área financeira, pero desde Plexus.',
+      'O campus está edificio a edificio: o de Zara coas súas bandas brancas, o de zara.com, o cubo azul, as naves e as oficinas novas entre árbores.',
+    ],
+  },
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Inditex, desde maio de 2026. Software Architect e AI Builder.',
-      'Cando cheguei xa coñecía a casa. Desde 2019 traballaba para a súa área financeira, pero desde Plexus.',
-      'Arteixo xa era famoso antes da roupa: ás súas augas quentes víñase curar desde o século XVIII. E na costa, un catalexo de aceiro de quince metros mira ao mar desde 2006. Chámase o Mirón, e ninguén se queixou a protección de datos.',
+      'Moito antes da roupa xa viña xente de fóra: ás súas augas quentes víñase curar desde o século XVIII. O balneario é o edificio coa palmeira.',
+      'Na costa, un catalexo de aceiro de quince metros mira ao mar desde 2006. Chámase o Mirón, e ninguén se queixou a protección de datos.',
     ],
   },
   coruna: {
@@ -222,8 +218,22 @@ export const places: PlaceTexts = {
   cuvi: {
     name: 'O campus de Vigo',
     paragraphs: [
-      'Universidade de Vigo, de 2011 a 2016. Enxeñaría de Tecnoloxías de Telecomunicación, especialidade de Telemática, na Escola de Teleco do CUVI. Alí estudei sistemas multiaxente e programación orientada a axentes, bastantes anos antes de que estivesen de moda.',
-      'Gradiant, de 2015 a 2016, no mesmo campus. Unha aplicación para Linux que medía unha rede e estimaba a súa calidade, e un editor web para debuxar grandes volumes de datos.',
+      'No alto do monte, con néboa a metade do curso. A praza e as pasarelas son do estudio de Enric Miralles e Benedetta Tagliabue, e en 2024 déronlles un premio polo ben que envelleceron.',
+      'Pasei aquí cinco anos, de 2011 a 2016. O que estudei está na Escola de Teleco, e o meu primeiro traballo, costa abaixo, en Gradiant.',
+    ],
+  },
+  teleco: {
+    name: 'A Escola de Teleco',
+    paragraphs: [
+      'Enxeñaría de Tecnoloxías de Telecomunicación, especialidade de Telemática, de 2011 a 2016. Redes sen fíos, seguridade, sistemas empotrados e programación concorrente.',
+      'E sistemas multiaxente e programación orientada a axentes, bastantes anos antes de que estivesen de moda. Tamén fun mentor de catro alumnos de primeiro: viámonos unha vez ao mes para que o salto lles custase menos.',
+    ],
+  },
+  gradiant: {
+    name: 'Gradiant',
+    paragraphs: [
+      'O meu primeiro traballo, de setembro de 2015 a setembro de 2016, no centro tecnolóxico de telecomunicacións de Galicia. Primeiro de bolseiro e despois pola miña conta.',
+      'Fixen unha aplicación para Linux que medía unha rede e estimaba a súa calidade, e un editor web para debuxar grandes volumes de datos.',
     ],
   },
   rande: {

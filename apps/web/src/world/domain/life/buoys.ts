@@ -11,8 +11,7 @@ export interface Afloat {
 
 export interface Buoy extends PointOnMap {
   readonly emblem: Emblem;
-  /** Null while nobody has written it: it floats there, waiting. */
-  readonly article: string | null;
+  readonly article: string;
   /** From 0, just painted, to 1, years at sea. */
   readonly wear: number;
 }
@@ -22,23 +21,18 @@ const paintLasts = 1200;
 const day = 86_400_000;
 
 /**
- * Which buoy is each article. The newest floats next to the lighthouse and the rest drift away. The
- * drawing of the front page has one of each emblem, so the ones without an article keep their place.
+ * Which buoy is each article. The newest floats next to the lighthouse and the rest drift away. There is
+ * no buoy without an article: an empty one is a promise.
  */
 export function launch(articles: readonly Afloat[], today: Date): readonly Buoy[] {
   const newestFirst = articles.toSorted((one, other) =>
     other.published.localeCompare(one.published),
   );
-  const used = new Set(newestFirst.map(({ emblem }) => emblem));
-  const waiting = buoysOnMap.map(({ emblem }) => emblem).filter((emblem) => !used.has(emblem));
   return [...buoysOnMap, ...fartherBuoys].flatMap(({ x, y, z }, place): Buoy[] => {
     const article = newestFirst[place];
-    if (article) {
-      const age = (today.getTime() - new Date(article.published).getTime()) / day;
-      const wear = Math.min(1, Math.max(0, age / paintLasts));
-      return [{ x, y, z, emblem: article.emblem, article: article.slug, wear }];
-    }
-    const emblem = place < buoysOnMap.length ? waiting[place - newestFirst.length] : undefined;
-    return emblem ? [{ x, y, z, emblem, article: null, wear: 0.25 }] : [];
+    if (!article) return [];
+    const age = (today.getTime() - new Date(article.published).getTime()) / day;
+    const wear = Math.min(1, Math.max(0, age / paintLasts));
+    return [{ x, y, z, emblem: article.emblem, article: article.slug, wear }];
   });
 }

@@ -120,8 +120,8 @@ export const site: SiteText = {
         title: 'Inditex',
         when: 'Desde maio de 2026, Arteixo',
         text: 'Software Architect e AI Builder.',
-        place: 'arteixo',
-        shows: 'arteixo',
+        place: 'inditex',
+        shows: 'inditex',
         current: true,
       },
       {
@@ -164,7 +164,7 @@ export const site: SiteText = {
           },
         ],
         tools: toolsOf.gradiant,
-        place: 'cuvi',
+        place: 'gradiant',
         shows: 'citexvi',
       },
       {
@@ -177,7 +177,7 @@ export const site: SiteText = {
             text: 'Redes sen fíos, seguridade, sistemas embebidos con Linux e tempo real, e programación concorrente e distribuída.',
           },
         ],
-        place: 'cuvi',
+        place: 'teleco',
         shows: 'teleco',
       },
       {
@@ -381,7 +381,6 @@ export const site: SiteText = {
     buoys: {
       title: 'As balizas',
       others: 'Outras balizas',
-      waiting: 'Esta baliza agarda un artigo',
       read: 'Lelo',
     },
     entrance: {

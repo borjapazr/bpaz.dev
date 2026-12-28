@@ -121,8 +121,8 @@ export const site: SiteText = {
         title: 'Inditex',
         when: 'Since May 2026, Arteixo',
         text: 'Software Architect and AI Builder.',
-        place: 'arteixo',
-        shows: 'arteixo',
+        place: 'inditex',
+        shows: 'inditex',
         current: true,
       },
       {
@@ -165,7 +165,7 @@ export const site: SiteText = {
           },
         ],
         tools: toolsOf.gradiant,
-        place: 'cuvi',
+        place: 'gradiant',
         shows: 'citexvi',
       },
       {
@@ -178,7 +178,7 @@ export const site: SiteText = {
             text: 'Wireless networks, security, embedded systems with Linux and real time, and concurrent and distributed programming.',
           },
         ],
-        place: 'cuvi',
+        place: 'teleco',
         shows: 'teleco',
       },
       {
@@ -382,7 +382,6 @@ export const site: SiteText = {
     buoys: {
       title: 'The buoys',
       others: 'Other buoys',
-      waiting: 'This buoy is waiting for an article',
       read: 'Read it',
     },
     entrance: {

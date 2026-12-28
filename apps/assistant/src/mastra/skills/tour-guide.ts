@@ -21,6 +21,6 @@ export const tourGuide = createSkill({
 
 One is ready, goes round the whole map and says what each thing is: ${visitStops.join(', ')}. It is the one for somebody who has just arrived or who does not say what they like: the action start-tour with no stops.
 
-His path, by dates, is frades, vigo, santiago, arteixo.`,
+His path, by dates, is frades, teleco, gradiant, plexus, inditex.`,
   references: { 'places.md': `# The places of the map\n\n${listOfPlaces}\n` },
 });

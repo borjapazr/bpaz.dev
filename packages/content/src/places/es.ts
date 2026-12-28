@@ -98,17 +98,6 @@ export const places: PlaceTexts = {
       'Vino de América, y en Galicia empezó a contar a principios del siglo XVII. Desde entonces el hórreo no ha tenido un día libre.',
     ],
   },
-  stones: {
-    name: 'Las piedras',
-    paragraphs: [
-      'Mis redes, grabadas en granito y con vistas a la ría. Pesan bastante, pero no caducan ni piden que aceptes las cookies.',
-    ],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/borjapazr' },
-      { label: 'LinkedIn', href: 'https://linkedin.com/in/borjapazr' },
-      { label: 'X', href: 'https://x.com/borjapazr' },
-    ],
-  },
   fiesta: {
     name: 'La verbena',
     paragraphs: [
@@ -177,12 +166,19 @@ export const places: PlaceTexts = {
       ],
     },
   },
+  inditex: {
+    name: 'Inditex',
+    paragraphs: [
+      'Aquí trabajo desde mayo de 2026: Software Architect y AI Builder, en Finance Tech. Convierto ideas en productos de verdad, con arquitectura de software, ingeniería de producto e inteligencia artificial.',
+      'Cuando llegué ya conocía la casa. Desde 2019 trabajaba para su área financiera, pero desde Plexus.',
+      'El campus está edificio a edificio: el de Zara con sus bandas blancas, el de zara.com, el cubo azul, las naves y las oficinas nuevas entre árboles.',
+    ],
+  },
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Inditex, desde mayo de 2026. Software Architect y AI Builder.',
-      'Cuando llegué ya conocía la casa. Desde 2019 trabajaba para su área financiera, pero desde Plexus.',
-      'Arteixo ya era famoso antes de la ropa: a sus aguas calientes se venía a curarse desde el siglo XVIII. Y en la costa, un catalejo de acero de quince metros mira al mar desde 2006. Se llama el Mirón, y nadie se ha quejado a protección de datos.',
+      'Mucho antes de la ropa ya venía gente de fuera: a sus aguas calientes se venía a curarse desde el siglo XVIII. El balneario es el edificio con la palmera.',
+      'En la costa, un catalejo de acero de quince metros mira al mar desde 2006. Se llama el Mirón, y nadie se ha quejado a protección de datos.',
     ],
   },
   coruna: {
@@ -225,8 +221,22 @@ export const places: PlaceTexts = {
   cuvi: {
     name: 'El campus de Vigo',
     paragraphs: [
-      'Universidade de Vigo, de 2011 a 2016. Ingeniería de Tecnologías de Telecomunicación, especialidad de Telemática, en la Escuela de Teleco del CUVI. Allí estudié sistemas multiagente y programación orientada a agentes, bastantes años antes de que estuvieran de moda.',
-      'Gradiant, de 2015 a 2016, en el mismo campus. Una aplicación para Linux que medía una red y estimaba su calidad, y un editor web para dibujar grandes volúmenes de datos.',
+      'En lo alto del monte, con niebla la mitad del curso. La plaza y las pasarelas son del estudio de Enric Miralles y Benedetta Tagliabue, y en 2024 les dieron un premio por lo bien que han envejecido.',
+      'Pasé aquí cinco años, de 2011 a 2016. Lo que estudié está en la Escuela de Teleco, y mi primer trabajo, cuesta abajo, en Gradiant.',
+    ],
+  },
+  teleco: {
+    name: 'La Escuela de Teleco',
+    paragraphs: [
+      'Ingeniería de Tecnologías de Telecomunicación, especialidad de Telemática, de 2011 a 2016. Redes inalámbricas, seguridad, sistemas empotrados y programación concurrente.',
+      'Y sistemas multiagente y programación orientada a agentes, bastantes años antes de que estuvieran de moda. También fui mentor de cuatro alumnos de primero: nos veíamos una vez al mes para que el salto les costase menos.',
+    ],
+  },
+  gradiant: {
+    name: 'Gradiant',
+    paragraphs: [
+      'Mi primer trabajo, de septiembre de 2015 a septiembre de 2016, en el centro tecnológico de telecomunicaciones de Galicia. Primero de becario y luego por mi cuenta.',
+      'Hice una aplicación para Linux que medía una red y estimaba su calidad, y un editor web para dibujar grandes volúmenes de datos.',
     ],
   },
   rande: {

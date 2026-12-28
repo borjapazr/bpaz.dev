@@ -3,14 +3,14 @@ import type { Localised } from '@bpaz/contracts';
 /** Words people use to ask for something when its own text says it in another way. */
 export const otherWords: Readonly<Record<string, Localised<string>>> = {
   'place:harbour': {
-    es: 'contacto contactar escribir escribirle correo email mensaje',
-    gl: 'contacto contactar escribir escribirlle correo email mensaxe',
-    en: 'contact write reach email message',
+    es: 'contacto contactar escribir escribirle correo email mensaje redes sociales perfil',
+    gl: 'contacto contactar escribir escribirlle correo email mensaxe redes sociais perfil',
+    en: 'contact write reach email message social networks profile',
   },
-  'place:stones': {
-    es: 'contacto redes sociales GitHub LinkedIn perfil',
-    gl: 'contacto redes sociais GitHub LinkedIn perfil',
-    en: 'contact social networks GitHub LinkedIn profile',
+  'place:inditex': {
+    es: 'dónde trabaja trabajo ahora empresa Zara oficinas sede',
+    gl: 'onde traballa traballo agora empresa Zara oficinas sede',
+    en: 'where works job now company Zara offices headquarters',
   },
   'place:frades': {
     es: 'de dónde Borja nació origen natural pueblo aldea',
@@ -37,10 +37,15 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     gl: 'Santiago traballou consultora dez anos edificio letras verdes',
     en: 'Santiago worked consultancy ten years building green letters',
   },
-  'place:cuvi': {
-    es: 'estudió carrera universidad Teleco Gradiant ingeniería estudios facultad',
-    gl: 'estudou carreira universidade Teleco Gradiant enxeñaría estudos facultade',
-    en: 'studied degree university telecommunications Gradiant engineering studies school',
+  'place:gradiant': {
+    es: 'primer trabajo becario Vigo redes',
+    gl: 'primeiro traballo bolseiro Vigo redes',
+    en: 'first job intern Vigo networks',
+  },
+  'place:teleco': {
+    es: 'estudió carrera universidad ingeniería estudios facultad',
+    gl: 'estudou carreira universidade enxeñaría estudos facultade',
+    en: 'studied degree university telecommunications engineering studies school',
   },
   'place:tower': {
     es: 'faro romano Hércules Gerión A Coruña',

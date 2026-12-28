@@ -3,7 +3,7 @@ import type { VisitTexts } from './visit-text.ts';
 export const visit: VisitTexts['gl'] = {
   name: 'Visita guiada',
   invitation:
-    'É a túa primeira vez aquí? Ensínocho: catorce paradas, uns tres minutos, e podes baixar en calquera.',
+    'É a túa primeira vez aquí? Ensínocho: dezasete paradas, uns catro minutos, e podes baixar en calquera.',
   start: 'Comezar a visita',
   alone: 'Prefiro ir ao meu aire',
   again: (stops) => `Visita guiada, en ${stops} paradas`,
@@ -17,7 +17,12 @@ export const visit: VisitTexts['gl'] = {
   goTo: (chapter) => `Ir a «${chapter}»`,
   stops: {
     frades:
-      'Empezamos na casa. De aquí son: o da praza son eu, e a que corre arredor é Copita. Busca a bañeira que lles dá de beber ás vacas. Reutilizar compoñentes inventouse no rural.',
+      'Empezamos na casa. De aquí son: o da praza son eu, e a que corre arredor é Copita. Ás veces anda polo prado meu irmán Mauro, e entón hai partido. Reutilizar compoñentes inventouse no rural: busca a bañeira que lles dá de beber ás vacas.',
+    farm: 'A granxa de meu pai. De día coida as vacas, e en canto pode ponse a soldar: agora anda cunha pega de ferro. Del aprendín que case todo ten amaño, e que o que non existe faise.',
+    hairdressers:
+      'A perruquería de miña nai, detrás da casa. Aquí aprendín a escoitar antes de contestar, que é medio traballo dun arquitecto.',
+    house:
+      'E a casa, coa palmeira. No banco de pedra adoita estar meu padriño facendo contas no seu caderno. Sempre lle saen, e sempre estivo aí.',
     horreo:
       'Un hórreo garda a colleita a salvo dos ratos. Este garda os meus proxectos de código aberto, e por iso escintila. O que máis xente levou é un modelo para empezar unha API.',
     ordes:
@@ -27,7 +32,7 @@ export const visit: VisitTexts['gl'] = {
     vigo: 'Aquí empeza o camiño. Estudei Teleco no campus, de 2011 a 2016, e no mesmo monte empecei a traballar, en Gradiant. O dinosauro do centro é un erro que a cidade decidiu quedar.',
     santiago:
       'De 2016 a 2026, Plexus, o edificio branco das letras verdes. Entrei de desenvolvedor e saín de arquitecto. A catedral non é miña, pero quedaba feo non poñela.',
-    arteixo:
+    inditex:
       'E desde maio de 2026, Inditex: Software Architect e AI Builder. O campus está enteiro, edificio a edificio, como se ve desde o aire.',
     lighthouse:
       'O mar é o blog. Cada baliza é un artigo, e canto máis lonxe aboia, máis vello é. No faro vive Jen, unha pega que leu todo o que escribín: pregúntalle na barra de abaixo.',

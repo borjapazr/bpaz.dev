@@ -171,7 +171,6 @@ export interface SiteText {
     readonly buoys: {
       readonly title: string;
       readonly others: string;
-      readonly waiting: string;
       readonly read: string;
     };
     /** A stamp for each place, as on the Camino. */

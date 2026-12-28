@@ -6,8 +6,8 @@ import type { MomentOfDay, PlaceId } from '@bpaz/contracts';
  * place is there twice, so the address of a place says at which stop somebody is.
  */
 export const visitChapters = [
-  { id: 'land', stops: ['frades', 'horreo', 'ordes', 'workshop'] },
-  { id: 'path', stops: ['vigo', 'santiago', 'arteixo'] },
+  { id: 'land', stops: ['frades', 'farm', 'hairdressers', 'house', 'horreo', 'ordes', 'workshop'] },
+  { id: 'path', stops: ['vigo', 'santiago', 'inditex'] },
   { id: 'words', stops: ['lighthouse', 'harbour'] },
   { id: 'wander', stops: ['hillfort', 'furancho', 'antenna', 'fiesta', 'coruna'] },
 ] as const satisfies readonly { readonly id: string; readonly stops: readonly PlaceId[] }[];

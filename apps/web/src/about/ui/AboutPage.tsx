@@ -111,7 +111,7 @@ export function AboutPage() {
           </dl>
         </section>
 
-        <section data-spot="stones">
+        <section data-spot="harbour">
           <h2>{about.talk}</h2>
           <p>
             {about.talkText}{' '}

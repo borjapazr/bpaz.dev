@@ -3,7 +3,7 @@ import type { VisitTexts } from './visit-text.ts';
 export const visit: VisitTexts['es'] = {
   name: 'Visita guiada',
   invitation:
-    '¿Es tu primera vez aquí? Te lo enseño: catorce paradas, unos tres minutos, y te puedes bajar en cualquiera.',
+    '¿Es tu primera vez aquí? Te lo enseño: diecisiete paradas, unos cuatro minutos, y te puedes bajar en cualquiera.',
   start: 'Empezar la visita',
   alone: 'Prefiero ir a mi aire',
   again: (stops) => `Visita guiada, en ${stops} paradas`,
@@ -17,7 +17,12 @@ export const visit: VisitTexts['es'] = {
   goTo: (chapter) => `Ir a «${chapter}»`,
   stops: {
     frades:
-      'Empezamos en casa. De aquí soy: el de la plaza soy yo, y la que corre alrededor es Copita. Busca la bañera que da de beber a las vacas. Reutilizar componentes se inventó en el rural.',
+      'Empezamos en casa. De aquí soy: el de la plaza soy yo, y la que corre alrededor es Copita. A veces anda por el prado mi hermano Mauro, y entonces hay partido. Reutilizar componentes se inventó en el rural: busca la bañera que da de beber a las vacas.',
+    farm: 'La granja de mi padre. De día cuida las vacas, y en cuanto puede se pone a soldar: ahora anda con una pega de hierro. De él aprendí que casi todo tiene arreglo, y que lo que no existe se hace.',
+    hairdressers:
+      'La peluquería de mi madre, detrás de casa. Aquí aprendí a escuchar antes de contestar, que es medio trabajo de un arquitecto.',
+    house:
+      'Y la casa, con la palmera. En el banco de piedra suele estar mi padrino haciendo cuentas en su cuaderno. Siempre le salen, y siempre ha estado ahí.',
     horreo:
       'Un hórreo guarda la cosecha a salvo de los ratones. Este guarda mis proyectos de código abierto, y por eso parpadea. El que más gente se ha llevado es una plantilla para empezar una API.',
     ordes:
@@ -27,7 +32,7 @@ export const visit: VisitTexts['es'] = {
     vigo: 'Aquí empieza el camino. Estudié Teleco en el campus, de 2011 a 2016, y en el mismo monte empecé a trabajar, en Gradiant. El dinosaurio del centro es un error que la ciudad decidió quedarse.',
     santiago:
       'De 2016 a 2026, Plexus, el edificio blanco de las letras verdes. Entré de desarrollador y salí de arquitecto. La catedral no es mía, pero quedaba feo no ponerla.',
-    arteixo:
+    inditex:
       'Y desde mayo de 2026, Inditex: Software Architect y AI Builder. El campus está entero, edificio a edificio, como se ve desde el aire.',
     lighthouse:
       'El mar es el blog. Cada baliza es un artículo, y cuanto más lejos flota, más antiguo es. En el faro vive Jen, una urraca que ha leído todo lo que he escrito: pregúntale en la barra de abajo.',

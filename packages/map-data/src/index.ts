@@ -85,11 +85,6 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     wide: { x: 54.75, y: 5.51, z: -1.6, distance: 20, azimuth: -0.46, elevation: 0.32 },
     tall: { x: 54.75, y: 5.51, z: -1.6, distance: 29, azimuth: -0.46, elevation: 0.32 },
   },
-  stones: {
-    reach: 8,
-    wide: { x: -18.2, y: 3.7, z: 33.3, distance: 23, azimuth: 0, elevation: 0.17 },
-    tall: { x: -18.2, y: 3.7, z: 33.3, distance: 52.2, azimuth: 0.12, elevation: 0.36 },
-  },
   fiesta: {
     reach: 10,
     also: [[80.3, -31, 9]],
@@ -130,14 +125,20 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     wide: { x: 27, y: 6.4, z: 6.6, distance: 19, azimuth: -0.3, elevation: 0.22 },
     tall: { x: 27, y: 6.4, z: 6.6, distance: 36, azimuth: -0.3, elevation: 0.26 },
   },
-  arteixo: {
-    reach: 16,
+  inditex: {
+    reach: 12,
     also: [
-      [-28, -12, 11],
-      [-31, -32, 8],
+      [-24.5, -38, 7],
+      [-13, -27, 7],
     ],
-    wide: { x: -17.9, y: 4.2, z: -30, distance: 50, azimuth: -0.74, elevation: 0.46 },
-    tall: { x: -17.9, y: 4.2, z: -30, distance: 72.5, azimuth: -0.74, elevation: 0.46 },
+    wide: { x: -18.6, y: 4.4, z: -31.6, distance: 33, azimuth: -0.86, elevation: 0.3 },
+    tall: { x: -18.6, y: 4.4, z: -31.6, distance: 58, azimuth: -0.86, elevation: 0.4 },
+  },
+  arteixo: {
+    reach: 9,
+    also: [[-31, -4, 7]],
+    wide: { x: -28.4, y: 4.4, z: -10.6, distance: 28, azimuth: -0.5, elevation: 0.36 },
+    tall: { x: -28.4, y: 4.4, z: -10.6, distance: 46, azimuth: -0.5, elevation: 0.42 },
   },
   coruna: {
     reach: 16,
@@ -167,9 +168,19 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     tall: { x: -9, y: 5, z: 55, distance: 92, azimuth: -0.9, elevation: 0.42 },
   },
   cuvi: {
-    reach: 13,
-    wide: { x: 9.5, y: 9.5, z: 70, distance: 36, azimuth: -0.6, elevation: 0.36 },
-    tall: { x: 9.5, y: 9.5, z: 70, distance: 62, azimuth: -0.6, elevation: 0.4 },
+    reach: 9,
+    wide: { x: 13.5, y: 11, z: 66.4, distance: 24, azimuth: -0.5, elevation: 0.4 },
+    tall: { x: 13.5, y: 11, z: 66.4, distance: 42, azimuth: -0.5, elevation: 0.46 },
+  },
+  teleco: {
+    reach: 6.5,
+    wide: { x: 2.8, y: 11, z: 66.6, distance: 22, azimuth: -0.5, elevation: 0.36 },
+    tall: { x: 2.8, y: 11, z: 66.6, distance: 38, azimuth: -0.5, elevation: 0.42 },
+  },
+  gradiant: {
+    reach: 5.5,
+    wide: { x: 14.6, y: 9.2, z: 77.6, distance: 17, azimuth: -0.4, elevation: 0.22 },
+    tall: { x: 14.6, y: 9.2, z: 77.6, distance: 30, azimuth: -0.4, elevation: 0.28 },
   },
   rande: {
     reach: 6.5,
@@ -216,6 +227,14 @@ export const landmarks: Readonly<Record<LandmarkId, PointOnMap>> = {
   citexvi: { x: 15.4, y: 9.4, z: 77.4 },
   teleco: { x: 3.1, y: 11.4, z: 68 },
 };
+
+/** Three stones over the ría. Each one is a door to somewhere else. */
+export const networksOnMap = {
+  github: { x: -22.9, z: 33.4, reach: 2.1 },
+  linkedin: { x: -18.2, z: 32.5, reach: 2.1 },
+  x: { x: -13.6, z: 32.2, reach: 2.1 },
+} as const;
+export type NetworkId = keyof typeof networksOnMap;
 
 /** Where the buoys float, from the newest to the oldest, with the emblem that the drawing gave them. */
 export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] = [

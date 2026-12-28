@@ -6,6 +6,7 @@ import {
   type VisitStop,
   visitStops,
   visitTexts,
+  profile,
 } from '@bpaz/content';
 import {
   guidedTour,
@@ -200,6 +201,9 @@ export function WorldPage({
         },
         onBuoy: (buoy) => {
           last.current.read(buoy.article);
+        },
+        onNetwork: (network) => {
+          window.open(profile.profiles[network], '_blank', 'noopener');
         },
         onSecret: (secret, saying) => {
           last.current.tell(secret, saying);

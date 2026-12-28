@@ -98,17 +98,6 @@ export const places: PlaceTexts = {
       'It came from America, and it began to matter in Galicia at the start of the 17th century. The hórreo has not had a day off since.',
     ],
   },
-  stones: {
-    name: 'The stones',
-    paragraphs: [
-      'My networks, carved in granite and overlooking the estuary. They weigh a lot, but they never expire and they do not ask you to accept cookies.',
-    ],
-    links: [
-      { label: 'GitHub', href: 'https://github.com/borjapazr' },
-      { label: 'LinkedIn', href: 'https://linkedin.com/in/borjapazr' },
-      { label: 'X', href: 'https://x.com/borjapazr' },
-    ],
-  },
   fiesta: {
     name: 'The fiesta',
     paragraphs: [
@@ -174,12 +163,19 @@ export const places: PlaceTexts = {
       ],
     },
   },
+  inditex: {
+    name: 'Inditex',
+    paragraphs: [
+      'This is where I have worked since May 2026: Software Architect and AI Builder, in Finance Tech. I turn ideas into real products, with software architecture, product engineering and artificial intelligence.',
+      'I knew the house before I arrived. Since 2019 I had been working for its finance area, but from Plexus.',
+      'The campus is here building by building: the one of Zara with its white bands, the one of zara.com, the blue cube, the workshops and the new offices among trees.',
+    ],
+  },
   arteixo: {
     name: 'Arteixo',
     paragraphs: [
-      'Inditex, since May 2026. Software Architect and AI Builder.',
-      'I knew the house before I arrived. Since 2019 I had been working for its finance area, but from Plexus.',
-      'Arteixo was famous before the clothes: people had been coming to its hot springs for a cure since the 18th century. And on the coast, a fifteen-metre steel spyglass has been staring at the sea since 2006. It is called O Mirón, the Peeping Tom, and nobody has complained to data protection.',
+      'Long before the clothes, people were already coming from far away: its hot springs have been a cure since the 18th century. The spa is the building with the palm tree.',
+      'On the coast, a fifteen-metre steel spyglass has been staring at the sea since 2006. It is called O Mirón, the Peeping Tom, and nobody has complained to data protection.',
     ],
   },
   coruna: {
@@ -222,8 +218,22 @@ export const places: PlaceTexts = {
   cuvi: {
     name: 'The campus of Vigo',
     paragraphs: [
-      'Universidade de Vigo, 2011 to 2016. Telecommunications engineering, specialised in Telematics, at the school on the hill campus. I studied multi-agent systems and agent-oriented programming there, quite a few years before they were fashionable.',
-      'Gradiant, 2015 to 2016, on the same campus. A Linux application that measured a network and estimated its quality, and a web editor to draw large amounts of data.',
+      'On top of the hill, in the fog for half of the year. The square and the walkways are by the studio of Enric Miralles and Benedetta Tagliabue, and in 2024 they were given a prize for how well they have aged.',
+      'I spent five years here, from 2011 to 2016. What I studied is at the School of Telecommunications, and my first job, down the slope, at Gradiant.',
+    ],
+  },
+  teleco: {
+    name: 'The School of Telecommunications',
+    paragraphs: [
+      'Telecommunications engineering, specialised in Telematics, from 2011 to 2016. Wireless networks, security, embedded systems and concurrent programming.',
+      'And multi-agent systems and agent-oriented programming, quite a few years before they were fashionable. I was also a mentor to four first-year students: we met once a month to make the jump easier for them.',
+    ],
+  },
+  gradiant: {
+    name: 'Gradiant',
+    paragraphs: [
+      'My first job, from September 2015 to September 2016, at the telecommunications technology centre of Galicia. First as an intern, and then on my own.',
+      'I made a Linux application that measured a network and estimated its quality, and a web editor to draw large amounts of data.',
     ],
   },
   rande: {

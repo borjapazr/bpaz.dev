@@ -15,6 +15,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
 import { bringPiece } from './amend/bring.ts';
+import { clearCampus } from './amend/campus.ts';
 import { digGround, Ground, layOnGround, worked } from './amend/ground.ts';
 import { ageStone } from './amend/old-stone.ts';
 import { paintGround } from './amend/paint.ts';
@@ -60,6 +61,10 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   const document = await io.read(path.join(input, file));
   const { name } = path.parse(file);
   const gone = takeAway(document, name) + sendHome(document);
+  if (name === 'arteixo') {
+    console.log(`${name.padEnd(14)} ${clearCampus(document)} things of the old campus out`);
+    bringPiece(document, await io.read(path.join(repository, 'art/pieces/inditex.glb')));
+  }
   // The castle of San Antón is as old as the cathedral
   if (name === 'coruna')
     console.log(`${name.padEnd(14)} ${ageStone(document)} points of old stone`);

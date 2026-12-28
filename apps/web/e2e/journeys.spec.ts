@@ -358,7 +358,7 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   await test.step('after it, the map is as always, with a button to start again', async () => {
     await page.getByRole('link', { name: 'Explorar el mapa' }).click();
     await expect(page).toHaveURL(/\/es\/world$/);
-    await expect(page.getByRole('link', { name: 'Visita guiada, en 14 paradas' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Visita guiada, en 17 paradas' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Empezar la visita' })).toHaveCount(0);
   });
 });
