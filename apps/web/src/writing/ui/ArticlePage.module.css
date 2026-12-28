@@ -23,12 +23,15 @@
   display: flex;
   flex-wrap: wrap;
   margin-block: 0 34px;
+  /* Each one brings its diamond, and the ones that begin a line are left out of it */
+  translate: -30px;
+  clip-path: inset(0 0 0 30px);
   color: var(--text-soft);
   font-size: 15.5px;
   font-weight: 500;
 }
 
-.details > * + *::before {
+.details > *::before {
   display: inline-block;
   width: 6px;
   height: 6px;
@@ -98,6 +101,11 @@
   min-width: 480px;
   font-size: 16.5px;
   border-collapse: collapse;
+}
+
+/* With two columns there is room for the words of both, also on a phone */
+.text table:not(:has(tr > :nth-child(3))) {
+  min-width: 0;
 }
 
 .text th {

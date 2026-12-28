@@ -88,12 +88,17 @@ function aboutEntries(locale: Locale): Entry[] {
 
 function makingEntries(locale: Locale): Entry[] {
   const { sections } = makingTexts[locale];
-  return makingIds.map((id) => ({
-    id: `making:${id}`,
-    title: sections[id].title,
-    text: sections[id].text,
-    href: `/${locale}/making`,
-  }));
+  const { title, text, shows } = siteTexts[locale].trailer;
+  const href = `/${locale}/making`;
+  return [
+    ...makingIds.map((id) => ({
+      id: `making:${id}`,
+      title: sections[id].title,
+      text: sections[id].text,
+      href,
+    })),
+    { id: 'making:trailer', title, text: `${text} ${shows}`, href },
+  ];
 }
 
 function festivalEntries(locale: Locale): Entry[] {
