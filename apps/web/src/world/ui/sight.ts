@@ -21,9 +21,14 @@ interface Asked {
   readonly areBuoys?: boolean;
 }
 
-/** At what time each secret comes out, if it is not always there. */
+/** At what time each secret comes out, or is better seen: in the dark a stone is a shadow. */
 export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
+  copita: 'midday',
   mauro: 'midday',
+  stone: 'midday',
+  tractor: 'midday',
+  torc: 'midday',
+  bottle: 'midday',
   granary: 'sunset',
   crane: 'sunset',
   speedboat: 'midday',

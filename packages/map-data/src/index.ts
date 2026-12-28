@@ -45,10 +45,10 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   frades: {
     reach: 9,
+    // The houses of the village that are nobody's in particular
     also: [
-      [62, -14, 9],
-      [42, -20, 7],
-      [32, -8, 5],
+      [57, -12.4, 5.4],
+      [66.2, -19.3, 3],
     ],
     wide: { x: 45.9, y: 7.8, z: -7.5, distance: 39.5, azimuth: -0.31, elevation: 0.4 },
     tall: { x: 44.4, y: 5.3, z: -16, distance: 76, azimuth: -0.36, elevation: 0.42 },
@@ -85,6 +85,26 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     wide: { x: 54.75, y: 5.51, z: -1.6, distance: 20, azimuth: -0.46, elevation: 0.32 },
     tall: { x: 54.75, y: 5.51, z: -1.6, distance: 29, azimuth: -0.46, elevation: 0.32 },
   },
+  meadow: {
+    reach: 6.5,
+    wide: { x: 63.8, y: 4.8, z: -2.2, distance: 15, azimuth: -0.2, elevation: 0.4 },
+    tall: { x: 63.5, y: 5, z: -2, distance: 30, azimuth: -0.35, elevation: 0.36 },
+  },
+  brother: {
+    reach: 3.6,
+    wide: { x: 32.8, y: 5.3, z: -6.9, distance: 10.5, azimuth: 0.3, elevation: 0.28 },
+    tall: { x: 32.8, y: 5.3, z: -6.9, distance: 16, azimuth: 0.3, elevation: 0.3 },
+  },
+  'bus-stop': {
+    reach: 3,
+    wide: { x: 70.4, y: 5.7, z: -18.2, distance: 10, azimuth: 1.16, elevation: 0.24 },
+    tall: { x: 70.4, y: 5.7, z: -18.2, distance: 17, azimuth: 1.16, elevation: 0.28 },
+  },
+  mill: {
+    reach: 4.6,
+    wide: { x: 51.4, y: 4.6, z: 9.4, distance: 13, azimuth: -0.9, elevation: 0.34 },
+    tall: { x: 51.2, y: 4.6, z: 9.6, distance: 23, azimuth: -0.9, elevation: 0.4 },
+  },
   fiesta: {
     reach: 10,
     also: [[80.3, -31, 9]],
@@ -97,6 +117,17 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     farthest: 38,
     wide: { x: 15.75, y: 5.79, z: -19.18, distance: 31, azimuth: -0.42, elevation: 0.36 },
     tall: { x: 15.75, y: 5.79, z: -19.18, distance: 44.95, azimuth: -0.42, elevation: 0.36 },
+  },
+  alameda: {
+    reach: 4.6,
+    wide: { x: 13, y: 5.5, z: -14.2, distance: 14, azimuth: 0.2, elevation: 0.36 },
+    tall: { x: 13, y: 5.5, z: -14.2, distance: 23, azimuth: 0.2, elevation: 0.4 },
+  },
+  murals: {
+    reach: 4.4,
+    also: [[11, -23.6, 2.6]],
+    wide: { x: 16, y: 6.8, z: -26, distance: 16, azimuth: 0.55, elevation: 0.26 },
+    tall: { x: 17, y: 6.8, z: -26.4, distance: 26, azimuth: 0.4, elevation: 0.28 },
   },
   workshop: {
     reach: 3,
@@ -325,7 +356,7 @@ const both = (view: CameraView, farther: number): Views => ({
 /** From where each secret is seen, for who asks to be taken there. */
 export const secretViews: Readonly<Record<SecretId, Views>> = {
   letters: both({ x: -4, y: 11, z: -55, distance: 36, azimuth: -0.2, elevation: 0.16 }, 2.1),
-  copita: both({ x: 37, y: 4.8, z: 0.4, distance: 8.5, azimuth: -0.3, elevation: 0.24 }, 1),
+  copita: both({ x: 37, y: 4.9, z: 0.4, distance: 6.4, azimuth: -0.3, elevation: 0.3 }, 1.1),
   mauro: both({ x: 32.8, y: 5.2, z: -6.9, distance: 9.4, azimuth: 0.3, elevation: 0.3 }, 1.45),
   bikes: both({ x: -22.4, y: 4.6, z: 20.8, distance: 10.5, azimuth: 0.35, elevation: 0.3 }, 1.5),
   // There is a street of Vigo in front of the stone: from farther, it is seen over the roofs
@@ -349,7 +380,7 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
   dolphins: both({ x: -57.4, y: 0.8, z: 14.5, distance: 20, azimuth: -1, elevation: 0.17 }, 1.7),
   octopus: both({ x: -71, y: 2, z: 16, distance: 32, azimuth: -0.9, elevation: 0.2 }, 1.6),
   nautilus: both({ x: -63.5, y: 1, z: 20, distance: 36, azimuth: -0.42, elevation: 0.2 }, 1.7),
-  bottle: both({ x: -45.5, y: 0.2, z: -5, distance: 7, azimuth: -0.9, elevation: 0.34 }, 1.5),
+  bottle: both({ x: -45.5, y: 0.2, z: -5, distance: 6, azimuth: -1.7, elevation: 0.3 }, 1.4),
   swords: both({ x: 32.8, y: 5.4, z: -6.8, distance: 8.6, azimuth: -0.05, elevation: 0.2 }, 1.5),
   saucer: both({ x: 64, y: 8, z: 1, distance: 25, azimuth: -0.4, elevation: 0.12 }, 1.7),
   // The moon is low, to the northeast, and the antenna is looking at it too

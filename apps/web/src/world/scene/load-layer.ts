@@ -18,12 +18,14 @@ import { bakedLight } from './baked-light.ts';
 import { bits } from './bits.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
+import { houses } from './houses.ts';
 import { floodlit, litFromBelow } from './letters.ts';
 import { buildsItself, goldenNeon } from './lp45.ts';
 import { oldPaving, oldStone, pavedTown } from './old-stone.ts';
 import { loadPicture } from './picture.ts';
 import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
+import { soil } from './soil.ts';
 import { streetLight } from './street-light.ts';
 import { autumn, isWood } from './woods.ts';
 
@@ -100,14 +102,22 @@ export interface Loading {
   readonly water: Material;
   /** Only then do the materials know how to be built. Everybody else must not pay for it. */
   readonly isBuilding: boolean;
+  /** How much of it has arrived, from 0 to almost 1. */
+  readonly onPart?: (part: number) => void;
 }
 
+/** How many times bigger a layer is once it is out of its package, more or less. */
+const unpacked = 1.4;
+
 async function loadLayer(
-  { file, castsShadow }: Layer,
-  { water, isBuilding }: Loading,
+  { file, weight, castsShadow }: Layer,
+  { water, isBuilding, onPart }: Loading,
 ): Promise<Group> {
   const [{ scene }, picture] = await Promise.all([
-    loader.loadAsync(`/world/${file}.glb`),
+    loader.loadAsync(`/world/${file}.glb`, ({ loaded }) => {
+      // What travels is smaller than what arrives, and nobody says how big it will be
+      onPart?.(Math.min(0.9, loaded / (weight * 1024 * unpacked)));
+    }),
     file === 'ground' || file === 'beyond' ? groundPicture(file) : null,
     graniteIsHere,
   ]);
@@ -118,7 +128,7 @@ async function loadLayer(
       layPicture(object, file === 'ground' ? groundArea : beyondArea);
       object.material = new MeshLambertMaterial({ map: picture });
       extendMaterial(object.material, [
-        ...(file === 'ground' ? [stoneWalls, pavedTown, streetLight] : []),
+        ...(file === 'ground' ? [stoneWalls, soil, pavedTown, streetLight] : []),
         ...(isBuilding ? [takesColour] : []),
       ]);
     } else if (object.geometry.hasAttribute('_road')) {
@@ -130,6 +140,7 @@ async function loadLayer(
         ...(object.material.name === 'rock' ? [stonePiece] : []),
         ...(object.material.name === 'old-stone' ? [oldStone] : []),
         ...(object.material.name === 'old-paving' ? [oldPaving] : []),
+        ...(object.material.name.startsWith('Palette') && file !== 'lp45' ? [houses] : []),
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
         ...(isWood(object.name) || isWood(object.parent?.name ?? '') ? [autumn] : []),
         // Its walls are for its own neon, and a street lamp would wash it out

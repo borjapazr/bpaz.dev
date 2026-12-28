@@ -3,6 +3,7 @@ import { Link, useRouter } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { again } from '../../shared/stage/again.ts';
 import { remarks } from '../../shared/stage/remarks.ts';
 import {
   isInTheWorld,
@@ -149,10 +150,12 @@ export function AssistantBar() {
           way={isWorld ? 'out' : 'in'}
           {...wayTo(otherSideOf(here, lastPage), locale)}
         >
-          <span className={styles['long']}>{isWorld ? navigation.back : navigation.world}</span>
-          <span className={styles['short']}>
-            {isWorld ? navigation.backShort : navigation.worldShort}
-          </span>
+          <BothSides of={[navigation.world, navigation.back]} shows={isWorld ? 1 : 0} kind="long" />
+          <BothSides
+            of={[navigation.worldShort, navigation.backShort]}
+            shows={isWorld ? 1 : 0}
+            kind="short"
+          />
         </BrushLink>
       </nav>
       <output className={styles['aside']} hidden={aside === null}>
@@ -167,6 +170,25 @@ function isOnTheMap(action: Action): boolean {
     action.type === 'go-to-place' ||
     action.type === 'start-tour' ||
     (action.type === 'open-page' && action.page === 'world')
+  );
+}
+
+interface BothSidesProps {
+  readonly of: readonly [inTheWebsite: string, inTheWorld: string];
+  readonly shows: 0 | 1;
+  readonly kind: 'long' | 'short';
+}
+
+/** One button for both ways. It is as wide as the longest of its two names, so the bar never moves. */
+function BothSides({ of, shows, kind }: BothSidesProps) {
+  return (
+    <span className={styles[kind]}>
+      {of.map((name, index) => (
+        <span key={name} hidden={index !== shows}>
+          {name}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -185,6 +207,9 @@ function PageLink({ icon, way, isCurrent, children }: PageLinkProps) {
       // The router knows of addresses, and what is current here is a section
       activeOptions={{ exact: true, includeSearch: true }}
       aria-current={isCurrent ? 'page' : undefined}
+      onClick={() => {
+        if (isCurrent) again.ask();
+      }}
       resetScroll={!isCurrent}
     >
       <LineIcon name={icon} />
