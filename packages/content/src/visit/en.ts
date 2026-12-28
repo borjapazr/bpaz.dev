@@ -3,7 +3,7 @@ import type { VisitTexts } from './visit-text.ts';
 export const visit: VisitTexts['en'] = {
   name: 'Guided tour',
   invitation:
-    'Is this your first time here? Let me show you around: fourteen stops, some three minutes, and you can get off at any of them.',
+    'Is this your first time here? Let me show you around: seventeen stops, some four minutes, and you can get off at any of them.',
   start: 'Start the tour',
   alone: 'I would rather wander',
   again: (stops) => `Guided tour, in ${stops} stops`,
@@ -17,7 +17,12 @@ export const visit: VisitTexts['en'] = {
   goTo: (chapter) => `Go to “${chapter}”`,
   stops: {
     frades:
-      'We start at home. This is where I am from: the one in the square is me, and the one running around is Copita. Look for the bathtub the cows drink from. Reusing components was invented in the countryside.',
+      'We start at home. This is where I am from: the one in the square is me, and the one running around is Copita. Sometimes my brother Mauro is on the meadow, and then there is a match. Reusing components was invented in the countryside: look for the bathtub the cows drink from.',
+    farm: "My father's farm. By day he looks after the cows, and as soon as he can he is welding: these days, a magpie made of iron. I learnt from him that almost everything can be mended, and that what does not exist can be made.",
+    hairdressers:
+      "My mother's hairdresser's, behind the house. This is where I learnt to listen before answering, which is half the job of an architect.",
+    house:
+      'And the house, with its palm tree. My godfather is usually on the stone bench, doing sums in his notebook. They always come out right, and he has always been there.',
     horreo:
       'A hórreo keeps the harvest safe from mice. This one keeps my open source projects, and that is why it blinks. The one most people have taken home is a template to start an API.',
     ordes:
@@ -27,7 +32,7 @@ export const visit: VisitTexts['en'] = {
     vigo: 'The path starts here. I studied telecommunications on this campus, from 2011 to 2016, and on the same hill I started working, at Gradiant. The dinosaur downtown is a mistake that the city decided to keep.',
     santiago:
       'From 2016 to 2026, Plexus, the white building with green letters. I came in as a developer and left as an architect. The cathedral is not mine, but leaving it out looked bad.',
-    arteixo:
+    inditex:
       'And since May 2026, Inditex: Software Architect and AI Builder. The campus is all here, building by building, as seen from the air.',
     lighthouse:
       'The sea is the blog. Each buoy is an article, and the further it floats, the older it is. Jen lives in the lighthouse: a magpie who has read everything I have written. Ask her in the bar below.',

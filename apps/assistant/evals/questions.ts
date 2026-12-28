@@ -44,8 +44,8 @@ export const aboutBorja: readonly EvalQuestion[] = [
   gl('Onde vive?', from('place:ordes')),
   en('What did he do at Plexus?', from('stage:Plexus Tech', 'place:santiago')),
   en('Did he really decode an alien message?', from('place:antenna')),
-  en('How can I contact him?', from('place:harbour', 'place:stones')),
-  es('Quiero contratarlo, ¿cómo le escribo?', from('place:harbour', 'place:stones')),
+  en('How can I contact him?', from('place:harbour')),
+  es('Quiero contratarlo, ¿cómo le escribo?', from('place:harbour')),
   es('¿Qué certificaciones tiene?', from('tool:all')),
   gl('Como traballa Borja?', from('tool:how')),
   en(
@@ -111,7 +111,7 @@ export const drawings: readonly EvalQuestion[] = [
   gl('Que proxectos fixo por gusto?', { show: 'projects' }),
   en('What does he work with?', { show: 'toolbox' }),
   es('Llévame de ruta por los sitios donde ha trabajado', {
-    tour: ['vigo', 'santiago', 'arteixo'],
+    tour: ['vigo', 'santiago', 'inditex'],
   }),
 ];
 

@@ -2,7 +2,7 @@ import { placeIds } from '@bpaz/contracts';
 import { placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
-import { nearestPlace } from './nearest-place.ts';
+import { nearestPlace, spotAt } from './nearest-place.ts';
 
 describe('pressing the map', () => {
   it('opens each place when its centre is pressed', () => {
@@ -18,9 +18,18 @@ describe('pressing the map', () => {
     ['the bridge over the ría', -1, 29, 'rande'],
     ['Plexus', 27.1, 6.5, 'plexus'],
     ['the stadium of Vigo', -17.9, 63.6, 'vigo'],
+    ['the town of Arteixo', -28.4, -10.6, 'arteixo'],
+    ['the cube of Inditex', -24.6, -39, 'inditex'],
+    ['where he worked first', 15.4, 77.4, 'gradiant'],
     ['a village house', 60.8, -12.1, 'frades'],
   ] as const)('opens a place from any of its parts: %s', (_, x, z, place) => {
     expect(nearestPlace(x, z)).toBe(place);
+  });
+
+  it('opens a network, and not a card, at each stone over the ría', () => {
+    expect(spotAt(-22.9, 33.4)).toMatchObject({ network: 'github' });
+    expect(spotAt(-18.2, 32.5)).toMatchObject({ network: 'linkedin' });
+    expect(spotAt(-13.6, 32.2)).toMatchObject({ network: 'x' });
   });
 
   it('opens nothing at his name on the hill: those stones are for pushing', () => {

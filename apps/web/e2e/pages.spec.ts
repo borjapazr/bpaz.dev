@@ -48,7 +48,7 @@ test('the conversation with Jen has no accessibility errors (A11-01)', async ({ 
     citations: [{ id: 'stage:Inditex', title: 'Inditex', href: '/es/about' }],
     surface: surfaceWith('one', {
       component: 'Timeline',
-      stages: [{ title: 'Inditex', when: 'Desde 2026', place: 'arteixo' }],
+      stages: [{ title: 'Inditex', when: 'Desde 2026', place: 'inditex' }],
     }),
     next: ['¿Y antes?'],
   });

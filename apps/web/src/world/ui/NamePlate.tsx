@@ -1,7 +1,7 @@
 import { type ArticleSummary, placeTexts } from '@bpaz/content';
 import { type Ref, useImperativeHandle, useRef } from 'react';
 
-import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { useLocale } from '../../shared/i18n/use-locale.ts';
 import type { PlateOnScreen, Target } from '../scene/pointing.ts';
 
 import styles from './NamePlate.module.css';
@@ -16,6 +16,8 @@ interface NamePlateProps {
 }
 
 const margin = 12;
+/** The same in every language. */
+const networkNames = { github: 'GitHub', linkedin: 'LinkedIn', x: 'X' } as const;
 
 /**
  * The name of the place or of the article that is lit up, over it. It follows the camera, so it is moved by hand and
@@ -23,13 +25,13 @@ const margin = 12;
  */
 export function NamePlate({ ref, articles }: NamePlateProps) {
   const locale = useLocale();
-  const { buoys } = useSiteText().world;
   const plate = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => {
     const nameOf = (target: Target) => {
-      if (!('buoy' in target)) return placeTexts[locale][target.place].name;
+      if ('network' in target) return networkNames[target.network];
+      if ('place' in target) return placeTexts[locale][target.place].name;
       const article = articles.find(({ slug }) => slug === target.buoy.article);
-      return article?.title ?? buoys.waiting;
+      return article?.title ?? '';
     };
     return {
       show(next) {
@@ -46,6 +48,6 @@ export function NamePlate({ ref, articles }: NamePlateProps) {
         current.style.setProperty('--leg', `${(next.x - x).toFixed(1)}px`);
       },
     };
-  }, [articles, buoys, locale]);
+  }, [articles, locale]);
   return <div ref={plate} className={styles['plate']} aria-hidden="true" data-shown="false" />;
 }

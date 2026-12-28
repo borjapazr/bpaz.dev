@@ -21,7 +21,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
           <strong>{home.trade.role}</strong>{' '}
           <span className={styles['company']}>
             {home.trade.at}{' '}
-            <Link to="/$locale/world/{-$place}" params={{ locale, place: 'arteixo' }}>
+            <Link to="/$locale/world/{-$place}" params={{ locale, place: 'inditex' }}>
               Inditex
             </Link>
           </span>

@@ -15,5 +15,5 @@ test('what is not on the map is left out, and with one stop there is no tour', (
 
 test('a tour is never too long', () => {
   const many = ['borja', 'lighthouse', 'harbour', 'frades', 'horreo', 'cornfield'] as const;
-  expect(tourOf([...many, 'stones', 'fiesta', 'ordes', 'vigo'])).toHaveLength(8);
+  expect(tourOf([...many, 'tower', 'fiesta', 'ordes', 'vigo'])).toHaveLength(8);
 });

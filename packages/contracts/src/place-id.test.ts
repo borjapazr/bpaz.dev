@@ -9,7 +9,7 @@ describe('the places of the map', () => {
   });
 
   it('know what is near', () => {
-    expect(nearTo('tower')).toEqual(['coruna', 'riazor', 'san-anton', 'arteixo']);
+    expect(nearTo('tower')).toEqual(['inditex', 'arteixo', 'coruna', 'riazor', 'san-anton']);
     for (const id of placeIds) expect(nearTo(id).length).toBeGreaterThan(0);
   });
 });

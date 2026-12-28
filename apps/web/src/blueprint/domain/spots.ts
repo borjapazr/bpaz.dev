@@ -13,11 +13,10 @@ export interface Spot {
 /** Most places look well from here. Small ones ask to come closer, and big ones to step back. */
 const usualZoom = 2.2;
 const zoomOf: Partial<Record<SpotId, number>> = {
-  arteixo: 1.75,
+  inditex: 1.9,
   vigo: 1.6,
   santiago: 1.8,
   frades: 2.5,
-  stones: 2.4,
   horreo: 3,
   'mr-mars': 2.8,
 };
@@ -47,7 +46,7 @@ export function spotOf(id: string | undefined): Spot | null {
 /** What has a picture of its own, taken closer: the ones that some text talks about. */
 export const closeUps: readonly SpotId[] = [
   'lighthouse',
-  'arteixo',
+  'inditex',
   'plexus',
   'citexvi',
   'teleco',
@@ -56,7 +55,6 @@ export const closeUps: readonly SpotId[] = [
   'horreo',
   'mr-mars',
   'antenna',
-  'stones',
   ...emblems.map((emblem) => `buoy-${emblem}` as const),
 ];
 

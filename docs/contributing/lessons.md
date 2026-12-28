@@ -47,6 +47,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Loading and drawing fight for the same machine.** With no graphics card the world was complete, but the page did not answer to a finger: CI found it on its first day. Now, when a machine cannot keep up, it draws only what changes and arrives without the journey. The rules are in `world/domain/pace.ts`, with tests, because nobody here has a slow computer to notice.
 - **The shadows are the hidden half of every drawing.** They draw the whole map again, and each piece that landed asked for them. With twice the triangles, CI never finished loading. A machine that cannot keep up now waits for the last piece and draws them once.
 - **One layer that fails must not stop the rest.** The first version stopped at the first error and called it finished.
+- **One thing, one name.** Pressing the headquarters of Inditex said Arteixo, and its card spoke of both. Three buildings of the campus of Vigo were one place, and three stones opened the same card as the harbour. Whoever presses something wants that thing. If its card would be the same as another one, it is not a place: the stones now open each network.
+- **An empty seat is a promise.** The sea had six buoys and two articles: four of them said that they were waiting. Now there is one for each article, and nothing to apologise for.
 
 ## Jen and other agents
 

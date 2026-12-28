@@ -1,5 +1,6 @@
 import type { FestivalId, PlaceId, SecretId } from '@bpaz/contracts';
 import {
+  type NetworkId,
   festivalsOnMap,
   fieldOfView,
   groundArea,
@@ -81,6 +82,8 @@ interface Options {
   readonly onProgress: (percent: number) => void;
   readonly onPlace: (place: PlaceId) => void;
   readonly onBuoy: (buoy: Buoy) => void;
+  /** One of the three stones over the ría. */
+  readonly onNetwork: (network: NetworkId) => void;
   /** Somebody has found something that nobody announces. Some have more than one thing to say. */
   readonly onSecret: (secret: SecretId, saying: number) => void;
   /** The visitor has taken the map in their hands. */
@@ -179,6 +182,7 @@ export function runWorld({
   onProgress,
   onPlace,
   onBuoy,
+  onNetwork,
   onSecret,
   onExplore,
   onView,
@@ -329,6 +333,7 @@ export function runWorld({
       if (!found) return;
       if ('touch' in found) found.touch();
       else if ('buoy' in found) onBuoy(found.buoy);
+      else if ('network' in found) onNetwork(found.network);
       else onPlace(found.place);
     },
     onLeave: onExplore,

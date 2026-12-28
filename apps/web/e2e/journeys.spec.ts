@@ -182,17 +182,17 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
 }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/es/world/stones?moment=midday&weather=clear');
+  await page.goto('/es/world?secret=letters&moment=midday&weather=clear');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   await expect(page.getByText('Cuaderno de secretos')).toHaveCount(0);
-  // Behind the stones there is a letter of the hill, and on a phone four bikes
-  if (isMobile) await page.touchscreen.tap(150, 68);
-  else await page.mouse.click(575, 85);
+  // The J, in the middle of what is seen
+  const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
+  if (isMobile) await page.touchscreen.tap(width * 0.47, height * 0.3);
+  else await page.mouse.click(width * 0.355, height * 0.44);
   await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
   await page.getByText('Cuaderno de secretos').click();
-  const name = isMobile ? 'Cuatro bicis' : 'Las letras';
-  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await expect(page.getByText('Las letras', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('summary', { hasText: 'Cuaderno de secretos' })).toContainText('1 de');
 });
@@ -339,7 +339,7 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   await page.goto('/es/world');
   await page.getByRole('link', { name: 'Empezar la visita' }).click();
   await expect(page).toHaveURL(/\/es\/world\/frades\?tour=guided$/);
-  await expect(page.getByText('De aquí soy, 1 de 4')).toBeVisible();
+  await expect(page.getByText('De aquí soy, 1 de 7')).toBeVisible();
 
   await test.step('from one chapter to another, without going through everything', async () => {
     await page.getByRole('link', { name: 'Ir a «Para perderse»' }).click();
@@ -358,7 +358,7 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   await test.step('after it, the map is as always, with a button to start again', async () => {
     await page.getByRole('link', { name: 'Explorar el mapa' }).click();
     await expect(page).toHaveURL(/\/es\/world$/);
-    await expect(page.getByRole('link', { name: 'Visita guiada, en 14 paradas' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Visita guiada, en 17 paradas' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Empezar la visita' })).toHaveCount(0);
   });
 });

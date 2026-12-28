@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { emblems } from '@bpaz/contracts';
 import { buoysOnMap, fartherBuoys } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -23,17 +22,15 @@ describe('one buoy for each article', () => {
     expect(second).toMatchObject({ article: 'article-3', emblem: 'rack', x: buoysOnMap[1]?.x });
   });
 
-  it('keeps the six of the drawing in their place while they wait', () => {
-    const buoys = launch([article(0, 'lamp')], today);
-    expect(buoys.map(({ emblem }) => emblem)).toEqual([...emblems]);
-    expect(buoys.filter((buoy) => buoy.article === null)).toHaveLength(5);
+  it('leaves the rest of the sea empty: a buoy that waits for an article is a promise', () => {
+    expect(launch([article(0, 'lamp')], today)).toHaveLength(1);
+    expect(launch([], today)).toEqual([]);
   });
 
   it('has room for twelve, and the rest are in the list', () => {
     const many = Array.from({ length: 20 }, (_, number) => article(number));
     const buoys = launch(many, today);
     expect(buoys).toHaveLength(12);
-    expect(buoys.every((buoy) => buoy.article !== null)).toBe(true);
   });
 
   it('loses its paint with the years', () => {

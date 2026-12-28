@@ -14,31 +14,33 @@ The map has the shape of Galicia. Coast, rivers, relief and borders come from re
 
 ## Places with a card
 
-| Place                    | Area                              | On the site it is                 | The wink                                                             |
-| ------------------------ | --------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
-| Lighthouse               | Islet off Fisterra                | Jen and the articles              | A guardian is a daemon                                               |
-| Harbour                  | Fisterra                          | Contact                           | Fish and versioned packages                                          |
-| Frades: the square       | Ordes area                        | Where Borja is from               | Reusing components, before npm                                       |
-| The house                | Frades                            | His house                         | 1967 on the chimney: a good habit, versioning                        |
-| The hairdresser's        | Frades, behind the house          | His mother's                      | The first message broker of a village                                |
-| The farm                 | Frades, beside the house          | His father, who welds             | Welding is integration, and a silo is a cache                        |
-| The hórreo               | Frades                            | Open source                       | Access control, granite edition                                      |
-| The cornfield            | Frades                            | The passing of the year           | Grows with the calendar                                              |
-| The stones               | By the Ulla, next to the furancho | GitHub, LinkedIn and X            | They do not ask you to accept cookies                                |
-| The fiesta               | Next to a chapel                  | Fun                               | The band is called Latencia Cero                                     |
-| Ordes                    | Ordes                             | Where he lives                    | Walking there is scrolling with your feet                            |
-| The workshop             | Ordes                             | How the agents are made           | A cable leaves the roof, runs under Ordes and reaches the lighthouse |
-| Santiago and Plexus      | Santiago                          | 2016 to 2026                      | The model has continuous deployment                                  |
-| Arteixo and Inditex      | Arteixo                           | Since 2026                        |                                                                      |
-| A Coruña                 | A Coruña                          | Off the route, on its own         | Almost two thousand years in production                              |
-| Vigo and the CUVI campus | Vigo                              | 2011 to 2016                      | The Dinoseto: a bug that became a feature                            |
-| The furancho             | O Salnés                          | Skills, as a menu                 | Closed scope                                                         |
-| The hillfort             | Barbanza                          | Legacy code, and Epigraphica      | Two thousand years in production                                     |
-| The terraces             | Ribeira Sacra                     | Career summary                    | Each terrace, a stage                                                |
-| The antenna              | Trevinca                          | The SETI challenge                | You can decode the message too                                       |
-| Grelos                   | N-550, Ordes to Santiago          | Local trade                       | Best conversion rate around                                          |
-| LP45                     | Ordes                             | A nightclub that no longer exists | Ephemeral deployment                                                 |
-| Mr. Mars                 | Next to the antenna               | Borja's alter ego                 | Six wheels, zero fines                                               |
+| Place                    | Area                              | On the site it is                 | The wink                                                                   |
+| ------------------------ | --------------------------------- | --------------------------------- | -------------------------------------------------------------------------- |
+| Lighthouse               | Islet off Fisterra                | Jen and the articles              | A guardian is a daemon                                                     |
+| Harbour                  | Fisterra                          | Contact                           | Fish and versioned packages                                                |
+| Frades: the square       | Ordes area                        | Where Borja is from               | Reusing components, before npm                                             |
+| The house                | Frades                            | His house                         | 1967 on the chimney: a good habit, versioning                              |
+| The hairdresser's        | Frades, behind the house          | His mother's                      | The first message broker of a village                                      |
+| The farm                 | Frades, beside the house          | His father, who welds             | Welding is integration, and a silo is a cache                              |
+| The hórreo               | Frades                            | Open source                       | Access control, granite edition                                            |
+| The cornfield            | Frades                            | The passing of the year           | Grows with the calendar                                                    |
+| The stones               | By the Ulla, next to the furancho | GitHub, LinkedIn and X            | They do not ask you to accept cookies                                      |
+| The fiesta               | Next to a chapel                  | Fun                               | The band is called Latencia Cero                                           |
+| Ordes                    | Ordes                             | Where he lives                    | Walking there is scrolling with your feet                                  |
+| The workshop             | Ordes                             | How the agents are made           | A cable leaves the roof, runs under Ordes and reaches the lighthouse       |
+| Santiago and Plexus      | Santiago                          | 2016 to 2026                      | The model has continuous deployment                                        |
+| Inditex                  | Arteixo                           | Since 2026                        | The whole headquarters, building by building, from `art/pieces/inditex.py` |
+| Arteixo                  | Arteixo                           |                                   | Its spa and O Mirón                                                        |
+| A Coruña                 | A Coruña                          | Off the route, on its own         | Almost two thousand years in production                                    |
+| Vigo and the CUVI campus | Vigo                              | 2011 to 2016                      | The Dinoseto: a bug that became a feature                                  |
+| Teleco and Gradiant      | The hill of Vigo                  | 2011 to 2016                      | Where he studied and where he worked first, each one with its card         |
+| The furancho             | O Salnés                          | Skills, as a menu                 | Closed scope                                                               |
+| The hillfort             | Barbanza                          | Legacy code, and Epigraphica      | Two thousand years in production                                           |
+| The terraces             | Ribeira Sacra                     | Career summary                    | Each terrace, a stage                                                      |
+| The antenna              | Trevinca                          | The SETI challenge                | You can decode the message too                                             |
+| Grelos                   | N-550, Ordes to Santiago          | Local trade                       | Best conversion rate around                                                |
+| LP45                     | Ordes                             | A nightclub that no longer exists | Ephemeral deployment                                                       |
+| Mr. Mars                 | Next to the antenna               | Borja's alter ego                 | Six wheels, zero fines                                                     |
 
 ## Places without a card
 

@@ -4,15 +4,15 @@ import { type Camera, Vector3 } from 'three';
 import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
-import { mainSpot, type Round, type Spot, spotAt } from '../domain/nearest-place.ts';
+import { type Door, mainSpot, type Round, type Spot, spotAt } from '../domain/nearest-place.ts';
 import type { Halo } from './halo.ts';
 
 export interface AfloatSpot extends Round {
   readonly buoy: Buoy;
 }
 
-/** What can be pressed: a place of the map, or a buoy with its article. */
-export type Target = Spot | AfloatSpot;
+/** What can be pressed: a place of the map, a buoy with its article or a stone that leads elsewhere. */
+export type Target = Spot | AfloatSpot | Door;
 
 /** Something to play with. It has no name and no light: whoever finds it, finds it. */
 export interface Secret {
@@ -170,12 +170,13 @@ export function createPointing({
     return Math.hypot(hit.x - eye.x, hit.y - eye.y, hit.z - eye.z) > away - spot.reach;
   }
 
-  const nameOf = (target: Target) =>
-    'buoy' in target ? `buoy ${target.buoy.article}` : target.place;
+  const nameOf = (target: Target) => {
+    if ('buoy' in target) return `buoy ${target.buoy.article}`;
+    return 'network' in target ? target.network : target.place;
+  };
 
   function choose(): Target | null {
-    const written = buoys().filter(({ article }) => article !== null);
-    const seen = [...placeIds.map(mainSpot), ...written.map(spotOf)]
+    const seen = [...placeIds.map(mainSpot), ...buoys().map(spotOf)]
       .filter((target) => !recent.includes(nameOf(target)))
       .filter(isSeen);
     const chosen = seen[Math.floor(Math.random() * seen.length)] ?? null;

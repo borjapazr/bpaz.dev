@@ -59,7 +59,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
 | 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                             |
 | 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.         |
 | 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody. |
-| 🧭  | **Somebody shows you around.** Fourteen stops round the map, in three minutes: it begins at noon, the evening falls on the way and it has an end.                                                 |
+| 🧭  | **Somebody shows you around.** Seventeen stops round the map, in four minutes: it begins at noon, the evening falls on the way and it has an end.                                                 |
 | 🤫  | **The map keeps secrets.** There are twenty-two, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                      |
 | 🤝  | **Other agents are welcome.** MCP, A2A, AG-UI and WebMCP, every page in Markdown, and a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp`        |
 | 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                        |
@@ -92,7 +92,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
     <td width="50%" valign="top"><img alt="At night, on a meadow, two brothers fight with swords of light. One is red and the other one blue" src="docs/media/duel.jpg"><br/><sub><b>Two brothers and two pieces of pipe</b>, on clear nights</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img alt="A stop of the guided visit at sunset: a stone tavern with its vines, and a card that says what it is and why it is on the map" src="docs/media/visit.jpg"><br/><sub><b>The guided visit</b>: fourteen stops, from noon to night</sub></td>
+    <td width="50%" valign="top"><img alt="A stop of the guided visit at sunset: a stone tavern with its vines, and a card that says what it is and why it is on the map" src="docs/media/visit.jpg"><br/><sub><b>The guided visit</b>: seventeen stops, from noon to night</sub></td>
     <td width="50%" valign="top"><img alt="An old parchment over the map, with a riddle for each secret and the answer on its back" src="docs/media/parchment.jpg"><br/><sub><b>The parchment</b>, for who gives up</sub></td>
   </tr>
   <tr>
