@@ -6,6 +6,7 @@ import { createAnswerQuestion } from './answer-question/application/answer-quest
 import { createApp } from './http/app.ts';
 import { createMcpDoor } from './http/mcp.ts';
 import { createSqliteAllowance } from './limit-usage/adapters/sqlite-allowance.ts';
+import { createPace } from './limit-usage/domain/pace.ts';
 import type { JenModel } from './mastra/agents/jen.ts';
 import { createMastra } from './mastra/index.ts';
 import type { Config } from './shared/config.ts';
@@ -25,6 +26,7 @@ export function startServer(config: Config, model: JenModel | null): void {
       perVisitorPerDay: config.JEN_QUESTIONS_PER_DAY,
       perVisitorPerMinute: config.JEN_QUESTIONS_PER_MINUTE,
       dollarsPerDay: config.JEN_DOLLARS_PER_DAY,
+      atOnce: config.JEN_QUESTIONS_AT_ONCE,
     },
   });
   const answerQuestion = createAnswerQuestion({
@@ -37,7 +39,11 @@ export function startServer(config: Config, model: JenModel | null): void {
     },
   });
   const mcp = createMcpDoor({ library: contentLibrary, answerQuestion });
-  const app = createApp({ answerQuestion, mcp, model: name });
+  const pace = createPace({
+    perVisitor: config.CALLS_PER_MINUTE,
+    everybody: config.CALLS_PER_MINUTE_OF_EVERYBODY,
+  });
+  const app = createApp({ answerQuestion, mcp, pace, model: name });
   const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => {
     console.warn(`Assistant on port ${port}. Model: ${name ?? 'none, search only'}`);
   });

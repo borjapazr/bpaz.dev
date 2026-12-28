@@ -35,7 +35,14 @@ export const views: Record<ViewName, View> = {
   sea: { ...textAtStart, focus: { x: 560, y: 470 }, zoom: 1.5 },
   hillfort: { ...textAtStart, focus: { x: 1330, y: 560 }, zoom: 1.75, veilStart: 0, veilEnd: 1 },
   arteixo: { ...textAtStart, focus: { x: 1010, y: 350 }, zoom: 1.8 },
-  lighthouse: { ...textAtStart, focus: { x: 850, y: 560 }, zoom: 2.1 },
+  // The text is on the other side, so that no two in a row are on the same one
+  lighthouse: {
+    ...textAtStart,
+    focus: { x: 850, y: 560 },
+    zoom: 2.1,
+    veilStart: 0,
+    veilEnd: 1,
+  },
   // Every buoy, with the lighthouse at the end
   offing: { ...textAtStart, focus: { x: 575, y: 485 }, zoom: 1.08, room: 1 },
   land: { ...textAtStart, focus: { x: 1300, y: 370 }, zoom: 1.45, room: 1 },

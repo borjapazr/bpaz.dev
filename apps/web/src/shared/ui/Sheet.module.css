@@ -1,10 +1,9 @@
 .sheet {
-  --edge: clamp(20px, 5.4vw, 92px);
   position: relative;
   box-sizing: border-box;
-  max-width: 1040px;
+  max-width: var(--sheet);
   margin-block-start: var(--top-space);
-  padding: 0 var(--edge) 48px;
+  padding: 0 var(--edge) clamp(var(--s6), 5vw, var(--s8));
   overflow: hidden;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
@@ -13,7 +12,7 @@
 
 .border {
   height: 26px;
-  margin: 0 calc(-1 * var(--edge)) 40px;
+  margin: 0 calc(-1 * var(--edge)) var(--s7);
   color: var(--ink);
   background: currentColor;
   border-block-end: 2px solid var(--ink);
@@ -21,12 +20,8 @@
 }
 
 @media (width <= 760px) {
-  .sheet {
-    margin-block-start: var(--top-space);
-  }
-
   .border {
-    margin-block-end: 26px;
+    margin-block-end: var(--s6);
   }
 }
 

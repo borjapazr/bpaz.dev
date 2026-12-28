@@ -93,7 +93,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
         <div className={styles['view']} data-window />
       </section>
 
-      <section className={styles['section']} data-view="lighthouse">
+      <section className={styles['section']} data-side="end" data-view="lighthouse">
         <h2>{home.askJen}</h2>
         {home.askJenText.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>

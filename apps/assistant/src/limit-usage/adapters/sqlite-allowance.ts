@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 
 import type { Allowance } from '../../answer-question/application/ports.ts';
-import { costOf, isWithin, type Limits, type Prices } from '../domain/limits.ts';
+import { costOf, dearest, isWithin, type Limits, type Prices } from '../domain/limits.ts';
 
 interface Options {
   readonly file: string;
@@ -33,6 +33,7 @@ export function createSqliteAllowance({
     CREATE INDEX IF NOT EXISTS question_by_visitor ON question (day, visitor, at);
   `);
   const insert = database.prepare('INSERT INTO question VALUES (?, ?, ?, ?)');
+  const settle = database.prepare('UPDATE question SET dollars = ? WHERE rowid = ?');
   const forget = database.prepare('DELETE FROM question WHERE day < ?');
   const count = database.prepare(
     'SELECT count(*) AS today, coalesce(sum(at > ?), 0) AS lastMinute FROM question WHERE day = ? AND visitor = ?',
@@ -53,23 +54,34 @@ export function createSqliteAllowance({
     return { day, hash, at: moment.getTime() };
   }
 
+  /** How many are being answered. Who restarts the server also ends them. */
+  let talking = 0;
+
   return {
-    canAsk(visitor) {
+    // From looking to writing it down nobody else can come in: there is no waiting in between
+    reserve(visitor) {
       const { day, hash, at } = identify(visitor);
       const visits = count.get(at - 60_000, day, hash);
       const money = total.get(day);
-      return isWithin(
-        {
-          today: Number(visits?.['today']),
-          lastMinute: Number(visits?.['lastMinute']),
-          dollarsToday: Number(money?.['dollarsToday']),
+      const spent = {
+        today: Number(visits?.['today']),
+        lastMinute: Number(visits?.['lastMinute']),
+        dollarsToday: Number(money?.['dollarsToday']),
+        now: talking,
+      };
+      if (!isWithin(spent, limits)) return null;
+      const { lastInsertRowid } = insert.run(day, at, hash, costOf(dearest, prices));
+      talking++;
+      let isHere = true;
+      return {
+        settle(usage) {
+          settle.run(costOf(usage, prices), lastInsertRowid);
         },
-        limits,
-      );
-    },
-    record(visitor, usage) {
-      const { day, hash, at } = identify(visitor);
-      insert.run(day, at, hash, costOf(usage, prices));
+        leave() {
+          if (isHere) talking--;
+          isHere = false;
+        },
+      };
     },
     close() {
       database.close();

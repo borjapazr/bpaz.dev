@@ -14,36 +14,30 @@ export function WritingPage({ articles }: Readonly<{ articles: readonly ArticleS
   const topics = topicsOf(articles);
   return (
     <ReadingPage view="offing">
-      <div data-column>
-        <h1>{writing.title}</h1>
-        <p className="lead">{writing.lead}</p>
-        {/* With one topic there is nothing to choose */}
-        {topics.length > 1 ? (
-          <div>
-            <fieldset className={styles['topics']}>
-              <legend>{writing.topic}</legend>
-              {[null, ...topics].map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  aria-pressed={topic === chosen}
-                  onClick={() => {
-                    choose(topic);
-                  }}
-                >
-                  {topic ? writing.topics[topic] : writing.allTopics}
-                </button>
-              ))}
-            </fieldset>
-          </div>
-        ) : null}
-        <ArticleList
-          articles={articles.filter(({ topic }) => chosen === null || topic === chosen)}
-        />
-        <p className="note">
-          <a href={`/${locale}/feed.xml`}>{writing.feed}</a>
-        </p>
-      </div>
+      <h1>{writing.title}</h1>
+      <p className="lead">{writing.lead}</p>
+      {/* With one topic there is nothing to choose */}
+      {topics.length > 1 ? (
+        <fieldset className={styles['topics']}>
+          <legend>{writing.topic}</legend>
+          {[null, ...topics].map((topic) => (
+            <button
+              key={topic}
+              type="button"
+              aria-pressed={topic === chosen}
+              onClick={() => {
+                choose(topic);
+              }}
+            >
+              {topic ? writing.topics[topic] : writing.allTopics}
+            </button>
+          ))}
+        </fieldset>
+      ) : null}
+      <ArticleList articles={articles.filter(({ topic }) => chosen === null || topic === chosen)} />
+      <p className="note">
+        <a href={`/${locale}/feed.xml`}>{writing.feed}</a>
+      </p>
     </ReadingPage>
   );
 }

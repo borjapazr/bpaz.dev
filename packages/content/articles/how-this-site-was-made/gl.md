@@ -16,7 +16,7 @@ Esta é a historia de como se fixo, coas ferramentas, as contas e os fallos. :li
 
 ## Dúas webs nunha
 
-A decisión que o ordenou todo chegou no sexto bosquexo: aquí hai :brush[dúas webs]. Unha é normal, ábrese ao momento e lese ata sen JavaScript. A outra é o mapa, e só se descarga se entras. Mentres les isto non chegou ao teu aparello nin un triángulo de Galicia, e hai unha proba automática que o vixía.
+A decisión que o ordenou todo chegou no sexto bosquexo: aquí hai dúas webs. Unha é normal, ábrese ao momento e lese ata sen JavaScript. A outra é o mapa, e só se descarga se entras. Mentres les isto non chegou ao teu aparello nin un triángulo de Galicia, e hai unha proba automática que o vixía.
 
 Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e o mar, o que escribo. Cada baliza que aboia a carón do faro é un artigo. Este tamén ten a súa.
 
@@ -24,7 +24,7 @@ Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e 
 
 Antes de escribir a primeira liña houbo dezanove versións de proba, feitas á présa e pensadas para tirar. Eu contaba o que quería, moitas veces de viva voz. **[Claude](https://claude.com/product/overview)** convertíao nunha páxina que se podía abrir e tocar. Eu mirábaa e dicía que estaba mal.
 
-Saíron :circle[188] comentarios, cada un co seu número. Moitos son hoxe requisitos do proxecto.
+Saíron 188 comentarios, cada un co seu número. Moitos son hoxe requisitos do proxecto.
 
 Daqueles días quedaron tres costumes:
 
@@ -103,7 +103,7 @@ A costa, os ríos, o relevo e as estradas saen de [OpenStreetMap](https://www.op
 
 Ninguén modelou nada co rato. Cada peza é un programa: o peirao, a cova, a catedral ou Copita, que é unha cadela. Escríbense en [Python](https://docs.python.org/es/3/) e [Blender](https://docs.blender.org/api/current/) constrúeas, así que [Git](https://git-scm.com/doc) ensina que cambiou nunha pedra igual que o ensina nunha función.
 
-Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a :circle[4,2] ao refacelo con esa idea.
+Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a 4,2 ao refacelo con esa idea.
 
 <figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago de noite, coa catedral iluminada, a praza e un edificio con letras verdes" width="1400" height="788" loading="lazy" decoding="async"><figcaption>De noite, cada farol e cada ventá alumean o que teñen diante. Calcúlase unha vez e cabe nunha imaxe de 15 KB.</figcaption></figure>
 
@@ -113,7 +113,7 @@ O plano da portada sae do mesmo sitio. Son miles de trazos sacados das arestas d
 
 As pegas gardan o que brilla. Jen garda o que escribín, e pódesllo preguntar.
 
-Por dentro é unha axente feita con [Mastra](https://mastra.ai/docs). Ten unha norma que non se lle pide por favor, porque un modelo pode non facer caso: se non nomea unha fonte que de verdade lle desen, o código :brush[non deixa saír] a súa resposta. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de toda a vida.
+Por dentro é unha axente feita con [Mastra](https://mastra.ai/docs). Ten unha norma que non se lle pide por favor, porque un modelo pode non facer caso: se non nomea unha fonte que de verdade lle desen, o código non deixa saír a súa resposta. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de toda a vida.
 
 Tamén ten mans. Dislle «lévame a Santiago e ponlle a noite» e move o mapa. Pídeslle unha pista e ensínache onde mirar.
 
@@ -149,7 +149,7 @@ Unha selección. O caderno enteiro está no repositorio.
 - **O servidor non usaba as páxinas que tiña preparadas.** Eran setenta e cinco, feitas con todo o coidado. Volvíaas debuxar en cada visita, e desde fóra parecía que todo ía ben.
 - **Copita correu un día enteiro coas patas descolocadas.** Ía demasiado á présa para que alguén o notase.
 - **O Nautilus non saía case nunca.** Compartía ruta cun pesqueiro, e unha simulación dixo que atopaba oco o 4 % do tempo.
-- **Unha proba non probaba nada.** Vixiaba as fronteiras entre módulos e saía sempre en verde, porque o que buscaba non existía. Desde entón, cada vixiante novo ten que :brush[morder unha vez] antes de que alguén se fíe del.
+- **Unha proba non probaba nada.** Vixiaba as fronteiras entre módulos e saía sempre en verde, porque o que buscaba non existía. Desde entón, cada vixiante novo ten que morder unha vez antes de que alguén se fíe del.
 - **Un coche aparcou debaixo dunha vaca.** Os coches freaban diante do rabaño, pero só coñecían a do medio. Viuse no tráiler, e agora coñecen as tres.
 - **Co navegador máis novo, a web saía en branco.** Pediámoslle algo que os papeis dicían que tiña, e non o tiña. As probas usaban outra versión. Agora tamén pasan polo navegador que ten todo o mundo.
 

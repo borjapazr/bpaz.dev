@@ -1,7 +1,10 @@
 .index {
   box-sizing: border-box;
+  /* It ends where the languages of the top end, as the sheet begins where the name does. What a big screen leaves is
+     between the two, for the drawing */
   width: 100%;
-  max-width: 320px;
+  max-width: 340px;
+  margin-inline-start: auto;
   padding: 18px 20px 20px;
   overflow-y: auto;
   pointer-events: auto;

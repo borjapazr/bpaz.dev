@@ -116,7 +116,7 @@ What we have seen is that an AI does not need the brilliant flaw either. When so
 
 ## Can it be prevented?
 
-There are teams looking for ways to spread the “no” inside the model so that it cannot be pulled out in one go, and results are getting better.[^insep] But whoever has the weights in their hands and time ahead will end up finding a way. That is no reason to give up. It is a reason not to lean the whole house :brush[on one wall].
+There are teams looking for ways to spread the “no” inside the model so that it cannot be pulled out in one go, and results are getting better.[^insep] But whoever has the weights in their hands and time ahead will end up finding a way. That is no reason to give up. It is a reason not to lean the whole house on one wall.
 
 ## What I take from this
 
@@ -125,7 +125,7 @@ There are teams looking for ways to spread the “no” inside the model so that
 3. **The other side has what you have.** If a machine can find the flaw in your code, let it be yours, and let it be today.
 4. **Boring things still work.** Unique passwords, a second factor and updates. Most breaches do not need science fiction.
 
-And one last thought. That a model can lose its “no” with a subtraction says little about how bad people are and a lot about :brush[how thin] the layer was. It is better to know.
+And one last thought. That a model can lose its “no” with a subtraction says little about how bad people are and a lot about how thin the layer was. It is better to know.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 July 2026.
 

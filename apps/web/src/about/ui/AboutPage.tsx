@@ -32,7 +32,7 @@ export function AboutPage() {
   ];
   return (
     <ReadingPage view="land" parts={{ title: onThisPage, headings: parts }}>
-      <div data-column data-text className={styles['about']}>
+      <div data-text className={styles['about']}>
         <h1>{about.title}</h1>
         <p className="lead">{about.lead}</p>
         <p>{about.drive}</p>

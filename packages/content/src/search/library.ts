@@ -139,7 +139,7 @@ function privacyEntries(locale: Locale): Entry[] {
   return privacyIds.map((id) => ({
     id: `privacy:${id}`,
     title: sections[id].title,
-    text: sections[id].text,
+    text: sections[id].text.join(' '),
     href: `/${locale}/privacy`,
   }));
 }

@@ -103,8 +103,8 @@ export interface Sound {
   listen(listener: Listener, now: SoundOfNow): void;
   /** Something has happened: how it is heard from here, and how big it was. */
   once(moment: MomentId, heard: Heard, strength: number): void;
-  /** Something is going to happen in a moment, and it only happens once. */
-  prepare(moment: MomentId): void;
+  /** Something is going to happen in a moment, and it only happens once. Done when it is ready to be heard. */
+  prepare(what: MomentId | ScoreId): Promise<void>;
   /** The music of what is being watched. Null when there is nothing to accompany. */
   accompany(score: Score | null): void;
   /** Somebody has found a secret: a few notes that are only of that one. */
@@ -208,7 +208,7 @@ export function createSound(context: AudioContext): Sound {
     if (salon.volume < 0.06) turnsOn = Infinity;
     else if (turnsOn === Infinity) {
       turnsOn = currentTime + 5 + Math.random() * 5;
-      recordings?.prepare(moment);
+      void recordings?.prepare(moment);
     } else if (currentTime > turnsOn) {
       once(moment, salon, 1);
       turnsOn = currentTime + least + Math.random() * (most - least);
@@ -236,8 +236,8 @@ export function createSound(context: AudioContext): Sound {
       turnOnAndOff(heard.salon);
     },
     once,
-    prepare(moment) {
-      recordings?.prepare(moment);
+    async prepare(what) {
+      await recordings?.prepare(what);
     },
     accompany(score) {
       if (!recordings || score?.id === playing?.id) return;

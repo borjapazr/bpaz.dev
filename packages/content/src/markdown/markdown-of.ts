@@ -119,7 +119,7 @@ function privacy(locale: Locale): string {
   return lines(
     `# ${title}`,
     lead,
-    ...privacyIds.map((id) => `## ${sections[id].title}\n\n${sections[id].text}`),
+    ...privacyIds.map((id) => `## ${sections[id].title}\n\n${sections[id].text.join('\n\n')}`),
   );
 }
 

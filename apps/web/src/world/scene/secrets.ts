@@ -173,7 +173,7 @@ export function createSecrets({
           onSecret('bikes', saying);
         },
         onSound: (what, at) => hearing()?.once(what, at, what === 'takeOff' ? 0.8 : 1),
-        onBegin: () => hearing()?.prepare('saucer', 'beam'),
+        onBegin: () => void hearing()?.prepare('saucer', 'beam'),
         onFilm,
       });
       magpies = createTwoMagpies(file, {
@@ -192,7 +192,7 @@ export function createSecrets({
         onTouch(saying) {
           onSecret('tractor', saying);
         },
-        onSound: (at) => hearing()?.once('tractor', at, 0.7),
+        getReady: async () => hearing()?.prepare('eightyeight'),
       });
       const all = [
         magpies,
@@ -251,7 +251,7 @@ export function createSecrets({
         onTouch: onSecret,
         onArrival,
         onSound: (what, at, strength) => hearing()?.once(what, at, strength),
-        onBegin: (...sounds) => hearing()?.prepare(...sounds),
+        onBegin: (...sounds) => void hearing()?.prepare(...sounds),
         onDust(at, strength) {
           dust.raise(at, strength);
         },
@@ -274,7 +274,7 @@ export function createSecrets({
         heightAt: (x, z) => ground.smoothAt(x, z),
         onFound: onSecret,
         onSound: (what, at) => hearing()?.once(what, at, 0.9),
-        onBegin: () => hearing()?.prepare('saucer', 'beam'),
+        onBegin: () => void hearing()?.prepare('saucer', 'beam'),
       });
       toys.add(...night.toys);
       tellThem();

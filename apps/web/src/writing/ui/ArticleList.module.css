@@ -1,6 +1,6 @@
 .list {
   width: 100%;
-  margin: 0 0 22px;
+  margin: 0 0 var(--s5);
   padding: 0;
   border-block-start: 2px solid var(--ink);
   list-style: none;
@@ -9,8 +9,8 @@
 .list a {
   display: grid;
   grid-template-columns: 52px 1fr auto;
-  gap: 2px 16px;
-  padding: 17px 12px 18px 0;
+  gap: var(--s1) var(--s4);
+  padding: var(--s5) 0;
   text-decoration: none;
   border-block-end: 2px solid var(--line);
   transition:

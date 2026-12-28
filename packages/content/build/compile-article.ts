@@ -36,13 +36,10 @@ const blocks: Readonly<Record<string, string>> = {
   figures: 'div',
 };
 
-/** What is said with the pen in the hand: `:light[these words]`. */
+/** `:light[these words]`, under the marker, which is the light of the lighthouse. Two or three words, and few times. */
 const strokes: Readonly<Record<string, string>> = {
-  /** Under the marker, which is the light of the lighthouse. For what has to be remembered: one or two in a section. */
   light: 'mark',
-  /** Underlined with a brush. */
-  brush: 'em',
-  /** With a circle round it, made by hand. For a number or two words. */
+  /** With a circle round it, made by hand. A number or two words, and one in each article. */
   circle: 'span',
 };
 

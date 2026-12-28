@@ -116,7 +116,7 @@ O que si se viu é que unha IA tampouco precisa o fallo xenial. Cando uns modelo
 
 ## Pódese evitar?
 
-Hai equipos buscando como repartir o «non» por dentro do modelo para que non se poida arrincar dun tirón, e os resultados melloran.[^insep] Pero quen ten os pesos na man e tempo por diante acabará atopando a maneira. Non é unha razón para renderse. É unha razón para non apoiar toda a casa :brush[nunha soa parede].
+Hai equipos buscando como repartir o «non» por dentro do modelo para que non se poida arrincar dun tirón, e os resultados melloran.[^insep] Pero quen ten os pesos na man e tempo por diante acabará atopando a maneira. Non é unha razón para renderse. É unha razón para non apoiar toda a casa nunha soa parede.
 
 ## O que levo de aquí
 
@@ -125,7 +125,7 @@ Hai equipos buscando como repartir o «non» por dentro do modelo para que non s
 3. **O outro ten o mesmo ca ti.** Se unha máquina pode atopar o fallo do teu código, que sexa a túa e que sexa hoxe.
 4. **O aburrido segue funcionando.** Contrasinais únicos, segundo factor e actualizar. A maioría das fendas non precisan ciencia ficción.
 
-E unha última idea. Que a un modelo se lle poida quitar o «non» cunha resta di pouco do mala que é a xente e moito do :brush[fina] que era a capa. É mellor sabelo.
+E unha última idea. Que a un modelo se lle poida quitar o «non» cunha resta di pouco do mala que é a xente e moito do fina que era a capa. É mellor sabelo.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 de xullo de 2026.
 

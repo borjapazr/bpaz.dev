@@ -164,7 +164,6 @@ const moments = {
   breath: 120,
   splash: 70,
   firework: 420,
-  tractor: 150,
   takeOff: 160,
   ball: 45,
   clash: 70,

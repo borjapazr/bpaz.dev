@@ -42,6 +42,8 @@ test('Jen follows a plain order without asking any server (AST-04)', async ({ pa
   await expect(page).toHaveURL(/\/es$/);
   await conversation.getByRole('button', { name: 'El hórreo En el mapa' }).click();
   await expect(page).toHaveURL(/\/es\/world\/horreo$/);
+  // Her window goes, and it takes a moment
+  await expect(conversation).toBeHidden();
   // Whoever is already there is taken at once
   await askJen(page, 'llévame a Vigo');
   await expect(page).toHaveURL(/\/es\/world\/vigo$/);

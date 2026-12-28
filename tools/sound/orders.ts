@@ -1,3 +1,8 @@
+import {
+  comesBackAt,
+  eightyEight,
+  scoreTakes,
+} from '../../apps/web/src/world/domain/life/tractor.ts';
 import type { MomentId, ScoreId, SoundId } from '../../apps/web/src/world/domain/soundscape.ts';
 import type { Stretch } from './elevenlabs.ts';
 
@@ -17,6 +22,15 @@ export interface Order {
   readonly cut?: string;
   /** What is done to it at the end, in the words of FFmpeg: a part that has to be heard more. */
   readonly touch?: string;
+  /** It is put together again, with others, instead of only being made as loud as it has to be. */
+  readonly mix?: Mix;
+}
+
+export interface Mix {
+  /** Other recordings that take part, by their names. They come after the one of the order. */
+  readonly with: readonly string[];
+  /** The whole of it in the words of FFmpeg, from `[0:a]`, `[1:a]`… to `[out]`. */
+  readonly filter: string;
 }
 
 const field =
@@ -242,12 +256,6 @@ export const effects: Readonly<Record<MomentId, Order>> = {
     loudness: -16,
     takes: 3,
   },
-  tractor: {
-    text: 'An old tractor that accelerates impossibly fast, electricity that charges, and then a flash and a sonic boom as it disappears.',
-    seconds: 5,
-    close: 0.6,
-    loudness: -15,
-  },
   takeOff: {
     text: 'Four bicycles that leave the ground: chains, a whoosh of air that goes up and a shimmer of magic, light and warm. No melody.',
     seconds: 4,
@@ -356,6 +364,56 @@ const roadTrip = [
 ];
 const notOurs = ['vocals', 'famous melody', 'dubstep', 'dark', 'horror'];
 
+/** What takes part in something else and is never heard alone, so the website does not have it. */
+export const ingredients: Readonly<Record<string, Order>> = {
+  tractor: {
+    text: 'An old tractor that accelerates impossibly fast, electricity that charges, and then a flash and a sonic boom as it disappears.',
+    seconds: 5,
+    close: 0.6,
+    loudness: -15,
+  },
+};
+
+/** From seconds to what `adelay` wants, for both ears. */
+const after = (seconds: number) => `adelay=${Math.round(seconds * 1000)}:all=1`;
+/** From where to where a part of a recording is taken. */
+const part = (from: number, to: number) => `atrim=${from}:${to},asetpts=PTS-STARTPTS`;
+/** What the model gave: bars of 2.23 seconds, the first one at 0.49, and a great chord in A at the end. */
+const taken = { begins: 0.49, bar: 2.23, chord: 13.55 } as const;
+/** In the recording of the engine, when it breaks the barrier. */
+const breaks = 3.33;
+
+/**
+ * The music and the engine of the tractor, in one file, so that nothing can come late. What the model gave was right and
+ * said nothing of what is seen: it ran as loud as it flew. Its last chord is the best blow that it has, so it is also the
+ * one of eighty-eight. The times are the ones of the scene, and nothing is ever cut: each part begins under the last one.
+ */
+const tractorMix: Mix = {
+  with: ['tractor'],
+  filter: [
+    '[0:a]asplit=3[a][b][c]',
+    '[1:a]asplit=2[d][e]',
+    // It runs, and the orchestra runs with it: from far to near, with no steps
+    `[a]${part(taken.begins, taken.begins + eightyEight + 0.05)},volume='pow(10,(-8+8.5*pow(t/${eightyEight},1.5))/20)':eval=frame,afade=t=in:d=0.3,afade=t=out:st=${eightyEight - 0.03}:d=0.08[run]`,
+    `[d]${part(0, 1.6)},volume=0.24,afade=t=in:d=0.2,afade=t=out:st=1.1:d=0.5[wakes]`,
+    `[e]${part(0, 5)},volume='0.24+0.5*clip((t-3.1)/0.2,0,1)':eval=frame,afade=t=in:d=0.5,${after(eightyEight - breaks)}[engine]`,
+    // Eighty-eight: the chord, a drum, a cymbal and the barrier, all at once
+    `[b]${part(taken.chord, 18.4)},afade=t=in:d=0.01,volume=1.25,${after(eightyEight)}[blow]`,
+    `aevalsrc='0.75*sin(2*PI*(46*t+4*(1-exp(-8*t))))*exp(-2.6*t)':d=2.2:s=48000,aformat=channel_layouts=stereo,asplit=2[drum1][drum2]`,
+    `[drum1]${after(eightyEight)}[drumA]`,
+    `[drum2]volume=0.6,${after(comesBackAt)}[drumB]`,
+    `anoisesrc=d=3.4:c=white:a=0.4:r=48000:seed=88,highpass=f=5200,volume='0.5*exp(-1.7*t)':eval=frame,aformat=channel_layouts=stereo,asplit=2[c1][c2]`,
+    `[c1]${after(eightyEight)}[cymbalA]`,
+    `[c2]volume=0.6,${after(comesBackAt)}[cymbalB]`,
+    // Where is it? The orchestra is already there, very far, under what is left of the blow, and brings it back
+    `[c]${part(taken.chord - (comesBackAt - eightyEight - 0.7), 18.4)},volume='pow(10,(-9.5+9.5*pow(min(1,t/${(comesBackAt - eightyEight - 0.7).toFixed(2)}),0.8))/20)':eval=frame,afade=t=in:d=0.8,${after(eightyEight + 0.7)}[comes]`,
+    '[run][wakes][engine][blow][drumA][drumB][cymbalA][cymbalB][comes]amix=inputs=9:normalize=0:duration=longest',
+    `volume=-3.5dB,alimiter=limit=0.72:attack=3:release=180:level=false,atrim=0:${scoreTakes.toFixed(2)},afade=t=out:st=${(scoreTakes - 1).toFixed(2)}:d=1[out]`,
+  ]
+    .join(';')
+    .replace('duration=longest;', 'duration=longest,'),
+};
+
 /** The music of the scenes that the camera follows, with the same seconds as what is seen. */
 export const scores: Readonly<Record<ScoreId, Order>> = {
   // Four bikes, a basket, a full moon and a farewell: `domain/life/ride.ts` says when each thing happens
@@ -438,10 +496,7 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
     seconds: 18.4,
     close: 1,
     loudness: -18,
-    // It ran as loud as it flew. Now it grows, holds its breath for an instant, and opens at eighty-eight. While nobody
-    // knows where it is it speaks low, and it comes back with the last chord
-    touch:
-      "volume='if(lt(t,4.2),0.3+0.45*t/4.2,if(lt(t,4.4),0.12,if(lt(t,10.6),1.35,if(lt(t,12.9),1.35-0.95*clip((t-10.6)/0.8,0,1),1.5))))':eval=frame,alimiter=limit=0.85:level=false",
+    mix: tractorMix,
     music: [
       {
         text: '[The run] {snare drum and fast repeated strings that climb and climb, brass stabs} {a machine that goes faster and faster, up to one single point}',

@@ -80,4 +80,8 @@ const door = createServer((asked, response) => {
   response.on('close', () => inside.destroy());
   asked.pipe(inside);
 });
+// Whoever opens the door and says nothing, or says it a letter at a time, does not keep it open for the rest
+door.headersTimeout = 10_000;
+door.requestTimeout = 20_000;
+door.maxConnections = 2000;
 door.listen(port, env.HOST ?? '0.0.0.0');

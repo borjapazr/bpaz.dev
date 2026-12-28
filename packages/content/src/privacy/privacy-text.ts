@@ -2,7 +2,8 @@ import type { Localised } from '@bpaz/contracts';
 
 interface Section {
   readonly title: string;
-  readonly text: string;
+  /** One paragraph for each thing. */
+  readonly text: readonly string[];
 }
 
 export const privacyIds = [
@@ -10,8 +11,11 @@ export const privacyIds = [
   'visits',
   'device',
   'jen',
+  'agents',
   'limits',
   'network',
+  'links',
+  'rights',
   'contact',
 ] as const;
 export type PrivacyId = (typeof privacyIds)[number];

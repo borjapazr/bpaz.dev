@@ -119,10 +119,6 @@
     "files": ["firework-1.eb3365dd.mp3", "firework-2.a8fd1410.mp3", "firework-3.7b510da4.mp3"],
     "gain": 1
   },
-  "tractor": {
-    "files": ["tractor-1.35a52477.mp3"],
-    "gain": 1
-  },
   "takeOff": {
     "files": ["takeoff-1.9b22c30c.mp3"],
     "gain": 1
@@ -184,7 +180,7 @@
     "gain": 1
   },
   "eightyeight": {
-    "files": ["eightyeight-1.023f1bdf.mp3"],
+    "files": ["eightyeight-1.3fa949a8.mp3"],
     "gain": 1
   },
   "road": {

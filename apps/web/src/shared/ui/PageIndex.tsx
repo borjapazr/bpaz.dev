@@ -57,7 +57,7 @@ export function PageIndex({ title, headings, lang, foot }: PageIndexProps) {
   }, [headings]);
 
   return (
-    <nav className={styles['index']} aria-label={title}>
+    <nav className={styles['index']} aria-label={title} data-parts>
       <strong>{title}</strong>
       <ol ref={list} lang={lang}>
         {headings.map((heading, index) => (

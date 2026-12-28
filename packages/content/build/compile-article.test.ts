@@ -42,15 +42,14 @@ describe('compiling an article', () => {
     );
   });
 
-  it('marks words with the light, a brush or a circle, also with something inside', async () => {
+  it('marks words with the light or with a circle, also with something inside, and nothing else', async () => {
     const { html, text } = await compileArticle(
-      `${frontMatter}\nIt was :light[a **switch**], :brush[really], of :circle[2.7].`,
+      `${frontMatter}\nIt was :light[a **switch**], of :circle[2.7].`,
       identity,
     );
     expect(html).toContain('<mark class="light">a <strong>switch</strong></mark>');
-    expect(html).toContain('<em class="brush">really</em>');
     expect(html).toContain('<span class="circle">2.7</span>');
-    expect(text).toBe('It was a switch, really, of 2.7.');
+    expect(text).toBe('It was a switch, of 2.7.');
     await expect(compileArticle(`${frontMatter}\nIt was :lite[this].`, identity)).rejects.toThrow(
       /lite/,
     );
@@ -58,9 +57,7 @@ describe('compiling an article', () => {
 
   it('serves the Markdown clean of marks', () => {
     expect(
-      withoutMarks(
-        ':::figures\n- **19** sketches\n:::\n\nIt was :light[a [link](/x) here] and :circle[4.2].',
-      ),
-    ).toBe('- **19** sketches\n\nIt was a [link](/x) here and 4.2.');
+      withoutMarks(':::figures\n- **19** sketches\n:::\n\nIt was :light[a [link](/x) here].'),
+    ).toBe('- **19** sketches\n\nIt was a [link](/x) here.');
   });
 });

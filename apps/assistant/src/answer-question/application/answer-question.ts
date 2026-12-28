@@ -7,7 +7,7 @@ import {
   leavesTheSite,
   standsOnSomething,
 } from '../domain/grounding.ts';
-import type { Allowance, Library, Material, Writer } from './ports.ts';
+import type { Allowance, Library, Material, Place, Writer } from './ports.ts';
 
 interface Dependencies {
   readonly library: Library;
@@ -65,7 +65,7 @@ export function createAnswerQuestion({
 }: Dependencies): AnswerQuestion {
   async function* write(
     request: AskRequest,
-    visitor: string,
+    place: Place,
     chosen: Writer,
   ): AsyncGenerator<Progress> {
     const { question, locale } = request;
@@ -84,7 +84,7 @@ export function createAnswerQuestion({
         yield { type: 'text', delta: text.slice(said.length) };
         said = text;
       } else {
-        allowance.record(visitor, step.usage);
+        place.settle(step.usage);
         if (leavesTheSite(step.draft)) {
           yield { type: 'answer', answer: { ...turnedDown(question, locale), source: 'model' } };
           continue;
@@ -107,14 +107,18 @@ export function createAnswerQuestion({
       return;
     }
     const request = withoutErrands(asked);
-    if (writer && allowance.canAsk(visitor)) {
+    const place = writer ? allowance.reserve(visitor) : null;
+    if (writer && place) {
       try {
-        for await (const progress of write(request, visitor, writer)) {
+        for await (const progress of write(request, place, writer)) {
           yield progress;
           if (progress.type === 'answer') return;
         }
       } catch (error) {
         onFailure(error);
+      } finally {
+        // Also when whoever asked has gone away in the middle
+        place.leave();
       }
     }
     const answer = answerFromSearch(

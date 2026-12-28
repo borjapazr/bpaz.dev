@@ -116,7 +116,7 @@ Lo que sí se ha visto es que una IA tampoco necesita el fallo genial. Cuando un
 
 ## ¿Se puede evitar?
 
-Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no se pueda arrancar de un tirón, y los resultados mejoran.[^insep] Pero quien tiene los pesos en la mano y tiempo por delante acabará encontrando la manera. No es una razón para rendirse. Es una razón para no apoyar toda la casa en :brush[una sola pared].
+Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no se pueda arrancar de un tirón, y los resultados mejoran.[^insep] Pero quien tiene los pesos en la mano y tiempo por delante acabará encontrando la manera. No es una razón para rendirse. Es una razón para no apoyar toda la casa en una sola pared.
 
 ## Lo que me llevo
 
@@ -125,7 +125,7 @@ Hay equipos buscando cómo repartir el «no» por dentro del modelo para que no 
 3. **El otro tiene lo mismo que tú.** Si una máquina puede encontrar el fallo de tu código, que sea la tuya y que sea hoy.
 4. **Lo aburrido sigue funcionando.** Contraseñas únicas, segundo factor y actualizar. La mayoría de las brechas no necesitan ciencia ficción.
 
-Y una última idea. Que a un modelo se le pueda quitar el «no» con una resta dice poco de lo mala que es la gente y mucho de :brush[lo fina] que era la capa. Es mejor saberlo.
+Y una última idea. Que a un modelo se le pueda quitar el «no» con una resta dice poco de lo mala que es la gente y mucho de lo fina que era la capa. Es mejor saberlo.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 de julio de 2026.
 

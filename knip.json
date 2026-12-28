@@ -7,8 +7,7 @@
       "ignoreDependencies": ["chrome-devtools-mcp", "@mastra/mcp-docs-server"]
     },
     "apps/web": {
-      "entry": ["src/routes/**/*.tsx", "e2e/**/*.ts", "build/*.ts"],
-      "ignoreDependencies": ["@fontsource-variable/.*"]
+      "entry": ["src/routes/**/*.tsx", "e2e/**/*.ts", "build/*.ts"]
     },
     "packages/*": {
       "entry": ["src/index.ts", "build/*.ts"]

@@ -1,11 +1,11 @@
 .about h2 {
-  margin: 38px 0 12px;
+  margin: var(--s7) 0 var(--s4);
   font-size: 27px;
   line-height: 1.15;
 }
 
 .stages {
-  margin: 26px 0 34px;
+  margin: var(--s5) 0 var(--s6);
   padding: 0;
   list-style: none;
   border-inline-start: 4px solid var(--ink);
@@ -13,7 +13,7 @@
 
 .stages > li {
   position: relative;
-  padding: 0 0 30px 26px;
+  padding: 0 0 var(--s6) var(--s5);
 }
 
 .stages > li::before {
@@ -59,7 +59,7 @@
 
 .did {
   gap: 13px;
-  margin-block: 16px 0;
+  margin-block: var(--s4) 0;
 }
 
 .did > li,
@@ -94,7 +94,7 @@
 
 .projects {
   gap: 22px;
-  margin-block-end: 30px;
+  margin-block-end: var(--s6);
   color: var(--text-soft);
 }
 
@@ -130,7 +130,7 @@
 .habits {
   display: grid;
   gap: 14px;
-  margin: 0 0 30px;
+  margin: 0 0 var(--s6);
 }
 
 .habits dt {
@@ -145,7 +145,7 @@
 }
 
 .quote {
-  margin: 34px 0;
+  margin: var(--s7) 0;
 }
 
 .quote blockquote {
@@ -164,14 +164,14 @@
 }
 
 .quote figcaption {
-  margin-block-start: 12px;
+  margin-block-start: var(--s3);
   color: var(--text-soft);
 }
 
 .tools {
   display: grid;
   gap: 9px;
-  margin: 0 0 30px;
+  margin: 0 0 var(--s6);
 }
 
 .tools div {

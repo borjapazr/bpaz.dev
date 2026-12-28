@@ -13,7 +13,7 @@ export function PrivacyPage() {
       view="land"
       parts={{ title: onThisPage, headings: headingsOf({ ids: privacyIds, sections }) }}
     >
-      <article data-column>
+      <article>
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
         <ReadingText>

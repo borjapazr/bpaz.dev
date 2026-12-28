@@ -123,3 +123,38 @@ test('all the titles are underlined in the same way, from end to end (WEB-23)', 
     expect(lines[0]).toMatch(/^100% 12px · none/);
   }
 });
+
+test('a page begins where the name does and ends where the languages do, with its text in the middle (WEB-23)', async ({
+  page,
+}, { project }) => {
+  test.skip(
+    project.name !== 'computer',
+    'It is the same everywhere, and here there are all the widths',
+  );
+  const edges = async (what: string) => {
+    const box = await page.locator(what).first().boundingBox();
+    if (!box) throw new Error(`There is no ${what}`);
+    return { left: Math.round(box.x), right: Math.round(box.x + box.width) };
+  };
+  for (const width of [1100, 1280, 1418, 1600, 1920, 2560]) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.setViewportSize({ width, height: 900 });
+    for (const address of ['/es/writing/how-this-site-was-made', '/es/about', '/es/privacy']) {
+      await page.goto(address);
+      const where = `${address} at ${width}`;
+      const [name, languages, sheet, text, list] = await Promise.all([
+        edges('a[data-brand]'),
+        edges('[data-settings]'),
+        edges('[data-sheet]'),
+        edges('[data-sheet] > :nth-child(2)'),
+        edges('nav[data-parts]'),
+      ]);
+      // The name has 8 px of paper at each side
+      expect(sheet.left, where).toBe(name.left + 8);
+      expect(list.right, where).toBe(languages.right);
+      expect(list.left, where).toBeGreaterThan(sheet.right + 20);
+      expect(Math.abs(text.left - sheet.left - (sheet.right - text.right)), where).toBeLessThan(2);
+    }
+    /* oxlint-enable no-await-in-loop */
+  }
+});

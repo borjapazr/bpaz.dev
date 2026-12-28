@@ -9,7 +9,7 @@ export function ConnectPage() {
   const { title, summary, headings, html } = connectPages[useLocale()];
   return (
     <ReadingPage view="land" parts={{ title: onThisPage, headings: headings }}>
-      <article data-column data-spot="antenna">
+      <article data-spot="antenna">
         <h1>{title}</h1>
         <p className="lead">{summary}</p>
         <ReadingText html={html} />

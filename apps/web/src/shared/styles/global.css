@@ -43,10 +43,29 @@
   --chosen-gap: 5px;
   --body: 'Bricolage Grotesque Variable', 'Bricolage meanwhile', system-ui, sans-serif;
   --display: 'Piazzolla Variable', 'Piazzolla meanwhile', serif;
+  /* Every space of the site is one of these. See docs/design/experience.md */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  /* A line of about 68 letters, what the paper leaves at each side of it, and both together */
+  --measure: 44rem;
+  --edge: clamp(20px, 7.2vw, 112px);
+  --sheet: calc(var(--measure) + 2 * var(--edge) + 4px);
   /* What the bar takes from the bottom of the screen */
   --bar-room: 82px;
   --top-space: 68px;
   --card-height: 48svh;
+}
+
+@media (width <= 760px) {
+  :root {
+    --edge: 20px;
+  }
 }
 
 :root[data-theme='dark'] {

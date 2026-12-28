@@ -36,13 +36,14 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
       }}
     >
       <article
-        data-column
         className={styles['article']}
         lang={article.locale}
         data-spot={`buoy-${article.emblem}`}
       >
-        <Emblem name={article.emblem} />
-        <h1>{article.title}</h1>
+        <header className={styles['title']}>
+          <Emblem name={article.emblem} />
+          <h1>{article.title}</h1>
+        </header>
         <p className="lead">{article.summary}</p>
         <p className={styles['details']} lang={locale}>
           <time dateTime={article.published}>{longDate(article.published, locale)}</time>

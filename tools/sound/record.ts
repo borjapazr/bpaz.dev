@@ -20,7 +20,7 @@ import { parseArgs, promisify } from 'node:util';
 import { z } from 'zod';
 
 import { makeEffect, makeMusic, prices } from './elevenlabs.ts';
-import { ambiences, effects, type Order, scores } from './orders.ts';
+import { ambiences, effects, ingredients, type Order, scores } from './orders.ts';
 
 const run = promisify(execFile);
 const root = path.join(import.meta.dirname, '../..');
@@ -45,10 +45,15 @@ interface Job {
   readonly order: Order;
   readonly isLoop: boolean;
 }
-const all: readonly Job[] = [
+/** What the website plays. */
+const heard: readonly Job[] = [
   ...Object.entries(ambiences).map(([id, order]) => ({ id, order, isLoop: true })),
   ...Object.entries(effects).map(([id, order]) => ({ id, order, isLoop: false })),
   ...Object.entries(scores).map(([id, order]) => ({ id, order, isLoop: false })),
+];
+const all: readonly Job[] = [
+  ...heard,
+  ...Object.entries(ingredients).map(([id, order]) => ({ id, order, isLoop: false })),
 ];
 const unknown = positionals.filter((id) => !all.some((job) => job.id === id));
 if (unknown.length > 0) throw new Error(`Nobody has heard of ${unknown.join(', ')}`);
@@ -106,19 +111,49 @@ for (const { job, count } of missing) {
 
 /** As loud as it has to be, with no silence before it, and as light as a picture. */
 async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
+  const { mix } = order;
   const trimmed = isLoop ? '' : 'silenceremove=start_periods=1:start_threshold=-50dB,';
   const draft = path.join(workshop, 'draft.mp3');
   const touch = order.touch ? `,${order.touch}` : '';
   const cut = order.cut ? `${order.cut},` : '';
   const filters = `${trimmed}${cut}loudnorm=I=${order.loudness}:TP=-2:LRA=11${touch}`;
   const [ears, weight] = isLoop || order.music ? ['2', '96k'] : ['1', '80k'];
-  await run(
-    'ffmpeg',
-    `-y -loglevel error -i ${file} -af ${filters} -ar 44100 -ac ${ears} -b:a ${weight} -map_metadata -1 ../draft.mp3`.split(
-      ' ',
-    ),
-    { cwd: takes },
+  const others = await Promise.all(
+    (mix?.with ?? []).map(async (id) => (await recorded(id))[0] ?? id),
   );
+  await (mix
+    ? run(
+        'ffmpeg',
+        [
+          '-y',
+          '-loglevel',
+          'error',
+          '-i',
+          file,
+          ...others.flatMap((other) => ['-i', other]),
+          '-filter_complex',
+          mix.filter,
+          '-map',
+          '[out]',
+          '-ar',
+          '44100',
+          '-ac',
+          '2',
+          '-b:a',
+          '112k',
+          '-map_metadata',
+          '-1',
+          '../draft.mp3',
+        ],
+        { cwd: takes },
+      )
+    : run(
+        'ffmpeg',
+        `-y -loglevel error -i ${file} -af ${filters} -ar 44100 -ac ${ears} -b:a ${weight} -map_metadata -1 ../draft.mp3`.split(
+          ' ',
+        ),
+        { cwd: takes },
+      ));
   const hash = createHash('sha256')
     .update(await readFile(draft))
     .digest('hex')
@@ -131,7 +166,7 @@ async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
 }
 
 const list: List = {};
-for (const job of all) {
+for (const job of heard) {
   const files: string[] = [];
   // eslint-disable-next-line no-await-in-loop
   for (const take of await recorded(job.id)) files.push(await prepare(take, job));
@@ -146,4 +181,4 @@ for (const name of await readdir(shelf)) {
   if (name.endsWith('.mp3') && !used.has(name)) await rm(path.join(shelf, name));
 }
 await writeFile(path.join(shelf, 'list.json'), `${JSON.stringify(list, null, 2)}\n`);
-console.log(`${Object.keys(list).length} of ${all.length} sounds are recorded`);
+console.log(`${Object.keys(list).length} of ${heard.length} sounds are recorded`);

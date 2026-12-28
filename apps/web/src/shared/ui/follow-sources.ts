@@ -152,7 +152,12 @@ export function followSources(text: HTMLElement, card: HTMLElement): () => void 
     },
     { signal },
   );
-  window.addEventListener('scroll', place, { passive: true, signal });
+  // With a finger on the page the line has gone, and the card would be over what comes next
+  const follow = () => {
+    if (isFinger) close();
+    else place();
+  };
+  window.addEventListener('scroll', follow, { passive: true, signal });
   window.addEventListener('resize', close, { signal });
   return () => {
     close();
