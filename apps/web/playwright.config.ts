@@ -14,7 +14,8 @@ export default defineConfig({
   workers: process.env['CI'] ? 1 : 2,
   // And each drawing of the map takes seconds there: a turn of the camera is some of them
   expect: { timeout: process.env['CI'] ? 15_000 : 5000 },
-  reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // The list too: while a job is running, it is the only way to know which journey is taking its time
+  reporter: process.env['CI'] ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
     trace: 'retain-on-failure',
