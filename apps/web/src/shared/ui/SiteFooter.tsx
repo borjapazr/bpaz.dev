@@ -1,9 +1,9 @@
 import { repository } from '@bpaz/content';
 import { Link } from '@tanstack/react-router';
 
-import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
-import { MapCredits } from '../../shared/ui/MapCredits.tsx';
+import { useLocale, useSiteText } from '../i18n/use-locale.ts';
+import { ExternalLink } from './ExternalLink.tsx';
+import { MapCredits } from './MapCredits.tsx';
 
 import styles from './SiteFooter.module.css';
 

@@ -21,7 +21,7 @@
 
 .menu a:is([aria-current='true'], [aria-current='page']) {
   color: var(--ink);
-  font-weight: 800;
+  -webkit-text-stroke: 0.4px;
   text-decoration: underline 3px var(--sun);
   text-underline-offset: 5px;
 }

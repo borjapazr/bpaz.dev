@@ -5,7 +5,6 @@ import { longDate } from '../../shared/i18n/dates.ts';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { Emblem } from '../../shared/ui/Emblem.tsx';
-import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { Sheet } from '../../shared/ui/Sheet.tsx';
 import { ArticleIndex } from './ArticleIndex.tsx';
 
@@ -46,20 +45,8 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
         </p>
       </Sheet>
       <div className={styles['beside']}>
-        {article.headings.length > 1 ? (
-          <ArticleIndex headings={article.headings} locale={article.locale} />
-        ) : null}
+        <ArticleIndex article={article} />
         <div className={styles['room']} data-room />
-        <Link
-          to="/$locale/world/{-$place}"
-          params={wholeMap(locale)}
-          search={{ article: article.slug }}
-          className={styles['onTheMap']}
-        >
-          <LineIcon name="buoy" />
-          {writing.onTheMap}
-          <LineIcon name="arrow" />
-        </Link>
       </div>
     </div>
   );

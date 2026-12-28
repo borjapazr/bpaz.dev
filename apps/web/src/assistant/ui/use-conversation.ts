@@ -26,7 +26,8 @@ export interface Message {
   readonly isUnfinished?: boolean;
 }
 
-const talkingTime = 1200;
+/** She goes on talking for a while: what is written comes a bit behind what is known. */
+const talkingTime = (text: string) => Math.min(5200, 1200 + text.length * 7);
 const longestRemembered = 900;
 
 /** Pairs of question and answer, as the assistant wants them. Nothing of this leaves the page. */
@@ -97,7 +98,7 @@ export function useConversation(onAction: (action: Action, said: string | null) 
         setMood('talking');
         setTimeout(() => {
           setMood('calm');
-        }, talkingTime);
+        }, talkingTime(text));
         if (action) void act(action, text);
         return step.answer;
       }

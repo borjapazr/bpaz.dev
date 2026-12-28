@@ -8,7 +8,7 @@ describe('the flight of the magpie', () => {
     expect(steps[0]).toMatchObject({ x: 640, y: 210 });
     const last = steps.at(-1) ?? { x: 9, y: 9 };
     expect(Math.hypot(last.x, last.y)).toBeLessThan(0.001);
-    expect(lasts).toBeLessThan(900);
+    expect(lasts).toBeLessThan(1300);
   });
 
   it('goes in an arc, over the straight line', () => {

@@ -186,6 +186,8 @@ export interface SiteText {
     /** The notebook only appears when somebody has found the first one. */
     readonly secrets: {
       readonly title: string;
+      /** Of a place of the album that is still empty. */
+      readonly missing: (number: number) => string;
       /** Jen says it after what she has to say about the secret itself. */
       readonly found: (found: number, total: number) => string;
     };

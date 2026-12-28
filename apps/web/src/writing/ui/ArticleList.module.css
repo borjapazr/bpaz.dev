@@ -14,13 +14,20 @@
   text-decoration: none;
   border-block-end: 2px solid var(--line);
   transition:
-    padding 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     background 0.25s,
     border-color 0.25s;
 }
 
+/* Its content steps aside, and nothing makes room for it: a text that wraps again pushes the page */
+.list a > * {
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.list a:is(:hover, :focus-visible) > * {
+  translate: 10px 0;
+}
+
 .list a:is(:hover, :focus-visible) {
-  padding-inline-start: 18px;
   background: var(--paper-raised);
   border-color: var(--ink);
 }

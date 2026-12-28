@@ -22,7 +22,7 @@ function MadeWith({ tools }: Readonly<{ tools: readonly string[] }>) {
 /** The light of the lighthouse goes to what is being read. See `blueprint/page.ts`. */
 export function AboutPage() {
   const locale = useLocale();
-  const { about, making, privacy } = useSiteText();
+  const { about } = useSiteText();
   return (
     <SheetPage view="land">
       <div className={styles['about']} data-spots="read">
@@ -120,15 +120,6 @@ export function AboutPage() {
             <ExternalLink href="https://github.com/borjapazr">GitHub</ExternalLink>
             {' · '}
             <ExternalLink href="https://x.com/borjapazr">X</ExternalLink>
-          </p>
-          <p className="note">
-            <Link to="/$locale/making" params={{ locale }}>
-              {making}
-            </Link>
-            {' · '}
-            <Link to="/$locale/privacy" params={{ locale }}>
-              {privacy}
-            </Link>
           </p>
         </section>
       </div>

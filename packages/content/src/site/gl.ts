@@ -338,6 +338,7 @@ export const site: SiteText = {
     some: (count, total) => `${count} de ${total}`,
     secrets: {
       title: 'Caderno de segredos',
+      missing: (number) => `Segredo ${number}, sen atopar`,
       found: (found, total) => `Segredo\u00A0${found}\u00A0de\u00A0${total}.`,
     },
     tour: {

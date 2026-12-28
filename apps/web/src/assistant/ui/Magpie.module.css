@@ -9,6 +9,45 @@
   transform-box: fill-box;
 }
 
+/* Nobody agrees on the colour of her eyes. Whoever stays long enough knows why */
+.iris {
+  fill: #5fae7a;
+  animation: irises 54s infinite linear;
+}
+
+@keyframes irises {
+  0%,
+  100% {
+    fill: #5fae7a;
+  }
+
+  18% {
+    fill: #3fa7a3;
+  }
+
+  36% {
+    fill: #4f8fe0;
+  }
+
+  52% {
+    fill: #8c7be0;
+  }
+
+  68% {
+    fill: #c98a3c;
+  }
+
+  84% {
+    fill: #a9a846;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iris {
+    animation: none;
+  }
+}
+
 .head {
   transform-origin: 112px 56px;
   animation: look 7s infinite;

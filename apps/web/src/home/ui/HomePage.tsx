@@ -4,7 +4,6 @@ import { Link } from '@tanstack/react-router';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { BrushLink } from '../../shared/ui/BrushLink.tsx';
 import { ArticleList } from '../../writing/ui/ArticleList.tsx';
-import { SiteFooter } from './SiteFooter.tsx';
 import { TracedName } from './TracedName.tsx';
 
 import styles from './HomePage.module.css';
@@ -94,8 +93,6 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
           </BrushLink>
         </div>
       </section>
-
-      <SiteFooter />
     </>
   );
 }

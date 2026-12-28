@@ -15,18 +15,14 @@
   display: block;
   width: 74px;
   height: 74px;
-  margin: 14px 0 18px;
+  margin: 14px max(0px, (100% - 43rem) / 2) 18px;
   stroke-width: 1.4;
-}
-
-.reading article > :global(.lead) {
-  max-width: 44ch;
 }
 
 .details {
   display: flex;
   flex-wrap: wrap;
-  margin: 0 0 34px;
+  margin-block: 0 34px;
   color: var(--text-soft);
   font-size: 15.5px;
   font-weight: 500;
@@ -47,20 +43,41 @@
   line-height: 1.7;
 }
 
+/* Lines are as long as an eye can follow, in the middle of the sheet, and what has to be looked at takes
+   all of it: figures, tables and code */
+.reading article > *,
+.ways {
+  max-width: 43rem;
+  margin-inline: auto;
+}
+
+.reading article > .text {
+  max-width: none;
+}
+
+.text > * {
+  max-width: 43rem;
+  margin-inline: auto;
+}
+
+.text > :is(figure, pre, :global(.table)) {
+  max-width: none;
+}
+
 .text p {
-  margin: 0 0 22px;
+  margin-block: 0 22px;
   hyphens: auto;
 }
 
 .text h2 {
-  margin: 44px 0 14px;
+  margin-block: 44px 14px;
   font-size: 28px;
   line-height: 1.15;
   scroll-margin-block-start: 34px;
 }
 
 .text pre {
-  margin: 30px 0 32px;
+  margin-block: 30px 32px;
   padding: 18px 20px 20px;
   overflow-x: auto;
   font:
@@ -72,7 +89,7 @@
 }
 
 .text :global(.table) {
-  margin: 22px 0 30px;
+  margin-block: 22px 30px;
   overflow-x: auto;
 }
 
@@ -97,14 +114,14 @@
 }
 
 .text blockquote {
-  margin: 34px 0;
+  margin-block: 34px;
   color: var(--ink);
   font: 900 clamp(26px, 3.2vw, 35px) / 1.14 var(--display);
   text-wrap: balance;
 }
 
 .text :global(.warning) {
-  margin: 28px 0;
+  margin-block: 28px;
   padding: 16px 20px;
   font-size: 17px;
   line-height: 1.5;
@@ -119,7 +136,7 @@
 
 /* Drawings with the ink of the page, and pictures of the map */
 .text figure {
-  margin: 30px 0 34px;
+  margin-block: 30px 34px;
 }
 
 .text figure :is(svg, img) {
@@ -140,53 +157,73 @@
   line-height: 1.45;
 }
 
-.text svg {
+/* Two pictures to compare, side by side, with what each thing in them is. They bring no paper of theirs */
+.text :global(.pair) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px clamp(12px, 2vw, 28px);
+}
+
+.text :global(.pair) strong {
+  display: block;
   color: var(--ink);
+  font-size: 18px;
 }
 
-.text svg text {
-  font-size: 15px;
+.text :global(.pair) img {
+  border: 0;
+}
+
+.text :global(.pair) :is(ul, figcaption) {
+  grid-column: 1 / -1;
+}
+
+.text :global(.pair) ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 16px;
   font-weight: 600;
-  fill: var(--text-soft);
+  list-style: none;
 }
 
-.text svg :is(:global(.title), :global(.name)) {
-  font-weight: 750;
-  fill: var(--ink);
+.text :global(.pair) li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0;
 }
 
-.text svg :global(.yes) {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
+.text :global(.pair) li::before {
+  width: 15px;
+  height: 15px;
+  background: #f4f2ea;
+  border: 2px solid var(--text-soft);
+  border-radius: 50%;
+  content: '';
 }
 
-.text svg :global(.no) {
-  fill: var(--sun);
-  stroke: var(--ink);
-  stroke-width: 2;
+.text :global(.pair) li:global([data-key='no'])::before {
+  background: #2f5fdc;
+  border: 0;
+  border-radius: 4px;
 }
 
-.text svg :is(:global(.way), :global(.gone), :global(.edge)) {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 4;
-  stroke-linecap: round;
+.text :global(.pair) li:global([data-key='way'])::before {
+  width: 24px;
+  height: 12px;
+  background: #d23a26;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 34%, 58% 34%, 58% 0, 100% 50%, 58% 100%, 58% 66%, 0 66%);
 }
 
-.text svg :global(.tip) {
-  fill: var(--ink);
-}
-
-.text svg :global(.gone) {
-  stroke-width: 2.5;
-  stroke-dasharray: 2 8;
-  opacity: 0.55;
-}
-
-.text svg :global(.edge) {
-  stroke: var(--line);
-  stroke-width: 2;
+@media (width <= 620px) {
+  .text :global(.pair) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .text :global(.footnotes) {
@@ -229,56 +266,6 @@
 /* What is left under the index is for the buoy */
 .room {
   flex: 1;
-}
-
-.onTheMap {
-  display: inline-flex;
-  gap: 9px;
-  align-items: center;
-  align-self: center;
-  /* Over the magpie, who lives on the bar */
-  margin-block-end: 92px;
-  padding: 8px 13px 8px 11px;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-decoration: none;
-  background: var(--paper-raised);
-  border: 2px solid var(--ink);
-  border-radius: 5px;
-  pointer-events: auto;
-  transition:
-    color 0.18s,
-    background-color 0.18s;
-}
-
-.onTheMap svg {
-  width: 20px;
-  height: 20px;
-}
-
-.onTheMap svg:last-child {
-  width: 16px;
-  height: 16px;
-  transition: transform 0.18s;
-}
-
-.onTheMap:hover {
-  color: var(--paper-raised);
-  background: var(--ink);
-}
-
-.onTheMap:hover svg:last-child {
-  transform: translateX(3px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .onTheMap,
-  .onTheMap svg:last-child {
-    transition: none;
-  }
 }
 
 @media (width <= 1080px) {

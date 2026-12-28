@@ -54,7 +54,8 @@ export function Magpie({ mood = 'calm' }: Readonly<{ mood?: Mood }>) {
           <path d="M149 28c9 1 16 7 19 15-7-1-14-1-20 0Z" fill="#4a515e" />
           <circle cx="137" cy="34" r="7.400" fill="#fffdf4" />
           <g>
-            <circle cx="138.500" cy="34" r="4.600" fill="#161a22" />
+            <circle className={styles['iris']} cx="138.200" cy="34" r="5.700" />
+            <circle cx="138.600" cy="34" r="2.900" fill="#161a22" />
             <circle cx="140.200" cy="32.200" r="1.500" fill="#fff" />
           </g>
           <circle className={styles['lid']} cx="137" cy="34" r="8" fill="#12161d" />
