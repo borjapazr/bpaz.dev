@@ -5,7 +5,5 @@ export async function comesBack(page: Page): Promise<void> {
   await page.addInitScript(() => {
     localStorage.setItem('entrance', 'seen');
     localStorage.setItem('visit', '["offered"]');
-    // Nobody is listening, and the machines of CI have enough with the map
-    localStorage.setItem('sound', 'off');
   });
 }
