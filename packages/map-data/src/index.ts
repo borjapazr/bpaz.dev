@@ -195,8 +195,9 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   vigo: {
     reach: 15,
     also: [[-10, 55, 15]],
-    wide: { x: -9, y: 5, z: 55, distance: 58, azimuth: -0.9, elevation: 0.36 },
-    tall: { x: -9, y: 5, z: 55, distance: 92, azimuth: -0.9, elevation: 0.42 },
+    // The square with its tree, the big wheel and the Dinoseto, and the city round them
+    wide: { x: -11, y: 5, z: 52, distance: 33, azimuth: -1.6, elevation: 0.55 },
+    tall: { x: -11, y: 5, z: 52, distance: 50, azimuth: -1.6, elevation: 0.58 },
   },
   cuvi: {
     reach: 9,
@@ -205,8 +206,9 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   },
   teleco: {
     reach: 6.5,
-    wide: { x: 2.8, y: 11, z: 66.6, distance: 22, azimuth: -0.5, elevation: 0.36 },
-    tall: { x: 2.8, y: 11, z: 66.6, distance: 38, azimuth: -0.5, elevation: 0.42 },
+    // From its front door, with the stairs and who comes out of class
+    wide: { x: 2.8, y: 10.9, z: 63.4, distance: 15.5, azimuth: 2.96, elevation: 0.24 },
+    tall: { x: 2.8, y: 10.9, z: 63.4, distance: 27, azimuth: 2.96, elevation: 0.3 },
   },
   gradiant: {
     reach: 5.5,
@@ -359,6 +361,10 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
   copita: both({ x: 37, y: 4.9, z: 0.4, distance: 6.4, azimuth: -0.3, elevation: 0.3 }, 1.1),
   mauro: both({ x: 32.8, y: 5.2, z: -6.9, distance: 9.4, azimuth: 0.3, elevation: 0.3 }, 1.45),
   bikes: both({ x: -22.4, y: 4.6, z: 20.8, distance: 10.5, azimuth: 0.35, elevation: 0.3 }, 1.5),
+  'two-magpies': both(
+    { x: -51.3, y: 4.3, z: 8.6, distance: 6.5, azimuth: 0.7, elevation: 0.24 },
+    1.3,
+  ),
   // There is a street of Vigo in front of the stone: from farther, it is seen over the roofs
   stone: {
     wide: { x: -17.9, y: 2.4, z: 23.4, distance: 11, azimuth: 0.5, elevation: 0.24 },
