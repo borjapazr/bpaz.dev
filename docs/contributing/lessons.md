@@ -146,6 +146,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A tour needs an end more than it needs stops.** There were two, by dates and by the best of it. The first one jumped from Frades to Vigo, went up to Arteixo and came back next to Frades, and there the button disappeared. Every stop was right and nobody understood it. Now there is only one: it goes round the map, says in which chapter one is, and the last button says _Finish_.
 - **Too many doors are no door.** The first card had tours, a credential, a notebook, buoys and twenty-one places. Who arrives for the first time only needs to choose between being shown around and wandering alone.
 
+- **A page moves when what is inside it changes its size.** On hover, a list gained eighteen pixels of margin, some titles needed one more line, and everything under it jumped. In the index of an article the current part was bold, and bold letters are wider. What answers to the mouse or to the scroll changes its place with `translate` or its ink with `-webkit-text-stroke`, and never its size.
+
 ## Movement
 
 - **A rule can be right and leave somebody out.** Nobody comes up at sea if a boat is going to pass near, and there were tests for each place. But the Nautilus went along the way of the trawler, and a simulation of fifteen minutes said that it found room four times in a hundred: hardly anybody would ever have seen it. Now it has its own water, and a test asks how often each one can come, not only that it never crosses anybody.

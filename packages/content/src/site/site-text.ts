@@ -59,7 +59,20 @@ export interface Project extends Titled {
 
 /** Every text of the site that is neither an article nor a place. */
 export interface SiteText {
-  readonly meta: { readonly title: string; readonly description: string };
+  /** What search engines and whoever shares a link see: who the page is about goes in its title. */
+  readonly meta: {
+    readonly title: string;
+    readonly description: string;
+    readonly pages: Readonly<
+      Record<
+        'about' | 'writing' | 'world' | 'making',
+        { readonly title: string; readonly description: string }
+      >
+    >;
+    readonly onTheMap: (place: string) => string;
+    /** What is in the picture of a shared link, for who cannot see it. */
+    readonly share: string;
+  };
   readonly navigation: {
     readonly label: string;
     readonly home: string;
@@ -126,6 +139,7 @@ export interface SiteText {
     readonly habits: readonly Titled[];
     readonly quote: { readonly text: string; readonly author: string };
     readonly toolbox: string;
+    readonly toolboxLead: string;
     readonly tools: readonly Titled[];
     readonly talk: string;
     readonly talkText: string;
@@ -186,6 +200,8 @@ export interface SiteText {
     /** The notebook only appears when somebody has found the first one. */
     readonly secrets: {
       readonly title: string;
+      /** Of a place of the album that is still empty. */
+      readonly missing: (number: number) => string;
       /** Jen says it after what she has to say about the secret itself. */
       readonly found: (found: number, total: number) => string;
     };

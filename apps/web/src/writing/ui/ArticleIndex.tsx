@@ -1,13 +1,18 @@
 import type { Article } from '@bpaz/content';
+import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 
-import { useSiteText } from '../../shared/i18n/use-locale.ts';
+import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { wholeMap } from '../../shared/i18n/whole-map.ts';
+import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { eyesAt, readingPlace } from '../domain/reading-place.ts';
 
 import styles from './ArticleIndex.module.css';
 
 /** The parts of an article, and a line of ink that goes down next to them as they are read. */
-export function ArticleIndex({ headings, locale }: Pick<Article, 'headings' | 'locale'>) {
+export function ArticleIndex({ article }: Readonly<{ article: Article }>) {
+  const { headings } = article;
+  const locale = useLocale();
   const { writing } = useSiteText();
   const list = useRef<HTMLOListElement>(null);
   const [current, setCurrent] = useState(-1);
@@ -46,7 +51,7 @@ export function ArticleIndex({ headings, locale }: Pick<Article, 'headings' | 'l
   return (
     <nav className={styles['index']} aria-label={writing.contents}>
       <strong>{writing.contents}</strong>
-      <ol ref={list} lang={locale}>
+      <ol ref={list} lang={article.locale}>
         {headings.map((heading, index) => (
           <li key={heading.id}>
             <a
@@ -59,6 +64,15 @@ export function ArticleIndex({ headings, locale }: Pick<Article, 'headings' | 'l
           </li>
         ))}
       </ol>
+      <Link
+        to="/$locale/world/{-$place}"
+        params={wholeMap(locale)}
+        search={{ article: article.slug }}
+        className={styles['onTheMap']}
+      >
+        <LineIcon name="buoy" />
+        {writing.onTheMap}
+      </Link>
     </nav>
   );
 }

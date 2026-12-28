@@ -2,7 +2,7 @@
   --sepia: #4a3422;
   --sepia-soft: #6d5438;
 
-  width: min(900px, calc(100vw - 28px));
+  width: min(1080px, calc(100vw - 28px));
   max-width: none;
   max-height: none;
   margin: auto;
@@ -51,13 +51,16 @@
   max-height: min(820px, calc(100svh - 96px));
   margin-block: -9px;
   padding: 38px clamp(22px, 6vw, 62px) 44px;
+  position: relative;
   overflow: hidden auto;
   overscroll-behavior: contain;
   background:
-    radial-gradient(ellipse at 12% 8%, rgb(160 116 56 / 20%), transparent 34%),
-    radial-gradient(ellipse at 91% 34%, rgb(160 116 56 / 16%), transparent 28%),
-    radial-gradient(ellipse at 30% 96%, rgb(150 104 48 / 22%), transparent 36%),
-    linear-gradient(90deg, #dcc08a, #f3e5c1 7% 93%, #dcc08a);
+    radial-gradient(ellipse at 12% 8%, rgb(160 116 56 / 26%), transparent 34%),
+    radial-gradient(ellipse at 91% 34%, rgb(160 116 56 / 20%), transparent 28%),
+    radial-gradient(ellipse at 30% 96%, rgb(150 104 48 / 26%), transparent 36%),
+    repeating-linear-gradient(90deg, transparent 0 158px, rgb(120 80 30 / 9%) 159px 160px),
+    repeating-linear-gradient(transparent 0 158px, rgb(120 80 30 / 9%) 159px 160px),
+    linear-gradient(90deg, #c99f5c, #e2c78f 2.5%, #f3e5c1 9% 91%, #e2c78f 97.5%, #c99f5c);
   scrollbar-color: #a98452 transparent;
   scrollbar-width: thin;
   clip-path: polygon(
@@ -235,10 +238,28 @@
   border: 0;
 }
 
+/* Under everything, as if the treasure were in this same paper */
+.chart {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  width: 100%;
+  color: #8a6a3e;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.paper > :not(.chart, .rose) {
+  position: relative;
+  z-index: 1;
+}
+
+/* A plate for each one, as in the old books of travels */
 .secrets {
-  columns: 2;
-  column-gap: 40px;
-  margin: 26px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 18px;
+  margin: 28px 0 0;
   padding: 0;
   list-style: none;
   counter-reset: secret;
@@ -246,21 +267,42 @@
 
 .secrets li {
   position: relative;
-  min-height: 46px;
-  margin-block-end: 20px;
-  padding-inline-start: 52px;
-  break-inside: avoid;
+  padding: 30px 16px 15px;
+  background: rgb(250 239 208 / 62%);
+  border: 1.5px solid #b8975f;
+  outline: 1.5px solid #b8975f73;
+  outline-offset: -6px;
   counter-increment: secret;
 }
 
 .secrets li::before {
   position: absolute;
-  inset: 1px auto auto 0;
-  width: 40px;
+  inset: 11px auto auto 14px;
   color: #a4452f;
-  font: 900 20px/1.2 var(--display);
-  text-align: end;
+  font: 900 17px/1 var(--display);
   content: counter(secret, upper-roman);
+}
+
+/* What nobody has seen yet is only a stain on the paper */
+.secrets li > svg {
+  display: block;
+  width: 112px;
+  height: 97px;
+  margin: 0 auto 12px;
+  color: #7b5b33;
+  opacity: 0.16;
+  filter: blur(2.6px);
+}
+
+.secrets li[data-found='true'] {
+  background: rgb(255 247 222 / 86%);
+  border-color: #8c6a34;
+}
+
+.secrets li[data-found='true'] > svg {
+  color: #3d2a18;
+  opacity: 1;
+  filter: none;
 }
 
 .riddle {
@@ -271,22 +313,41 @@
 .secrets strong {
   display: block;
   color: var(--sepia);
-  font-size: 18px;
+  font: 900 21px/1.15 var(--display);
 }
 
-/* The ink of a stamp, by somebody in a hurry */
-.found {
-  display: inline-block;
-  margin-inline-start: 9px;
-  padding: 0 7px 1px;
-  color: #8c3322;
-  font: 800 11px/1.7 var(--sans, sans-serif);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  vertical-align: 2px;
-  border: 2px solid currentcolor;
-  border-radius: 4px;
-  rotate: -3deg;
+/* Sealed with wax, by who has found it */
+.seal {
+  position: absolute;
+  inset: 8px 9px auto auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #ffe9d6;
+  background: radial-gradient(circle at 34% 28%, #d9604a, #a8301f 52%, #7f1f13);
+  border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+  box-shadow:
+    inset 0 0 0 5px rgb(127 31 19 / 55%),
+    0 2px 4px rgb(60 20 8 / 45%);
+  rotate: -12deg;
+}
+
+.seal svg {
+  width: 20px;
+  height: 20px;
+}
+
+.seal span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.secrets details {
+  margin-block-start: 8px;
 }
 
 .secrets summary {
@@ -367,9 +428,23 @@
 }
 
 @media (width <= 760px) {
-  .secrets,
   .notes {
     columns: 1;
+  }
+
+  .secrets {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  .secrets li {
+    padding-inline: 13px;
+  }
+
+  .secrets li > svg {
+    width: 84px;
+    height: 73px;
+    margin-inline: 0 auto;
   }
 
   .paper {
@@ -378,14 +453,6 @@
 
   .rose {
     width: 58px;
-  }
-
-  .secrets li {
-    padding-inline-start: 46px;
-  }
-
-  .secrets li::before {
-    width: 36px;
   }
 }
 

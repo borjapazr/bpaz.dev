@@ -1,6 +1,6 @@
 import type { Action, Citation } from '@bpaz/contracts';
 import { Link, useRouter } from '@tanstack/react-router';
-import { type MouseEvent, useEffect, useRef } from 'react';
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
@@ -9,6 +9,7 @@ import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { JenDrawing } from './JenDrawing.tsx';
 import { Magpie, type Mood } from './Magpie.tsx';
+import { Telling } from './Telling.tsx';
 import { Thinking } from './Thinking.tsx';
 import type { Message } from './use-conversation.ts';
 
@@ -43,7 +44,10 @@ export function ConversationPanel({
 }: ConversationPanelProps) {
   const locale = useLocale();
   const { jen, privacy } = useSiteText();
-  const next = messages.at(-1)?.next ?? [];
+  const latest = messages.at(-1);
+  /** The last answer that has been told to the end: what follows from it waits for that. */
+  const [toldId, setToldId] = useState(0);
+  const next = latest && toldId >= latest.id ? (latest.next ?? []) : [];
   const panel = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const talk = useRef<HTMLDivElement>(null);
@@ -110,7 +114,13 @@ export function ConversationPanel({
       <div ref={talk} className={styles['talk']}>
         <div role="log" aria-busy={isAnswering} className={styles['messages']}>
           {messages.map((message) => (
-            <Said key={message.id} message={message} onLeave={onClose} onAct={onAct} />
+            <Said
+              key={message.id}
+              message={message}
+              onLeave={onClose}
+              onAct={onAct}
+              onTold={setToldId}
+            />
           ))}
         </div>
         {next.length > 0 ? (
@@ -167,18 +177,34 @@ interface SaidProps {
   readonly message: Message;
   readonly onLeave: () => void;
   readonly onAct: (action: Action) => void;
+  readonly onTold: (id: number) => void;
 }
 
-function Said({ message, onLeave, onAct }: SaidProps) {
+function Said({ message, onLeave, onAct, onTold }: SaidProps) {
   const { jen } = useSiteText();
-  const { from, text, citations = [], surface, isUnfinished = false } = message;
+  const { id, from, text, surface, isUnfinished = false } = message;
+  // His work and its place on the map may have the same name: two links that say the same are one
+  const citations = (message.citations ?? []).filter(
+    ({ title }, index, all) => all.findIndex((one) => one.title === title) === index,
+  );
+  const [isTold, setIsTold] = useState(from === 'visitor');
+  const told = useCallback(() => {
+    setIsTold(true);
+    onTold(id);
+  }, [id, onTold]);
   // When she has already told it, the sources are only where it comes from
   const isBrief = citations.every(({ excerpt }) => !excerpt);
   return (
     <div className={styles['said']} data-from={from}>
-      {isUnfinished ? <Thinking key={text} clue={text} /> : <p>{text}</p>}
-      {surface ? <JenDrawing surface={surface} onAct={onAct} /> : null}
-      {citations.length > 0 ? (
+      {isUnfinished ? (
+        <Thinking key={text} clue={text} />
+      ) : from === 'visitor' ? (
+        <p>{text}</p>
+      ) : (
+        <Telling text={text} onTold={told} />
+      )}
+      {surface && isTold ? <JenDrawing surface={surface} onAct={onAct} /> : null}
+      {citations.length > 0 && isTold ? (
         <ul className={styles['sources']} aria-label={jen.sources} data-brief={isBrief}>
           {citations.map((citation) => (
             <li key={citation.id}>

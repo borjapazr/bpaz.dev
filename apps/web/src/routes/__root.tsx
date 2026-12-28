@@ -20,6 +20,9 @@ export const Route = createRootRoute({
     links: [
       { rel: 'stylesheet', href: globalStyles },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/icons/96.png', type: 'image/png', sizes: '96x96' },
+      { rel: 'apple-touch-icon', href: '/icons/180.png', sizes: '180x180' },
+      { rel: 'manifest', href: '/site.webmanifest' },
     ],
   }),
   component: () => (

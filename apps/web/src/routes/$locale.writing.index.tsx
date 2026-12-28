@@ -1,4 +1,4 @@
-import { listArticles, siteTexts } from '@bpaz/content';
+import { blogData, listArticles, siteTexts } from '@bpaz/content';
 import { createFileRoute } from '@tanstack/react-router';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
@@ -7,9 +7,16 @@ import { WritingPage } from '../writing/ui/WritingPage.tsx';
 
 export const Route = createFileRoute('/$locale/writing/')({
   loader: ({ params }) => listArticles(params.locale, { drafts: showDrafts }),
-  head: ({ params }) => {
-    const { title, lead } = siteTexts[params.locale].writing;
-    return pageHead({ locale: params.locale, path: '/writing', title, description: lead });
+  head: ({ params, loaderData }) => {
+    const { title, description } = siteTexts[params.locale].meta.pages.writing;
+    return pageHead({
+      locale: params.locale,
+      path: '/writing',
+      title,
+      description,
+      picture: 'writing',
+      data: blogData(params.locale, loaderData ?? []),
+    });
   },
   component: Writing,
 });

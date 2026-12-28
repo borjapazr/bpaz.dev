@@ -24,10 +24,7 @@ export default defineConfig({
         // It would add `/`, which is not a page
         autoStaticPathsDiscovery: false,
       },
-      pages: [
-        ...prerenderedPages.map((path) => ({ path })),
-        ...feeds.map((path) => ({ path, sitemap: { exclude: true } })),
-      ],
+      pages: [...prerenderedPages, ...feeds.map((path) => ({ path, sitemap: { exclude: true } }))],
       sitemap: { enabled: true, host: 'https://bpaz.dev' },
       importProtection: { behavior: 'error' },
     }),

@@ -88,6 +88,13 @@ run = [
   "node tools/pictures/publish-home.ts",
 ]
 
+[tasks."world:figures"]
+description = "Renders the figures of the articles that are not drawings"
+run = [
+  '"$BLENDER" --background --factory-startup --python art/articles/refusal.py -- 1240 160',
+  "node tools/pictures/publish-figures.ts",
+]
+
 [tasks.film]
 description = "Films and edits the trailer. It needs `pnpm dev`, ffmpeg and BLOODSHOT. Its music is asked for apart. See docs/design/trailer.md"
 run = ["node tools/film/shoot.ts", "node tools/film/edit.ts"]

@@ -6,7 +6,9 @@ import { AssistantBar } from '../assistant/ui/AssistantBar.tsx';
 import { BlueprintStage } from '../blueprint/ui/BlueprintStage.tsx';
 import { useSiteText } from '../shared/i18n/use-locale.ts';
 import { rememberPresses } from '../shared/stage/last-press.ts';
+import { useHere } from '../shared/stage/use-here.ts';
 import { TopBar } from '../shared/top-bar/TopBar.tsx';
+import { SiteFooter } from '../shared/ui/SiteFooter.tsx';
 
 /**
  * The one stage of the site. The drawing and Jen live here, outside the pages, so they stay
@@ -24,6 +26,7 @@ export const Route = createFileRoute('/$locale')({
 
 function Stage() {
   const text = useSiteText();
+  const { page } = useHere();
   useEffect(rememberPresses, []);
   return (
     <>
@@ -34,6 +37,7 @@ function Stage() {
       <BlueprintStage />
       <main id="content" tabIndex={-1}>
         <Outlet />
+        {page === 'world' ? null : <SiteFooter />}
       </main>
       <AssistantBar />
     </>

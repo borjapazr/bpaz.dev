@@ -18,7 +18,8 @@ export const Route = createFileRoute('/$locale/writing/$slug')({
           path: `/writing/${loaderData.slug}`,
           title: loaderData.title,
           description: loaderData.summary,
-          type: 'article',
+          picture: loaderData.slug,
+          published: loaderData.published,
           data: articleData(loaderData, params.locale),
         })
       : {},

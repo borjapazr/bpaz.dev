@@ -42,7 +42,7 @@ export function AssistantBar() {
   const bar = useRef<HTMLDivElement>(null);
   const bird = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const takesOff = useFlight(bird, open);
+  const takesOff = useFlight(bird, `${isWorld ? 'world' : 'website'} ${open ? 'window' : 'bar'}`);
   const turn = useCallback(
     (next: boolean) => {
       takesOff();

@@ -2,7 +2,6 @@
 .footer {
   --edge: clamp(20px, 3.4vw, 44px);
   position: relative;
-  max-width: 1180px;
   margin-block-start: 40px;
   overflow: hidden;
   background: var(--paper-raised);
@@ -15,12 +14,12 @@
   color: var(--ink);
   background: currentColor;
   border-block-end: 2px solid var(--ink);
-  mask: url('../../shared/ui/pottery-border.svg') left / 52px 26px repeat-x;
+  mask: url('./pottery-border.svg') left / 52px 26px repeat-x;
 }
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
   gap: 28px clamp(24px, 5vw, 72px);
   padding: 30px var(--edge) 28px;
 }

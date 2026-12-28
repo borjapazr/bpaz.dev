@@ -18,7 +18,8 @@ const ease = (part: number) => 1 - (1 - part) ** 2.6;
 export function flightFrom({ x, y }: Point): Flight | null {
   const far = Math.hypot(x, y);
   if (far < 24) return null;
-  const lasts = Math.min(820, 430 + far * 0.55);
+  // Across the whole bar she takes her time
+  const lasts = Math.min(1250, 430 + far * 0.75);
   // The farther she goes, the higher the arc
   const rises = Math.min(150, 34 + far * 0.2);
   const way = Math.sign(-x);

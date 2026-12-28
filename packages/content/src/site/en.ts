@@ -1,11 +1,36 @@
 import type { SiteText } from './site-text.ts';
-import { toolsOf } from './tools-of.ts';
+import { toolbox, toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
     title: 'Borja Paz, Software Architect and AI Builder at Inditex',
     description:
       'The site of Borja Paz, Software Architect and AI Builder at Inditex: his articles, his path and a miniature Galicia to walk around.',
+    pages: {
+      about: {
+        title: 'Who Borja Paz is: software architect and AI builder',
+        description:
+          'The path of Borja Paz: telecommunications in Vigo, almost ten years at Plexus Tech and now software architecture, agents and AI products at Inditex.',
+      },
+      writing: {
+        title: 'Articles on AI, agents and software architecture',
+        description:
+          'What Borja Paz writes about artificial intelligence, agents, security and how to build software that holds.',
+      },
+      world: {
+        title: 'A miniature Galicia in 3D to walk around',
+        description:
+          'The world of Borja Paz: a 3D model of Galicia with dozens of places, hidden secrets and a magpie who answers questions. In the browser, with nothing to install.',
+      },
+      making: {
+        title: 'How bpaz.dev is made: 3D, agents and open source',
+        description:
+          'How this site was made with AI agents: Three.js, Blender, TanStack Start, Mastra, WebMCP, the decisions behind it and the whole repository.',
+      },
+    },
+    onTheMap: (place) => `${place}, on the map of Borja Paz`,
+    share:
+      'A line drawing of the Galician coast and, where a brush has gone over it, the model in full colour',
   },
   navigation: {
     label: 'Main',
@@ -282,26 +307,24 @@ export const site: SiteText = {
       author: 'Grace Hopper',
     },
     toolbox: 'What I work with',
+    toolboxLead:
+      'The list is long and it is not a limit. Today, with AI by my side, a technology that I do not know is an afternoon of work and not a border. What counts is knowing which problem has to be solved, asking the good questions and recognising a solution that will hold. This site is the example: I did not know several of the technologies behind it in depth when I began.',
     tools: [
-      { title: 'AI', text: 'Agents, MCP, A2A and applications with LLMs.' },
-      { title: 'Design', text: 'DDD, hexagonal architecture, microservices, events, OpenAPI.' },
       {
-        title: 'Server',
-        text: 'Java, Spring Boot, Spring Batch, Node.js, NestJS, Express, Fastify, Python.',
-      },
-      { title: 'Interface', text: 'React, Next.js, Angular, NgRx, Tailwind, D3.' },
-      {
-        title: 'Data',
-        text: 'PostgreSQL, MariaDB, MongoDB, Cassandra, Redis, Elasticsearch, Kafka, RabbitMQ.',
+        title: 'AI',
+        text: 'Agents, MCP, WebMCP, A2A, Mastra, Claude Code, evaluations and applications with LLMs.',
       },
       {
-        title: 'Platform',
-        text: 'Docker, Kubernetes, OpenShift, AWS, Azure, GitHub Actions, Jenkins, Grafana.',
+        title: 'Design',
+        text: 'DDD, hexagonal architecture, microservices, events, OpenAPI and some AS/400 that is still standing.',
       },
-      {
-        title: 'Testing',
-        text: 'JUnit, Mockito, Karate, Cucumber, Jest, Playwright, Cypress, SonarQube.',
-      },
+      { title: 'Server', text: toolbox.server },
+      { title: 'Interface', text: toolbox.screen },
+      { title: '3D', text: toolbox.space },
+      { title: 'Data', text: toolbox.data },
+      { title: 'A lot of data', text: toolbox.big },
+      { title: 'Platform', text: toolbox.platform },
+      { title: 'Testing', text: toolbox.tests },
       {
         title: 'Training',
         text: 'Certificates from Redis University (2023) and Scrum Manager (2019). Courses on DDD and CQRS with CodelyTV (2020), and on Spark and Hadoop with Cloudera (2018).',
@@ -339,6 +362,7 @@ export const site: SiteText = {
     some: (count, total) => `${count} of ${total}`,
     secrets: {
       title: 'Notebook of secrets',
+      missing: (number) => `Secret ${number}, not found yet`,
       found: (found, total) => `Secret\u00A0${found}\u00A0of\u00A0${total}.`,
     },
     tour: {

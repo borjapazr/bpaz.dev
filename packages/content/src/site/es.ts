@@ -1,11 +1,36 @@
 import type { SiteText } from './site-text.ts';
-import { toolsOf } from './tools-of.ts';
+import { toolbox, toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
     title: 'Borja Paz, Software Architect y AI Builder en Inditex',
     description:
       'La web de Borja Paz, Software Architect y AI Builder en Inditex: sus artículos, su camino y una Galicia en miniatura para recorrer.',
+    pages: {
+      about: {
+        title: 'Quién es Borja Paz: arquitecto de software y AI Builder',
+        description:
+          'El camino de Borja Paz: Teleco en Vigo, casi diez años en Plexus Tech y ahora arquitectura de software, agentes y productos con IA en Inditex.',
+      },
+      writing: {
+        title: 'Artículos sobre IA, agentes y arquitectura de software',
+        description:
+          'Lo que escribe Borja Paz sobre inteligencia artificial, agentes, seguridad y cómo se construye software que aguanta.',
+      },
+      world: {
+        title: 'Una Galicia en miniatura y en 3D para recorrer',
+        description:
+          'El mundo de Borja Paz: una maqueta 3D de Galicia con decenas de sitios, secretos escondidos y una urraca que contesta preguntas. En el navegador y sin instalar nada.',
+      },
+      making: {
+        title: 'Cómo está hecha bpaz.dev: 3D, agentes y código abierto',
+        description:
+          'Cómo se hizo esta web con agentes de IA: Three.js, Blender, TanStack Start, Mastra, WebMCP, las decisiones que se tomaron y el repositorio entero.',
+      },
+    },
+    onTheMap: (place) => `${place}, en el mapa de Borja Paz`,
+    share:
+      'Un dibujo a línea de la costa gallega y, donde ha pasado un pincel, la maqueta a todo color',
   },
   navigation: {
     label: 'Principal',
@@ -282,26 +307,24 @@ export const site: SiteText = {
       author: 'Grace Hopper',
     },
     toolbox: 'Con qué trabajo',
+    toolboxLead:
+      'La lista es larga y no es un límite. Hoy, con la IA al lado, una tecnología que no conozco es una tarde de trabajo y no una frontera. Lo que cuenta es saber qué problema hay que resolver, hacer las preguntas buenas y reconocer una solución que aguante. Esta web es el ejemplo: varias de las tecnologías que la mueven no las conocía a fondo cuando empecé.',
     tools: [
-      { title: 'IA', text: 'Agentes, MCP, A2A y aplicaciones con LLM.' },
-      { title: 'Diseño', text: 'DDD, arquitectura hexagonal, microservicios, eventos, OpenAPI.' },
       {
-        title: 'Servidor',
-        text: 'Java, Spring Boot, Spring Batch, Node.js, NestJS, Express, Fastify, Python.',
-      },
-      { title: 'Interfaz', text: 'React, Next.js, Angular, NgRx, Tailwind, D3.' },
-      {
-        title: 'Datos',
-        text: 'PostgreSQL, MariaDB, MongoDB, Cassandra, Redis, Elasticsearch, Kafka, RabbitMQ.',
+        title: 'IA',
+        text: 'Agentes, MCP, WebMCP, A2A, Mastra, Claude Code, evaluaciones y aplicaciones con LLM.',
       },
       {
-        title: 'Plataforma',
-        text: 'Docker, Kubernetes, OpenShift, AWS, Azure, GitHub Actions, Jenkins, Grafana.',
+        title: 'Diseño',
+        text: 'DDD, arquitectura hexagonal, microservicios, eventos, OpenAPI y algún AS/400 que sigue en pie.',
       },
-      {
-        title: 'Pruebas',
-        text: 'JUnit, Mockito, Karate, Cucumber, Jest, Playwright, Cypress, SonarQube.',
-      },
+      { title: 'Servidor', text: toolbox.server },
+      { title: 'Interfaz', text: toolbox.screen },
+      { title: '3D', text: toolbox.space },
+      { title: 'Datos', text: toolbox.data },
+      { title: 'Muchos datos', text: toolbox.big },
+      { title: 'Plataforma', text: toolbox.platform },
+      { title: 'Pruebas', text: toolbox.tests },
       {
         title: 'Formación',
         text: 'Certificados de Redis University (2023) y Scrum Manager (2019). Cursos de DDD y CQRS con CodelyTV (2020) y de Spark y Hadoop con Cloudera (2018).',
@@ -340,6 +363,7 @@ export const site: SiteText = {
     some: (count, total) => `${count} de ${total}`,
     secrets: {
       title: 'Cuaderno de secretos',
+      missing: (number) => `Secreto ${number}, sin encontrar`,
       found: (found, total) => `Secreto\u00A0${found}\u00A0de\u00A0${total}.`,
     },
     tour: {

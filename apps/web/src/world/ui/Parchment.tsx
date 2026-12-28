@@ -6,6 +6,7 @@ import { useEffect, useId, useRef } from 'react';
 import { useLocale } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+import { SecretDrawing } from './SecretDrawing.tsx';
 
 import styles from './Parchment.module.css';
 
@@ -32,6 +33,41 @@ function RoseOfTheWinds() {
           />
         ))}
       </g>
+    </svg>
+  );
+}
+
+/** What was drawn under the letters: a coast, its soundings and the way to a cross. */
+function OldChart() {
+  return (
+    <svg className={styles['chart']} viewBox="0 0 900 300" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.600">
+        <path d="M-10 96Q60 70 92 104 118 132 96 158 70 184 112 204 150 218 138 252 128 286 190 296 240 302 262 320" />
+        <path
+          d="M-10 108Q54 84 80 110 102 134 82 160 58 190 98 214 136 230 124 262 118 296 170 310"
+          opacity=".5"
+        />
+        <path d="M-10 120Q48 98 68 118 86 138 68 164 48 196 84 224 120 244 110 276" opacity=".25" />
+        <path d="M910 40Q846 60 852 98 860 128 824 140 792 150 800 186 808 214 910 226" />
+        <path
+          d="M910 54Q862 72 866 102 872 138 836 152 808 162 816 186 824 202 910 212"
+          opacity=".5"
+        />
+      </g>
+      <path
+        d="M150 236C230 170 300 262 392 214S520 120 596 166 668 190 696 116"
+        fill="none"
+        stroke="#a4452f"
+        strokeWidth="4"
+        strokeDasharray="3 13"
+        strokeLinecap="round"
+      />
+      <path
+        d="M682 84 714 116M714 84 682 116"
+        stroke="#a4452f"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -155,6 +191,7 @@ export function Parchment({ found, onClose, onOldCode }: ParchmentProps) {
           </button>
         </header>
         <RoseOfTheWinds />
+        <OldChart />
         <p className={styles['lead']}>{text.lead}</p>
         <p className={styles['still']}>{text.still}</p>
         <button
@@ -168,12 +205,16 @@ export function Parchment({ found, onClose, onOldCode }: ParchmentProps) {
         </button>
         <ol className={styles['secrets']}>
           {secretIds.map((id) => (
-            <li key={id}>
+            <li key={id} data-found={found.includes(id)}>
+              <SecretDrawing id={id} />
               {found.includes(id) ? (
-                <strong>
-                  {secrets[id].name}
-                  <span className={styles['found']}>{text.found}</span>
-                </strong>
+                <>
+                  <span className={styles['seal']}>
+                    <LineIcon name="tick" />
+                    <span>{text.found}</span>
+                  </span>
+                  <strong>{secrets[id].name}</strong>
+                </>
               ) : (
                 <span className={styles['riddle']}>{secrets[id].riddle}</span>
               )}

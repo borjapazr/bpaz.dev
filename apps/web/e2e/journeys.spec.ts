@@ -194,7 +194,8 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
   await page.getByText('Cuaderno de secretos').click();
-  await expect(page.getByText('Las letras', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Las letras' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Secreto 2, sin encontrar' })).toBeVisible();
   await page.reload();
   await expect(page.locator('summary', { hasText: 'Cuaderno de secretos' })).toContainText('1 de');
 });
@@ -270,7 +271,8 @@ test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
   await page.goto('/es');
   await askJen(page, 'me gustaría conocer mejor a quien hizo esto');
   await expect(page).toHaveURL(/\/es\/about$/);
-  await expect(page.getByText('Vamos.').filter({ visible: true })).toBeVisible();
+  // In her window, or next to her once it has closed
+  await expect(page.getByText('Vamos.').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('while she looks, Jen says what she is doing, and then answers (AST-18)', async ({ page }) => {

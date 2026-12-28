@@ -1,4 +1,4 @@
-import { listArticles, placeTexts, siteTexts, visitStepAt } from '@bpaz/content';
+import { listArticles, pageData, placeTexts, siteTexts, visitStepAt } from '@bpaz/content';
 import {
   type FestivalId,
   festivalIdSchema,
@@ -74,12 +74,16 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
   loader: ({ params }) => listArticles(params.locale, { drafts: showDrafts }),
   head: ({ params }) => {
     const place = params.place && placeTexts[params.locale][params.place];
-    const { title, lead } = siteTexts[params.locale].world;
+    const { onTheMap, pages } = siteTexts[params.locale].meta;
+    const path = params.place ? `/world/${params.place}` : '/world';
+    const title = place ? onTheMap(place.name) : pages.world.title;
     return pageHead({
       locale: params.locale,
-      path: params.place ? `/world/${params.place}` : '/world',
-      title: place ? place.name : title,
-      description: place ? place.paragraphs[0] : lead,
+      path,
+      title,
+      description: place ? place.paragraphs[0] : pages.world.description,
+      picture: 'world',
+      data: pageData(params.locale, path, place ? place.name : title),
     });
   },
   component: World,

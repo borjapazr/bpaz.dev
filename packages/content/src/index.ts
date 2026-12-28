@@ -15,7 +15,13 @@ export * from './parchment/index.ts';
 export * from './places/index.ts';
 export * from './privacy/index.ts';
 export { profile } from './profile/profile.ts';
-export { articleData, profileData, siteData } from './profile/structured-data.ts';
+export {
+  articleData,
+  blogData,
+  pageData,
+  profileData,
+  siteData,
+} from './profile/structured-data.ts';
 export { drawingOf, type Show, showSchema } from './search/drawings.ts';
 export { isErrand, looksLikeCode, turnedDown } from './search/errands.ts';
 export { languageOf } from './search/language.ts';
