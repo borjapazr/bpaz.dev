@@ -38,7 +38,7 @@ export function MakingPage({ article: slug }: Props) {
     <SheetPage view="land">
       <h1>{title}</h1>
       <p className="lead">{lead}</p>
-      <Trailer />
+      <Trailer isFirst />
       <Chapters
         ids={makingIds}
         sections={sections}

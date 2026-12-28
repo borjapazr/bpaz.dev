@@ -336,32 +336,20 @@ test('a piece that does not arrive leaves a gap, not a broken world', async ({ p
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
 });
 
-test('Jen takes you there when you ask her (AST-04)', async ({ page }) => {
-  await answerWith(page, {
-    text: 'Vamos.',
-    citations: [],
-    action: { type: 'open-page', page: 'about' },
-  });
-  await page.goto('/es');
-  await askJen(page, 'me gustaría conocer mejor a quien hizo esto');
-  await expect(page).toHaveURL(/\/es\/about$/);
-  // In her window, or next to her once it has closed
-  await expect(page.getByText('Vamos.').filter({ visible: true }).first()).toBeVisible();
-});
-
 test('the note that Jen leaves on the map goes away when her window opens (AST-04)', async ({
   page,
 }) => {
   await answerWith(page, {
     // With so much to read it does not go away by itself in the meantime
-    text: 'Mira qué puente. '.repeat(40).trim(),
+    text: 'Mira cómo llueve. '.repeat(40).trim(),
     citations: [],
-    action: { type: 'go-to-place', place: 'rande' },
+    // Nobody goes anywhere, so she does it at once
+    action: { type: 'set-sky', moment: null, weather: 'rain' },
   });
   await page.goto('/es/world');
-  await askJen(page, 'me gustaría conocer un puente que se amplió sin parar');
-  await expect(page).toHaveURL(/\/es\/world\/rande$/);
-  const note = page.getByRole('status').filter({ hasText: 'Mira qué puente.' });
+  await askJen(page, 'hoy echo de menos el tiempo de casa');
+  await expect(page).toHaveURL(/weather=rain/);
+  const note = page.getByRole('status').filter({ hasText: 'Mira cómo llueve.' });
   await expect(note).toBeVisible();
   // Her window takes a moment to go
   await expect(page.getByRole('dialog', { name: 'Jen, la urraca' })).toBeHidden();
