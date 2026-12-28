@@ -155,24 +155,20 @@ export function createSky(isBuilding: boolean): Sky {
       return vec4(colour, smoothstep(1.0, 0.94, away));
     }
 
-    // A warm disc, a bit paler in its middle, with the air lit around it. Nobody has to close their eyes: it is a
-    // sun of paper over a sea of paper. In the evening it grows and gets redder, as all of them do
-    vec4 sunDisc(vec3 to) {
-      if (dot(to, sun) < 0.0) return vec4(0.0);
-      vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), sun));
-      vec2 p = vec2(dot(to, side), dot(to, cross(sun, side))) / mix(0.0155, 0.0215, evening);
-      float away = length(p);
-      if (away > 16.0) return vec4(0.0);
-      vec3 edge = mix(vec3(1.0, 0.67, 0.13), vec3(1.0, 0.24, 0.045), evening);
-      vec3 middle = mix(vec3(1.0, 0.9, 0.56), vec3(1.0, 0.56, 0.2), evening);
-      float turn = atan(p.y, p.x);
-      // Rays that hardly are: longer and shorter, and very slow
-      float rays = 0.86 + 0.14 * sin(turn * 9.0 + seconds * 0.05) * sin(turn * 5.0 - seconds * 0.03 + 1.3);
-      float air = exp(-away * 0.62) * 0.55 + exp(-away * 0.2) * 0.2 * rays;
-      float disc = smoothstep(1.04, 0.93, away);
-      vec3 body = mix(middle, edge, smoothstep(0.25, 1.0, away));
-      return vec4(mix(edge * air, body, disc), max(disc, air * 0.62));
+    // How much light there is towards the sun. It has no edge: a middle that dazzles, and air that is lit less and
+    // less around it. In the evening there is so much air in between that one can look at it, and then it is round
+    vec3 sunlight(vec3 to) {
+      float away = length(to - sun);
+      vec3 near = mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.6, 0.24), evening);
+      vec3 far = mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.36, 0.12), evening);
+      float size = mix(0.0095, 0.0165, evening);
+      float body = smoothstep(size * mix(1.7, 1.12, evening), size * mix(0.35, 0.82, evening), away);
+      vec3 light = near * (exp(-away / 0.011) * mix(0.75, 0.3, evening) + exp(-away / 0.036) * mix(0.42, 0.3, evening));
+      light += far * (exp(-away / 0.11) * 0.2 + exp(-away / 0.34) * mix(0.05, 0.13, evening));
+      return light + mix(vec3(1.0, 0.985, 0.93), vec3(1.0, 0.74, 0.36), evening) * body;
     }
+    // Light over light: it gets near to white, and never goes over it
+    vec3 brighten(vec3 colour, vec3 light) { return 1.0 - (1.0 - min(colour, 1.0)) * exp(-light * 1.25); }
 
     void main() {
       vec3 to = normalize(way);
@@ -187,11 +183,12 @@ export function createSky(isBuilding: boolean): Sky {
         veil = smoothstep(mix(0.62, 0.3, cloud), mix(0.92, 0.7, cloud), shape) * smoothstep(0.0, 0.06, height);
         colour = mix(colour, mix(cloudLight, cloudShade, shape * 0.6), veil * mix(0.55, 0.86, cloud) * (1.0 - rain * 0.3));
       }
-      if (sunShown > 0.01) {
-        vec4 disc = sunDisc(to);
-        float seen = sunShown * (1.0 - veil * 0.6) * smoothstep(-0.002, 0.004, to.y);
-        colour = mix(colour, disc.rgb / max(disc.a, 0.0001), disc.a * seen);
-      }
+      vec3 shine = sunShown > 0.01 ? sunlight(to) * sunShown : vec3(0.0);
+      // White on white is not seen: the air round it is warmer, and that is what the eye notices at noon
+      float warmth = exp(-length(to - sun) / 0.075) * sunShown;
+      colour *= mix(vec3(1.0), vec3(1.02, 0.93, 0.74), warmth * 0.62);
+      // A thin cloud over it does not hide it: it lights up, and spreads its light
+      colour = brighten(colour, shine * (1.0 - veil * 0.45));
       if (night > 0.01) {
         float clear = night * (1.0 - veil * 0.9) * (1.0 - cloud * 0.6) * smoothstep(0.0, 0.12, height);
         colour += stars(to) * clear;
@@ -217,14 +214,16 @@ export function createSky(isBuilding: boolean): Sky {
         float gap = night * (1.0 - smoothstep(0.35, 0.7, cloud)) * (1.0 - smoothstep(0.026, 0.085, length(to - moon)));
         shown *= 1.0 - gap * 0.94;
         // By day too, for the sun, although one of them always wants to touch it
-        shown *= 1.0 - 0.86 * sunShown * (1.0 - smoothstep(0.02, 0.075, length(to - sun)));
+        shown *= 1.0 - 0.8 * sunShown * (1.0 - smoothstep(0.02, 0.1, length(to - sun)));
         float lit = clamp(height / max(top, 0.01) * 0.75 + (middle - 0.5) * 0.8 + (small - 0.5) * 0.42, 0.0, 1.0);
         vec3 body = mix(mix(cloudShade, low, 0.4), cloudLight, smoothstep(0.12, 0.85, lit));
+        // What is between the sun and whoever looks is lit from behind, and most of all at its edges
+        body = brighten(body * mix(vec3(1.0), vec3(1.02, 0.94, 0.78), warmth * 0.5), shine * mix(0.95, 0.4, shown));
         colour = mix(colour, mix(body, haze, smoothstep(0.02, 0.0, height) * 0.6 + rain * 0.4), shown * mix(0.94, 0.7, rain));
       }
 
       float near = max(dot(to, sun), 0.0);
-      colour += (pow(near, 150.0) * 0.5 + pow(near, 12.0) * 0.34) * evening * glow * (1.0 - cloud * 0.6);
+      colour += pow(near, 12.0) * 0.26 * evening * glow * (1.0 - cloud * 0.6);
       #endif
       gl_FragColor = vec4(colour, 1.0);
       #include <colorspace_fragment>

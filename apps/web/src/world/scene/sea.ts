@@ -39,6 +39,8 @@ export function createSea(isBuilding: boolean): {
       shine: { value: new Color() },
       foam: { value: new Color() },
       sun: { value: new Vector3() },
+      sunShown: { value: 0 },
+      evening: { value: 0 },
       shore: { value: null },
       waves: { value: null },
     },
@@ -71,7 +73,7 @@ export function createSea(isBuilding: boolean): {
     ${spreadingColour}
     #endif
     uniform float seconds; uniform vec3 deep; uniform vec3 shine; uniform vec3 foam;
-    uniform vec3 sun; uniform sampler2D shore; uniform sampler2D waves; varying vec3 place;
+    uniform vec3 sun; uniform float sunShown; uniform float evening; uniform sampler2D shore; uniform sampler2D waves; varying vec3 place;
     // The same waves at three sizes, each one turned and going its own way
     vec2 lean(vec2 p, float size, float turn, vec2 drift) {
       mat2 turned = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
@@ -89,6 +91,19 @@ export function createSea(isBuilding: boolean): {
       float rim = pow(1.0 - max(dot(normal, eye), 0.0), 4.0);
       float glint = pow(max(dot(normal, normalize(eye + sun)), 0.0), 260.0) * calm;
       vec3 colour = mix(deep, shine, clamp(rim * 0.75 + 0.1 * leaning.x * calm + 0.05 * swell.y, 0.0, 1.0)) + glint * 0.8;
+      // The road of light that goes to the sun: narrow at the horizon, wider and in pieces as it comes nearer
+      if (sunShown > 0.01) {
+        vec2 ahead = -eye.xz / max(length(eye.xz), 0.0001);
+        vec2 there = normalize(sun.xz);
+        float aside = atan(ahead.x * there.y - ahead.y * there.x, dot(ahead, there));
+        float down = max(eye.y, 0.0);
+        float wide = 0.02 + down * 0.34;
+        float road = exp(-pow(aside / wide, 2.0)) * exp(-down * mix(5.5, 3.6, evening));
+        // Each wave gives back its own bit. Far away they are too many to be told apart
+        float bits = 0.5 + 0.5 * leaning.x + 0.45 * leaning.y;
+        float broken = mix(smoothstep(0.5, 0.95, bits), 0.42 + 0.3 * bits, smoothstep(0.16, 0.03, down));
+        colour += mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.56, 0.25), evening) * road * broken * sunShown * mix(0.5, 0.75, evening);
+      }
       vec2 onMap = vec2((place.x - WEST) / (EAST - WEST), (SOUTH - place.z) / (SOUTH - NORTH));
       bool charted = all(greaterThan(onMap, vec2(0.0))) && all(lessThan(onMap, vec2(1.0)));
       float land = charted ? texture2D(shore, onMap).r : 1.0;
@@ -116,11 +131,14 @@ export function createSea(isBuilding: boolean): {
   return {
     mesh,
     rivers: createRiverWater(material, isBuilding),
-    paint({ sea, seaShine, seaFoam, sunInSky }) {
+    paint({ sea, seaShine, seaFoam, sunInSky, sunShown, evening }) {
       material.uniforms['deep']?.value.copy(sea);
       material.uniforms['shine']?.value.copy(seaShine);
       material.uniforms['foam']?.value.copy(seaFoam);
       material.uniforms['sun']?.value.copy(sunInSky);
+      const { sunShown: shown, evening: late } = material.uniforms;
+      if (shown) shown.value = sunShown;
+      if (late) late.value = evening;
     },
     move(seconds) {
       const clock = material.uniforms['seconds'];
