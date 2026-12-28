@@ -5,6 +5,7 @@ import {
   type Locale,
   locales,
   type Page,
+  type PlaceId,
   placeIds,
 } from '@bpaz/contracts';
 
@@ -67,7 +68,7 @@ const languages: readonly (readonly [Locale, RegExp])[] = [
 
 const pages: readonly (readonly [Page, RegExp])[] = [
   ['home', /\b(?:inicio|portada|home|start)\b/],
-  ['making', /\b(?:como esta hecha|como esta feita|how (?:it|this) is made)\b/],
+  ['making', /\b(?:como esta hecha|como esta feita|how (?:it|this) is made|trailer)\b/],
   ['privacy', /\b(?:privacidad|privacidade|privacy)\b/],
   ['writing', /\b(?:escritos|articulos|artigos|articles|writing|blog|posts)\b/],
   [
@@ -97,6 +98,19 @@ const places = placeIds.map((id) => ({
 const several =
   /\b(?:y|e|and|then|luego|despues|logo|ademas|tamen|tambien|also) (?:.*\b)?(?:pon|ponme|ponlo|pono|haz|que|acercate|acerca|achegate|achega|alejate|afastate|gira|xira|sube|baja|cambia|lanza|enciende|acende|fai|make|put|come|turn|light|change|zoom|go|show|let)\b/;
 
+const nightOrDay = /\b(?:de noche|de noite|at night|by night|de dia|by day)\b/;
+
+function placeIn(text: string): PlaceId | undefined {
+  const words = ` ${text} `;
+  return places.find(({ names }) => names.some((name) => words.includes(` ${name} `)))?.id;
+}
+
+/** "Show me Vigo in the rain" has a place and a sky, with nothing between them that says that they are two. */
+function isPlaceUnderSky(text: string): boolean {
+  const hasSky = nightOrDay.test(text) || skies.some(([, name]) => name.test(text));
+  return hasSky && placeIn(text) !== undefined;
+}
+
 function themeIn(text: string): 'light' | 'dark' | null {
   if (tooBright.test(text)) return 'dark';
   if (tooDark.test(text)) return 'light';
@@ -120,7 +134,7 @@ function skyIn(text: string): Action | null {
 
 export function orderIn(question: string): Action | null {
   const text = plain(question);
-  if (several.test(text)) return null;
+  if (several.test(text) || isPlaceUnderSky(text)) return null;
   const language = languageIn(text);
   if (language) return { type: 'set-language', language };
   const theme = themeIn(text);
@@ -134,9 +148,8 @@ export function orderIn(question: string): Action | null {
   if (festival) return { type: 'show-festival', festival };
   const page = pages.find(([, name]) => name.test(text))?.[0];
   if (page) return { type: 'open-page', page };
-  const words = ` ${text} `;
-  const place = places.find(({ names }) => names.some((name) => words.includes(` ${name} `)));
-  if (place) return { type: 'go-to-place', place: place.id };
+  const place = placeIn(text);
+  if (place) return { type: 'go-to-place', place };
   return wholeMap.test(text) ? { type: 'open-page', page: 'world' } : null;
 }
 
