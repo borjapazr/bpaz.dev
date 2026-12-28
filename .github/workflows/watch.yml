@@ -60,9 +60,10 @@ jobs:
         with: { persist-credentials: false }
       - uses: $/.github/actions/setup
       # Some answer that they do not want robots, or that they are tired: that is not a broken link
+      # Only what is outside: a browser already goes through the ones of the site, with every change
       - run: |
-          lychee --no-progress --max-retries 3 --accept '200..=299,403,429,999' \
-            packages/content/articles packages/content/src README.md
+          lychee --no-progress --max-retries 3 --scheme https --scheme http --root-dir "$PWD" --accept '200..=299,403,429,999' \
+            packages/content/articles 'packages/content/src/**/*.ts' README.md
 
   on-the-air:
     name: On the air
