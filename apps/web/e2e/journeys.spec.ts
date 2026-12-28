@@ -66,7 +66,8 @@ test('five agents build the map the first time, and only then (TRN-04, TRN-08)',
   await expect(stage).toHaveAttribute('data-entrance', 'playing');
   await page.keyboard.press('Escape');
   await expect(stage).not.toHaveAttribute('data-entrance', { timeout: 90_000 });
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo');
+  // Whoever does not wait for them finds a sign until there is a map
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo', { timeout: 90_000 });
 
   // Afterwards the drawing waits with a sign, and the card comes in with the map
   await page.goto('/es');
