@@ -86,8 +86,8 @@ export interface FilmPage {
   look(view: CameraView): Promise<void>;
   sky(choice: Sky): Promise<void>;
   press(x: number, y: number, z: number): Promise<void>;
-  /** The page as it is, or a part of it. It is as sharp as `sharper` says. */
-  shoot(path: string, part?: Part): Promise<void>;
+  /** The page as it is, or the parts of it that the camera goes through. As sharp as `sharper` says. */
+  shoot(path: string, parts?: readonly Part[]): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -230,6 +230,59 @@ function takeTheClock({ day, isHeld: held }: { day: number; isHeld: boolean }): 
 /** A phone, in the pixels of a page. */
 export const hand = { width: 390, height: 844 } as const;
 
+const within = (value: number, most: number) => Math.max(0, Math.min(most, Math.round(value)));
+
+/** A part of a page, as big as a frame of the film. */
+async function cutPage(
+  whole: Buffer,
+  part: Part,
+  frame: { readonly width: number; readonly height: number },
+): Promise<Buffer> {
+  const page = await sharp(whole).metadata();
+  // What is asked for never goes out of the page
+  const wide = Math.min(1, part.wide);
+  const high = Math.min(1, (wide * page.width * (frame.height / frame.width)) / page.height);
+  const left = Math.min(1 - wide, Math.max(0, part.x - wide / 2));
+  const top = Math.min(1 - high, Math.max(0, part.y - high / 2));
+  const fine = 2;
+  const [across, down] = [frame.width * fine, frame.height * fine];
+  const [allAcross, allDown] = [Math.round(across / wide), Math.round(down / high)];
+  // Only what is going to be seen is made bigger, with a bit more on each side
+  const [realAcross, realDown] = [page.width / allAcross, page.height / allDown];
+  const from = {
+    left: Math.max(0, Math.floor(left * page.width) - 4),
+    top: Math.max(0, Math.floor(top * page.height) - 4),
+  };
+  const taken = {
+    width: Math.min(page.width - from.left, Math.ceil(wide * page.width) + 8),
+    height: Math.min(page.height - from.top, Math.ceil(high * page.height) + 8),
+  };
+  const { data, info } = await sharp(whole)
+    .extract({ ...from, ...taken })
+    .resize(
+      Math.max(across, Math.round(taken.width / realAcross)),
+      Math.max(down, Math.round(taken.height / realDown)),
+      { fit: 'fill' },
+    )
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  const cut = await sharp(data, { raw: { width, height, channels } })
+    .extract({
+      left: within(left * allAcross - from.left / realAcross, width - across),
+      top: within(top * allDown - from.top / realDown, height - down),
+      width: across,
+      height: down,
+    })
+    .raw()
+    .toBuffer();
+  return sharp(cut, { raw: { width: across, height: down, channels } })
+    .resize(frame.width, frame.height)
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+}
+
 /** Opens the site on a set: with its clock in our hands and the camera wherever we want. */
 export async function openSet({ site, size, framesPerSecond, density }: FilmSetOptions) {
   const browser = await chromium.launch({
@@ -345,54 +398,26 @@ export async function openSet({ site, size, framesPerSecond, density }: FilmSetO
         const isThere = await page.evaluate((at) => window.filmSet.press(at), { x, y, z });
         if (!isThere) throw new Error(`There is nothing to press at ${x}, ${y}, ${z}`);
       },
-      async shoot(file, part) {
-        const { width, height } = page.viewportSize() ?? size;
-        if (!part || phone) {
+      async shoot(file, parts = []) {
+        if (parts.length === 0 || phone) {
           await page.screenshot({ path: file, type: 'jpeg', quality: 95 });
           return;
         }
-        // What is asked for never goes out of the page
-        const wide = Math.min(1, part.wide);
-        const high = (wide * width * (size.height / size.width)) / height;
-        const left = Math.min(1 - wide, Math.max(0, part.x - wide / 2));
-        const top = Math.min(1 - high, Math.max(0, part.y - high / 2));
         // Asked for a part of it, the browser goes by whole pixels of the page, and the picture trembles.
-        // So the whole page is taken, and it is cut by quarters of a pixel of the film
-        const fine = 2;
-        const [across, down] = [size.width * density * fine, size.height * density * fine];
-        const [allAcross, allDown] = [Math.round(across / wide), Math.round(down / high)];
+        // So the whole page is taken, and it is cut by halves of a pixel of the film
         const whole = await page.screenshot({ type: 'jpeg', quality: 100 });
-        const around = await sharp(whole).metadata();
-        // Only what is going to be seen is made bigger, with a bit more on each side
-        const [real, tall] = [around.width / allAcross, around.height / allDown];
-        const from = {
-          left: Math.max(0, Math.floor(left * around.width) - 4),
-          top: Math.max(0, Math.floor(top * around.height) - 4),
-        };
-        const taken = {
-          width: Math.min(around.width - from.left, Math.ceil(wide * around.width) + 8),
-          height: Math.min(around.height - from.top, Math.ceil(high * around.height) + 8),
-        };
-        const bigger = await sharp(whole)
-          .extract({ ...from, ...taken })
-          .resize(Math.round(taken.width / real), Math.round(taken.height / tall), { fit: 'fill' })
-          .raw()
-          .toBuffer({ resolveWithObject: true });
-        const { width: most, height: highest, channels } = bigger.info;
-        const cut = await sharp(bigger.data, { raw: { width: most, height: highest, channels } })
-          .extract({
-            left: Math.max(
-              0,
-              Math.min(most - across, Math.round(left * allAcross - from.left / real)),
-            ),
-            top: Math.max(0, Math.min(highest - down, Math.round(top * allDown - from.top / tall))),
-            width: across,
-            height: down,
-          })
-          .raw()
-          .toBuffer();
-        await sharp(cut, { raw: { width: across, height: down, channels } })
-          .resize(across / fine, down / fine)
+        const frame = { width: size.width * density, height: size.height * density };
+        const cuts = await Promise.all(parts.map((part) => cutPage(whole, part, frame)));
+        const [first] = cuts;
+        if (!first) return;
+        // What the camera goes through while the shutter is open
+        const light = new Uint8Array(first.length);
+        for (let at = 0; at < light.length; at++) {
+          let sum = 0;
+          for (const cut of cuts) sum += cut[at] ?? 0;
+          light[at] = Math.round(sum / cuts.length);
+        }
+        await sharp(light, { raw: { ...frame, channels: 3 } })
           .jpeg({ quality: 95 })
           .toFile(file);
       },

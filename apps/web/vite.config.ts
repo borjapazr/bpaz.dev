@@ -24,7 +24,16 @@ export default defineConfig({
         // It would add `/`, which is not a page
         autoStaticPathsDiscovery: false,
       },
-      pages: [...prerenderedPages, ...feeds.map((path) => ({ path, sitemap: { exclude: true } }))],
+      pages: [
+        ...prerenderedPages,
+        ...feeds.map((path) => ({ path, sitemap: { exclude: true } })),
+        // A link to a file is not a page: it would be read as text and written over the good one
+        {
+          path: '/trailer/trailer.mp4',
+          prerender: { enabled: false },
+          sitemap: { exclude: true },
+        },
+      ],
       sitemap: { enabled: true, host: 'https://bpaz.dev' },
       importProtection: { behavior: 'error' },
     }),

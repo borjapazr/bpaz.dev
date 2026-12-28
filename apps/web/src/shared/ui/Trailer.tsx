@@ -52,6 +52,7 @@ export function Trailer() {
           playsInline
           ref={(video) => {
             video?.focus({ preventScroll: true });
+            video?.scrollIntoView({ block: 'center' });
           }}
           aria-label={trailer.title}
         >

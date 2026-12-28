@@ -37,10 +37,10 @@
 ## 🎬 The film
 
 <div align="center">
-<a href="docs/media/trailer.mp4">
-  <img alt="Trailer: the home page draws itself, its light finds a coloured country under the lines, and somebody presses the button. Five agents build Galicia, a whale says goodbye, a tractor leaves two lines of fire, four bikes cross in front of the sun and the night falls on bpaz.dev" src="docs/media/trailer-preview.webp" width="820">
+<a href="apps/web/public/trailer/trailer.mp4">
+  <img alt="Trailer: the home page draws itself, its light finds a coloured country under the lines, and somebody presses the button. Five agents build Galicia, a whale says goodbye, two brothers play football, the night falls, four bikes cross the full moon behind a magpie, a tractor leaves two lines of fire, and Borja waves" src="docs/media/trailer-preview.webp" width="820">
 </a>
-<p><sub>🔊 Press it to watch the whole minute. Every frame is the site itself, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. A new one, longer and faster, is <a href="docs/design/trailer.md">waiting for its music</a>.</sub></p>
+<p><sub>🔊 Press it to watch the whole of it: a minute and a half, with its own music. Every frame is the site itself, filmed by <a href="tools/film">a camera made of code</a>, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
 </div>
 
 > [!NOTE]
@@ -52,17 +52,19 @@ You arrive at a normal website: quick, easy to read, in Spanish, Galician and En
 
 Press one button and you are inside. **The land is who I am**: the village I come from, the university, the companies. **The sea is what I write.** The lighthouse joins both, and on its railing lives **Jen**, a magpie. She finds things, says where she took them from, takes you there, and admits it when she does not know.
 
-|     |                                                                                                                                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                        |
-| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look.                                                                      |
-| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                             |
-| 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.         |
-| 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody. |
-| 🧭  | **Somebody shows you around.** Seventeen stops round the map, in four minutes: it begins at noon, the evening falls on the way and it has an end.                                                 |
-| 🤫  | **The map keeps secrets.** There are twenty-two, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                      |
-| 🤝  | **Other agents are welcome.** MCP, A2A, AG-UI and WebMCP, every page in Markdown, and a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp`        |
-| 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                        |
+|     |                                                                                                                                                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                                                                                                                                          |
+| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look.                                                                                                                                                                                        |
+| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                                                                                                                                               |
+| 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.                                                                                                                           |
+| 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody.                                                                                                                   |
+| 🧭  | **Somebody shows you around.** Seventeen stops round the map, in four minutes: it begins at noon, the evening falls on the way and it has an end.                                                                                                                                                                   |
+| 🤫  | **The map keeps secrets.** There are twenty-two, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                                                                                                                                        |
+| 🔊  | **Each place sounds like itself**: the sea, the gulls, a bagpipe, somebody who welds. It is always off until you ask, and nothing of it is downloaded before.                                                                                                                                                       |
+| 🔎  | **It says what it is.** Every page is written beforehand in three languages that know about each other, with its own title, its picture to share and its data for search engines.                                                                                                                                   |
+| 🤝  | **Other agents are welcome.** MCP, A2A and AG-UI, every page in Markdown, and **WebMCP**: the agent of your browser can search, open an article or move the map with the same actions as the buttons. There is a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp` |
+| 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                                                                                                                                          |
 
 ## 👀 Have a look
 
@@ -85,7 +87,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="The name in stone on a hill. The O lies on the ground, the R is falling and the others wait for their turn" src="docs/media/letters.jpg"><br/><sub><b>Do not touch.</b> They weigh twelve tons and fall with one finger</sub></td>
-    <td width="50%" valign="top"><img alt="Four people on bikes fly in front of the sun, over the sea" src="docs/media/bikes.jpg"><br/><sub><b>One of the secrets.</b> Nobody on the map will tell you</sub></td>
+    <td width="50%" valign="top"><img alt="Four people on bikes fly across the full moon, behind a magpie. One of them has somebody in the basket" src="docs/media/bikes.jpg"><br/><sub><b>One of the secrets.</b> Nobody on the map will tell you</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="A black speedboat with four engines flies over a wave, with three people in orange and an empanada at its bow" src="docs/media/speedboat.jpg"><br/><sub><b>In a hurry.</b> The empanada must not get cold</sub></td>
@@ -96,7 +98,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
     <td width="50%" valign="top"><img alt="An old parchment over the map, with a riddle for each secret and the answer on its back" src="docs/media/parchment.jpg"><br/><sub><b>The parchment</b>, for who gives up</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img alt="LP45, the nightclub of Ordes, lit in pink, with a big record on its corner" src="docs/media/night.jpg"><br/><sub><b>LP45</b> no longer exists. Here it builds itself every night</sub></td>
+    <td width="50%" valign="top"><img alt="LP45, the nightclub of Ordes, lit in gold and blue, with a big record on its corner" src="docs/media/night.jpg"><br/><sub><b>LP45</b> no longer exists. Here it builds itself every night</sub></td>
     <td width="50%" valign="top"><img alt="Night in the village. A blue tractor comes along the road inside a ring of light" src="docs/media/tractor.jpg"><br/><sub><b>The tractor of the square</b>, a moment before reaching 88</sub></td>
   </tr>
 </table>
@@ -169,6 +171,7 @@ art/                 pieces · textures · world · lib             (Blender, in
 | **Website**   | TanStack Start, React 19, Vite 8, CSS modules, Markdown with Shiki |
 | **World**     | Three.js without wrappers, WebGL 2, glTF with meshopt, Blender     |
 | **Assistant** | Mastra, Hono, Zod, `node:sqlite`, AG-UI, A2UI, MCP, A2A            |
+| **Film**      | A film set over the site, Bloodshot, FFmpeg, ElevenLabs            |
 | **Quality**   | Vitest, Playwright, axe, dependency-cruiser, knip, lefthook, Oxc   |
 | **Server**    | Docker, Caddy, Cloudflare                                          |
 
@@ -196,7 +199,9 @@ art/                 pieces · textures · world · lib             (Blender, in
 - [x] People who walk, the colours of the seasons and a few secrets
 - [x] A guided visit, and a parchment for who gives up on the secrets
 - [x] Cows that look at you, woods that turn in October, and the last secrets
-- [x] The film
+- [x] The film, with its music, and the recordings of the map
+- [x] Jen has hands: she moves the map, shows a secret and takes somebody round
+- [x] What search engines and the agents of a browser need: structured data, a map of the site and WebMCP
 - [ ] The first two articles, written and waiting for Borja to read them
 - [ ] First version on the air
 

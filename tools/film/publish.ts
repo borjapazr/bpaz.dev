@@ -1,6 +1,7 @@
 /**
  * From the master to what is in the repository: the trailer, light enough for the web, the one for phones,
- * and a preview without sound, because GitHub does not play the videos of a README.
+ * their pictures and the captions of their music, that the website shows, and a preview without sound,
+ * because GitHub does not play the videos of a README.
  *
  * It also takes the pictures of the README that come from the film.
  *
@@ -8,17 +9,22 @@
  * the films and their preview stay as they are: each copy is for ever in the history of the repository.
  */
 import { execFile } from 'node:child_process';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
 import sharp from 'sharp';
 
+import { shots } from './shots.ts';
+import { tallShots, timelineOf } from './timeline.ts';
+
 const run = promisify(execFile);
 const master = 'art/build/film/master.mp4';
 const onlyPictures = process.argv.includes('--pictures');
 const media = 'docs/media';
+/** What the website plays: `shared/ui/Trailer.tsx`. */
+const site = 'apps/web/public/trailer';
 const ffmpeg = (...words: string[]) => run('ffmpeg', ['-y', '-loglevel', 'error', ...words]);
 
 /** Looks at the whole film first, and then spends the bits where they are needed. */
@@ -43,7 +49,7 @@ async function makeTrailer(from: string, to: string, notes: string): Promise<voi
     '160k',
     '-movflags',
     '+faststart',
-    path.join(media, to),
+    path.join(site, to),
   );
 }
 
@@ -53,11 +59,12 @@ const moments = [
   [5.4, 10, 2.6],
   [14.7, 16.9, 1.4],
   [19, 20.4, 1.2],
+  [25.05, 25.8, 1],
   [30.7, 33.4, 1.7],
   [34.5, 35.9, 1.2],
   [43.3, 44.4, 1],
-  [64.5, 65.9, 1.2],
-  [68.2, 70.4, 1.5],
+  [67.1, 68.9, 1.2],
+  [69.1, 70.4, 1.4],
   [78.7, 80.2, 1.2],
   [82.4, 84, 1.2],
 ] as const;
@@ -95,7 +102,7 @@ const stills = [
   ['duel', 0.64, 'duel'],
   ['letters', 0.95, 'letters'],
   ['whale', 1.35, 'whale'],
-  ['bikes', 2.05, 'bikes'],
+  ['bikes', 0.9, 'bikes'],
   ['tractor', 1.35, 'tractor'],
 ] as const;
 
@@ -103,13 +110,7 @@ const stills = [
 function takeStills(): Promise<unknown> {
   return Promise.all(
     stills.map(async ([shot, second, name]) => {
-      const film = `art/build/film/${shot}.mp4`;
-      const args = ['-ss', String(second), '-i', film, '-frames:v', '1', '-f', 'image2pipe'];
-      const { stdout } = await run('ffmpeg', ['-loglevel', 'error', ...args, '-c:v', 'png', '-'], {
-        encoding: 'buffer',
-        maxBuffer: 2 ** 26,
-      });
-      await sharp(stdout)
+      await sharp(await pictureOf(`art/build/film/${shot}.mp4`, second))
         .resize({ width: 1440 })
         .jpeg({ quality: 84, mozjpeg: true })
         .toFile(path.join(media, `${name}.jpg`));
@@ -117,6 +118,84 @@ function takeStills(): Promise<unknown> {
   );
 }
 
+/** What there is on the screen before somebody presses: a shot with no words on top, at a second. */
+const poster = { shot: 'hello', second: 0.35 };
+
+async function pictureOf(film: string, second: number): Promise<Buffer> {
+  const args = ['-ss', String(second), '-i', film, '-frames:v', '1', '-f', 'image2pipe'];
+  const { stdout } = await run('ffmpeg', ['-loglevel', 'error', ...args, '-c:v', 'png', '-'], {
+    encoding: 'buffer',
+    maxBuffer: 2 ** 27,
+  });
+  return stdout;
+}
+
+async function makePosters(): Promise<void> {
+  const { shot, second } = poster;
+  const [wide, tall] = await Promise.all([
+    pictureOf(`art/build/film/${shot}.mp4`, second),
+    pictureOf(`art/build/film/tall/${shot}.mp4`, second),
+  ]);
+  await Promise.all([
+    sharp(wide)
+      .resize({ width: 1600 })
+      .avif({ quality: 56 })
+      .toFile(path.join(site, 'poster.avif')),
+    // For search engines, that do not all read AVIF
+    sharp(wide)
+      .resize({ width: 1280 })
+      .jpeg({ quality: 82, mozjpeg: true })
+      .toFile(path.join(site, 'poster.jpg')),
+    sharp(tall)
+      .resize({ width: 1080, height: 1350, fit: 'cover' })
+      .avif({ quality: 54 })
+      .toFile(path.join(site, 'poster-tall.avif')),
+  ]);
+}
+
+/** Nobody speaks in the film, so what is written is what is heard. Until which shot, and what. */
+const heard = [
+  ['skim', { es: 'Una guitarra sola', gl: 'Unha guitarra soa', en: 'A guitar on its own' }],
+  [
+    'phone-home',
+    { es: 'Entra toda la banda', gl: 'Entra toda a banda', en: 'The whole band comes in' },
+  ],
+  ['nightfall', { es: 'La música se aleja', gl: 'A música afástase', en: 'The music steps back' }],
+  ['granary', { es: 'Vuelve, y crece', gl: 'Volve, e medra', en: 'It comes back, and grows' }],
+  ['end', { es: 'Todos a la vez', gl: 'Todos á vez', en: 'Everybody at once' }],
+  [null, { es: 'El último acorde', gl: 'O último acorde', en: 'The last chord' }],
+] as const;
+
+const clock = (seconds: number) =>
+  `00:${String(Math.floor(seconds / 60)).padStart(2, '0')}:${(seconds % 60).toFixed(3).padStart(6, '0')}`;
+
+/** A film with fewer shots has fewer changes too. */
+function captionsOf(isTall: boolean, locale: 'es' | 'gl' | 'en'): string {
+  const { cuts, end } = timelineOf(isTall ? tallShots : shots);
+  let from = 0;
+  const cues = heard.flatMap(([until, words]) => {
+    const to = until === null ? end : cuts.find(({ name }) => name === until)?.at;
+    if (to === undefined || to <= from) return [];
+    const cue = `${clock(from)} --> ${clock(Math.min(to, from + 3.5))}\n♪ ${words[locale]} ♪`;
+    from = to;
+    return [cue];
+  });
+  return `WEBVTT\n\n${cues.join('\n\n')}\n`;
+}
+
+const makeCaptions = () =>
+  Promise.all(
+    (['es', 'gl', 'en'] as const).flatMap((locale) =>
+      [false, true].map((isTall) =>
+        writeFile(
+          path.join(site, `${isTall ? 'tall' : 'wide'}.${locale}.vtt`),
+          captionsOf(isTall, locale),
+        ),
+      ),
+    ),
+  );
+
+await mkdir(site, { recursive: true });
 const folder = await mkdtemp(path.join(tmpdir(), 'film-'));
 await Promise.all([
   takeStills(),
@@ -124,6 +203,8 @@ await Promise.all([
     ? []
     : [
         makePreview(folder),
+        makePosters(),
+        makeCaptions(),
         makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass')),
         makeTrailer(
           'art/build/film/tall/master.mp4',

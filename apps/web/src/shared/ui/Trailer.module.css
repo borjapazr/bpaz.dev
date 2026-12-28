@@ -88,9 +88,11 @@
   }
 
   .trailer[data-playing='tall'] video {
-    width: min(100%, calc((100svh - 150px) * 9 / 16));
+    width: min(100%, calc((100svh - var(--bar-room) - 40px) * 9 / 16));
     margin-inline: auto;
     aspect-ratio: 9 / 16;
+    /* Over the bar, and not under it */
+    scroll-margin-block-end: var(--bar-room);
   }
 }
 

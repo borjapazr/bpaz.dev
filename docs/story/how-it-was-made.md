@@ -62,6 +62,14 @@ Then Borja raised his hand and said hello. His elbow was loose. Looking for the 
 
 The last thing was the sound, made by somebody who cannot hear, looking at drawings of it.
 
+## The last list
+
+Borja went round everything with a voice recorder and came back with a list as long as an arm. Hair is black. People need better faces, and two arms. The band has to play. The cover jumps.
+
+So the crowd got faces and the band got hands. The four bikes got back what the sketch had: somebody in the basket, a saucer that comes to pick them up, cows on the road and a full moon, whatever the calendar says. Six more places came to the map. Jen got hands too: she moves the map, shows a secret and takes people round. And each page learned to say what it is to who cannot see it.
+
+Then the sounds were recorded, one by one, and the trailer was filmed again with its own music. Looking at it frame by frame explained the last thing on the list: the cover did jump. The drawing was wiped each time that the page changed its height.
+
 ## What stays
 
 - **Show it, do not explain it.** Each decision was taken looking at something that moved.

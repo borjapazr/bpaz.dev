@@ -36,7 +36,7 @@ const world = (query = '') => `/es/world${query && `?${query}`}`;
 const day = { day: summer, theme: 'light' } as const satisfies Opening;
 const woods = { day: autumn, theme: 'light' } as const satisfies Opening;
 const night = { day: summer, theme: 'dark' } as const satisfies Opening;
-/** In July there is still light at that hour, and the moon needs a black sky. */
+/** In July there is still light at that hour: good to see who rides, and not for the moon. */
 const longNight = { day: autumn, theme: 'dark' } as const satisfies Opening;
 
 const key = (at: number, eye: Place, look: Place, fov?: number, roll?: number): Key => ({
@@ -165,10 +165,14 @@ const playing = (seconds: number) => async (film: FilmPage) => {
  * starts when they take off, and the last bit is by eye.
  */
 const riding =
-  (seconds: number, who: 'bikes:0' | 'guest' = 'bikes:0') =>
+  (seconds: number, who: 'bikes:0' | 'guest' = 'bikes:0', hour = 22.6) =>
   async (film: FilmPage) => {
     await at(22.6, [-22.4, 5, 20.8], 3, 'clear', 0.5)(film);
     await film.press(-23.35, 4.5, 20.25);
+    // Their riders come by the real clock, and with them the hour of the site for this. The film has its own
+    await film.page.waitForTimeout(1500);
+    await film.wait(0.1);
+    await film.sky({ hour, weather: 'clear', moon: 0.5 });
     const waitFor = (name: string, wanted: Point3, near: number) =>
       until(
         film,
@@ -186,7 +190,7 @@ const riding =
   };
 
 /** From so far that they are as big as the moon behind them. */
-function acrossTheMoon(seconds: number): Key[] {
+function acrossTheMoon(seconds: number, lens = 1): Key[] {
   const { day: date, offset } = galicianTime(new Date(autumn));
   const { nightCourse } = lightAt(22.6, daylightOf(date, offset));
   const moon = moonAt(nightCourse);
@@ -196,7 +200,7 @@ function acrossTheMoon(seconds: number): Key[] {
   const fov = (2 * Math.atan(Math.tan(Math.PI / 12) / zoom) * 180) / Math.PI;
   const still = (now: number, closer: number) =>
     key(now, [eye.x, eye.y, eye.z], [view.x, view.y + 0.2, view.z], fov * closer);
-  return [still(0, 1.6), still(seconds, 1.45)];
+  return [still(0, 1.6 * lens), still(seconds, 1.45 * lens)];
 }
 
 /** With who goes up in the light, and looks back. */
@@ -268,8 +272,21 @@ const cold: readonly Shot[] = [
     dark: 0.5,
     path: '/es',
     opening: home,
-    prepare: hideSkip,
+    async prepare(film) {
+      await hideSkip(film);
+      // First the name. Small letters that cross the screen while the camera goes back are a flicker
+      await film.page.addStyleTag({
+        content: '[data-view="overview"] > :not(h1) { opacity: var(--said, 0); }',
+      });
+    },
     async act(film, seconds, isMoment) {
+      const said = Math.min(1, Math.max(0, (seconds - 2.2) / 1));
+      await film.page.evaluate(
+        (now) => {
+          document.documentElement.style.setProperty('--said', String(now));
+        },
+        said * said * (3 - 2 * said),
+      );
       if (seconds > 3 && seconds < 5.4) {
         await point(film, seconds, [
           [3, 0.86, 0.3],
@@ -296,7 +313,7 @@ const cold: readonly Shot[] = [
       // The name, whole. Then the page that it is on: nothing is cut in half and left there
       { at: 0, x: 0.215, y: 0.215, wide: 0.42 },
       { at: 0.9, x: 0.22, y: 0.215, wide: 0.43 },
-      { at: 3, x: 0.5, y: 0.5, wide: 1 },
+      { at: 3.4, x: 0.5, y: 0.5, wide: 1 },
       { at: 5.3, x: 0.47, y: 0.54, wide: 0.94 },
       { at: 5.95, x: 0.5, y: 0.5, wide: 1 },
       { at: 10, x: 0.5, y: 0.5, wide: 0.93 },
@@ -304,9 +321,11 @@ const cold: readonly Shot[] = [
     tall: {
       seconds: 3,
       dark: 0,
+      // As wide as a phone, or it would be the page of a computer in a narrow frame
+      opening: { ...home, zoom: 1080 / 412, sharper: 1.5 },
       page: [
-        { at: 0, x: 0.5, y: 0.2, wide: 0.9 },
-        { at: 3, x: 0.5, y: 0.3, wide: 1 },
+        { at: 0, x: 0.5, y: 0.1, wide: 0.94 },
+        { at: 3, x: 0.5, y: 0.5, wide: 1 },
       ],
     },
   },
@@ -472,6 +491,8 @@ const country: readonly Shot[] = [
     opening: day,
     async prepare(film) {
       await at(18.9, [36.6, 5, 0.1])(film);
+      // His brother has other things to do today, and he does not go for a walk
+      await film.brothers('away');
       await film.standAt([36, 5.4, 4]);
       await film.wait(1.3);
     },
@@ -581,7 +602,16 @@ const people: readonly Shot[] = [
         key(1, [35.9, 5.4, -21.7], [39.7, 5.8, -23.9], 44, 0.01),
       ],
     },
-    tall: {},
+    // Who cuts, and not the sign
+    tall: {
+      rig: {
+        shake: 0.5,
+        keys: [
+          key(0, [37, 5.3, -20.6], [40.75, 5.35, -23.5], 50, -0.03),
+          key(1, [36.2, 5.4, -21.7], [41, 5.4, -23.3], 42, 0.01),
+        ],
+      },
+    },
   },
   {
     // The blue hour, for a blue light
@@ -989,8 +1019,9 @@ const dark: readonly Shot[] = [
     name: 'over-the-cows',
     seconds: 1,
     path: world('secret=bikes'),
-    opening: longNight,
-    prepare: riding(secondOf(marks.takesOff) - 0.1),
+    opening: night,
+    // With some light left, or who takes off is a shadow over a black sky
+    prepare: riding(secondOf(marks.takesOff) - 0.1, 'bikes:0', 22.4),
     shutter: 1,
     rig: {
       shake: 0.5,
@@ -1005,15 +1036,19 @@ const dark: readonly Shot[] = [
     seconds: 2,
     path: world('secret=bikes'),
     opening: longNight,
-    prepare: riding(secondOf(marks.moon) - 0.75),
+    prepare: riding(secondOf(marks.moon) - 0.42),
+    pace: () => 0.45,
+    // Black wheels that turn over a white moon are a flicker, unless they leave a trail
+    shutter: 1,
     rig: { keys: acrossTheMoon(2) },
-    tall: {},
+    // The moon has to be whole in a frame that is narrow
+    tall: { rig: { keys: acrossTheMoon(2, 1.95) } },
   },
   {
     name: 'goodbye',
     seconds: 1.5,
     path: world('secret=bikes'),
-    opening: longNight,
+    opening: night,
     prepare: riding(farewell + goodbye.rises + 0.65, 'guest'),
     rig: { shake: 0.2, keys: goingHome(1.5) },
     tall: {},
@@ -1192,6 +1227,8 @@ const last: readonly Shot[] = [
     opening: day,
     async prepare(film) {
       await at(21, [36.6, 5, 0.1])(film);
+      // His brother has other things to do today, and he does not go for a walk
+      await film.brothers('away');
       await film.standAt([36.1, 5.4, 4]);
       await film.wait(0.7);
     },

@@ -274,7 +274,7 @@ function placeTitles(): void {
       sizes: [270, 168],
       line: 1180,
     },
-    { shot: 'bikes', first: 'Y lo que', second: 'se me ocurre.', sizes: [240, 178], line: 980 },
+    { shot: 'nightfall', first: 'Y lo que', second: 'se me ocurre.', sizes: [240, 178], line: 980 },
   ] as const;
   for (const { shot, first, second, sizes, line } of said) {
     const at = startOf(shot);
@@ -306,7 +306,7 @@ function placeTitles(): void {
     });
   }
   const last = startOf('end') ?? 0;
-  const over = startOf('hat') ?? end;
+  const over = startOf('him') ?? end;
   placeShade('end-shade', last + 1.6, over, '66');
   const address = { size: isTall ? 200 : 300, font: 'display', y: height * 0.36 } as const;
   placeWords({ id: 'address', text: 'bpaz.dev', from: last + 2, to: over, track: 10, ...address });
@@ -350,7 +350,7 @@ function placeColour(): void {
   media['dark'] = { type: 'solid', color: '#000000' };
   const goodbye = during(end - 0.3, end);
   const transform = { opacity: softly([0, 0], [goodbye.duration - 2, 1]) };
-  clips.push({ id: 'goodbye', src: 'dark', track: 16, transform, ...goodbye });
+  clips.push({ id: 'last-fade', src: 'dark', track: 16, transform, ...goodbye });
 }
 
 await bringFonts();

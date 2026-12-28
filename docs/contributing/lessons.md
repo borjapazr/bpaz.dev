@@ -24,6 +24,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The router fills what you do not say.** An optional part of an address that is missing takes the value of the current page, so "the whole map", seen from Vigo, led to Vigo. `wholeMap` says it, and a journey presses it.
 - **A name that has to be explained is the wrong name.** The backend was called `guardian`, and Borja could not tell what it did or where Mastra was. It is `assistant` now, and everything of Mastra is in the folder of its documentation.
 - **Try the questions of real people against the search.** Forty of them showed that nobody says "I live in", they ask "where does he live". `other-words.ts` keeps what they say.
+- **The one who makes the pages follows every link.** A link to the trailer was enough: the build asked for the film as if it were a page, read it as text and wrote it over the good one, with the same name and twice the weight. The journey saw that the browser asked for it and was happy. It looks inside the file now.
+- **Giving a canvas its own size wipes it.** The drawing behind every page measured itself again whenever the page changed its height, and `canvas.width = canvas.width` leaves it blank until the next turn: one empty frame on each change of page. Nobody could say what was wrong, only that it felt odd. It is measured now, and touched only if it is not the same; and when it is not, it is painted in that very moment.
+- **What only happens while working is seen by who works.** React mounts twice in development. The title of the home page went into the world with whoever took its letters, and the first of the two threw them away: in production they flew to the hill, and on the screen of Borja they vanished. What is handed over once has to survive a second pair of hands.
 
 ## The world on the web
 
@@ -270,3 +273,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Protect what he loves** by listing it. See [Vision](../product/vision.md#what-must-not-be-touched).
 - **A test that fails once deserves a look**, even if it passes the second time.
 - **Write documents after checking them against the code.** Writing "a layer that fails leaves a gap" is how we found out that it did not.
+- **Slow it down and look at it frame by frame.** The trailer has found what no test did: flashes, a car through a wall, a car under a cow and a frame with nothing on it. `tools/film` with `--draft` makes a film of any moment of the site in half a minute, and the difference between two frames says where it trembles.
+- **A browser cuts a page by whole pixels.** A slow zoom over a page, asked for as a `clip`, jumps by one pixel or by none, and that is what trembling is. Take the whole page and cut it afterwards, in a picture with more pixels than the film.
+- **A shell that does not overwrite fails in silence at the end of a chain.** Twice a check looked at the pictures of the time before. If a result does not change after a change, doubt the result first.
+- **Look for who else is there before saying that somebody waits.** Cars stopped for the herd, and the herd was one point in the middle of three cows. What a rule knows about the world has to be as big as what is drawn.
