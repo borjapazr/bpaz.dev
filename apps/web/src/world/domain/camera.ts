@@ -125,6 +125,11 @@ export function turnTowards(from: number, to: number): number {
   return turn;
 }
 
+/** The same view, with its bearing counted from the one of now: a whole turn more is the same place, and a turn on itself. */
+export function byTheShortWay(from: CameraView, to: CameraView): CameraView {
+  return { ...to, azimuth: from.azimuth + turnTowards(from.azimuth, to.azimuth) };
+}
+
 /**
  * A flight between two views. Long ones climb on the way, so the camera never goes through a hill
  * and the visitor sees where they are being taken.

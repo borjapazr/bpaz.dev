@@ -23,12 +23,67 @@ import {
 
 const wordsPerMinute = 220;
 
-/** `:::warning` becomes a highlighted note. Any other directive is a typo, and says so. */
-function notes() {
+/** Blocks between `:::name` and `:::`. */
+const blocks: Readonly<Record<string, string>> = {
+  /** What can go wrong. */
+  warning: 'aside',
+  /** Something said by the way. */
+  note: 'aside',
+  /** A list of numbers that are worth seeing: `**188** comments`. */
+  figures: 'div',
+};
+
+/** What is said with the pen in the hand: `:light[these words]`. */
+const strokes: Readonly<Record<string, string>> = {
+  /** Under the marker, which is the light of the lighthouse. For what has to be remembered: one or two in a section. */
+  light: 'mark',
+  /** Underlined with a brush. */
+  brush: 'em',
+  /** With a circle round it, made by hand. For a number or two words. */
+  circle: 'span',
+};
+
+/** Any other name is a typo, and says so. */
+function highlights() {
   return (tree: MarkdownRoot) => {
     visit(tree, 'containerDirective', (node) => {
-      if (node.name !== 'warning') throw new Error(`Unknown block ":::${node.name}"`);
-      node.data = { hName: 'aside', hProperties: { className: ['warning'] } };
+      const hName = blocks[node.name];
+      if (hName === undefined) throw new Error(`Unknown block ":::${node.name}"`);
+      node.data = { hName, hProperties: { className: [node.name] } };
+    });
+    visit(tree, ['textDirective', 'leafDirective'], (node) => {
+      if (node.type !== 'textDirective' && node.type !== 'leafDirective') return;
+      const hName = strokes[node.name];
+      if (hName === undefined) throw new Error(`Unknown mark ":${node.name}"`);
+      node.data = { hName, hProperties: { className: [node.name] } };
+    });
+  };
+}
+
+/** The same text without its marks, for who reads it as Markdown: an agent has no use for a marker. */
+export function withoutMarks(source: string): string {
+  return source
+    .replaceAll(/^:::.*\n?/gm, '')
+    .replaceAll(
+      new RegExp(`:(?:${Object.keys(strokes).join('|')})\\[((?:[^[\\]]|\\[[^\\]]*\\])*)\\]`, 'g'),
+      '$1',
+    );
+}
+
+/** Each number of a note knows what the note says, so that it can be read without going down there. */
+function notesAtHand() {
+  return (tree: HtmlRoot) => {
+    const said = new Map<string, string>();
+    visit(tree, 'element', (node) => {
+      const id = node.properties['id'];
+      if (node.tagName === 'li' && typeof id === 'string') {
+        said.set(`#${id}`, htmlToString(node).replaceAll('↩', '').replaceAll(/\s+/g, ' ').trim());
+      }
+    });
+    visit(tree, 'element', (node) => {
+      const { href, dataFootnoteRef } = node.properties;
+      const note = typeof href === 'string' ? said.get(href) : undefined;
+      if (dataFootnoteRef !== undefined && note) node.properties['dataNote'] = note;
     });
   };
 }
@@ -80,14 +135,22 @@ export async function compileArticle(
     .use(remarkFrontmatter)
     .use(remarkGfm)
     .use(remarkDirective)
-    .use(notes)
+    .use(highlights)
     .use(remarkRehype, { allowDangerousHtml: true, footnoteLabelTagName: 'h2' })
     .use(rehypeRaw)
     .use(rehypeSlug)
     .use(scrollableTables)
     .use(externalLinks)
+    .use(notesAtHand)
     // No languages beforehand: it would read the grammar of every one it knows
-    .use(rehypeShiki, { theme: 'night-owl', defaultLanguage: 'text', langs: [], lazy: true })
+    .use(rehypeShiki, {
+      theme: 'night-owl',
+      defaultLanguage: 'text',
+      langs: [],
+      lazy: true,
+      // Its grey for comments cannot be read by everybody
+      colorReplacements: { '#637777': '#93a7a7' },
+    })
     .use(rehypeStringify);
 
   const markdown = processor.parse(source);

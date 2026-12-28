@@ -66,11 +66,27 @@ jobs:
       - name: The one that was tried is now 1.2.3, 1.2 and latest
         run: |
           version=${TAG#v}
+          repository=https://github.com/$GITHUB_REPOSITORY
+          # Who finds it knows what it is, where it comes from and how it is used. The page of the package on GitHub
+          # reads the description from here and shows the README of the repository
           docker buildx imagetools create \
             --tag "$IMAGE:$version" --tag "$IMAGE:${version%.*}" --tag "$IMAGE:latest" \
+            --annotation "index:org.opencontainers.image.title=bpaz.dev" \
+            --annotation "index:org.opencontainers.image.description=$ABOUT" \
             --annotation "index:org.opencontainers.image.version=$version" \
+            --annotation "index:org.opencontainers.image.revision=$GITHUB_SHA" \
+            --annotation "index:org.opencontainers.image.created=$(date --utc +%Y-%m-%dT%H:%M:%SZ)" \
+            --annotation "index:org.opencontainers.image.authors=Borja Paz (https://bpaz.dev)" \
+            --annotation "index:org.opencontainers.image.licenses=MIT" \
+            --annotation "index:org.opencontainers.image.url=https://bpaz.dev" \
+            --annotation "index:org.opencontainers.image.source=$repository" \
+            --annotation "index:org.opencontainers.image.documentation=$repository/blob/$TAG/docs/contributing/deployment.md" \
+            --annotation "index:io.artifacthub.package.readme-url=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$TAG/README.md" \
             "$IMAGE:sha-$GITHUB_SHA"
           docker buildx imagetools inspect "$IMAGE:$version"
         env:
           IMAGE: ghcr.io/${{ github.repository }}
           TAG: ${{ needs.version.outputs.tag }}
+          ABOUT: >-
+            The site of Borja Paz: a fast website with a blog that turns into a 3D model of Galicia, and Jen, a magpie who
+            knows all about it. One image with everything, for amd64 and arm64: it opens port 3000 and needs no variables

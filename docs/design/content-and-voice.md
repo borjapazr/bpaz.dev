@@ -107,3 +107,18 @@ title, summary, published, topic, emblem, draft
 **Drawings and pictures.** A drawing goes in the text as SVG, inside a `<figure>` with its caption, and takes its ink from the page: `yes`, `no`, `way` and the rest are in `ArticlePage.module.css`. Pictures are AVIF of 1400 pixels in `apps/web/public/articles/<slug>/`, with no words in them: the same one is for the three languages.
 
 Every article needs an emblem for its buoy, a summary of one sentence and its sources. Sample articles in the sketch are invented and must not be published.
+
+### What makes a text worth looking at
+
+A few things, and few times each: if everything is under the light, nothing is. The build stops at a name that is not here, and who reads the article as Markdown gets the words without them.
+
+| It is written            | It is                                                                             | For                                                       |
+| ------------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `:light[these words]`    | The marker, which is the light of the lighthouse                                  | What has to be remembered. One in a section, or none      |
+| `:brush[these words]`    | A line made with a brush, that is drawn when it is reached                        | A phrase with a turn in it                                |
+| `:circle[4.2]`           | A circle made by hand                                                             | A number, or two words                                    |
+| `:::figures` with a list | Big numbers, side by side. Each one is `- **188** comments`                       | Three or four numbers that the text has already explained |
+| `:::note`                | A piece of the paper of the drawing                                               | What is said by the way                                   |
+| `:::warning`             | A yellow box                                                                      | What can go wrong                                         |
+| `> A quote`              | Big letters                                                                       | The phrase of the whole article. One                      |
+| `[^name]`                | A small number apart from the word. It says its source when somebody points at it | Every fact that comes from somewhere                      |

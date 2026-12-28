@@ -6,7 +6,7 @@ topic: ai
 emblem: lamp
 ---
 
-En xullo de 2026 un axente de intelixencia artificial coouse en [Hugging Face](https://huggingface.co/docs), a web onde medio mundo garda os seus modelos. O equipo de seguridade fixo o que fariamos case todos este ano: pasarlle os rexistros a unha IA para entender que pasara. Os modelos comerciais negáronse. Os rexistros estaban cheos de ordes de ataque e, vistos desde fóra, un bombeiro e un pirómano cheiran igual a fume.[^hf]
+En xullo de 2026 un axente de intelixencia artificial coouse en [Hugging Face](https://huggingface.co/docs), a web onde medio mundo garda os seus modelos. O equipo de seguridade fixo o que fariamos case todos este ano: pasarlle os rexistros a unha IA para entender que pasara. Os modelos comerciais negáronse. Os rexistros estaban cheos de ordes de ataque e, vistos desde fóra, :brush[un bombeiro e un pirómano cheiran igual a fume].[^hf]
 
 Acabaron usando un modelo aberto, nas súas propias máquinas. Cinco días despois soubose quen era o intruso: uns modelos de OpenAI que estaban nunha proba, coas negativas rebaixadas a propósito para medilos mellor.[^openai]
 
@@ -40,7 +40,7 @@ direccion = direccion / direccion.norm()
 canto_non = activacion @ direccion
 ```
 
-O interesante é o que fixeron con ela. Se a borraban, o modelo deixaba de negarse. Se a engadían, negábase a todo, tamén ao inofensivo. Era un interruptor.
+O interesante é o que fixeron con ela. Se a borraban, o modelo deixaba de negarse. Se a engadían, negábase a todo, tamén ao inofensivo. :light[Era un interruptor.]
 
 **Abliterar** é borrar esa dirección dos pesos. A palabra mestura _ablate_, extirpar, e _obliterate_, aniquilar.[^include] Non fai falta volver adestrar o modelo nin ter un centro de datos, e por iso se estendeu en canto alguén o explicou paso a paso, en xuño de 2024.[^labonne] Hoxe hai programas que o fan sós, e en Hugging Face máis de once mil modelos levan a palabra no nome.[^count]
 
@@ -60,7 +60,7 @@ A segunda é a máis antiga. En 2023, Eric Hartford quitou as negativas dos dato
 
 ## Para que se usan
 
-Para empezar, para traballar. Quen se dedica á seguridade fala todo o día de ataques, e un modelo prudente confúndeo cun atacante. Alguén mediuno con 2.390 casos reais dunha competición universitaria de ciberdefensa: unha petición defensiva con palabras delicadas rexéitase 2,7 veces máis ca a mesma dita con outras. E explicar que tes permiso empeórao.[^defensive]
+Para empezar, para traballar. Quen se dedica á seguridade fala todo o día de ataques, e un modelo prudente confúndeo cun atacante. Alguén mediuno con 2.390 casos reais dunha competición universitaria de ciberdefensa: unha petición defensiva con palabras delicadas rexéitase :circle[2,7 veces] máis ca a mesma dita con outras. E explicar que tes permiso empeórao.[^defensive]
 
 - **Defender:** analizar un programa malicioso, ler os rexistros dun ataque, blindar un servidor.
 - **Auditar con permiso:** comprobar se un fallo se pode aproveitar de verdade antes de deixalo todo para arranxalo.
@@ -92,11 +92,19 @@ Aquí falla a intuición. Parece que un modelo sen freos tería que ser mellor h
 
 Porque 2026 é o ano en que as máquinas empezaron a atopar fallos máis á présa do que as persoas os arranxan. A mediados de novembro xa se publicaran máis de cen mil vulnerabilidades, máis do dobre ca en todo 2025.[^cve] Un só programa, o de Anthropic con medio cento de organizacións, atopou máis de dez mil graves nas súas primeiras semanas. Das 530 que comunicara a proxectos de código aberto, arranxáranse 75.[^glasswing]
 
+:::figures
+
+- **+100.000** vulnerabilidades publicadas en 2026, ata mediados de novembro
+- **530** comunicadas a proxectos abertos por un só programa
+- **75** desas, arranxadas
+
+:::
+
 Dous matices, para non virse arriba. O primeiro: que unha máquina diga que hai un fallo non significa que o haxa. Ao autor de [curl](https://curl.se/docs/) chegáronlle cinco «confirmados» e quedaron nun, e leve. Aínda así, el mesmo di que non pasar estas ferramentas polo teu código é regalar vantaxe.[^curl] O segundo: case todo iso atopárono modelos comerciais, con acceso restrinxido e os freos postos. Non os abliterados.
 
 Entón, que pintan aquí? Que a distancia se acurta. En setembro, Anthropic probou un modelo aberto, GLM-5.3, a atacar o motor dun navegador: conseguiuno en 50 de 410 intentos. O seu, o que só lles presta a uns poucos, en 56. Quitarlle as negativas ao aberto baixou os rexeitamentos do 95 % ao 6 %, e calcula que a un equipo con experiencia lle custaría uns 1.200 dólares.[^glm] Cóntao un fabricante de modelos pechados, que algo ten que gañar coa comparación, pero publica como o fixo e as cifras.
 
-Dito doutra forma: cando un modelo é aberto, os seus freos son unha suxestión.
+Dito doutra forma: :light[cando un modelo é aberto, os seus freos son unha suxestión].
 
 ## E as fendas de aquí?
 
@@ -108,7 +116,7 @@ O que si se viu é que unha IA tampouco precisa o fallo xenial. Cando uns modelo
 
 ## Pódese evitar?
 
-Hai equipos buscando como repartir o «non» por dentro do modelo para que non se poida arrincar dun tirón, e os resultados melloran.[^insep] Pero quen ten os pesos na man e tempo por diante acabará atopando a maneira. Non é unha razón para renderse. É unha razón para non apoiar toda a casa nunha soa parede.
+Hai equipos buscando como repartir o «non» por dentro do modelo para que non se poida arrincar dun tirón, e os resultados melloran.[^insep] Pero quen ten os pesos na man e tempo por diante acabará atopando a maneira. Non é unha razón para renderse. É unha razón para :brush[non apoiar toda a casa nunha soa parede].
 
 ## O que levo de aquí
 
@@ -117,7 +125,7 @@ Hai equipos buscando como repartir o «non» por dentro do modelo para que non s
 3. **O outro ten o mesmo ca ti.** Se unha máquina pode atopar o fallo do teu código, que sexa a túa e que sexa hoxe.
 4. **O aburrido segue funcionando.** Contrasinais únicos, segundo factor e actualizar. A maioría das fendas non precisan ciencia ficción.
 
-E unha última idea. Que a un modelo se lle poida quitar o «non» cunha resta di pouco do mala que é a xente e moito do fina que era a capa. É mellor sabelo.
+E unha última idea. Que a un modelo se lle poida quitar o «non» cunha resta di pouco do mala que é a xente e moito do :brush[fina que era a capa]. É mellor sabelo.
 
 [^hf]: Hugging Face, [Security incident disclosure](https://huggingface.co/blog/security-incident-july-2026), 16 de xullo de 2026.
 

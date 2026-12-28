@@ -741,10 +741,11 @@ export function runWorld({
       halo.update(step, helm.view.distance);
     }
     sky.mesh.position.copy(camera.position);
+    // Whoever asks for less movement has it still
+    beam.move(calm ? 0 : now / 1000, entrance?.lamp ?? 1);
     if (!calm) {
       const seconds = now / 1000;
       sky.move(seconds);
-      beam.move(seconds);
       rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
       sea.move(seconds);
       bitClock.value = seconds;

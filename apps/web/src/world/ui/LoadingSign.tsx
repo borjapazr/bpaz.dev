@@ -1,4 +1,6 @@
 import type { SiteText } from '@bpaz/content';
+import { useRouter } from '@tanstack/react-router';
+import { useState } from 'react';
 
 import { useSiteText } from '../../shared/i18n/use-locale.ts';
 
@@ -11,8 +13,15 @@ export const progressIn = ({ loading, almost }: SiteText['world'], percent: numb
 /** The only thing that says that the map is on its way. Everything else keeps quiet until it is here. */
 export function LoadingSign({ percent }: { readonly percent: number }) {
   const { world: text } = useSiteText();
+  const { state } = useRouter();
+  // Whoever comes from another page sees it go first. Whoever opens this one has nothing to wait for
+  const [comesFromAPage] = useState(
+    () =>
+      state.resolvedLocation !== undefined &&
+      state.resolvedLocation.pathname !== state.location.pathname,
+  );
   return (
-    <div className={styles['sign']}>
+    <div className={styles['sign']} data-late={comesFromAPage}>
       <progress
         className="visually-hidden"
         max={100}

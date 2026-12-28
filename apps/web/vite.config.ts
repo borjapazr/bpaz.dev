@@ -57,4 +57,7 @@ export default defineConfig({
     react(),
   ],
   build: { target: 'es2024' },
+  // The pages are written by asking this server for them. By its number: inside a container `localhost` is one address
+  // for who listens and another one for who asks
+  preview: { host: '127.0.0.1' },
 });

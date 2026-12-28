@@ -42,6 +42,13 @@
 }
 
 .text {
+  --chip: color-mix(in srgb, var(--ink) 12%, transparent);
+  --grid: color-mix(in srgb, var(--ink) 7%, transparent);
+  --marker: color-mix(in srgb, var(--sun) 78%, #fff);
+  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M1 8C30 3 62 2 98 4s70 1 101-1c-9 4-22 5-33 6 11 0 20 0 29 1-42 1-78 3-118 2-28 0-52-1-76-4z'/%3E%3C/svg%3E");
+  --brush-of-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23ffcd2e' d='M1 8C30 3 62 2 98 4s70 1 101-1c-9 4-22 5-33 6 11 0 20 0 29 1-42 1-78 3-118 2-28 0-52-1-76-4z'/%3E%3C/svg%3E");
+  --round: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M61 4C30 0 3 8 3 21c0 12 24 17 50 16 27-1 45-8 44-19C96 7 70 1 38 5'/%3E%3C/svg%3E");
+
   font-size: clamp(18px, 0.6vw + 11.8px, 21px);
   line-height: 1.7;
 }
@@ -231,10 +238,292 @@
   }
 }
 
+/* The first words are read by whoever is deciding if they stay */
+.text > p:first-child {
+  margin-block-end: 26px;
+  color: var(--ink);
+  font-size: 1.2em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.text strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+/* A stroke of the brush under each part */
+.text > h2::after {
+  display: block;
+  width: 72px;
+  height: 7px;
+  margin-block-start: 9px;
+  background: var(--sun);
+  mask: var(--brush) 0 0 / 100% 100% no-repeat;
+  content: '';
+}
+
+.text > :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.text > :is(ul, ol) > li {
+  position: relative;
+  margin-block: 0 14px;
+  padding-inline-start: 30px;
+}
+
+.text > ul > li::before {
+  position: absolute;
+  inset: 0.68em auto auto 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--sun);
+  transform: rotate(45deg);
+  content: '';
+}
+
+.text > ol {
+  counter-reset: step;
+}
+
+.text > ol > li {
+  padding-inline-start: 52px;
+  counter-increment: step;
+}
+
+.text > ol > li::before {
+  position: absolute;
+  inset: 0.04em auto auto 0;
+  width: 36px;
+  color: var(--ink);
+  font: 900 34px/1.1 var(--display);
+  text-align: center;
+  content: counter(step);
+}
+
+/* The light of the lighthouse over the words: what has to be remembered */
+.text mark {
+  margin-inline: -0.06em;
+  padding: 0.07em 0.26em 0.1em;
+  color: var(--on-sun);
+  font-weight: 600;
+  background: var(--marker);
+  border-radius: 0.5em 0.18em 0.42em 0.22em / 0.26em 0.5em 0.3em 0.46em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.text mark strong {
+  color: inherit;
+}
+
+/* A brush under them */
+.text :global(.brush) {
+  padding-block-end: 0.2em;
+  font-style: normal;
+  font-weight: 600;
+  background: var(--brush-of-sun) 0 100% / 100% 0.36em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* And a pen round a number, which does not close the circle, as nobody does */
+.text :global(.circle) {
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.3em;
+  color: var(--ink);
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.text :global(.circle)::before {
+  position: absolute;
+  inset: -0.02em -0.5em -0.08em;
+  background: var(--sun);
+  mask: var(--round) 0 0 / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+/* Where the browser knows how, each stroke is made when it is reached */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .text :global(.brush) {
+      animation: brushed linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 42%;
+    }
+
+    .text > h2::after {
+      transform-origin: 0 50%;
+      animation: drawn linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 36%;
+    }
+  }
+}
+
+@keyframes brushed {
+  from {
+    background-size: 0 0.36em;
+  }
+}
+
+@keyframes drawn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Numbers that are worth seeing */
+.text :global(.figures) {
+  margin-block: 34px;
+  padding-block: 20px 22px;
+  border-block: 2px solid var(--line);
+}
+
+.text :global(.figures) ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 40%), 1fr));
+  gap: 22px 26px;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  list-style: none;
+}
+
+.text :global(.figures) strong {
+  display: block;
+  margin-block-end: 4px;
+  font: 900 clamp(31px, 3.4vw, 42px) / 1 var(--display);
+}
+
+/* Said by the way, on a piece of the same paper as the drawing */
+.text :global(.note) {
+  margin-block: 30px;
+  padding: 18px 22px;
+  font-size: 0.94em;
+  line-height: 1.6;
+  color: var(--text);
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 -1px / 22px 22px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px 0 / 22px 22px,
+    var(--paper);
+  border: 2px dashed var(--ink);
+  border-radius: 6px;
+}
+
+.text :global(.note) p {
+  margin: 0;
+}
+
+.text :global(.note) p + p {
+  margin-block-start: 12px;
+}
+
+/* The number of a note: small, apart from the word, and easy to press. What it says is read without going down */
+.text sup {
+  position: static;
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: 0.62em;
+}
+
+.text p,
+.text li,
+.text td {
+  position: relative;
+}
+
+/* Not a box of its own, which could be left alone at the beginning of the next line */
+.text sup a {
+  margin-inline-start: 0.4em;
+  padding: 0.22em 0.55em 0.26em;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  background: var(--chip);
+  border-radius: 0.6em;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.text sup a:is(:hover, :focus-visible, :target) {
+  color: var(--on-sun);
+  background: var(--sun);
+}
+
+@media (hover: hover) {
+  .text sup a:is(:hover, :focus-visible)::after {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 2;
+    width: fit-content;
+    max-width: 100%;
+    margin-block-start: 2.1em;
+    padding: 10px 14px 11px;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: start;
+    white-space: normal;
+    background: var(--paper-raised);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    content: attr(data-note) / '';
+    pointer-events: none;
+  }
+}
+
 .text :global(.footnotes) {
   color: var(--text-soft);
   font-size: 15.5px;
   line-height: 1.5;
+}
+
+.text :global(.footnotes) {
+  margin-block-start: 56px;
+  padding-block-start: 22px;
+  border-block-start: 2px solid var(--line);
+}
+
+.text :global(.footnotes) ol {
+  margin: 0;
+  padding-inline-start: 30px;
+}
+
+.text :global(.footnotes) li {
+  padding-inline-start: 6px;
+  scroll-margin-block: 30vh;
+}
+
+.text :global(.footnotes) li::marker {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.text :global(.footnotes) p {
+  margin-block-end: 9px;
+}
+
+/* The one that has been asked for */
+.text :global(.footnotes) li:target {
+  color: var(--text);
+  background: linear-gradient(90deg, var(--chip), transparent);
+  border-radius: 6px;
+}
+
+.text :global([data-footnote-backref]) {
+  margin-inline-start: 0.3em;
+  font-family: system-ui, sans-serif;
+  text-decoration: none;
 }
 
 .text :global(.footnotes) h2 {

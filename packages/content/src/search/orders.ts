@@ -9,6 +9,7 @@ import {
   placeIds,
 } from '@bpaz/contracts';
 
+import { findArticle } from '../articles/library.ts';
 import { festivalTexts } from '../festivals/index.ts';
 import { makingTexts } from '../making/index.ts';
 import { placeTexts } from '../places/index.ts';
@@ -153,34 +154,42 @@ export function orderIn(question: string): Action | null {
   return wholeMap.test(text) ? { type: 'open-page', page: 'world' } : null;
 }
 
-/** What Jen says while she does it. */
-export function answerToOrder(action: Action, locale: Locale): string {
+/** The name of what an action takes to. Null for the ones that are not somewhere: the theme, or a turn of the map. */
+export function whereItLeads(action: Action, locale: Locale): string | null {
   const { jen, navigation, world } = siteTexts[locale];
   switch (action.type) {
     case 'go-to-place':
-      return jen.going(placeTexts[locale][action.place].name);
+      return placeTexts[locale][action.place].name;
     case 'start-tour':
-      return jen.going(
-        action.stops.length === 0 ? visitTexts[locale].name : jen.tour.stops(action.stops.length),
-      );
+      return action.stops.length === 0
+        ? visitTexts[locale].name
+        : jen.tour.stops(action.stops.length);
     case 'show-festival':
-      return jen.going(festivalTexts[locale][action.festival].name);
+      return festivalTexts[locale][action.festival].name;
     case 'open-page':
-      if (action.page === 'world') return jen.going(world.title);
-      if (action.page === 'making') return jen.going(makingTexts[locale].title);
-      if (action.page === 'privacy') return jen.going(privacyTexts[locale].title);
-      return jen.going(navigation[action.page]);
-    case 'show-secret':
-      return jen.going(secretTexts[locale][action.secret].name);
-    case 'show-buoys':
-      return jen.going(world.buoys.title);
+      if (action.page === 'world') return world.title;
+      if (action.page === 'making') return makingTexts[locale].title;
+      if (action.page === 'privacy') return privacyTexts[locale].title;
+      return navigation[action.page];
     case 'open-article':
+      return findArticle(action.slug, locale, { drafts: true })?.title ?? null;
+    case 'show-secret':
+      return secretTexts[locale][action.secret].name;
+    case 'show-buoys':
+      return world.buoys.title;
     case 'move-map':
     case 'follow-tour':
     case 'celebrate':
     case 'set-language':
     case 'set-theme':
     case 'set-sky':
-      return jen.done;
+      return null;
   }
+}
+
+/** What Jen says while she does it. */
+export function answerToOrder(action: Action, locale: Locale): string {
+  const { jen } = siteTexts[locale];
+  const where = whereItLeads(action, locale);
+  return where === null ? jen.done : jen.going(where);
 }

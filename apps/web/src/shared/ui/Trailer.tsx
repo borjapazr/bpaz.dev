@@ -23,7 +23,12 @@ const film = {
  * The film of the site: a picture of it until somebody asks for it, because it weighs more than all the
  * rest together. Without JavaScript the picture leads to the file. A phone gets the one that is as tall as it.
  */
-export function Trailer() {
+export function Trailer({
+  isFirst = false,
+}: Readonly<{
+  /** It is what is seen when the page opens, so its picture does not wait for its turn. */
+  isFirst?: boolean;
+}>) {
   const locale = useLocale();
   const { trailer } = useSiteText();
   const [playing, play] = useState<'wide' | 'tall' | null>(null);
@@ -45,7 +50,14 @@ export function Trailer() {
               media="(width <= 760px) and (orientation: portrait)"
               srcSet="/trailer/poster-tall.avif"
             />
-            <img src="/trailer/poster.avif" alt="" width={1920} height={1080} loading="lazy" />
+            <img
+              src="/trailer/poster.avif"
+              alt=""
+              width={1920}
+              height={1080}
+              loading={isFirst ? 'eager' : 'lazy'}
+              fetchPriority={isFirst ? 'high' : 'auto'}
+            />
           </picture>
           <span className={styles['play']}>
             <svg viewBox="0 0 100 100" aria-hidden="true">

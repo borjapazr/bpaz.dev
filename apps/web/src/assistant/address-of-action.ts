@@ -80,6 +80,6 @@ export function addressOfAction(
   }
 }
 
-const isInTheWorld = (pathname: string) => pathname.split('/')[2] === 'world';
+export const isInTheWorld = (pathname: string) => pathname.split('/')[2] === 'world';
 
 const languageOfThePath = new RegExp(`^/(?:${locales.join('|')})(?=/|$)`);

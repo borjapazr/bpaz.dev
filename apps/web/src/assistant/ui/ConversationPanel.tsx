@@ -1,3 +1,4 @@
+import { whereItLeads } from '@bpaz/content';
 import type { Action, Citation } from '@bpaz/contracts';
 import { Link, useRouter } from '@tanstack/react-router';
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -176,7 +177,7 @@ interface SaidProps {
 
 function Said({ message, onLeave, onAct, onTold }: SaidProps) {
   const { jen } = useSiteText();
-  const { id, from, text, surface, isUnfinished = false } = message;
+  const { id, from, text, surface, offers = [], isUnfinished = false } = message;
   // His work and its place on the map may have the same name: two links that say the same are one
   const citations = (message.citations ?? []).filter(
     ({ title }, index, all) => all.findIndex((one) => one.title === title) === index,
@@ -198,6 +199,15 @@ function Said({ message, onLeave, onAct, onTold }: SaidProps) {
         <Telling text={text} onTold={told} />
       )}
       {surface && isTold ? <JenDrawing surface={surface} onAct={onAct} /> : null}
+      {offers.length > 0 && isTold ? (
+        <ul className={styles['offers']}>
+          {offers.map((action) => (
+            <li key={JSON.stringify(action)}>
+              <Offer action={action} onAct={onAct} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {citations.length > 0 && isTold ? (
         <ul className={styles['sources']} aria-label={jen.sources} data-brief={isBrief}>
           {citations.map((citation) => (
@@ -208,6 +218,25 @@ function Said({ message, onLeave, onAct, onTold }: SaidProps) {
         </ul>
       ) : null}
     </div>
+  );
+}
+
+/** Where she can take them. It says it when that is on the map, and not on a page. */
+function Offer({ action, onAct }: Readonly<{ action: Action; onAct: (action: Action) => void }>) {
+  const { jen, world } = useSiteText();
+  const locale = useLocale();
+  const isOnTheMap = action.type !== 'open-page' && action.type !== 'open-article';
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onAct(action);
+      }}
+    >
+      <strong>{whereItLeads(action, locale) ?? world.title}</strong>
+      {isOnTheMap ? <small>{jen.onTheMap}</small> : null}
+      <LineIcon name="arrow" />
+    </button>
   );
 }
 

@@ -15,6 +15,47 @@ permissions:
   contents: read
 
 jobs:
+  # Nobody waits for what cannot say anything new. It downloads nothing, and if it is not sure everything is tried
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read # How the pull request went
+      contents: read
+      pull-requests: read # What it changes
+    outputs:
+      site: ${{ steps.look.outputs.site }}
+    steps:
+      - name: Does the site change, and has nobody tried exactly this?
+        id: look
+        shell: bash
+        run: |
+          # What neither the site nor its journeys are made of
+          harmless='^((docs|art|tools|\.agents|\.claude|\.vscode)/|[^/]+\.md$|LICENSE$|\.mcp\.json$|skills-lock\.json$|lefthook\.yml$|\.github/(dependabot\.yml|workflows/(watch|release)\.yml)$)'
+          answer() { echo "$2"; echo "site=$1" >> "$GITHUB_OUTPUT"; echo "$2" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          tree() { gh api "repos/$GITHUB_REPOSITORY/git/commits/$1" --jq .tree.sha; }
+
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)') || files=unknown
+          else
+            # A pull request that is up to date leaves in main, file by file, what was tried in it
+            tried=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].head.sha // empty') || tried=
+            if [ -n "$tried" ] && [ "$(tree "$tried")" = "$(tree "$GITHUB_SHA")" ]; then
+              green=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$tried" --event pull_request --status success --json databaseId --jq length) || green=0
+              [ "$green" -gt 0 ] && answer false "The pull request tried exactly these files, in $tried"
+            fi
+            files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[] | .filename, (.previous_filename // empty)') || files=unknown
+            # It never tells more than these
+            [ "$(wc -l <<< "$files")" -ge 300 ] && files=unknown
+          fi
+          if grep -qvE "$harmless" <<< "${files:-unknown}"; then answer true 'The site changes: everything is tried'; fi
+          answer false 'Nothing that the site is made of changes: no browser is needed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.number }}
+          BEFORE: ${{ github.event.before }}
+
   check:
     name: Check
     runs-on: ubuntu-24.04
@@ -23,44 +64,72 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: $/.github/actions/setup
+      # What each check said of files that have not changed. A pull request reads what main left, and never the other way
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.sha }}
+          restore-keys: turbo-
       - run: pnpm check
         env:
           PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
 
   browser:
     name: Browser (${{ matrix.project }}, ${{ matrix.part }} of 2)
+    needs: plan
+    if: needs.plan.outputs.site == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
+    env:
+      BOX: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      PROJECT: ${{ matrix.project }}
+      PART: ${{ matrix.part }}
     strategy:
       fail-fast: false
       matrix:
         # What people have in their hands and on their tables. Each one also goes through the rough weather: slow and
         # broken networks, a weak computer, no graphics card, and one that takes it back
         project: [computer, phone, safari, iphone, tablet, firefox, chrome]
-        # Two machines for each one: without a graphics card a map is slow
         part: [1, 2]
         include:
           - { project: computer, engine: chromium }
           - { project: phone, engine: chromium }
-          - { project: safari, engine: webkit }
-          - { project: iphone, engine: webkit }
-          - { project: tablet, engine: webkit }
           - { project: firefox, engine: firefox }
+          - { project: safari, isBoxed: true }
+          - { project: iphone, isBoxed: true }
+          - { project: tablet, isBoxed: true }
           # `chrome` is the one of everybody, which is behind the one of the tests. It is already on the machine
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            apps
+            packages
+            tools
+      # Safari needs half a Linux that is not on this machine, and to install it takes from half a minute to ten. The image
+      # of Playwright has it. It comes while the rest is being prepared
+      - if: matrix.isBoxed
+        run: nohup docker pull --quiet "$BOX" > /dev/null 2>&1 &
       - uses: $/.github/actions/setup
+        with: { tools: node pnpm }
+      # What these need from Linux is already here
       - if: matrix.engine
-        run: pnpm exec playwright install --with-deps "$ENGINE"
+        run: pnpm exec playwright install "$ENGINE"
         env:
           ENGINE: ${{ matrix.engine }}
       - run: pnpm build
       # With a screen that nobody looks at: without one, Firefox says that this machine cannot draw in 3D
-      - run: xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
-        env:
-          PROJECT: ${{ matrix.project }}
-          PART: ${{ matrix.part }}
+      - if: ${{ !matrix.isBoxed }}
+        run: xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
+      - if: matrix.isBoxed
+        run: |
+          node=$(dirname "$(dirname "$(mise which node)")")
+          docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" --env CI --env GITHUB_ACTIONS --env HOME=/tmp \
+            --env "PATH=$node/bin:/usr/local/bin:/usr/bin:/bin" --volume "$node:$node:ro" \
+            --volume "$PWD:$PWD" --workdir "$PWD/apps/web" "$BOX" \
+            xvfb-run --auto-servernum node "$PWD/node_modules/@playwright/test/cli.js" test --project "$PROJECT" --shard "$PART/2"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -70,21 +139,17 @@ jobs:
 
   image:
     name: Image
+    needs: plan
+    if: needs.plan.outputs.site == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: $/.github/actions/setup
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: infra/Dockerfile
-          load: true
-          tags: bpaz
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        with: { tools: node pnpm }
+      # With the Docker of this machine and no cache: each one weighed 300 MB, and pushed out the ones that do help
+      - run: docker build --file infra/Dockerfile --tag bpaz .
       - name: It starts with no variables, and both the website and Jen answer
         run: |
           docker run --detach --name app --read-only --tmpfs /tmp --tmpfs /data:uid=65532 --cap-drop ALL --publish 3000:3000 bpaz
@@ -103,8 +168,8 @@ jobs:
           curl --fail --silent --show-error --output /dev/null http://localhost:3000/sitemap.xml
       - name: What is going to be deployed, in a browser
         run: |
-          pnpm exec playwright install --with-deps chromium
-          pnpm --filter @bpaz/web exec playwright test pages reading --project computer
+          pnpm exec playwright install chromium
+          xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test pages reading --project computer
         env:
           SITE: http://localhost:3000
       - name: It goes away when it is asked to
@@ -117,9 +182,10 @@ jobs:
   deliver:
     name: Deliver
     needs: [check, browser, image]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # The browsers may have been left out by the plan. What cannot be is that one of them has failed
+    if: ${{ !failure() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 15
     # The last one has to win: `edge` is always the newest
     concurrency: { group: deliver, cancel-in-progress: false }
     permissions:

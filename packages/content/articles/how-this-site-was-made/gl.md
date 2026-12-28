@@ -10,13 +10,13 @@ Eu quería un blog. Dos normais, cos seus artigos e o seu fondo branco.
 
 O primeiro bosquexo foi un faro que ía iluminando os textos na escuridade. Gustoume, e cometín o erro de preguntar que había arredor. Desa pregunta saíron un mar, unha costa, unha catedral, unha señora que vende grelos e, uns días máis tarde, un hórreo que se ergue e camiña.
 
-Esta é a historia de como se fixo, coas ferramentas, as contas e os fallos. Os fallos son o mellor.
+Esta é a historia de como se fixo, coas ferramentas, as contas e os fallos. :light[Os fallos son o mellor.]
 
 <figure><img src="/articles/how-this-site-was-made/home.avif" alt="O plano da portada, cun círculo de luz no que se ve o faro e a costa a toda cor" width="1400" height="875" loading="lazy" decoding="async"><figcaption>A portada. As liñas son o mapa debuxado e, onde cae a luz do faro, o mapa de verdade.</figcaption></figure>
 
 ## Dúas webs nunha
 
-A decisión que o ordenou todo chegou no sexto bosquexo: aquí hai **dúas webs**. Unha é normal, ábrese ao momento e lese ata sen JavaScript. A outra é o mapa, e só se descarga se entras. Mentres les isto non chegou ao teu aparello nin un triángulo de Galicia, e hai unha proba automática que o vixía.
+A decisión que o ordenou todo chegou no sexto bosquexo: aquí hai :brush[dúas webs]. Unha é normal, ábrese ao momento e lese ata sen JavaScript. A outra é o mapa, e só se descarga se entras. Mentres les isto non chegou ao teu aparello nin un triángulo de Galicia, e hai unha proba automática que o vixía.
 
 Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e o mar, o que escribo. Cada baliza que aboia a carón do faro é un artigo. Este tamén ten a súa.
 
@@ -24,7 +24,7 @@ Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e 
 
 Antes de escribir a primeira liña houbo dezanove versións de proba, feitas á présa e pensadas para tirar. Eu contaba o que quería, moitas veces de viva voz. **[Claude](https://claude.com/product/overview)** convertíao nunha páxina que se podía abrir e tocar. Eu mirábaa e dicía que estaba mal.
 
-Saíron 188 comentarios, cada un co seu número. Moitos son hoxe requisitos do proxecto.
+Saíron :circle[188] comentarios, cada un co seu número. Moitos son hoxe requisitos do proxecto.
 
 Daqueles días quedaron tres costumes:
 
@@ -36,7 +36,7 @@ Daqueles días quedaron tres costumes:
 
 O código escríbeo un axente, **[Claude Code](https://code.claude.com/docs/es/overview)**, e unha boa parte dos textos tamén nace aí e corríxese despois. A idea, as decisións e as teimas son miñas. Sería raro contar como se fixo isto e calar esa parte.
 
-Traballar así cambia de sitio o esforzo. Escribir código sae case de balde. O caro é saber que queres, explicalo sen deixar ocos e comprobar que che dan o que pediches. Aseméllase bastante a levar un equipo, coa diferenza de que este compañeiro empeza cada mañá sen lembrar nada.
+Traballar así cambia de sitio o esforzo. Escribir código sae case de balde. :light[O caro é saber que queres], explicalo sen deixar ocos e comprobar que che dan o que pediches. Aseméllase bastante a levar un equipo, coa diferenza de que este compañeiro empeza cada mañá sen lembrar nada.
 
 Por iso o repositorio está cheo de cousas que non son código:
 
@@ -46,6 +46,15 @@ Por iso o repositorio está cheo de cousas que non son código:
 - **Cambios pequenos.** Case cen, un detrás doutro, cada un coa súa explicación.
 
 E como quen escribe é unha máquina, vixíana outras. Hai máis de mil probas. Hai regras de formato, de tipos e de fronteiras entre módulos. Hai un garda que busca datos privados antes de cada cambio, porque o repositorio é público. Ao final, un navegador de verdade percorre a web coma se fose unha visita: en sete navegadores e aparellos distintos, e tamén con mala cobertura.
+
+:::figures
+
+- **19** bosquexos para tirar
+- **188** comentarios, cada un co seu número
+- **+1.000** probas automáticas
+- **7** navegadores e aparellos
+
+:::
 
 ## O repositorio por dentro
 
@@ -67,7 +76,7 @@ docs/           produto, deseño, arquitectura e leccións
 
 Os cartafoles chámanse como o que pode facer unha visita: `home`, `writing`, `world`, `assistant`. Todo o dunha cousa vive xunto, e ningunha pode importar outra. Se alguén salta o valado, a comprobación falla e non se discute máis.
 
-Hai unha idea que sostén o resto: **cada acción defínese unha soa vez**. Ir a un sitio, abrir un artigo ou poñer o mapa de noite é a mesma peza para un botón, para un enderezo, para a asistente e para o axente que teñas ti no teu navegador.
+Hai unha idea que sostén o resto: :light[cada acción defínese unha soa vez]. Ir a un sitio, abrir un artigo ou poñer o mapa de noite é a mesma peza para un botón, para un enderezo, para a asistente e para o axente que teñas ti no teu navegador.
 
 | Para que                | Con que                                                                                                                                                                                                                                 |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,7 +91,11 @@ Hai unha idea que sostén o resto: **cada acción defínese unha soa vez**. Ir a
 | Que todos teñan o mesmo | [mise](https://mise.jdx.dev) e [pnpm](https://pnpm.io/es)                                                                                                                                                                               |
 | Publicala               | [Docker](https://docs.docker.com), [Caddy](https://caddyserver.com/docs/), [GitHub Actions](https://docs.github.com/es/actions) e [semantic-release](https://semantic-release.org)                                                      |
 
-Dúas teimas que recomendo. Todas as ferramentas saen dun só ficheiro, así que un ordenador novo está listo cunha orde. E ningunha versión se instala ata que leva sete días publicada: en maio de 2026 alguén coou código malicioso en 42 paquetes de TanStack, e retiráronse en cuestión de horas. Chegar unha semana tarde, ás veces, é a mellor defensa.
+:::note
+
+**Dúas teimas que recomendo.** Todas as ferramentas saen dun só ficheiro, así que un ordenador novo está listo cunha orde. E ningunha versión se instala ata que leva sete días publicada: en maio de 2026 alguén coou código malicioso en 42 paquetes de TanStack, e retiráronse en cuestión de horas. Chegar unha semana tarde, ás veces, é a mellor defensa.
+
+:::
 
 ## Un país escrito en Python
 
@@ -90,7 +103,7 @@ A costa, os ríos, o relevo e as estradas saen de [OpenStreetMap](https://www.op
 
 Ninguén modelou nada co rato. Cada peza é un programa: o peirao, a cova, a catedral ou Copita, que é unha cadela. Escríbense en [Python](https://docs.python.org/es/3/) e [Blender](https://docs.blender.org/api/current/) constrúeas, así que [Git](https://git-scm.com/doc) ensina que cambiou nunha pedra igual que o ensina nunha función.
 
-Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a 4,2 ao refacelo con esa idea.
+Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: :light[facer antes, e unha soa vez, o que non depende de quen mira]. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a :circle[4,2] ao refacelo con esa idea.
 
 <figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago de noite, coa catedral iluminada, a praza e un edificio con letras verdes" width="1400" height="788" loading="lazy" decoding="async"><figcaption>De noite, cada farol e cada ventá alumean o que teñen diante. Calcúlase unha vez e cabe nunha imaxe de 15 KB.</figcaption></figure>
 
@@ -100,7 +113,7 @@ O plano da portada sae do mesmo sitio. Son miles de trazos sacados das arestas d
 
 As pegas gardan o que brilla. Jen garda o que escribín, e pódesllo preguntar.
 
-Por dentro é unha axente feita con [Mastra](https://mastra.ai/docs). Ten unha norma que non se lle pide por favor, porque un modelo pode non facer caso: se non nomea unha fonte que de verdade lle desen, o código non deixa saír a súa resposta. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de toda a vida.
+Por dentro é unha axente feita con [Mastra](https://mastra.ai/docs). Ten unha norma que non se lle pide por favor, porque un modelo pode non facer caso: se non nomea unha fonte que de verdade lle desen, :brush[o código non deixa saír a súa resposta]. E se non hai modelo, ou se acaba o orzamento do día, segue atopando cousas cun buscador dos de toda a vida.
 
 Tamén ten mans. Dislle «lévame a Santiago e ponlle a noite» e move o mapa. Pídeslle unha pista e ensínache onde mirar.
 
@@ -136,7 +149,7 @@ Unha selección. O caderno enteiro está no repositorio.
 - **O servidor non usaba as páxinas que tiña preparadas.** Eran setenta e cinco, feitas con todo o coidado. Volvíaas debuxar en cada visita, e desde fóra parecía que todo ía ben.
 - **Copita correu un día enteiro coas patas descolocadas.** Ía demasiado á présa para que alguén o notase.
 - **O Nautilus non saía case nunca.** Compartía ruta cun pesqueiro, e unha simulación dixo que atopaba oco o 4 % do tempo.
-- **Unha proba non probaba nada.** Vixiaba as fronteiras entre módulos e saía sempre en verde, porque o que buscaba non existía. Desde entón, cada vixiante novo ten que morder unha vez antes de que alguén se fíe del.
+- **Unha proba non probaba nada.** Vixiaba as fronteiras entre módulos e saía sempre en verde, porque o que buscaba non existía. Desde entón, :brush[cada vixiante novo ten que morder unha vez] antes de que alguén se fíe del.
 - **Un coche aparcou debaixo dunha vaca.** Os coches freaban diante do rabaño, pero só coñecían a do medio. Viuse no tráiler, e agora coñecen as tres.
 - **Co navegador máis novo, a web saía en branco.** Pediámoslle algo que os papeis dicían que tiña, e non o tiña. As probas usaban outra versión. Agora tamén pasan polo navegador que ten todo o mundo.
 
@@ -150,4 +163,4 @@ Unha selección. O caderno enteiro está no repositorio.
 
 **O que non está escrito pérdese.** Un axente empeza cada día de cero e só sabe o que o repositorio lle conta. Coas persoas pasa algo parecido, só que se nota máis tarde.
 
-O código está en [GitHub](https://github.com/borjapazr/bpaz.dev), coas súas decisións e os seus erros. E a señora dos grelos, no [mapa](/gl/world). Son dous euros.
+O código está en [GitHub](https://github.com/borjapazr/bpaz.dev), coas súas decisións e os seus erros. E a señora dos grelos, no [mapa](/gl/world). Son :circle[dous euros].
