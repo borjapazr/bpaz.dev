@@ -277,6 +277,8 @@ export interface SiteText {
     readonly keepsNothing: string;
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
+  /** Something has failed, and it is ours. */
+  readonly mishap: { readonly title: string; readonly text: string; readonly again: string };
   readonly footer: {
     readonly find: string;
     readonly feed: string;

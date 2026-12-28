@@ -45,7 +45,7 @@ Por iso o repositorio está cheo de cousas que non son código:
 - **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Pasa das douscentas, e é do primeiro que le o axente ao chegar.
 - **Cambios pequenos.** Case cen, un detrás doutro, cada un coa súa explicación.
 
-E como quen escribe é unha máquina, vixíana outras. Hai máis de mil probas. Hai regras de formato, de tipos e de fronteiras entre módulos. Hai un garda que busca datos privados antes de cada cambio, porque o repositorio é público. Ao final, un navegador de verdade percorre a web coma se fose unha visita: en ordenador, en móbil e co motor de Safari.
+E como quen escribe é unha máquina, vixíana outras. Hai máis de mil probas. Hai regras de formato, de tipos e de fronteiras entre módulos. Hai un garda que busca datos privados antes de cada cambio, porque o repositorio é público. Ao final, un navegador de verdade percorre a web coma se fose unha visita: en sete navegadores e aparellos distintos, e tamén con mala cobertura.
 
 ## O repositorio por dentro
 
@@ -138,6 +138,7 @@ Unha selección. O caderno enteiro está no repositorio.
 - **O Nautilus non saía case nunca.** Compartía ruta cun pesqueiro, e unha simulación dixo que atopaba oco o 4 % do tempo.
 - **Unha proba non probaba nada.** Vixiaba as fronteiras entre módulos e saía sempre en verde, porque o que buscaba non existía. Desde entón, cada vixiante novo ten que morder unha vez antes de que alguén se fíe del.
 - **Un coche aparcou debaixo dunha vaca.** Os coches freaban diante do rabaño, pero só coñecían a do medio. Viuse no tráiler, e agora coñecen as tres.
+- **Co navegador máis novo, a web saía en branco.** Pediámoslle algo que os papeis dicían que tiña, e non o tiña. As probas usaban outra versión. Agora tamén pasan polo navegador que ten todo o mundo.
 
 <figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="Un polbo xigante vermello sae do mar diante do faro" width="1400" height="788" loading="lazy" decoding="async"><figcaption>Un dos segredos do mapa. Se o mar ferve diante do faro, non é a auga.</figcaption></figure>
 

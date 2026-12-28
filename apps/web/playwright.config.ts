@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4173;
-const baseURL = `http://localhost:${port}`;
+/** Another one that is already running: the image that is going to be deployed, or the site on the air. */
+const site = process.env['SITE'];
+const baseURL = site ?? `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -12,7 +14,8 @@ export default defineConfig({
   workers: process.env['CI'] ? 1 : 2,
   // And each drawing of the map takes seconds there: a turn of the camera is some of them
   expect: { timeout: process.env['CI'] ? 15_000 : 5000 },
-  reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // The list too: while a job is running, it is the only way to know which journey is taking its time
+  reporter: process.env['CI'] ? [['list'], ['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
     trace: 'retain-on-failure',
@@ -26,11 +29,24 @@ export default defineConfig({
     { name: 'computer', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'safari', use: { ...devices['Desktop Safari'] } },
+    // Most visitors come with one of these in their hand
+    { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    { name: 'tablet', use: { ...devices['iPad (gen 7) landscape'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    // The one that people have, and not the one of the tests: it is some versions behind
+    {
+      name: 'chrome',
+      use: { ...devices['Desktop Chrome'], channel: process.env['CHROME'] ?? 'chrome' },
+    },
   ],
-  webServer: {
-    command: 'node .output/server/index.mjs',
-    env: { PORT: String(port) },
-    port,
-    reuseExistingServer: false,
-  },
+  ...(site
+    ? {}
+    : {
+        webServer: {
+          command: 'node .output/server/index.mjs',
+          env: { PORT: String(port) },
+          port,
+          reuseExistingServer: false,
+        },
+      }),
 });

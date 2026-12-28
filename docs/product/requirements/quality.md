@@ -21,25 +21,28 @@ Budgets in [Performance and loading](../../architecture/performance.md).
 
 ## Devices and accessibility
 
-| Id     | Requirement                                        | Accepted when              | Priority | From | Sketch      |
-| ------ | -------------------------------------------------- | -------------------------- | -------- | ---- | ----------- |
-| DEV-01 | Works from 360 px phones to 2560 px screens        | Nine sizes pass            | Must     | [B]  | ✓ simulated |
-| DEV-02 | Tested on a real iPhone, a real Android and Safari |                            | Must     | [P]  | –           |
-| A11-01 | Keyboard and screen reader reach everything        | WCAG 2.2 AA on the website | Must     | [P]  | ~           |
-| A11-02 | Reduced motion: no entrance, no camera flights     |                            | Must     | [P]  | ✓           |
-| A11-03 | Everything in the world also exists on the website |                            | Must     | [P]  | ~           |
+| Id     | Requirement                                                                                                             | Accepted when                                        | Priority | From | Sketch      |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | -------- | ---- | ----------- |
+| DEV-01 | Works from 360 px phones to 2560 px screens                                                                             | Nine sizes pass                                      | Must     | [B]  | ✓ simulated |
+| DEV-02 | Tested on a real iPhone, a real Android and Safari                                                                      |                                                      | Must     | [P]  | –           |
+| DEV-03 | Seven browsers and devices, with slow and broken networks, a weak computer, no graphics card and one that takes it back | All of them in CI, before anything gets to `main`    | Must     | [B]  | –           |
+| DEV-04 | Something new of a browser never breaks the page, and an error that nobody expected has its own page, with a way out    | A journey with half of WebMCP, and one with an error | Must     | [B]  | –           |
+| A11-01 | Keyboard and screen reader reach everything                                                                             | WCAG 2.2 AA on the website                           | Must     | [P]  | ~           |
+| A11-02 | Reduced motion: no entrance, no camera flights                                                                          |                                                      | Must     | [P]  | ✓           |
+| A11-03 | Everything in the world also exists on the website                                                                      |                                                      | Must     | [P]  | ~           |
 
 ## Privacy, security and operations
 
-| Id     | Requirement                                                       | Accepted when                                                             | Priority | From | Sketch |
-| ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ---- | ------ |
-| SEC-01 | No private address appears in code, content, metadata or commits  | CI fails if it does                                                       | Must     | [B]  | ✓      |
-| SEC-02 | People who are not public appear only with their written consent  | Written OK before publishing                                              | Must     | [B]  | –      |
-| SEC-03 | Jen reads public content only, and cannot write or browse outside |                                                                           | Must     | [B]  | –      |
-| SEC-04 | No analytics cookies. Privacy page in three languages             | Visits are counted by Cloudflare, with no cookies                         | Must     | [P]  | –      |
-| OPS-01 | Hetzner VPS, Caddy and Cloudflare                                 | Deploys from GitHub Actions, rollback in one command                      | Must     | [B]  | –      |
-| OPS-02 | Daily backup of the database, restore tested                      |                                                                           | Must     | [P]  | –      |
-| OPS-03 | Nobody writes a version by hand                                   | One command chooses the number, tells what is new and publishes the image | Must     | [B]  | –      |
+| Id     | Requirement                                                                              | Accepted when                                                             | Priority | From | Sketch |
+| ------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------- | ---- | ------ |
+| SEC-01 | No private address appears in code, content, metadata or commits                         | CI fails if it does                                                       | Must     | [B]  | ✓      |
+| SEC-02 | People who are not public appear only with their written consent                         | Written OK before publishing                                              | Must     | [B]  | –      |
+| SEC-03 | Jen reads public content only, and cannot write or browse outside                        |                                                                           | Must     | [B]  | –      |
+| SEC-04 | No analytics cookies. Privacy page in three languages                                    | Visits are counted by Cloudflare, with no cookies                         | Must     | [P]  | –      |
+| OPS-01 | Hetzner VPS, Caddy and Cloudflare                                                        | Deploys from GitHub Actions, rollback in one command                      | Must     | [B]  | –      |
+| OPS-02 | Daily backup of the database, restore tested                                             |                                                                           | Must     | [P]  | –      |
+| OPS-03 | Nobody writes a version by hand                                                          | One command chooses the number, tells what is new and publishes the image | Must     | [B]  | –      |
+| OPS-04 | What gets to `main` is delivered in the registry, and what is released is what was tried | The image of a version is the one of its commit                           | Must     | [B]  | –      |
 
 ## Project
 

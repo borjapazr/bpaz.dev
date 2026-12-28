@@ -45,7 +45,7 @@ Por eso el repositorio está lleno de cosas que no son código:
 - **Un cuaderno de lecciones.** Cada error que enseña algo se apunta en el mismo cambio que lo arregla. Pasa de las doscientas, y es de lo primero que lee el agente al llegar.
 - **Cambios pequeños.** Casi cien, uno detrás de otro, cada uno con su explicación.
 
-Y como quien escribe es una máquina, la vigilan otras. Hay más de mil pruebas. Hay reglas de formato, de tipos y de fronteras entre módulos. Hay un guardia que busca datos privados antes de cada cambio, porque el repositorio es público. Al final, un navegador de verdad recorre la web como si fuera una visita: en ordenador, en móvil y con el motor de Safari.
+Y como quien escribe es una máquina, la vigilan otras. Hay más de mil pruebas. Hay reglas de formato, de tipos y de fronteras entre módulos. Hay un guardia que busca datos privados antes de cada cambio, porque el repositorio es público. Al final, un navegador de verdad recorre la web como si fuera una visita: en siete navegadores y aparatos distintos, y también con mala cobertura.
 
 ## El repositorio por dentro
 
@@ -138,6 +138,7 @@ Una selección. El cuaderno entero está en el repositorio.
 - **El Nautilus no salía casi nunca.** Compartía ruta con un pesquero, y una simulación dijo que encontraba hueco el 4 % del tiempo.
 - **Una prueba no probaba nada.** Vigilaba las fronteras entre módulos y salía siempre en verde, porque lo que buscaba no existía. Desde entonces, cada vigilante nuevo tiene que morder una vez antes de que alguien se fíe de él.
 - **Un coche aparcó debajo de una vaca.** Los coches frenaban ante el rebaño, pero solo conocían a la del medio. Se vio en el tráiler, y ahora conocen a las tres.
+- **Con el navegador más nuevo, la web salía en blanco.** Le pedíamos algo que los papeles decían que tenía, y no lo tenía. Las pruebas usaban otra versión. Ahora también pasan por el navegador que tiene todo el mundo.
 
 <figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="Un pulpo gigante rojo sale del mar delante del faro" width="1400" height="788" loading="lazy" decoding="async"><figcaption>Uno de los secretos del mapa. Si el mar hierve delante del faro, no es el agua.</figcaption></figure>
 

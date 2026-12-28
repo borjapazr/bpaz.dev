@@ -1,8 +1,8 @@
 name: Release
 
 # A new version, when somebody asks for it: `pnpm release`, or the button of this page. semantic-release reads the
-# commits, chooses the number, writes what is new and leaves the tag. Then the image goes to the registry of GitHub.
-# It does not deploy anything
+# commits, chooses the number, writes what is new and leaves the tag. The image is the one that CI made of that commit
+# and tried in a browser: it only gets its name. It does not deploy anything
 on:
   workflow_dispatch:
 
@@ -53,38 +53,24 @@ jobs:
     needs: version
     if: needs.version.outputs.tag != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 10
     permissions:
-      contents: read
       packages: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ needs.version.outputs.tag }}
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        id: names
-        with:
-          images: ghcr.io/${{ github.repository }}
-          # 1.2.3, 1.2 and latest
-          tags: |
-            type=semver,pattern={{version}},value=${{ needs.version.outputs.tag }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ needs.version.outputs.tag }}
-      # No cache: what is published is made from the start, and nobody can have left something in it
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: infra/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.names.outputs.tags }}
-          labels: ${{ steps.names.outputs.labels }}
-          provenance: mode=max
-          sbom: true
+      - name: The one that was tried is now 1.2.3, 1.2 and latest
+        run: |
+          version=${TAG#v}
+          docker buildx imagetools create \
+            --tag "$IMAGE:$version" --tag "$IMAGE:${version%.*}" --tag "$IMAGE:latest" \
+            --annotation "index:org.opencontainers.image.version=$version" \
+            "$IMAGE:sha-$GITHUB_SHA"
+          docker buildx imagetools inspect "$IMAGE:$version"
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          TAG: ${{ needs.version.outputs.tag }}

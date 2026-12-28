@@ -235,10 +235,11 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   await page.goto('/es/world?secret=letters&moment=midday&weather=clear');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   await expect(page.getByText('Cuaderno de secretos')).toHaveCount(0);
-  // The J, in the middle of what is seen
+  // The J, in the middle of what is seen. Where that is depends on the shape of the screen, and not on
+  // the finger: a tablet lying down is seen as a computer
   const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
-  if (isMobile) await page.touchscreen.tap(width * 0.47, height * 0.3);
-  else await page.mouse.click(width * 0.355, height * 0.44);
+  const [x, y] = height > width ? [width * 0.47, height * 0.3] : [width * 0.355, height * 0.44];
+  await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
   await page.getByText('Cuaderno de secretos').click();

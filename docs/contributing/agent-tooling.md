@@ -47,17 +47,21 @@ Some propose sending a report to their authors. **Not from here:** nothing about
 
 In [`.mcp.json`](../../.mcp.json). The ones from npm are pinned in the lockfile, all of them start inside mise, and each agent asks for permission the first time.
 
-| Server              | For                                                                |
-| ------------------- | ------------------------------------------------------------------ |
-| **Blender**         | Modelling and rendering the world. Official, by Blender Lab        |
-| **Chrome DevTools** | Recording frames, memory and network of a real page                |
-| **Mastra**          | Its documentation, for the exact version, and its migration guides |
+| Server              | For                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Blender**         | Modelling and rendering the world. Official, by Blender Lab                                                     |
+| **Chrome DevTools** | Recording frames, memory and network of a real page, and using its WebMCP tools as the agent of a visitor would |
+| **Mastra**          | Its documentation, for the exact version, and its migration guides                                              |
 
 `pnpm agents:check` starts the three of them and asks for their tools. TanStack has one too, but it needs an account and its skills already come with the packages.
 
+### Chrome DevTools
+
+It opens Chrome with WebMCP on: `list_webmcp_tools` and `execute_webmcp_tool` use the site as an agent would. After touching `apps/web/src/assistant/webmcp`, use them all, on a page and on the map.
+
 ### Blender
 
-Two halves. The server is in `.mcp.json`. The add-on goes inside Blender, once: _Preferences → Get Extensions_, with the repository of [Blender Lab](https://www.blender.org/lab/mcp-server/).
+Two halves. The server is in `.mcp.json`, and it looks for its packages in the public index, whatever the computer says: the one of a company may not let it in. The add-on goes inside Blender, once: _Preferences → Get Extensions_, with the repository of [Blender Lab](https://www.blender.org/lab/mcp-server/).
 
 - **To explore**, with the window open: the server looks at the scene and changes it.
 - **To produce**, always by script, so that it can be repeated: see [Blender](../design/blender.md).

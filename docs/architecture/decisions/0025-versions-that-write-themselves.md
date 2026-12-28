@@ -8,7 +8,7 @@ A version was a tag that somebody wrote by hand: the number, from memory, and no
 
 ## Decision
 
-[semantic-release](https://semantic-release.org) reads the commits since the last version, chooses the number, writes what is new and leaves the tag and its page on GitHub. The same workflow then builds the image from that tag.
+[semantic-release](https://semantic-release.org) reads the commits since the last version, chooses the number, writes what is new and leaves the tag and its page on GitHub. The same workflow then gives its name to the image: the one that CI left in the registry when that commit got to `main`, and that a browser has gone through. It is not built again.
 
 **It starts when somebody asks**, with `pnpm release` or a button, and not with each change in `main`. Publishing is the word of Borja.
 
@@ -16,6 +16,7 @@ A version was a tag that somebody wrote by hand: the number, from memory, and no
 
 - The number says something: a `feat` cannot go out as a correction by mistake
 - **The title of a pull request is what people will read**, because it is what is left in `main`
+- What gets to `main` is delivered, as `edge` and with the name of its commit. It is not a version, and nobody deploys it alone
 - Nothing is committed when a version is made: the `version` of `package.json` stays at `0.0.0`, and the truth is the tag
 - A change of only documents or tests is not a version, and the workflow says so
 - It brings some two hundred packages, only to whoever works on the site. The image does not have them

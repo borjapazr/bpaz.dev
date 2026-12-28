@@ -77,7 +77,7 @@ export const spreadingColour = `
   float edgeOfLight(vec2 place) {
     float away = distance(place, lighthouse);
     float width = 5.0 + lightReach * 0.12;
-    return lightReach > 0.0 ? exp(-pow((away - lightReach * 0.86) / width, 2.0)) : 0.0;
+    return lightReach > 0.0 ? exp(-pow(abs((away - lightReach * 0.86) / width), 2.0)) : 0.0;
   }
   vec4 spread(vec3 colour, vec3 place) {
     vec2 spot = (place.xz - timeArea.xy) / timeArea.zw;
@@ -145,6 +145,6 @@ export const comesDown: Extension = {
   fragmentEnd: `if (revealClock < 90.0 && lightReach > 0.0) {
     float away = distance(landingPlace, lighthouse);
     float width = 5.0 + lightReach * 0.12;
-    gl_FragColor.rgb += vec3(1.0, 0.84, 0.5) * exp(-pow((away - lightReach * 0.86) / width, 2.0)) * 0.16;
+    gl_FragColor.rgb += vec3(1.0, 0.84, 0.5) * exp(-pow(abs((away - lightReach * 0.86) / width), 2.0)) * 0.16;
   }`,
 };

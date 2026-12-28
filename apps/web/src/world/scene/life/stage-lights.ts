@@ -51,6 +51,10 @@ export function createStageLights(isPlaying: () => boolean, eye: () => Vector3):
     count,
   );
   cones.frustumCulled = false;
+  // They have a colour from the beginning: their shader is made before they are lit, and it asks for one
+  for (let index = 0; index < count; index++) {
+    cones.setColorAt(index, colours[index % colours.length] ?? new Color());
+  }
   const floor = [0, 1, 2].map((index) => {
     const spot = createSpot(4.6, true);
     const at = onStage((index - 1) * 2.4, 0.03, -0.3);

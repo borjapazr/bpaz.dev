@@ -9,7 +9,7 @@ Cloudflare ── Caddy ── app:3000 ─┬─ the website   pages, drawing a
 
 **One image has everything**: `ghcr.io/borjapazr/bpaz.dev`. It opens one port, is told what it needs with variables and works with none of them. It carries Node.js and three folders: no shell, no package manager and no `node_modules`. Why one: [0024](../architecture/decisions/0024-one-image-with-everything.md).
 
-What is needed for it is in [`infra/`](../../infra): `Dockerfile`, `start.mjs`, `compose.yaml` and `Caddyfile`. CI builds it on every pull request, starts it without permission to write or to do anything special, and asks the website and Jen for something.
+What is needed for it is in [`infra/`](../../infra): `Dockerfile`, `start.mjs`, `compose.yaml` and `Caddyfile`. CI builds it on every pull request, starts it without permission to write or to do anything special, asks the website and Jen for something, and goes through its pages with a browser.
 
 ## The variables
 
@@ -38,6 +38,16 @@ There is one volume, `/data`, with the counters of the day. It can be lost. Ever
 - [ ] In Cloudflare: **Web Analytics** for `bpaz.dev`, with [its settings](#cloudflare)
 - [ ] A key for Jen with a monthly limit, if she is going to talk
 
+## What is in the registry
+
+| Name                     | What it is                                                   | Who puts it there                  |
+| ------------------------ | ------------------------------------------------------------ | ---------------------------------- |
+| `edge`                   | The last thing in `main` that has passed every check         | CI, by itself, with each change    |
+| `sha-<commit>`           | The same, of one commit in particular                        | CI, by itself                      |
+| `1.0.0`, `1.0`, `latest` | A version. **It is the image that was tried, with its name** | `pnpm release`, when Borja says so |
+
+They are for Intel and ARM, with the list of what is inside and where it was made. The first time that something arrives, the package is private: it is made public in its settings on GitHub, or the server says who it is with `docker login ghcr.io`. None of this deploys anything.
+
 ## A new version
 
 ```sh
@@ -57,9 +67,9 @@ Nobody chooses the number. [semantic-release](https://semantic-release.org) read
 The first one is 1.0.0. `pnpm release` starts [`release.yml`](../../.github/workflows/release.yml), and the **Run workflow** button of [its page](https://github.com/borjapazr/bpaz.dev/actions/workflows/release.yml) does the same. It works only on `main` and only if CI has passed there. It leaves:
 
 1. The tag and [a page with what is new](https://github.com/borjapazr/bpaz.dev/releases).
-2. The image for Intel and ARM in the registry of GitHub, as `1.0.0`, `1.0` and `latest`, with the list of what is inside and where it was made.
+2. The image that CI made of that commit, now also called `1.0.0`, `1.0` and `latest`. Nothing is built again: what goes out is what was tried.
 
-It deploys nothing: that is the next step, and somebody does it. If the image fails, **Re-run failed jobs** makes it again from the same tag. The first time, the package is private: it is made public in its settings on GitHub, or the server says who it is with `docker login ghcr.io`. Why this tool: [0025](../architecture/decisions/0025-versions-that-write-themselves.md).
+It deploys nothing: that is the next step, and somebody does it. If its last step fails, **Re-run failed jobs** does it again from the same tag. Why this tool: [0025](../architecture/decisions/0025-versions-that-write-themselves.md).
 
 Both use `gh`, the program of GitHub, with its session open. `release:next` is for `main`, up to date.
 
@@ -134,7 +144,7 @@ curl -sI https://bpaz.dev/es | head -20    # the security headers
 curl -sI https://bpaz.dev/sitemap.xml      # 200, and application/xml
 ```
 
-And open it on a phone.
+And open it on a phone. Then, in _Settings → Secrets and variables → Actions → Variables_ of the repository, `SITE` with `https://bpaz.dev`: [every Monday](../architecture/testing.md#every-monday) a browser will go through it.
 
 ## So that it is found
 

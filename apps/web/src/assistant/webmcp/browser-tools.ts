@@ -210,7 +210,7 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       title: 'Go to a place',
       description:
         'Flies over the miniature Galicia in 3D to one of its places, and shows its card. Use it when the user wants to see where something happened, or names a place of the map.',
-      input: z.object({ place: placeIdSchema }),
+      input: z.object({ place: placeIdSchema.describe('One of the places of the map') }),
       output: doneSchema,
       run: async ({ place }) => {
         await site().act({ type: 'go-to-place', place });
@@ -240,7 +240,7 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       title: 'Follow the tour',
       description:
         'Goes on to the next stop of the tour that the user is on, back to the one before, or out of it. Use it when they say "next", "again" or "that is enough".',
-      input: z.object({ step: tourStepSchema }),
+      input: z.object({ step: tourStepSchema.describe('Which way to go from this stop') }),
       output: doneSchema,
       run: async ({ step }) => {
         const before = here();
@@ -255,7 +255,7 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       title: 'Move the map',
       description:
         'Moves the camera over the 3D map: nearer, farther, round, from above or back to the whole country. Use it when the user wants to see the same thing in another way. To go to a place, go_to_place is better.',
-      input: z.object({ how: mapMoveSchema }),
+      input: z.object({ how: mapMoveSchema.describe('What the camera does') }),
       output: z.object({ moved: mapMoveSchema }),
       run: async ({ how }) => {
         await site().act({ type: 'move-map', how });
@@ -268,7 +268,9 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       description:
         'Shows something that is not a place: a festival of the year as it looks on its day, something that the map hides, all the articles as buoys in the sea, or fireworks. Use it when the user asks for one of them. A secret is more fun if they find it, so offer a hint first.',
       input: z.object({
-        what: z.enum(['festival', 'secret', 'articles', 'fireworks']),
+        what: z
+          .enum(['festival', 'secret', 'articles', 'fireworks'])
+          .describe('A festival or a secret also needs its name'),
         festival: festivalIdSchema.optional().describe('Only with festival'),
         secret: secretIdSchema.optional().describe('Only with secret'),
       }),
@@ -292,7 +294,10 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       description:
         'Changes between day and night, the hour and the weather of the 3D map, or the language of the site. Use it when the user finds it too bright or too dark, wants to see a sunset or a storm, or prefers to read in another language.',
       input: z.object({
-        theme: z.enum(['light', 'dark']).optional(),
+        theme: z
+          .enum(['light', 'dark'])
+          .optional()
+          .describe('Of the pages. On the map, day or night'),
         language: localeSchema.optional().describe('Spanish, Galician or English'),
         moment: momentSchema.optional().describe('Of the day, on the map'),
         weather: weatherIdSchema.optional().describe('Over the map'),
@@ -313,7 +318,13 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       title: 'Ask Jen',
       description:
         'Asks Jen, the magpie who lives here and has read everything, in a conversation that the user sees. Use it when they want to talk to her. To look something up, searching is faster.',
-      input: z.object({ question: z.string().min(2).max(maximumQuestionLength) }),
+      input: z.object({
+        question: z
+          .string()
+          .min(2)
+          .max(maximumQuestionLength)
+          .describe('As the user would say it, in their language'),
+      }),
       output: z.object({ answer: z.string(), sources: z.array(sourceSchema) }),
       run: async ({ question }) => {
         const answer = await site().ask(question);

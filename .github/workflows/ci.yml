@@ -28,41 +28,54 @@ jobs:
           PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
 
   browser:
-    name: Browser (${{ matrix.project }})
+    name: Browser (${{ matrix.project }}, ${{ matrix.part }} of 2)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
+        # What people have in their hands and on their tables. Each one also goes through the rough weather: slow and
+        # broken networks, a weak computer, no graphics card, and one that takes it back
+        project: [computer, phone, safari, iphone, tablet, firefox, chrome]
+        # Two machines for each one: without a graphics card a map is slow
+        part: [1, 2]
         include:
           - { project: computer, engine: chromium }
           - { project: phone, engine: chromium }
           - { project: safari, engine: webkit }
+          - { project: iphone, engine: webkit }
+          - { project: tablet, engine: webkit }
+          - { project: firefox, engine: firefox }
+          # `chrome` is the one of everybody, which is behind the one of the tests. It is already on the machine
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: $/.github/actions/setup
-      - run: pnpm exec playwright install --with-deps "$ENGINE"
+      - if: matrix.engine
+        run: pnpm exec playwright install --with-deps "$ENGINE"
         env:
           ENGINE: ${{ matrix.engine }}
       - run: pnpm build
-      - run: pnpm --filter @bpaz/web exec playwright test --project "$PROJECT"
+      # With a screen that nobody looks at: without one, Firefox says that this machine cannot draw in 3D
+      - run: xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
         env:
           PROJECT: ${{ matrix.project }}
+          PART: ${{ matrix.part }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: report-${{ matrix.project }}
+          name: report-${{ matrix.project }}-${{ matrix.part }}
           path: apps/web/playwright-report
           retention-days: 7
 
   image:
     name: Image
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      - uses: $/.github/actions/setup
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -88,5 +101,50 @@ jobs:
           # The recordings of the map are inside, and nothing of who prepares them is
           [[ $(curl --fail --silent --show-error http://localhost:3000/sounds/list.json) == *mp3* ]]
           curl --fail --silent --show-error --output /dev/null http://localhost:3000/sitemap.xml
+      - name: What is going to be deployed, in a browser
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm --filter @bpaz/web exec playwright test pages reading --project computer
+        env:
+          SITE: http://localhost:3000
+      - name: It goes away when it is asked to
+        run: |
           docker stop app
           [ "$(docker inspect --format '{{.State.ExitCode}}' app)" = 0 ]
+
+  # Continuous delivery: everything that gets to main, and has passed all of the above, is left in the registry. It is
+  # not a version and nobody deploys it, but it could be: `VERSION=edge`, or the one of a commit
+  deliver:
+    name: Deliver
+    needs: [check, browser, image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    # The last one has to win: `edge` is always the newest
+    concurrency: { group: deliver, cancel-in-progress: false }
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # No cache: what is published is made from the start, and nobody can have left something in it
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:edge
+            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          provenance: mode=max
+          sbom: true

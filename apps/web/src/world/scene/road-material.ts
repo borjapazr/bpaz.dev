@@ -107,7 +107,7 @@ const paint = `{
       alpha = kind > 1.5 ? 0.0 : 1.0 - smoothstep(0.55, 1.05, lost);
     }
   } else if (kind < 3.5) {
-    float wheels = exp(-pow((side - 0.24) * 7.5, 2.0));
+    float wheels = exp(-pow(abs((side - 0.24) * 7.5), 2.0));
     colour = mix(vec3(0.37, 0.29, 0.185), vec3(0.52, 0.42, 0.28), fine * 0.8 + broad * 0.3);
     colour = mix(colour, vec3(0.29, 0.225, 0.145), wheels * 0.55);
     if (side > halfWidth * (0.72 + broad * 0.5 + (fine - 0.5) * 0.4)) discard;
@@ -119,7 +119,7 @@ const paint = `{
       * (1.0 - joints(vec2(fract(column), fract(along / 0.34)), 0.11) * 0.42);
     if (side > halfWidth * (0.9 + (tone - 0.5) * 0.2)) discard;
   } else if (kind < 5.5) {
-    colour = asphalt * (1.0 + 0.1 * exp(-pow((length(road.xy) - halfWidth) * 7.0, 2.0)));
+    colour = asphalt * (1.0 + 0.1 * exp(-pow(abs((length(road.xy) - halfWidth) * 7.0), 2.0)));
   } else if (kind < 6.5) {
     colour = white;
     alpha = 0.92 - 0.25 * smoothstep(0.55, 0.8, fine);
