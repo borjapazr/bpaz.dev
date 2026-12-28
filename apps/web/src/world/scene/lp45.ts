@@ -61,6 +61,26 @@ function giveTurns(club: Group): void {
   }
 }
 
+/**
+ * Its neon was pink, as in every film. The one of a disco of the nineties in Ordes is of gold and electric
+ * blue: what was pink is now one, and what was violet, the other.
+ */
+export const goldenNeon: Extension = {
+  name: 'golden neon',
+  fragmentHead: `vec3 nightColours(vec3 ink) {
+      float most = max(ink.r, max(ink.g, ink.b));
+      // How pink it is: red and blue, and no green between them
+      float pink = smoothstep(0.03, 0.14, min(ink.r, ink.b) - ink.g);
+      float isWarm = smoothstep(0.75, 1.15, ink.r / max(ink.b, 0.001));
+      vec3 gold = vec3(1.0, 0.44, 0.05);
+      vec3 blue = vec3(0.03, 0.22, 0.95);
+      vec3 neon = mix(blue, gold, isWarm) * most;
+      return mix(ink, neon, pink);
+    }`,
+  fragmentBody: 'diffuseColor.rgb = nightColours(diffuseColor.rgb);',
+  fragmentGlow: 'totalEmissiveRadiance = nightColours(totalEmissiveRadiance);',
+};
+
 export interface Lp45 {
   /** Moves the works on. Says if something has moved, and if its shadow is another one. */
   build(elapsed: number, isNight: boolean): { readonly moved: boolean; readonly shadow: boolean };

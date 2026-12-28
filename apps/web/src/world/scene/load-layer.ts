@@ -15,10 +15,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { type Layer, ownLayer } from '../layers.ts';
 import { bakedLight } from './baked-light.ts';
+import { bits } from './bits.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
 import { floodlit, litFromBelow } from './letters.ts';
-import { buildsItself } from './lp45.ts';
+import { buildsItself, goldenNeon } from './lp45.ts';
 import { oldPaving, oldStone, pavedTown } from './old-stone.ts';
 import { loadPicture } from './picture.ts';
 import { comesDown, takesColour } from './reveal.ts';
@@ -39,6 +40,10 @@ const lampGlow = 0.75;
 /** Letters are stretched on their signs, and most are seen from one side. */
 const sharpness = 8;
 
+/** What shines at night has a colour of its own for it. */
+const isLamp = ({ emissive, emissiveMap }: MeshStandardMaterial) =>
+  emissiveMap !== null || emissive.getHex() !== 0;
+
 /** Light per vertex: on models like these it looks the same and costs a fraction. */
 function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
   const material = new MeshLambertMaterial({
@@ -55,8 +60,8 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     material.emissiveMap = source.emissiveMap;
     material.emissiveIntensity = 0;
     const isSign = source.map !== null && source.map.source === source.emissiveMap?.source;
-    const isLamp = source.name.startsWith('Palette');
-    nightMaterials.set(material, isSign ? signGlow : isLamp ? lampGlow : 1);
+    const isPainted = source.name.startsWith('Palette');
+    nightMaterials.set(material, isSign ? signGlow : isPainted ? lampGlow : 1);
   }
   for (const picture of [material.map, material.emissiveMap]) {
     if (picture) picture.anisotropy = sharpness;
@@ -133,7 +138,11 @@ async function loadLayer(
         // As it is lit in Santiago: from the ground, and golden
         ...(object.material.name === 'old-stone' ? [floodlit] : []),
         ...(isBuilding ? [comesDown] : []),
-        ...(file === 'lp45' ? [buildsItself] : []),
+        ...(file === 'lp45' ? [goldenNeon, buildsItself] : []),
+        // The lights of the hórreo are the ones of this piece that nobody painted
+        ...(file === 'details' && isLamp(object.material) && !object.geometry.hasAttribute('color')
+          ? [bits]
+          : []),
       ];
       object.material = plainMaterial(object.material);
       extendMaterial(object.material, extensions);

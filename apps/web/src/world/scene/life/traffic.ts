@@ -1,13 +1,4 @@
-import {
-  Color,
-  type Group,
-  InstancedMesh,
-  Mesh,
-  MeshBasicMaterial,
-  MeshLambertMaterial,
-  Object3D,
-  PlaneGeometry,
-} from 'three';
+import { Color, type Group, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } from 'three';
 
 import type { Point3 } from '../../domain/camera.ts';
 import { createBus } from '../../domain/life/bus.ts';
@@ -16,6 +7,7 @@ import { createRoute, type Route } from '../../domain/life/route.ts';
 import { extendMaterial } from '../extend-material.ts';
 import type { Mood } from '../moods.ts';
 import { streetLight } from '../street-light.ts';
+import { bodies, createCarLights, lightCars } from './car-lights.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import type { Routes } from './routes.ts';
 import { createShade } from './shade.ts';
@@ -52,7 +44,6 @@ export function createTraffic(
 ): Traffic {
   const material = new MeshLambertMaterial({ vertexColors: true });
   extendMaterial(material, [streetLight]);
-  const lights = new MeshBasicMaterial({ color: '#000' });
   const drivers = cars.flatMap(({ many, speed, points }, route) => {
     const way = createRoute(points, true);
     return Array.from({ length: many }, (_, index) => ({
@@ -65,14 +56,9 @@ export function createTraffic(
   });
   const fleet = new InstancedMesh(shapeOf(parts, 'move_car'), material, drivers.length);
   const shade = createShade(drivers.length, 1.15, 0.7);
-  const lamps = new InstancedMesh(
-    new PlaneGeometry(0.05, 0.34).rotateY(Math.PI / 2),
-    lights,
-    drivers.length,
-  );
+  const lamps = createCarLights(bodies.car, drivers.length);
   fleet.name = 'cars';
   fleet.frustumCulled = false;
-  lamps.frustumCulled = false;
   fleet.receiveShadow = true;
   const paint = new Color();
   for (const index of drivers.keys()) {
@@ -102,6 +88,12 @@ export function createTraffic(
     speed: 2,
   }));
 
+  const heavyLights = {
+    bus: createCarLights(bodies.bus, 1),
+    van: createCarLights(bodies.van, 1),
+    truck: createCarLights(bodies.truck, cargo.length),
+  };
+
   const everybody = () => [...drivers, { way: coach.way, metres: line.metres }, parcel, ...cargo];
 
   return {
@@ -110,10 +102,17 @@ export function createTraffic(
         const at = way.at(metres);
         return Math.hypot(at.x - x, at.z - z) > radius;
       }),
-    objects: [fleet, shade, lamps, coach.mesh, parcel.mesh, ...cargo.map(({ mesh }) => mesh)],
-    paint({ night }: Mood) {
-      lights.color.set('#fff0c8').multiplyScalar(night);
-      lamps.visible = night > 0.05;
+    objects: [
+      fleet,
+      shade,
+      lamps.mesh,
+      coach.mesh,
+      parcel.mesh,
+      ...cargo.map(({ mesh }) => mesh),
+      ...Object.values(heavyLights).map(({ mesh }) => mesh),
+    ],
+    paint({ night, rain, mist }: Mood) {
+      lightCars(night, rain, mist);
     },
     move(elapsed) {
       const speeds = speedsOf(
@@ -129,19 +128,20 @@ export function createTraffic(
         place.updateMatrix();
         fleet.setMatrixAt(index, place.matrix);
         shade.setMatrixAt(index, place.matrix);
-        // Both lamps are one line of light in front
-        place.translateX(0.46);
-        place.translateY(0.17);
-        place.updateMatrix();
-        lamps.setMatrixAt(index, place.matrix);
+        lamps.follow(index, place);
       }
-      for (const mesh of [fleet, shade, lamps]) mesh.instanceMatrix.needsUpdate = true;
+      for (const mesh of [fleet, shade]) mesh.instanceMatrix.needsUpdate = true;
       line.ride(elapsed);
       put(coach.mesh, coach.way, line.metres);
+      coach.mesh.updateMatrix();
+      heavyLights.bus.follow(0, coach.mesh);
       for (const one of [parcel, ...cargo]) {
         one.metres = (one.metres + one.speed * elapsed) % one.way.length;
         put(one.mesh, one.way, one.metres);
+        one.mesh.updateMatrix();
       }
+      heavyLights.van.follow(0, parcel.mesh);
+      for (const [index, { mesh }] of cargo.entries()) heavyLights.truck.follow(index, mesh);
     },
   };
 }

@@ -431,6 +431,15 @@ def spa_square() -> None:
     works.post((-26.4, 3.6, 1.6), 0.9, 0.062, ink("#b99a7c"), 0.058)
 
 
+def turn_by_the_tower() -> None:
+    """The street ends in a circle with its kerb, and in its middle a stone with an arrow."""
+    x, y, z = 47.2, 5.92, -84.96
+    works.ring((x, y - 0.052, z), 0.3, 1.31, ASPHALT, tall=0.065, each=0.4)
+    works.ring((x, y, z), 0.24, 0.34, KERB, tall=0.11, uneven=0.08, gap=0.006)
+    works.post((x, y, z), 0.1, 0.25, ink("#6f8f3f"), sides=14)
+    works.post((x, y + 0.08, z), 0.3, 0.09, SLAB, 0.05, 7)
+
+
 def hillfort_stop(ground: Ground) -> None:
     middle, z0 = -24.9, 19.6
     for index in range(8):
@@ -551,6 +560,7 @@ gangway(-66.0, (-66.42, -65.58), ((42.07, -67.04), (42.02, -65.3)))
 gangway(-71.75, (-72.15, -71.35), ((42.34, -72.25), (41.98, -70.87)))
 castle_bridge()
 spa_square()
+turn_by_the_tower()
 hillfort_stop(land)
 furancho_wall(land)
 observatory(land)

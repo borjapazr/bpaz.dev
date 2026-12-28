@@ -2,6 +2,7 @@ import { overview, placesOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
 import {
+  stayOverGround,
   cameraPosition,
   fitPlace,
   fitTo,
@@ -135,5 +136,25 @@ describe('the map under the finger (NAV-13)', () => {
   it('does not run away at the horizon', () => {
     const { x, z } = groundUnder(vigo, { right: 0, up: 5 });
     expect(Number.isFinite(x + z)).toBe(true);
+  });
+});
+
+const hill = (x: number, z: number) => Math.max(0, 14 - Math.hypot(x, z) * 0.7);
+
+describe('the eye never goes under the ground (NAV-19)', () => {
+  it('leaves alone who is already in the air', () => {
+    const fine = { x: 40, y: 1, z: 0, distance: 20, azimuth: 0, elevation: 0.4 };
+    expect(stayOverGround(fine, hill)).toBe(fine);
+  });
+
+  it.each([
+    [0, 1, 0, 8, 0, 0.06],
+    [12, 0.5, 0, 14, -Math.PI / 2, 0.06],
+    [3, -2, 3, 6, 2.2, 0.1],
+  ])('takes out who was inside a hill', (x, y, z, distance, azimuth, elevation) => {
+    const view = stayOverGround({ x, y, z, distance, azimuth, elevation }, hill);
+    const eye = cameraPosition(view);
+    expect(eye.y).toBeGreaterThan(hill(eye.x, eye.z) + 0.5);
+    expect(view.y).toBeGreaterThan(hill(x, z));
   });
 });

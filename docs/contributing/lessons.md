@@ -167,6 +167,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Things that share a space need turns.** At sea, a small reservation system ended all collisions.
 - **Never leave a transition half way.** If scrolling can stop anywhere, every point must look finished.
 
+- **A limit on an angle does not keep the camera out of a hill.** The elevation had a minimum, and over flat ground it was enough; next to a slope the eye ended up inside, and the map was seen hollow and from below. What is asked now is the height of the ground under the eye, each time that somebody moves it.
+
 ## Life
 
 - **A foot that is on the ground does not move.** The hórreo that walks was going to swing its legs, and it would have looked like a toy that somebody drags. Each foot stays where it was planted until its turn comes, and knees and hips are worked out from there. A test looks for feet that slide.
@@ -185,6 +187,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **An arm that is nowhere.** His mother had only one arm for an hour. The time since the last visit was infinity, the rest of dividing infinity is not a number, and a joint turned by that disappears without an error. It was Borja who saw it, in a picture that had already been called good. Poses are now tested one by one, at every tenth of a second: all their numbers have to be numbers.
 - **Many people, and one drawing.** Fifty people made of parts were a third of a megabyte and stood still. A hundred, with a face, are 90 KB and move: seven bodies, painted in pure red, green and blue, and each copy brings its own colours and the angle of each joint.
 - **What does not move is not alive, even with the best model.** The band was on its stage with its instruments, and it was a photograph. The second question about any piece is what it does.
+
+- **The light of a car is what it does to the road.** The cars had lamps at night, and they looked like cars with two stickers. With the beam on the asphalt, the tail in red and both of them going out by day, they drive.
 
 ## Blender
 
@@ -234,9 +238,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **His own résumé knew more than we did.** For weeks his path was four lines, and in two public documents of his there were three stages of Plexus, a team of six, a table of courses and a template with more than five hundred stars. Before writing about somebody, read everything that they have already written about themselves, also the old versions.
 - **A fact in the wrong place says something else.** “The finance area of Inditex, tech lead of a team of six” was true, and inside the years of Plexus. Next to a first line that says Inditex, everybody read that he leads that team today. A client is not an employer: say who paid, and when it ended. And what he does now is only what he has published about it: a title and a date.
 - **One idea is enough, and small.** The waiting state of Jen had the footprints of a magpie, then a circle of light behind the words, and it ended as a gust that only touches the letters. Each version took something away, and each one was better. Drawing four of them side by side took five minutes, and decided it.
-  ||||||| 04dd65a
 - **What gets lost on the way from the sketch.** In sketch v18 the world was seen along the whole beam, under a warm mist. The real website kept the beam and the circle and left the mist behind, because the requirement told the result and not the way. The first attempt to bring it back was from memory, with dots, and it was another thing. Opening the sketch and reading its numbers took ten minutes. When something is liked, write down what makes it good, and when it has to come back, look at it first.
-  ||||||| 3465ae1
 - **An instruction is a request, not a lock.** Jen turned down every errand we tried, only because her instructions asked for it, and each no cost the same as an answer. What must not happen is stopped by code: before the model when it is plain, and after it when only the model can tell. And count both mistakes: a guard that turns away good questions also passes the exam of the bad ones.
 - **Half a premise is still a premise.** The first article was going to say that many breaches are found thanks to models with no brakes. The sources said something else: flaws are found by the thousand with AI, but mostly by commercial models with their brakes on, and nobody knows how many breaches began with one. The article says that, and it is better for it. _Look for what contradicts the title before writing the text._
 - **Two summaries of the same page did not agree.** One said that Spain had 1,771 notifications in eleven months, and the other that those were the ones of November. The page said 8,861. A figure is read where it is, not where somebody tells it.

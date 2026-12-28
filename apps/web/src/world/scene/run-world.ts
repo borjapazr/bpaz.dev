@@ -37,6 +37,7 @@ import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
 import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
 import { createBeam } from './beam.ts';
+import { bitClock } from './bits.ts';
 import { type Borja, createBorja } from './borja.ts';
 import { createCopita } from './copita.ts';
 import { createDust } from './dust.ts';
@@ -337,6 +338,7 @@ export function runWorld({
       else onPlace(found.place);
     },
     onLeave: onExplore,
+    floorAt: (x, z) => ground.smoothAt(x, z),
   });
   const tell = () => {
     onView(helm.view, !isSameView(helm.view, viewFor(undefined)));
@@ -586,6 +588,7 @@ export function runWorld({
       beam.move(seconds);
       rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
       sea.move(seconds);
+      bitClock.value = seconds;
       const wasGrowing = inhabitants?.isGrowing ?? false;
       inhabitants?.move(Math.min(0.1, passed), seconds);
       if (wasGrowing) {
