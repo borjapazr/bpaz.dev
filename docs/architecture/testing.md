@@ -19,7 +19,7 @@ Everything but the last two is `pnpm check`. Turborepo runs it in parallel and r
 
 ## Journeys
 
-In seven browsers and devices, each one on its own machine of GitHub:
+In seven browsers and devices, each one on two machines of GitHub at once:
 
 | Project    | What it is                     | Why                                                                           |
 | ---------- | ------------------------------ | ----------------------------------------------------------------------------- |

@@ -28,7 +28,7 @@ jobs:
           PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
 
   browser:
-    name: Browser (${{ matrix.project }})
+    name: Browser (${{ matrix.project }}, ${{ matrix.part }} of 2)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -36,6 +36,9 @@ jobs:
       matrix:
         # What people have in their hands and on their tables. Each one also goes through the rough weather: slow and
         # broken networks, a weak computer, no graphics card, and one that takes it back
+        project: [computer, phone, safari, iphone, tablet, firefox, chrome]
+        # Two machines for each one: without a graphics card a map is slow, and most of all in Firefox
+        part: [1, 2]
         include:
           - { project: computer, engine: chromium }
           - { project: phone, engine: chromium }
@@ -43,8 +46,7 @@ jobs:
           - { project: iphone, engine: webkit }
           - { project: tablet, engine: webkit }
           - { project: firefox, engine: firefox }
-          # The Chrome of everybody, which is behind the one of the tests. It is already on the machine
-          - { project: chrome }
+          # `chrome` is the one of everybody, which is behind the one of the tests. It is already on the machine
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -54,13 +56,14 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
       - run: pnpm build
-      - run: pnpm --filter @bpaz/web exec playwright test --project "$PROJECT"
+      - run: pnpm --filter @bpaz/web exec playwright test --project "$PROJECT" --shard "$PART/2"
         env:
           PROJECT: ${{ matrix.project }}
+          PART: ${{ matrix.part }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: report-${{ matrix.project }}
+          name: report-${{ matrix.project }}-${{ matrix.part }}
           path: apps/web/playwright-report
           retention-days: 7
 
