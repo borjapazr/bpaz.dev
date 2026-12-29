@@ -7,6 +7,7 @@ export {
 } from './articles/article.ts';
 export { findArticle, type LibraryOptions, listArticles, readArticle } from './articles/library.ts';
 export { topicsOf } from './articles/topics.ts';
+export { circled, type CircledPage } from './circled/circled.ts';
 export { feedOf } from './feed/feed-of.ts';
 export * from './festivals/index.ts';
 export * from './making/index.ts';

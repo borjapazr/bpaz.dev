@@ -8,10 +8,16 @@ import {
   type WebGLRenderer,
 } from 'three';
 
+import { nextTurn } from './turns.ts';
+
 /** Neither the colour nor the alpha is touched: three.js does that, as with any other picture. */
 const asItIs = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
-/** Rows that go to the graphics card in one frame, for a picture of four thousand points of width. */
-const strip = 256;
+/**
+ * Rows that go to the graphics card at once, for a picture of four thousand points of width, and how many times in each
+ * frame. All the rows of a frame together were twenty milliseconds with the page stuck, and eighty on a slow phone.
+ */
+const strip = 80;
+const stripsInAFrame = 3;
 /** From this many points on, one frame is not enough. */
 const large = 2_000_000;
 /** The ones that are decoded and still have to travel to the card. */
@@ -54,11 +60,14 @@ async function handOver(renderer: WebGLRenderer, picture: Texture, bitmap: Image
   picture.generateMipmaps = false;
   for (let row = 0; row < height; row += strip) {
     const rows = Math.min(strip, height - row);
-    // eslint-disable-next-line no-await-in-loop -- one in each frame: that is the point
+    // eslint-disable-next-line no-await-in-loop -- a few in each frame, each one in its turn: that is the point
     const [part] = await Promise.all([
       createImageBitmap(bitmap, 0, row, width, rows, asItIs),
-      nextFrame(),
+      (row / strip) % stripsInAFrame === 0 ? nextFrame() : undefined,
     ]);
+    // What waits for a frame wakes up inside of it, with everybody else
+    // eslint-disable-next-line no-await-in-loop
+    await nextTurn();
     const piece = new Texture(part);
     piece.flipY = false;
     piece.colorSpace = picture.colorSpace;

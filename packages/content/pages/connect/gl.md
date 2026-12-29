@@ -3,7 +3,7 @@ title: Conecta o teu asistente
 summary: Esta web tamén se deixa usar por máquinas. O teu asistente, o teu lector de novas ou o teu programa poden entrar, buscar e preguntarlle a Jen. Sen clave e sen rexistro.
 ---
 
-Case todo o que podes facer aquí co rato pódeo facer tamén unha máquina no teu nome: ler, buscar, preguntarlle a Jen. Hai unha porta para cada caso, e ningunha pide que te rexistres.
+Case todo o que podes facer aquí co rato pódeo facer tamén unha máquina no teu nome: ler, buscar, preguntarlle a Jen. Hai unha porta para cada caso, e :circle[ningunha] pide que te rexistres.
 
 | Se…                                        | A túa porta é                                    |
 | ------------------------------------------ | ------------------------------------------------ |
@@ -38,7 +38,14 @@ e que escribiu sobre intelixencia artificial.
 
 ## O teu asistente, con MCP
 
-[MCP](https://modelcontextprotocol.io) é o enchufe co que os asistentes usan ferramentas doutros. Aquí hai catro: `search` busca en toda a web, `read` le unha páxina, `ask_jen` pregúntalle á pega e `show_place` ensina un sitio do mapa.
+[MCP](https://modelcontextprotocol.io) é o enchufe co que os asistentes usan ferramentas doutros. Aquí hai catro:
+
+| Ferramenta   | Que fai                             |
+| ------------ | ----------------------------------- |
+| `search`     | Busca en toda a web                 |
+| `read`       | Le unha páxina enteira, sen adornos |
+| `ask_jen`    | Pregúntalle á pega                  |
+| `show_place` | Ensina un sitio do mapa             |
 
 Na maioría das aplicacións está nos axustes, no apartado de conectores. Escolles engadir un propio e pegas o enderezo:
 
@@ -161,10 +168,37 @@ Un axente que só sabe o nome do dominio tamén se orienta. Estes documentos con
 | [`/.well-known/api-catalog`](https://bpaz.dev/.well-known/api-catalog)                         | As API                            |
 | [`/sitemap.xml`](https://bpaz.dev/sitemap.xml)                                                 | Todos os enderezos                |
 
+## Canto se pode usar
+
+Entrar é de balde e sen rexistro, así que hai uns topes para que ninguén deixe sen sitio aos demais. Cóntanse dúas cousas por separado, porque unha case non custa nada e a outra si:
+
+:::figures
+
+- **60** chamadas por minuto
+- **4** preguntas a Jen por minuto
+- **20** preguntas a Jen ao día
+
+:::
+
+**Unha chamada** é cada vez que a túa máquina lle pide algo a un enderezo que empeza por `/api`, sexa o que sexa: buscar, ler, ensinar un sitio ou preguntar. Case non custan nada, e o tope está para que ninguén bloquee a porta.
+
+**Unha pregunta a Jen** é algo que contesta ela, pensando cun modelo de IA. Cada unha custa cartos, e por iso hai moitas menos. Son as de `ask_jen`, `/api/ask`, `/api/agent` e `/api/a2a`.
+
+Así que preguntarlle a Jen :circle[conta dúas veces]: gasta unha chamada e gasta unha pregunta. Ler a web, o Markdown ou o RSS non gasta nada.
+
+**Se te pasas de chamadas**, a resposta é un `429`, e a súa cabeceira `retry-after` di cantos segundos faltan para volver. Nunca é máis dun minuto.
+
+**Se se acaban as preguntas**, non hai ningún erro: no canto de Jen contesta o seu buscador, e nótalo porque `source` di `search`. Pasa o mesmo cando se esgota o orzamento que hai cada día para todos.
+
+:::note
+
+**A conta vai coa túa conexión, non co teu programa.** O que lle escribes a Jen nesta web e o que lle pregunta o teu asistente desde a mesma wifi saen do mesmo sitio. E se o teu asistente chama desde os servidores da súa empresa, como fan Claude e ChatGPT, esa conta repártese entre todos os que entran por aí.
+
+:::
+
 ## As normas da casa
 
 - **Aquí vense ler.** Ningunha porta escribe, envía nin compra nada.
-- **Hai sitio para todos, e por iso hai topes.** Cada máquina pode chamar 60 veces por minuto, e preguntarlle a Jen 4 veces por minuto e 20 ao día, o mesmo ca na web. Se te pasas, a resposta é un `429` que di cando volver. E se a Jen se lle acaban as preguntas, contesta o seu buscador.
 - **Unha máquina sabe o mesmo ca ti.** Nada do que non estea escrito na web sae por ningunha destas portas.
 - **O que preguntes non se garda.** Está contado en [Privacidade](/gl/privacy).
 

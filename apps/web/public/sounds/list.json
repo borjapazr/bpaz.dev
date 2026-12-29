@@ -171,6 +171,14 @@
     "files": ["sails-1.b0c5cf69.mp3"],
     "gain": 1
   },
+  "thunder": {
+    "files": ["thunder-1.16a70731.mp3", "thunder-2.572d4898.mp3", "thunder-3.12d69563.mp3"],
+    "gain": 1
+  },
+  "found": {
+    "files": ["found-1.616c04e2.mp3"],
+    "gain": 1
+  },
   "ride": {
     "files": ["ride-1.f9a939f3.mp3"],
     "gain": 1
@@ -181,6 +189,42 @@
   },
   "eightyeight": {
     "files": ["eightyeight-1.3fa949a8.mp3"],
+    "gain": 1
+  },
+  "chase": {
+    "files": ["chase-1.62d390b2.mp3"],
+    "gain": 1
+  },
+  "duel": {
+    "files": ["duel-0.080813bd.mp3"],
+    "gain": 1
+  },
+  "awakening": {
+    "files": ["awakening-0.130cf7d0.mp3"],
+    "gain": 1
+  },
+  "march": {
+    "files": ["march-0.a7b3ae07.mp3"],
+    "gain": 1
+  },
+  "balance": {
+    "files": ["balance-0.97aba747.mp3"],
+    "gain": 1
+  },
+  "race": {
+    "files": ["race-0.8d5ef51c.mp3"],
+    "gain": 1
+  },
+  "deep": {
+    "files": ["deep-0.bcd41716.mp3"],
+    "gain": 1
+  },
+  "kraken": {
+    "files": ["kraken-0.c5bcfd43.mp3"],
+    "gain": 1
+  },
+  "moonlight": {
+    "files": ["moonlight-0.313a805a.mp3"],
     "gain": 1
   },
   "road": {

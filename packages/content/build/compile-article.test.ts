@@ -48,7 +48,7 @@ describe('compiling an article', () => {
       identity,
     );
     expect(html).toContain('<mark class="light">a <strong>switch</strong></mark>');
-    expect(html).toContain('<span class="circle">2.7</span>');
+    expect(html).toContain('<span class="circle">2.7.</span></p>');
     await expect(compileArticle(`${frontMatter}\nIt was :lite[this].`, identity)).rejects.toThrow(
       /lite/,
     );

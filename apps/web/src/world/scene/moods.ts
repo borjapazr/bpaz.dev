@@ -37,6 +37,7 @@ export interface Mood {
   rain: number;
   mist: number;
   wind: number;
+  storm: number;
   /** Where the fog begins and where nothing else is seen, in metres. */
   fogNear: number;
   fogFar: number;
@@ -129,6 +130,20 @@ const palettes = {
     seaShine: '#a9bcc6',
     seaFoam: '#dfe8ea',
   },
+  storm: {
+    sunColour: '#b9c6d2',
+    skyLight: '#8d9dad',
+    groundLight: '#4c4f4b',
+    skyHigh: '#28323d',
+    skyLow: '#67767f',
+    cloudLight: '#83909b',
+    cloudShade: '#2b353f',
+    glow: '#000000',
+    haze: '#67767f',
+    sea: '#123240',
+    seaShine: '#64798a',
+    seaFoam: '#e8f0f1',
+  },
 } as const satisfies Record<string, Palette>;
 
 type Inks = Record<keyof Palette, Color>;
@@ -153,6 +168,7 @@ const inks = {
   gold: readPalette(palettes.gold),
   pink: readPalette(palettes.pink),
   grey: readPalette(palettes.grey),
+  storm: readPalette(palettes.storm),
 };
 
 export function createMood(): Mood {
@@ -173,6 +189,7 @@ export function createMood(): Mood {
     rain: 0,
     mist: 0,
     wind: 0.2,
+    storm: 0,
     fogNear: 320,
     fogFar: 1150,
   };
@@ -191,7 +208,7 @@ export interface Moment extends Light, Weather {
 
 /** Repaints a mood for a moment. Noon with no clouds and midnight are what the site had before. */
 export function paintMood(mood: Mood, moment: Moment): void {
-  const { day, gold, pink, course, nightCourse, cloud, rain, mist, wind, moon } = moment;
+  const { day, gold, pink, course, nightCourse, cloud, rain, mist, wind, storm, moon } = moment;
   const dull = Math.max(smoothstep(0.55, 1, cloud) * 0.75, rain * 0.9, mist * 0.8) * day;
   for (const name of colourNames) {
     mood[name]
@@ -199,8 +216,12 @@ export function paintMood(mood: Mood, moment: Moment): void {
       .lerp(inks.day[name], day)
       .lerp(inks.gold[name], gold * (1 - pink) * 0.85)
       .lerp(inks.pink[name], pink * 0.72 * Math.max(gold, smoothstep(0, 0.4, day)))
-      .lerp(inks.grey[name], dull * (1 - gold * 0.5));
+      .lerp(inks.grey[name], dull * (1 - gold * 0.5))
+      .lerp(inks.storm[name], storm * day * 0.92);
   }
+  // By night it can only be blacker
+  for (const name of ['skyHigh', 'skyLow', 'cloudLight', 'cloudShade', 'haze'] as const)
+    mood[name].multiplyScalar(1 - storm * (1 - day) * 0.45);
   // It comes up in the east and goes down in the west, always from the south: the side we look from
   const angle = course * Math.PI;
   if (day < 0.12) mood.sun.set(-60, 90, 50);
@@ -222,14 +243,16 @@ export function paintMood(mood: Mood, moment: Moment): void {
     (1 - cloud * 0.3) *
     (1 - rain * 0.35) *
     (1 - mist * 0.45) *
+    (1 - storm * 0.5) *
     handover;
-  mood.ambientPower = (mix(1.05, 1.85, day) + gold * 0.3) * (1 + cloud * 0.12);
+  mood.ambientPower = (mix(1.05, 1.85, day) + gold * 0.3) * (1 + cloud * 0.12) * (1 - storm * 0.24);
   mood.nightLights = 1.6 * (1 - smoothstep(0.3, 0.95, day));
   mood.night = smoothstep(0.42, 0.05, day);
   mood.cloud = cloud;
   mood.rain = rain;
   mood.mist = mist;
   mood.wind = wind;
+  mood.storm = storm;
   mood.fogNear = mix(320, 60, mist);
   mood.fogFar = mix(1150, 420, mist) * (1 - rain * 0.25);
   // Low over the sea, where the general view can see it, from the left to the right of the night

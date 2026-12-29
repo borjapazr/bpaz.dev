@@ -24,7 +24,7 @@ Inside the map there is an older rule: the land says who I am, and the sea is wh
 
 Before the first real line there were nineteen trial versions, made fast and meant for the bin. I said what I wanted, often out loud. **[Claude](https://claude.com/product/overview)** turned it into a page that could be opened and touched. I looked at it and said what was wrong.
 
-That left 188 comments, each one with its number. Many of them are requirements of the project today.
+That left :circle[188 comments], each one with its number. Many of them are requirements of the project today.
 
 Three habits stayed from those days:
 
@@ -103,7 +103,7 @@ The coast, the rivers, the hills and the roads come from [OpenStreetMap](https:/
 
 Nobody has modelled anything with a mouse. Each piece is a program: the pier, the cave, the cathedral, or Copita, who is a dog. They are written in [Python](https://docs.python.org/3/) and [Blender](https://docs.blender.org/api/current/) builds them, so [Git](https://git-scm.com/doc) shows what has changed in a stone just as it does in a function.
 
-Blender also does one very long sum: how much sky each corner of the map can see. The result travels inside every point, and your computer only has to multiply. That is the trick behind almost everything else: **do beforehand, and only once, whatever does not depend on who is looking**. In the sketches, a frame at night went from 27 milliseconds to 4.2 when it was made again with that idea.
+Blender also does one very long sum: how much sky each corner of the map can see. The result travels inside every point, and your computer only has to multiply. That is the trick behind almost everything else: **do beforehand, and only once, whatever does not depend on who is looking**. In the sketches, a frame at night went from 27 milliseconds to :circle[4.2] when it was made again with that idea.
 
 <figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago at night, with the cathedral lit up, the square and a building with green letters" width="1400" height="788" loading="lazy" decoding="async"><figcaption>At night each street lamp and each window lights what is in front of it. It is worked out once, and fits in a picture of 15 KB.</figcaption></figure>
 

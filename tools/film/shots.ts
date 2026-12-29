@@ -376,7 +376,7 @@ const country: readonly Shot[] = [
     opening: day,
     prepare: at(9.3, [-50, 2, 14]),
     async rig(film) {
-      const boats = Array.from({ length: 6 }, (_, index) => `trawler-${String(index)}`);
+      const boats = ['trawler-0', 'seiner-2', 'mussel-3'];
       const who = await until(film, boats, ([x]) => x > -84 && x < -40);
       return {
         on: { who, ahead: 'east', soft: 0.15 },

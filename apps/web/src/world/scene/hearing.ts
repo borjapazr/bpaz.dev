@@ -1,5 +1,3 @@
-import type { SecretId } from '@bpaz/contracts';
-
 import type { Point3 } from '../domain/camera.ts';
 import {
   hearOnce,
@@ -19,8 +17,8 @@ export interface Hearing {
   once(moment: MomentId, at: Point3, strength: number): void;
   /** Something is about to happen that only happens once: its sound comes before it. */
   prepare(...what: readonly (MomentId | ScoreId)[]): Promise<void>;
-  /** Somebody has found this secret. */
-  sing(secret: SecretId): void;
+  /** Somebody has found something for the first time. */
+  chime(): void;
   stop(): void;
 }
 
@@ -93,8 +91,8 @@ export function startHearing(
     async prepare(...what) {
       await Promise.all(what.map(async (one) => sound?.prepare(one)));
     },
-    sing(secret) {
-      sound?.sing(secret);
+    chime() {
+      sound?.chime();
     },
     stop() {
       stopped = true;

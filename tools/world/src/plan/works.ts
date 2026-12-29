@@ -2,15 +2,8 @@ import { type EdgeKind, edgesOf, joinStretches, seenOf, type Stretch } from './e
 import { seenAt } from './lens.ts';
 import type { Thing } from './read-map.ts';
 import type { Scene } from './scene.ts';
+import { isOfItsFace, signOf } from './signs.ts';
 import { between, far, type OnSheet, type Vector } from './vector.ts';
-
-/** Two names that have to be read, whatever is behind them. On the sheet: Inditex and Plexus. */
-const signs = [
-  { from: [893, 331], to: [946, 356] },
-  { from: [1726, 333], to: [1792, 363] },
-] as const;
-const isInSign = ([x, y]: OnSheet): boolean =>
-  signs.some(({ from, to }) => x > from[0] && x < to[0] && y > from[1] && y < to[1]);
 
 export type WorkKind = EdgeKind | 'sign' | 'crack';
 
@@ -44,14 +37,18 @@ export function drawWorks({ things, canvas, matterOf }: Scene): WorkLine[] {
     const isCave = thing.piece === 'cave';
     if (matterOf(index) !== 'work' && !isCave) return [];
     const stretches = new Map<WorkKind, Stretch[]>();
-    for (const { from, to, kind } of edgesOf(thing)) {
+    for (const edge of edgesOf(thing)) {
+      const { from, to, kind } = edge;
       if (isCave && kind !== 'corner') continue;
       if (index === roads && isJoint(from, to)) continue;
-      const isSign = isInSign(seenAt(from).at) && isInSign(seenAt(to).at);
-      const own = isCave ? 'crack' : isSign ? 'sign' : kind;
+      const sign = signOf(thing, edge);
+      if (sign && !isOfItsFace(edge, sign)) continue;
+      const own = isCave ? 'crack' : sign ? 'sign' : kind;
+      // Nothing is in front of a sign, and a letter with a gap is another letter
+      const seen: Stretch[] = sign ? [[seenAt(from).at, seenAt(to).at]] : seenOf(from, to, canvas);
       const known = stretches.get(own);
-      if (known) known.push(...seenOf(from, to, canvas));
-      else stretches.set(own, seenOf(from, to, canvas));
+      if (known) known.push(...seen);
+      else stretches.set(own, seen);
     }
     return [...stretches].flatMap(([kind, own]) =>
       joinStretches(own).map((points) => ({ kind, thing, points })),

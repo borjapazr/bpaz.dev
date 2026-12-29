@@ -48,7 +48,8 @@ export interface TimeMap {
   readonly cells: Float32Array;
 }
 
-export function createTimeMap(): TimeMap {
+/** One row of cells after another, for who cannot stop until all of them are done. The map is right when it ends. */
+export function* drawTimeMap(): Generator<void, TimeMap> {
   const { west, north } = mapped;
   const [width, depth] = [mapped.width / cell, mapped.depth / cell];
   const cells = new Float32Array(width * depth * 2);
@@ -58,10 +59,16 @@ export function createTimeMap(): TimeMap {
       const z = north + (j + 0.5) * cell;
       let first = never;
       let builder = 0;
-      for (const [index, piece] of pieces.entries()) {
-        const distance = Math.hypot(x - piece.at[0], z - piece.at[2]);
-        // The noise is what costs. Most pieces are too far to win even with the best of it
-        if (distance > 95 || inkAfter(piece, distance * uneven(0)) >= first) continue;
+      // Fourteen thousand cells by each piece: here everything that is not a sum is noticed
+      for (let index = 0; index < pieces.length; index++) {
+        const piece = pieces[index];
+        if (!piece) continue;
+        const [east, south] = [x - piece.at[0], z - piece.at[2]];
+        const square = east * east + south * south;
+        // None begins before it lands, and the noise is what costs: most are too late to win even with the best of it
+        if (square > 95 * 95 || piece.lands - 0.85 >= first) continue;
+        const distance = Math.sqrt(square);
+        if (inkAfter(piece, distance * uneven(0)) >= first) continue;
         const time = inkAfter(piece, distance * uneven(stain(x * 0.115 + index * 7.3, z * 0.115)));
         if (time < first) {
           first = time;
@@ -71,8 +78,18 @@ export function createTimeMap(): TimeMap {
       cells[(j * width + i) * 2] = first;
       cells[(j * width + i) * 2 + 1] = builder;
     }
+    yield;
   }
   return { width, depth, cells };
+}
+
+/** All of it at once. */
+export function createTimeMap(): TimeMap {
+  const rows = drawTimeMap();
+  for (;;) {
+    const row = rows.next();
+    if (row.done) return row.value;
+  }
 }
 
 function inkAt({ cells, width, depth }: TimeMap, x: number, z: number): number {

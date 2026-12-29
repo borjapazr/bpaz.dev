@@ -52,6 +52,8 @@ interface Options {
   readonly isSeen: (at: Point3) => boolean;
   readonly heightAt: (x: number, z: number) => number;
   readonly onFound: (who: SecretId, saying: number) => void;
+  /** Somebody comes, and it can be seen: with the moon there is no time to press anything. */
+  readonly onCome: (who: NightGuestId, isSeen: boolean) => void;
   readonly onSound: (what: 'saucer' | 'beam', at: Point3) => void;
   /** The saucer is on its way. */
   readonly onBegin: () => void;
@@ -121,7 +123,7 @@ function drawRider(): CanvasTexture {
 export function createNight(
   parts: Group,
   cows: Group,
-  { eye, isSeen, heightAt, onFound, onSound, onBegin }: Options,
+  { eye, isSeen, heightAt, onFound, onCome, onSound, onBegin }: Options,
 ): Night {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
@@ -168,6 +170,7 @@ export function createNight(
   let hiding = 0;
   let sinceHidden = 0;
   let wasSeen = false;
+  let wasHeard = false;
 
   const dark: NightSky = { night: 0, cloud: 1, rain: 0 };
   const moonNow = (): Point3 => {
@@ -180,6 +183,7 @@ export function createNight(
       here = called;
       since = 0;
       wasSeen = false;
+      wasHeard = false;
       for (const one of guests[here]) one.visible = true;
       return;
     }
@@ -192,6 +196,7 @@ export function createNight(
     here = candidates[Math.floor(Math.random() * candidates.length)] ?? null;
     since = 0;
     wasSeen = false;
+    wasHeard = false;
     if (!here) {
       last = null;
       waiting = patience.first;
@@ -199,6 +204,7 @@ export function createNight(
     }
     for (const one of guests[here]) one.visible = true;
     if (here === 'saucer') onBegin();
+    onCome(here, false);
   }
 
   function leave(): void {
@@ -239,7 +245,11 @@ export function createNight(
     );
     rider.lookAt(eye());
     rider.rotateZ(pose.lean);
-    if (Math.abs(pose.across) < 1 && isSeen(centre)) wasSeen = true;
+    if (wasSeen || Math.abs(pose.across) > 1.6 || !isSeen(centre)) return;
+    // Its music begins as it comes in, and it is seen when it has been in front of the moon
+    if (!wasHeard) onCome('moon', true);
+    wasHeard = true;
+    wasSeen = Math.abs(pose.across) < 1;
   }
 
   function showLights(seconds: number): void {

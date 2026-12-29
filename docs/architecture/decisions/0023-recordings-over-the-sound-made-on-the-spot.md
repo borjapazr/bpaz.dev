@@ -4,6 +4,8 @@
 
 > **Changed on 28 December 2026 [B].** The recordings are in the repository, in `apps/web/public/sounds`, and go in the image. Borja decided it: a server that needs a folder copied by hand is a server that one day sounds wrong. They are only for this site, and the licence of the code does not include them. What came out of the model as it came, the takes, stays on the computer of who asked for it. Everything below about files out of the repository is how it was for one day.
 
+> **Changed on 29 December 2026.** The month of the studio ran out with twelve pieces of music still to be made. The scenes that need one have, until then, a part of another piece of this same site, cut so that its blows fall where they have to: `until`, in `tools/sound/orders.ts`. Four secrets wait with no music. When there are credits again, `node tools/sound/record.ts` asks for all of them, and each one takes the place of what was borrowed.
+
 ## Context
 
 [0022](0022-sound-made-on-the-spot.md) makes every sound in the browser, and says that it is a drawing of the sound and not a recording. Borja wants each view to be heard as what it is, and he wants models to make the sounds. There is no key yet, and what those models give has a licence with two sides: this site may play it, and nobody may hand out the files on their own. This repository is public.

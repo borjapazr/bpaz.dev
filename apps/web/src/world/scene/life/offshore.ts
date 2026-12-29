@@ -1,4 +1,4 @@
-import { offshore } from '@bpaz/map-data';
+import { boatKinds, type Offshore, offshore } from '@bpaz/map-data';
 import {
   Color,
   DoubleSide,
@@ -11,25 +11,32 @@ import {
   SphereGeometry,
 } from 'three';
 
+import { fleet } from '../../domain/life/fleet.ts';
 import { type ShipName, shipAt } from '../../domain/life/offshore.ts';
 import type { Mood } from '../moods.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createWake } from './water.ts';
 
-/** How much the sea moves each one: a raft is as wide as a house, and held by its anchors. */
-const swell = {
-  trawler: { up: 0.05, roll: 0.045, lamp: [0.5, 2.4] },
-  launch: { up: 0.05, roll: 0.06, lamp: [-0.2, 0.9] },
-  raft: { up: 0.02, roll: 0.006, lamp: [0.35, 1.2] },
-} as const;
-const kinds = ['trawler', 'launch', 'raft'] as const;
+/** A raft is as wide as a house, and held by its anchors: the sea hardly moves it. */
+const raft = { up: 0.02, roll: 0.006, lamp: [0.35, 1.2] } as const;
+const swellOf = (kind: Offshore['kind']) => {
+  if (kind === 'raft') return raft;
+  const { sways, lamp } = fleet[kind];
+  return { up: 0.05, roll: 0.045 * sways, lamp };
+};
+const kinds = ['raft', ...boatKinds] as const;
 
 /**
  * Who works at the left of the country, and two ships that go by along the horizon. Decoration: nobody can press them.
- * Four drawings in all, however many boats there are, and three for each ship.
+ * One drawing for each kind of boat, however many there are, and three for each ship.
  */
 export function createOffshore(parts: Group, boats: Group): Moving {
-  const material = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  const material = new MeshLambertMaterial({
+    vertexColors: true,
+    side: DoubleSide,
+    // Their faces are flat, and where each one looks does not travel: `faceted` in `optimise.ts`
+    flatShading: true,
+  });
   const lit = new MeshBasicMaterial();
   const windows = new MeshBasicMaterial();
   // Brighter than anything painted: from so far away a window is less than a dot
@@ -38,13 +45,13 @@ export function createOffshore(parts: Group, boats: Group): Moving {
   const clock = { value: 0 };
   const lamps = new InstancedMesh(new SphereGeometry(0.1, 8, 6), lit, offshore.length);
 
-  const fleet = kinds.map((kind) => {
+  const afloat = kinds.map((kind) => {
     const spots = offshore.filter((one) => one.kind === kind);
     const shape = shapeOf(kind === 'raft' ? parts : boats, `move_${kind}`);
     const mesh = new InstancedMesh(shape, material, spots.length);
     // They are spread over half of the sea: what can be seen of them is not worth asking
     mesh.frustumCulled = false;
-    return { kind, spots, mesh };
+    return { spots, mesh, swell: swellOf(kind) };
   });
   lamps.frustumCulled = false;
 
@@ -60,17 +67,19 @@ export function createOffshore(parts: Group, boats: Group): Moving {
   });
 
   const one = new Object3D();
+  /** How much more than on a good day the sea moves them. */
+  let rough = 1;
   function sway(seconds: number): void {
     let lamp = 0;
-    for (const { kind, spots, mesh } of fleet) {
-      const { up, roll, lamp: at } = swell[kind];
+    for (const { spots, mesh, swell } of afloat) {
+      const { up, roll, lamp: at } = swell;
       for (const [index, { x, z, turn }] of spots.entries()) {
         const own = index * 2.1 + x;
-        one.position.set(x, Math.sin(seconds * 1.1 + own) * up, z);
+        one.position.set(x, Math.sin(seconds * 1.1 + own) * up * rough, z);
         one.rotation.set(
-          Math.sin(seconds * 0.9 + own) * roll,
+          Math.sin(seconds * 0.9 + own) * roll * rough,
           turn + Math.sin(seconds * 0.11 + own) * roll,
-          Math.sin(seconds * 0.7 + own) * roll * 0.6,
+          Math.sin(seconds * 0.7 + own) * roll * 0.6 * rough,
         );
         one.updateMatrix();
         mesh.setMatrixAt(index, one.matrix);
@@ -85,8 +94,9 @@ export function createOffshore(parts: Group, boats: Group): Moving {
   sway(0);
 
   return {
-    objects: [...fleet.map(({ mesh }) => mesh), lamps, ...horizon.map(({ ship }) => ship)],
-    paint({ night, seaFoam }: Mood) {
+    objects: [...afloat.map(({ mesh }) => mesh), lamps, ...horizon.map(({ ship }) => ship)],
+    paint({ night, seaFoam, storm }: Mood) {
+      rough = 1 + storm * 2.2;
       lit.color.set('#ffd9a0').multiplyScalar(0.2 + night * 0.8);
       windows.color.set('#16263f').lerp(warm, night);
       foam.value.copy(seaFoam);

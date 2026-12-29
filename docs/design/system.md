@@ -109,13 +109,15 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 - **A sketch, and not a tracing.** The shape of a house has a line, and its tiles have none. Where ten lines would be a stain, one is drawn.
 - **The weight says what matters.** The coast and what ends a shape have more ink and a thicker line; what is inside, or far away, less. The lines of depth are the faintest. The eight inks are in [`draw-lines.ts`](../../apps/web/src/blueprint/draw-lines.ts).
 - **It is seen without looking for it, and it never fights with a text.** Try it by day and by night, on a phone too, before changing an ink.
-- **Two names are always read**: Inditex and Plexus.
+- **Two names are always read**: Inditex and Plexus. Whole, with the edge of their board, and with nothing of what is behind: [`signs.ts`](../../tools/world/src/plan/signs.ts). When the board was missing and its letters were in pieces, the sign seemed to jump to another place as soon as the light went over it.
+- **The pen uncovers the plan, it does not paint it.** What is seen while it draws has the ink that it will have at the end. Painting stretch over stretch left a drawing that was darker, and that got lighter at once when the hand stopped.
 
-**What is at both sides of a page on a big screen is the plan**, that goes on. At the left there is open sea, with who works on it: fishing boats, launches, mussel rafts and the lines of depth. They are the boats of the map, seen from the camera of the plan and drawn with its same strokes, so they draw themselves with the rest. Borja did not like the first try, a nautical chart with its rose of the winds: it was well drawn, and it was not of this drawing. It weighs 4 KB, and only a screen with room at the sides downloads it.
+**What is at both sides of a page on a big screen is the plan**, that goes on. At the left there is open sea, with who works on it: boats of six trades, mussel rafts and the lines of depth. They are the boats of the map, seen from the camera of the plan and drawn with its same strokes, so they draw themselves with the rest. Borja did not like the first try, a nautical chart with its rose of the winds: it was well drawn, and it was not of this drawing. It weighs 4 KB, and only a screen with room at the sides downloads it.
 
 - **Write pixels, as always.** One or two stay as they are: a line of 1.4 pixels is a blurred line.
 - **Inside a drawing a pixel is of the drawing.** It already grows whole. Its strokes and hinges are known by their name, and any other measure needs a comment: `/* In the units of the drawing */`. When this was not so, the head of Jen came off.
 - **What is measured in code** and compared with something written there multiplies it by [`proportion()`](../../apps/web/src/shared/stage/proportion.ts).
+- **The name of the home page grows with the height**, little by little, and leaves over it as much air as there is under the button. With a jump at 860 pixels, on a laptop of 14 inches it was stuck to the top.
 - **Jumps**: 760 and 1080 for the page. Before adding another one, let things wrap, or use `clamp()`.
 - **What has the focus is never under the bar**: `scroll-padding` on the page.
 - **A name is not translated**: `translate="no"` on _Borja Paz_ and on every program, or a browser reads _Borja Peace_.
@@ -125,15 +127,16 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 
 A line under some words says something, so the same one cannot say two things, nor two say the same:
 
-| What it is                             | What it says                      | How                                                                      |
-| -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| A straight line **in ink**             | It leads somewhere                | `--link-line`, `--link-gap`. Also on the parchment and in what Jen says  |
-| A straight line **in yellow**          | This one is chosen                | `--chosen-line`, `--chosen-gap`: the language, the topic of the articles |
-| A stroke of a **felt pen**             | Here begins another part          | Under each `h2` of a sheet, from its first letter to the last one        |
-| Under the **light**                    | Remember these two or three words | `:light[…]`. What a visitor selects looks the same                       |
-| A **circle** made by hand              | Notice this number                | `:circle[…]`. Once in an article                                         |
-| A line of ink made by hand, in the bar | You are here                      | Only in the bar                                                          |
-| A small **tab** with a number          | Somebody said it, and this is who | One card for all of them, next to its number                             |
+| What it is                             | What it says                                           | How                                                                                                                                                                                                    |
+| -------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A straight line **in ink**             | It leads somewhere                                     | `--link-line`, `--link-gap`. Also on the parchment and in what Jen says                                                                                                                                |
+| A straight line **in yellow**          | This one is chosen                                     | `--chosen-line`, `--chosen-gap`: the language, the topic of the articles                                                                                                                               |
+| A stroke of a **felt pen**             | Here begins another part                               | Under each `h2` of a sheet, from its first letter to the last one                                                                                                                                      |
+| Under the **light**                    | Remember these two or three words                      | `:light[…]`. What a visitor selects looks the same                                                                                                                                                     |
+| A **circle** made by hand              | Notice this number, or these two words                 | `:circle[…]` in a text, and [`Circled`](../../apps/web/src/shared/ui/Circled.tsx) on the pages that are not Markdown. One in each part, two or three in a page. It takes the comma that comes after it |
+| Its own letter, on **tinted paper**    | It is written like this: a command, a file, an address | A `code` in a text. Never in bold too. A list of commands is a table, and not a sentence                                                                                                               |
+| A line of ink made by hand, in the bar | You are here                                           | Only in the bar                                                                                                                                                                                        |
+| A small **tab** with a number          | Somebody said it, and this is who                      | One card for all of them, next to its number                                                                                                                                                           |
 
 **They are always whole.** Nothing is half drawn because of where the page is. One was, and it looked like a mistake.
 

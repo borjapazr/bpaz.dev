@@ -22,7 +22,7 @@ export const parchment: ParchmentTexts['es'] = {
     },
     weather: {
       title: 'Con mal tiempo',
-      text: 'Si llueve, la gente abre el paraguas y aprieta el paso. Con niebla suena la bocina del faro, y con temporal los molinos giran el triple de rápido.',
+      text: 'Si llueve, la gente abre el paraguas y aprieta el paso. Con niebla suena la bocina del faro, y con temporal caen rayos, el mar se pica y los molinos giran el triple de rápido.',
     },
     year: {
       title: 'A lo largo del año',

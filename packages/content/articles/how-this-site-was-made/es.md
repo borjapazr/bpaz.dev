@@ -24,7 +24,7 @@ Dentro del mapa manda otra norma, más antigua todavía: la tierra cuenta quién
 
 Antes de escribir la primera línea hubo diecinueve versiones de prueba, hechas deprisa y pensadas para tirar. Yo contaba lo que quería, muchas veces de viva voz. **[Claude](https://claude.com/product/overview)** lo convertía en una página que se podía abrir y tocar. Yo la miraba y decía qué estaba mal.
 
-Salieron 188 comentarios, cada uno con su número. Muchos son hoy requisitos del proyecto.
+Salieron :circle[188 comentarios], cada uno con su número. Muchos son hoy requisitos del proyecto.
 
 De aquellos días quedaron tres costumbres:
 
@@ -103,7 +103,7 @@ La costa, los ríos, el relieve y las carreteras salen de [OpenStreetMap](https:
 
 Nadie ha modelado nada con el ratón. Cada pieza es un programa: el muelle, la cueva, la catedral o Copita, que es una perra. Se escriben en [Python](https://docs.python.org/es/3/) y [Blender](https://docs.blender.org/api/current/) los construye, así que [Git](https://git-scm.com/doc) enseña qué ha cambiado en una piedra igual que lo enseña en una función.
 
-Blender también hace una cuenta larguísima: cuánto cielo ve cada rincón del mapa. Ese dato viaja guardado en cada punto, y tu ordenador solo tiene que multiplicar. Es el truco de casi todo lo demás: **hacer antes, y una sola vez, lo que no depende de quien mira**. En los bocetos, un fotograma de noche pasó de 27 milisegundos a 4,2 al rehacerlo con esa idea.
+Blender también hace una cuenta larguísima: cuánto cielo ve cada rincón del mapa. Ese dato viaja guardado en cada punto, y tu ordenador solo tiene que multiplicar. Es el truco de casi todo lo demás: **hacer antes, y una sola vez, lo que no depende de quien mira**. En los bocetos, un fotograma de noche pasó de 27 milisegundos a :circle[4,2] al rehacerlo con esa idea.
 
 <figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago de noche, con la catedral iluminada, la plaza y un edificio con letras verdes" width="1400" height="788" loading="lazy" decoding="async"><figcaption>De noche, cada farola y cada ventana alumbran lo que tienen delante. Se calcula una vez y cabe en una imagen de 15 KB.</figcaption></figure>
 

@@ -52,7 +52,7 @@ function bendingBox(pose: { value: readonly [number, number, number, number] }):
 /** The dinosaur of box of Vigo. It has always been a bug: today somebody has found how to reproduce it. */
 export function createDinoseto(
   file: Group,
-  { isStill, eye, onTouch, onSound, onDust }: WinkOptions,
+  { isStill, eye, onTouch, onScene, onSound, onDust }: WinkOptions,
 ): Wink {
   const pose: { value: [number, number, number, number] } = { value: [0, 0, 0, 0] };
   const box = new MeshLambertMaterial({ vertexColors: true });
@@ -145,6 +145,7 @@ export function createDinoseto(
           onTouch(since < dinosetoTakes + 30 ? 1 : 0);
           if (isStill || since < dinosetoTakes) return;
           since = 0;
+          onScene();
         },
       ),
     ],

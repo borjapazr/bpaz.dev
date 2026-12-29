@@ -62,6 +62,7 @@ import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { letGo } from './let-go.ts';
 import { lightLetters } from './letters.ts';
+import { createLightning } from './lightning.ts';
 import { loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
 import { layDown } from './picture.ts';
@@ -72,6 +73,7 @@ import { createSecrets } from './secrets.ts';
 import { createSky } from './sky.ts';
 import { createHelm } from './steer.ts';
 import { loadStreetLight, paintStreetLight } from './street-light.ts';
+import { nextTurn } from './turns.ts';
 
 export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 
@@ -159,8 +161,8 @@ export interface World {
   listen(isOn: boolean): void;
   /** Fireworks for a few seconds, over whatever the visitor is looking at. */
   celebrate(): void;
-  /** What a secret sounds like when it is found. */
-  sing(secret: SecretId): void;
+  /** Somebody has found something for the first time, and it has no music of its own. */
+  chime(): void;
   stop(): void;
 }
 
@@ -193,7 +195,7 @@ const noWorld: World = {
   cover: nothing,
   listen: nothing,
   celebrate: nothing,
-  sing: nothing,
+  chime: nothing,
   stop: nothing,
 };
 
@@ -259,6 +261,12 @@ export function runWorld({
   const sea = createSea(isBuilding);
   const beam = createBeam();
   const rain = createRain();
+  const lightning = createLightning({
+    calm,
+    onThunder(at, loud) {
+      hearing?.once('thunder', at, loud);
+    },
+  });
   sun.castShadow = true;
   // On a phone the whole map is as wide as a hand, and four times fewer dots are all that it can show
   const isPhone = onPhone();
@@ -275,7 +283,7 @@ export function runWorld({
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.12;
   sun.target.position.set(18, 0, -4);
-  scene.add(sky.mesh, sea.mesh, beam.mesh, rain.lines, sun, sun.target, ambient);
+  scene.add(sky.mesh, sea.mesh, beam.mesh, rain.lines, lightning.bolt, sun, sun.target, ambient);
   const dust = createDust();
   const fireworks = createFireworks({
     view: () => helm.view,
@@ -293,6 +301,7 @@ export function runWorld({
       sea,
       beam,
       rain,
+      lightning,
       {
         paint(mood) {
           paintStreetLight(mood);
@@ -429,6 +438,7 @@ export function runWorld({
       return away < 1 && across > -0.95 && across < right && down > bottom && down < 0.95;
     },
     onSecret,
+    filming: () => cinema.score?.id ?? null,
     onFilm(film) {
       cinema.begin(film);
       onWatch();
@@ -656,6 +666,16 @@ export function runWorld({
     onState('ready');
   }
 
+  /**
+   * The card knows how to draw the sky, the sea and everything that is here from the beginning. It learns by itself,
+   * without stopping anybody. Drawing before that would be waiting for it with the page stuck.
+   */
+  let isWarm = false;
+  void (async () => {
+    await renderer.compileAsync(scene, camera);
+    isWarm = true;
+  })();
+
   const lookedAt = new Vector3();
   let isSimple = false;
   let stopped = false;
@@ -665,11 +685,13 @@ export function runWorld({
     const passed = (now - last) / 1000;
     last = now;
     unseen += passed;
-    // As long as a frame can wait, and all of it if there is nobody to disturb
-    surveyor.work(gathers && rehearsals === 0 ? 12 : 4);
+    const isGathering = gathers && rehearsals === 0;
+    // One heavy thing in each frame: this one, or a look at what has just arrived
+    const looks = isGathering && hasNews && isWarm;
+    if (!looks) surveyor.work(isGathering ? 7 : 4);
     if (gathers && rehearsals < rehearsalsNeeded) {
       if (!isAllHere || !surveyor.isDone) {
-        if (hasNews) sketch();
+        if (looks) sketch();
         // On a slow network, a map with four towns is better than a drawing with a percentage
         const isTired = now - began > patience * 1000 && arrived.size >= layersToStart;
         if (isTired && !isAllHere) openAsItIs();
@@ -678,6 +700,7 @@ export function runWorld({
       rehearse();
       return;
     }
+    if (!isWarm) return;
     if (isAllDrawn && !complete && surveyor.isDone) finish();
     const elapsed = pace.step(passed);
     if (pace.overwhelmed && !isSimple) {
@@ -690,6 +713,14 @@ export function runWorld({
       for (const { group, only } of timed) group.visible = (only === 'night') === isNight();
     }
     if (light.shadows) shadowsAreOld = true;
+    if (lightning.move(passed, camera)) {
+      const { at, power } = lightning.flash;
+      hours.flare(power);
+      sky.flare(at, power);
+      sea.flare(power);
+      changed = true;
+      lastMove = now;
+    }
     if (entrance) {
       // A stall must not be a jump. And whoever cannot see it step by step is taken to the end
       if (pace.overwhelmed && complete) finishEntrance();
@@ -808,7 +839,6 @@ export function runWorld({
     group.traverse((object) => {
       object.matrixAutoUpdate = false;
     });
-    entrance?.prepare(group);
     if (arrives === 'from-above' && !calm && !entrance) {
       group.matrixAutoUpdate = true;
       group.position.y = heightOfArrival;
@@ -856,6 +886,16 @@ export function runWorld({
         // eslint-disable-next-line no-await-in-loop
         await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
         if (stopped) return;
+        // It comes from the turn of a drawing, which has already had enough
+        // eslint-disable-next-line no-await-in-loop
+        await nextTurn();
+        // These ones are not of the map: they walk on it
+        const isLoose = layer.file === 'copita' || layer.file === 'borja';
+        // eslint-disable-next-line no-await-in-loop
+        if (entrance && !isLoose) await entrance.prepare(group);
+        // eslint-disable-next-line no-await-in-loop
+        await nextTurn();
+        if (stopped) return;
         settle(group, layer);
       } else if (index === 0) {
         // Without ground there is no world. Without a town there is a gap, and that is all
@@ -869,7 +909,10 @@ export function runWorld({
     if (import.meta.env.DEV) {
       const own = await loadOwnLayer({ water: sea.rivers, isBuilding });
       if (stopped) return;
-      if (own) settle(own, ownLayer);
+      if (own) {
+        await entrance?.prepare(own);
+        settle(own, ownLayer);
+      }
     }
     isAllHere = true;
     // Only the last look is left, and whoever waits is told
@@ -1005,8 +1048,8 @@ export function runWorld({
         helm.flyTo({ ...view, distance: Math.max(74, view.distance), elevation: 0.16 });
       }
     },
-    sing(secret) {
-      hearing?.sing(secret);
+    chime() {
+      hearing?.chime();
     },
     listen(isOn) {
       if (isOn) hearing ??= startHearing(here);

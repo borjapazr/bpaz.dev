@@ -22,7 +22,7 @@ export const parchment: ParchmentTexts['gl'] = {
     },
     weather: {
       title: 'Con mal tempo',
-      text: 'Se chove, a xente abre o paraugas e apura o paso. Con néboa soa a bucina do faro, e con temporal os muíños xiran o triplo de rápido.',
+      text: 'Se chove, a xente abre o paraugas e apura o paso. Con néboa soa a bucina do faro, e con temporal caen raios, o mar pícase e os muíños xiran o triplo de rápido.',
     },
     year: {
       title: 'Ao longo do ano',

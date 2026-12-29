@@ -73,15 +73,16 @@ const plans: Readonly<Record<WinkId, Plan>> = {
   },
 };
 
-interface Options extends Omit<WinkOptions, 'onTouch'> {
+interface Options extends Omit<WinkOptions, 'onTouch' | 'onScene'> {
   readonly toys: Toys;
   readonly onTouch: (wink: WinkId, saying: number) => void;
+  readonly onScene: (wink: WinkId) => void;
   /** Something has come: the shadows and the picture are old. */
-  readonly onArrival: () => void;
+  readonly onArrival: (wink: WinkId) => void;
 }
 
 /** What the films left on the map. Each one comes when somebody is near enough to see it. */
-export function createWinks({ toys, onTouch, onArrival, ...options }: Options): Moving & {
+export function createWinks({ toys, onTouch, onScene, onArrival, ...options }: Options): Moving & {
   summon(wink: WinkId | null): void;
   onFoot(): readonly Point3[];
 } {
@@ -98,11 +99,14 @@ export function createWinks({ toys, onTouch, onArrival, ...options }: Options): 
         onTouch(saying) {
           onTouch(id, saying);
         },
+        onScene() {
+          onScene(id);
+        },
       });
       all.add(...wink.objects);
       toys.add(...wink.toys);
       here.push(wink);
-      onArrival();
+      onArrival(id);
     } catch (error) {
       console.warn(`The map goes on without the ${id}`, error);
     }

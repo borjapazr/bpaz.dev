@@ -29,6 +29,7 @@ export interface WinkOptions {
       | 'outboards'
       | 'splash'
       | 'rumble'
+      | 'firework'
       | 'sails',
     at: Point3,
     strength: number,
@@ -36,6 +37,8 @@ export interface WinkOptions {
   /** What is about to be heard, for it to be here in time. */
   readonly onBegin: (...sounds: readonly ('rumble' | 'sails' | 'splash')[]) => void;
   readonly onDust: (at: Point3, strength: number) => void;
+  /** Its scene begins, in front of whoever has pressed it: it has music of its own. */
+  readonly onScene: () => void;
   /** Something has begun that the camera should follow. */
   readonly onFilm: (film: Film) => void;
 }

@@ -10,6 +10,7 @@ import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { Chapters } from '../../shared/ui/Chapters.tsx';
+import { Circled } from '../../shared/ui/Circled.tsx';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { headingsOf } from '../../shared/ui/headings-of.ts';
 import { ReadingPage, ReadingText } from '../../shared/ui/ReadingPage.tsx';
@@ -57,7 +58,9 @@ export function MakingPage({ article: slug }: Props) {
                     {piece}
                   </ExternalLink>
                 ) : (
-                  piece
+                  <Circled key={piece} of="making">
+                    {piece}
+                  </Circled>
                 ),
               )
             }

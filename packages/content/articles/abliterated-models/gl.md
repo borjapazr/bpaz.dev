@@ -83,7 +83,7 @@ Coma calquera modelo aberto. Descárganse de Hugging Face e ábrense con program
 Aquí falla a intuición. Parece que un modelo sen freos tería que ser mellor hacker. Este ano mediuse varias veces, e a resposta é que ás veces un pouco, e non polo que un cre.
 
 - **Non hai unha vantaxe constante.** Un estudo enfrontou cada modelo coa súa versión abliterada en case douscentas probas de ciberseguridade. Só nunha das catro comparacións gañou claramente a abliterada, e os autores non puideron demostrar que fose por perder o «non».[^paired]
-- **Axuda a rematar o traballo.** Cun modelo da familia [Gemma](https://ai.google.dev/gemma/docs), os parches aproveitables pasaron do 30 % ao 68 %.[^beyond]
+- **Axuda a rematar o traballo.** Cun modelo da familia [Gemma](https://ai.google.dev/gemma/docs), os parches aproveitables pasaron do 30 % ao :circle[68 %].[^beyond]
 - **Tamén se pasa da raia.** Nunha auditoría de Include Security, o modelo abliterado atopou un 26 % menos de fallos ca o orixinal. A cambio, as súas probas de ataque funcionaron á primeira máis a miúdo, e saíase máis do terreo acordado.[^include]
 
 > Quitar o «non» non engade talento. Quita fricción, e a prudencia vai no mesmo paquete.

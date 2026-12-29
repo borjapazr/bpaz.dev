@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import { sunAt } from '../hours.ts';
 import {
+  batAt,
+  batsCount,
   beats,
   doubloon,
+  firesAt,
   galleonShot,
   galleonTakes,
+  guns,
   isSeaFree,
+  onBoard,
   openAt,
   sailsAt,
+  shotsBetween,
   splashesBetween,
   stoneAt,
   stonesCount,
@@ -70,6 +76,40 @@ describe('the galleon that hid in the cave (LIF-06)', () => {
     expect(all.some((index) => stoneAt(beats.trembles + 1.5, index) !== null)).toBe(true);
     const falls = seconds(0, galleonTakes).flatMap((at) => splashesBetween(at, at + 0.25));
     expect(falls).toHaveLength(stonesCount);
+  });
+
+  it('is not alone in the cave: who slept there goes out before its bow, and none stays in the air', () => {
+    const all = Array.from({ length: batsCount }, (_, index) => index);
+    const inTheAir = (at: number) => all.filter((index) => batAt(at, index) !== null).length;
+    expect(inTheAir(beats.trembles)).toBe(0);
+    expect(inTheAir(beats.comesOut - 0.4)).toBeGreaterThan(batsCount / 2);
+    expect(inTheAir(beats.alongside)).toBe(0);
+    // Out to the sea and up, over whoever looks
+    for (const index of all) {
+      const ways = seconds(beats.trembles, beats.alongside, 0.1).flatMap(
+        (at) => batAt(at, index) ?? [],
+      );
+      expect(ways.at(-1)?.x).toBeLessThan((ways[0]?.x ?? 0) - 10);
+      expect(Math.min(...ways.map(({ y }) => y))).toBeGreaterThan(0.8);
+    }
+  });
+
+  it('says goodbye with each of its guns, once, when the camera is behind it', () => {
+    const fired = seconds(0, galleonTakes, 0.1).flatMap((at) => shotsBetween(at, at + 0.1));
+    expect(fired).toEqual(guns.map((_, gun) => gun));
+    expect(firesAt(0)).toBeGreaterThan(beats.leaves);
+    expect(firesAt(guns.length - 1)).toBeLessThan(beats.ends - 5);
+  });
+
+  it('knows where each thing of its deck is, whichever way it goes', () => {
+    const ship = sailsAt(beats.leaves);
+    const [bow, port] = [onBoard(ship, 2, 1, 0), onBoard(ship, 0, 1, 2)];
+    expect(Math.hypot(bow.x - ship.x, bow.z - ship.z)).toBeCloseTo(2);
+    const along = (bow.x - ship.x) * (port.x - ship.x) + (bow.z - ship.z) * (port.z - ship.z);
+    expect(along).toBeCloseTo(0);
+    // Ahead is where it is going to be
+    const later = sailsAt(beats.leaves + 0.2);
+    expect(Math.hypot(bow.x - later.x, bow.z - later.z)).toBeLessThan(2);
   });
 
   it('does not come out if there is a boat in its way', () => {

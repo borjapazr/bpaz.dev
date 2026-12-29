@@ -39,7 +39,7 @@ const shot = { speed: 15, every: 2.6, lasts: 0.55, pops: 1.5 } as const;
 /** An hórreo of the wood of Frades. It keeps the corn, and it knows how to defend it. */
 export function createGranary(
   file: Group,
-  { isStill, onTouch, onSound, onDust }: WinkOptions,
+  { isStill, onTouch, onScene, onSound, onDust }: WinkOptions,
 ): Wink {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
@@ -253,6 +253,7 @@ export function createGranary(
             isResting = false;
             since = 0;
             burst = 0;
+            onScene();
             onSound('step', clearing, 0.5);
           } else if (isArmed(since)) shoot();
         },

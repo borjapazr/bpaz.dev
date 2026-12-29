@@ -19,7 +19,6 @@
 .text {
   --chip: color-mix(in srgb, var(--ink) 11%, transparent);
   --marker: color-mix(in srgb, var(--sun) 78%, #fff);
-  --round: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M61 4C30 0 3 8 3 21c0 12 24 17 50 16 27-1 45-8 44-19C96 7 70 1 38 5'/%3E%3C/svg%3E");
 
   font-size: clamp(18px, 0.5vw + 12.4px, 20.5px);
   line-height: 1.7;
@@ -50,6 +49,27 @@
 .text strong {
   color: var(--ink);
   font-weight: 750;
+}
+
+/*
+ * What is written as it is typed: a command, a name of a file, an address. In its own letter, on a bit of tinted paper, so
+ * that nobody reads `read` as a word more. It is never cut by a hyphen, which would be one more letter to copy.
+ */
+.text :not(pre) > code {
+  padding: 0.14em 0.42em 0.18em;
+  color: var(--ink);
+  font:
+    600 0.84em/1 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  font-variant-ligatures: none;
+  hyphens: none;
+  background: var(--chip);
+  border-radius: var(--r1);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* An address or the name of a file has no spaces to break at, and on a small phone it is wider than the page */
@@ -239,25 +259,6 @@
   border-radius: 0.24em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-}
-
-/* A pen round a number, which does not close the circle, as nobody does. One in each article */
-.text :global(.circle) {
-  position: relative;
-  display: inline-block;
-  margin-inline: 0.3em;
-  color: var(--ink);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.text :global(.circle)::before {
-  position: absolute;
-  inset: -0.02em -0.5em -0.08em;
-  background: var(--sun);
-  mask: var(--round) 0 0 / 100% 100% no-repeat;
-  content: '';
-  pointer-events: none;
 }
 
 /* Numbers that are worth seeing */

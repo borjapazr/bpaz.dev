@@ -38,7 +38,10 @@ export function shapeOf(file: Group, name: string): BufferGeometry {
   const shape = new BufferGeometry();
   shape.setIndex(mesh.geometry.index);
   shape.setAttribute('position', new Float32BufferAttribute(points, 3));
-  shape.setAttribute('normal', mesh.geometry.getAttribute('normal'));
+  // Without one, its material asks the card where each face looks
+  if (mesh.geometry.hasAttribute('normal')) {
+    shape.setAttribute('normal', mesh.geometry.getAttribute('normal'));
+  }
   shape.setAttribute('color', mesh.geometry.getAttribute('color'));
   return shape;
 }

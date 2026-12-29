@@ -1,6 +1,9 @@
 .name {
-  /* The height of a line. Everything else follows */
-  --line: clamp(84px, min(12.6vw, 21.5svh), 230px);
+  /*
+   * The height of a line. Everything else follows. It grows with what the screen has of height over what the rest needs,
+   * with no jumps: with one at 860 pixels, on a laptop of 14 inches the name was stuck to the top of the screen.
+   */
+  --line: clamp(66px, min(12.6vw, 27.3svh - 85px), 230px);
 
   display: flex;
   flex-direction: column;
@@ -59,19 +62,6 @@
   to {
     stroke-opacity: 0;
     stroke-width: 0;
-  }
-}
-
-/* On a low laptop what he does and the way in have to fit too */
-@media (width > 760px) and (height <= 860px) {
-  .name {
-    --line: clamp(84px, min(12vw, 18.5svh), 230px);
-  }
-}
-
-@media (width > 760px) and (height <= 760px) {
-  .name {
-    --line: clamp(66px, min(11vw, 15.6svh), 230px);
   }
 }
 

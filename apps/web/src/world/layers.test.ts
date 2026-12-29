@@ -54,7 +54,7 @@ describe('the layers of the world', () => {
   });
 
   it('are followed by something light that moves', () => {
-    expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(200);
+    expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(230);
   });
 
   it('and by what the map hides', () => {

@@ -22,7 +22,7 @@ export const parchment: ParchmentTexts['en'] = {
     },
     weather: {
       title: 'In bad weather',
-      text: 'When it rains people open their umbrellas and hurry up. In the fog the lighthouse sounds its horn, and in a storm the turbines turn three times faster.',
+      text: 'When it rains people open their umbrellas and hurry up. In the fog the lighthouse sounds its horn, and in a storm there is lightning, the sea gets rough and the turbines turn three times faster.',
     },
     year: {
       title: 'Through the year',
