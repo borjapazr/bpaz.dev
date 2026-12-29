@@ -1,8 +1,4 @@
-import {
-  comesBackAt,
-  eightyEight,
-  scoreTakes,
-} from '../../apps/web/src/world/domain/life/tractor.ts';
+import { eightyEight, scoreTakes } from '../../apps/web/src/world/domain/life/tractor.ts';
 import type { MomentId, ScoreId, SoundId } from '../../apps/web/src/world/domain/soundscape.ts';
 import type { Stretch } from './elevenlabs.ts';
 
@@ -18,29 +14,12 @@ export interface Order {
   readonly takes?: number;
   /** If it is music, what it has to be from one moment to the next, instead of `text`. */
   readonly music?: readonly Stretch[];
-  /** What is done to it before anything else, in the words of FFmpeg: the part that is good, without its hum. */
+  /** What is done to it before anything else, in the words of FFmpeg: where it begins, and what is not worth hearing. */
   readonly cut?: string;
   /** What is done to it at the end, in the words of FFmpeg: a part that has to be heard more. */
   readonly touch?: string;
-  /** It is put together again, with others, instead of only being made as loud as it has to be. */
+  /** It is put together with others, instead of being heard alone. */
   readonly mix?: Mix;
-  /**
-   * What is heard until it has a take of its own: a part of another piece of this same site, cut for what is seen. When
-   * the studio gives it one, this is taken away from here.
-   */
-  readonly until?: Borrowed;
-}
-
-export interface Borrowed {
-  /** From the root of the repository. They are takes that nobody else has: what the website plays is already made. */
-  readonly file: string;
-  /** From where to where, in seconds of that piece. */
-  readonly from: number;
-  readonly to: number;
-  /** Seconds that it takes to go. */
-  readonly fades: number;
-  /** What is done to that part before anything else, in the words of FFmpeg. */
-  readonly touch?: string;
 }
 
 export interface Mix {
@@ -50,8 +29,53 @@ export interface Mix {
   readonly filter: string;
 }
 
+/*
+ * How to ask, learnt with three hundred takes. A sound: one thing, how it is and where it is, in positive. A model that
+ * reads «no music» thinks of music. A piece of music: its tempo, its key and what plays, among its styles, and between
+ * braces only what happens. It changes where a bar begins, and best of all where a phrase of four bars does, so the tempo
+ * is chosen for the bars to fall on what is seen. The end is a stretch of its own, or the last one is taken for it.
+ */
+
+/** A place that goes on and on. */
+const place = (text: string, loudness: number, more: Partial<Order> = {}): Order => ({
+  text,
+  loudness,
+  seconds: 30,
+  close: 0.6,
+  ...more,
+});
+/** Something that is heard once, when it happens. */
+const once = (
+  text: string,
+  seconds: number,
+  loudness: number,
+  more: Partial<Order> = {},
+): Order => ({ text, seconds, loudness, close: 0.6, ...more });
+/** The music of a scene. It lasts what its stretches do. */
+const piece = (
+  text: string,
+  loudness: number,
+  music: readonly Stretch[],
+  more: Partial<Order> = {},
+): Order => ({
+  text,
+  loudness,
+  music,
+  close: 1,
+  seconds: music.reduce((sum, { seconds }) => sum + seconds, 0),
+  ...more,
+});
+/** Seconds of so many bars. */
+const bars = (many: number, tempo: number, beats = 4) => (many * beats * 60) / tempo;
+
+/** From seconds to what `adelay` wants, for both ears. */
+const after = (seconds: number) => `adelay=${Math.round(seconds * 1000)}:all=1`;
+/** From where a recording is heard. */
+const from = (seconds: number) => `atrim=start=${seconds},asetpts=PTS-STARTPTS`;
+
 const field =
   'Clean field recording, natural, no music, no voice over, steady level from beginning to end.';
+const outdoors = 'outdoor field recording';
 
 const merengue = [
   'fast Dominican merengue',
@@ -67,316 +91,317 @@ const merengue = [
 ];
 const notAtTheFair = ['paso doble', 'marching band', 'vocals', 'slow', 'fade out', 'fade in'];
 
+/** Several places at once, each one as loud as it is there. */
+const together = (...parts: readonly string[]) =>
+  [
+    ...parts.map((what, index) => `[${index}:a]${what}[p${index}]`),
+    `${parts.map((_, index) => `[p${index}]`).join('')}amix=inputs=${parts.length}:normalize=0:duration=shortest[out]`,
+  ].join(';');
+
 /** Places: they go on and on, so nothing in them may be recognised when it comes back. */
 export const ambiences: Readonly<Record<SoundId, Order>> = {
-  sea: {
-    text: `Atlantic waves on a rocky Galician shore below a lighthouse, slow swell that breaks and withdraws over pebbles. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -24,
-  },
-  wind: {
-    text: `Steady coastal wind over a grassy headland, soft gusts, no rain, no birds. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -26,
-  },
-  rain: {
-    text: `Steady rain on leaves and slate roofs in a small village, no thunder. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -24,
-  },
-  gulls: {
-    text: `A few seagulls over a small fishing harbour, calls spaced out and at different distances. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -27,
-  },
-  birds: {
-    text: `Morning birds in an oak and eucalyptus wood in northern Spain: blackbird, robin and chaffinch, far apart. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -28,
-  },
-  crickets: {
-    text: `Summer night in a meadow, a few crickets close by and many far away, very quiet. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -30,
-  },
-  fountain: {
-    text: `An old stone village fountain with four thin spouts falling into an octagonal granite basin. ${field}`,
-    seconds: 22,
-    close: 0.6,
-    loudness: -25,
-  },
-  party: {
-    text: 'An original merengue for a summer night',
-    seconds: 64,
-    close: 1,
-    loudness: -22,
-    music: [
-      {
-        text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
-        seconds: 32,
-        styles: merengue,
-        avoid: notAtTheFair,
-      },
-      {
-        text: '[Mambo] {the saxophones answer each other} {the tambora and the guira do not stop}',
-        seconds: 32,
-        styles: merengue,
-        avoid: notAtTheFair,
-      },
-    ],
-  },
-  club: {
-    text: 'A nineties dance club heard through its walls from the street: muffled four on the floor kick and bass line at 124 beats per minute, no recognisable song.',
-    seconds: 30,
-    close: 0.5,
-    loudness: -22,
-  },
-  fire: {
-    text: `A big midsummer bonfire on a beach, deep roar, wood that cracks and small sparks. ${field}`,
-    seconds: 22,
-    close: 0.5,
-    loudness: -24,
-  },
-  christmas: {
-    text: 'A shopping street in December at night: sleigh bells that trot, a small fairground organ far away that plays Jingle Bells, a big wheel and happy people without any word that can be understood.',
-    seconds: 30,
-    close: 0.5,
-    loudness: -24,
-  },
-  cowbells: {
-    text: 'Traditional carnival masks running with big copper cowbells round the waist, dry and uneven clanging, outdoors in a village square. No music, no voices.',
-    seconds: 22,
-    close: 0.5,
-    loudness: -24,
-  },
-  foghorn: {
-    text: 'A deep lighthouse foghorn, one long blast every fifteen seconds, with its echo over the sea and quiet water between them.',
-    seconds: 30,
-    close: 0.6,
-    loudness: -24,
-  },
-  welding: {
-    text: 'Close stick arc welding on steel without a pause: electric buzz of the transformer, crackling and spitting sparks, inside an open farm shed. Continuous, no voices, no hammer.',
-    seconds: 22,
-    close: 0.7,
-    loudness: -22,
-  },
-  cows: {
-    text: `A few dairy cows grazing in a small meadow: tearing grass, breathing, a bell now and then and a calm moo every ten seconds. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -27,
-  },
-  harbour: {
-    text: `A small fishing harbour at rest: water lapping against a stone quay, wooden boats that creak, ropes, and halyards that tap against masts. ${field}`,
-    seconds: 30,
-    close: 0.6,
-    loudness: -26,
-  },
-  shipyard: {
-    text: `A shipyard heard from across the dock: hammers on steel plates with the echo of a hull, a gantry crane that moves, a far grinder. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -26,
-  },
-  traffic: {
-    text: `A street of a small city by day from a balcony: a few cars that pass, tyres on asphalt, far hum, no horns, no sirens. ${field}`,
-    seconds: 30,
-    close: 0.5,
-    loudness: -27,
-  },
-  people: {
-    text: 'A wide stone square full of walkers and pilgrims at midday: unintelligible murmur, footsteps on granite, a laugh far away, sticks that touch the ground. No music, no clear words in any language.',
-    seconds: 30,
-    close: 0.5,
-    loudness: -26,
-  },
-  furancho: {
-    text: 'Four friends at an outdoor tavern table under a vine: low unintelligible chatter, laughter, ceramic wine bowls that meet, a chair on stone. No music, no clear words in any language.',
-    seconds: 30,
-    close: 0.5,
-    loudness: -26,
-  },
-  bagpipe: {
-    text: 'A Galician bagpipe, gaita, playing alone an original cheerful muiñeira in six eight in a stone square, some natural reverb. No recognisable tune, no drums, no voices.',
-    seconds: 30,
-    close: 0.5,
-    loudness: -24,
-  },
-  stadium: {
-    text: 'A football stadium during a match heard from the top row: a crowd that swells and sighs, a far whistle, a drum. No announcer, no clear chants, no words.',
-    seconds: 30,
-    close: 0.5,
-    loudness: -25,
-  },
-  mill: {
-    text: `A wooden waterwheel turning slowly in a small river: paddles that enter the water one after another, a wet axle that creaks, running water. ${field}`,
-    seconds: 22,
-    close: 0.6,
-    loudness: -25,
-  },
-  antenna: {
-    text: 'A big radio telescope at night: low electric hum of its motors, slow servo, and very soft mysterious tones as if a signal arrived from far away. Calm, no melody.',
-    seconds: 30,
-    close: 0.4,
-    loudness: -28,
-  },
+  sea: place(
+    `Atlantic ocean waves breaking on a rocky shore, a slow swell that crashes and withdraws over pebbles, deep and wide, ${outdoors}`,
+    -24,
+  ),
+  wind: place(
+    `Strong wind gusts over an open grassy headland, whistling through dry grass and gorse bushes, ${outdoors}`,
+    -26,
+  ),
+  rain: place(
+    `Steady rain on leaves and slate roofs in a small village, no thunder. ${field}`,
+    -24,
+    { close: 0.5 },
+  ),
+  gulls: place(
+    `A few seagulls over a small fishing harbour, calls spaced out and at different distances. ${field}`,
+    -27,
+    { close: 0.5 },
+  ),
+  birds: place(
+    `Morning birds in an oak and eucalyptus wood in northern Spain: blackbird, robin and chaffinch, far apart. ${field}`,
+    -28,
+    { close: 0.5 },
+  ),
+  crickets: place(
+    `Field crickets chirping in a meadow on a warm summer night, one cricket close by with a clear steady chirp and many more far away, ${outdoors}`,
+    -30,
+  ),
+  fountain: place(
+    `An old stone village fountain with four thin spouts falling into an octagonal granite basin. ${field}`,
+    -25,
+    { seconds: 22 },
+  ),
+  party: piece('An original merengue for a summer night', -22, [
+    {
+      text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
+      seconds: 32,
+      styles: merengue,
+      avoid: notAtTheFair,
+    },
+    {
+      text: '[Mambo] {the saxophones answer each other} {the tambora and the guira do not stop}',
+      seconds: 32,
+      styles: merengue,
+      avoid: notAtTheFair,
+    },
+  ]),
+  // The model plays house very well and has never been behind a wall, so the wall is put here
+  club: place(
+    'Muffled house music through the thick wall of a nightclub, deep thumping kick drum and bass line at 124 BPM, heard from the street outside',
+    -22,
+    {
+      cut: 'asplit[l][h];[l]lowpass=f=210:p=2[w];[h]lowpass=f=1400,volume=-21dB[c];[w][c]amix=normalize=0',
+    },
+  ),
+  fire: place(
+    'A big bonfire burning outdoors at night, deep roaring flames, dry wood cracking and popping loudly, close recording',
+    -24,
+    { seconds: 22 },
+  ),
+  christmas: place(
+    'Christmas carol played on a barrel organ in a crowded street at night, sleigh bells, people chatting happily',
+    -24,
+    { seconds: 24, close: 0.5 },
+  ),
+  cowbells: place(
+    'Many big heavy copper cowbells clanging together, worn by running carnival dancers, a dry rhythmic metallic clatter, outdoors in a village square',
+    -24,
+    { seconds: 22 },
+  ),
+  foghorn: place(
+    `A deep lighthouse foghorn blowing one long low blast over the sea, its echo, then gentle waves, ${outdoors}`,
+    -24,
+  ),
+  // Nobody has taught a model how an arc sounds. It is something that is fried, and under it a transformer
+  welding: place(
+    'Arc welding, loud sizzling and crackling like bacon frying in a pan, with a strong electric 100 hertz buzz',
+    -22,
+    { seconds: 22, mix: { with: ['arc'], filter: together('anull', 'volume=-3dB') } },
+  ),
+  cows: place(
+    `A few dairy cows grazing in a small meadow: tearing grass, breathing, a bell now and then and a calm moo every ten seconds. ${field}`,
+    -27,
+    { close: 0.5 },
+  ),
+  harbour: place(
+    `Small waves lapping and slapping against a stone quay, a mooring rope that creaks under tension, metal halyards that clink against sailboat masts, close ${outdoors}`,
+    -26,
+  ),
+  shipyard: place(
+    `Heavy hammer blows on big steel plates that ring and echo inside a ship hull, an angle grinder far away, a busy shipyard, ${outdoors}`,
+    -26,
+  ),
+  traffic: place(
+    `A street of a small city by day from a balcony: a few cars that pass, tyres on asphalt, far hum, no horns, no sirens. ${field}`,
+    -27,
+    { close: 0.5 },
+  ),
+  people: place(
+    `A large stone square full of walkers, crowd murmur in the open air, many footsteps on granite paving, distant laughter, ${outdoors}`,
+    -26,
+  ),
+  furancho: place(
+    'A group of friends at an outdoor tavern table, cheerful overlapping chatter and laughter, glasses and plates that clink, warm summer evening',
+    -26,
+  ),
+  bagpipe: place(
+    'A Galician bagpipe, gaita, playing alone an original cheerful muiñeira in six eight in a stone square, some natural reverb. No recognisable tune, no drums, no voices.',
+    -24,
+    { close: 0.5 },
+  ),
+  stadium: place(
+    'Crowd cheering and applauding at a football match, referee whistle, excited shouts of thousands of fans',
+    -25,
+    { seconds: 24, close: 0.5 },
+  ),
+  mill: place(
+    `An old wooden waterwheel turning in a stream, paddles that slap the water one after another in a slow steady rhythm, the wooden axle creaking, ${outdoors}`,
+    -25,
+    { seconds: 22 },
+  ),
+  antenna: place(
+    'Mysterious deep space radio signal, soft glassy tones that slowly appear and fade over a warm low drone, calm and full of wonder',
+    -28,
+  ),
   // The dryer is apart: it is turned on and off, and she decides when
-  salon: {
-    text: `A small village hairdresser's, close: quick scissors that snip hair in short bursts, with pauses between them, a comb, and a spray bottle now and then. No hair dryer, no motor, no voices, no radio. ${field}`,
-    seconds: 22,
-    close: 0.7,
-    loudness: -31,
-    cut: 'atrim=start=5.75:end=15.5,asetpts=PTS-STARTPTS,highpass=f=1100:p=2,highpass=f=1100:p=2',
-  },
-  workshop: {
-    text: 'A tiny workshop where somebody builds a friendly robot: typing on a mechanical keyboard, a small servo, a screwdriver, and soft curious robot beeps now and then. No music.',
-    seconds: 30,
-    close: 0.5,
-    loudness: -27,
-  },
+  salon: place(
+    `A small village hairdresser's, close: quick scissors that snip hair in short bursts, with pauses between them, a comb, and a spray bottle now and then. No hair dryer, no motor, no voices, no radio. ${field}`,
+    -31,
+    {
+      seconds: 22,
+      close: 0.7,
+      cut: 'atrim=start=5.75:end=15.5,asetpts=PTS-STARTPTS,highpass=f=1100:p=2,highpass=f=1100:p=2',
+    },
+  ),
+  // It talks to itself while somebody types and its motors move
+  workshop: place(
+    'A cute little robot chirping, whistling and beeping happily while its small servo motors move',
+    -27,
+    {
+      seconds: 24,
+      mix: {
+        with: ['servos', 'typing'],
+        filter: together('volume=-6dB', 'volume=7dB', `${from(11)},volume=5dB`),
+      },
+    },
+  ),
 };
 
 /** What is heard once, when it happens. */
 export const effects: Readonly<Record<MomentId, Order>> = {
-  stone: {
-    text: 'A granite monolith of twelve tons falls flat on grass: a deep heavy thud that is felt in the chest, then small pebbles.',
-    seconds: 2.5,
-    close: 0.7,
-    loudness: -16,
+  stone: once(
+    'A huge heavy granite slab falls flat on the ground, one deep earth-shaking thud and a few small stones',
+    2.5,
+    -20,
+    { takes: 3 },
+  ),
+  breath: once(
+    'A humpback whale exhales, a huge burst of air and mist like a pressure valve, then falling water drops',
+    3,
+    -16,
+    { close: 0.5, takes: 2 },
+  ),
+  splash: once('A dolphin dives into the sea, one quick clean water splash with foam', 1.6, -18, {
     takes: 3,
-  },
-  breath: {
-    text: 'A big whale comes up and blows: a powerful hollow breath and a rain of drops that falls on the sea.',
-    seconds: 3.5,
+  }),
+  firework: once(
+    'One firework rocket explodes high in the distance, a deep boom, a sparkling crackle and an echo over the valley',
+    3,
+    -22,
+    { takes: 3 },
+  ),
+  takeOff: once(
+    'A magical whoosh that rises into the air with bright shimmering chimes, bicycle chains ticking faster',
+    4,
+    -18,
+  ),
+  ball: once('One kick of a leather football on grass, a single dry punchy thump', 0.6, -21, {
     close: 0.7,
-    loudness: -18,
-    takes: 2,
-  },
-  splash: {
-    text: 'A dolphin dives back into the sea after a jump: one clean splash and foam.',
-    seconds: 1.6,
-    close: 0.7,
-    loudness: -18,
     takes: 3,
-  },
-  firework: {
-    text: 'One firework far away over a village: a dull boom, its echo in the hills and a soft crackle.',
-    seconds: 3,
-    close: 0.7,
-    loudness: -16,
-    takes: 3,
-  },
-  takeOff: {
-    text: 'Four bicycles that leave the ground: chains, a whoosh of air that goes up and a shimmer of magic, light and warm. No melody.',
-    seconds: 4,
-    close: 0.6,
-    loudness: -18,
-  },
-  ball: {
-    text: 'One soft kick of a leather football with a sneaker, on the grass of a meadow, close and dry. No voices.',
-    seconds: 0.6,
-    close: 0.8,
-    loudness: -18,
-    takes: 3,
-  },
-  clash: {
-    text: 'Two glowing energy blades that clash once: an electric crack and a short hum that fades. Original design.',
-    seconds: 1.1,
-    close: 0.6,
+  }),
+  clash: once(
+    'Electric zap and crackling spark burst, then a deep vibrating energy hum fading out, science fiction energy sword impact',
+    1.4,
     // They clash every second, and nobody wants to be shouted at every second
-    loudness: -22,
-    takes: 3,
-  },
-  roar: {
-    text: 'A huge dinosaur made of leaves wakes up and roars: deep, long, with branches that shake.',
-    seconds: 3.5,
-    close: 0.6,
-    loudness: -14,
-    takes: 2,
-  },
-  step: {
-    text: 'One heavy step of a wooden granary on tall stone legs: a thud on grass and planks that creak.',
-    seconds: 1.2,
-    close: 0.7,
-    loudness: -17,
-    takes: 3,
-  },
-  shoot: {
-    text: 'A toy cannon that shoots an ear of corn: a round pop with air, and popcorn that bursts where it falls.',
-    seconds: 1.8,
-    close: 0.6,
-    loudness: -17,
-    takes: 2,
-  },
-  kick: {
-    text: 'A fast martial arts kick in the air: the snap of a cotton sleeve and a whoosh. No voice.',
-    seconds: 0.8,
-    close: 0.7,
-    loudness: -18,
-    takes: 2,
-  },
-  outboards: {
-    text: 'Four big outboard engines of a speedboat at full power, close, as it goes by over the waves. Continuous roar, one second and a half, no fade at the start.',
-    seconds: 1.5,
-    close: 0.7,
-    loudness: -17,
-    takes: 3,
-  },
-  dryer: {
-    text: 'A hand hair dryer in a small room: it is switched on with a click, blows for three seconds and is switched off, with its motor that winds down. Nothing else.',
-    seconds: 5,
-    close: 0.75,
-    loudness: -25,
-    takes: 2,
-  },
-  saucer: {
-    text: 'A small flying saucer of a fifties film comes from far away and brakes softly over a meadow: a round whirr that wobbles and goes down in pitch until it hangs in the air. Charming, not scary.',
-    seconds: 4,
-    close: 0.6,
-    loudness: -20,
-  },
-  beam: {
-    text: 'A flying saucer takes somebody up in its beam of light: a playful little theremin tune that climbs step by step, over a warm hum that wobbles and small sparkles, and at the end a soft pop. Original tune, funny and magical, not scary.',
-    seconds: 5,
-    close: 0.6,
-    loudness: -17,
-    takes: 2,
-  },
-  rumble: {
-    text: 'A sea cave that wakes up: a deep rumble that grows, and stones that come loose and fall into the water.',
-    seconds: 5,
-    close: 0.7,
-    loudness: -17,
-  },
-  sails: {
-    text: 'An old wooden sailing ship sets off: timber that creaks, ropes that run through their blocks, and big sails that open one after another with a clap of the wind.',
-    seconds: 6,
-    close: 0.7,
-    loudness: -18,
-  },
-  thunder: {
-    text: 'Thunder over the sea a few seconds after the lightning: one heavy crack that tears the air, and a long deep roll that goes round the hills and fades. No rain, no wind, no music.',
-    seconds: 7,
-    close: 0.7,
-    loudness: -16,
-    takes: 3,
-  },
-  found: {
-    text: 'Somebody finds a hidden treasure in a video game: one short, warm and gentle flourish of harp and celesta that climbs four notes and rings in a wooden hall. Soft, elegant, not shrill, no drums, no voices.',
-    seconds: 2.2,
-    close: 0.7,
+    -20,
+    { close: 0.5, takes: 3 },
+  ),
+  roar: once(
+    'A giant dinosaur roars, one long deep powerful roar that shakes the ground, leaves rustling',
+    3.5,
+    -14,
+    { takes: 2 },
+  ),
+  step: once(
+    'One heavy footstep of a giant, a deep thud on soft ground and creaking wooden beams',
+    1.2,
+    -22,
+    { takes: 3 },
+  ),
+  // First the cannon, and then what falls from the sky
+  shoot: once(
+    'A cork pops out of a bottle with a big round pop, then a handful of popcorn popping in a pan',
+    1.8,
+    -17,
+    {
+      close: 0.5,
+      takes: 2,
+      mix: {
+        with: ['popcorn'],
+        filter: `[0:a]silenceremove=start_periods=1:start_threshold=-34dB[pop];[1:a]${after(0.45)},volume=-6dB[corn];[pop][corn]amix=inputs=2:normalize=0:duration=longest,atrim=0:2.3,afade=t=out:st=2:d=0.3[out]`,
+      },
+    },
+  ),
+  kick: once(
+    'One fast martial arts kick, a sharp swoosh through the air and the snap of a cotton uniform',
+    0.8,
+    -18,
+    { takes: 2 },
+  ),
+  outboards: once(
+    'Speedboat with powerful outboard engines at full throttle passing close over the waves, loud roaring engines',
+    1.5,
+    -17,
+    { takes: 3 },
+  ),
+  dryer: once(
+    'A hand hair dryer in a small room: it is switched on with a click, blows for three seconds and is switched off, with its motor that winds down. Nothing else.',
+    5,
+    -25,
+    { close: 0.75, takes: 2 },
+  ),
+  saucer: once(
+    'A flying saucer descends and hovers, a wobbling retro science fiction hum that slows down in pitch',
+    4,
+    -17,
+  ),
+  beam: once(
+    'Retro science fiction teleporter: a smooth synthesizer tone that glides slowly upwards over a pulsing hum, with twinkling sparkles',
+    5,
+    -18,
+    { close: 0.5, takes: 2 },
+  ),
+  rumble: once(
+    'A deep underground rumble that grows inside a sea cave, rocks breaking loose and falling into water',
+    5,
+    -17,
+  ),
+  sails: once(
+    'A big canvas sail flapping and snapping hard in strong wind, wooden ship timbers groaning',
+    6,
+    -18,
+    { close: 0.5, mix: { with: ['timber'], filter: together('anull', 'volume=9dB') } },
+  ),
+  thunder: once(
+    'One tremendous thunderclap close by and its long deep rumble rolling away over the hills',
+    7,
+    -16,
+    { takes: 3 },
+  ),
+  found: once(
+    'Somebody finds a hidden treasure in a video game: one short, warm and gentle flourish of harp and celesta that climbs four notes and rings in a wooden hall. Soft, elegant, not shrill, no drums, no voices.',
+    2.2,
     // It says that it has been seen, and asks for nothing
-    loudness: -24,
-  },
+    -24,
+    { close: 0.7 },
+  ),
 };
 
+/** What takes part in something else and is never heard alone, so the website does not have it. */
+export const ingredients: Readonly<Record<string, Order>> = {
+  tractor: once(
+    'An old tractor that accelerates impossibly fast, electricity that charges, and then a flash and a sonic boom as it disappears.',
+    5,
+    -15,
+  ),
+  arc: place(
+    'Stick arc welding on steel, continuous loud electric buzz with fierce crackling sparks, close recording inside a workshop',
+    -22,
+    { seconds: 22 },
+  ),
+  servos: place(
+    'A small friendly robot being built at a desk: tiny servo motors that whirr, cute electronic beeps and chirps, a screwdriver that turns, close recording',
+    -27,
+  ),
+  typing: place(
+    'A tiny workshop where somebody builds a friendly robot: typing on a mechanical keyboard, a small servo, a screwdriver, and soft curious robot beeps now and then. No music.',
+    -27,
+    { close: 0.5 },
+  ),
+  popcorn: once(
+    'Popcorn popping in a pan with a lid, a quick burst of light crisp pops that slows down',
+    2,
+    -17,
+  ),
+  timber: once(
+    'Big canvas sails of an old sailing ship unfurl and snap full of wind, wooden masts creaking and thick ropes stretching',
+    6,
+    -18,
+  ),
+};
+
+const good = 'great production quality';
 const adventure = [
   'original orchestral film score',
   '1980s family adventure',
@@ -385,90 +410,50 @@ const adventure = [
   'celesta',
   'instrumental',
 ];
-const roadTrip = [
-  '1980s synth rock',
-  'pulsing synth bass',
-  'big gated drums',
-  'open road at sunset',
-  'romantic and carefree',
+const notOurs = ['vocals', 'famous melody', 'dubstep', 'dark', 'horror'];
+/** The first stretch says what the whole piece is, so it says all of it. */
+const hall = [
+  'original 1980s family adventure film score',
+  'live symphony orchestra in a large hall',
+  'rich, wide and detailed recording',
+  good,
   'instrumental',
 ];
-const notOurs = ['vocals', 'famous melody', 'dubstep', 'dark', 'horror'];
+const nobodySings = [
+  'lyrics',
+  'spoken words',
+  'solo singer',
+  'electric guitar',
+  'dubstep',
+  'horror',
+  'fade in',
+  'long silence',
+];
+const noVoices = ['vocals', 'choir', ...nobodySings];
+const ofABand = ['vocals', 'lyrics', 'spoken words', 'dubstep', 'dark', 'fade in', 'long silence'];
 
-/** What takes part in something else and is never heard alone, so the website does not have it. */
-export const ingredients: Readonly<Record<string, Order>> = {
-  tractor: {
-    text: 'An old tractor that accelerates impossibly fast, electricity that charges, and then a flash and a sonic boom as it disappears.',
-    seconds: 5,
-    close: 0.6,
-    loudness: -15,
-  },
-};
-
-/** From seconds to what `adelay` wants, for both ears. */
-const after = (seconds: number) => `adelay=${Math.round(seconds * 1000)}:all=1`;
-/** From where to where a part of a recording is taken. */
-const part = (from: number, to: number) => `atrim=${from}:${to},asetpts=PTS-STARTPTS`;
-/** What the model gave: bars of 2.23 seconds, the first one at 0.49, and a great chord in A at the end. */
-const taken = { begins: 0.49, bar: 2.23, chord: 13.55 } as const;
 /** In the recording of the engine, when it breaks the barrier. */
 const breaks = 3.33;
-
 /**
- * The music and the engine of the tractor, in one file, so that nothing can come late. What the model gave was right and
- * said nothing of what is seen: it ran as loud as it flew. Its last chord is the best blow that it has, so it is also the
- * one of eighty-eight. The times are the ones of the scene, and nothing is ever cut: each part begins under the last one.
+ * The music and the engine of the tractor, in one file, so that nothing can come late. The orchestra has its blow at
+ * eighty-eight and the engine has its own: one is put on the other. It runs from far to near.
  */
 const tractorMix: Mix = {
   with: ['tractor'],
   filter: [
-    '[0:a]asplit=3[a][b][c]',
-    '[1:a]asplit=2[d][e]',
-    // It runs, and the orchestra runs with it: from far to near, with no steps
-    `[a]${part(taken.begins, taken.begins + eightyEight + 0.05)},volume='pow(10,(-8+8.5*pow(t/${eightyEight},1.5))/20)':eval=frame,afade=t=in:d=0.3,afade=t=out:st=${eightyEight - 0.03}:d=0.08[run]`,
-    `[d]${part(0, 1.6)},volume=0.24,afade=t=in:d=0.2,afade=t=out:st=1.1:d=0.5[wakes]`,
-    `[e]${part(0, 5)},volume='0.24+0.5*clip((t-3.1)/0.2,0,1)':eval=frame,afade=t=in:d=0.5,${after(eightyEight - breaks)}[engine]`,
-    // Eighty-eight: the chord, a drum, a cymbal and the barrier, all at once
-    `[b]${part(taken.chord, 18.4)},afade=t=in:d=0.01,volume=1.25,${after(eightyEight)}[blow]`,
-    `aevalsrc='0.75*sin(2*PI*(46*t+4*(1-exp(-8*t))))*exp(-2.6*t)':d=2.2:s=48000,aformat=channel_layouts=stereo,asplit=2[drum1][drum2]`,
-    `[drum1]${after(eightyEight)}[drumA]`,
-    `[drum2]volume=0.6,${after(comesBackAt)}[drumB]`,
-    `anoisesrc=d=3.4:c=white:a=0.4:r=48000:seed=88,highpass=f=5200,volume='0.5*exp(-1.7*t)':eval=frame,aformat=channel_layouts=stereo,asplit=2[c1][c2]`,
-    `[c1]${after(eightyEight)}[cymbalA]`,
-    `[c2]volume=0.6,${after(comesBackAt)}[cymbalB]`,
-    // Where is it? The orchestra is already there, very far, under what is left of the blow, and brings it back
-    `[c]${part(taken.chord - (comesBackAt - eightyEight - 0.7), 18.4)},volume='pow(10,(-9.5+9.5*pow(min(1,t/${(comesBackAt - eightyEight - 0.7).toFixed(2)}),0.8))/20)':eval=frame,afade=t=in:d=0.8,${after(eightyEight + 0.7)}[comes]`,
-    '[run][wakes][engine][blow][drumA][drumB][cymbalA][cymbalB][comes]amix=inputs=9:normalize=0:duration=longest',
-    `volume=-3.5dB,alimiter=limit=0.72:attack=3:release=180:level=false,atrim=0:${scoreTakes.toFixed(2)},afade=t=out:st=${(scoreTakes - 1).toFixed(2)}:d=1[out]`,
-  ]
-    .join(';')
-    .replace('duration=longest;', 'duration=longest,'),
-};
-
-/** He looks at the gold with the music box of the galleon, and the orchestra comes when he jumps. The model left it silent. */
-const chaseMix: Mix = {
-  with: ['galleon'],
-  filter: [
-    `[1:a]${part(2.7, 5.4)},volume=9dB,afade=t=in:d=0.3,afade=t=out:st=2.2:d=0.5[gold]`,
-    '[gold][0:a]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-18:TP=-2:LRA=11,atrim=0:22.4,afade=t=out:st=20.4:d=2[out]',
+    `[0:a]${from(0.03)},volume='pow(10,(-6+6*pow(min(1,t/${eightyEight}),1.5))/20)':eval=frame[music]`,
+    `[1:a]volume='0.2+0.45*clip((t-3.1)/0.2,0,1)':eval=frame,afade=t=in:d=0.5,${after(eightyEight - breaks)}[engine]`,
+    `[music][engine]amix=inputs=2:normalize=0:duration=longest,atrim=0:${scoreTakes.toFixed(2)},afade=t=out:st=${(scoreTakes - 1).toFixed(2)}:d=1[out]`,
   ].join(';'),
 };
 
-const takeOf = (name: string) => `.private/sounds/takes/${name}.mp3`;
-/** The two that were made for the trailer: `tools/film/music.ts`. */
-const ofTheTrailer = (file: string) => `art/build/film/music/${file}`;
-
-/** The music of the scenes, with the same seconds as what is seen. */
+/** The music of the scenes. Where it is cut is what makes its blows fall on what is seen. */
 export const scores: Readonly<Record<ScoreId, Order>> = {
   // Four bikes, a basket, a full moon and a farewell: `domain/life/ride.ts` says when each thing happens
-  ride: {
-    text: 'Four friends on their bikes',
-    seconds: 42,
-    close: 1,
-    loudness: -18,
-    // The farewell came almost in silence, and it is what one remembers
-    touch: "volume='1+0.95*clip((t-26)/3,0,1)':eval=frame,alimiter=limit=0.8:level=false",
-    music: [
+  ride: piece(
+    'Four friends on their bikes',
+    -17,
+    [
       {
         text: '[Intro] {pizzicato strings that hurry, small and playful} {it grows as they pedal downhill}',
         seconds: 8.3,
@@ -500,510 +485,806 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
         avoid: notOurs,
       },
     ],
-  },
+    {
+      // The orchestra takes off when they do
+      cut: from(1),
+      // The farewell came almost in silence, and it is what one remembers
+      touch: "volume='1+0.95*clip((t-25)/3,0,1)':eval=frame",
+    },
+  ),
+  // Two of them on a motorbike, at sunset: they set off with the drums, and the drums stop at the sea
+  road: piece(
+    'Two of them on a motorbike',
+    -17,
+    [
+      {
+        text: '[Intro] {only a warm synth pad and a sweet far Galician bagpipe melody, five bars, no drums and no bass} {tom fill at the very end}',
+        seconds: bars(5, 115),
+        styles: [
+          'romantic 1980s synth rock ballad intro',
+          'warm analog synth pads',
+          'distant sweet Galician gaita bagpipe, perfectly in tune, A440',
+          'sparkling chorus guitar',
+          'golden hour, in love',
+          'D major',
+          '115 BPM',
+          'crisp modern production',
+          good,
+          'instrumental',
+        ],
+        avoid: [...ofABand, 'drums', 'bass guitar'],
+      },
+      {
+        text: '[Ride] {on the first beat drums and bass come in with everything and the road opens} {a guitar and gaita riff that anybody can hum}',
+        seconds: bars(12, 115),
+        styles: [
+          'driving 1980s heartland synth rock',
+          'big gated snare on two and four',
+          'pulsing eighth note synth bass',
+          'bright chorus electric guitar riff',
+          'gaita answers the riff',
+          'open road, euphoric and carefree',
+          'D major',
+          '115 BPM',
+          good,
+        ],
+        avoid: ofABand,
+      },
+      {
+        text: '[The sea] {the drums stop: the gaita sings the riff once more, slow and tender over warm pads, and one last long chord}',
+        seconds: bars(5, 115),
+        styles: [
+          'tender ending',
+          'warm analog synth pads',
+          'sweet gaita melody in tune',
+          'soft guitar',
+          'sunset over the sea',
+          'final chord',
+          'D major',
+          good,
+        ],
+        avoid: [...ofABand, 'drums'],
+        follows: 'medium',
+      },
+    ],
+    { cut: from(1.37) },
+  ),
   // A galleon that has waited for three hundred years: `domain/life/galleon.ts` says when each thing happens
-  galleon: {
-    text: 'A galleon comes out of its cave',
-    seconds: 32,
-    close: 1,
-    loudness: -18,
-    music: [
+  galleon: piece(
+    'A galleon comes out of its cave',
+    -17,
+    [
       {
-        text: '[The coin] {a music box and low strings that hold their breath: somebody has found something}',
-        seconds: 5,
-        styles: [...adventure, 'mysterious', 'curious', 'hushed'],
-        avoid: notOurs,
+        text: '[The coin] {a music box from the very first instant over low strings that hold their breath}',
+        seconds: bars(1, 78),
+        styles: [
+          'mysterious pirate treasure adventure',
+          'delicate music box',
+          'low tremolo strings',
+          'hushed',
+          'D minor',
+          '78 BPM in 12/8',
+          ...hall,
+        ],
+        avoid: noVoices,
       },
       {
-        text: '[The cave] {timpani far away, basses that tremble and climb} {something big is coming}',
-        seconds: 5,
-        styles: ['suspense', 'growing', 'timpani roll', ...adventure],
-        avoid: notOurs,
+        text: '[The cave] {timpani roll and basses climb and climb towards one single point}',
+        seconds: bars(2, 78),
+        styles: [
+          'suspense that grows',
+          'timpani roll',
+          'climbing low brass',
+          'tremolo strings crescendo',
+          'D minor',
+          '78 BPM in 12/8',
+          good,
+        ],
+        avoid: noVoices,
       },
       {
-        text: '[The ship] {the whole orchestra opens at once: a swashbuckling theme in the horns, cymbals and snare} {a theme of its own}',
-        seconds: 14,
-        styles: ['swashbuckling', 'triumphant', 'full orchestra', 'seafaring', ...adventure],
-        avoid: notOurs,
+        text: '[The ship] {on the first beat the whole orchestra opens with cymbals: a swashbuckling seafaring theme in the horns}',
+        seconds: bars(3, 78),
+        styles: [
+          'swashbuckling',
+          'full orchestra at fortissimo',
+          'heroic French horns and trumpets',
+          'galloping strings',
+          'snare drum and cymbals',
+          'seafaring',
+          'D major',
+          '78 BPM in 12/8',
+          good,
+        ],
+        avoid: noVoices,
       },
       {
-        text: '[Farewell] {the theme again, far away, on a solo horn over soft strings} {it ends on a long warm chord}',
-        seconds: 8,
-        styles: ['nostalgic', 'sunset', 'resolved', ...adventure],
-        avoid: notOurs,
+        text: '[Broadside] {huge bass drum and brass blows on the first beat, the theme again, even bigger}',
+        seconds: bars(3, 78),
+        styles: [
+          'triumphant climax',
+          'huge bass drum hits',
+          'full brass section',
+          'cymbal crashes',
+          'heroic theme',
+          'D major',
+          '78 BPM in 12/8',
+          good,
+        ],
+        avoid: noVoices,
+      },
+      {
+        text: '[Farewell] {the theme far away on one solo horn, and a long warm last chord}',
+        seconds: bars(2, 78),
+        styles: [
+          'solo French horn',
+          'soft warm strings',
+          'nostalgic sunset',
+          'peaceful final chord',
+          'D major',
+          good,
+        ],
+        avoid: noVoices,
       },
     ],
-  },
+    // The orchestra opens with its sails
+    { cut: from(3.09) },
+  ),
   // A tractor that at eighty-eight is not there any more: `domain/life/tractor.ts` says when each thing happens
-  eightyeight: {
-    text: 'A tractor goes at eighty-eight',
-    seconds: 18.4,
-    close: 1,
-    loudness: -18,
-    mix: tractorMix,
-    music: [
+  eightyeight: piece(
+    'A tractor goes at eighty-eight',
+    -17,
+    [
       {
-        text: '[The run] {snare drum and fast repeated strings that climb and climb, brass stabs} {a machine that goes faster and faster, up to one single point}',
-        seconds: 4.4,
-        styles: [...adventure, 'accelerating', 'urgent', 'snare drum', 'time travel'],
-        avoid: notOurs,
+        text: '[The run] {snare drum and repeated strings climb higher and higher from the very first beat, up to one single point}',
+        seconds: bars(3, 167),
+        styles: [
+          'time travel adventure',
+          'accelerating repeated strings',
+          'snare drum',
+          'brass stabs',
+          'urgent and electric',
+          'A lydian',
+          '167 BPM',
+          ...hall,
+        ],
+        avoid: noVoices,
       },
       {
-        text: '[Eighty-eight] {a huge cymbal crash at once and a heroic fanfare in the trumpets and horns, wide and bright, in a lydian mode} {a theme of its own}',
-        seconds: 7,
-        styles: ['heroic fanfare', 'triumphant', 'full orchestra', 'exhilarating', ...adventure],
-        avoid: notOurs,
+        text: '[Eighty-eight] {one gigantic crash of the whole orchestra on the first beat, and a heroic fanfare that rings out}',
+        seconds: bars(3, 167),
+        styles: [
+          'gigantic cymbal crash',
+          'heroic trumpet and horn fanfare',
+          'full orchestra at fortissimo',
+          'bright and wide',
+          'A lydian',
+          '167 BPM',
+          good,
+        ],
+        avoid: noVoices,
       },
       {
-        text: '[Where is it] {everything stops: a clock that ticks, harp and celesta, a question} {and then one last bright chord of the whole orchestra: it is back}',
-        seconds: 7,
-        styles: ['playful', 'ticking clock', 'wonder', 'resolved', ...adventure],
-        avoid: notOurs,
+        text: '[Where is it] {nearly nothing: a ticking clock, celesta and harp that ask a question}',
+        seconds: bars(3, 167),
+        styles: [
+          'ticking clock',
+          'celesta',
+          'harp',
+          'mysterious and playful',
+          'very quiet',
+          'A lydian',
+          '167 BPM',
+          good,
+        ],
+        avoid: noVoices,
+        follows: 'medium',
+      },
+      {
+        text: '[It is back] {one huge bright chord of the whole orchestra on the first beat, and it rings}',
+        seconds: bars(3, 167),
+        styles: [
+          'huge final chord',
+          'full orchestra',
+          'timpani',
+          'cymbals',
+          'triumphant',
+          'A major',
+          good,
+        ],
+        avoid: noVoices,
       },
     ],
-  },
+    { mix: tractorMix },
+  ),
   // Somebody with a hat, gold, and a stone that was very quiet: `domain/life/chase.ts` says when each thing happens
-  chase: {
-    text: 'Somebody runs away from a stone along a wall',
-    seconds: 23,
-    close: 1,
-    loudness: -18,
-    mix: chaseMix,
-    music: [
+  chase: piece(
+    'Somebody runs away from a stone along a wall',
+    -17,
+    [
       {
-        text: '[The gold] {it begins at once: strings that hold their breath and one glint of celesta} {he should not have touched it: a low brass blow at the end}',
-        seconds: 3,
-        styles: [...adventure, 'suspense', 'tiptoe', 'hushed'],
-        avoid: notOurs,
+        text: '[The gold] {two bars: plucked basses on tiptoe from the very first beat and one glint of celesta}',
+        seconds: bars(2, 160),
+        styles: [
+          'treasure hunt adventure',
+          'tiptoe pizzicato double basses',
+          'celesta',
+          'suspense',
+          'F major',
+          '160 BPM',
+          ...hall,
+        ],
+        avoid: noVoices,
       },
       {
-        text: '[Run] {the whole orchestra gallops at once: racing strings, snare drum, trumpets that call and answer} {a brave and funny theme of its own, faster and faster}',
-        seconds: 6,
+        text: '[Run] {four bars: on the first beat the whole orchestra gallops away, trumpets call and answer over racing strings}',
+        seconds: bars(4, 160),
         styles: [
           'breathless chase',
-          'heroic brass',
-          'galloping rhythm',
-          'full orchestra',
-          ...adventure,
+          'heroic trumpets',
+          'racing strings',
+          'galloping snare drum',
+          'xylophone runs',
+          'full orchestra at fortissimo',
+          'F major',
+          '160 BPM',
+          good,
         ],
-        avoid: notOurs,
+        avoid: noVoices,
       },
       {
-        text: '[The hat] {everything stops: a bassoon and pizzicato strings that look for something on the ground, comical and tender}',
-        seconds: 5.6,
-        styles: ['playful', 'pizzicato', 'bassoon', 'sneaky', ...adventure],
-        avoid: notOurs,
+        text: '[The hat] {four bars: the orchestra stops, only a comical solo bassoon with a few plucked notes}',
+        seconds: bars(4, 160),
+        styles: ['solo bassoon', 'comical', 'very sparse', 'quiet pizzicato', 'F major', good],
+        avoid: [...noVoices, 'full orchestra', 'brass', 'drums', 'cymbals'],
+        follows: 'low',
       },
       {
-        text: '[He walks away] {the theme again, wide and proud, in the horns and trumpets with the whole orchestra} {it ends on one bright chord}',
-        seconds: 8.4,
-        styles: ['triumphant', 'swagger', 'full orchestra', 'resolved', ...adventure],
-        avoid: notOurs,
-      },
-    ],
-  },
-  // Two brothers, two lights and a meadow at night
-  duel: {
-    text: 'Two brothers and two swords of light',
-    seconds: 27,
-    close: 1,
-    loudness: -19,
-    until: { file: takeOf('eightyeight-1'), from: 0.5, to: 17.4, fades: 1.6 },
-    music: [
-      {
-        text: '[Face to face] {it begins at once: a wordless choir over low strings that beat like a heart}',
-        seconds: 5,
+        text: '[He walks away] {the brave theme, wide and proud, in horns and trumpets with the whole orchestra, and one last bright chord}',
+        seconds: bars(5, 160),
         styles: [
-          'epic duel',
-          'wordless choir',
-          'low strings ostinato',
-          'original orchestral film score',
+          'triumphant heroic theme',
+          'swagger',
+          'full brass section',
+          'full orchestra at fortissimo',
+          'cymbals',
+          'F major',
+          '160 BPM',
+          good,
         ],
-        avoid: ['lyrics', 'famous melody', 'dubstep', 'electric guitar'],
-      },
-      {
-        text: '[They fight] {choir, timpani and racing strings, brass that hits with the blades} {huge and serious, as a child imagines it} {a theme of its own}',
-        seconds: 14,
-        styles: [
-          'epic',
-          'furious strings',
-          'timpani',
-          'wordless choir',
-          'full orchestra',
-          'original orchestral film score',
-        ],
-        avoid: ['lyrics', 'famous melody', 'dubstep', 'electric guitar'],
-      },
-      {
-        text: '[Brothers] {it opens into a warm and noble melody of horns: they are only playing} {it ends on a long chord}',
-        seconds: 8,
-        styles: ['noble', 'warm', 'french horns', 'resolved', 'original orchestral film score'],
-        avoid: ['lyrics', 'famous melody', 'dubstep', 'electric guitar'],
+        avoid: noVoices,
+        follows: 'medium',
       },
     ],
-  },
-  // A hedge that wakes up in a bad mood: `domain/life/dinoseto.ts`
-  awakening: {
-    text: 'A dinosaur made of leaves wakes up',
-    seconds: 13,
-    close: 1,
-    loudness: -18,
-    // Its great blow falls when it roars
-    until: { file: takeOf('galleon-1'), from: 15.23, to: 28.2, fades: 3 },
-    music: [
-      {
-        text: '[Steps] {it begins at once: three far blows of a bass drum and strings that tremble} {something very big is near}',
-        seconds: 3.7,
-        styles: [...adventure, 'awe', 'tremolo strings', 'growing'],
-        avoid: notOurs,
-      },
-      {
-        text: '[It is alive] {the whole orchestra opens in a wide majestic hymn, horns and strings, pure wonder} {a theme of its own}',
-        seconds: 5.3,
-        styles: ['majestic', 'wonder', 'full orchestra', 'prehistoric', ...adventure],
-        avoid: notOurs,
-      },
-      {
-        text: '[It goes back to sleep] {a clarinet and soft strings go down, tender and a bit funny, until they rest}',
-        seconds: 4,
-        styles: ['tender', 'lullaby', 'resolved', ...adventure],
-        avoid: notOurs,
-      },
-    ],
-  },
-  // An hórreo that stands up and walks: `domain/life/granary.ts`
-  march: {
-    text: 'A stone granary goes for a walk',
-    seconds: 27,
-    close: 1,
-    loudness: -19,
-    // The one of the trailer, in which it also walks: far away while it wakes up, and all of it with its first step
-    until: {
-      file: ofTheTrailer('fiesta-bass.wav'),
-      from: 0,
-      to: 22,
-      fades: 0.6,
-      touch:
-        "asplit=2[near][far];[far]atrim=0:4,lowpass=f=260,volume='0.1+0.7*t/4':eval=frame[wakes];[wakes][near]concat=n=2:v=0:a=1",
+    // He runs with the orchestra, and finds his hat with the theme
+    { cut: from(1.5) },
+  ),
+  // Two brothers, two lights and a meadow at night. They were at it before anybody came
+  duel: piece('Two brothers and two swords of light', -17, [
+    {
+      text: '[Intro] {full tension from the very first beat}',
+      seconds: 5,
+      styles: [
+        'epic orchestral duel',
+        'wordless mixed choir, staccato',
+        'driving low string ostinato in sixteenth notes',
+        'timpani pulse like a heartbeat',
+        'D minor',
+        '144 BPM',
+        'heroic and dangerous',
+        ...hall,
+      ],
+      avoid: nobodySings,
     },
-    music: [
+    {
+      text: '[Fight] {choir and brass answer each other, blow by blow} {it climbs without rest}',
+      seconds: 12,
+      styles: [
+        'full orchestra at fortissimo',
+        'racing violins',
+        'bold theme in the French horns',
+        'huge timpani and bass drum accents',
+        'wordless choir',
+        'relentless',
+        'D minor',
+        '144 BPM',
+        good,
+      ],
+      avoid: nobodySings,
+    },
+    {
+      text: '[Brothers] {the same theme, now in a major key, warm and singing} {the orchestra keeps playing}',
+      seconds: 7,
+      styles: [
+        'noble French horn melody',
+        'warm lush strings that keep moving',
+        'D major',
+        '144 BPM',
+        'proud and tender',
+        'full sound',
+        good,
+      ],
+      avoid: nobodySings,
+      follows: 'medium',
+    },
+    {
+      text: '[Outro] {one last bright chord of the whole orchestra}',
+      seconds: 3,
+      styles: ['final chord', 'natural hall reverb', 'D major', good],
+      avoid: nobodySings,
+    },
+  ]),
+  // A hedge that wakes up in a bad mood: `domain/life/dinoseto.ts`. The orchestra opens when it roars
+  awakening: piece(
+    'A dinosaur made of leaves wakes up',
+    -17,
+    [
       {
-        text: '[It wakes up] {it begins at once: a contrabassoon and low strings that stretch, wood that creaks, timpani that grow}',
-        seconds: 4,
-        styles: [...adventure, 'heavy', 'awakening', 'contrabassoon'],
-        avoid: notOurs,
+        text: '[Footsteps] {deep bass drum hits from the very first instant, tremolo strings climb without stopping}',
+        seconds: bars(2, 128),
+        styles: [
+          'majestic orchestral wonder',
+          'huge distant bass drum',
+          'tremolo strings that rise',
+          'low brass swell',
+          '128 BPM',
+          'awe and suspense',
+          'E flat major',
+          ...hall,
+        ],
+        avoid: noVoices,
       },
       {
-        text: '[It walks] {a huge, pompous and funny march: tubas and trombones on each step, side drum, piccolo and a Galician bagpipe that answer} {a theme of its own}',
-        seconds: 18,
+        text: '[It rises] {on the first beat a tremendous chord of the full orchestra, and then a broad majestic hymn}',
+        seconds: bars(3, 128),
         styles: [
-          'pompous march',
-          'mock epic',
-          'tuba',
-          'side drum',
-          'Galician gaita',
+          'majestic French horn hymn',
+          'soaring strings',
+          'full orchestra at fortissimo',
+          'cymbal crash',
+          'pure wonder',
+          'E flat major',
+          '128 BPM',
+          good,
+        ],
+        avoid: noVoices,
+      },
+      {
+        text: '[Back to sleep] {a solo clarinet goes down over soft strings until it rests}',
+        seconds: bars(2, 128),
+        styles: [
+          'tender and slightly comical',
+          'solo clarinet',
+          'soft low strings',
+          'E flat major',
+          good,
+        ],
+        avoid: noVoices,
+        follows: 'medium',
+      },
+    ],
+    { cut: from(0.9) },
+  ),
+  // An hórreo that stands up and walks: `domain/life/granary.ts`. At 150, a foot falls on each beat
+  march: piece(
+    'A stone granary goes for a walk',
+    -17,
+    [
+      {
+        text: '[It wakes up] {two bars: a contrabassoon and double basses stretch from the very first instant, timpani and snare drum roll into the march}',
+        seconds: bars(2, 150),
+        styles: [
+          'mock epic orchestral march',
+          'growling contrabassoon',
+          'low strings glissando',
+          'timpani crescendo',
+          'B flat major',
+          '150 BPM in 2/4',
+          'comical and grand',
+          ...hall,
+        ],
+        avoid: noVoices,
+      },
+      {
+        text: '[March] {on the first beat the whole band struts: tuba on every beat, side drum, piccolo and clarinets with a catchy tune} {halfway a Galician bagpipe joins the tune}',
+        seconds: bars(12, 150),
+        styles: [
+          'pompous and funny march in 2/4',
+          'tuba and trombones on every beat',
+          'crisp side drum',
+          'cheeky piccolo and clarinets',
+          'Galician gaita bagpipe in B flat, exactly in tune with the orchestra, A440, twelve-tone equal temperament',
+          'catchy swaggering tune',
+          'B flat major',
+          '150 BPM',
           'full orchestra',
-          'original orchestral film score',
+          good,
         ],
-        avoid: notOurs,
+        avoid: noVoices,
       },
       {
-        text: '[It sits down] {the march gets tired and slower, a bassoon yawns, and one last soft blow}',
-        seconds: 5,
-        styles: ['comical', 'slowing down', 'resolved', ...adventure],
-        avoid: notOurs,
+        text: '[It sits down] {the march gets tired, slower and slower, and one last soft low note}',
+        seconds: bars(3, 150),
+        styles: [
+          'ritardando',
+          'yawning bassoon',
+          'soft tuba',
+          'comical ending',
+          'B flat major',
+          good,
+        ],
+        avoid: noVoices,
+        follows: 'medium',
       },
     ],
-  },
-  // On one leg, on top of a post: `domain/life/crane.ts`
-  balance: {
-    text: 'Somebody on one leg, on top of a post, at the beach',
-    seconds: 9,
-    close: 1,
-    loudness: -19,
-    // The orchestra comes in with the kick
-    until: { file: takeOf('chase-1'), from: 14.22, to: 20.6, fades: 1.2 },
-    music: [
+    { cut: from(2) },
+  ),
+  // On one leg, on top of a post: `domain/life/crane.ts`. The drum waits for his foot
+  balance: piece(
+    'Somebody on one leg, on top of a post, at the beach',
+    -17,
+    [
       {
-        text: '[On one leg] {it begins at once: a bamboo flute alone over a warm pad and a soft koto, and one drum as he kicks}',
+        text: '[Kick] {one big taiko hit and a bamboo flute flourish at the very first instant}',
+        seconds: 3,
+        styles: [
+          'inspiring martial arts film score',
+          'shakuhachi bamboo flute',
+          'taiko drum',
+          'koto',
+          'warm string pad',
+          'calm strength',
+          'D major pentatonic',
+          '96 BPM',
+          'original 1980s film score',
+          good,
+          'instrumental',
+        ],
+        avoid: noVoices,
+      },
+      {
+        text: '[Bow] {strings and French horns open wide under the flute} {the last chord rings}',
+        seconds: 6,
+        styles: [
+          'victorious and serene',
+          'soaring strings',
+          'French horns',
+          'bamboo flute melody',
+          'D major',
+          '96 BPM',
+          'emotional',
+          good,
+        ],
+        avoid: noVoices,
+      },
+    ],
+    { cut: after(0.78) },
+  ),
+  // Four engines and a pie that cannot get there cold: `domain/life/speedboat.ts`. The band comes in at full speed
+  race: piece(
+    'A speedboat at full speed',
+    -17,
+    [
+      {
+        text: '[Engines] {a pulsing synth bass from the very first beat} {electronic tom fill at the end}',
         seconds: 4,
         styles: [
-          'bamboo flute',
-          'warm analog pads',
-          '1980s martial arts film',
-          'calm and focus',
+          '1980s action television theme',
+          'pulsing analog synth bass',
+          'electronic toms',
+          'neon and speed',
+          'E minor',
+          '140 BPM',
+          'tension that climbs',
+          'crisp modern production',
+          good,
           'instrumental',
         ],
-        avoid: notOurs,
+        avoid: ['vocals', 'lyrics', 'spoken words', 'orchestra', 'dubstep', 'slow', 'fade in'],
       },
       {
-        text: '[He lands] {strings and horns open with the flute, wide and victorious} {it ends on a long bright chord}',
-        seconds: 5,
+        text: '[Full speed] {drums and guitar crash in together on the first beat} {a bright synth lead with a catchy hook}',
+        seconds: 20,
         styles: [
-          'inspiring',
-          'victorious',
-          'strings and horns',
-          '1980s martial arts film',
-          'resolved',
-          'instrumental',
+          'fast energetic synthwave rock',
+          'big gated drums',
+          'driving sixteenth note bass',
+          'electric guitar power chords',
+          'bright synth lead hook',
+          'exhilarating, cool and sunny',
+          'E minor',
+          '140 BPM',
+          good,
         ],
-        avoid: notOurs,
+        avoid: ['vocals', 'lyrics', 'spoken words', 'dubstep', 'slow'],
       },
-    ],
-  },
-  // Four engines and a pie that cannot get there cold: `domain/life/speedboat.ts`
-  race: {
-    text: 'A speedboat at full speed',
-    seconds: 28,
-    close: 1,
-    loudness: -19,
-    // Its drums come in when the engines do
-    until: { file: ofTheTrailer('night-1.mp3'), from: 14.19, to: 42.2, fades: 2 },
-    music: [
       {
-        text: '[Engines] {it begins at once: a synth bass that pulses and climbs, electronic toms at the end}',
+        text: '[Moored] {one last hit of the whole band and its echo}',
         seconds: 4,
-        styles: ['1980s police series', 'synth bass', 'neon', 'tension that grows', 'instrumental'],
-        avoid: notOurs,
-      },
-      {
-        text: '[Full speed] {big gated drums, racing synth arpeggio, electric guitar and a bright synth lead} {fast, cool and sunny} {a theme of its own}',
-        seconds: 24,
-        styles: [
-          '1980s police series',
-          'fast synthwave',
-          'gated drums',
-          'electric guitar',
-          'exhilarating',
-          'instrumental',
-        ],
-        avoid: notOurs,
+        styles: ['final unison hit', 'tape delay tail', 'E minor', good],
+        avoid: ['vocals', 'lyrics', 'fade in'],
       },
     ],
-  },
+    { cut: from(2.72) },
+  ),
   // Three breaths and a tail
-  deep: {
-    text: 'A whale comes up to breathe',
-    seconds: 24,
-    close: 1,
-    loudness: -20,
-    until: { file: takeOf('ride-1'), from: 19, to: 42, fades: 1.5 },
-    music: [
-      {
-        text: '[It comes up] {it begins at once: very low strings and a cello that sings like a whale, wide as the sea}',
-        seconds: 10,
-        styles: [
-          'majestic',
-          'ocean',
-          'solo cello',
-          'slow swell',
-          'original orchestral film score',
-          'instrumental',
-        ],
-        avoid: notOurs,
-      },
-      {
-        text: '[Its tail] {horns, harp and strings open like a horizon, and then everything sinks slowly into silence}',
-        seconds: 14,
-        styles: [
-          'awe',
-          'full orchestra',
-          'harp',
-          'resolved',
-          'ocean',
-          'original orchestral film score',
-          'instrumental',
-        ],
-        avoid: notOurs,
-      },
-    ],
-  },
+  deep: piece('A whale comes up to breathe', -19, [
+    {
+      text: '[It comes up] {a solo cello sings from the very first instant over very low strings}',
+      seconds: 9,
+      styles: [
+        'majestic ocean',
+        'expressive solo cello',
+        'deep sustained double basses',
+        'slow swell like a wave',
+        'D major',
+        '60 BPM',
+        'awe and peace',
+        ...hall,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[Its tail] {horns, harp and high strings open like a horizon}',
+      seconds: 11,
+      styles: [
+        'full orchestra bloom',
+        'French horns',
+        'harp arpeggios',
+        'soaring high strings',
+        'cymbal swell',
+        'D major',
+        '60 BPM',
+        'overwhelming beauty',
+        good,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[Goodbye] {everything sinks slowly, the cello has the last word}',
+      seconds: 4,
+      styles: ['solo cello', 'soft low strings', 'peaceful ending', 'D major', good],
+      avoid: noVoices,
+    },
+  ]),
   // Captain Nemo had one on board
-  organ: {
-    text: 'A submarine of another century goes by',
-    seconds: 26,
-    close: 1,
-    loudness: -20,
-    music: [
-      {
-        text: '[It comes up] {it begins at once: a great pipe organ, solemn and mysterious, over water} {a theme of its own}',
-        seconds: 8,
-        styles: [
-          'pipe organ',
-          'victorian adventure',
-          'mysterious',
-          'original orchestral film score',
-          'instrumental',
-        ],
-        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
-      },
-      {
-        text: '[It sails] {the orchestra joins the organ: noble strings, brass and a clockwork of small metal sounds} {it goes away under the sea}',
-        seconds: 18,
-        styles: [
-          'noble',
-          'pipe organ',
-          'steampunk clockwork',
-          'full orchestra',
-          'resolved',
-          'original orchestral film score',
-          'instrumental',
-        ],
-        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
-      },
-    ],
-  },
+  organ: piece('A submarine of another century goes by', -18, [
+    {
+      text: '[It comes up] {a great pipe organ plays a solemn theme from the very first instant, without any pause}',
+      seconds: bars(2, 72),
+      styles: [
+        'Victorian adventure',
+        'grand cathedral pipe organ',
+        'mysterious and noble',
+        'C minor',
+        '72 BPM',
+        'deep pedal notes',
+        ...hall,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[It sails] {without any pause strings, brass and timpani join the organ with a proud seafaring theme} {small ticking clockwork keeps the time}',
+      seconds: bars(5, 72),
+      styles: [
+        'pipe organ and full orchestra together',
+        'proud brass theme',
+        'sweeping strings',
+        'ticking brass clockwork percussion',
+        'steam age wonder',
+        'E flat major',
+        '72 BPM',
+        good,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[It dives] {organ and low strings go down slowly into the deep}',
+      seconds: bars(2, 72),
+      styles: [
+        'pipe organ',
+        'descending low strings',
+        'fading into the deep',
+        'C minor',
+        '72 BPM',
+        good,
+      ],
+      avoid: noVoices,
+    },
+  ]),
   // First the water boils
-  kraken: {
-    text: 'An octopus as big as a lighthouse',
-    seconds: 22,
-    close: 1,
-    loudness: -19,
-    until: { file: takeOf('galleon-1'), from: 9.4, to: 31.4, fades: 2 },
-    music: [
+  kraken: piece('An octopus as big as a lighthouse', -17, [
+    {
+      text: '[The sea boils] {pounding drums and snarling low brass from the very first beat}',
+      seconds: bars(2, 108),
+      styles: [
+        'sea monster in an old adventure film',
+        'pounding low drums',
+        'snarling low brass',
+        'twisting cellos',
+        'D minor',
+        '108 BPM in 12/8',
+        'thrilling and fun',
+        ...hall,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[Eight arms] {on the first beat a swaggering pirate dance in trombones and horns over galloping strings}',
+      seconds: bars(6, 108),
+      styles: [
+        'swashbuckling orchestral theme in 12/8',
+        'bold trombones and horns',
+        'galloping strings',
+        'big drums and cymbals',
+        'D minor',
+        '108 BPM',
+        'full orchestra at fortissimo',
+        good,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[It sinks] {the tune goes down with a tuba and a harp, and one last wink of pizzicato}',
+      seconds: bars(3, 108),
+      styles: [
+        'descending tuba',
+        'harp glissando down',
+        'pizzicato strings',
+        'playful ending',
+        'D minor',
+        good,
+      ],
+      avoid: noVoices,
+      follows: 'medium',
+    },
+  ]),
+  // Five jumps, and a bar for each one
+  pod: piece('Three dolphins that jump', -18, [
+    {
+      text: '[They jump] {harp and flutes leap up at the start of every bar, from the very first beat}',
+      seconds: bars(4, 96),
+      styles: [
+        'joyful sparkling orchestral dance',
+        'fluttering flutes and piccolo',
+        'harp glissandos',
+        'bouncing pizzicato strings',
+        'glockenspiel',
+        'D major',
+        '96 BPM',
+        'sun on the water',
+        ...hall,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[Splash] {one last leap of the harp and a bright small chord}',
+      seconds: 3,
+      styles: ['harp glissando', 'glockenspiel', 'bright final chord', 'D major', good],
+      avoid: noVoices,
+    },
+  ]),
+  // They have not come for you. While the light is on, the light is what sings
+  visitors: piece(
+    'A flying saucer has come for a cow',
+    -17,
+    [
       {
-        text: '[Eight arms] {it begins at once: heavy drums, low brass and cellos that twist, a sea monster of an old adventure film} {a theme of its own}',
-        seconds: 14,
+        text: '[They come] {trembling strings and big brass chords from the very first instant}',
+        seconds: 4,
         styles: [
-          'sea monster',
-          'heavy drums',
-          'low brass',
-          'swashbuckling',
-          'full orchestra',
-          'original orchestral film score',
-          'instrumental',
-        ],
-        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
-      },
-      {
-        text: '[It sinks] {it goes down with a tuba and a harp, and a last wink of pizzicato}',
-        seconds: 8,
-        styles: [
-          'sinking',
-          'playful',
-          'tuba',
-          'resolved',
-          'original orchestral film score',
-          'instrumental',
-        ],
-        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
-      },
-    ],
-  },
-  // Five jumps
-  pod: {
-    text: 'Three dolphins that jump',
-    seconds: 13,
-    close: 1,
-    loudness: -20,
-    music: [
-      {
-        text: '[They jump] {it begins at once: harp, flutes and quick strings that leap and fall, bright as sun on the water} {it ends on a small splash of harp}',
-        seconds: 13,
-        styles: ['joyful', 'leaping', 'flutes', 'sparkling', ...adventure],
-        avoid: notOurs,
-      },
-    ],
-  },
-  // They have not come for you
-  visitors: {
-    text: 'A flying saucer has come for a cow',
-    seconds: 16,
-    close: 1,
-    loudness: -20,
-    music: [
-      {
-        text: '[Visitors] {it begins at once: a theremin over trembling strings and a vibraphone, a science fiction film of the fifties, grand and funny} {it ends with a pop}',
-        seconds: 16,
-        styles: [
-          '1950s science fiction film',
-          'theremin',
-          'vibraphone',
-          'big band brass',
+          '1950s science fiction film score',
+          'tremolo strings',
+          'grand brass chords',
+          'eerie vibraphone',
           'mock epic',
+          'A minor',
+          '100 BPM',
           'original score',
+          'vintage recording with great clarity',
           'instrumental',
         ],
-        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
+        avoid: noVoices,
+      },
+      {
+        text: '[The light] {very sparse: only a tiptoeing plucked double bass and a shimmering vibraphone}',
+        seconds: 6,
+        styles: [
+          'sneaky and curious',
+          'plucked double bass on tiptoe',
+          'shimmering vibraphone',
+          'quiet celesta',
+          'sparse',
+          'A minor',
+          '100 BPM',
+          good,
+        ],
+        avoid: noVoices,
+        follows: 'medium',
+      },
+      {
+        text: '[They leave] {the big band swings in for a funny grand finale} {it ends with one dry pizzicato note}',
+        seconds: 6,
+        styles: [
+          'brassy big band swing',
+          'theremin swoop',
+          'walking bass',
+          'comical grand finale',
+          'A minor',
+          '100 BPM',
+          good,
+        ],
+        avoid: noVoices,
       },
     ],
-  },
+    { cut: after(0.35) },
+  ),
   // It goes by once
-  moonlight: {
-    text: 'A bicycle crosses the moon',
-    seconds: 10,
-    close: 1,
-    loudness: -20,
-    until: { file: takeOf('ride-1'), from: 9.6, to: 19.6, fades: 2.4 },
-    music: [
-      {
-        text: '[The moon] {it begins at once: strings that take off with a harp, a wide and tender melody that flies and goes away} {a theme of its own}',
-        seconds: 10,
-        styles: ['soaring', 'magical', 'wonder', 'tender', ...adventure],
-        avoid: notOurs,
-      },
-    ],
-  },
+  moonlight: piece('A bicycle crosses the moon', -18, [
+    {
+      text: '[The moon] {a harp glissando at the very first instant and the strings sing one wide tender melody}',
+      seconds: bars(2, 72),
+      styles: [
+        'soaring romantic orchestral theme',
+        'lush high strings',
+        'harp',
+        'celesta',
+        'French horn countermelody',
+        'B flat major',
+        '72 BPM',
+        'magical, weightless and tender',
+        ...hall,
+      ],
+      avoid: noVoices,
+    },
+    {
+      text: '[It goes away] {the melody rises once more and fades like a light}',
+      seconds: bars(1, 72),
+      styles: ['high strings', 'celesta', 'gentle ending', 'B flat major', good],
+      avoid: noVoices,
+    },
+  ]),
   // Seven of them, and nobody knows who carries them
-  procession: {
-    text: 'Seven lanterns cross a bridge alone',
-    seconds: 26,
-    close: 1,
-    loudness: -20,
-    music: [
-      {
-        text: '[Seven lights] {it begins at once: a low wordless choir, one far church bell and a hurdy-gurdy, solemn and slow, a legend told by the fire}',
-        seconds: 14,
-        styles: [
-          'ancient legend',
-          'wordless choir',
-          'hurdy-gurdy',
-          'Galician folk',
-          'mysterious',
-          'instrumental',
-        ],
-        avoid: ['lyrics', 'famous melody', 'dubstep', 'horror', 'screams'],
-      },
-      {
-        text: '[They go] {the choir opens over warm strings, sad and beautiful, and goes away with the last bell}',
-        seconds: 12,
-        styles: [
-          'ancient legend',
-          'wordless choir',
-          'warm strings',
-          'beautiful',
-          'resolved',
-          'instrumental',
-        ],
-        avoid: ['lyrics', 'famous melody', 'dubstep', 'horror', 'screams'],
-      },
-    ],
-  },
-  // Two of them on a motorbike, at sunset
-  road: {
-    text: 'Two of them on a motorbike',
-    seconds: 60,
-    close: 1,
-    loudness: -18,
-    music: [
-      {
-        text: '[Intro] {a warm synth chord and a far bagpipe, light as a bird that flies}',
-        seconds: 9,
-        styles: [...roadTrip, 'dreamy', 'Galician gaita'],
-        avoid: notOurs,
-      },
-      {
-        text: '[Ride] {the drums and the bass start at once, and the road opens} {a riff that anybody can hum}',
-        seconds: 26,
-        styles: ['driving', 'euphoric', ...roadTrip],
-        avoid: notOurs,
-      },
-      {
-        text: '[Chorus] {the gaita plays the riff an octave higher over the whole band} {it ends on a long chord}',
-        seconds: 25,
-        styles: ['triumphant', 'Galician gaita lead', ...roadTrip],
-        avoid: notOurs,
-      },
-    ],
-  },
+  procession: piece('Seven lanterns cross a bridge alone', -19, [
+    {
+      text: '[Seven lights] {a low wordless choir and one far church bell from the very first instant}',
+      seconds: 10,
+      styles: [
+        'ancient Celtic legend',
+        'low wordless choir humming',
+        'single distant church bell',
+        'hurdy-gurdy drone',
+        'D dorian',
+        '60 BPM',
+        'mysterious, solemn and beautiful',
+        'stone church reverb',
+        'original film score',
+        good,
+        'instrumental',
+      ],
+      avoid: nobodySings,
+    },
+    {
+      text: '[They cross] {a hurdy-gurdy melody, old and sad, over the choir} {warm strings join}',
+      seconds: 18,
+      styles: [
+        'hurdy-gurdy melody',
+        'wordless choir',
+        'warm cellos',
+        'frame drum far away',
+        'D dorian',
+        '60 BPM',
+        'slow procession',
+        'moving',
+        good,
+      ],
+      avoid: nobodySings,
+    },
+    {
+      text: '[They go] {the choir goes away with the last bell}',
+      seconds: 8,
+      styles: ['fading wordless choir', 'last distant bell', 'peaceful ending', 'D dorian', good],
+      avoid: nobodySings,
+    },
+  ]),
 };

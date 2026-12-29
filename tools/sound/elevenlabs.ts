@@ -9,8 +9,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const server = 'https://api.elevenlabs.io/v1';
 const [effectModel, musicModel] = ['eleven_text_to_sound_v3', 'music_v2_5'];
-/** Dollars for each minute, as their page said on 27 December 2026. */
-export const prices = { effect: 0.12, music: 0.15 } as const;
+/** Credits for each second, measured on 29 December 2026: what the account had before and after three hundred takes. */
+export const prices = { effect: 11, music: 13.75 } as const;
 
 function keyOf(): string {
   const key = process.env.ELEVENLABS_API_KEY;
@@ -47,7 +47,7 @@ export interface Effect {
 }
 
 export const makeEffect = ({ text, seconds, close, isLoop }: Effect): Promise<Buffer> =>
-  ask('sound-generation?output_format=mp3_44100_128', {
+  ask('sound-generation?output_format=mp3_44100_192', {
     text,
     duration_seconds: seconds,
     prompt_influence: close,
@@ -61,17 +61,20 @@ export interface Stretch {
   readonly seconds: number;
   readonly styles: readonly string[];
   readonly avoid?: readonly string[];
+  /** How much it takes after what is round it. All that it can, unless it is something else. */
+  readonly follows?: 'low' | 'medium';
 }
 
 export const makeMusic = (stretches: readonly Stretch[]): Promise<Buffer> =>
   ask('music?output_format=mp3_48000_192', {
     model_id: musicModel,
     composition_plan: {
-      chunks: stretches.map(({ text, seconds, styles, avoid = [] }) => ({
+      chunks: stretches.map(({ text, seconds, styles, avoid = [], follows = 'high' }) => ({
         text,
         duration_ms: Math.round(seconds * 1000),
         positive_styles: styles,
         negative_styles: avoid,
+        context_adherence: follows,
       })),
     },
   });

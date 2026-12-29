@@ -39,17 +39,17 @@ const way = smoothRoute(
 );
 
 /**
- * What happens at each second. The music says it: a music box, a cave that trembles, and at seven seconds the whole
- * orchestra at once. That is when its bow comes out.
+ * What happens at each second. The music says it: strings on tiptoe while the cave wakes up, the whole orchestra with
+ * its sails, and all of it once more, bigger, when it goes away. A beat is 0.78 seconds, and each one has three parts.
  */
 export const beats = {
   trembles: 3,
   comesOut: 6.4,
   opensSails: 9.2,
   alongside: 12.2,
-  leaves: 17.6,
+  leaves: 17.84,
   /** The orchestra opens with everything it has, and so do its guns. */
-  salutes: 18.93,
+  salutes: 18.62,
   ends: 29.2,
 } as const;
 /** After the scene it is still on its way, for who stays to look. */
@@ -102,7 +102,7 @@ export function sailsAt(seconds: number): Sailing {
 export const guns = [0.94, 0.56, 0.16, -0.26, -0.66] as const;
 export const gunHeight = 0.42;
 /** One after another, from the bow, and both sides at once. */
-export const firesAt = (gun: number): number => beats.salutes + gun * 0.3;
+export const firesAt = (gun: number): number => beats.salutes + gun * 0.26;
 
 /** The ones that fire between two moments. */
 export const shotsBetween = (before: number, now: number): readonly number[] =>

@@ -137,7 +137,7 @@ Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina,
 
 A música compúxoa un modelo de [ElevenLabs](https://elevenlabs.io/docs) a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. Tocaba ben, pero nun minuto perdíase e entraba cando quería. Así que toca vinte e dous segundos, estrofa e retrouso. Un programa tócalle por debaixo o baixo que lle faltaba, seguindo os seus acordes, e outro córtao todo por compases e colócao para que cada golpe caia no seu plano.
 
-Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura. Están pedidos un a un, coa súa duración e o seu volume.
+Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura. Están pedidos un a un, coa súa duración e o seu volume. Cada escena agochada ten ademais a súa propia melodía, pedida por compases para que os seus golpes caian no que se ve: o hórreo pon unha pata en cada pulso.
 
 E mirar a web fotograma a fotograma serviu para algo máis ca presumir. Ao rodar a portada apareceu un pestanexo dunha soa imaxe que levaba días aí: o debuxo borrábase e volvíase pintar cada vez que cambiaba a altura da páxina. A simple vista era unha molestia sen nome. Na película era un fotograma en branco.
 
