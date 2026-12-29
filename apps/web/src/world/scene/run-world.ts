@@ -472,7 +472,7 @@ export function runWorld({
   const onScreen = new Vector3();
   const lookout = createLookout();
   /** Trees, stones and blades of grass: the ones that are seen from here, and with the detail that is seen. */
-  const many = createMany();
+  const many = createMany(isPhone);
   /** Towns, from afar and as they are. */
   const versions = createTwoVersions(isPhone);
   /** Whoever has joints. Nobody is seen until the card knows how to draw them all at once. */

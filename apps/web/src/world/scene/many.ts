@@ -7,12 +7,14 @@ import {
   Vector3,
 } from 'three';
 
-import { awayFrom, reachOf, type Sight } from '../domain/levels.ts';
+import { awayFrom, type Level, reachOf, type Sight } from '../domain/levels.ts';
 
 /** How many neighbours are looked at together before looking at each one. They come sorted by where they are. */
 const handful = 48;
 /** With fewer copies than this there is nothing to win. */
 const fewest = 12;
+/** In a hand a dot is so small that a tree has to take more of them before anybody can count its leaves. */
+const inHand = 0.65;
 
 /** All the copies of one thing. */
 interface Kind {
@@ -149,6 +151,9 @@ function measure({
   }
 }
 
+const ballAway = (sight: Sight, balls: Float32Array, at: number): number =>
+  awayFrom(sight, balls[at] ?? 0, balls[at + 1] ?? 0, balls[at + 2] ?? 0, balls[at + 3] ?? 0);
+
 /** Only what has changed goes to the card. With no copies it is not even asked: that costs as much as drawing one. */
 function send(mesh: InstancedMesh, count: number): void {
   mesh.count = count;
@@ -167,7 +172,8 @@ function send(mesh: InstancedMesh, count: number): void {
  * of them with all their leaves they were most of what the card had to do. Here each one gets the detail that can be
  * seen from where the camera is, and the ones that are not on the screen are not drawn.
  */
-export function createMany(): Many {
+export function createMany(isInHand: boolean): Many {
+  const keen = isInHand ? inHand : 1;
   const kinds = new Map<InstancedMesh, Kind>();
   let isSorted = false;
   let isNew = true;
@@ -213,40 +219,46 @@ export function createMany(): Many {
     if (shade) near.parent?.add(shade);
   }
 
-  /** Copies some of them, that are together in the file, to where they are drawn from. */
-  function put(kind: Kind, to: InstancedMesh, at: number, start: number, end: number): void {
+  /** Copies the ones that are together in the file to where they are drawn from, and says how many are there by now. */
+  function put(kind: Kind, to: InstancedMesh, at: number, start: number, end: number): number {
     to.instanceMatrix.array.set(kind.homes.subarray(start * 16, end * 16), at * 16);
     if (kind.tints && to.instanceColor) {
       to.instanceColor.array.set(kind.tints.subarray(start * 3, end * 3), at * 3);
     }
+    return at + end - start;
   }
 
   function sort(kind: Kind, sight: Sight): void {
     const { near, far, count, balls, handfuls, thin } = kind;
+    // From how far on something of a radius of one metre is drawn with few faces, and is not drawn. It grows with it
+    const reach = reachOf(sight.dots * keen, 1, thin * 2);
     let [nears, fars] = [0, 0];
+    // Neighbours are almost always seen the same, and they are copied together
+    let [from, level]: [number, Level] = [0, 'none'];
+    const end = (to: number): void => {
+      if (level === 'near') nears = put(kind, near, nears, from, to);
+      else if (level === 'far') fars = put(kind, far ?? near, fars, from, to);
+    };
+    const go = (index: number, next: Level): void => {
+      if (next === level) return;
+      end(index);
+      [from, level] = [index, next];
+    };
     for (let first = 0; first < count; first += handful) {
       const at = (first / handful) * 4;
-      const radius = handfuls[at + 3] ?? 0;
-      const away = awayFrom(
-        sight,
-        handfuls[at] ?? 0,
-        handfuls[at + 1] ?? 0,
-        handfuls[at + 2] ?? 0,
-        radius,
-      );
-      if (away < 0) continue;
-      const end = Math.min(count, first + handful);
-      for (let index = first; index < end; index++) {
-        const own = index * 4;
-        const wide = balls[own + 3] ?? 0;
-        const to = awayFrom(sight, balls[own] ?? 0, balls[own + 1] ?? 0, balls[own + 2] ?? 0, wide);
-        if (to < 0) continue;
-        const reach = reachOf(sight.dots, wide, wide * 2 * thin);
-        if (to > reach.none) continue;
-        if (far && to > reach.far) put(kind, far, fars++, index, index + 1);
-        else put(kind, near, nears++, index, index + 1);
+      if (ballAway(sight, handfuls, at) < 0) {
+        go(first, 'none');
+        continue;
+      }
+      const last = Math.min(count, first + handful);
+      for (let index = first; index < last; index++) {
+        const away = ballAway(sight, balls, index * 4);
+        const wide = balls[index * 4 + 3] ?? 0;
+        if (away < 0 || away > reach.none * wide) go(index, 'none');
+        else go(index, far && away > reach.far * wide ? 'far' : 'near');
       }
     }
+    end(count);
     send(near, nears);
     if (far) send(far, fars);
   }

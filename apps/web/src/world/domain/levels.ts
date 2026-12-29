@@ -48,18 +48,20 @@ export interface Seen {
   readonly radius: number;
 }
 
-/** How far it is, or less than zero if it is out of the screen. */
+/** How far it is, or less than zero if it is out of the screen. It is asked for thousands of things at each picture. */
 export function awayFrom(sight: Sight, x: number, y: number, z: number, radius: number): number {
-  const [dx, dy, dz] = [x - sight.x, y - sight.y, z - sight.z];
-  const ahead = dx * sight.ahead[0] + dy * sight.ahead[1] + dz * sight.ahead[2];
+  const { ahead: forwards, right, up, sides } = sight;
+  const dx = x - sight.x;
+  const dy = y - sight.y;
+  const dz = z - sight.z;
+  const ahead = dx * forwards[0] + dy * forwards[1] + dz * forwards[2];
   if (ahead < -radius) return -1;
-  const [left, right, down, up] = sight.sides;
   // A ball touches a side of the screen before its middle does, and more the wider the lens is
   const room = radius * 1.35 + Math.max(0, ahead) * margin;
-  const across = dx * sight.right[0] + dy * sight.right[1] + dz * sight.right[2];
-  if (across < left * ahead - room || across > right * ahead + room) return -1;
-  const high = dx * sight.up[0] + dy * sight.up[1] + dz * sight.up[2];
-  if (high < down * ahead - room || high > up * ahead + room) return -1;
+  const across = dx * right[0] + dy * right[1] + dz * right[2];
+  if (across < sides[0] * ahead - room || across > sides[1] * ahead + room) return -1;
+  const high = dx * up[0] + dy * up[1] + dz * up[2];
+  if (high < sides[2] * ahead - room || high > sides[3] * ahead + room) return -1;
   return Math.max(0.01, Math.sqrt(dx * dx + dy * dy + dz * dz));
 }
 
