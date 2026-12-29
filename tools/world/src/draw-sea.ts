@@ -126,6 +126,9 @@ function place(model: readonly Triangle[], { x, z, turn }: Offshore): Triangle[]
   return model.map(([a, b, c]) => [move(a), move(b), move(c)]);
 }
 
+/** The sheet ends before the sea does: the ones of the horizon are only on the map. */
+const drawn = offshore.filter(({ x, z }) => onSheet([x, 0, z])[1] > 70);
+
 // ---- What can be seen of it
 
 /** Two faces that make a corner sharper than this have an edge between them. */
@@ -254,7 +257,7 @@ function lastDepth(): OnSheet[] {
 function depths(): OnSheet[][] {
   const coast = lastDepth();
   const isUnderSomething = ([x, y]: OnSheet) =>
-    offshore.some(({ kind, x: east, z: south }) => {
+    drawn.some(({ kind, x: east, z: south }) => {
       const [spotX, spotY] = onSheet([east, 0, south]);
       const [wide, high] = kind === 'raft' ? [70, 36] : [48, 34];
       return Math.hypot((x - spotX) / wide, (y - spotY + 4) / high) < 1;
@@ -311,7 +314,7 @@ const long = (points: readonly OnSheet[]): number =>
 const strokesOf = (lines: readonly OnSheet[][], darkness: number): Stroke[] =>
   lines.map((points) => ({ points, darkness }));
 const strokes = strokesOf(depths(), 2);
-for (const one of offshore) {
+for (const one of drawn) {
   const triangles = place(models[one.kind], one);
   const seen = edgesOf(triangles).flatMap((edge) => seenOf(edge, triangles));
   strokes.push(...strokesOf(seen, one.kind === 'raft' ? 3 : 4));
