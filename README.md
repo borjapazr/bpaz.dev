@@ -130,12 +130,12 @@ mise trust && mise run setup
 mise exec -- pnpm dev     # website on :3000, assistant on :3001
 ```
 
-| Command         | Does                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds                         |
-| `pnpm test:e2e` | Journeys in seven browsers and devices, also with a bad network. CI does it in four minutes |
-| `pnpm build`    | Every page, the feeds and the server                                                        |
-| `pnpm release`  | A new version, with its number, its news and its image                                      |
+| Command         | Does                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds                               |
+| `pnpm test:e2e` | Journeys in seven browsers and devices, also with a bad network. CI does it in about four minutes |
+| `pnpm build`    | Every page, the feeds and the server                                                              |
+| `pnpm release`  | A new version, with its number, its news and its image                                            |
 
 `pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 

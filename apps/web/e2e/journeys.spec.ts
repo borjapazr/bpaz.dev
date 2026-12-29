@@ -341,6 +341,8 @@ test('a piece that does not arrive leaves a gap, not a broken world', async ({ p
 test('the note that Jen leaves on the map goes away when her window opens (AST-04)', async ({
   page,
 }) => {
+  // While the map is being built the bar is not there, and that is another journey
+  await comesBack(page);
   await answerWith(page, {
     // With so much to read it does not go away by itself in the meantime
     text: 'Mira cómo llueve. '.repeat(40).trim(),

@@ -97,7 +97,7 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 | Up to 760                       | A phone: one column, 20 at each side, the bar with five drawings, panels that come from below                    |
 | Up to 1080                      | A tablet: one column in the middle, without the list                                                             |
 | Up to 1470                      | A computer: the page is as wide as the screen, with its margins                                                  |
-| From there on                   | Everything grows together, more slowly than the screen: 80% of it at 1920, 75% at 2560, 69% at 3840              |
+| From there on                   | Everything grows together, more slowly than the screen: 78% of it at 1920, 71% at 2560, 66% at 3840              |
 | Wide and not high               | It grows with the height too, or there would be three lines on the screen                                        |
 | A phone lying down, or very low | The name in one line, and the way in always over the bar. The drawing gives way                                  |
 | A phone with a notch            | The map and the drawing go to the edges. What is read or pressed keeps out of it: `--notch-start`, `--notch-end` |
