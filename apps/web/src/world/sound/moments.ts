@@ -45,6 +45,31 @@ function dropStone(studio: Studio, loud: number): void {
   }
 }
 
+/** The notes that go well with any other one, in semitones over the lowest. */
+const notes = [0, 3, 5, 7, 10, 12, 15];
+
+/** A packet that has arrived: a note as short as it can be, high and with no edges. */
+function bip(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const note = notes[Math.floor(Math.random() * notes.length)] ?? 0;
+  const frequency = 1046.5 * 2 ** (note / 12);
+  for (const [times, share, lasts] of [
+    [1, 1, 0.085],
+    [2.005, 0.22, 0.05],
+  ] as const) {
+    const tone = new OscillatorNode(studio.context, { frequency: frequency * times });
+    const volume = gainOf(studio, 0);
+    shape(volume.gain, at, [
+      [0.004, loud * 0.42 * share],
+      [0.028, loud * 0.3 * share],
+      [lasts, 0.0001],
+    ]);
+    tone.start(at);
+    tone.stop(at + lasts + 0.02);
+    chain(tone, volume, studio.out);
+  }
+}
+
 /** A whale that breathes: a big pipe that empties at once, and drops that fall. */
 function breathe(studio: Studio, loud: number): void {
   const at = studio.context.currentTime + 0.01;
@@ -465,6 +490,7 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
     whirr(studio, loud, { from: 300, to: 1100, lasts: 4.6, trembles: 5.5 });
   },
   rumble,
+  bip,
   sails: openSails,
   thunder: roll,
   found: flourish,

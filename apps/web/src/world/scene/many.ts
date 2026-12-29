@@ -42,6 +42,10 @@ export interface Many {
   settle(): void;
   /** Changes where the copies of something are, such as the leaves of the vines: `homes` has sixteen numbers for each. */
   readonly change: (what: Object3D, how: (homes: Float32Array) => void) => void;
+  /** Their shadows are only there while the ones of the map are drawn. The rest of the time they would cost for nothing. */
+  castShadows(isDrawingThem: boolean): void;
+  /** Where each one is and how big, in metres: x, y and z of its middle, and its radius. */
+  visit(each: (x: number, y: number, z: number, radius: number) => void): void;
   /** Sorts them from where the camera is now. If it has not moved and nothing else has changed, it costs nothing. */
   look(camera: PerspectiveCamera, dotsHigh: number, hasChanged: boolean): void;
 }
@@ -84,6 +88,7 @@ function makeRoom(mesh: InstancedMesh, count: number): void {
   mesh.frustumCulled = false;
   mesh.castShadow = false;
   mesh.count = 0;
+  mesh.visible = false;
 }
 
 /** Only for the sun: for who looks it has no copies. */
@@ -95,6 +100,7 @@ function castOnly(mesh: InstancedMesh, homes: Float32Array, count: number): Inst
   shade.matrixWorldNeedsUpdate = true;
   shade.castShadow = true;
   shade.frustumCulled = false;
+  shade.visible = false;
   shade.count = 0;
   shade.onBeforeShadow = () => {
     shade.count = count;
@@ -145,9 +151,10 @@ function measure({
   }
 }
 
-/** Only what has changed goes to the card. */
+/** Only what has changed goes to the card. With no copies it is not even asked: that costs as much as drawing one. */
 function send(mesh: InstancedMesh, count: number): void {
   mesh.count = count;
+  mesh.visible = count > 0;
   if (count === 0) return;
   for (const attribute of [mesh.instanceMatrix, mesh.instanceColor]) {
     if (!attribute) continue;
@@ -209,7 +216,6 @@ export function createMany(): Many {
 
   function release({ near, far, shade, count }: Kind): void {
     makeRoom(near, count);
-    near.visible = true;
     if (far) makeRoom(far, count);
     if (shade) near.parent?.add(shade);
   }
@@ -275,6 +281,16 @@ export function createMany(): Many {
         if (kind.shade) kind.shade.instanceMatrix.needsUpdate = true;
         isNew = true;
       }
+    },
+    visit(each) {
+      for (const { balls } of kinds.values()) {
+        for (let at = 0; at < balls.length; at += 4) {
+          each(balls[at] ?? 0, balls[at + 1] ?? 0, balls[at + 2] ?? 0, balls[at + 3] ?? 0);
+        }
+      }
+    },
+    castShadows(isDrawingThem) {
+      for (const { shade } of kinds.values()) if (shade) shade.visible = isDrawingThem;
     },
     look(camera, dotsHigh, hasChanged) {
       if (!isSorted) return;

@@ -3,7 +3,9 @@
   inset: auto auto calc(100% + 8px) -2px;
   width: min(500px, 100vw - 36px);
   max-width: none;
-  max-height: calc(100svh - var(--bar-room) - var(--top-space) - 110px);
+  /* As high from the start as it is going to be: what somebody is about to press does not move while she talks */
+  height: min(600px, 100svh - var(--bar-room) - var(--top-space) - 110px);
+  max-height: none;
   margin: 0;
   padding: 0;
   overflow: visible;
@@ -80,6 +82,13 @@
   mask: linear-gradient(transparent, #000 12px calc(100% - 20px), transparent);
 }
 
+/* What she offers is at the top and the small print at the bottom, next to where one writes */
+.written {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
 .hello {
   margin-block-end: 12px;
 }
@@ -117,9 +126,18 @@
 }
 
 .keeps {
-  margin-block: 14px 4px;
+  margin-block-start: auto;
+  padding-block-start: 18px;
   color: var(--text-soft);
   font-size: var(--t1);
+}
+
+.keeps p {
+  margin: 0;
+}
+
+.keeps p + p {
+  margin-block-start: 10px;
 }
 
 .messages {
@@ -286,13 +304,17 @@
 }
 
 @media (width <= 760px) {
+  /* It goes down to the end of the screen, also behind the keyboard: a phone draws its buttons over it, and between them
+     there would be a piece of the page. Its line goes round it whole, or it would get thin in the corners */
   .panel {
     position: fixed;
-    inset: auto 0 var(--covered, 0);
+    inset: auto 0 0;
+    box-sizing: border-box;
     width: 100%;
-    max-height: calc(var(--room, 100svh) - 76px);
-    border-width: 2px 0 0;
-    border-radius: var(--r4) var(--r4) 0 0;
+    height: calc(min(var(--room, 100svh) - 76px, 680px) + var(--covered, 0px));
+    padding-block-end: var(--covered, 0);
+    border-block-end: 0;
+    border-radius: 18px 18px 0 0;
     transform: translateY(100%);
   }
 

@@ -2,7 +2,7 @@ import { surfaceWith } from '@bpaz/contracts';
 import { expect, test } from '@playwright/test';
 
 import { answerWith, askJen, openJen } from './ask-jen.ts';
-import { comesBack } from './known-visitor.ts';
+import { comesBack, openTheCard } from './known-visitor.ts';
 
 test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
   const heavy: string[] = [];
@@ -143,6 +143,7 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   });
   await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  await openTheCard(page);
   await page.locator('summary', { hasText: 'Los sitios del mapa' }).click();
   await page
     .getByRole('navigation', { name: 'Los sitios del mapa' })
@@ -193,6 +194,7 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
 
   await test.step('the card folds and leaves the map alone', async () => {
+    await openTheCard(page);
     await page.getByRole('button', { name: 'Recoger la ficha' }).click();
     await expect(page.getByRole('button', { name: 'Abrir la ficha' })).toBeVisible();
   });
@@ -495,6 +497,7 @@ test('a parchment tells what the map hides, and takes there (LIF-07)', async ({ 
   await comesBack(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/world');
+  await openTheCard(page);
   await page.getByRole('link', { name: 'Lo que esconde el mapa' }).click();
   const parchment = page.getByRole('dialog', { name: 'Lo que esconde el mapa' });
   await expect(parchment.getByText('Si el mar hierve delante del faro')).toBeVisible();

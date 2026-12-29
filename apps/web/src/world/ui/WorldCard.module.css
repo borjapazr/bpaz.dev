@@ -53,7 +53,9 @@
 }
 
 .card[data-folded='true'] h1 {
-  /* A long title ends in three dots, and not outside of the tag */
+  /* A long title ends in three dots, and not outside of the tag. What it hides starts under the tails of its letters */
+  margin-block: -0.25em;
+  padding-block: 0.25em;
   overflow: hidden;
   font-size: 21px;
   text-overflow: ellipsis;

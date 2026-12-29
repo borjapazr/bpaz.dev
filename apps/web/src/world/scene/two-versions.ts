@@ -32,7 +32,7 @@ const point = ({ x, y, z }: Box3['min']) => ({ x, y, z });
  * arrives with a tenth of them, that travel in a moment, and the rest comes when somebody gets near. On a computer all
  * of them come, but one after another and with the map already open.
  */
-export function createTwoVersions(onlyWhatIsSeen: boolean): TwoVersions {
+export function createTwoVersions(isPhone: boolean): TwoVersions {
   const towns: Town[] = [];
   let isBusy = false;
   let reach = 0;
@@ -62,7 +62,8 @@ export function createTwoVersions(onlyWhatIsSeen: boolean): TwoVersions {
       return place;
     },
     look(camera, dotsHigh) {
-      reach = wholeFrom(((camera.projectionMatrix.elements[5] ?? 1) * dotsHigh) / 2);
+      const dots = ((camera.projectionMatrix.elements[5] ?? 1) * dotsHigh) / 2;
+      reach = wholeFrom(dots, isPhone);
       for (const town of towns) {
         town.away = awayFrom(town.box, camera.position);
         if (town.whole) show(town, isSeenWhole(town.away, reach, town.whole.visible));
@@ -76,7 +77,7 @@ export function createTwoVersions(onlyWhatIsSeen: boolean): TwoVersions {
       const town = nextToBring(
         towns.filter(({ isAsked }) => !isAsked),
         reach,
-        onlyWhatIsSeen,
+        isPhone,
       );
       if (!town) return;
       town.isAsked = true;

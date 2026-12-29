@@ -182,6 +182,8 @@ const moments = {
   saucer: 90,
   beam: 90,
   rumble: 130,
+  // A packet that arrives at the end of a row of the hórreo
+  bip: 26,
   sails: 110,
   // It falls outside of the map, and all of it hears it
   thunder: 1300,

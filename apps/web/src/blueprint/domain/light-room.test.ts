@@ -12,6 +12,7 @@ const computer = {
   margin: 72,
   proportion: 1,
   opening: null,
+  countryStarts: 0,
 };
 const phone = {
   width: 390,
@@ -22,6 +23,7 @@ const phone = {
   margin: 20,
   proportion: 1,
   opening: { centre: 380, height: 280 },
+  countryStarts: 0,
 };
 
 describe('the light is never under a text (WEB-04)', () => {
@@ -44,6 +46,19 @@ describe('the light is never under a text (WEB-04)', () => {
     expect(roomForLight(views.overview, phone)).toMatchObject({ top: 240, bottom: 520 });
     expect(roomForLight(views.sea, phone)).toMatchObject({ top: 240, bottom: 520 });
     expect(roomForLight(views.overview, { ...phone, opening: null })).toBeNull();
+  });
+
+  it('stays with the country when the page has scrolled past the top of the sheet (WEB-04)', () => {
+    const scrolled = { ...phone, opening: { centre: 60, height: 260 } };
+    expect(roomForLight(views.overview, { ...scrolled, countryStarts: 100 })).toMatchObject({
+      top: 100,
+      bottom: 190,
+    });
+    // And if all that is left of the window is sky, it does not go out by the other side
+    expect(roomForLight(views.overview, { ...scrolled, countryStarts: 400 })).toMatchObject({
+      top: 190,
+      bottom: 190,
+    });
   });
 
   it('starts after the paper of a page', () => {

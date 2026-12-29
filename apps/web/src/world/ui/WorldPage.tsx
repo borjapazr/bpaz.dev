@@ -100,8 +100,8 @@ export function WorldPage({
   const { found, tell } = useSecrets();
   /** Who comes for a place reads while the map arrives. The card of the whole country has nothing to say until then. */
   const hasSomethingToRead = sight !== null || visit !== null || isVisitOver;
-  // On a phone it takes half of the screen. Who has already been here comes to see the map, and it is one touch away
-  const isFolded = folded ?? (isHydrated && !hasSomethingToRead && !isInvited && onPhone());
+  /** Who has begun with the card of a place finds the next one open too. */
+  const [comesForTheMap] = useState(!hasSomethingToRead);
   const map = useMap(sight, articles, {
     onPlace: open,
     onArticle: (slug) => {
@@ -114,6 +114,10 @@ export function WorldPage({
     },
   });
   const { refs, world, state, isHere, sky, isAway, isBuilding, wasBuilt, builds, skip } = map;
+  // On a phone it takes half of the screen. Who has already been here comes to see the map, and it is one touch away.
+  // Without a map, it is all there is
+  const isJustTheMap = comesForTheMap && !hasSomethingToRead && !isInvited && state !== 'failed';
+  const isFolded = folded ?? (isHydrated && isJustTheMap && onPhone());
 
   const openOldCode = useCallback(() => {
     world.current?.celebrate();

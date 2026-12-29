@@ -7,12 +7,11 @@ import {
   flyBetween,
   groundUnder,
   holdGround,
-  keepInside,
   type OnScreen,
-  stayOverGround,
   speedBetween,
   turnTowards,
 } from '../domain/camera.ts';
+import { createGrip, type Pair, type Relief } from '../domain/grip.ts';
 import { isTurning, readWheel, wantedTurn } from '../domain/steering.ts';
 
 export interface Helm {
@@ -39,6 +38,8 @@ interface Point {
 
 interface Options {
   readonly canvas: HTMLCanvasElement;
+  /** How big it is on the page, always the one of now. */
+  readonly size: { readonly width: number; readonly height: number };
   readonly start: CameraView;
   readonly calm: boolean;
   /** Where on the canvas is what the camera looks at. It is not the middle: the card covers a part. */
@@ -46,8 +47,7 @@ interface Options {
   /** A press without dragging. In pixels of the canvas. */
   readonly onPress: (x: number, y: number) => void;
   readonly onLeave: () => void;
-  /** How high the ground is at a point. */
-  readonly floorAt: (x: number, z: number) => number;
+  readonly relief: Relief;
 }
 
 const parts = ['x', 'y', 'z', 'distance', 'azimuth', 'elevation'] as const;
@@ -68,14 +68,13 @@ const halfHeight = Math.tan((fieldOfView * Math.PI) / 360);
 const slack = { mouse: 5, touch: 10 };
 /** The hand lets go, but the card may still be folding. */
 const afterHand = 700;
-/** How long a map that is let go in full swing goes on, in milliseconds of its speed. */
-const swing = 130;
+/** A key that is held goes faster and faster, up to this many times. */
+const hurry = 2.4;
 
-/** What the two fingers are doing, and how all was when they came down. */
-interface Pair {
+/** What the two fingers are doing, and where they came down. */
+interface Two {
   readonly from: readonly [Point, Point];
-  readonly view: CameraView;
-  readonly ground: ReturnType<typeof groundUnder>;
+  readonly pair: Pair;
   does: 'pinch' | 'tilt' | null;
 }
 
@@ -100,7 +99,7 @@ const gap = (one: Point, two: Point) => Math.hypot(one.x - two.x, one.y - two.y)
 const slope = (one: Point, two: Point) => Math.atan2(two.y - one.y, two.x - one.x);
 
 /** Two fingers up or down together tilt the map. Anything else is to come closer, turn or move. */
-function whatTheyDo([a, b]: Pair['from'], one: Point, two: Point): Pair['does'] {
+function whatTheyDo([a, b]: Two['from'], one: Point, two: Point): Two['does'] {
   const [first, second] = [one.y - a.y, two.y - b.y];
   const most = Math.max(gap(a, one), gap(b, two));
   const least = Math.min(gap(a, one), gap(b, two));
@@ -116,17 +115,18 @@ function whatTheyDo([a, b]: Pair['from'], one: Point, two: Point): Pair['does'] 
  */
 export function createHelm({
   canvas,
+  size,
   start,
   calm,
   middle,
   onPress,
   onLeave,
-  floorAt,
+  relief,
 }: Options): Helm {
   const abort = new AbortController();
   const { signal } = abort;
+  const grip = createGrip(start, relief);
   let view = start;
-  let goal = start;
   let flight: Flight | null = null;
   /** How fast each thing changes now, in a second. */
   let going = still;
@@ -135,95 +135,56 @@ export function createHelm({
   let travelled = 0;
   let turning = false;
 
-  const change = (next: Partial<CameraView>): void => {
-    flight = null;
-    goal = stayOverGround(keepInside({ ...goal, ...next }), floorAt);
-  };
-  const pan = (dx: number, dy: number): void => {
-    const step = (goal.distance * 1.08) / canvas.clientHeight;
-    const cos = Math.cos(goal.azimuth);
-    const sin = Math.sin(goal.azimuth);
-    const forward = dy / Math.max(0.35, Math.sin(goal.elevation));
-    change({
-      x: goal.x - (dx * cos + forward * sin) * step,
-      z: goal.z + (dx * sin - forward * cos) * step,
-    });
-  };
-  const turn = (azimuth: number, elevation: number): void => {
-    change({ azimuth: goal.azimuth + azimuth, elevation: goal.elevation + elevation });
-  };
-  const zoom = (factor: number): void => {
-    // From far away you look from above; up close, almost at eye level
-    const distance = goal.distance * factor;
-    change({ distance, elevation: goal.elevation + Math.log(factor) * 0.12 });
-  };
-
   const onScreen = ({ x, y }: Point): OnScreen => {
     const { x: middleX, y: middleY } = middle();
-    const unit = (2 * halfHeight) / canvas.clientHeight;
+    const unit = (2 * halfHeight) / size.height;
     return { right: (x - middleX) * unit, up: (middleY - y) * unit };
   };
   /** From where the camera is, and not from where it was being taken. */
   const takeOver = (): void => {
     if (!flight) return;
-    goal = view;
+    grip.begin(view);
     flight = null;
+  };
+  const pan = (dx: number, dy: number): void => {
+    takeOver();
+    const step = 1.08 / size.height;
+    grip.slide(-dx * step, (dy * step) / Math.max(0.35, Math.sin(grip.goal.elevation)));
+  };
+  const turn = (azimuth: number, elevation: number): void => {
+    takeOver();
+    grip.turn(azimuth, elevation);
+  };
+  const comeTo = (distance: number): void => {
+    takeOver();
+    grip.comeTo(distance);
   };
   const isPressing = (kind: string): boolean =>
     travelled <= (kind === 'touch' ? slack.touch : slack.mouse);
 
-  /** What is held with one finger, and how fast it goes. */
-  let held: ReturnType<typeof groundUnder> | null = null;
-  let speed = { x: 0, z: 0, at: 0 };
-  let pair: Pair | null = null;
+  let two: Two | null = null;
   let handAt = -Infinity;
 
-  function drag(point: Point, at: number): void {
-    takeOver();
-    held ??= groundUnder(goal, onScreen(point));
-    const before = goal;
-    change(holdGround(goal, held, onScreen(point)));
-    const time = Math.max(8, at - speed.at);
-    const mixed = (old: number, moved: number) => old * 0.6 + (moved / time) * 0.4;
-    speed = { x: mixed(speed.x, goal.x - before.x), z: mixed(speed.z, goal.z - before.z), at };
-  }
-
-  /** Closer or farther and turned, with the same ground under the fingers. */
-  function pinch(
-    from: Pick<Pair, 'view' | 'ground'>,
-    { factor, turned, at }: { factor: number; turned: number; at: Point },
-  ): void {
-    const next = keepInside({
-      ...from.view,
-      distance: from.view.distance * factor,
-      azimuth: from.view.azimuth + wantedTurn(turned),
-      // From far away you look from above; up close, almost at eye level
-      elevation: from.view.elevation + Math.log(factor) * 0.12,
-    });
-    change(holdGround(next, from.ground, onScreen(at)));
-  }
-
   function usePair(): void {
-    const [one, two] = [...fingers.values()];
-    if (!one || !two) return;
-    if (!pair) {
+    const [first, second] = [...fingers.values()];
+    if (!first || !second) return;
+    if (!two) {
       takeOver();
-      const ground = groundUnder(goal, onScreen(between(one, two)));
-      pair = { from: [one, two], view: goal, ground, does: null };
+      const pair = grip.takeInTwo(onScreen(between(first, second)));
+      two = { from: [first, second], pair, does: null };
     }
-    pair.does ??= whatTheyDo(pair.from, one, two);
-    if (!pair.does) return;
-    const [a, b] = pair.from;
-    if (pair.does === 'tilt') {
-      const down = between(one, two).y - between(a, b).y;
-      change({ ...pair.view, elevation: pair.view.elevation + down * 0.005 });
+    two.does ??= whatTheyDo(two.from, first, second);
+    if (!two.does) return;
+    const [a, b] = two.from;
+    if (two.does === 'tilt') {
+      two.pair.tilt((between(first, second).y - between(a, b).y) * 0.005);
       return;
     }
-    pinch(pair, {
-      factor: gap(a, b) / Math.max(1, gap(one, two)),
-      turned: turnTowards(slope(a, b), slope(one, two)),
-      at: between(one, two),
-    });
+    two.pair.pinch(
+      onScreen(between(first, second)),
+      gap(a, b) / Math.max(1, gap(first, second)),
+      wantedTurn(turnTowards(slope(a, b), slope(first, second))),
+    );
   }
 
   canvas.addEventListener(
@@ -234,8 +195,9 @@ export function createHelm({
       if (event.isPrimary) fingers.clear();
       fingers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
       turning = isTurning(event);
-      held = null;
-      pair = null;
+      // A map that is still going stops under the hand, as anything else
+      grip.stop();
+      two = null;
       if (fingers.size === 1) travelled = 0;
     },
     { signal },
@@ -254,7 +216,10 @@ export function createHelm({
       handAt = event.timeStamp;
       if (fingers.size > 1) usePair();
       else if (turning) turn(-(now.x - before.x) * 0.006, (now.y - before.y) * 0.004);
-      else drag(now, event.timeStamp);
+      else {
+        takeOver();
+        grip.drag(onScreen(now), event.timeStamp);
+      }
     },
     { signal },
   );
@@ -262,13 +227,9 @@ export function createHelm({
     // Before anything else: if what is pressed fails, the finger is gone all the same
     if (!fingers.delete(event.pointerId)) return;
     const isLast = fingers.size === 0;
-    const isDragged = held !== null && isLast && event.type === 'pointerup';
-    held = null;
-    pair = null;
-    if (isDragged && !calm && event.timeStamp - speed.at < 50) {
-      change({ x: goal.x + speed.x * swing, z: goal.z + speed.z * swing });
-    }
-    speed = { x: 0, z: 0, at: 0 };
+    two = null;
+    if (isLast && event.type === 'pointerup' && !calm) grip.letGo(event.timeStamp);
+    else grip.stop();
     if (event.type === 'pointerup' && isLast && isPressing(event.pointerType) && !turning) {
       onPress(event.offsetX, event.offsetY);
     }
@@ -302,9 +263,7 @@ export function createHelm({
       }
       // It comes closer to what is under the mouse
       const point = onScreen({ x: event.offsetX, y: event.offsetY });
-      const ground = groundUnder(goal, point);
-      zoom(move.factor);
-      change(holdGround(goal, ground, point));
+      grip.comeCloser(point, move.factor, event.timeStamp);
     },
     { signal, passive: false },
   );
@@ -318,7 +277,7 @@ export function createHelm({
   );
 
   /** Two fingers on the trackpad of Safari. On a screen that is touched they are fingers, and this is only their echo. */
-  let onTrackpad: Pick<Pair, 'view' | 'ground'> | null = null;
+  let onTrackpad: Pair | null = null;
   const gesture = (event: Event): void => {
     // Otherwise it is the page what gets bigger
     event.preventDefault();
@@ -332,10 +291,10 @@ export function createHelm({
     if (type === 'gesturestart') {
       onLeave();
       takeOver();
-      onTrackpad = { view: goal, ground: groundUnder(goal, onScreen(at)) };
+      onTrackpad = grip.takeInTwo(onScreen(at));
     } else if (type === 'gestureend') onTrackpad = null;
     else if (onTrackpad && scale > 0) {
-      pinch(onTrackpad, { factor: 1 / scale, turned: (rotation * Math.PI) / 180, at });
+      onTrackpad.pinch(onScreen(at), 1 / scale, wantedTurn((rotation * Math.PI) / 180));
     }
   };
   for (const name of ['gesturestart', 'gesturechange', 'gestureend']) {
@@ -359,8 +318,10 @@ export function createHelm({
   );
 
   const has = (...names: string[]) => names.some((name) => keys.has(name));
+  let pressed = 0;
   function readKeys(elapsed: number): void {
-    const step = elapsed * 620;
+    pressed += elapsed;
+    const step = elapsed * 620 * Math.min(hurry, 1 + Math.max(0, pressed - 0.4));
     const angle = elapsed * 1.8;
     // With Shift the arrows turn instead of moving, as in the other maps
     const arrow = (name: string, withShift: boolean) =>
@@ -373,8 +334,8 @@ export function createHelm({
     if (arrow('right', true) || has('e')) turn(-angle, 0);
     if (arrow('down', true) || has('r')) turn(0, angle * 0.55);
     if (arrow('up', true) || has('f')) turn(0, -angle * 0.55);
-    if (has('+', '=')) zoom(1 - elapsed * 1.6);
-    if (has('-')) zoom(1 + elapsed * 1.6);
+    if (has('+', '=')) comeTo(grip.goal.distance * (1 - elapsed * 1.6));
+    if (has('-')) comeTo(grip.goal.distance * (1 + elapsed * 1.6));
   }
 
   return {
@@ -382,23 +343,25 @@ export function createHelm({
       return view;
     },
     get isStill() {
-      return flight === null && parts.every((part) => view[part] === goal[part]);
+      return !flight && !grip.isSwinging && parts.every((part) => view[part] === grip.goal[part]);
     },
     get isInHand() {
-      return fingers.size > 0 ? !isPressing('touch') : performance.now() - handAt < afterHand;
+      if (fingers.size > 0) return !isPressing('touch');
+      return grip.isSwinging || performance.now() - handAt < afterHand;
     },
     steady(rearrange) {
       const point = [...fingers.values()][0] ?? middle();
       const before = onScreen(point);
-      const [here, there] = [groundUnder(view, before), groundUnder(goal, before)];
+      const here = groundUnder(view, before);
       rearrange();
       const after = onScreen(point);
       view = holdGround(view, here, after);
-      goal = holdGround(goal, there, after);
+      grip.shift(before, after);
     },
     flyTo(to, atOnce = false) {
       // Once it lands the camera follows the goal: counted another way, it would go round the place to get there
-      goal = byTheShortWay(view, to);
+      const goal = byTheShortWay(view, to);
+      grip.begin(goal);
       if (atOnce || calm) {
         view = goal;
         going = still;
@@ -408,11 +371,11 @@ export function createHelm({
       }
     },
     turn,
-    comeTo(distance) {
-      zoom(distance / goal.distance);
-    },
+    comeTo,
     update(elapsed) {
       if (keys.size > 0) readKeys(elapsed);
+      else pressed = 0;
+      grip.swingOn(elapsed);
       if (flight) {
         flight.seconds += elapsed;
         const progress = Math.min(1, flight.seconds / flight.total);
@@ -431,9 +394,12 @@ export function createHelm({
         return true;
       }
       // In the hand it goes with it. Let go, it slows down by itself
-      const amount = calm ? 1 : 1 - Math.exp(-elapsed * (fingers.size > 0 ? 34 : 12));
+      const amount = calm
+        ? 1
+        : 1 - Math.exp(-elapsed * (fingers.size > 0 || grip.isSwinging ? 34 : 12));
       const follow = (from: number, to: number) =>
         Math.abs(to - from) < 1e-4 ? to : from + (to - from) * amount;
+      const { goal } = grip;
       const next = {
         x: follow(view.x, goal.x),
         y: follow(view.y, goal.y),

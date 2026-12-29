@@ -128,6 +128,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
           paperEnds,
           listEnds: page.room?.getBoundingClientRect().top ?? 0,
           opening: gap,
+          countryStarts: placement.y,
           covered: coveredBy(page),
           margin: page.margin,
           proportion: page.proportion,

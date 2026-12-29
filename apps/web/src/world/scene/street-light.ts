@@ -34,6 +34,9 @@ export const streetLight: Extension = {
     #ifdef USE_INSTANCING
       standing = instanceMatrix * standing;
     #endif
+    #ifdef USE_BATCHING
+      standing = batchingMatrix * standing;
+    #endif
     lampPlace = (modelMatrix * standing).xyz;
   }`,
   fragmentHead: 'uniform sampler2D lamps; uniform vec4 lampArea; uniform float lampPower;',

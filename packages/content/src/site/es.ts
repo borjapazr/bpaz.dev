@@ -579,7 +579,7 @@ export const site: SiteText = {
     noCookies: 'Sin cookies, sin publicidad y sin letra pequeña. Bueno, esta.',
     map: 'El mapa se dibuja con datos de',
   },
-  making: 'Cómo está hecha esta web',
+  making: 'Cómo está hecha',
   connect: 'Conecta tu asistente',
   privacy: 'Privacidad',
 };

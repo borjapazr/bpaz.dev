@@ -1,11 +1,13 @@
 import type { FestivalId, PlaceId } from '@bpaz/contracts';
 import type { Group, Object3D, Scene, Vector3 } from 'three';
 
+import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { isFiesta } from '../domain/life/fiesta.ts';
 import { straight } from '../domain/life/tractor.ts';
+import type { MomentId } from '../domain/soundscape.ts';
 import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
 import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
@@ -21,6 +23,7 @@ import { whoCutsHair } from './life/mother.ts';
 import type { Moving } from './life/moving.ts';
 import { mrMars } from './life/mr-mars.ts';
 import { createNeighbours } from './life/neighbours.ts';
+import { createRack } from './life/rack.ts';
 import { loadRoutes } from './life/routes.ts';
 import { whoDoesSums } from './life/sitter.ts';
 import { createStageLights } from './life/stage-lights.ts';
@@ -66,6 +69,8 @@ interface Options {
   readonly onToys: (toys: readonly Toy[]) => void;
   /** Somebody has pressed a neighbour, and this is where the map tells who they are. */
   readonly onNeighbour: (opens: PlaceId | undefined) => void;
+  /** Something sounds once, at a place of the map. */
+  readonly onSound: (what: MomentId, at: Point3, strength: number) => void;
   /** Who is on the road without a car. */
   readonly onFoot: () => readonly Walker[];
   /** How far on the road the cows by the river are, from 0 to 1. */
@@ -74,6 +79,8 @@ interface Options {
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
   /** Changes where the copies of something of the map are. */
   readonly changeMany: Many['change'];
+  /** Somebody with joints: from here on they are drawn with everybody else. */
+  readonly join: (somebody: Object3D) => void;
   /** Something has come or gone: the light, the shadows and the picture are old. */
   readonly onArrival: () => void;
 }
@@ -123,10 +130,12 @@ export function createInhabitants({
   isBandWanted,
   onToys,
   onNeighbour,
+  onSound,
   onFoot,
   cowsCross,
   prepare,
   changeMany,
+  join,
   onArrival,
 }: Options): Inhabitants {
   const { day } = galicianTime(new Date());
@@ -145,6 +154,7 @@ export function createInhabitants({
   let atTheirDoor: readonly Neighbour[] = [];
   let winks: Moving | null = null;
   let night: Moving | null = null;
+  let rack: Moving | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
@@ -195,6 +205,7 @@ export function createInhabitants({
     ...atTheirDoor,
     winks,
     night,
+    rack,
     celebrated,
   ];
   // If it rains, it is called off, whoever has come
@@ -279,7 +290,14 @@ export function createInhabitants({
       });
       winks = bringWinks(isStill, onArrival, boatsIn);
       settle(winks);
-      const around = { eye, hour: () => hours.hour, isStill, onArrival, onTouch: onNeighbour };
+      const around = {
+        eye,
+        hour: () => hours.hour,
+        isStill,
+        join,
+        onArrival,
+        onTouch: onNeighbour,
+      };
       atTheirDoor = [
         createAtTheDoor(whoDoesSums, around),
         createAtTheDoor(cowAtTheDoor, around),
@@ -291,9 +309,18 @@ export function createInhabitants({
         settle(one);
         onToys(one.toys);
       }
+      rack = createRack({
+        eye,
+        isStill,
+        onArrival: (at) => {
+          onSound('bip', at, 0.5);
+        },
+      });
+      settle(rack);
       void bring('his brother', async () => {
         brothers = await ready(bringBrothers(isStill));
         settle(brothers);
+        for (const object of brothers.objects) join(object);
       });
       void bring('its neighbours', async () => {
         neighbours = await ready(

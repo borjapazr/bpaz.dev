@@ -43,6 +43,30 @@ const strokes: Readonly<Record<string, string>> = {
   circle: 'span',
 };
 
+/** What nobody sees of the sources, and a screen reader says. */
+const notes: Readonly<
+  Record<Locale, { readonly title: string; readonly back: (note: number) => string }>
+> = {
+  es: { title: 'Fuentes', back: (note) => `Volver al texto, fuente ${note}` },
+  gl: { title: 'Fontes', back: (note) => `Volver ao texto, fonte ${note}` },
+  en: { title: 'Sources', back: (note) => `Back to the text, source ${note}` },
+};
+
+/** The arrow that goes back to the text. As a letter, a phone makes a blue button of its own out of it. */
+const wayBack = (): Element => ({
+  type: 'element',
+  tagName: 'svg',
+  properties: { viewBox: '0 0 24 24', ariaHidden: 'true' },
+  children: [
+    {
+      type: 'element',
+      tagName: 'path',
+      properties: { d: 'M9 6 4 11l5 5M4 11h11a4.500 4.500 0 0 1 0 9h-3' },
+      children: [],
+    },
+  ],
+});
+
 /** Any other name is a typo, and says so. */
 function highlights() {
   return (tree: MarkdownRoot) => {
@@ -183,7 +207,13 @@ async function compile<Front>(source: string, locale: Locale, schema: z.ZodType<
     .use(remarkGfm)
     .use(remarkDirective)
     .use(highlights)
-    .use(remarkRehype, { allowDangerousHtml: true, footnoteLabelTagName: 'h2' })
+    .use(remarkRehype, {
+      allowDangerousHtml: true,
+      footnoteLabelTagName: 'h2',
+      footnoteLabel: notes[locale].title,
+      footnoteBackLabel: (index) => notes[locale].back(index + 1),
+      footnoteBackContent: wayBack,
+    })
     // Before the next one, which forgets what is said of each block
     .use(headedCode(locale))
     .use(rehypeRaw)

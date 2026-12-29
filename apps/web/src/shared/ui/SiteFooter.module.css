@@ -112,13 +112,15 @@
 
 .small p {
   margin: 0;
+  /* No word is left alone in the last line */
+  text-wrap: balance;
 }
 
 @media (width <= 760px) {
-  /* Two and two, each one under another */
+  /* Two and two, each one under another. A name in two lines would leave the others at different heights */
   .row nav {
     display: grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
     gap: 6px 16px;
   }
 

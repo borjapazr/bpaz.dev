@@ -6,8 +6,9 @@ const box = { from: { x: 0, y: 0, z: 0 }, to: { x: 30, y: 12, z: 30 } };
 
 describe('which version of a town is seen (PRF-11)', () => {
   it('is the whole one from nearer on a big screen than on a phone', () => {
-    const [phone, laptop] = [wholeFrom(1800), wholeFrom(2650)];
+    const [phone, laptop] = [wholeFrom(2780, true), wholeFrom(2650)];
     expect(phone).toBeGreaterThan(60);
+    expect(phone).toBeLessThan(80);
     expect(laptop).toBeGreaterThan(phone);
     expect(wholeFrom(20_000)).toBeLessThan(200);
   });

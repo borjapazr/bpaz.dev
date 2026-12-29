@@ -475,9 +475,23 @@
 }
 
 .text :global([data-footnote-backref]) {
-  margin-inline-start: var(--s1);
-  font-family: system-ui, sans-serif;
+  display: inline-grid;
+  place-items: center;
+  /* A finger needs more than an arrow */
+  margin: -8px -8px -8px 0;
+  padding: 8px;
+  vertical-align: -0.14em;
   text-decoration: none;
+}
+
+.text :global([data-footnote-backref]) svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .text :global(.footnotes) h2 {

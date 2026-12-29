@@ -10,6 +10,8 @@ import type { Moving } from './moving.ts';
 
 /** From how near somebody could tell that there is somebody. Until then, they do not travel. */
 const reach = 90;
+/** And from farther than this they are five dots that nobody could tell from a stone. They are twelve drawings each. */
+const outOfSight = 150;
 
 /** What it is like outside, for who does one thing or another. */
 export interface Outside {
@@ -42,6 +44,7 @@ interface Options {
   readonly eye: () => Vector3;
   readonly hour: () => number;
   readonly isStill: boolean;
+  readonly join: (somebody: Group) => void;
   readonly onArrival: () => void;
   readonly onTouch: (opens: PlaceId | undefined) => void;
 }
@@ -56,7 +59,7 @@ export interface Neighbour extends Moving {
  */
 export function createAtTheDoor<Pose>(
   { file, place, around = place, size, assemble, poseAt, isOut, answers }: AtTheDoor<Pose>,
-  { eye, hour, isStill, onArrival, onTouch }: Options,
+  { eye, hour, isStill, join, onArrival, onTouch }: Options,
 ): Neighbour {
   const whole = new Group();
   whole.name = file;
@@ -67,6 +70,7 @@ export function createAtTheDoor<Pose>(
   let pose: Pose | null = null;
   let isComing = false;
   let raining = 0;
+  let isOutside = true;
   let sinceTouched = Infinity;
   const isWhere = () => (pose === null ? null : (answers?.at(pose) ?? null));
 
@@ -88,6 +92,7 @@ export function createAtTheDoor<Pose>(
       whole.add(parts);
       put = assemble(parts);
       take(0, 1);
+      join(whole);
       onArrival();
     } catch (error) {
       console.warn(`The map goes on without the ${file}`, error);
@@ -112,16 +117,14 @@ export function createAtTheDoor<Pose>(
       : [],
     paint({ night, rain }) {
       raining = rain;
-      whole.visible = isOut?.({ night, rain }) ?? true;
+      isOutside = isOut?.({ night, rain }) ?? true;
     },
     move(elapsed, seconds) {
       sinceTouched += elapsed;
-      if (put) {
-        if (!isStill) take(seconds, elapsed);
-        return;
-      }
       const from = eye();
       const away = Math.hypot(from.x - around.x, from.y - around.y, from.z - around.z);
+      whole.visible = isOutside && away < outOfSight;
+      if (put && whole.visible && !isStill) take(seconds, elapsed);
       if (!isComing && away < reach) void come();
     },
   };

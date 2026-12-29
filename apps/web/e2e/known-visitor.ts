@@ -7,3 +7,9 @@ export async function comesBack(page: Page): Promise<void> {
     localStorage.setItem('visit', '["offered"]');
   });
 }
+
+/** On a phone, who has been here before finds the map with its card folded: it takes half of the screen. */
+export async function openTheCard(page: Page): Promise<void> {
+  const unfold = page.getByRole('button', { name: 'Abrir la ficha' });
+  if (await unfold.isVisible()) await unfold.click();
+}

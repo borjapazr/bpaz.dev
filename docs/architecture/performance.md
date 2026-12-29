@@ -8,8 +8,8 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 | ------------------------------ | ---------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
 | What it takes to read any page | 300 KB                 | 277 KB the longest article: HTML, styles, code and letters | `apps/web/build/check-pages.ts`, in every build |
 | World, to start moving         | 0.8 MB                 | 0.66 MB. It was 1.4                                        | `world/layers.test.ts`                          |
-| World, open and complete       | 2.5 MB                 | 2.4 MB. It was 5.6                                         | `world/layers.test.ts`                          |
-| World, all of it from near     | 5.7 MB                 | 5.6 MB, for who goes everywhere                            | `world/layers.test.ts`                          |
+| World, open and complete       | 2.5 MB                 | 2.5 MB. It was 5.6                                         | `world/layers.test.ts`                          |
+| World, all of it from near     | 5.75 MB                | 5.7 MB, for who goes everywhere                            | `world/layers.test.ts`                          |
 | Reading downloads any 3D       | Never                  | Never                                                      | `e2e/journeys.spec.ts`                          |
 | Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                  | By hand: CI has no graphics card                |
 | Frame in the world             | 33 ms, phone           | **Not measured on a real one**                             | By hand                                         |
@@ -83,11 +83,11 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 4. **Night is not more lights.** Windows glow by themselves, and what they light around them is one picture, seen from above: see below.
 5. **Everything that does not move is merged** by layer and material. Trees and grass are instances, and each one is drawn with [the faces that it deserves](#each-thing-with-the-faces-that-it-deserves).
 6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn, with its shaders already made. So do the buoys, the crops, the festival and the traffic that come after the last one.
-7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
+7. **Sharpness gives way, never the map, and only while it helps.** In motion it gives dots away if that makes it faster, and gives them back if it does not. Still, it is always as sharp as it can be: [`sharpness.ts`](../../apps/web/src/world/domain/sharpness.ts).
 8. **A machine with no graphics card draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card there went from 4.3 seconds to 0.1. **One that only had a bad moment goes on moving**, and forgets it after 24 frames on time. A phone that stumbled once, while everybody arrived, was taken for one of the others: nothing that lives on the map moved again. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
 9. **Complete means drawn.** The first picture with every piece and its shadows takes one frame with a graphics card and six seconds without it. The map says that it is complete after that picture, never before.
 
-10. **A phone rests.** With nobody moving the map it draws thirty times a second and not sixty, and the first touch wakes it up. The sea, the cars and the birds look the same, and the processor goes from 13 to 7 % on an M5. Neither does it follow the screens that ask for a hundred and twenty.
+10. **A phone rests.** With nobody moving the map it draws thirty times a second and not sixty, twenty after a while, and the first touch wakes it up. The sea, the cars and the birds look the same, and the processor goes from 13 to 7 % on an M5. Neither does it follow the screens that ask for a hundred and twenty.
 11. **What is shared remembers.** The grain of the stone or the lights of the cars are the same in every visit, and Three.js leaves in each of them a note of every renderer that has used it. Each visit left its whole map behind, with its canvas and its page. [`let-go.ts`](../../apps/web/src/world/scene/let-go.ts) takes the notes away and gives the graphics card back.
 
 | In memory after going in and out | First time | Third time, before | Third time, now |
@@ -100,7 +100,7 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 
 The map had two million triangles in every picture, and a phone stumbled. Drawing it with a tenth of the dots took exactly the same time, so the dots were not the reason. All of it was geometry, and most of it was smaller than one dot.
 
-- **A town has two versions.** The one from afar has about an eighth of the triangles, and it is the one that opens the map. The one with every window comes when somebody gets near, one town at a time. On a computer all of them come, once the map is open and nobody is waiting. It is seen from nearer than 96 metres on a phone and 140 on a computer, where two metres are still a good handful of dots: [`two-versions.ts`](../../apps/web/src/world/scene/two-versions.ts).
+- **A town has two versions.** The one from afar has about an eighth of the triangles, and it is the one that opens the map. The one with every window comes when somebody gets near, one town at a time. On a computer all of them come, once the map is open and nobody is waiting. It is seen from nearer than 70 metres on a phone and 140 on a computer, where two metres are still a good handful of dots: [`two-versions.ts`](../../apps/web/src/world/scene/two-versions.ts).
 - **A tree, a lamp or a bush has two shapes.** The round one is for when it is under thirty dots tall. What is out of the screen is not drawn, and what is thinner than half a dot either. Each one chooses for itself, and the sums are only done when the camera moves: [`levels.ts`](../../apps/web/src/world/domain/levels.ts) has the rule and [`many.ts`](../../apps/web/src/world/scene/many.ts) the drawing.
 - **Its shadow does not change with it.** The one of the ground is drawn once, with everybody inside.
 - **A phone keeps the small picture of the ground**, that has more dots than its screen anyway.
@@ -111,6 +111,18 @@ The map had two million triangles in every picture, and a phone stumbled. Drawin
 | ---------------------------------------- | ---------------- | ---- | ------------------- | ---------- |
 | The whole country                        | 1,993k           | 571k | 12.6                | 5 to 7     |
 | Frades, from near                        | 1,407k           | 809k | 9.1                 | 2.1 to 2.6 |
+
+**What a phone pays for is each thing that is asked for, and not each face.** On an iPhone 14 Pro the card had time to spare and its processor did not: some 0.065 milliseconds for each drawing. So what goes together is drawn together:
+
+- **The signs, the posters and the fronts of a town are on one sheet**, and all that is painted with the palette is one mesh: [`one-sheet.ts`](../../tools/world/src/one-sheet.ts). Vigo went from 36 drawings to 15, and to 8 from afar.
+- **Everybody with joints is one drawing.** Each part goes on moving as before, and only says where it is: [`company.ts`](../../apps/web/src/world/scene/company.ts).
+- **What has the same program goes together**: [`drawing-order.ts`](../../apps/web/src/world/scene/drawing-order.ts). And nothing is asked for what has no copies on the screen, or for who is too far to be a dot.
+
+| From the square, on a phone | Before | Now |
+| --------------------------- | ------ | --- |
+| Drawings in each picture    | 169    | 131 |
+| Orders to the card          | 1,430  | 847 |
+| Changes of program          | 147    | 67  |
 
 **It was looked at twice from each place, before and after, one picture over the other.** If somebody can tell them apart, the rule is wrong, and not their eyes. While `pnpm dev` is running, `filmSet.drawn()` in the console says who is on the screen and with how many triangles.
 

@@ -65,6 +65,7 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
     places: at('places'),
     here: at('here'),
     openings: at('openings'),
+    horizon: at('horizon'),
   };
   gl.uniform1iv(
     at('pictures'),
@@ -163,6 +164,8 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
         edges[index * 2 + 1] = centre + height / 2;
       }
       gl.uniform2fv(uniforms.openings, edges);
+      // Half a dot inside: its very edge belongs to nobody
+      gl.uniform1f(uniforms.horizon, placement.y + 0.5 / size.density);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     forget(image) {

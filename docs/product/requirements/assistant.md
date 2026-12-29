@@ -31,6 +31,7 @@ Details in [Assistant](../../architecture/assistant.md).
 | AST-19 | The conversation goes down with what she is writing, as the eyes do                                                                                                            | Whoever goes up to read something again is left there until they come back or ask              | Should   | [B]  | ✓          |
 | AST-20 | What she writes comes in a soft yellow and dries into ink: the last words are a gradient that goes with her                                                                    | No blur. Readable on both themes                                                               | Should   | [B]  | –          |
 | AST-21 | Her window closes when the screen changes from the website to the world, or back                                                                                               | Nothing is in front of the change                                                              | Must     | [B]  | –          |
+| AST-22 | Her window has one height from the start, and on a phone it reaches the bottom of the screen, also with the keyboard                                                           | Nothing moves while she talks, and there is no piece of the page under it                      | Must     | N234 | ✓          |
 
 ## Other agents
 

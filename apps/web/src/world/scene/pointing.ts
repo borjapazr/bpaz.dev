@@ -28,6 +28,8 @@ export interface PlateOnScreen {
 
 interface Options {
   readonly canvas: HTMLCanvasElement;
+  /** How big it is on the page, always the one of now. */
+  readonly size: { readonly width: number; readonly height: number };
   readonly camera: Camera;
   readonly halo: Halo;
   readonly tops: HeightMap;
@@ -62,6 +64,7 @@ const every = 0.05;
 /** Pointing at a place lights it up and says its name. When nobody does, now and then one does it alone. */
 export function createPointing({
   canvas,
+  size,
   camera,
   halo,
   tops,
@@ -111,7 +114,7 @@ export function createPointing({
       const spot = spotOf(buoy);
       const top = onScreen(spot);
       point.set(buoy.x, 0, buoy.z).project(camera);
-      const water = (0.5 - point.y * 0.5) * canvas.clientHeight;
+      const water = (0.5 - point.y * 0.5) * size.height;
       const width = Math.max(13, (water - top.y) * 0.3);
       const isOver = Math.abs(x - top.x) < width && y > top.y - 6 && y < water + 8;
       if (top.isAhead && isOver && isInFront(spot)) return spot;
@@ -124,7 +127,7 @@ export function createPointing({
     if (floating) return floating;
     eye.setFromMatrixPosition(camera.matrixWorld);
     point
-      .set((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2, 0.5)
+      .set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2, 0.5)
       .unproject(camera)
       .sub(eye)
       .normalize();
@@ -144,8 +147,8 @@ export function createPointing({
     const { x, y, z } = topOf(spot);
     point.set(x, y, z).project(camera);
     return {
-      x: (point.x * 0.5 + 0.5) * canvas.clientWidth,
-      y: (0.5 - point.y * 0.5) * canvas.clientHeight,
+      x: (point.x * 0.5 + 0.5) * size.width,
+      y: (0.5 - point.y * 0.5) * size.height,
       isAhead: point.z < 1,
     };
   }

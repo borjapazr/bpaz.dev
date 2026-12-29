@@ -157,9 +157,11 @@ export async function createBuoys(buoys: readonly Buoy[], calm: boolean): Promis
       const turn = hasGoodSide.has(emblem)
         ? goodSide - own + Math.sin(seconds * 0.5 + own) * 0.34
         : seconds * 0.3;
-      signs[index]?.matrix
+      const sign = signs[index];
+      sign?.matrix
         .copy(body.matrix)
         .multiply(onTop.makeRotationY(turn).setPosition(0, signHeight, 0));
+      if (sign) sign.matrixWorldNeedsUpdate = true;
       rings.setMatrixAt(index, flat.makeTranslation(x, 0.05, z));
       lamps.places.setXYZ(index, x, body.position.y + lampHeight, z);
       const turnOf = (seconds + index * 0.9) % 5;

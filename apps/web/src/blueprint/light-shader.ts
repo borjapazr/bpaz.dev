@@ -21,6 +21,8 @@ uniform vec2 screen;
 uniform float density, seconds, strength, night;
 /** From where to where the page is open, on a phone. With no openings, the first one is as high as the screen. */
 uniform vec2 openings[2];
+/** Where the sheet begins. A page that has been scrolled may leave it lower than the top of the screen. */
+uniform float horizon;
 uniform vec2 source;
 uniform vec3 pool;
 uniform vec3 sun;
@@ -95,12 +97,14 @@ void main() {
   float light = clamp(max(power, spill) + lantern, 0., 1.) * strength * open;
   if (world + light < .004) discard;
 
+  // Over the sheet there is more of the same sky. Without it the light would end in a straight line
+  vec2 looked = vec2(point.x, max(point.y, horizon));
   vec4 seen = vec4(0.);
   ${Array.from(
     { length: mostPictures },
     (_, index) => `
   if (places[${index}].z > 0.) {
-    vec2 at = (point - places[${index}].xy) / places[${index}].zw, step_ = 1. / (places[${index}].zw * density);
+    vec2 at = (looked - places[${index}].xy) / places[${index}].zw, step_ = 1. / (places[${index}].zw * density);
     // How far the next pixel is, said and not asked: this way only what is really under a pixel is read
     if (at.x >= 0. && at.x <= 1. && at.y >= 0. && at.y <= 1.) {
       vec4 piece = textureGrad(pictures[${index}], at, vec2(step_.x, 0.), vec2(0., step_.y)) * here[${index}];

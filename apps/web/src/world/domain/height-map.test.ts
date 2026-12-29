@@ -27,6 +27,31 @@ describe('the heights of the map', () => {
     expect(map.at(900, 900)).toBe(0);
   });
 
+  it('knows the houses without the poles and the wires that are on them', () => {
+    const map = withRoof();
+    const pole = { x: 12.1, y: 9, z: 12.1 };
+    map.cover(pole, pole, pole);
+    const bulk = map.bulk();
+    expect(map.at(12.1, 12.1)).toBe(9);
+    expect(bulk(12.1, 12.1)).toBe(0);
+    expect(bulk(0, 0)).toBeCloseTo(6);
+    expect(bulk(-4.4, 4.4)).toBeCloseTo(6);
+    expect(bulk(900, 0)).toBe(0);
+  });
+
+  it('knows where a tree is, however small it is', () => {
+    const map = createHeightMap(area);
+    map.stand({ x: 8.3, y: 3, z: -7.9 }, 0.5);
+    for (const [x, z] of [
+      [8.3, -7.9],
+      [8.7, -7.9],
+      [8.3, -8.3],
+    ] as const) {
+      expect(map.at(x, z)).toBe(3);
+    }
+    expect(map.at(10.5, -7.9)).toBe(0);
+  });
+
   it('has no steps for whoever falls on it', () => {
     const map = createHeightMap(area);
     const [a, b, c, d] = [

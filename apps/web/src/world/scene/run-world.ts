@@ -41,7 +41,7 @@ import {
 import { distanceOf } from '../domain/dial.ts';
 import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
-import { createHeightMap } from '../domain/height-map.ts';
+import { createHeightMap, type HeightMap } from '../domain/height-map.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { workAt } from '../domain/life/shed.ts';
 import { arcIn } from '../domain/life/welder.ts';
@@ -50,9 +50,10 @@ import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
 import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
 import { createBeam } from './beam.ts';
-import { bitClock } from './bits.ts';
 import { type Borja, createBorja } from './borja.ts';
+import { createCompany } from './company.ts';
 import { createCopita } from './copita.ts';
+import { drawByProgram } from './drawing-order.ts';
 import { createDust } from './dust.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
 import { openFilmSet, type Operator } from './film-set.ts';
@@ -263,8 +264,11 @@ export function runWorld({
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
+  drawByProgram(renderer);
 
   const scene = new Scene();
+  // Who is hidden does not need to know where it is: see `placeEverybody`
+  scene.matrixWorldAutoUpdate = false;
   const camera = new PerspectiveCamera(fieldOfView, 1, nearest, 3000);
   const sun = new DirectionalLight();
   const ambient = new HemisphereLight();
@@ -329,7 +333,12 @@ export function runWorld({
     onSky,
   });
 
-  const isTall = () => canvas.clientHeight > canvas.clientWidth && canvas.clientWidth <= 760;
+  /**
+   * How big the canvas is on the page. It is asked several times in each drawing, and each time that somebody asks a
+   * page for a size it has to work out first where everything is.
+   */
+  const size = { width: canvas.clientWidth, height: canvas.clientHeight };
+  const isTall = () => size.height > size.width && size.width <= 760;
   const viewOf = (views: Views) => (isTall() ? views.tall : views.wide);
   /** Every layer is here, and then it has been drawn with all of them. */
   let isAllHere = false;
@@ -351,7 +360,7 @@ export function runWorld({
   /** The visitor knows it. */
   let complete = false;
   let covered: Cover = { top: 0, right: 0, bottom: 0 };
-  const freeAspect = () => (canvas.clientWidth - covered.right) / canvas.clientHeight;
+  const freeAspect = () => (size.width - covered.right) / size.height;
   /** The general view, from as far as it takes to fit in what the card leaves free. */
   function wholeCountry(): CameraView {
     const view = viewOf(overview);
@@ -402,11 +411,12 @@ export function runWorld({
   let isTaken = false;
   const helm = createHelm({
     canvas,
+    size,
     start: viewFor(goal),
     calm,
     middle: () => ({
-      x: (canvas.clientWidth - covered.right) / 2,
-      y: (canvas.clientHeight - covered.bottom + covered.top) / 2,
+      x: (size.width - covered.right) / 2,
+      y: (size.height - covered.bottom + covered.top) / 2,
     }),
     onPress: (x, y) => {
       const found = pointing.find(x, y);
@@ -422,12 +432,32 @@ export function runWorld({
       cinema.leave();
       onExplore();
     },
-    floorAt: (x, z) => ground.smoothAt(x, z),
+    relief: {
+      floorAt: (x, z) => ground.smoothAt(x, z),
+      roofAt: (x, z) => {
+        // Only once everything is here: until then it would be old each time
+        if (!surveyor.isDone) return 0;
+        roofs ??= allThatIsTall();
+        return roofs(x, z);
+      },
+      finds: (from, way) => tops.hit(from, way),
+    },
   });
   const cinema = createCinema({ helm, hours, isTall });
   const tell = () => {
     onView(helm.view, !isSameView(helm.view, viewFor(undefined)));
   };
+  let roofs: ReturnType<HeightMap['bulk']> | null = null;
+  /** Houses and trees: what somebody would not want to be inside of. */
+  function allThatIsTall(): ReturnType<HeightMap['bulk']> {
+    const houses = tops.bulk();
+    const trees = createHeightMap(groundArea);
+    many.visit((x, y, z, radius) => {
+      // A bush is not in the way. And the ball of a tree is wider than its leaves
+      if (radius > 0.65) trees.stand({ x, y: y + radius * 0.85, z }, radius * 0.7);
+    });
+    return (x, z) => Math.max(houses(x, z), trees.at(x, z));
+  }
   /** Only the ground, and the top of everything. */
   const ground = createHeightMap(groundArea);
   const tops = createHeightMap(groundArea);
@@ -443,6 +473,20 @@ export function runWorld({
   const many = createMany();
   /** Towns, from afar and as they are. */
   const versions = createTwoVersions(isPhone);
+  /** Whoever has joints. Nobody is seen until the card knows how to draw them all at once. */
+  const company = createCompany();
+  company.mesh.visible = false;
+  scene.add(company.mesh);
+  function join(somebody: Object3D): void {
+    company.join(somebody);
+    if (company.mesh.visible) return;
+    void (async () => {
+      await renderer.compileAsync(company.mesh, camera, scene);
+      company.mesh.visible = true;
+      changed = true;
+      shadowsAreOld = true;
+    })();
+  }
   const prepare = (objects: readonly Object3D[]) =>
     Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene)));
   const secrets = createSecrets({
@@ -456,8 +500,8 @@ export function runWorld({
     eye: () => camera.position,
     isSeen({ x, y, z }) {
       const { x: across, y: down, z: away } = onScreen.set(x, y, z).project(camera);
-      const right = 1 - (covered.right / canvas.clientWidth) * 2;
-      const bottom = (covered.bottom / canvas.clientHeight) * 2 - 1;
+      const right = 1 - (covered.right / size.width) * 2;
+      const bottom = (covered.bottom / size.height) * 2 - 1;
       return away < 1 && across > -0.95 && across < right && down > bottom && down < 0.95;
     },
     onSecret,
@@ -473,6 +517,7 @@ export function runWorld({
   let operator: Operator | null = null;
   const pointing = createPointing({
     canvas,
+    size,
     camera,
     halo,
     tops,
@@ -487,10 +532,10 @@ export function runWorld({
       !document.hidden &&
       !operator?.isFilming,
     free: () => ({
-      right: canvas.clientWidth - covered.right,
-      bottom: canvas.clientHeight - covered.bottom,
+      right: size.width - covered.right,
+      bottom: size.height - covered.bottom,
       controls: isTall()
-        ? { left: canvas.clientWidth - 160, right: canvas.clientWidth, bottom: 150 }
+        ? { left: size.width - 160, right: size.width, bottom: 150 }
         : { left: 0, right: 230 * bigger, bottom: 280 * bigger },
     }),
     onPlate,
@@ -547,17 +592,19 @@ export function runWorld({
     onNeighbour(opens) {
       if (opens) onPlace(opens);
     },
+    onSound: (what, at, strength) => hearing?.once(what, at, strength),
     onFoot: () => secrets.onFoot(),
     cowsCross: () => secrets.cowsCross(),
     prepare,
     changeMany: many.change,
+    join,
     onArrival: paint,
   });
   inhabitants.goToDay(dayOf(goal));
 
   /** What matters goes in the middle of what nothing covers. */
   function centre(): void {
-    const { clientWidth, clientHeight } = canvas;
+    const { width: clientWidth, height: clientHeight } = size;
     camera.setViewOffset(
       clientWidth,
       clientHeight,
@@ -575,11 +622,12 @@ export function runWorld({
   let bigger = 1;
   function resize(): void {
     bigger = proportion();
-    const { clientWidth, clientHeight } = canvas;
-    if (clientWidth === 0 || clientHeight === 0) return;
+    size.width = canvas.clientWidth;
+    size.height = canvas.clientHeight;
+    if (size.width === 0 || size.height === 0) return;
     renderer.setPixelRatio(pace.sharpness);
-    renderer.setSize(clientWidth, clientHeight, false);
-    camera.aspect = clientWidth / clientHeight;
+    renderer.setSize(size.width, size.height, false);
+    camera.aspect = size.width / size.height;
     centre();
   }
 
@@ -589,7 +637,7 @@ export function runWorld({
         scene,
         camera,
         drawing: building.drawing,
-        screen: () => ({ width: canvas.clientWidth, height: canvas.clientHeight }),
+        screen: () => ({ width: size.width, height: size.height }),
         isTall,
         goal: () => viewFor(undefined),
         offset: () => ({ x: covered.right / 2, y: (covered.bottom - covered.top) / 2 }),
@@ -618,8 +666,7 @@ export function runWorld({
    * On a phone, or on a tablet that stands up, the whole country is a stain of colours and nobody knows what to do with
    * it. It begins there and comes down to a square with somebody who says hello: from that near, one wants to touch it.
    */
-  const comesDown = () =>
-    isInHand && canvas.clientHeight > canvas.clientWidth && !place && !isTaken;
+  const comesDown = () => isInHand && size.height > size.width && !place && !isTaken;
   /** Everything is here and nobody is building it: who lives on the map comes, and the visit begins. */
   function begin(): void {
     const isWelcome = comesDown();
@@ -671,9 +718,23 @@ export function runWorld({
     if (arrived.size >= layersToStart) onState('ready');
   }
 
+  /** Where each thing is on the map. More than half of who lives here is not there now, or is waiting for its scene. */
+  function placeEverybody(): void {
+    for (const thing of scene.children) if (thing.visible) thing.updateMatrixWorld();
+    company.follow();
+  }
+
+  function draw(): void {
+    placeEverybody();
+    const isWithShadows = renderer.shadowMap.needsUpdate;
+    if (isWithShadows) many.castShadows(true);
+    renderer.render(scene, camera);
+    if (isWithShadows) many.castShadows(false);
+  }
+
   function costOfDrawing(): number {
     const before = performance.now();
-    renderer.render(scene, camera);
+    draw();
     // Asking for one dot waits until the card has finished, and then it is known what a drawing costs
     const gl = renderer.getContext();
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, oneDot);
@@ -725,6 +786,7 @@ export function runWorld({
   let last = performance.now();
   const began = last;
   renderer.setAnimationLoop((now) => {
+    const turnBegan = performance.now();
     const passed = (now - last) / 1000;
     last = now;
     unseen += passed;
@@ -847,7 +909,6 @@ export function runWorld({
       sky.move(seconds);
       rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
       sea.move(seconds);
-      bitClock.value = seconds;
       if (dust.move(seconds)) changed = true;
       if (fireworks.move(step, seconds)) {
         changed = true;
@@ -863,7 +924,8 @@ export function runWorld({
       renderer.shadowMap.needsUpdate = true;
       shadowsAreOld = false;
     }
-    renderer.render(scene, camera);
+    draw();
+    pace.worked((performance.now() - turnBegan) / 1000);
     isAllDrawn = isAllHere;
   });
 
@@ -885,6 +947,7 @@ export function runWorld({
   }
 
   function settle(piece: Group, layer: Layer): void {
+    roofs = null;
     const { file, arrives, only, far } = layer;
     const group = far === undefined ? piece : versions.put(layer, piece);
     group.name = file;
@@ -893,6 +956,7 @@ export function runWorld({
       copita.group.visible = !entrance;
       secrets.bringCopita(copita);
       scene.add(copita.group);
+      join(copita.group);
       return;
     }
     if (file === 'borja') {
@@ -902,6 +966,7 @@ export function runWorld({
       borja.group.updateMatrixWorld(true);
       surveyor.measure(borja.group, tops);
       scene.add(borja.group);
+      join(borja.group);
       paint();
       return;
     }
@@ -1020,8 +1085,8 @@ export function runWorld({
   }
 
   secrets.summon(whoComes(goal));
-  const size = new ResizeObserver(resize);
-  size.observe(canvas);
+  const watch = new ResizeObserver(resize);
+  watch.observe(canvas);
   paint();
   resize();
   tell();
@@ -1140,7 +1205,7 @@ export function runWorld({
       hearing?.stop();
       entrance?.finish();
       renderer.setAnimationLoop(null);
-      size.disconnect();
+      watch.disconnect();
       helm.stop();
       pointing.stop();
       nightMaterials.clear();

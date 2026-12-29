@@ -93,28 +93,75 @@ export function keepInside(view: CameraView): CameraView {
   };
 }
 
+/** How high the ground is at a point. */
+export type Floor = (x: number, z: number) => number;
+
 /** How far from the ground the eye stays, in metres of the map. */
 const clear = 0.55;
-/** And what it looks at. */
+/** What is looked at is this much over the ground: the feet of whoever stands there. */
 const overIt = 0.3;
+/** Metres up for each one ahead. Before a hill the camera goes up little by little, and not when it is there. */
+const climbs = 1.2;
+/** Before a house, much more: one may walk along a street with its walls at both sides. */
+const climbsWalls = 3;
+/** And however high it is, this is the most that somebody goes up for each metre that they move. */
+const steepest = 4;
+const roundabout = Array.from({ length: 10 }, (_, ring) => (ring + 1) * 0.5).flatMap((far) =>
+  Array.from({ length: 8 }, (_, index) => ({
+    x: Math.cos((index * Math.PI) / 4) * far,
+    z: Math.sin((index * Math.PI) / 4) * far,
+    far,
+  })),
+);
+
+/** The lowest that an eye can be over a place, with what it has around: from inside a hill the map is hollow. */
+export function lowestEye(east: number, south: number, floorAt: Floor, slope = climbs): number {
+  let floor = Math.max(0, floorAt(east, south));
+  for (const { x, z, far } of roundabout) {
+    floor = Math.max(floor, floorAt(east + x, south + z) - far * slope);
+  }
+  return floor + clear;
+}
+
+/** The same angle from as high as the ground asks for: who moves goes over the hills. */
+export function goOver(view: CameraView, floorAt: Floor): CameraView {
+  const eye = cameraPosition(view);
+  const missing = lowestEye(eye.x, eye.z, floorAt) - eye.y;
+  return missing > 0 ? { ...view, y: view.y + missing } : view;
+}
 
 /**
- * Never inside a hill: from there the map is seen from below, hollow and upside down. What is looked at
- * goes up with the ground, and the eye goes up round it until there is air under it.
+ * The same angle from over the houses and the trees: from inside of them there are only loose faces. Whoever was among
+ * them, because a place is looked at from there, gets out as they move, and not at once. `from` is where they were.
  */
-export function stayOverGround(
-  view: CameraView,
-  floorAt: (x: number, z: number) => number,
-): CameraView {
-  const floorOf = (x: number, z: number) => Math.max(0, floorAt(x, z));
-  const y = Math.max(view.y, floorOf(view.x, view.z) + overIt);
+export function goOverRoofs(view: CameraView, from: CameraView, roofAt: Floor): CameraView {
+  const [eye, was] = [cameraPosition(view), cameraPosition(from)];
+  const missing = lowestEye(eye.x, eye.z, roofAt, climbsWalls) - eye.y;
+  if (missing <= 0) return view;
+  const moved = Math.hypot(eye.x - was.x, eye.y - was.y, eye.z - was.z);
+  return { ...view, y: view.y + Math.min(missing, moved * steepest) };
+}
+
+/** The same place from as high as the ground asks for: who turns goes round it, and up where there is a hill behind. */
+export function turnOver(view: CameraView, floorAt: Floor): CameraView {
   const isClear = (elevation: number) => {
-    const eye = cameraPosition({ ...view, y, elevation });
-    return eye.y >= floorOf(eye.x, eye.z) + clear;
+    const eye = cameraPosition({ ...view, elevation });
+    return eye.y >= lowestEye(eye.x, eye.z, floorAt);
   };
-  let { elevation } = view;
-  for (let step = 0; step < 40 && !isClear(elevation); step++) elevation += 0.035;
-  return y === view.y && elevation === view.elevation ? view : { ...view, y, elevation };
+  if (isClear(view.elevation)) return view;
+  let [low, high] = [view.elevation, view.elevation];
+  while (high < limits.elevation[1] && !isClear(high)) {
+    low = high;
+    high += 0.05;
+  }
+  // What is looked at is inside a hill, and from no angle does it get out
+  if (high > limits.elevation[1]) return view;
+  for (let halves = 0; halves < 8; halves++) {
+    const middle = (low + high) / 2;
+    if (isClear(middle)) high = middle;
+    else low = middle;
+  }
+  return { ...view, elevation: high };
 }
 
 /** The short way round from one bearing to another. */
@@ -197,27 +244,156 @@ export interface OnScreen {
   readonly right: number;
   readonly up: number;
 }
-interface OnGround {
-  readonly x: number;
-  readonly z: number;
-}
-
 /** Near the horizon a finger would move whole counties. From here on, the ground is this far. */
 const farthestGrip = 2.5;
 
-/** What part of the ground is under a point of the screen, at the height of what is looked at. */
-export function groundUnder(view: CameraView, { right, up }: OnScreen): OnGround {
+/** The way of a look through a point of the screen, one metre long. */
+export function wayThrough(view: CameraView, { right, up }: OnScreen): Point3 {
+  const [sinA, cosA] = [Math.sin(view.azimuth), Math.cos(view.azimuth)];
+  const [sinE, cosE] = [Math.sin(view.elevation), Math.cos(view.elevation)];
+  const ahead = cosE + up * sinE;
+  const way = {
+    x: right * cosA - ahead * sinA,
+    y: up * cosE - sinE,
+    z: -right * sinA - ahead * cosA,
+  };
+  const long = Math.hypot(way.x, way.y, way.z);
+  return { x: way.x / long, y: way.y / long, z: way.z / long };
+}
+
+/** What is under a point of the screen at a height. Without one, the height of what is looked at. */
+export function groundUnder(view: CameraView, { right, up }: OnScreen, height = view.y): Point3 {
   const [sinA, cosA] = [Math.sin(view.azimuth), Math.cos(view.azimuth)];
   const [sinE, cosE] = [Math.sin(view.elevation), Math.cos(view.elevation)];
   const fall = Math.max(sinE - up * cosE, sinE / farthestGrip);
-  const reach = (view.distance * sinE) / fall;
+  const reach = (view.distance * sinE + view.y - height) / fall;
   const ahead = reach * (cosE + up * sinE) - view.distance * cosE;
   const aside = reach * right;
-  return { x: view.x + aside * cosA - ahead * sinA, z: view.z - aside * sinA - ahead * cosA };
+  return {
+    x: view.x + aside * cosA - ahead * sinA,
+    y: height,
+    z: view.z - aside * sinA - ahead * cosA,
+  };
 }
 
-/** The same view, moved until that part of the ground is under that point of the screen. */
-export function holdGround(view: CameraView, ground: OnGround, point: OnScreen): CameraView {
-  const now = groundUnder(view, point);
-  return { ...view, x: view.x + ground.x - now.x, z: view.z + ground.z - now.z };
+/** The same view, moved until what is held is under that point of the screen. */
+export function holdGround(view: CameraView, held: Point3, point: OnScreen): CameraView {
+  const now = groundUnder(view, point, held.y);
+  return { ...view, x: view.x + held.x - now.x, z: view.z + held.z - now.z };
+}
+
+/** The first thing that a look finds on its way, if it finds any. */
+export type Finds = (from: Point3, way: Point3) => Point3 | null;
+
+/**
+ * What a finger takes hold of: a roof, a road, the side of a hill, each one at its height. With the ground of what is
+ * looked at, whatever is lower would come slower than the finger, and somebody near the ground would go nowhere.
+ */
+export function takeHold(view: CameraView, point: OnScreen, finds: Finds): Point3 {
+  const eye = cameraPosition(view);
+  const found = finds(eye, wayThrough(view, point));
+  // What is as high as the eye cannot be moved along the ground, and what is too far would come too fast
+  const isInReach =
+    found !== null &&
+    eye.y - found.y > view.distance * Math.sin(view.elevation) * 0.2 &&
+    Math.hypot(found.x - eye.x, found.y - eye.y, found.z - eye.z) < view.distance * farthestGrip;
+  return isInReach ? found : groundUnder(view, point);
+}
+
+/** Where a look meets the ground, in metres from the eye. */
+function meetsGround(eye: Point3, way: Point3, floorAt: Floor, farthest: number): number | null {
+  const isOver = (far: number) => {
+    const [x, z] = [eye.x + way.x * far, eye.z + way.z * far];
+    return eye.y + way.y * far > Math.max(0, floorAt(x, z)) + overIt;
+  };
+  let over = 0;
+  for (let far = 0; far < farthest; far += Math.max(0.35, far * 0.03)) {
+    if (isOver(far)) {
+      over = far;
+      continue;
+    }
+    let under = far;
+    for (let halves = 0; halves < 8; halves++) {
+      const middle = (over + under) / 2;
+      if (isOver(middle)) over = middle;
+      else under = middle;
+    }
+    return over;
+  }
+  return null;
+}
+
+/** From where to where a way is between two edges, for who starts at a point and goes on so much in each metre. */
+function between(
+  start: number,
+  step: number,
+  [low, high]: readonly [number, number],
+): readonly [from: number, to: number] {
+  if (Math.abs(step) < 1e-6) return start < low || start > high ? [1, 0] : [0, Infinity];
+  const [one, other] = [(low - start) / step, (high - start) / step];
+  return [Math.min(one, other), Math.max(one, other)];
+}
+
+/** From where to where a look is over the map, in metres from the eye. */
+function overTheMap(eye: Point3, way: Point3): readonly [from: number, to: number] {
+  const east = between(eye.x, way.x, limits.east);
+  const south = between(eye.z, way.z, limits.south);
+  return [Math.max(0, east[0], south[0]), Math.min(limits.distance[1], east[1], south[1])];
+}
+
+/** The same picture, looking nearer or farther: the eye is where it was, so nothing changes on the screen. */
+function lookAsFarAs(view: CameraView, wanted: number): CameraView {
+  const eye = cameraPosition(view);
+  const way = wayThrough(view, { right: 0, up: 0 });
+  // At the edge of the map the middle of the screen may be out of it
+  const [from, to] = overTheMap(eye, way);
+  const distance = Math.min(to, Math.max(from, limits.distance[0], wanted));
+  if (from > to || distance < limits.distance[0]) return view;
+  return {
+    ...view,
+    x: eye.x + way.x * distance,
+    y: eye.y + way.y * distance,
+    z: eye.z + way.z * distance,
+    distance,
+  };
+}
+
+/**
+ * The same picture, looking at the ground that is really in its middle. Past a hill the camera is as high as it was,
+ * and the ground is not: what is far has to be counted as far, or a finger would move it slower than itself. With
+ * `atLeast`, the side of a hill that is nearer than that does not count.
+ */
+export function lookAtGround(view: CameraView, floorAt: Floor, atLeast = 0): CameraView {
+  const way = wayThrough(view, { right: 0, up: 0 });
+  const far = meetsGround(cameraPosition(view), way, floorAt, limits.distance[1]);
+  return lookAsFarAs(view, Math.max(atLeast, far ?? view.distance));
+}
+
+/** And looking at the first thing that there is there, a tower or a tree: to turn is to turn around it. */
+export function lookAtMiddle(view: CameraView, finds: Finds): CameraView {
+  const eye = cameraPosition(view);
+  const found = finds(eye, wayThrough(view, { right: 0, up: 0 }));
+  if (!found) return view;
+  const far = Math.hypot(found.x - eye.x, found.y - eye.y, found.z - eye.z);
+  // A branch before the lens is not what somebody is looking at
+  return far < limits.distance[0] ? view : lookAsFarAs(view, far);
+}
+
+/** The closest that the eye gets to what somebody points at: through a wall there is nothing to see. */
+const closest = 3.2;
+
+/** Nearer to what is held, or farther from it. All of the map grows from there, and it stays where it was. */
+export function comeCloser(view: CameraView, held: Point3, factor: number): CameraView {
+  const eye = cameraPosition(view);
+  const away = Math.hypot(eye.x - held.x, eye.y - held.y, eye.z - held.z);
+  const wanted = Math.max(factor, Math.min(1, closest / Math.max(closest, away)));
+  const distance = clamp(view.distance * wanted, limits.distance);
+  const times = distance / view.distance;
+  return {
+    ...view,
+    x: mix(held.x, view.x, times),
+    y: mix(held.y, view.y, times),
+    z: mix(held.z, view.z, times),
+    distance,
+  };
 }

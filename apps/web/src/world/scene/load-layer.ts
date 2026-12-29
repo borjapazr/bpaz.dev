@@ -15,7 +15,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { type Layer, ownLayer } from '../layers.ts';
 import { bakedLight } from './baked-light.ts';
-import { bits } from './bits.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
 import { houses } from './houses.ts';
@@ -42,10 +41,6 @@ const lampGlow = 0.75;
 
 /** Letters are stretched on their signs, and most are seen from one side. */
 const sharpness = 8;
-
-/** What shines at night has a colour of its own for it. */
-const isLamp = ({ emissive, emissiveMap }: MeshStandardMaterial) =>
-  emissiveMap !== null || emissive.getHex() !== 0;
 
 /** Light per vertex: on models like these it looks the same and costs a fraction. */
 function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
@@ -179,10 +174,6 @@ async function loadLayer(
         ...(object.material.name === 'old-stone' ? [floodlit] : []),
         ...(isBuilding ? [comesDown] : []),
         ...(file === 'lp45' ? [goldenNeon, buildsItself] : []),
-        // The lights of the hórreo are the ones of this piece that nobody painted
-        ...(file === 'details' && isLamp(object.material) && !object.geometry.hasAttribute('color')
-          ? [bits]
-          : []),
       ];
       object.material = plainMaterial(object.material);
       extendMaterial(object.material, extensions);

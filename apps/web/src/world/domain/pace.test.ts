@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createPace, lowestSharpness, type Situation } from './pace.ts';
+import { createPace, type Situation } from './pace.ts';
+import { lowestSharpness } from './sharpness.ts';
 
 const still: Situation = { loading: false, changed: false };
 const moving: Situation = { loading: false, changed: true };
@@ -33,6 +34,28 @@ describe('the pace of the world (PRF-01)', () => {
     expect(phone.sharpness).toBe(1.75);
   });
 
+  it('rests more when it has been left alone for a while', () => {
+    const quiet: Situation = { ...still, quiet: true };
+    const phone = createPace(1.75, true);
+    turns(60 * 21, () => phone.shouldDraw(1 / 60, quiet));
+    expect(turns(60, () => phone.shouldDraw(1 / 60, quiet))).toBe(20);
+    phone.shouldDraw(1 / 60, moving);
+    expect(turns(60, () => phone.shouldDraw(1 / 60, moving))).toBe(60);
+  });
+
+  it('is as sharp as it can be when it is still, whatever happened while it was arriving (PRF-13)', () => {
+    const quiet: Situation = { ...still, quiet: true };
+    const phone = createPace(1.75, true);
+    // Its first drawings are dear, and then it stumbles while everybody arrives
+    phone.expect(0.04);
+    turns(12, () => phone.shouldDraw(0.2, loading));
+    turns(20, () => phone.shouldDraw(0.2, moving));
+    expect(phone.sharpness).toBeLessThan(1);
+    // Two seconds with nobody touching it
+    turns(150, () => phone.shouldDraw(1 / 60, quiet));
+    expect(phone.sharpness).toBe(1.75);
+  });
+
   it('does not draw a hundred and twenty times a second in a hand', () => {
     const phone = createPace(1.75, true);
     expect(turns(120, () => phone.shouldDraw(1 / 120, moving))).toBe(60);
@@ -41,8 +64,10 @@ describe('the pace of the world (PRF-01)', () => {
 
   it('loses sharpness on a slow machine, but keeps drawing', () => {
     const pace = createPace(2);
-    expect(turns(300, () => pace.shouldDraw(0.04, still))).toBe(300);
-    expect(pace.sharpness).toBe(lowestSharpness);
+    const costOfItsDots = () => 0.008 + 0.032 * (pace.sharpness / 2) ** 2;
+    expect(turns(300, () => pace.shouldDraw(costOfItsDots(), still))).toBe(300);
+    expect(pace.sharpness).toBeLessThan(1.6);
+    expect(pace.sharpness).toBeGreaterThan(lowestSharpness);
   });
 
   it('leaves room for loading when it is overwhelmed', () => {

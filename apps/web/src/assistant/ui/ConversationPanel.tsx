@@ -104,7 +104,7 @@ export function ConversationPanel({
         </button>
       </header>
       <div ref={talk} className={styles['talk']}>
-        <div ref={written}>
+        <div ref={written} className={styles['written']}>
           <div role="log" aria-busy={isAnswering} className={styles['messages']}>
             {messages.map((message) => (
               <Said
@@ -150,17 +150,19 @@ export function ConversationPanel({
                   </li>
                 ))}
               </ul>
-              <p className={styles['keeps']}>
-                {jen.keepsNothing}{' '}
-                <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
-                  {privacy}
-                </Link>
-              </p>
-              <p className={styles['keeps']}>
-                <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
-                  {jen.bringYours}
-                </Link>
-              </p>
+              <footer className={styles['keeps']}>
+                <p>
+                  {jen.keepsNothing}{' '}
+                  <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
+                    {privacy}
+                  </Link>
+                </p>
+                <p>
+                  <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
+                    {jen.bringYours}
+                  </Link>
+                </p>
+              </footer>
             </>
           ) : null}
         </div>

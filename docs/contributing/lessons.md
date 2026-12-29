@@ -62,6 +62,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A sun with an edge is a drawing.** It was a disc of two colours, and Borja saw a doll. What makes it real is what it does to the rest: it has no border, the air round it is warmer, the clouds near it light up, and it leaves a road on the sea in as many pieces as waves.
 - **On an iPhone, what is fixed lives inside of the page.** With the bars of the browser hidden the screen is taller than a page that has nothing to scroll, and the map had a strip of paper above and another one below. No height in the style sheet fixes that, because the page ends before. The page of the map is taller than the screen there, and it is seen by its middle.
 - **The sound of an iPhone is opened by the press, and not by the map.** The map arrives seconds after the press that asked for it, and by then no page may sound. The ear is opened in the press, `shared/stage/ear.ts`, and it waits for the map.
+- **Trust the clock of the sound, and not what it says.** An iPhone takes the sound away from who leaves, does not say when it gives it back, and may answer that it is running with its clock stopped. What counts is that `currentTime` moves: `keep-sounding.ts` looks at it.
+- **A letter can be a drawing for somebody else.** The arrow that goes back from a source was a character, and an iPhone paints it as a blue button. What has to look as ours is drawn by us.
+- **A window that grows moves what one is about to press.** The one of Jen was as high as what she said. Now it is as high from the start as it is going to be, as the sheets of any phone, and it reaches the bottom of the screen also behind the keyboard.
 
 ## Jen and other agents
 
@@ -131,6 +134,10 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Count who is drawn before making anything lighter.** `filmSet.drawn()` says it in the console while working. Of two million triangles, 771,000 were trees, all of them with all their leaves, from four hundred metres away. A tree was ten dots on the screen.
 - **A decision about a machine has to be able to be taken back.** A phone that was slow for half a second, while everybody arrived on the map, was marked as a machine with no graphics card. From then on nothing that lives there moved, no secret played its scene and the light of the lighthouse stopped. For ever, because it only counted frames when something changed, and nothing changed. Now a bad moment is a moment: `pace.test.ts` has the one of that phone.
 - **The first drawing is not a measure.** It carries the textures and teaches the card its programs. Ask again before thinking badly of anybody.
+- **A phone spends more in asking for a drawing than in making it.** Measured on a real one: its card had time to spare, and each picture took from 10 to 20 milliseconds of its processor, some 0.065 for each thing that was drawn. So what makes a map light there is not fewer faces but fewer things: the signs of a town on one sheet, everybody with joints in one drawing, and nothing asked for what is not there. From 1,430 orders in each picture of the square to some 850.
+- **What has no copies is not free.** An instanced mesh with a count of zero does everything but draw: its program, its numbers and its buffers. `visible = count > 0`.
+- **Two uses of one material make it think twice.** One mesh with a colour for each copy and another one without, with the same material: Three.js works out its program again at each change, in every frame. There were 51.
+- **A sharpness that goes down has to have a way up.** It went up after six hundred quick drawings in a row, and a phone at rest does not count them: one stumble while the map arrived, and it was blurred for ever. Now a map that is still is always sharp, and dots are only given away while that makes it faster.
 
 ## Looks
 
@@ -185,6 +192,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What is painted twice is darker.** The lines of the plan were drawn stretch by stretch, each one over the end of the last one, and with transparent ink that is a darker line. When the hand stopped all of them were painted again, clean, and the whole page got lighter at once. Measuring the ink of each moment showed a step of 10% on a computer and 16% on a phone.
 - **What is missing in a sketch moves what is there.** The sign of Inditex was in its place in both, to the pixel. But the plan had no board and its letters were in pieces, so when the light went over it the eye saw a sign appear somewhere else. _When somebody says that something moves and it does not, look for what one of the two has and the other does not._
 - **A jump of a style is a trap for one screen.** The name of the home page changed its size at 860 pixels of height, and a laptop of 14 inches has 862. A size that depends on the screen is a formula, and not two.
+- **A box that hides what is left over also cuts the tails of the letters.** The folded card ended its title in three dots, and the g of «La granja» lost its tail. Room above and below, and the same taken away from outside.
+- **What is going to appear has its place drawn before.** The stamp of a place fell on a blank circle. Its outline waits there from the first moment, as the square for the stamp on a postcard.
+- **An edge that looks like the one of a sheet may be the one of a picture.** The light of the lighthouse ended in a straight line, and it seemed to be under the text. It was the top of the drawing: over it there was nothing to light. The first fix was for a cause that was not the one: reproduce the picture first, and then look for who paints that line.
 
 ## Movement
 
@@ -221,6 +231,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A camera goes after who it follows, also inside of a frame.** The camera of the ride was placed first and the motorbike moved after it, so it was always one drawing late. At a steady pace nobody sees it. On a screen of a hundred and twenty the two trembled.
 - **Do not hang a camera from a line made of points.** A car can go from one to the next. A camera that copies its turn moves the whole screen at each corner. `softRoute` rounds the way, and a test checks that no frame turns much more than the one before.
 - **The first frame of a flight is the one of who was standing.** A bird that changes from one shape to another needs the moment in between: she looks, she bends her legs, and she leaves with her wings up. Without it, she stops and then she is flying.
+- **What is far has to be counted as far.** Past a hill the camera kept the height of the hill and thought that the ground was still next to it: near the sea a finger moved the map a fifth of what it asked for. Now what is under the finger is held at its own height, and what the camera looks at is looked for again. Nothing changes on the screen, because the eye does not move. `grip.test.ts` has the hills.
+- **Nobody wants to be inside of a tree.** With all the zoom the camera went into houses and woods, and there it only saw loose faces. It goes over them, climbing before it gets there and never at once.
 
 ## Life
 
@@ -281,6 +293,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **One good face, and not ten recipes.** Borja had a head measured on his portrait, and everybody else had one of the four simpler recipes that came before it. Next to him they looked like toys. Now there is one skull, and a list of what is different in each person: a jaw, a nose, a haircut, the years. A new neighbour is twenty lines, and none of them is worse than the first one.
 - **What a hand holds is asked to the arm.** The rod of who welds ended a palm lower than its spark. Now his feet and his arm are worked out from where the iron is, and not the other way round.
 - **A flat face pays three times.** With where it looks written on each point, no two faces can share a corner, and nothing can be made lighter. The boats weighed four times what they had to: 274 KB, and 74 without it.
+- **What a material does to its picture is a part of the picture.** Putting the signs of each town on one sheet, the front of Plexus came out with tiles: its material made its picture smaller, and that was written somewhere else. And the paint of a material is light, while a picture is what the eye sees: multiplying one by the other left the houses darker.
+- **Compare every place, before and after, by day and by night.** Thirty-nine places in two versions take a minute. That is how the signs of the buoys, the glass of a helmet and the light under the hórreo came back before anybody missed them.
 
 ## Film
 

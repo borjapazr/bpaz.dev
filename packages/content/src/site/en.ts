@@ -587,7 +587,7 @@ export const site: SiteText = {
     noCookies: 'No cookies, no adverts and no small print. Well, this.',
     map: 'The map is drawn with data from',
   },
-  making: 'How this website is made',
+  making: 'How it is made',
   connect: 'Connect your assistant',
   privacy: 'Privacy',
 };

@@ -9,9 +9,12 @@ import {
   type SoundOfNow,
 } from '../domain/soundscape.ts';
 import type { Sound } from '../sound/create-sound.ts';
+import { createKeeper, type Keeper } from './keep-sounding.ts';
 
 /** How often the sound asks where the visitor is, in milliseconds. An ear does not need more. */
 const every = 100;
+/** And how many of those times it looks if it is still heard. */
+const looksEvery = 4;
 
 export interface Hearing {
   /** Something has happened at a place, and how big it was: 1 is as big as it gets. */
@@ -42,6 +45,7 @@ export function startHearing(
   },
 ): Hearing {
   let context: AudioContext | null = null;
+  let keeper: Keeper | null = null;
   let sound: Sound | null = null;
   let stopped = false;
   let isComing = false;
@@ -49,13 +53,10 @@ export function startHearing(
     if (!context) {
       context = ear.open();
       context.addEventListener('statechange', begin);
+      keeper = createKeeper(context);
     }
-    void context.resume();
     begin();
   }
-  const stopWaiting = () => {
-    for (const press of presses) document.removeEventListener(press, wake, true);
-  };
   async function load(ready: AudioContext) {
     const { createSound } = await import('../sound/create-sound.ts');
     if (!stopped) sound = createSound(ready);
@@ -63,24 +64,31 @@ export function startHearing(
   function begin() {
     if (context?.state !== 'running') return;
     context.removeEventListener('statechange', begin);
-    stopWaiting();
     if (isComing) return;
     isComing = true;
     void load(context);
   }
-  for (const press of presses) document.addEventListener(press, wake, true);
+  /** A press may always be the one that a phone was waiting for to give the sound back. */
+  const press = () => {
+    wake();
+    if (context?.state !== 'running') keeper?.look(false);
+  };
+  for (const name of presses) document.addEventListener(name, press, true);
   if (isAwake()) wake();
+  let turns = 0;
   const timer = setInterval(() => {
+    turns += 1;
+    if (turns % looksEvery === 0) keeper?.look(document.hidden);
     const { listener, now, score } = where();
     sound?.listen(listener, now);
     sound?.accompany(score);
   }, every);
-  const rest = () => {
-    void (document.hidden ? context?.suspend() : context?.resume());
-  };
   // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser
   const leave = () => {
-    void context?.suspend();
+    keeper?.look(true);
+  };
+  const rest = () => {
+    keeper?.look(document.hidden);
   };
   document.addEventListener('visibilitychange', rest);
   window.addEventListener('pagehide', leave);
@@ -98,7 +106,7 @@ export function startHearing(
     stop() {
       stopped = true;
       clearInterval(timer);
-      stopWaiting();
+      for (const name of presses) document.removeEventListener(name, press, true);
       document.removeEventListener('visibilitychange', rest);
       window.removeEventListener('pagehide', leave);
       window.removeEventListener('pageshow', rest);

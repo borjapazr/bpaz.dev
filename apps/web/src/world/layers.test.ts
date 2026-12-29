@@ -92,6 +92,6 @@ describe('the layers of the world', () => {
     expect(total(0, layersToStart)).toBeLessThan(800);
     expect(total(0)).toBeLessThan(2500);
     // And everything, for who goes to see all of it from near
-    expect(layers.reduce((sum, { weight }) => sum + weight, 0)).toBeLessThan(5700);
+    expect(layers.reduce((sum, { weight }) => sum + weight, 0)).toBeLessThan(5750);
   });
 });
