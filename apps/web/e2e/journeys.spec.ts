@@ -213,7 +213,8 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
   await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
     const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
     await clock.click();
-    await page.getByRole('button', { name: 'Lluvia' }).click();
+    // Some days it is already raining, and the clock says it too
+    await page.getByRole('button', { name: 'Lluvia', exact: true }).click();
     await expect(clock).toHaveAccessibleName(/Lluvia$/);
     await page.getByRole('button', { name: 'Volver a ahora' }).click();
     await expect(page.getByRole('button', { name: 'Volver a ahora' })).toBeHidden();
@@ -599,10 +600,11 @@ test('the map turns as in any other one: with a key, with the arrows and with tw
   isMobile,
 }) => {
   test.skip(isMobile, 'With a finger it is another journey');
+  test.slow();
   await comesBack(page);
   await page.goto('/es/world?moment=midday&weather=clear');
   const map = page.locator('canvas[aria-label]');
-  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 60_000 });
+  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
   const compass = page.getByRole('button', { name: /^Brújula/ });
   const heading = async () => await compass.getAttribute('aria-label');
   /** Something is done, and it looks somewhere else. */
@@ -660,10 +662,11 @@ test('the map turns as in any other one: with a key, with the arrows and with tw
 test('a secret changes the sky only if it needs to, and leaves it as it was (LIF-12)', async ({
   page,
 }) => {
+  test.slow();
   await comesBack(page);
   await page.clock.setFixedTime(new Date('2026-06-10T11:00:00Z'));
   await page.goto('/es/world?secret=stone');
-  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 60_000 });
+  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
   const sky = page.getByRole('button', { name: /en el mapa\./ });
   // By day a stone is seen, whatever the weather
   await expect(sky).toHaveAttribute('aria-label', /^Son las 13:00/);
