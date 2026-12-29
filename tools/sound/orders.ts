@@ -70,8 +70,8 @@ const piece = (
   seconds: music.reduce((sum, { seconds }) => sum + seconds, 0),
   ...more,
 });
-/** Seconds of so many bars. */
-const bars = (many: number, tempo: number, beats = 4) => (many * beats * 60) / tempo;
+/** Seconds of so many bars of four beats. */
+const bars = (many: number, tempo: number) => (many * 4 * 60) / tempo;
 
 /** From seconds to what `adelay` wants, for both ears. */
 const after = (seconds: number) => `adelay=${Math.round(seconds * 1000)}:all=1`;
