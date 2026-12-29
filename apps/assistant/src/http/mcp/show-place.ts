@@ -1,4 +1,4 @@
-import { placeTexts } from '@bpaz/content';
+import { markdownOf, placeTexts } from '@bpaz/content';
 import { localeSchema, nearTo, placeIds, placeIdSchema } from '@bpaz/contracts';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
@@ -20,7 +20,7 @@ export function offerPlaces(server: McpServer): void {
     {
       title: 'Show a place on the map',
       description:
-        'Shows a place of the miniature Galicia of Borja Paz: where he works, studied or grew up, towns, villages and things to see. Use it when somebody wants to see the map or a place, or asks where something is.',
+        'Shows a place of the miniature Galicia of Borja Paz: where he works, studied or grew up, towns, villages and things to see. Its address opens the same place on the 3D map. Use it when somebody wants to see the map or a place, or asks where something is.',
       inputSchema: z.object({
         place: placeIdSchema.default('lighthouse').describe('The lighthouse is where it begins'),
         language: localeSchema
@@ -32,25 +32,29 @@ export function offerPlaces(server: McpServer): void {
         language: localeSchema,
         name: z.string(),
         text: z.array(z.string()),
-        url: z.url(),
+        url: z
+          .url()
+          .describe('Its page. In a browser it opens on the 3D map, in front of the place'),
         near: z.array(z.object({ place: placeIdSchema, name: z.string() })),
       }),
       annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
       _meta: { ui: { resourceUri: cardUri } },
     },
     ({ place, language }) => {
-      const { name, paragraphs } = placeTexts[language][place];
-      const url = `${origin}/${language}/world/${place}`;
+      const { name, paragraphs, list } = placeTexts[language][place];
+      const path = `/${language}/world/${place}`;
+      const rows = list?.rows.map(({ term, text }) => `${term}. ${text}`) ?? [];
+      const text = paragraphs.toSpliced(list?.after ?? paragraphs.length, 0, ...rows);
       const near = nearTo(place).map((id) => ({ place: id, name: placeTexts[language][id].name }));
       const others = near.map(({ place: id, name: called }) => `${called} (${id})`).join(', ');
       return {
         content: [
           {
             type: 'text',
-            text: [`# ${name}`, ...paragraphs, `[3D](${url})`, `→ ${others}`].join('\n\n'),
+            text: `${markdownOf(path, { drafts: false })}\nNear it, for show_place: ${others}`,
           },
         ],
-        structuredContent: { place, language, name, text: [...paragraphs], url, near },
+        structuredContent: { place, language, name, text, url: origin + path, near },
       };
     },
   );

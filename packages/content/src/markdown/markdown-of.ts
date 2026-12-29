@@ -162,6 +162,13 @@ function world(locale: Locale): string {
   );
 }
 
+/** An agent that only gets words does not know what is at the same address for whoever opens it. */
+const inSight: Readonly<Record<Locale, string>> = {
+  es: 'Abre esta misma dirección en un navegador y lo ves en el mapa en 3D',
+  gl: 'Abre este mesmo enderezo nun navegador e velo no mapa en 3D',
+  en: 'Open this same address in a browser and you see it on the 3D map',
+};
+
 function place(locale: Locale, name: string): string | null {
   const id = placeIdSchema.safeParse(name).data;
   if (!id) return null;
@@ -174,6 +181,7 @@ function place(locale: Locale, name: string): string | null {
     ...paragraphs.slice(here),
     links.length > 0 &&
       list(links.map(({ label, href, text }) => link(label, href) + (text ? `: ${text}` : ''))),
+    `${inSight[locale]}: ${page(locale, `/world/${id}`)}`,
   );
 }
 
