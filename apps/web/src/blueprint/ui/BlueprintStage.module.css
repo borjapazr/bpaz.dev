@@ -46,6 +46,22 @@
   }
 }
 
+/*
+ * On a big screen the page stays in the middle, and at its left there is open sea. It has what a chart has there, very
+ * faint and only while the text is on that side. A smaller screen has no room for it, and does not download it.
+ */
+@media (width >= 1800px) {
+  .stage::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--side) - 24px);
+    background: var(--ink);
+    opacity: calc(0.17 * var(--veil-start, 1) * (1 - var(--alone, 0)));
+    mask: url('/blueprint/open-sea.svg') center / min(100%, 400px) auto no-repeat;
+    content: '';
+  }
+}
+
 /* On a phone the drawing goes on behind the whole page: whole in what the texts leave, and a hint under them */
 @media (width <= 760px) {
   .stage {

@@ -145,3 +145,18 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   const file = await page.request.get(films[0] ?? '');
   expect((await file.body()).toString('latin1', 0, 5000)).toContain('moov');
 });
+
+test('nothing on the site goes against its own security policy (SEC-07)', async ({ page }) => {
+  await page.addInitScript(() => {
+    addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) => {
+      sessionStorage.setItem('broken', `${violatedDirective}: ${blockedURI}`);
+    });
+  });
+  for (const address of ['/es', '/es/writing/abliterated-models', '/es/connect', '/es/world']) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.goto(address);
+    await page.waitForLoadState('load');
+    expect(await page.evaluate(() => sessionStorage.getItem('broken')), address).toBeNull();
+    /* oxlint-enable no-await-in-loop */
+  }
+});

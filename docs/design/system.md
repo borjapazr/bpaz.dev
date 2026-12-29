@@ -102,6 +102,8 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 | A phone lying down, or very low | The name in one line, and the way in always over the bar. The drawing gives way                                  |
 | A phone with a notch            | The map and the drawing go to the edges. What is read or pressed keeps out of it: `--notch-start`, `--notch-end` |
 
+**What is at the left of a big screen is open sea**, and it has what a nautical chart has there: lines of depth, soundings, a rose of the winds and a dorna. It is ink at 17%, it does not move, and it goes when the text changes side or the drawing has the screen for itself. [`draw-open-sea.ts`](../../tools/pictures/draw-open-sea.ts) draws it, and a screen of less than 1800 pixels does not download it.
+
 - **Write pixels, as always.** One or two stay as they are: a line of 1.4 pixels is a blurred line.
 - **Inside a drawing a pixel is of the drawing.** It already grows whole. Its strokes and hinges are known by their name, and any other measure needs a comment: `/* In the units of the drawing */`. When this was not so, the head of Jen came off.
 - **What is measured in code** and compared with something written there multiplies it by [`proportion()`](../../apps/web/src/shared/stage/proportion.ts).
