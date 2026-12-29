@@ -19,7 +19,7 @@ export const secrets: SecretTexts['gl'] = {
   mauro: {
     name: 'Mauro',
     riddle: 'Teño un irmán. Uns días xoga comigo, outros fai das súas e outros non aparece.',
-    how: 'En Frades. Segundo a hora e o tempo, pode estar no prado cun balón, un papaventos ou unha espada, detrás de min na praza, coa mangueira da corte ou nunha poza. Non sempre está.',
+    how: 'En Frades. Segundo a hora e o tempo, pode estar no prado cun balón, un papaventos ou unha espada, ou mirando as estrelas, detrás de min na praza, coa mangueira da corte ou nunha poza. Non sempre está.',
     says: [
       'Mauro, o irmán de Borja. Di que vai gañando.',
       'Mauro, o irmán de Borja. Borja aínda non se decatou.',

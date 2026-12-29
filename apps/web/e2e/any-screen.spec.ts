@@ -147,3 +147,34 @@ test('pointing at something in a list moves nothing, and nothing leaves its plac
     /* oxlint-enable no-await-in-loop */
   }
 });
+
+test('the plan is still there after making the page smaller, reading and going back to its size (DEV-01)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'computer', 'It is the zoom of a computer');
+  await page.goto('/es');
+  const ink = () =>
+    page
+      .locator('canvas')
+      .first()
+      .evaluate((canvas: HTMLCanvasElement) => {
+        const paper = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+        return paper?.some((value, index) => index % 4 === 3 && value > 40) ?? false;
+      });
+  await expect.poll(ink).toBe(true);
+  // The drawing has to be on its way when the size changes: it was then when it got lost, and for good
+  for (const [width, down] of [
+    [2560, 1500],
+    [1280, 700],
+    [2560, 2600],
+    [1280, 1200],
+  ] as const) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.evaluate((top) => {
+      scrollTo({ top, behavior: 'instant' });
+    }, down);
+    await page.setViewportSize({ width, height: Math.round(width * 0.56) });
+    await expect.poll(ink, `at ${width}`).toBe(true);
+    /* oxlint-enable no-await-in-loop */
+  }
+});

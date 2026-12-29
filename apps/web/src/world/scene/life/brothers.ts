@@ -192,7 +192,8 @@ export function createBrothers(
     return Math.hypot(at.x - x, at.y - y, at.z - z) < tooFarToSee && isSeen(at);
   };
   const wanted = (): Plan | null => {
-    if (called === 'mauro') return 'game';
+    // Nobody plays football in the dark: at that hour they are on the grass, looking up
+    if (called === 'mauro') return isTimeFor('stars', outside) ? 'stars' : 'game';
     return called === 'swords' && isTimeFor('duel', outside) ? 'duel' : null;
   };
 

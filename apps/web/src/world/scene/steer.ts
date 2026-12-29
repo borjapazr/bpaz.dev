@@ -13,6 +13,7 @@ import {
   speedBetween,
   turnTowards,
 } from '../domain/camera.ts';
+import { isTurning, readWheel, wantedTurn } from '../domain/steering.ts';
 
 export interface Helm {
   readonly view: CameraView;
@@ -67,8 +68,6 @@ const halfHeight = Math.tan((fieldOfView * Math.PI) / 360);
 const slack = { mouse: 5, touch: 10 };
 /** The hand lets go, but the card may still be folding. */
 const afterHand = 700;
-/** Two fingers that open or close always turn a bit too: that is not wanting to turn. */
-const leastTurn = 0.16;
 /** How long a map that is let go in full swing goes on, in milliseconds of its speed. */
 const swing = 130;
 
@@ -79,6 +78,19 @@ interface Pair {
   readonly ground: ReturnType<typeof groundUnder>;
   does: 'pinch' | 'tilt' | null;
 }
+
+/** Only Safari says how two fingers turn on a trackpad, and in its own way: it is in no standard. */
+interface TrackpadEvent extends Event {
+  readonly scale: number;
+  /** In degrees, with the clock. */
+  readonly rotation: number;
+  /** Where it is, if it says so: it is not an event of a mouse. */
+  readonly clientX?: number;
+  readonly clientY?: number;
+}
+
+const isOfTrackpad = (event: Event): event is TrackpadEvent =>
+  'scale' in event && 'rotation' in event;
 
 const between = (one: Point, two: Point): Point => ({
   x: (one.x + two.x) / 2,
@@ -98,7 +110,10 @@ function whatTheyDo([a, b]: Pair['from'], one: Point, two: Point): Pair['does'] 
   return isTogether && isUpright && least >= 5 ? 'tilt' : 'pinch';
 }
 
-/** Moves like any map: what is touched stays under the finger. Drag, wheel, pinch, right button or two fingers to turn, and keyboard. */
+/**
+ * Moves like any map: what is touched stays under the finger. Drag, wheel and pinch. To turn, two fingers, any other button
+ * or a key while dragging. And everything with the keyboard. What each thing means is in `domain/steering.ts`.
+ */
 export function createHelm({
   canvas,
   start,
@@ -173,6 +188,21 @@ export function createHelm({
     speed = { x: mixed(speed.x, goal.x - before.x), z: mixed(speed.z, goal.z - before.z), at };
   }
 
+  /** Closer or farther and turned, with the same ground under the fingers. */
+  function pinch(
+    from: Pick<Pair, 'view' | 'ground'>,
+    { factor, turned, at }: { factor: number; turned: number; at: Point },
+  ): void {
+    const next = keepInside({
+      ...from.view,
+      distance: from.view.distance * factor,
+      azimuth: from.view.azimuth + wantedTurn(turned),
+      // From far away you look from above; up close, almost at eye level
+      elevation: from.view.elevation + Math.log(factor) * 0.12,
+    });
+    change(holdGround(next, from.ground, onScreen(at)));
+  }
+
   function usePair(): void {
     const [one, two] = [...fingers.values()];
     if (!one || !two) return;
@@ -189,17 +219,11 @@ export function createHelm({
       change({ ...pair.view, elevation: pair.view.elevation + down * 0.005 });
       return;
     }
-    const factor = gap(a, b) / Math.max(1, gap(one, two));
-    const turned = turnTowards(slope(a, b), slope(one, two));
-    const wanted = Math.sign(turned) * Math.max(0, Math.abs(turned) - leastTurn);
-    const next = keepInside({
-      ...pair.view,
-      distance: pair.view.distance * factor,
-      azimuth: pair.view.azimuth + wanted,
-      // From far away you look from above; up close, almost at eye level
-      elevation: pair.view.elevation + Math.log(factor) * 0.12,
+    pinch(pair, {
+      factor: gap(a, b) / Math.max(1, gap(one, two)),
+      turned: turnTowards(slope(a, b), slope(one, two)),
+      at: between(one, two),
     });
-    change(holdGround(next, pair.ground, onScreen(between(one, two))));
   }
 
   canvas.addEventListener(
@@ -209,7 +233,7 @@ export function createHelm({
       // The first finger of a touch: if any other was left behind, it is not there any more
       if (event.isPrimary) fingers.clear();
       fingers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
-      turning = event.button === 2 || event.ctrlKey;
+      turning = isTurning(event);
       held = null;
       pair = null;
       if (fingers.size === 1) travelled = 0;
@@ -267,19 +291,56 @@ export function createHelm({
       event.preventDefault();
       onLeave();
       takeOver();
-      // Two fingers sideways on a trackpad: nobody zooms like that
-      if (!event.ctrlKey && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
-        pan(-event.deltaX * 0.5, 0);
+      const move = readWheel(event);
+      if (move.does === 'slide') {
+        pan(-move.right, 0);
+        return;
+      }
+      if (move.does === 'turn') {
+        turn(move.azimuth, move.elevation);
         return;
       }
       // It comes closer to what is under the mouse
       const point = onScreen({ x: event.offsetX, y: event.offsetY });
       const ground = groundUnder(goal, point);
-      zoom(Math.exp(Math.max(-60, Math.min(60, event.deltaY)) * (event.ctrlKey ? 0.012 : 0.004)));
+      zoom(move.factor);
       change(holdGround(goal, ground, point));
     },
     { signal, passive: false },
   );
+  // In Windows the button of the wheel leaves the page moving on its own
+  canvas.addEventListener(
+    'mousedown',
+    (event) => {
+      if (event.button === 1) event.preventDefault();
+    },
+    { signal },
+  );
+
+  /** Two fingers on the trackpad of Safari. On a screen that is touched they are fingers, and this is only their echo. */
+  let onTrackpad: Pick<Pair, 'view' | 'ground'> | null = null;
+  const gesture = (event: Event): void => {
+    // Otherwise it is the page what gets bigger
+    event.preventDefault();
+    if (fingers.size > 0 || !isOfTrackpad(event)) return;
+    const { type, scale, rotation, clientX, clientY } = event;
+    const { left, top } = canvas.getBoundingClientRect();
+    const at =
+      clientX === undefined || clientY === undefined
+        ? middle()
+        : { x: clientX - left, y: clientY - top };
+    if (type === 'gesturestart') {
+      onLeave();
+      takeOver();
+      onTrackpad = { view: goal, ground: groundUnder(goal, onScreen(at)) };
+    } else if (type === 'gestureend') onTrackpad = null;
+    else if (onTrackpad && scale > 0) {
+      pinch(onTrackpad, { factor: 1 / scale, turned: (rotation * Math.PI) / 180, at });
+    }
+  };
+  for (const name of ['gesturestart', 'gesturechange', 'gestureend']) {
+    canvas.addEventListener(name, gesture, { signal, passive: false });
+  }
   canvas.addEventListener(
     'keydown',
     (event) => {
@@ -301,14 +362,17 @@ export function createHelm({
   function readKeys(elapsed: number): void {
     const step = elapsed * 620;
     const angle = elapsed * 1.8;
-    if (has('arrowleft', 'a')) pan(step, 0);
-    if (has('arrowright', 'd')) pan(-step, 0);
-    if (has('arrowup', 'w')) pan(0, step);
-    if (has('arrowdown', 's')) pan(0, -step);
-    if (has('q')) turn(angle, 0);
-    if (has('e')) turn(-angle, 0);
-    if (has('r')) turn(0, angle * 0.55);
-    if (has('f')) turn(0, -angle * 0.55);
+    // With Shift the arrows turn instead of moving, as in the other maps
+    const arrow = (name: string, withShift: boolean) =>
+      has(`arrow${name}`) && has('shift') === withShift;
+    if (arrow('left', false) || has('a')) pan(step, 0);
+    if (arrow('right', false) || has('d')) pan(-step, 0);
+    if (arrow('up', false) || has('w')) pan(0, step);
+    if (arrow('down', false) || has('s')) pan(0, -step);
+    if (arrow('left', true) || has('q')) turn(angle, 0);
+    if (arrow('right', true) || has('e')) turn(-angle, 0);
+    if (arrow('down', true) || has('r')) turn(0, angle * 0.55);
+    if (arrow('up', true) || has('f')) turn(0, -angle * 0.55);
     if (has('+', '=')) zoom(1 - elapsed * 1.6);
     if (has('-')) zoom(1 + elapsed * 1.6);
   }

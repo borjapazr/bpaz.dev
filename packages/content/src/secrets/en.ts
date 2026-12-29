@@ -20,7 +20,7 @@ export const secrets: SecretTexts['en'] = {
     name: 'Mauro',
     riddle:
       'I have a brother. Some days he plays with me, some days he is up to something, and some days he is not there.',
-    how: 'In Frades. It depends on the hour and on the weather: on the meadow with a ball, a kite or a sword, behind me in the square, with the hose of the stable or in a puddle. He is not always there.',
+    how: 'In Frades. It depends on the hour and on the weather: on the meadow with a ball, a kite or a sword, or looking at the stars, behind me in the square, with the hose of the stable or in a puddle. He is not always there.',
     says: [
       'Mauro, Borja’s brother. He says that he is winning.',
       'Mauro, Borja’s brother. Borja has not noticed yet.',

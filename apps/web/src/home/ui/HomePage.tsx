@@ -60,6 +60,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
 
       <section className={styles['section']} data-side="end" data-view="hillfort">
         <h2>{home.curiosity}</h2>
+        <p>{home.curiosityText}</p>
         <ul className={styles['facts']} data-spots="point">
           {home.facts.map((fact) => (
             <li key={fact.year} data-spot={fact.place}>

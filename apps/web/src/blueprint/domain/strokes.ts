@@ -13,7 +13,7 @@ const darknessLevels = 8;
 
 /**
  * Reads the strokes of the drawing. They come as differences between points, in half units and
- * with a variable number of bytes: that is how eleven thousand strokes fit in 76 KB.
+ * with a variable number of bytes: that is how ten thousand strokes fit in 72 KB.
  */
 export function decodeStrokes(bytes: Uint8Array): Strokes {
   let offset = 0;

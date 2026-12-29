@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { secondsBetween } from '../../shared/stage/clock.ts';
 import { toldAfter, wordsOf } from './telling.ts';
 
 import styles from './Telling.module.css';
@@ -22,11 +23,7 @@ export function Telling({ text, onTold }: TellingProps) {
     if (progress.current >= text.length) return;
     let last = performance.now();
     let waiting = requestAnimationFrame(function step(now) {
-      progress.current = toldAfter(
-        progress.current,
-        text.length,
-        Math.min(0.1, (now - last) / 1000),
-      );
+      progress.current = toldAfter(progress.current, text.length, secondsBetween(last, now));
       last = now;
       setTold(progress.current);
       if (progress.current < text.length) waiting = requestAnimationFrame(step);

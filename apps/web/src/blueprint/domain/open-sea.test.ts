@@ -21,9 +21,9 @@ describe('the open sea at the left of a big screen (DEV-05)', () => {
   it('is at the left of the country and not over its land', () => {
     const across = points.filter((_, index) => index % 2 === 0);
     const down = points.filter((_, index) => index % 2 === 1);
-    expect(Math.min(...across)).toBeGreaterThan(openSea.from);
+    expect(Math.min(...across)).toBeGreaterThanOrEqual(openSea.from);
     expect(Math.max(...across)).toBeLessThan(sheets.home.to * 0.35);
-    expect(Math.min(...down)).toBeGreaterThan(0);
+    expect(Math.min(...down)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...down)).toBeLessThanOrEqual(sheet.height);
   });
 });

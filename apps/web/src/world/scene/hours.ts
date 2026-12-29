@@ -44,6 +44,8 @@ export interface SkyNow {
   readonly weather: WeatherId;
   readonly isReal: boolean;
   readonly daylight: Daylight;
+  /** What somebody has chosen of it. Null for what comes from Galicia. */
+  readonly chosen: Pick<Chosen, 'hour' | 'weather'>;
 }
 
 interface Options {
@@ -58,6 +60,8 @@ interface Options {
 
 export interface Hours {
   readonly mood: Mood;
+  /** As it is going to be, though its colours are still on their way. */
+  readonly sky: SkyNow | null;
   /** What somebody has asked for, to be able to leave it as it was. */
   readonly choice: Chosen;
   /** The one of the map: the real one, or the one that somebody has asked for. */
@@ -103,6 +107,7 @@ export function createHours({
   let choice: Chosen = { hour: null, weather: null, day: null, moon: null };
   let now: (Changing & { moon: number }) | null = null;
   let told = '';
+  let sky: SkyNow | null = null;
   let hourNow = 12;
   let dayNow = 0;
   let daylightNow: Daylight = { rises: 8, sets: 20 };
@@ -126,15 +131,18 @@ export function createHours({
     const weather = choice.weather ?? weatherOf(time.day, hour);
     const daylight = daylightOf(time.day, time.offset);
     daylightNow = daylight;
-    const said = `${hour.toFixed(2)} ${weather} ${choice.hour === null && choice.weather === null}`;
+    const isReal = choice.hour === null && choice.weather === null;
+    sky = {
+      hour,
+      weather,
+      isReal,
+      daylight,
+      chosen: { hour: choice.hour, weather: choice.weather },
+    };
+    const said = `${hour.toFixed(2)} ${weather} ${choice.hour === null} ${choice.weather === null}`;
     if (said !== told) {
       told = said;
-      onSky({
-        hour,
-        weather,
-        isReal: choice.hour === null && choice.weather === null,
-        daylight,
-      });
+      onSky(sky);
     }
     return {
       ...lightAt(hour, daylight),
@@ -165,6 +173,9 @@ export function createHours({
     mood,
     get choice() {
       return choice;
+    },
+    get sky() {
+      return sky;
     },
     get hour() {
       return hourNow;

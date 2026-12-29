@@ -2,7 +2,20 @@ import { strokeProgress } from './domain/pen.ts';
 import type { Strokes } from './domain/strokes.ts';
 import type { Placement } from './domain/view.ts';
 
-const darknessAlpha = [0.12, 0.22, 0.32, 0.43, 0.54, 0.65, 0.76, 0.88] as const;
+/**
+ * How each stroke is drawn, from the faintest to the darkest. As in any plan the weight says what matters: what ends a
+ * shape is thicker, and what is inside it, or far away, is fine. The width is in pixels of a screen of twice the points.
+ */
+const inks = [
+  { alpha: 0.16, width: 1.05 },
+  { alpha: 0.3, width: 1.1 },
+  { alpha: 0.4, width: 1.15 },
+  { alpha: 0.52, width: 1.3 },
+  { alpha: 0.64, width: 1.55 },
+  { alpha: 0.74, width: 1.8 },
+  { alpha: 0.82, width: 1.9 },
+  { alpha: 0.9, width: 2 },
+] as const;
 
 export interface LinePaper {
   readonly context: CanvasRenderingContext2D;
@@ -14,7 +27,7 @@ export interface LinePaper {
 
 /** One path per darkness, in sheet units: the finished drawing is eight strokes for the canvas. */
 export function buildPaths(strokes: Strokes): Path2D[] {
-  const paths = darknessAlpha.map(() => new Path2D());
+  const paths = inks.map(() => new Path2D());
   for (let index = 0; index < strokes.count; index++) {
     const path = paths[strokes.darkness[index] ?? 0];
     const first = strokes.start[index] ?? 0;
@@ -29,9 +42,12 @@ export function buildPaths(strokes: Strokes): Path2D[] {
   return paths;
 }
 
+/** On a screen of one point for each pixel a line cannot be finer than that. */
+const widthOf = (level: number, { density }: LinePaper, { scale }: Placement): number =>
+  ((inks[level]?.width ?? 1) * (density < 1.5 ? 0.92 : 1)) / density / scale;
+
 function prepare({ context, density, ink }: LinePaper, { scale, x, y }: Placement): void {
   context.setTransform(density * scale, 0, 0, density * scale, density * x, density * y);
-  context.lineWidth = 1.12 / density / scale;
   context.lineCap = 'round';
   context.strokeStyle = ink;
 }
@@ -48,7 +64,8 @@ export function drawFinished(
 ): void {
   prepare(paper, placement);
   for (const [level, path] of paths.entries()) {
-    paper.context.globalAlpha = darknessAlpha[level] ?? 1;
+    paper.context.globalAlpha = inks[level]?.alpha ?? 1;
+    paper.context.lineWidth = widthOf(level, paper, placement);
     paper.context.stroke(path);
   }
   paper.context.globalAlpha = 1;
@@ -64,7 +81,7 @@ export function drawGrowth(
 ): void {
   prepare(paper, placement);
   const { context } = paper;
-  for (const [level, alpha] of darknessAlpha.entries()) {
+  for (const [level, { alpha }] of inks.entries()) {
     context.beginPath();
     for (let index = 0; index < strokes.count; index++) {
       if (strokes.darkness[index] !== level) continue;
@@ -77,6 +94,7 @@ export function drawGrowth(
       done[index] = now;
     }
     context.globalAlpha = alpha;
+    context.lineWidth = widthOf(level, paper, placement);
     context.stroke();
   }
   context.globalAlpha = 1;

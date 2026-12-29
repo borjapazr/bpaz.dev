@@ -50,5 +50,7 @@ function approach(from: View, to: View, elapsed: number): View {
 
 /** `mixViews` eases its amount. This undoes it, so the approach has an even speed. */
 function inverseSmooth(value: number): number {
-  return 0.5 - Math.sin(Math.asin(1 - 2 * value) / 3);
+  // Outside of 0 to 1 it is not a number, and a view that is not a number never comes back
+  const amount = Math.min(1, Math.max(0, value));
+  return 0.5 - Math.sin(Math.asin(1 - 2 * amount) / 3);
 }

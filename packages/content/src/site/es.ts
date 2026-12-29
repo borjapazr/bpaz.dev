@@ -59,6 +59,7 @@ export const site: SiteText = {
     latest: 'Lo último que he botado al mar',
     allArticles: 'Todos los artículos',
     curiosity: 'A dónde me ha llevado la curiosidad',
+    curiosityText: 'Cada historia tiene su sitio en el mapa. Pulsa una y te llevo.',
     facts: [
       {
         year: '2016',
@@ -362,8 +363,8 @@ export const site: SiteText = {
       'Tu navegador no puede mostrar el mapa en 3D. Aquí tienes todos los sitios, por escrito.',
     overview: 'Vista general',
     close: 'Cerrar',
-    hint: 'Arrastra para moverte, acércate con la rueda o con dos dedos y pulsa cualquier sitio.',
-    hintTouch: 'Arrastra con un dedo para moverte, acércate con dos y toca cualquier sitio.',
+    hint: 'Arrastra para moverte, y con Mayús para girar. Acércate con la rueda o con dos dedos y pulsa cualquier sitio.',
+    hintTouch: 'Arrastra con un dedo para moverte, acércate o gira con dos y toca cualquier sitio.',
     credential: {
       title: 'La credencial',
       lead: 'Cada lugar que visitas deja su sello, como en el Camino. No hay orden ni prisa. Tres no te los voy a decir.',
@@ -463,6 +464,7 @@ export const site: SiteText = {
         west: 'oeste',
         northwest: 'noroeste',
       },
+      turn: 'Arrastra para girar',
       north: 'N',
       zoom: 'Zoom',
       fromAbove: 'Ver desde arriba',

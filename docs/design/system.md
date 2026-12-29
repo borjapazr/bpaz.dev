@@ -102,7 +102,16 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 | A phone lying down, or very low | The name in one line, and the way in always over the bar. The drawing gives way                                  |
 | A phone with a notch            | The map and the drawing go to the edges. What is read or pressed keeps out of it: `--notch-start`, `--notch-end` |
 
-**What is at both sides of a page on a big screen is the plan**, that goes on. At the left there is open sea, with who works on it: fishing boats, launches, mussel rafts and the lines of depth. They are the boats of the map, seen from the camera of the plan and drawn with its same strokes, so they draw themselves with the rest. Borja did not like the first try, a nautical chart with its rose of the winds: it was well drawn, and it was not of this drawing. [`draw-sea.ts`](../../tools/world/src/draw-sea.ts) makes it, 6 KB, and only a screen with room at the sides downloads it.
+### The plan
+
+**It is the map, drawn.** [`draw-plan.ts`](../../tools/world/src/draw-plan.ts) looks at the pieces of the map from the camera of its photograph and draws what a hand would draw, so what the light shows is exactly what was under it. When the map changes, `mise run world:plan` draws it again, in five seconds.
+
+- **A sketch, and not a tracing.** The shape of a house has a line, and its tiles have none. Where ten lines would be a stain, one is drawn.
+- **The weight says what matters.** The coast and what ends a shape have more ink and a thicker line; what is inside, or far away, less. The lines of depth are the faintest. The eight inks are in [`draw-lines.ts`](../../apps/web/src/blueprint/draw-lines.ts).
+- **It is seen without looking for it, and it never fights with a text.** Try it by day and by night, on a phone too, before changing an ink.
+- **Two names are always read**: Inditex and Plexus.
+
+**What is at both sides of a page on a big screen is the plan**, that goes on. At the left there is open sea, with who works on it: fishing boats, launches, mussel rafts and the lines of depth. They are the boats of the map, seen from the camera of the plan and drawn with its same strokes, so they draw themselves with the rest. Borja did not like the first try, a nautical chart with its rose of the winds: it was well drawn, and it was not of this drawing. It weighs 4 KB, and only a screen with room at the sides downloads it.
 
 - **Write pixels, as always.** One or two stay as they are: a line of 1.4 pixels is a blurred line.
 - **Inside a drawing a pixel is of the drawing.** It already grows whole. Its strokes and hinges are known by their name, and any other measure needs a comment: `/* In the units of the drawing */`. When this was not so, the head of Jen came off.

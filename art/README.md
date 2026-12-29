@@ -32,6 +32,7 @@ flowchart LR
 | `mise run world:pack`  | Makes them light enough for the web. `world:light` runs it first                            | 5 s   |
 | `mise run world:light` | Bakes the light of the whole map, dresses the pieces and writes their weight in `layers.ts` | 1 min |
 | `mise run world:home`  | Renders what the light of the lighthouse reveals on the website, from far and from near     | 6 min |
+| `mise run world:plan`  | Draws the plan of the website from the same camera. It does not need Blender                | 5 s   |
 
 `world:amend` starts from the raw pieces of the sketch, which are not in this repository. Everybody else starts from what is already packed, and does not need it.
 
