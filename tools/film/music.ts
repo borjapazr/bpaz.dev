@@ -113,7 +113,7 @@ const stretchesOf = (idea: Idea): readonly Stretch[] =>
     avoid: never,
   }));
 console.log(
-  `${wanted.length} × ${whole} seconds, some $${((wanted.length * whole * prices.music) / 60).toFixed(2)}`,
+  `${wanted.length} × ${whole} seconds, some ${Math.round(wanted.length * whole * prices.music)} credits`,
 );
 if (values.plan) {
   for (const idea of wanted) {

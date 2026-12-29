@@ -19,15 +19,14 @@ const way = smoothRoute(
 /** Where no car may be when it sets off. */
 export const straight = { x: 50, z: -7.5, radius: 11 } as const;
 
-/** Seconds: it shakes, it goes, nobody knows where it is, and it is back. */
+/** Seconds: it shakes, it goes, nobody knows where it is, and it is back with the last chord. */
 const shakes = 1.5;
 const runs = 2.96;
 const isAway = 8.6;
 const comesBack = 1.4;
 export const tractorTakes = shakes + runs + isAway + comesBack;
-/** When it reaches eighty-eight, and when it is here again. Its music is put together with these two: `tools/sound/orders.ts`. */
+/** When it reaches eighty-eight. The blow of its music and the one of its engine meet here: `tools/sound/orders.ts`. */
 export const eightyEight = shakes + runs;
-export const comesBackAt = eightyEight + isAway;
 /** The last chord goes on for a while once it is back. */
 export const scoreTakes = tractorTakes + 2.4;
 

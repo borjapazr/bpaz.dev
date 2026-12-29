@@ -35,6 +35,12 @@ export const soundIds = [
 ] as const;
 export type SoundId = (typeof soundIds)[number];
 
+/**
+ * How long the end of a place and its next beginning sound at the same time, in seconds. What has a beat is cut for the
+ * beat to go on: `tools/sound/orders.ts`.
+ */
+export const overlap = 1.4;
+
 /** Who listens: where they are and which way their right hand is. */
 export interface Listener extends Point3 {
   readonly right: { readonly x: number; readonly z: number };

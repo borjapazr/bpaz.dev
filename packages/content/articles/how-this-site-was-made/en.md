@@ -137,7 +137,7 @@ It was filmed on the website itself. A program plays the part of the film set: i
 
 The music was composed by a model from [ElevenLabs](https://elevenlabs.io/docs), out of a score written in words: sound far away here, everybody in here, let it breathe here. It played well, but over a minute it got lost and came in whenever it liked. So it plays twenty-two seconds, a verse and a chorus. One program plays under it the bass that it was missing, following its chords, and another one cuts it all by bars and places it so that each blow falls on its shot.
 
-The sounds of the map come from the same house: the sea, the gulls, the bagpipe and the welding. They were ordered one by one, each with its length and its volume.
+The sounds of the map come from the same house: the sea, the gulls, the bagpipe and the welding. They were ordered one by one, each with its length and its volume. Each hidden scene has a tune of its own too, ordered by bars so that its blows fall on what is seen: the hórreo puts a leg down on every beat.
 
 And looking at the website frame by frame was good for more than showing off. Filming the home page turned up a flicker of a single frame that had been there for days: the drawing was wiped and painted again each time the page changed its height. To the eye it was a discomfort without a name. In the film it was a blank frame.
 

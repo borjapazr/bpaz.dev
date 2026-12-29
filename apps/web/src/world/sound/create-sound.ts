@@ -85,6 +85,8 @@ const silence = 0.004;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
 const underMusic = 0.3;
 const givesWay = 0.4;
+/** Seconds before the end of a piece when the map comes back: what is left of it is its last chord. */
+const lastChord = 2.5;
 
 interface Speaking {
   voice: Voice;
@@ -170,12 +172,16 @@ export function createSound(context: AudioContext): Sound {
       source.start(0, from);
       gain.gain.setTargetAtTime(1, context.currentTime, 0.08);
       map.gain.setTargetAtTime(underMusic, context.currentTime, givesWay);
+      const ends = context.currentTime + buffer.duration - from - lastChord;
+      map.gain.setTargetAtTime(1, Math.max(context.currentTime, ends), givesWay * 3);
     })();
     return {
       id,
       stop() {
         isOver = true;
         gain.gain.setTargetAtTime(0, context.currentTime, givesWay);
+        // What was left for its end would come in the middle of the next one
+        map.gain.cancelScheduledValues(context.currentTime);
         map.gain.setTargetAtTime(1, context.currentTime, givesWay);
         setTimeout(() => {
           gain.disconnect();

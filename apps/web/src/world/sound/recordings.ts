@@ -1,10 +1,8 @@
-import type { MomentId, ScoreId, SoundId } from '../domain/soundscape.ts';
+import { type MomentId, overlap, type ScoreId, type SoundId } from '../domain/soundscape.ts';
 import type { Voice } from './tools.ts';
 
 /** Where they are. `list.json` says what has been recorded: nothing, until somebody does it. */
 const shelf = '/sounds';
-/** How long the end of a recording and its beginning sound at the same time, in seconds. */
-const overlap = 1.4;
 
 interface Recording {
   /** One file, or several ways of saying the same. */

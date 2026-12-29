@@ -23,8 +23,26 @@ export const scoreOf: Partial<Readonly<Record<SecretId, ScoreId>>> = {
   lights: 'procession',
 };
 
-/** Seconds of the longest one. After that, whoever presses again hears it again. */
-const longest = 28;
+/** How many seconds of music each one has. After that, whoever presses again hears it again. */
+export const scoreLasts: Readonly<Record<ScoreId, number>> = {
+  ride: 40.6,
+  road: 44,
+  galleon: 29.2,
+  eightyeight: 16.9,
+  chase: 21,
+  duel: 26.4,
+  awakening: 10.4,
+  march: 25.1,
+  balance: 9.5,
+  race: 25.3,
+  deep: 23.9,
+  organ: 28.5,
+  kraken: 24.4,
+  pod: 12.3,
+  visitors: 15.9,
+  moonlight: 9,
+  procession: 35.5,
+};
 
 export interface Stage {
   /** What has to be playing now. */
@@ -56,7 +74,8 @@ export function createStage(): Stage {
     move(elapsed) {
       if (!on) return;
       since += elapsed;
-      if (since > longest) on = null;
+      const id = scoreOf[on];
+      if (!id || since > scoreLasts[id]) on = null;
     },
   };
 }
