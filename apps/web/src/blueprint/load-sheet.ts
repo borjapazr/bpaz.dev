@@ -3,7 +3,7 @@ import type { SpotId } from '@bpaz/contracts';
 import type { SheetName } from './domain/sheet.ts';
 import { decodeStrokes, type Strokes } from './domain/strokes.ts';
 
-export async function loadStrokes(name: SheetName, signal: AbortSignal): Promise<Strokes> {
+export async function loadStrokes(name: SheetName | 'sea', signal: AbortSignal): Promise<Strokes> {
   const response = await fetch(`/blueprint/${name}.strokes`, { signal });
   if (!response.ok || !response.body)
     throw new Error(`The drawing did not arrive: ${response.status}`);

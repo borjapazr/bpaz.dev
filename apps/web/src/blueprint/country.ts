@@ -1,7 +1,7 @@
 import type { SpotId } from '@bpaz/contracts';
 
 import { drawingSeconds } from './domain/pen.ts';
-import { type Point, type SheetName, sheets } from './domain/sheet.ts';
+import { openSea, roomForTheSea, type Point, type SheetName, sheets } from './domain/sheet.ts';
 import { closeUps, frameOf, type Spot, type Square } from './domain/spots.ts';
 import type { Strokes } from './domain/strokes.ts';
 import { detail, tiles, tilesUnder, unnoticed } from './domain/tiles.ts';
@@ -10,8 +10,10 @@ import type { Picture } from './draw-light.ts';
 import { buildPaths, clearPaper, drawFinished, drawGrowth, type LinePaper } from './draw-lines.ts';
 import { loadCloseUp, loadStrokes, loadTile, loadWorldPicture } from './load-sheet.ts';
 
+type DrawnName = SheetName | 'sea';
+
 interface DrawnSheet {
-  readonly name: SheetName;
+  readonly name: DrawnName;
   readonly strokes: Strokes;
   readonly paths: readonly Path2D[];
   readonly growth: Float32Array;
@@ -20,7 +22,7 @@ interface DrawnSheet {
 }
 
 /** The second sheet arrives when somebody is already looking that way: more pencils at once. */
-const haste: Readonly<Record<SheetName, number>> = { home: 1, east: 2 };
+const haste: Readonly<Record<DrawnName, number>> = { home: 1, east: 2, sea: 1 };
 const names = ['home', 'east'] as const satisfies readonly SheetName[];
 
 /** How big the usual close-up is. The big one is for a screen that asks for more. */
@@ -42,7 +44,7 @@ export interface Look {
 export interface Country {
   bring(name: SheetName): Promise<void>;
   /** Whatever can be seen from here and has not arrived yet. */
-  bringInSight(placement: Placement, width: number): void;
+  bringInSight(placement: Placement, width: number, margin: number): void;
   /** What is going to be seen in a moment: it travels while the drawing gets there. */
   prepare(spot: Spot, density: number): void;
   draw(paper: LinePaper, placement: Placement, now: number, again: boolean): void;
@@ -56,7 +58,7 @@ export function createCountry(
   signal: AbortSignal,
   forget: (image: ImageBitmap) => void,
 ): Country {
-  const drawn = new Map<SheetName, DrawnSheet>();
+  const drawn = new Map<DrawnName, DrawnSheet>();
   const coloured = new Map<SheetName | SpotId, Picture>();
   const inDetail = new Map<string, Picture>();
   const asked = new Set<string>();
@@ -72,7 +74,7 @@ export function createCountry(
     }
   };
 
-  const bring = (name: SheetName) =>
+  const bring = (name: DrawnName) =>
     once(name, async () => {
       const strokes = await loadStrokes(name, signal);
       drawn.set(name, {
@@ -130,14 +132,22 @@ export function createCountry(
   };
 
   let inSight: readonly SheetName[] = ['home'];
+  let isSeaInSight = false;
   return {
     bring,
-    bringInSight({ x, scale }, width) {
+    bringInSight({ x, scale }, width, margin) {
       inSight = names.filter((name) => {
         const { from, to } = sheets[name];
         return x + from * scale < width && x + to * scale > 0;
       });
       for (const name of inSight) void bring(name);
+      // It comes after the country, which is what everybody has come to see
+      isSeaInSight =
+        margin > roomForTheSea &&
+        x + openSea.to * scale > 0 &&
+        x + openSea.from * scale < width &&
+        drawn.has('home');
+      if (isSeaInSight) void bring('sea');
     },
     prepare(spot, density) {
       const name = spot.at.x > sheets.home.to ? 'east' : 'home';
@@ -152,7 +162,8 @@ export function createCountry(
     draw(paper, placement, now, again) {
       const seconds = (sheet: DrawnSheet) => ((now - sheet.startedAt) / 1000) * haste[sheet.name];
       const isDone = (sheet: DrawnSheet) => calm || seconds(sheet) >= drawingSeconds;
-      const here = inSight.flatMap((name) => drawn.get(name) ?? []);
+      const shown: readonly DrawnName[] = isSeaInSight ? ['sea', ...inSight] : inSight;
+      const here = shown.flatMap((name) => drawn.get(name) ?? []);
       // The last stroke of a sheet is a good moment to paint it again, clean
       const from = again || here.some((sheet) => !sheet.finished && isDone(sheet));
       if (from) clearPaper(paper);

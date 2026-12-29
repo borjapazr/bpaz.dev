@@ -77,7 +77,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     const free = freeNow(page, view);
     const placement = placeSheet(paper.width, paper.height, view, free);
     stageDrawing.place(placement, lines.parentElement);
-    country.bringInSight(placement, paper.width);
+    country.bringInSight(placement, paper.width, page.margin);
     const moved = view !== drawn?.view || !isSameRoom(free, drawn.free);
     if (moved) veil(lines, view, free.gap);
     country.draw(paper, placement, now, moved);
