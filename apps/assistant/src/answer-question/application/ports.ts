@@ -35,7 +35,16 @@ export interface Library {
 }
 
 export interface Allowance {
-  /** False when this visitor, or everybody together, has asked enough for now. */
-  canAsk(visitor: string): boolean;
-  record(visitor: string, usage: Usage): void;
+  /**
+   * Keeps a place for one question, and counts it as if it were as dear as they get. Null when this visitor, or everybody
+   * together, has asked enough for now, or when too many are being answered at once.
+   */
+  reserve(visitor: string): Place | null;
+}
+
+export interface Place {
+  /** What it has cost in the end. */
+  settle(usage: Usage): void;
+  /** Always, also when nobody knows what it has cost: then it counts as what was kept for it. */
+  leave(): void;
 }

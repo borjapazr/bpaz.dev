@@ -44,7 +44,7 @@ export interface Recordings {
   /** The music of a scene, or null if nobody has recorded it. */
   score(id: ScoreId): Promise<AudioBuffer | null>;
   /** Something is about to happen: what it sounds like comes now, and not when it is late. */
-  prepare(id: MomentId): void;
+  prepare(id: MomentId | ScoreId): Promise<void>;
   /** Something that is heard once. False if it is not here yet: it will be for the next time. */
   play(id: MomentId, out: AudioNode, loud: number): boolean;
 }
@@ -107,8 +107,8 @@ export async function openRecordings(context: AudioContext): Promise<Recordings>
       const file = recording && oneOf(recording);
       return file ? bring(file) : null;
     },
-    prepare(id) {
-      for (const file of list[id]?.files ?? []) void bring(file);
+    async prepare(id) {
+      await Promise.all((list[id]?.files ?? []).map(bring));
     },
     play(id, out, loud) {
       const recording = list[id];

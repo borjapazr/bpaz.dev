@@ -73,3 +73,7 @@ export function otherSideOf(here: Here, last: Here = { page: 'home' }): There {
     ...(last.article === undefined ? {} : { article: last.article }),
   };
 }
+
+/** The same, for an address: the first thing in it is the language. */
+export const isWorldAddress = ({ pathname }: { readonly pathname: string }): boolean =>
+  pathname.split('/')[2] === 'world';

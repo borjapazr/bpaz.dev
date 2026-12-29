@@ -113,6 +113,7 @@ export const site: SiteText = {
     askJenText: [
       'Jen is a magpie. Magpies keep everything that shines, and this one has also read everything I have written: tell her what you are after and she brings it in her beak.',
       'And when she does not know something, she says so, which is no small thing for an assistant.',
+      'You can also ask her without coming here: from your own assistant, from your browser or from a program.',
     ],
     climb: 'Climb the lighthouse',
   },
@@ -123,6 +124,7 @@ export const site: SiteText = {
     shows:
       'The home page draws itself, Galicia is built piece by piece, and then come the sea, the village, the night and a secret or two. Nobody speaks: there is music and a few words on the screen.',
   },
+  onThisPage: 'On this page',
   writing: {
     title: 'What I write',
     lead: 'Every article is a buoy at sea. New ones float next to the lighthouse; old ones drift away.',
@@ -530,6 +532,11 @@ export const site: SiteText = {
         'How many sketches were there?',
         'What does Blender do here?',
       ],
+      connect: [
+        'How do I connect my assistant?',
+        'What is WebMCP?',
+        'How many questions can I ask you?',
+      ],
       privacy: [
         'Does this site use cookies?',
         'Is what I write to Jen kept?',
@@ -548,6 +555,7 @@ export const site: SiteText = {
       tool: 'What I work with',
       fact: 'Curiosity',
       making: 'How it is made',
+      connect: 'Connecting',
       privacy: 'Privacy',
       festival: 'Time of the year',
       guide: 'Parchment',
@@ -557,6 +565,7 @@ export const site: SiteText = {
     startOver: 'Start again',
     close: 'Close',
     keepsNothing: 'I keep nothing of what you write to me.',
+    bringYours: 'Do you have an assistant of your own? Connect it.',
   },
   notFound: {
     title: 'Nothing here',
@@ -577,5 +586,6 @@ export const site: SiteText = {
     map: 'The map is drawn with data from',
   },
   making: 'How this website is made',
+  connect: 'Connect your assistant',
   privacy: 'Privacy',
 };

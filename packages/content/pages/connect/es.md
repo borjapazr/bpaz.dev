@@ -1,0 +1,157 @@
+---
+title: Conecta tu asistente
+summary: Esta web también se deja usar por máquinas. Tu asistente, tu lector de noticias o tu programa pueden entrar, buscar y preguntarle a Jen. Sin clave y sin registro.
+---
+
+Casi todo lo que puedes hacer aquí con el ratón lo puede hacer también una máquina en tu nombre: leer, buscar, preguntarle a Jen. Hay una puerta para cada caso, y ninguna pide que te registres.
+
+| Si…                                     | Tu puerta es                                  |
+| --------------------------------------- | --------------------------------------------- |
+| quieres enterarte cuando escriba algo   | [RSS](#sin-programar-nada)                    |
+| usas Claude, ChatGPT, Cursor o parecido | [MCP](#tu-asistente-con-mcp)                  |
+| tu navegador tiene su propio agente     | [WebMCP](#tu-navegador-con-webmcp)            |
+| estás escribiendo un programa           | [La API](#tu-programa-con-la-api)             |
+| tienes un agente que habla con otros    | [A2A](#tu-agente-con-a2a)                     |
+| quieres a Jen en tu propia pantalla     | [AG-UI y A2UI](#tu-pantalla-con-ag-ui-y-a2ui) |
+| solo quieres el texto, limpio           | [Markdown](#sin-programar-nada)               |
+
+## Sin programar nada
+
+**Para leer lo nuevo**, pega esta dirección en tu lector de RSS. Hay una por idioma:
+
+```text title="RSS"
+https://bpaz.dev/es/feed.xml
+```
+
+**Para leer sin adornos**, añade `.md` al final de cualquier dirección. Recibes la misma página en Markdown, que además le cuesta a una IA mucho menos que la de los dibujos:
+
+```text title="Markdown"
+https://bpaz.dev/es/about.md
+```
+
+**Para que lo haga tu asistente**, aunque no tenga nada instalado, basta con que sepa abrir páginas. Dale esto:
+
+```text title="Para pegar en tu asistente"
+Lee https://bpaz.dev/llms.txt y cuéntame quién es Borja Paz
+y qué ha escrito sobre inteligencia artificial.
+```
+
+## Tu asistente, con MCP
+
+[MCP](https://modelcontextprotocol.io) es el enchufe con el que los asistentes usan herramientas de otros. Aquí hay tres: `search` busca en toda la web, `read` lee una página y `ask_jen` le pregunta a la urraca.
+
+En la mayoría de las aplicaciones está en los ajustes, en el apartado de conectores. Eliges añadir uno propio y pegas la dirección:
+
+```text title="Dirección del conector"
+https://bpaz.dev/api/mcp
+```
+
+En [Claude Code](https://code.claude.com/docs/es/overview) es una orden:
+
+```sh title="Claude Code"
+claude mcp add --transport http bpaz https://bpaz.dev/api/mcp
+```
+
+Y si tu herramienta se configura con un archivo, será algo así:
+
+```json title="mcp.json"
+{
+  "mcpServers": {
+    "bpaz": { "type": "http", "url": "https://bpaz.dev/api/mcp" }
+  }
+}
+```
+
+Ya está. Para probarlo, dile esto:
+
+```text title="Para probarlo"
+Pregúntale a bpaz qué es un furancho.
+```
+
+## Tu navegador, con WebMCP
+
+[WebMCP](https://webmachinelearning.github.io/webmcp/) es una propuesta reciente para que una página le cuente al navegador qué sabe hacer. Si el tuyo la entiende, no hay nada que instalar: abres la web y su agente encuentra :light[once herramientas]. Puede buscar, leer, abrir un artículo, llevarte por el mapa, acercarlo o ponerlo de noche, y tú lo ves pasar en la pantalla.
+
+:::note
+
+**Para verlo hoy** hace falta Chrome. Escribe `chrome://flags/#enable-webmcp-testing` en la barra de direcciones, actívalo y vuelve aquí. Las herramientas salen en las de desarrollo, en _Application › WebMCP_, y se pueden usar a mano.
+
+:::
+
+## Tu programa, con la API
+
+Una pregunta, una respuesta y de dónde sale:
+
+```sh title="Preguntar"
+curl https://bpaz.dev/api/ask \
+  --header 'content-type: application/json' \
+  --data '{"question": "¿Dónde trabaja Borja?", "locale": "es"}'
+```
+
+```json title="Lo que vuelve"
+{
+  "text": "Desde mayo de 2026, en Inditex…",
+  "citations": [{ "id": "place:inditex", "title": "Inditex", "href": "/es/world/inditex" }],
+  "source": "model"
+}
+```
+
+`source` dice quién ha contestado: `model` si ha sido Jen pensando, y `search` si ha sido su buscador. Se puede llamar desde cualquier página, porque no hay sesión ni cookies que proteger:
+
+```js title="Desde tu web"
+const answer = await fetch('https://bpaz.dev/api/ask', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ question: '¿Qué es un hórreo?', locale: 'es' }),
+}).then((response) => response.json());
+```
+
+Está descrita entera en [`/api/openapi.json`](https://bpaz.dev/api/openapi.json). Y para una tarjeta de visita, desde una terminal basta con esto:
+
+```sh title="Terminal"
+curl bpaz.dev --location
+```
+
+## Tu agente, con A2A
+
+Con [A2A](https://a2a-protocol.org), un agente habla con otro sin saber cómo está hecho. Jen tiene su tarjeta de presentación en [`/.well-known/agent-card.json`](https://bpaz.dev/.well-known/agent-card.json) y atiende en `/api/a2a`:
+
+```sh title="De agente a agente"
+curl https://bpaz.dev/api/a2a \
+  --header 'content-type: application/json' \
+  --data '{
+    "jsonrpc": "2.0", "id": 1, "method": "message/send",
+    "params": { "message": {
+      "role": "user", "messageId": "1",
+      "parts": [{ "kind": "text", "text": "¿Qué ha escrito Borja?" }]
+    } }
+  }'
+```
+
+## Tu pantalla, con AG-UI y A2UI
+
+Si quieres enseñar a Jen mientras escribe, `/api/agent` habla [AG-UI](https://docs.ag-ui.com): palabra a palabra, con lo que está buscando en cada momento. Es la misma puerta que usa esta web, así que no hay una versión de segunda.
+
+Cuando dibuja algo, como un recorrido o una lista de sitios, lo describe con [A2UI](https://a2ui.org), y tu pantalla lo pinta a su manera. Las piezas que conoce están en [`/api/a2ui/catalog.json`](https://bpaz.dev/api/a2ui/catalog.json).
+
+## Si tu máquina llega sola
+
+Un agente que solo sabe el nombre del dominio también se orienta. Estos documentos cuentan lo demás, cada uno según su norma:
+
+| Documento                                                                                      | Qué dice                          |
+| ---------------------------------------------------------------------------------------------- | --------------------------------- |
+| [`/llms.txt`](https://bpaz.dev/llms.txt)                                                       | Qué páginas hay                   |
+| [`/.well-known/ard.json`](https://bpaz.dev/.well-known/ard.json)                               | Qué servicios hay, y dónde        |
+| [`/.well-known/agent-card.json`](https://bpaz.dev/.well-known/agent-card.json)                 | Quién es Jen, para otro agente    |
+| [`/.well-known/agent-skills/index.json`](https://bpaz.dev/.well-known/agent-skills/index.json) | Cómo se usa esta web, paso a paso |
+| [`/.well-known/api-catalog`](https://bpaz.dev/.well-known/api-catalog)                         | Las API                           |
+| [`/sitemap.xml`](https://bpaz.dev/sitemap.xml)                                                 | Todas las direcciones             |
+
+## Las normas de la casa
+
+- **Aquí se viene a leer.** Ninguna puerta escribe, envía ni compra nada.
+- **Hay sitio para todos, y por eso hay topes.** Cada máquina puede llamar 60 veces por minuto, y preguntarle a Jen 4 veces por minuto y 20 al día, lo mismo que en la web. Si te pasas, la respuesta es un `429` que dice cuándo volver. Y si a Jen se le acaban las preguntas, contesta su buscador.
+- **Una máquina sabe lo mismo que tú.** Nada de lo que no esté escrito en la web sale por ninguna de estas puertas.
+- **Lo que preguntes no se guarda.** Está contado en [Privacidad](/es/privacy).
+
+¿Has montado algo con esto? Cuéntamelo: en [el puerto](/es/world/harbour) está cómo encontrarme. Y [el código](https://github.com/borjapazr/bpaz.dev) está abierto.

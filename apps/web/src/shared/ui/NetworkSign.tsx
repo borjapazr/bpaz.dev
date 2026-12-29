@@ -12,7 +12,13 @@ const signs = {
 export function NetworkSign({ of, name }: Readonly<{ of: keyof typeof signs; name: string }>) {
   return (
     <span title={name}>
-      <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <svg
+        viewBox="0 0 16 16"
+        width="1.25rem"
+        height="1.25rem"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <path d={signs[of]} />
       </svg>
       <span className="visually-hidden">{name}</span>

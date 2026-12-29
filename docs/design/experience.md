@@ -26,13 +26,17 @@ Scrolling is the browser's own. The camera follows a single smooth curve that go
 | First, understand the problem | Arteixo                                           | Left    |
 | Ask Jen                       | The lighthouse, up close                          | Left    |
 
+### Every page
+
+How all of them are made is [the design system](system.md): the sheet, its list, the lines, the marks and what happens on each screen. Here is only what each one does.
+
 ### Writing
 
-List with emblem, title, summary and date. Every buoy is in sight, and pointing at an article sends the light to its own. The camera does not move. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.
+List with emblem, title, summary and date. **At rest the whole sea is seen**, with every buoy, and the light goes from one to another. Pointing at an article goes to its own, up close, and leaving it comes back to the sea. On the front page the list is shorter and the camera does not move: only the light goes. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.
 
 ### Article
 
-An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. On a computer the sheet takes the width that the index and the buoy leave, up to 1040 px. The index begins at the height of the sheet and stays beside it; a line of ink goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
+A sheet, its list next to it and, below it, **the buoy of that article, real and in colour, inside the light**. Over the title, the sign of the buoy, the date and the minutes, in one line. The list stays in sight; a line goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
 
 ### About
 
@@ -52,7 +56,7 @@ Where the page takes the whole screen, each stage brings a postcard of its build
 
 ### Privacy
 
-Six short chapters, in the same voice as the rest: what there is not, what stays on the device, what is written to Jen, how it is limited, where it passes through and who answers. **Every sentence is true of the code.** Whoever changes what is stored or sent changes [the text](../../packages/content/src/privacy) in the same commit. Jen greets with it: "I keep nothing of what you write to me".
+Ten chapters, in the same voice as the rest: what there is not, how visits are counted, what stays on the device, what is written to Jen, who comes with an assistant, how it is limited, where it passes through, what is outside, which rights there are and who answers. **Every sentence is true of the code.** Whoever changes what is stored or sent changes [the text](../../packages/content/src/privacy) in the same commit. Jen greets with it: "I keep nothing of what you write to me".
 
 ### The bar
 
@@ -76,6 +80,8 @@ A town, a festival or a secret have no page: from there one goes back to where t
 | Jen              | Perched on the bar, at the end that covers least                  | The button in the middle, with her head over the edge |
 | The question box | Always there                                                      | Inside the conversation                               |
 | The conversation | A panel over the box, that never moves the page. She hops onto it | A sheet from below, that stays above the keyboard     |
+
+Her window closes when the screen changes from the website to the world, or back: nothing is in front of the change.
 
 Before anything is asked, the conversation offers three questions that make sense on that page. When Jen does something on a phone the sheet closes, or it would cover what she did, and she says it in a line that goes away.
 

@@ -20,6 +20,7 @@ export type SourceKind =
   | 'tool'
   | 'fact'
   | 'making'
+  | 'connect'
   | 'privacy'
   | 'festival'
   | 'guide';
@@ -115,6 +116,8 @@ export interface SiteText {
     /** What is seen in it, for who cannot see it. */
     readonly shows: string;
   };
+  /** Over the list of what a long page has inside. */
+  readonly onThisPage: string;
   readonly writing: {
     readonly title: string;
     readonly lead: string;
@@ -279,6 +282,8 @@ export interface SiteText {
     readonly close: string;
     /** Before anything is written: what happens with it. */
     readonly keepsNothing: string;
+    /** The way to the page that says how to connect. */
+    readonly bringYours: string;
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
   /** Something has failed, and it is ours. */
@@ -293,5 +298,7 @@ export interface SiteText {
     readonly map: string;
   };
   readonly making: string;
+  /** How to come in with an assistant, a reader or a program. */
+  readonly connect: string;
   readonly privacy: string;
 }

@@ -2,6 +2,7 @@ import { type Locale, locales, placeIds } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
+  connectPages,
   festivalTexts,
   makingTexts,
   placeTexts,
@@ -57,6 +58,7 @@ describe('one language at a time (CNT-01)', () => {
       ...textsOf(siteTexts[locale], 'site'),
       ...textsOf(makingTexts[locale], 'making'),
       ...textsOf(privacyTexts[locale], 'privacy'),
+      ...textsOf(connectPages[locale].sections, 'connect'),
       ...textsOf(festivalTexts[locale], 'festival'),
       ...textsOf(secretTexts[locale], 'secret'),
       ...textsOf(stampTexts[locale], 'stamp'),

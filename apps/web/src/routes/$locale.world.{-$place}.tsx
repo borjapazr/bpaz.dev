@@ -1,4 +1,4 @@
-import { listArticles, pageData, placeTexts, siteTexts, visitStepAt } from '@bpaz/content';
+import { listArticles, pageData, siteTexts, visitStepAt } from '@bpaz/content';
 import {
   type FestivalId,
   festivalIdSchema,
@@ -14,13 +14,15 @@ import {
   weatherIdSchema,
 } from '@bpaz/contracts';
 import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
-import { inShort } from '../shared/i18n/in-short.ts';
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { showDrafts } from '../shared/show-drafts.ts';
 import { hourOfSecret, sightOf } from '../world/ui/sight.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
+
+/** What is known of each place, for whoever goes from one to another. */
+const bringPlaces = async () => import('../world/known-place.ts');
 
 interface WorldSearch {
   /** Its buoy is what somebody comes to see. */
@@ -74,9 +76,15 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
   },
   // They came with the page, and will not change while somebody looks at it
   staleTime: Infinity,
-  loader: ({ params }) => listArticles(params.locale, { drafts: showDrafts }),
-  head: ({ params }) => {
-    const place = params.place && placeTexts[params.locale][params.place];
+  loader: async ({ params: { locale, place } }) => {
+    const { knownPlace } = await bringPlaces();
+    return {
+      articles: listArticles(locale, { drafts: showDrafts }),
+      place: place ? knownPlace(locale, place) : null,
+    };
+  },
+  head: ({ params, loaderData }) => {
+    const place = loaderData?.place;
     const { onTheMap, pages } = siteTexts[params.locale].meta;
     const path = params.place ? `/world/${params.place}` : '/world';
     const title = place ? onTheMap(place.name) : pages.world.title;
@@ -84,7 +92,7 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
       locale: params.locale,
       path,
       title,
-      description: place ? inShort(place.paragraphs[0]) : pages.world.description,
+      description: place ? place.description : pages.world.description,
       picture: 'world',
       data: pageData(params.locale, path, place ? place.name : title),
     });
@@ -93,9 +101,11 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
 });
 
 function World() {
+  // The first page was already written, so nobody has asked for them yet. On the map one can go anywhere without a network
+  useEffect(() => void bringPlaces().catch(() => null), []);
   const { place } = Route.useParams();
   const search = Route.useSearch();
-  const articles = Route.useLoaderData();
+  const { articles } = Route.useLoaderData();
   // The page was written without knowing what comes after the `?`: the first drawing has to agree
   const { article, festival, secret, open, tour, moment, weather } = useHydrated() ? search : {};
   const visit = tour === guidedTour ? visitStepAt(place) : null;

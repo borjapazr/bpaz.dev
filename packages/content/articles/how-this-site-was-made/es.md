@@ -16,7 +16,7 @@ Esta es la historia de cómo se hizo, con las herramientas, las cuentas y los fa
 
 ## Dos webs en una
 
-La decisión que lo ordenó todo llegó en el sexto boceto: aquí hay :brush[dos webs]. Una es normal, se abre al momento y se lee hasta sin JavaScript. La otra es el mapa, y solo se descarga si entras. Mientras lees esto no ha llegado a tu aparato ni un triángulo de Galicia, y hay una prueba automática que lo vigila.
+La decisión que lo ordenó todo llegó en el sexto boceto: aquí hay dos webs. Una es normal, se abre al momento y se lee hasta sin JavaScript. La otra es el mapa, y solo se descarga si entras. Mientras lees esto no ha llegado a tu aparato ni un triángulo de Galicia, y hay una prueba automática que lo vigila.
 
 Dentro del mapa manda otra norma, más antigua todavía: la tierra cuenta quién soy y el mar, lo que escribo. Cada baliza que flota junto al faro es un artículo. Este también tiene la suya.
 
@@ -24,7 +24,7 @@ Dentro del mapa manda otra norma, más antigua todavía: la tierra cuenta quién
 
 Antes de escribir la primera línea hubo diecinueve versiones de prueba, hechas deprisa y pensadas para tirar. Yo contaba lo que quería, muchas veces de viva voz. **[Claude](https://claude.com/product/overview)** lo convertía en una página que se podía abrir y tocar. Yo la miraba y decía qué estaba mal.
 
-Salieron :circle[188] comentarios, cada uno con su número. Muchos son hoy requisitos del proyecto.
+Salieron 188 comentarios, cada uno con su número. Muchos son hoy requisitos del proyecto.
 
 De aquellos días quedaron tres costumbres:
 
@@ -36,7 +36,7 @@ De aquellos días quedaron tres costumbres:
 
 El código lo escribe un agente, **[Claude Code](https://code.claude.com/docs/es/overview)**, y una buena parte de los textos también nace ahí y se corrige después. La idea, las decisiones y las manías son mías. Sería raro contar cómo se hizo esto y callarse esa parte.
 
-Trabajar así cambia de sitio el esfuerzo. Escribir código sale casi gratis. :light[Lo caro es saber qué quieres], explicarlo sin dejar huecos y comprobar que te dan lo que pediste. Se parece bastante a llevar un equipo, con la diferencia de que este compañero empieza cada mañana sin recordar nada.
+Trabajar así cambia de sitio el esfuerzo. Escribir código sale casi gratis. Lo caro es :light[saber qué quieres], explicarlo sin dejar huecos y comprobar que te dan lo que pediste. Se parece bastante a llevar un equipo, con la diferencia de que este compañero empieza cada mañana sin recordar nada.
 
 Por eso el repositorio está lleno de cosas que no son código:
 
@@ -76,7 +76,7 @@ docs/           producto, diseño, arquitectura y lecciones
 
 Las carpetas se llaman como lo que puede hacer una visita: `home`, `writing`, `world`, `assistant`. Todo lo de una cosa vive junto, y ninguna puede importar a otra. Si alguien salta la valla, la comprobación falla y no se discute más.
 
-Hay una idea que sostiene el resto: :light[cada acción se define una sola vez]. Ir a un sitio, abrir un artículo o poner el mapa de noche es la misma pieza para un botón, para una dirección, para la asistente y para el agente que tengas tú en tu navegador.
+Hay una idea que sostiene el resto: cada acción se define :light[una sola vez]. Ir a un sitio, abrir un artículo o poner el mapa de noche es la misma pieza para un botón, para una dirección, para la asistente y para el agente que tengas tú en tu navegador.
 
 | Para qué                  | Con qué                                                                                                                                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -103,7 +103,7 @@ La costa, los ríos, el relieve y las carreteras salen de [OpenStreetMap](https:
 
 Nadie ha modelado nada con el ratón. Cada pieza es un programa: el muelle, la cueva, la catedral o Copita, que es una perra. Se escriben en [Python](https://docs.python.org/es/3/) y [Blender](https://docs.blender.org/api/current/) los construye, así que [Git](https://git-scm.com/doc) enseña qué ha cambiado en una piedra igual que lo enseña en una función.
 
-Blender también hace una cuenta larguísima: cuánto cielo ve cada rincón del mapa. Ese dato viaja guardado en cada punto, y tu ordenador solo tiene que multiplicar. Es el truco de casi todo lo demás: :light[hacer antes, y una sola vez, lo que no depende de quien mira]. En los bocetos, un fotograma de noche pasó de 27 milisegundos a :circle[4,2] al rehacerlo con esa idea.
+Blender también hace una cuenta larguísima: cuánto cielo ve cada rincón del mapa. Ese dato viaja guardado en cada punto, y tu ordenador solo tiene que multiplicar. Es el truco de casi todo lo demás: **hacer antes, y una sola vez, lo que no depende de quien mira**. En los bocetos, un fotograma de noche pasó de 27 milisegundos a 4,2 al rehacerlo con esa idea.
 
 <figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago de noche, con la catedral iluminada, la plaza y un edificio con letras verdes" width="1400" height="788" loading="lazy" decoding="async"><figcaption>De noche, cada farola y cada ventana alumbran lo que tienen delante. Se calcula una vez y cabe en una imagen de 15 KB.</figcaption></figure>
 
@@ -113,7 +113,7 @@ El plano de la portada sale del mismo sitio. Son miles de trazos sacados de las 
 
 Las urracas guardan lo que brilla. Jen guarda lo que he escrito, y se lo puedes preguntar.
 
-Por dentro es una agente hecha con [Mastra](https://mastra.ai/docs). Tiene una norma que no se le pide por favor, porque un modelo puede no hacer caso: si no nombra una fuente que de verdad le hayan dado, :brush[el código no deja salir su respuesta]. Y si no hay modelo, o se acaba el presupuesto del día, sigue encontrando cosas con un buscador de los de toda la vida.
+Por dentro es una agente hecha con [Mastra](https://mastra.ai/docs). Tiene una norma que no se le pide por favor, porque un modelo puede no hacer caso: si no nombra una fuente que de verdad le hayan dado, el código no deja salir su respuesta. Y si no hay modelo, o se acaba el presupuesto del día, sigue encontrando cosas con un buscador de los de toda la vida.
 
 También tiene manos. Le dices «llévame a Santiago y ponlo de noche» y mueve el mapa. Le pides una pista y te enseña dónde mirar.
 
@@ -149,7 +149,7 @@ Una selección. El cuaderno entero está en el repositorio.
 - **El servidor no usaba las páginas que tenía preparadas.** Eran setenta y cinco, hechas con todo el cuidado. Las volvía a dibujar en cada visita, y desde fuera parecía que todo iba bien.
 - **Copita corrió un día entero con las patas descolocadas.** Iba demasiado deprisa para que alguien lo notase.
 - **El Nautilus no salía casi nunca.** Compartía ruta con un pesquero, y una simulación dijo que encontraba hueco el 4 % del tiempo.
-- **Una prueba no probaba nada.** Vigilaba las fronteras entre módulos y salía siempre en verde, porque lo que buscaba no existía. Desde entonces, :brush[cada vigilante nuevo tiene que morder una vez] antes de que alguien se fíe de él.
+- **Una prueba no probaba nada.** Vigilaba las fronteras entre módulos y salía siempre en verde, porque lo que buscaba no existía. Desde entonces, cada vigilante nuevo tiene que morder una vez antes de que alguien se fíe de él.
 - **Un coche aparcó debajo de una vaca.** Los coches frenaban ante el rebaño, pero solo conocían a la del medio. Se vio en el tráiler, y ahora conocen a las tres.
 - **Con el navegador más nuevo, la web salía en blanco.** Le pedíamos algo que los papeles decían que tenía, y no lo tenía. Las pruebas usaban otra versión. Ahora también pasan por el navegador que tiene todo el mundo.
 

@@ -35,6 +35,7 @@ const website = {
   writing: '/$locale/writing',
   about: '/$locale/about',
   making: '/$locale/making',
+  connect: '/$locale/connect',
   privacy: '/$locale/privacy',
 } as const satisfies Record<Exclude<Here['page'], 'world'>, LinkProps['to']>;
 

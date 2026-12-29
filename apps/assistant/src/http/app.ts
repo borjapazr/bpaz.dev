@@ -9,6 +9,8 @@ import {
   type AnswerQuestion,
   wholeAnswer,
 } from '../answer-question/application/answer-question.ts';
+import type { Pace } from '../limit-usage/domain/pace.ts';
+import { visitorOf } from '../limit-usage/domain/visitor.ts';
 import { answerAgent } from './a2a.ts';
 import { eventsOf, eventStream, requestIn } from './ag-ui.ts';
 import { discoveryDocuments } from './discovery.ts';
@@ -16,25 +18,35 @@ import { discoveryDocuments } from './discovery.ts';
 interface Dependencies {
   readonly answerQuestion: AnswerQuestion;
   readonly mcp: (request: Request) => Promise<Response>;
+  readonly pace: Pace;
   readonly model: string | null;
 }
 
 const longestTalk = 16_384;
 
 /** Caddy always writes this header itself. Without Caddy, everybody is the same visitor. */
-const visitorIn = (context: Context) => context.req.header('x-visitor-address') ?? 'local';
+const visitorIn = (context: Context) => visitorOf(context.req.header('x-visitor-address'));
 
 /**
  * Every door of the assistant. Behind all of them is the same question with the same limits, and
  * none leads to anything that can be changed. Mastra has many more doors, and none is public.
  */
-export function createApp({ answerQuestion, mcp, model }: Dependencies) {
+export function createApp({ answerQuestion, mcp, pace, model }: Dependencies) {
   const app = new Hono()
     .use(secureHeaders({ crossOriginResourcePolicy: 'cross-origin' }))
     .use(bodyLimit({ maxSize: longestTalk }))
     // An agent may live in the page of somebody else. There are no cookies here to protect
     .use(cors({ origin: '*', maxAge: 86_400 }))
     .get('/api/health', (context) => context.json({ status: 'ok', model }))
+    // From here on, whatever they come for and whichever the door is, nobody calls more often than what is reasonable
+    .use(async (context, next) => {
+      const wait = pace.knock(visitorIn(context));
+      if (wait === 0) return next();
+      return context.json({ error: 'too-many-requests', retryAfter: wait }, 429, {
+        'retry-after': String(wait),
+        'cache-control': 'no-store',
+      });
+    })
 
     // One question, one answer. The simplest one
     .post('/api/ask', async (context) => {

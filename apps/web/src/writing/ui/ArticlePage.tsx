@@ -5,8 +5,8 @@ import { longDate } from '../../shared/i18n/dates.ts';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { Emblem } from '../../shared/ui/Emblem.tsx';
-import { Sheet } from '../../shared/ui/Sheet.tsx';
-import { ArticleIndex } from './ArticleIndex.tsx';
+import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+import { ReadingPage, ReadingText, ReadingWays } from '../../shared/ui/ReadingPage.tsx';
 
 import styles from './ArticlePage.module.css';
 
@@ -14,40 +14,51 @@ import styles from './ArticlePage.module.css';
 export function ArticlePage({ article }: Readonly<{ article: Article }>) {
   const locale = useLocale();
   const { writing } = useSiteText();
+  // Beside the text on a computer, and under it where there is no room
+  const onTheMap = {
+    to: '/$locale/world/{-$place}',
+    params: wholeMap(locale),
+    search: { article: article.slug },
+  } as const;
   return (
-    <div className={styles['reading']} data-view="offing" data-spots="read">
-      <Sheet isWide>
-        <article lang={article.locale} data-spot={`buoy-${article.emblem}`}>
-          <Emblem name={article.emblem} />
-          <h1>{article.title}</h1>
-          <p className="lead">{article.summary}</p>
-          <p className={styles['details']} lang={locale}>
-            <time dateTime={article.published}>{longDate(article.published, locale)}</time>
-            <span>{writing.minutes(article.minutes)}</span>
-            {article.draft ? <span>{writing.draft}</span> : null}
-          </p>
-          {article.locale === locale ? null : <p className="note">{writing.onlyIn}</p>}
-          {/* Compiled from our own files at build time: nothing a visitor writes gets here */}
-          <div className={styles['text']} dangerouslySetInnerHTML={{ __html: article.html }} />
-        </article>
-        <p className={styles['ways']}>
-          <Link to="/$locale/writing" params={{ locale }}>
-            {writing.back}
-          </Link>
-          {/* Beside the text there is another one, with the buoy, where it fits */}
-          <Link
-            to="/$locale/world/{-$place}"
-            params={wholeMap(locale)}
-            search={{ article: article.slug }}
-          >
+    <ReadingPage
+      view="offing"
+      parts={{
+        title: writing.contents,
+        headings: article.headings,
+        lang: article.locale,
+        foot: (
+          <Link {...onTheMap} className={styles['onTheMap']}>
+            <LineIcon name="buoy" />
             {writing.onTheMap}
           </Link>
-        </p>
-      </Sheet>
-      <div className={styles['beside']}>
-        <ArticleIndex article={article} />
-        <div className={styles['room']} data-room />
-      </div>
-    </div>
+        ),
+      }}
+    >
+      <article lang={article.locale} data-spot={`buoy-${article.emblem}`}>
+        <header>
+          <div className={styles['over']}>
+            <Emblem isTight name={article.emblem} />
+            <p className={styles['details']} lang={locale}>
+              <time dateTime={article.published}>{longDate(article.published, locale)}</time>
+              <span>{writing.minutes(article.minutes)}</span>
+              {article.draft ? <span>{writing.draft}</span> : null}
+            </p>
+          </div>
+          <h1>{article.title}</h1>
+          <p className="lead">{article.summary}</p>
+        </header>
+        {article.locale === locale ? null : <p className="note">{writing.onlyIn}</p>}
+        <ReadingText html={article.html} />
+      </article>
+      <ReadingWays>
+        <Link to="/$locale/writing" params={{ locale }}>
+          {writing.back}
+        </Link>
+        <Link {...onTheMap} className={styles['under']}>
+          {writing.onTheMap}
+        </Link>
+      </ReadingWays>
+    </ReadingPage>
   );
 }

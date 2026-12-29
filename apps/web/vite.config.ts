@@ -6,6 +6,7 @@ import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 
 import { compressWorld } from './build/compress-world.ts';
+import { inProportion } from './build/in-proportion.ts';
 import { serveOwnLayer } from './build/serve-own-layer.ts';
 import { versionOf } from './build/version-of.ts';
 import { cacheAndSecurity } from './src/shared/headers.ts';
@@ -56,6 +57,7 @@ export default defineConfig({
     }),
     react(),
   ],
+  css: { postcss: { plugins: [inProportion] } },
   build: { target: 'es2024' },
   // The pages are written by asking this server for them. By its number: inside a container `localhost` is one address
   // for who listens and another one for who asks

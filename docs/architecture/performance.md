@@ -4,15 +4,15 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 
 ## Budgets
 
-| What                           | Limit                  | Today                                     | Checked by                       |
-| ------------------------------ | ---------------------- | ----------------------------------------- | -------------------------------- |
-| What it takes to read any page | 250 KB                 | 239 KB: HTML, styles, code and letters    | By hand                          |
-| World, to start moving         | 1.5 MB                 | 1.49 MB                                   | `world/layers.test.ts`           |
-| World, complete                | 5 MB                   | **6.4 MB. Over the limit**, see below     | `world/layers.test.ts`, at 6.5   |
-| Reading downloads any 3D       | Never                  | Never                                     | `e2e/journeys.spec.ts`           |
-| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5 | By hand: CI has no graphics card |
-| Frame in the world             | 33 ms, phone           | **Not measured on a real one**            | By hand                          |
-| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                               | By hand                          |
+| What                           | Limit                  | Today                                                      | Checked by                                      |
+| ------------------------------ | ---------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| What it takes to read any page | 300 KB                 | 277 KB the longest article: HTML, styles, code and letters | `apps/web/build/check-pages.ts`, in every build |
+| World, to start moving         | 1.5 MB                 | 1.49 MB                                                    | `world/layers.test.ts`                          |
+| World, complete                | 5 MB                   | **6.4 MB. Over the limit**, see below                      | `world/layers.test.ts`, at 6.5                  |
+| Reading downloads any 3D       | Never                  | Never                                                      | `e2e/journeys.spec.ts`                          |
+| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                  | By hand: CI has no graphics card                |
+| Frame in the world             | 33 ms, phone           | **Not measured on a real one**                             | By hand                                         |
+| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                | By hand                                         |
 
 Measured on 27 December 2026. **Still to be tried:** a laptop with integrated graphics, a real phone and a real Safari.
 
@@ -25,10 +25,14 @@ The world is over its limit because its pieces come from the sketch, which draws
 | Stage             | What arrives                                             | Travels      | What you can do           |
 | ----------------- | -------------------------------------------------------- | ------------ | ------------------------- |
 | 1. Page           | HTML with all its text, styles                           | 12 KB        | Read                      |
-| 2. Identity       | Letters and code                                         | 230 KB       | Everything on the website |
+| 2. Identity       | Letters and code                                         | 265 KB       | Everything on the website |
 | 3. Drawing        | The strokes, and then the coloured picture for the light | 435 KB       | Play with the light       |
 | 4. World, base    | Ground, rivers, land around and roads. Three.js          | 1.49 MB      | Move around the map       |
 | 5. World, by area | Lighthouse, letters, trees and then town by town         | up to 6.2 MB | Look closely              |
+
+**A page brings its own text and no other.** Each article, in each language, is a file that comes when somebody opens it. What Jen needs to look for something comes when her window opens, and the texts of the places, with the map. For some days all of that was in the code of every page, 350 KB, because one import from `@bpaz/content` brought the whole package: its modules say now that they have no side effects, and the build weighs every page.
+
+**The picture under the light is of the size of the screen.** The whole country comes first, light and enough for a phone. A screen that can show more asks for the pieces where the light stops, from 25 to 130 KB each. See [the design system](../design/system.md#the-picture-under-the-light).
 
 **The drawing is also cut in pieces.** The first sheet goes from the open sea to the cathedral. The one with Vigo and the antenna, 257 KB, only travels when somebody looks that way, and the close-up of a building, from 22 to 76 KB, when a text talks about it. On a phone, behind a page that covers everything, no picture travels at all.
 
@@ -39,7 +43,7 @@ The last two stages only exist on the page of the world. Order, weight and the w
 - **While one layer goes to the graphics card, the next two are travelling.**
 - **Pieces come down softly from above; the ground never moves.** With reduced motion they just appear.
 - **The buoys come right after the last layer**, 23 KB, because they are the articles. A map that stands still has them too.
-- **Who moves comes when the map is complete**, some 180 KB: cars, boats, cows, neighbours and Mr. Mars. The budget went from 140 to 180 when half of them were still missing.
+- **Who moves comes when the map is complete**, some 190 KB: cars, boats, cows, neighbours and Mr. Mars. The budget went from 140 to 180 when half of them were still missing, and to 200 with the boats and the ships of the open sea, which are six drawings and three thousand triangles.
 - **What the map hides comes last of all**, some 120 KB between the sea and the night, when there is nothing else on its way. Nothing of it is drawn until it comes.
 - **The sound weighs nothing until it can be heard.** Its code travels with the first press on the map. Each recording comes when its place is near enough, some 300 KB; if one does not arrive, the browser makes it with no file.
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.

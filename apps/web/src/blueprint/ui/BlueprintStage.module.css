@@ -25,9 +25,23 @@
 
 @media (width > 760px) {
   .lines {
+    /* As far as the text goes. On a big screen it does not begin at the edge, and what is before it is drawn, softly */
+    --hidden: max(30%, var(--side) + 368px);
+    --whole: max(54%, var(--side) + 720px);
+
     mask:
-      linear-gradient(90deg, rgb(0 0 0 / calc(1 - 0.94 * var(--veil-start, 1))) 30%, #000 54%),
-      linear-gradient(270deg, rgb(0 0 0 / calc(1 - 0.94 * var(--veil-end, 0))) 30%, #000 54%);
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / calc(1 - 0.3 * var(--veil-start, 1))) calc(var(--side) - 150px),
+        rgb(0 0 0 / calc(1 - 0.94 * var(--veil-start, 1))) calc(var(--side) - 10px) var(--hidden),
+        #000 var(--whole)
+      ),
+      linear-gradient(
+        270deg,
+        rgb(0 0 0 / calc(1 - 0.3 * var(--veil-end, 0))) calc(var(--side) - 150px),
+        rgb(0 0 0 / calc(1 - 0.94 * var(--veil-end, 0))) calc(var(--side) - 10px) var(--hidden),
+        #000 var(--whole)
+      );
     mask-composite: intersect;
   }
 }

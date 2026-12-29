@@ -1,3 +1,4 @@
+import { proportion } from '../../shared/stage/proportion.ts';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import type { Cover } from '../scene/run-world.ts';
 
@@ -20,7 +21,7 @@ export function coverOf(card: HTMLElement): Cover {
     (sum, part) => sum + (part === text ? 0 : heightOf(part)),
     0,
   );
-  const whole = Math.min(folded + heightOf(text), innerHeight - top * 2 - 70);
+  const whole = Math.min(folded + heightOf(text), innerHeight - top * 2 - 70 * proportion());
   const open = Math.min(1, Math.max(0, (height - folded - 4) / Math.max(1, whole - folded - 4)));
   const share = card.dataset['short'] === 'true' ? besideShort : 1;
   return { top: 0, right: (widthOpen(card) + margin * 2) * share * open, bottom: 0 };
@@ -28,5 +29,6 @@ export function coverOf(card: HTMLElement): Cover {
 
 /** While it folds it is narrower, but what it takes from the map is what it had. */
 function widthOpen(card: HTMLElement): number {
-  return Math.min(384, innerWidth * 0.34, Math.max(card.offsetWidth, 384));
+  const usual = 384 * proportion();
+  return Math.min(usual, innerWidth * 0.34, Math.max(card.offsetWidth, usual));
 }

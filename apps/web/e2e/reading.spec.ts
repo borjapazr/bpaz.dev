@@ -63,3 +63,133 @@ test('what happens with the data is one step from anywhere she can be asked (SEC
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacidad');
   expect(await context.cookies()).toEqual([]);
 });
+
+test('every source is said next to its number, and whole (WEB-10)', async ({ page, isMobile }) => {
+  await page.goto('/es/writing/abliterated-models');
+  const numbers = page.locator('a[data-footnote-ref]');
+  const card = page.getByRole('tooltip');
+  const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
+  const total = await numbers.count();
+  expect(total).toBeGreaterThan(15);
+  for (let index = 0; index < total; index++) {
+    const number = numbers.nth(index);
+    /* oxlint-disable no-await-in-loop -- one after another, as they are read */
+    await number.evaluate((element) => {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    await (isMobile ? number.tap() : number.hover());
+    await expect(number).toHaveAttribute('data-open');
+    await expect(card).toBeVisible();
+    const [about, said] = await Promise.all([number.boundingBox(), card.boundingBox()]);
+    if (!about || !said) throw new Error('Nothing is seen');
+    const middle = about.x + about.width / 2;
+    expect(said.x).toBeGreaterThanOrEqual(0);
+    expect(said.x + said.width).toBeLessThanOrEqual(width);
+    expect(said.y).toBeGreaterThanOrEqual(0);
+    expect(said.y + said.height).toBeLessThanOrEqual(height);
+    // Next to it, and not over it
+    expect(middle).toBeGreaterThan(said.x);
+    expect(middle).toBeLessThan(said.x + said.width);
+    const apart =
+      said.y > about.y ? said.y - (about.y + about.height) : about.y - said.y - said.height;
+    expect(apart).toBeGreaterThan(0);
+    expect(apart).toBeLessThan(20);
+    /* oxlint-enable no-await-in-loop */
+  }
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+});
+
+test('all the titles are underlined in the same way, from end to end (WEB-23)', async ({
+  page,
+}) => {
+  for (const address of [
+    '/es/about',
+    '/es/making',
+    '/es/connect',
+    '/es/writing/abliterated-models',
+  ]) {
+    // eslint-disable-next-line no-await-in-loop
+    await page.goto(address);
+    // eslint-disable-next-line no-await-in-loop
+    const lines = await page.locator('[data-sheet] h2:visible').evaluateAll((titles) =>
+      titles.map((title) => {
+        const { backgroundSize, animationName, fontFamily } = getComputedStyle(title);
+        return [backgroundSize, animationName, fontFamily].join(' · ');
+      }),
+    );
+    expect(lines.length).toBeGreaterThan(3);
+    expect(new Set(lines).size).toBe(1);
+    expect(lines[0]).toMatch(/^100% 12px · none/);
+  }
+});
+
+/** What grows with the screen has decimals, and a browser draws them where it can. */
+const same = (one: number, other: number): boolean => Math.abs(one - other) < 1.1;
+
+test('a page begins where the name does and ends where the languages do, with its text in the middle (WEB-23)', async ({
+  page,
+}, { project }) => {
+  test.skip(
+    project.name !== 'computer',
+    'It is the same everywhere, and here there are all the widths',
+  );
+  /** Where it begins and ends, without the paper that it brings at each side. */
+  const edges = async (what: string) =>
+    page
+      .locator(what)
+      .first()
+      .evaluate((element) => {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const air = element.matches('[data-brand]')
+          ? parseFloat(getComputedStyle(element).paddingInlineStart)
+          : 0;
+        return { left: left + air, right: right - air, top, bottom };
+      });
+  for (const width of [1100, 1280, 1470, 1728, 1920, 2560, 3440]) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.setViewportSize({ width, height: Math.max(800, Math.round(width * 0.5)) });
+    for (const address of ['/es/writing/how-this-site-was-made', '/es/about', '/es/privacy']) {
+      await page.goto(address);
+      const [name, languages, sheet, text, list] = await Promise.all([
+        edges('a[data-brand]'),
+        edges('[data-settings]'),
+        edges('[data-sheet]'),
+        edges('[data-sheet] > :nth-child(2)'),
+        edges('nav[data-parts]'),
+      ]);
+      // One distance between boxes, on any screen: over the languages, under them, and from the sheet to its list
+      const gutter = languages.top;
+      const rules = {
+        'the sheet begins where the name does': same(sheet.left, name.left),
+        'the list ends where the languages do': same(list.right, languages.right),
+        'the list begins as high as the sheet': same(list.top, sheet.top),
+        'there is as much under the languages as over them': same(
+          sheet.top - languages.bottom,
+          gutter,
+        ),
+        'and between the sheet and its list': same(list.left - sheet.right, gutter),
+        'the text is in the middle of the sheet': same(
+          text.left - sheet.left,
+          sheet.right - text.right,
+        ),
+        'the page is in the middle of the screen': same(sheet.left, width - list.right),
+        'and does not leave a big screen empty': list.right - sheet.left > width * 0.55,
+      };
+      const broken = Object.entries(rules).flatMap(([rule, isKept]) => (isKept ? [] : [rule]));
+      expect(broken, `${address} at ${width}`).toEqual([]);
+    }
+    /* oxlint-enable no-await-in-loop */
+  }
+});
+
+test('in the list of articles the drawing waits for somebody to point at one, and does not choose for them (WEB-09)', async ({
+  page,
+}) => {
+  await page.goto('/es/writing');
+  // What each value does is in blueprint/page.ts: with `read` it went to a buoy that nobody had asked for
+  await expect(page.locator('ul[data-spots="point"] > li[data-spot^="buoy-"]')).not.toHaveCount(0);
+  await expect(page.locator('[data-spots="read"]')).toHaveCount(0);
+  await page.goto('/es/about');
+  await expect(page.locator('[data-spots="read"]')).toHaveCount(1);
+});

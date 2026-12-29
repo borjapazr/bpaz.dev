@@ -13,13 +13,12 @@ import {
   ShaderMaterial,
 } from 'three';
 
-import type { Point3 } from '../../domain/camera.ts';
 import {
   eightyEight,
   flameAt,
   flamePlace,
   flames,
-  parkedTractor,
+  scoreTakes,
   tractorAt,
   tractorTakes,
 } from '../../domain/life/tractor.ts';
@@ -33,7 +32,12 @@ const size = 0.92;
 /** For so long after its trip, it has something else to say. */
 const remembers = 60;
 
+/** How long it waits for its music, in milliseconds. */
+const patience = 2500;
+
 export interface Tractor extends Moving {
+  /** Seconds since it set off, or null if it is parked. */
+  readonly since: number | null;
   readonly toys: readonly Toy[];
 }
 
@@ -42,7 +46,8 @@ interface Options {
   /** Whether there is nobody on the straight. */
   readonly isRoadFree: () => boolean;
   readonly onTouch: (saying: number) => void;
-  readonly onSound: (at: Point3) => void;
+  /** Its music has to be here before it moves. Done when it is, or when there is no reason to wait. */
+  readonly getReady: () => Promise<unknown>;
 }
 
 /** Fire on the asphalt: tongues that look at whoever looks at them. */
@@ -120,7 +125,7 @@ function createCharge() {
 /** A tractor by the square of Frades. Touch it and it goes: at eighty-eight it is not there any more. */
 export function createTractor(
   file: Group,
-  { isStill, isRoadFree, onTouch, onSound }: Options,
+  { isStill, isRoadFree, onTouch, getReady }: Options,
 ): Tractor {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
@@ -146,6 +151,7 @@ export function createTractor(
 
   let since = Infinity;
   let isWaiting = false;
+  let isReady = false;
 
   function show(seconds: number): void {
     const { x, y, z, turn, metres, shake, charge: power, isHere } = tractorAt(since);
@@ -174,6 +180,9 @@ export function createTractor(
   show(0);
 
   return {
+    get since() {
+      return since < scoreTakes ? since : null;
+    },
     objects: [body, shade, fire.mesh, charge.mesh],
     toys: [
       roundToy(
@@ -184,6 +193,12 @@ export function createTractor(
           onTouch(isBack ? 1 : 0);
           if (isStill || since < tractorTakes || isWaiting) return;
           isWaiting = true;
+          isReady = false;
+          void (async () => {
+            // A slow network does not leave anybody looking at a tractor
+            await Promise.race([getReady(), new Promise((go) => setTimeout(go, patience))]);
+            isReady = true;
+          })();
         },
       ),
     ],
@@ -191,10 +206,9 @@ export function createTractor(
       // It takes the light of the map
     },
     move(elapsed, seconds) {
-      if (isWaiting && isRoadFree()) {
+      if (isWaiting && isReady && isRoadFree()) {
         isWaiting = false;
         since = 0;
-        onSound(parkedTractor);
       }
       if (since > tractorTakes + remembers) return;
       since += elapsed;

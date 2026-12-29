@@ -5,12 +5,13 @@ export {
   type Topic,
   topics,
 } from './articles/article.ts';
-export { findArticle, type LibraryOptions, listArticles } from './articles/library.ts';
+export { findArticle, type LibraryOptions, listArticles, readArticle } from './articles/library.ts';
 export { topicsOf } from './articles/topics.ts';
 export { feedOf } from './feed/feed-of.ts';
 export * from './festivals/index.ts';
 export * from './making/index.ts';
 export { indexForAgents, markdownOf } from './markdown/markdown-of.ts';
+export * from './pages/index.ts';
 export * from './parchment/index.ts';
 export * from './places/index.ts';
 export * from './privacy/index.ts';

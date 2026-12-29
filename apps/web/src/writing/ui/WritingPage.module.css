@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   gap: 4px 6px;
   /* The words go in line with the text, and what is pressed is wider */
-  margin: 0 -12px 14px;
+  margin: 0 -12px var(--s4);
   padding: 0;
   border: 0;
 }
@@ -21,11 +21,11 @@
   padding: 0 12px;
   color: var(--text-soft);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--t3);
   font-weight: 650;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r3);
   cursor: pointer;
 }
 
@@ -37,6 +37,6 @@
 .topics button[aria-pressed='true'] {
   color: var(--ink);
   font-weight: 800;
-  text-decoration: underline 3px var(--sun);
-  text-underline-offset: 6px;
+  text-decoration: underline var(--chosen-line) var(--sun);
+  text-underline-offset: var(--chosen-gap);
 }

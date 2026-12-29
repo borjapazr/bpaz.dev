@@ -19,11 +19,16 @@ export function TopBar() {
     <header className={styles['bar']} data-over={isWorld ? 'world' : 'paper'}>
       {/* The front page already says it, and very big */}
       {isHome ? null : (
-        <Link {...wayTo(sectionFrom(here, 'home'), locale)} className={styles['name']}>
+        <Link
+          {...wayTo(sectionFrom(here, 'home'), locale)}
+          className={styles['name']}
+          translate="no"
+          data-brand
+        >
           Borja Paz
         </Link>
       )}
-      <div className={styles['tools']}>
+      <div className={styles['tools']} data-settings>
         <LanguageMenu />
         <ThemeButton />
         {isWorld ? <SoundButton /> : null}

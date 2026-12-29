@@ -10,6 +10,7 @@ import {
 import { type LibraryOptions, listArticles } from '../articles/library.ts';
 import { festivalTexts } from '../festivals/index.ts';
 import { makingIds, makingTexts } from '../making/index.ts';
+import { connectPages } from '../pages/index.ts';
 import { noteIds, parchmentTexts } from '../parchment/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyIds, privacyTexts } from '../privacy/index.ts';
@@ -138,10 +139,19 @@ function privacyEntries(locale: Locale): Entry[] {
   return privacyIds.map((id) => ({
     id: `privacy:${id}`,
     title: sections[id].title,
-    text: sections[id].text,
+    text: sections[id].text.join(' '),
     href: `/${locale}/privacy`,
   }));
 }
+
+/** The parts have no name of their own, so they are called by their place, which is the same in the three languages. */
+const connectEntries = (locale: Locale): Entry[] =>
+  connectPages[locale].sections.map(({ title, text }, index) => ({
+    id: `connect:${index + 1}`,
+    title,
+    text,
+    href: `/${locale}/connect`,
+  }));
 
 const withOtherWords = (entry: Entry, locale: Locale): Findable => ({
   ...entry,
@@ -155,6 +165,7 @@ export function libraryFor(locale: Locale, options: LibraryOptions): Findable[] 
     ...placeIds.map((id) => placeEntry(locale, id)),
     ...aboutEntries(locale),
     ...makingEntries(locale),
+    ...connectEntries(locale),
     ...privacyEntries(locale),
     ...festivalEntries(locale),
     guideEntry(locale),

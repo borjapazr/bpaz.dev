@@ -15,6 +15,12 @@ bpaz.dev {
 		-Server
 	}
 
+	# A question is short. Nobody has to send a book
+	@jen path /api/*
+	request_body @jen {
+		max_size 64KB
+	}
+
 	reverse_proxy app:3000 {
 		# Always written here, so nobody can send their own and skip the limits of Jen
 		header_up X-Visitor-Address {client_ip}

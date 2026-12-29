@@ -6,6 +6,7 @@ import type { HeightMap } from '../domain/height-map.ts';
 import type { Plan } from '../domain/life/brothers.ts';
 import type { NightGuestId } from '../domain/life/night.ts';
 import type { CreatureId } from '../domain/life/sea-creatures.ts';
+import type { Score } from '../domain/soundscape.ts';
 import type { Borja } from './borja.ts';
 import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
@@ -19,7 +20,7 @@ import type { Moving } from './life/moving.ts';
 import { createNight, type Night } from './life/night.ts';
 import { createRockingStone } from './life/rocking-stone.ts';
 import { createSeaCreatures, type SeaCreatures } from './life/sea-creatures.ts';
-import { createTractor } from './life/tractor.ts';
+import { createTractor, type Tractor } from './life/tractor.ts';
 import type { Walker } from './life/traffic.ts';
 import { createTwoMagpies, type TwoMagpies } from './life/two-magpies.ts';
 import { createWinks, isWink } from './life/winks.ts';
@@ -57,6 +58,8 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
   /** Mauro, who is not always there. */
   bringBrothers(isStill: boolean): Promise<Moving>;
+  /** The music of what is happening, if the camera does not follow it. */
+  readonly score: Score | null;
   /** The swords are out: there is something else to hear. */
   readonly areFencing: boolean;
   /** What they do from now on, for whoever makes a film. */
@@ -105,6 +108,7 @@ export function createSecrets({
   let creatures: SeaCreatures | null = null;
   let night: Night | null = null;
   let brothers: Brothers | null = null;
+  let tractor: Tractor | null = null;
   let winks: ReturnType<typeof createWinks> | null = null;
   let called: SecretId | null = null;
   /** The ones that are still on their way will know when they arrive. */
@@ -116,6 +120,10 @@ export function createSecrets({
   }
   return {
     find: (from, way) => toys.find(from, way),
+    get score(): Score | null {
+      const since = tractor?.since ?? null;
+      return since === null ? null : { id: 'eightyeight', since };
+    },
     addToys(more) {
       toys.add(...more);
     },
@@ -165,7 +173,7 @@ export function createSecrets({
           onSecret('bikes', saying);
         },
         onSound: (what, at) => hearing()?.once(what, at, what === 'takeOff' ? 0.8 : 1),
-        onBegin: () => hearing()?.prepare('saucer', 'beam'),
+        onBegin: () => void hearing()?.prepare('saucer', 'beam'),
         onFilm,
       });
       magpies = createTwoMagpies(file, {
@@ -178,17 +186,18 @@ export function createSecrets({
         onSound: (what, at) => hearing()?.once(what, at, 0.6),
         onFilm,
       });
+      tractor = createTractor(file, {
+        isStill,
+        isRoadFree,
+        onTouch(saying) {
+          onSecret('tractor', saying);
+        },
+        getReady: async () => hearing()?.prepare('eightyeight'),
+      });
       const all = [
         magpies,
         bikes,
-        createTractor(file, {
-          isStill,
-          isRoadFree,
-          onTouch(saying) {
-            onSecret('tractor', saying);
-          },
-          onSound: (at) => hearing()?.once('tractor', at, 0.7),
-        }),
+        tractor,
         createRockingStone(file, {
           isStill,
           heightAt: (x, z) => ground.smoothAt(x, z),
@@ -242,7 +251,7 @@ export function createSecrets({
         onTouch: onSecret,
         onArrival,
         onSound: (what, at, strength) => hearing()?.once(what, at, strength),
-        onBegin: (...sounds) => hearing()?.prepare(...sounds),
+        onBegin: (...sounds) => void hearing()?.prepare(...sounds),
         onDust(at, strength) {
           dust.raise(at, strength);
         },
@@ -265,7 +274,7 @@ export function createSecrets({
         heightAt: (x, z) => ground.smoothAt(x, z),
         onFound: onSecret,
         onSound: (what, at) => hearing()?.once(what, at, 0.9),
-        onBegin: () => hearing()?.prepare('saucer', 'beam'),
+        onBegin: () => void hearing()?.prepare('saucer', 'beam'),
       });
       toys.add(...night.toys);
       tellThem();

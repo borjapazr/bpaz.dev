@@ -4,6 +4,7 @@
   "private": true,
   "description": "Articles, places and texts in Spanish, Galician and English",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },

@@ -1,17 +1,17 @@
 .bar {
   position: fixed;
-  inset: auto 0 18px;
+  inset: auto 0 max(18px, env(safe-area-inset-bottom));
   z-index: 10;
   display: flex;
   gap: 10px;
   align-items: center;
-  width: min(1080px, 100% - 36px);
+  width: min(1080px, 100% - 36px - 2 * var(--notch));
   height: 64px;
   margin-inline: auto;
   padding-inline: 8px 9px;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--r4);
   transition:
     transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1),
     visibility 0.6s;
@@ -42,7 +42,7 @@
   height: 46px;
   padding-inline: 13px;
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--t3);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -58,7 +58,7 @@
 
 .page,
 .jen {
-  border-radius: 10px;
+  border-radius: var(--r4);
 }
 
 .jen {
@@ -100,7 +100,7 @@
   font-weight: 600;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--r4);
   animation: hop 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
 }
 
@@ -187,7 +187,7 @@
     width: calc(100% - 20px);
     height: 68px;
     padding-inline: 4px;
-    border-radius: 14px;
+    border-radius: var(--r4);
   }
 
   .field,
@@ -246,8 +246,8 @@
   }
 
   .jen:focus-visible > span {
-    text-decoration: underline 2px;
-    text-underline-offset: 3px;
+    text-decoration: underline var(--link-line);
+    text-underline-offset: var(--link-gap);
   }
 
   /* She stands on the line of the words, and her head goes over the bar */

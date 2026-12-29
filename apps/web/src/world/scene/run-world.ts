@@ -24,6 +24,7 @@ import {
   WebGLRenderer,
 } from 'three';
 
+import { proportion } from '../../shared/stage/proportion.ts';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import {
   cameraPosition,
@@ -156,6 +157,8 @@ export interface World {
   listen(isOn: boolean): void;
   /** Fireworks for a few seconds, over whatever the visitor is looking at. */
   celebrate(): void;
+  /** What a secret sounds like when it is found. */
+  sing(secret: SecretId): void;
   stop(): void;
 }
 
@@ -187,6 +190,7 @@ const noWorld: World = {
   cover: nothing,
   listen: nothing,
   celebrate: nothing,
+  sing: nothing,
   stop: nothing,
 };
 
@@ -450,7 +454,7 @@ export function runWorld({
       bottom: canvas.clientHeight - covered.bottom,
       controls: isTall()
         ? { left: canvas.clientWidth - 160, right: canvas.clientWidth, bottom: 150 }
-        : { left: 0, right: 230, bottom: 280 },
+        : { left: 0, right: 230 * bigger, bottom: 280 * bigger },
     }),
     onPlate,
   });
@@ -530,7 +534,10 @@ export function runWorld({
     changed = true;
   }
 
+  /** How much bigger than on a laptop the instruments are: with the screen. */
+  let bigger = 1;
   function resize(): void {
+    bigger = proportion();
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
     renderer.setPixelRatio(pace.sharpness);
@@ -887,7 +894,7 @@ export function runWorld({
           calm || workAt(hours.hour, mood.rain) !== 'welds' ? 0 : arcIn(performance.now() / 1000),
         duel: secrets.areFencing,
       },
-      score: cinema.score,
+      score: cinema.score ?? secrets.score,
     };
   }
 
@@ -991,6 +998,9 @@ export function runWorld({
       if (view.distance < 60 || view.elevation > 0.4) {
         helm.flyTo({ ...view, distance: Math.max(74, view.distance), elevation: 0.16 });
       }
+    },
+    sing(secret) {
+      hearing?.sing(secret);
     },
     listen(isOn) {
       if (isOn) hearing ??= startHearing(here);

@@ -12,6 +12,14 @@ export const sheets = {
 } as const;
 export type SheetName = keyof typeof sheets;
 
+/**
+ * What is at the left of the first one: open sea, with who works on it. Only a big screen has room for it, so it has no
+ * coloured picture and nobody sends the light there. It is made by `tools/world/src/draw-sea.ts`.
+ */
+export const openSea = { from: -1400, to: 420 } as const;
+/** With less than this at each side of the page, nobody would see it. In pixels. */
+export const roomForTheSea = 120;
+
 export interface Point {
   readonly x: number;
   readonly y: number;

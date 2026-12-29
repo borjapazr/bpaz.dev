@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { Draft } from '../domain/draft.ts';
 import { createAnswerQuestion, gather, wholeAnswer } from './answer-question.ts';
-import type { Allowance, Library, Writer, WriterStep } from './ports.ts';
+import type { Allowance, Place, Library, Writer, WriterStep } from './ports.ts';
 
 const request: AskRequest = { question: 'Vigo', locale: 'es' };
 const source = (id: string) => ({ id, title: id, text: 'Universidade de Vigo', href: `/${id}` });
@@ -35,20 +35,23 @@ const writes = (...steps: WriterStep[]): Writer => ({
 });
 
 function setUp(writer: Writer | null, allowed = true) {
-  const allowance = { canAsk: () => allowed, record: vi.fn<Allowance['record']>() };
+  const place = { settle: vi.fn<Place['settle']>(), leave: vi.fn<Place['leave']>() };
+  const allowance = { reserve: vi.fn<Allowance['reserve']>(() => (allowed ? place : null)) };
   const onFailure = vi.fn<(error: unknown) => void>();
   const answerQuestion = createAnswerQuestion({ library, allowance, writer, onFailure });
-  return { answerQuestion, allowance, onFailure };
+  return { answerQuestion, allowance, place, onFailure };
 }
 
 describe('answering a question', () => {
   it('uses the model and writes down what it cost', async () => {
-    const { answerQuestion, allowance } = setUp(writes({ type: 'written', draft, usage }));
+    const { answerQuestion, allowance, place } = setUp(writes({ type: 'written', draft, usage }));
     await expect(wholeAnswer(answerQuestion(request, 'v'))).resolves.toMatchObject({
       source: 'model',
       text: draft.text,
     });
-    expect(allowance.record).toHaveBeenCalledWith('v', usage);
+    expect(allowance.reserve).toHaveBeenCalledWith('v');
+    expect(place.settle).toHaveBeenCalledWith(usage);
+    expect(place.leave).toHaveBeenCalledOnce();
   });
 
   it('says the words as they come, once it is known what they stand on', async () => {
@@ -90,6 +93,25 @@ describe('answering a question', () => {
     expect(answer.text).not.toContain('1999');
   });
 
+  it('gives its place back when the model fails, and when whoever asked goes away (SEC-06)', async () => {
+    const broken = setUp({
+      // eslint-disable-next-line require-yield
+      async *write() {
+        throw new Error('no');
+      },
+    });
+    await wholeAnswer(broken.answerQuestion(request, 'v'));
+    expect(broken.place.leave).toHaveBeenCalledOnce();
+    expect(broken.place.settle).not.toHaveBeenCalled();
+
+    const left = setUp(
+      writes({ type: 'looking-for', words: 'a' }, { type: 'written', draft, usage }),
+    );
+    for await (const step of left.answerQuestion(request, 'v'))
+      if (step.type === 'looking-for') break;
+    expect(left.place.leave).toHaveBeenCalledOnce();
+  });
+
   it('turns an errand down without calling the model, and without spending (AST-17)', async () => {
     const write = vi.fn<Writer['write']>();
     const { answerQuestion, allowance } = setUp({ write });
@@ -98,7 +120,7 @@ describe('answering a question', () => {
     expect(answer).toMatchObject({ source: 'search', citations: [] });
     expect(answer.next).toHaveLength(2);
     expect(write).not.toHaveBeenCalled();
-    expect(allowance.record).not.toHaveBeenCalled();
+    expect(allowance.reserve).not.toHaveBeenCalled();
   });
 
   it('says nothing of what the model writes about something else (AST-17)', async () => {

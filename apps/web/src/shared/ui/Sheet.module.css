@@ -1,24 +1,18 @@
 .sheet {
-  --edge: clamp(20px, 4.2vw, 54px);
   position: relative;
   box-sizing: border-box;
-  max-width: 704px;
+  max-width: var(--sheet);
   margin-block-start: var(--top-space);
-  padding: 0 var(--edge) 48px;
+  padding: 0 var(--edge) clamp(var(--s6), 5vw, var(--s8));
   overflow: hidden;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 5px;
-}
-
-.sheet[data-wide='true'] {
-  --edge: clamp(20px, 5.4vw, 92px);
-  max-width: 1040px;
+  border-radius: var(--r2);
 }
 
 .border {
   height: 26px;
-  margin: 0 calc(-1 * var(--edge)) 40px;
+  margin: 0 calc(-1 * var(--edge)) var(--s7);
   color: var(--ink);
   background: currentColor;
   border-block-end: 2px solid var(--ink);
@@ -26,11 +20,17 @@
 }
 
 @media (width <= 760px) {
-  .sheet {
-    margin-block-start: var(--top-space);
-  }
-
   .border {
-    margin-block-end: 26px;
+    margin-block-end: var(--s6);
   }
+}
+
+/* Each part of a page is underlined by hand, as wide as it is. All of them are, wherever they are */
+.sheet h2 {
+  /* One stroke of a felt pen, as thick from end to end and never quite straight */
+  --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23ffcd2e' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M3 7.500C28 4.500 52 4 78 5.500S128 8.500 152 6.500S184 4 197 5.500'/%3E%3C/svg%3E");
+
+  width: fit-content;
+  padding-block-end: 0.34em;
+  background: var(--pen) 0 100% / 100% 12px no-repeat;
 }

@@ -7,7 +7,7 @@
   height: 62px;
   padding: 0 30px 0 34px;
   color: #fff !important;
-  font-size: 19px;
+  font-size: var(--t5);
   font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
@@ -18,7 +18,7 @@
   gap: 0;
   height: 46px;
   padding: 0 18px;
-  font-size: 15px;
+  font-size: var(--t2);
 }
 
 .brush[data-size='small'] .arrow {
@@ -73,6 +73,7 @@
 .edge path + path {
   stroke: var(--sun);
   stroke-width: 1.6px;
+  /* In the units of the drawing */
   transform: translate(1px, 2.2px) scale(0.985, 0.97);
   transform-origin: 50% 50%;
 }

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { contentLibrary } from '../answer-question/adapters/content-library.ts';
 import type { AnswerQuestion, Progress } from '../answer-question/application/answer-question.ts';
+import { createPace } from '../limit-usage/domain/pace.ts';
 import { createApp } from './app.ts';
 import { createMcpDoor } from './mcp.ts';
 
@@ -12,6 +13,8 @@ const answer: Answer = {
   source: 'model',
 };
 
+const pace = () => createPace({ perVisitor: 5, everybody: 100 }, () => 0);
+
 function setUp(...before: Progress[]) {
   const asked = vi.fn<(request: AskRequest, visitor: string) => void>();
   const answerQuestion: AnswerQuestion = async function* answerQuestion(request, visitor) {
@@ -20,7 +23,7 @@ function setUp(...before: Progress[]) {
     yield { type: 'answer', answer };
   };
   const mcp = createMcpDoor({ library: contentLibrary, answerQuestion });
-  const app = createApp({ answerQuestion, mcp, model: null });
+  const app = createApp({ answerQuestion, mcp, pace: pace(), model: null });
   const post = (path: string, body: unknown, headers = {}) =>
     app.request(path, {
       method: 'POST',
@@ -33,6 +36,36 @@ function setUp(...before: Progress[]) {
     });
   return { asked, app, post };
 }
+
+describe('how often one may call, whichever the door is (SEC-06)', () => {
+  const doors = [
+    ['/api/ask', { question: '¿Quién eres?', locale: 'es' }],
+    ['/api/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }],
+    ['/api/a2a', { jsonrpc: '2.0', id: 1, method: 'message/send', params: {} }],
+    ['/api/agent', {}],
+  ] as const;
+
+  it.each(doors)('%s: says when to come back', async (path, body) => {
+    const { app, post } = setUp();
+    const from = (address: string) => post(path, body, { 'x-visitor-address': address });
+    const calls = await Promise.all(Array.from({ length: 6 }, async () => from('203.0.113.7')));
+    expect(calls.map(({ status }) => status === 429)).toEqual([...Array(5).fill(false), true]);
+    expect(calls[5]?.headers.get('retry-after')).toBe('60');
+    expect((await from('203.0.113.8')).status).not.toBe(429);
+    // Whoever looks after the server can always ask if it is well
+    expect((await app.request('/api/health')).status).toBe(200);
+  });
+
+  it('counts all the doors together', async () => {
+    const { post } = setUp();
+    const headers = { 'x-visitor-address': '2001:db8:1:2::1' };
+    await Promise.all(doors.map(async ([path, body]) => post(path, body, headers)));
+    await post('/api/ask', {}, headers);
+    // Another address of the same house
+    const last = await post('/api/ask', {}, { 'x-visitor-address': '2001:db8:1:2::ffff' });
+    expect(last.status).toBe(429);
+  });
+});
 
 describe('one question, one answer', () => {
   it('passes the question and who asks', async () => {

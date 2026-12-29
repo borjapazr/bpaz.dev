@@ -1,6 +1,29 @@
 @import url('@fontsource-variable/bricolage-grotesque/wght.css');
 @import url('@fontsource-variable/piazzolla/wght.css');
 
+/*
+ * While the letters are on their way there are others, with the size of the ones to come: nothing moves when they
+ * arrive. The numbers are what both take for the same text, measured in the browser.
+ */
+@font-face {
+  font-family: 'Bricolage meanwhile';
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 104.3%;
+  ascent-override: 89.2%;
+  descent-override: 25.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Piazzolla meanwhile';
+  font-weight: 900;
+  src: local('Georgia Bold'), local('Georgia');
+  size-adjust: 87.9%;
+  ascent-override: 126.3%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
 
@@ -13,12 +36,61 @@
   --sun: #ffcd2e;
   /* What is written over it, by day and by night */
   --on-sun: #0e2256;
-  --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --display: 'Piazzolla Variable', 'Bricolage Grotesque Variable', serif;
+  /* A line in ink leads somewhere. A line in yellow says which one is chosen */
+  --link-line: 2px;
+  --link-gap: 4px;
+  --chosen-line: 3px;
+  --chosen-gap: 5px;
+  --body: 'Bricolage Grotesque Variable', 'Bricolage meanwhile', system-ui, sans-serif;
+  --display: 'Piazzolla Variable', 'Piazzolla meanwhile', serif;
+  /* Letters: a label, what goes with something, a list, a text, the title of something in a list, a name, a part of a page */
+  --t1: 14px;
+  --t2: 15px;
+  --t3: 16px;
+  --t4: 17px;
+  --t5: 20px;
+  --t6: 24px;
+  --t7: 28px;
+  /* Corners: a mark, a piece of paper, something to press, a panel */
+  --r1: 4px;
+  --r2: 6px;
+  --r3: 8px;
+  --r4: 12px;
+  /* Every space of the site is one of these. The whole system is in docs/design/system.md */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  /* A line of about 68 letters, what the paper leaves at each side of it, and both together */
+  --measure: 44rem;
+  --edge: clamp(20px, 7.2vw, 112px);
+  --sheet: calc(var(--measure) + 2 * var(--edge) + 4px);
+  /*
+   * The whole page, with its top and its foot: a sheet, what is between it and its list, and the list. On a big screen it
+   * stays together in the middle, as wide as on a laptop, and what is left at both sides is for the drawing.
+   */
+  --page: calc(var(--measure) + 228px + var(--s5) + 332px);
+  /* What the notch of a phone lying down takes from each side, for what is stuck to it. Nothing on any other screen */
+  --notch-start: max(0px, env(safe-area-inset-left, 0px) - 8px);
+  --notch-end: max(0px, env(safe-area-inset-right, 0px) - 8px);
+  --notch: max(var(--notch-start), var(--notch-end));
+  --side: max(clamp(20px, 5vw, 76px), 16px + var(--notch), (100% - var(--page)) / 2);
   /* What the bar takes from the bottom of the screen */
-  --bar-room: 82px;
-  --top-space: 68px;
+  --bar-room: calc(64px + max(18px, env(safe-area-inset-bottom, 0px)));
+  /* What is between two boxes, in every direction: over the languages, under them, and from the sheet to its list */
+  --gutter: var(--s5);
+  --top-space: calc(44px + 2 * var(--gutter));
   --card-height: 48svh;
+}
+
+@media (width <= 760px) {
+  :root {
+    --edge: 20px;
+  }
 }
 
 :root[data-theme='dark'] {
@@ -39,7 +111,17 @@
 }
 
 html {
+  /*
+   * The size that all the others are a part of. As on a laptop up to 1470 pixels, and from there on it grows with the
+   * screen, more slowly than it: what is far is seen from farther away. A screen that is wide but not high does not get
+   * letters that leave three lines on it.
+   */
+  font-size: max(16px, min(5.5px + 0.714vw, 5.5px + 1.31vh));
   background: var(--paper);
+  /* What has the focus is never under the bar */
+  scroll-padding-block-end: calc(var(--bar-room) + var(--s5));
+  /* A finger leaves light, and not the grey of each phone */
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--sun) 35%, transparent);
   scrollbar-color: var(--ink) transparent;
   scrollbar-width: thin;
 }
@@ -47,7 +129,7 @@ html {
 body {
   margin: 0;
   color: var(--text);
-  font: 17px/1.55 var(--body);
+  font: var(--t4)/1.55 var(--body);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -61,7 +143,7 @@ main {
   position: relative;
   z-index: 1;
   min-height: 100svh;
-  padding: 0 clamp(20px, 5vw, 76px) calc(var(--bar-room) + 48px);
+  padding: 0 var(--side) calc(var(--bar-room) + 48px);
   /* The paper behind each text goes a little over the edge */
   overflow-x: clip;
   outline: none;
@@ -150,8 +232,13 @@ p {
 
 a {
   color: var(--ink);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-decoration-thickness: var(--link-line);
+  text-underline-offset: var(--link-gap);
+}
+
+/* Pressing twice is pressing twice, and does not make the page bigger. Two fingers still do */
+:is(a, button, summary, label, input) {
+  touch-action: manipulation;
 }
 
 button {
@@ -175,7 +262,7 @@ button {
 
 .note {
   color: var(--text-soft);
-  font-size: 15px;
+  font-size: var(--t2);
 }
 
 .emblem {
@@ -186,6 +273,20 @@ button {
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/*
+ * The title of something in a list that leads somewhere. Its line comes out when the whole of it is pointed at. Nothing
+ * moves and nothing brings paper of its own, so nothing can go out of its place.
+ */
+.pointed {
+  text-decoration: underline var(--link-line) transparent;
+  text-underline-offset: var(--link-gap);
+  transition: text-decoration-color 0.25s;
+}
+
+a:is(:hover, :focus-visible) > .pointed {
+  text-decoration-color: currentColor;
 }
 
 .visually-hidden {
@@ -204,7 +305,7 @@ button {
   padding: 10px 16px;
   color: var(--paper);
   background: var(--ink);
-  border-radius: 4px;
+  border-radius: var(--r1);
   transform: translateY(-200%);
 }
 
@@ -214,8 +315,8 @@ button {
 
 @media (width <= 760px) {
   :root {
-    --bar-room: 78px;
-    --top-space: 56px;
+    --bar-room: calc(68px + max(10px, env(safe-area-inset-bottom, 0px)));
+    --gutter: var(--s3);
   }
 }
 

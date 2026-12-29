@@ -71,7 +71,7 @@
 
 .skip {
   position: absolute;
-  inset: auto 24px max(24px, env(safe-area-inset-bottom)) auto;
+  inset: auto calc(24px + var(--notch-end)) max(24px, env(safe-area-inset-bottom)) auto;
   padding: 9px 18px 10px;
   color: var(--ink);
   font-weight: 700;

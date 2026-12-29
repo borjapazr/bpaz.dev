@@ -16,7 +16,7 @@ This is how it was made, with the tools, the sums and the failures. :light[The f
 
 ## Two websites in one
 
-The decision that put everything in order came with the sixth sketch: there are :brush[two websites] here. One is ordinary, opens at once and can be read even without JavaScript. The other is the map, and it is only downloaded if you go in. While you read this, not one triangle of Galicia has reached your device, and an automatic test makes sure of it.
+The decision that put everything in order came with the sixth sketch: there are two websites here. One is ordinary, opens at once and can be read even without JavaScript. The other is the map, and it is only downloaded if you go in. While you read this, not one triangle of Galicia has reached your device, and an automatic test makes sure of it.
 
 Inside the map there is an older rule: the land says who I am, and the sea is what I write. Each buoy that floats by the lighthouse is an article. This one has its own.
 
@@ -24,7 +24,7 @@ Inside the map there is an older rule: the land says who I am, and the sea is wh
 
 Before the first real line there were nineteen trial versions, made fast and meant for the bin. I said what I wanted, often out loud. **[Claude](https://claude.com/product/overview)** turned it into a page that could be opened and touched. I looked at it and said what was wrong.
 
-That left :circle[188] comments, each one with its number. Many of them are requirements of the project today.
+That left 188 comments, each one with its number. Many of them are requirements of the project today.
 
 Three habits stayed from those days:
 
@@ -36,7 +36,7 @@ Three habits stayed from those days:
 
 The code is written by an agent, **[Claude Code](https://code.claude.com/docs/en/overview)**, and a good part of the texts are born there too and corrected afterwards. The idea, the decisions and the fussiness are mine. It would be odd to tell how this was made and leave that out.
 
-Working like this moves the effort somewhere else. Writing code is almost free. :light[What costs is knowing what you want], explaining it without leaving gaps and checking that you got what you asked for. It is a lot like leading a team, except that this colleague starts every morning with no memory at all.
+Working like this moves the effort somewhere else. Writing code is almost free. What costs is :light[knowing what you want], explaining it without leaving gaps and checking that you got what you asked for. It is a lot like leading a team, except that this colleague starts every morning with no memory at all.
 
 That is why the repository is full of things that are not code:
 
@@ -76,7 +76,7 @@ docs/           product, design, architecture and lessons
 
 Folders are named after what a visitor can do: `home`, `writing`, `world`, `assistant`. Everything about one thing lives together, and none of them may import another. If somebody jumps the fence, the check fails and that is the end of the argument.
 
-One idea holds up the rest: :light[each action is defined only once]. Going to a place, opening an article or turning the map to night is the same piece for a button, for an address, for the assistant and for whatever agent you have in your browser.
+One idea holds up the rest: each action is defined :light[only once]. Going to a place, opening an article or turning the map to night is the same piece for a button, for an address, for the assistant and for whatever agent you have in your browser.
 
 | For what                 | With what                                                                                                                                                                                                                                 |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -103,7 +103,7 @@ The coast, the rivers, the hills and the roads come from [OpenStreetMap](https:/
 
 Nobody has modelled anything with a mouse. Each piece is a program: the pier, the cave, the cathedral, or Copita, who is a dog. They are written in [Python](https://docs.python.org/3/) and [Blender](https://docs.blender.org/api/current/) builds them, so [Git](https://git-scm.com/doc) shows what has changed in a stone just as it does in a function.
 
-Blender also does one very long sum: how much sky each corner of the map can see. The result travels inside every point, and your computer only has to multiply. That is the trick behind almost everything else: :light[do beforehand, and only once, whatever does not depend on who is looking]. In the sketches, a frame at night went from 27 milliseconds to :circle[4.2] when it was made again with that idea.
+Blender also does one very long sum: how much sky each corner of the map can see. The result travels inside every point, and your computer only has to multiply. That is the trick behind almost everything else: **do beforehand, and only once, whatever does not depend on who is looking**. In the sketches, a frame at night went from 27 milliseconds to 4.2 when it was made again with that idea.
 
 <figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago at night, with the cathedral lit up, the square and a building with green letters" width="1400" height="788" loading="lazy" decoding="async"><figcaption>At night each street lamp and each window lights what is in front of it. It is worked out once, and fits in a picture of 15 KB.</figcaption></figure>
 
@@ -113,7 +113,7 @@ The drawing of the home page comes from the same place. It is made of thousands 
 
 Magpies keep whatever shines. Jen keeps what I have written, and you can ask her about it.
 
-Inside she is an agent made with [Mastra](https://mastra.ai/docs). She has one rule that nobody asks her nicely to follow, because a model may not listen: if she does not name a source that she was really given, :brush[the code does not let her answer out]. And if there is no model, or the budget of the day runs out, she still finds things with an old-fashioned search.
+Inside she is an agent made with [Mastra](https://mastra.ai/docs). She has one rule that nobody asks her nicely to follow, because a model may not listen: if she does not name a source that she was really given, the code does not let her answer out. And if there is no model, or the budget of the day runs out, she still finds things with an old-fashioned search.
 
 She has hands as well. Tell her "take me to Santiago and make it night" and she moves the map. Ask for a clue and she shows you where to look.
 
@@ -149,7 +149,7 @@ A selection. The whole notebook is in the repository.
 - **The server was not using the pages it had ready.** There were seventy-five of them, made with great care. It drew them again on every visit, and from outside all seemed well.
 - **Copita ran for a whole day with her legs in the wrong place.** She was going too fast for anybody to notice.
 - **The Nautilus hardly ever came up.** It shared its route with a trawler, and a simulation said that it found room 4% of the time.
-- **One test was testing nothing.** It watched the borders between modules and was always green, because what it looked for did not exist. Since then, every new :brush[guard has to bite once] before anybody trusts it.
+- **One test was testing nothing.** It watched the borders between modules and was always green, because what it looked for did not exist. Since then, every new guard has to bite once before anybody trusts it.
 - **A car parked under a cow.** Cars did stop for the herd, but they only knew about the one in the middle. It showed in the trailer, and now they know all three.
 - **With the newest browser, the site came out blank.** We asked it for something that the papers said it had, and it did not. The tests used another version. Now they also go through the browser that everybody has.
 

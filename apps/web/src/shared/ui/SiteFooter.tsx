@@ -11,12 +11,12 @@ import styles from './SiteFooter.module.css';
 /** Where everything ends: whose it is, where to find him, how it is made, and who the map is owed to. */
 export function SiteFooter() {
   const locale = useLocale();
-  const { footer, home, making, privacy } = useSiteText();
+  const { footer, home, making, connect, privacy } = useSiteText();
   return (
     <footer className={styles['footer']}>
       <div className={styles['who']}>
         <div>
-          <strong>Borja Paz</strong>
+          <strong translate="no">Borja Paz</strong>
           <p>
             <b>{home.trade.role}</b> {home.trade.at}{' '}
             <Link to="/$locale/world/{-$place}" params={{ locale, place: 'inditex' }}>
@@ -44,6 +44,9 @@ export function SiteFooter() {
         <nav aria-label={footer.inside}>
           <Link to="/$locale/making" params={{ locale }}>
             {making}
+          </Link>
+          <Link to="/$locale/connect" params={{ locale }}>
+            {connect}
           </Link>
           <Link to="/$locale/privacy" params={{ locale }}>
             {privacy}

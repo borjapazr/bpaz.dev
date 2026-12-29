@@ -2,7 +2,7 @@ import { type ArticleSummary, type Topic, topicsOf } from '@bpaz/content';
 import { useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { SheetPage } from '../../shared/ui/SheetPage.tsx';
+import { ReadingPage } from '../../shared/ui/ReadingPage.tsx';
 import { ArticleList } from './ArticleList.tsx';
 
 import styles from './WritingPage.module.css';
@@ -13,7 +13,7 @@ export function WritingPage({ articles }: Readonly<{ articles: readonly ArticleS
   const [chosen, choose] = useState<Topic | null>(null);
   const topics = topicsOf(articles);
   return (
-    <SheetPage view="offing">
+    <ReadingPage view="offing">
       <h1>{writing.title}</h1>
       <p className="lead">{writing.lead}</p>
       {/* With one topic there is nothing to choose */}
@@ -34,10 +34,13 @@ export function WritingPage({ articles }: Readonly<{ articles: readonly ArticleS
           ))}
         </fieldset>
       ) : null}
-      <ArticleList articles={articles.filter(({ topic }) => chosen === null || topic === chosen)} />
+      <ArticleList
+        isTheSea
+        articles={articles.filter(({ topic }) => chosen === null || topic === chosen)}
+      />
       <p className="note">
         <a href={`/${locale}/feed.xml`}>{writing.feed}</a>
       </p>
-    </SheetPage>
+    </ReadingPage>
   );
 }

@@ -1,18 +1,17 @@
 /* The end of the page, and not one more sheet of it: no box and no colour, only a line and two rows */
 .footer {
-  --edge: clamp(20px, 5vw, 76px);
-
   position: relative;
-  margin: 64px calc(-1 * var(--edge)) -48px;
-  padding: 0 var(--edge) 34px;
+  margin-block: 64px -48px;
+  padding-block-end: 34px;
   color: var(--text-soft);
-  font-size: 15.5px;
+  font-size: var(--t2);
 }
 
 /* The drawing goes on under it, softer */
 .footer::before {
   position: absolute;
-  inset: -50px 0 calc(-1 * var(--bar-room));
+  /* From side to side of the screen: `main` cuts what is left over */
+  inset: -50px -100vw calc(-1 * var(--bar-room));
   z-index: -1;
   background: linear-gradient(transparent, var(--paper) 50px);
   content: '';
@@ -40,7 +39,7 @@
   display: block;
   margin-block-end: 8px;
   color: var(--ink);
-  font: 900 28px/1.1 var(--display);
+  font: 900 var(--t7)/1.1 var(--display);
 }
 
 .who p {
@@ -74,7 +73,8 @@
 
 .row a:hover {
   color: var(--ink);
-  text-decoration: underline var(--sun) 2px;
+  text-decoration: underline var(--link-line);
+  text-underline-offset: var(--link-gap);
 }
 
 .networks {
@@ -103,7 +103,7 @@
 
 .small {
   gap: 2px 26px;
-  font-size: 13.5px;
+  font-size: var(--t1);
 }
 
 .small a {
@@ -115,6 +115,13 @@
 }
 
 @media (width <= 760px) {
+  /* Two and two, each one under another */
+  .row nav {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 6px 16px;
+  }
+
   .networks {
     margin-inline: -9px 0;
   }

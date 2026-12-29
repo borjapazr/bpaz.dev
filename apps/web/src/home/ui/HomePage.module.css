@@ -59,7 +59,6 @@
 
 .trade a {
   font-weight: 750;
-  text-decoration-color: var(--sun);
 }
 
 .company {
@@ -86,13 +85,15 @@
 .read {
   padding: 5px 8px;
   background: var(--paper);
-  border-radius: 3px;
+  border-radius: var(--r1);
 }
 
 .section {
   width: min(620px, 100%);
-  min-height: 100svh;
-  padding: 70px 0 120px;
+  /* A screen for each one. On a tablet that stands up a screen is twice what there is to say */
+  min-height: min(100svh, 1080px);
+  /* Under it there is the bar, and Jen on top of the bar */
+  padding: 54px 0 calc(var(--bar-room) + 72px);
 }
 
 .section[data-side='end'] {
@@ -115,42 +116,40 @@
   display: grid;
   grid-template-columns: 64px 1fr;
   gap: 3px 14px;
-  padding: 15px 12px 16px 0;
+  padding: 12px 12px 13px 0;
   color: var(--ink);
   text-decoration: none;
   border-block-end: 2px solid var(--line);
-  transition:
-    background 0.25s,
-    border-color 0.25s;
-}
-
-/* Its content steps aside, and nothing makes room for it: a text that wraps again pushes the page */
-.facts a > * {
-  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.facts a:is(:hover, :focus-visible) > * {
-  translate: 10px 0;
-}
-
-.facts a:is(:hover, :focus-visible) {
-  background: var(--paper-raised);
-  border-color: var(--ink);
 }
 
 .year {
-  font: 900 20px/1.4 var(--display);
+  /* The light goes a little over its edges, and pushes nothing */
+  justify-self: start;
+  align-self: start;
+  margin-inline: -6px;
+  padding-inline: 6px;
+  font: 900 var(--t5)/1.4 var(--display);
+  border-radius: var(--r2);
+  transition:
+    color 0.25s,
+    background-color 0.25s;
+}
+
+/* As in the list of articles, the one that is pointed at has its sign lit: here it is the year */
+.facts a:is(:hover, :focus-visible) .year {
+  color: var(--on-sun);
+  background: var(--sun);
 }
 
 .facts strong {
-  font-size: 20.5px;
+  font-size: var(--t5);
   line-height: 1.22;
 }
 
 .detail {
   grid-column: 2;
   color: var(--text-soft);
-  font-size: 16px;
+  font-size: var(--t3);
   line-height: 1.45;
 }
 
@@ -167,7 +166,7 @@
 
 .principles dt {
   color: var(--ink);
-  font-size: 19px;
+  font-size: var(--t5);
   font-weight: 700;
 }
 
@@ -185,14 +184,21 @@
 
 .section[data-size='wide'] {
   /* The picture is never higher than what is left of the screen */
-  width: min(1000px, 100%, max(320px, (100svh - 330px) * 16 / 9));
+  width: min(1000px, 100%, max(320px, (100svh - 392px) * 16 / 9));
   margin-inline: auto;
+}
+
+@media (761px <= width <= 1000px) and (orientation: portrait) {
+  .section {
+    min-height: min(100svh, 820px);
+    padding-block-end: 90px;
+  }
 }
 
 @media (width <= 760px) {
   .hero {
     justify-content: flex-start;
-    padding-block: calc(var(--top-space) + 14px) calc(var(--bar-room) + 14px);
+    padding-block: calc(var(--top-space) + 2px) calc(var(--bar-room) + 14px);
   }
 
   /* A text, and under it the piece of the country that it talks about. There is no other gap */
@@ -225,8 +231,23 @@
   }
 
   .lead::before,
-  .read {
+  .hero .read {
     display: none;
+  }
+
+  /* One under the other. The quiet one goes with the text, which is what it talks about, and the big one is the end */
+  .ways {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    margin-block-start: -10px;
+  }
+
+  .hero .ways {
+    margin-block-start: 0;
+  }
+
+  .read {
+    padding-inline: 0;
   }
 
   .facts a {
@@ -236,6 +257,35 @@
 
   .detail {
     grid-column: 1;
+  }
+}
+
+/* A phone that is not high: in Galician what he does takes a line more */
+@media (width <= 760px) and (height <= 700px) {
+  .hero .window {
+    min-height: 104px;
+  }
+}
+
+/* The smallest ones: the way in is over the bar, and everything else makes room for it */
+@media (width <= 760px) and (height <= 620px) {
+  .hero {
+    padding-block-end: calc(var(--bar-room) + 6px);
+  }
+
+  .hero .window {
+    min-height: 56px;
+  }
+
+  .hero .lead {
+    margin-block-end: 8px;
+    font-size: var(--t3);
+    line-height: 1.35;
+  }
+
+  .hero .trade {
+    margin-block-end: 8px;
+    font-size: var(--t3);
   }
 }
 
@@ -253,9 +303,53 @@
   }
 }
 
+/* A phone lying down: who he is, what he does and the way in, over the bar and with nothing cut */
 @media (height <= 520px) and (orientation: landscape) {
+  .hero {
+    justify-content: flex-start;
+    min-height: 100svh;
+    padding-block: 12px calc(var(--bar-room) + 6px);
+  }
+
+  .hero .trade {
+    margin-block-end: 6px;
+    font-size: var(--t3);
+    line-height: 1.3;
+  }
+
+  .hero .trade small {
+    max-width: 58ch;
+  }
+
+  .hero .lead {
+    max-width: 42ch;
+    margin-block-end: 8px;
+    font-size: var(--t3);
+    line-height: 1.35;
+  }
+
+  .hero .ways {
+    margin-block-start: 0;
+  }
+
+  .hero .ways > :first-child {
+    height: 50px;
+    font-size: var(--t4);
+  }
+
+  .hero .window {
+    display: none;
+  }
+
   .section {
     min-height: auto;
     padding: 34px 0 60px;
+  }
+}
+
+/* And on the narrow ones there is nothing at its side, so what it says takes the whole line */
+@media (width <= 760px) and (height <= 520px) and (orientation: landscape) {
+  .hero .lead {
+    max-width: none;
   }
 }

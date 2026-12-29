@@ -42,6 +42,8 @@ test('Jen follows a plain order without asking any server (AST-04)', async ({ pa
   await expect(page).toHaveURL(/\/es$/);
   await conversation.getByRole('button', { name: 'El hórreo En el mapa' }).click();
   await expect(page).toHaveURL(/\/es\/world\/horreo$/);
+  // Her window goes, and it takes a moment
+  await expect(conversation).toBeHidden();
   // Whoever is already there is taken at once
   await askJen(page, 'llévame a Vigo');
   await expect(page).toHaveURL(/\/es\/world\/vigo$/);
@@ -339,6 +341,8 @@ test('a piece that does not arrive leaves a gap, not a broken world', async ({ p
 test('the note that Jen leaves on the map goes away when her window opens (AST-04)', async ({
   page,
 }) => {
+  // While the map is being built the bar is not there, and that is another journey
+  await comesBack(page);
   await answerWith(page, {
     // With so much to read it does not go away by itself in the meantime
     text: 'Mira cómo llueve. '.repeat(40).trim(),
@@ -355,6 +359,18 @@ test('the note that Jen leaves on the map goes away when her window opens (AST-0
   await expect(page.getByRole('dialog', { name: 'Jen, la urraca' })).toBeHidden();
   await openJen(page);
   await expect(note).toHaveCount(0);
+});
+
+test('her window closes on the way into the world, so nothing is in front of it (AST-21)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'On a phone her window covers the way in');
+  await page.goto('/es/about');
+  const conversation = await openJen(page);
+  await page.getByRole('link', { name: 'Entrar en mi mundo' }).click();
+  await expect(conversation).toBeHidden();
+  await expect(page).toHaveURL(/\/es\/world/);
 });
 
 test('the conversation goes down with what Jen writes, unless somebody goes up to read (AST-19)', async ({

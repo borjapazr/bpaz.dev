@@ -23,8 +23,8 @@ export const articleSchema = frontMatterSchema.extend({
   minutes: z.number().int().positive(),
   headings: z.array(headingSchema),
   html: z.string(),
-  /** Text without marks. Search and Jen read this one. */
-  text: z.string(),
 });
 export type Article = z.infer<typeof articleSchema>;
-export type ArticleSummary = Omit<Article, 'html' | 'text' | 'headings'>;
+/** What is long, and travels only when somebody is going to read it. */
+export type LongText = Pick<Article, 'html' | 'headings'>;
+export type ArticleSummary = Omit<Article, keyof LongText>;

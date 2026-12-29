@@ -10,7 +10,7 @@
   color: var(--text);
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--r4);
   opacity: 0;
   transform: translateY(10px);
   transition:
@@ -49,7 +49,7 @@
 
 .header h2 {
   margin: 0 auto 0 0;
-  font-size: 24px;
+  font-size: var(--t6);
   outline: none;
 }
 
@@ -62,7 +62,7 @@
   color: var(--ink);
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r3);
 }
 
 .header button:hover {
@@ -119,7 +119,7 @@
 .keeps {
   margin-block: 14px 4px;
   color: var(--text-soft);
-  font-size: 14.5px;
+  font-size: var(--t1);
 }
 
 .messages {
@@ -144,7 +144,7 @@
   color: var(--paper-raised);
   font-weight: 500;
   background: var(--ink);
-  border-radius: 12px 12px 3px;
+  border-radius: var(--r4) var(--r4) var(--r1);
 }
 
 .offers {
@@ -167,11 +167,11 @@
   text-align: start;
   background: var(--sun);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r3);
 }
 
 .offers small {
-  font-size: 14px;
+  font-size: var(--t1);
 }
 
 .offers svg {
@@ -203,7 +203,7 @@
   color: var(--text);
   text-decoration: none;
   border: 2px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r3);
   transition: border-color 0.15s;
 }
 
@@ -217,12 +217,12 @@
 
 .sources small {
   color: var(--text-soft);
-  font-size: 14px;
+  font-size: var(--t1);
 }
 
 .sources span {
   flex-basis: 100%;
-  font-size: 15px;
+  font-size: var(--t2);
   line-height: 1.45;
 }
 
@@ -234,7 +234,7 @@
 .sources[data-brief='true'] {
   display: block;
   color: var(--text-soft);
-  font-size: 14px;
+  font-size: var(--t1);
 }
 
 .sources[data-brief='true']::before {
@@ -252,8 +252,8 @@
 .sources[data-brief='true'] a {
   display: inline;
   padding: 0;
-  text-decoration: underline var(--line) 2px;
-  text-underline-offset: 3px;
+  text-decoration: underline var(--line) var(--link-line);
+  text-underline-offset: var(--link-gap);
   border: 0;
 }
 
@@ -273,12 +273,12 @@
 .next button {
   padding: 6px 14px 7px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: var(--t2);
   font-weight: 600;
   text-align: start;
   background: none;
   border: 2px solid var(--ink);
-  border-radius: 12px 12px 3px;
+  border-radius: var(--r4) var(--r4) var(--r1);
 }
 
 .next button:hover {
@@ -292,7 +292,7 @@
     width: 100%;
     max-height: calc(var(--room, 100svh) - 76px);
     border-width: 2px 0 0;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--r4) var(--r4) 0 0;
     transform: translateY(100%);
   }
 

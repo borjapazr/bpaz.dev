@@ -6,7 +6,7 @@ What any agent finds ready when it opens this repository: a way in, skills, MCP 
 
 ## Skills
 
-Nineteen, installed with `npx skills` in `.agents/skills`, where Codex and OpenCode look, and linked in `.claude/skills` for Claude Code. `skills-lock.json` pins each one to a commit. After cloning they are already there; `pnpm skills` restores them.
+Twenty-one, installed with `npx skills` in `.agents/skills`, where Codex and OpenCode look, and linked in `.claude/skills` for Claude Code. `skills-lock.json` pins each one to a commit. After cloning they are already there; `pnpm skills` restores them.
 
 | For       | Skill                                                                                      | From                                           |
 | --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
@@ -14,6 +14,8 @@ Nineteen, installed with `npx skills` in `.agents/skills`, where Codex and OpenC
 |           | `a2ui`                                                                                     | `a2ui-project/a2ui`, official                  |
 |           | `build-webmcp-tools`                                                                       | `GoogleChromeLabs/webmcp-tools`, official      |
 | Website   | `vercel-react-best-practices`                                                              | `vercel-labs/agent-skills`                     |
+|           | `web-design-guidelines`: what an interface has to have                                     | `vercel-labs/agent-skills`                     |
+|           | `responsive-design`: letters, grids and jumps that go with the screen                      | `wshobson/agents`                              |
 |           | `vite`, `vitest`, `pnpm`                                                                   | `antfu/skills`                                 |
 |           | `turborepo`                                                                                | `vercel/turborepo`, official                   |
 |           | `typescript-advanced-types`                                                                | `wshobson/agents`                              |
@@ -23,6 +25,10 @@ Nineteen, installed with `npx skills` in `.agents/skills`, where Codex and OpenC
 |           | `github-actions-hardening`                                                                 | `github/awesome-copilot`                       |
 | Documents | `documentation-and-adrs`                                                                   | `addyosmani/agent-skills`                      |
 | Sound     | `sound-effects`                                                                            | `elevenlabs/skills`, official                  |
+
+All of them were looked at again on 29 December 2026: each one is the most installed of its kind in [skills.sh](https://skills.sh), and its repository is alive. `a2ui` has a more installed neighbour, and ours is the one of its authors.
+
+**In how things look, [our design system](../design/system.md) is over any skill.** The last two help to see what is missing, such as a notch or a focus that is covered. They do not choose letters, colours or words.
 
 **TanStack brings its own.** They come inside its packages, so they always match the installed version:
 

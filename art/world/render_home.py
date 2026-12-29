@@ -2,10 +2,13 @@
 
 Usage: blender --background --python art/world/render_home.py -- <width> <samples>
        blender --background --python art/world/render_home.py -- close-ups <pixels> <samples>
+       blender --background --python art/world/render_home.py -- tiles <pixels> <samples>
 
-The second one takes the same picture again, but only around what the texts talk about, and with
-much more detail. `tools/pictures/list-close-ups.ts` says which squares,
-and where the cows and the neighbours are: they move, so they are not in any piece.
+The other two take the same picture again, in parts and with much more detail: around what the
+texts talk about, and the whole country for the screens that are better than the first picture.
+`<pixels>` is how wide each part is. `tools/pictures/list-close-ups.ts` says which ones, and where
+the cows and the neighbours are: they move, so they are not in any piece. A part that is already
+there is not taken again, so it can be stopped and go on later: delete the old ones first.
 """
 
 import json
@@ -16,7 +19,7 @@ sys.path.append(str(Path(__file__).parent))
 import scene as world
 
 LOOK = "AgX - Medium High Contrast"
-*close_ups, width, samples = sys.argv[sys.argv.index("--") + 1 :]
+*parts, width, samples = sys.argv[sys.argv.index("--") + 1 :]
 width, samples = int(width), int(samples)
 
 plan = json.loads((world.BUILD / "close-ups.json").read_text())
@@ -36,13 +39,16 @@ world.sky(high=(0.2, 0.38, 0.72), low=(0.95, 0.88, 0.8), power=0.95)
 camera = json.loads((Path(__file__).with_name("home-camera.json")).read_text())
 world.camera_from_matrices(camera["matrix"], camera["projection"])
 
-if not close_ups:
+if not parts:
     world.render(world.BUILD / "home.png", width, round(width / camera["aspect"]), samples, LOOK)
 else:
     across, down = plan["sheet"]
-    for square in plan["squares"]:
-        x, y, side = square["x"], square["y"], square["side"]
-        world.crop(x / across, (x + side) / across, y / down, (y + side) / down)
-        density = width / side
-        output = world.BUILD / "close-ups" / f"{square['id']}.png"
+    [kind] = parts
+    for part in plan[kind]:
+        output = world.BUILD / kind / f"{part['id']}.png"
+        if output.exists():
+            continue
+        x, y = part["x"], part["y"]
+        world.crop(x / across, (x + part["width"]) / across, y / down, (y + part["height"]) / down)
+        density = width / part["width"]
         world.render(output, round(across * density), round(down * density), samples, LOOK)

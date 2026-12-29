@@ -1,5 +1,6 @@
 import {
   listArticles,
+  connectPages,
   makingTexts,
   markdownOf,
   placeTexts,
@@ -23,6 +24,7 @@ import {
   wholeAnswer,
 } from '../answer-question/application/answer-question.ts';
 import type { Library } from '../answer-question/application/ports.ts';
+import { visitorOf } from '../limit-usage/domain/visitor.ts';
 import { identity, origin } from './identity.ts';
 
 const published = { drafts: false };
@@ -43,6 +45,7 @@ const pages = (locale: Locale) => [
     { path: '/about', title: 'about' },
     { path: '/writing', title: 'writing' },
     { path: '/making', title: makingTexts[locale].title },
+    { path: '/connect', title: connectPages[locale].title },
     { path: '/privacy', title: privacyTexts[locale].title },
   ].map(({ path, title }) => ({ path: `/${locale}${path}`, title })),
   ...listArticles(locale, published).map(({ slug, title }) => ({
@@ -223,7 +226,8 @@ export function createMcpDoor({ library, answerQuestion }: Dependencies) {
   }
 
   const handler = createMcpHandler(
-    ({ requestInfo }) => createServer(requestInfo?.headers.get('x-visitor-address') ?? 'local'),
+    ({ requestInfo }) =>
+      createServer(visitorOf(requestInfo?.headers.get('x-visitor-address') ?? undefined)),
     { maxRequestBodySize: 16_384, responseMode: 'json' },
   );
   return handler.fetch;

@@ -1,11 +1,15 @@
 import type { SpotId } from '@bpaz/contracts';
 import type { ReactNode } from 'react';
 
-import styles from './Chapters.module.css';
+interface Chapter {
+  readonly title: string;
+  /** One paragraph, or several. */
+  readonly text: string | readonly string[];
+}
 
 interface ChaptersProps<Id extends string> {
   readonly ids: readonly Id[];
-  readonly sections: Readonly<Record<Id, { readonly title: string; readonly text: string }>>;
+  readonly sections: Readonly<Record<Id, Chapter>>;
   /** What the light of the drawing looks for while each one is read. */
   readonly spots?: Partial<Readonly<Record<Id, SpotId>>>;
   /** How each text is written, if it has something more than words. */
@@ -21,14 +25,19 @@ export function Chapters<Id extends string>({
   spots,
   write = asItIs,
 }: ChaptersProps<Id>) {
-  return (
-    <div className={styles['chapters']} data-spots="read">
-      {ids.map((id) => (
-        <section key={id} id={id} data-spot={spots?.[id]}>
-          <h2>{sections[id].title}</h2>
-          <p>{write(sections[id].text)}</p>
-        </section>
+  return ids.map((id) => (
+    <section key={id} data-spot={spots?.[id]}>
+      <h2 id={id}>{sections[id].title}</h2>
+      {[sections[id].text].flat().map((paragraph) => (
+        <p key={paragraph}>{write(paragraph)}</p>
       ))}
-    </div>
-  );
+    </section>
+  ));
 }
+
+/** What the list next to the page says of them. */
+export const headingsOf = <Id extends string>({
+  ids,
+  sections,
+}: Pick<ChaptersProps<Id>, 'ids' | 'sections'>) =>
+  ids.map((id) => ({ id, text: sections[id].title }));

@@ -1,15 +1,13 @@
 .index {
   box-sizing: border-box;
-  width: 100%;
-  max-width: 320px;
   padding: 18px 20px 20px;
   overflow-y: auto;
   pointer-events: auto;
-  font-size: 16px;
+  font-size: var(--t3);
   line-height: 1.35;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 5px;
+  border-radius: var(--r2);
 }
 
 .index strong {
@@ -74,25 +72,6 @@
 
 .index a:hover {
   text-decoration: underline;
-}
-
-/* The way to its buoy, at the end of the list and as quiet as it */
-.onTheMap {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-block-start: 16px;
-  padding-block-start: 13px;
-  color: var(--text-soft);
-  font-size: 15px;
-  text-decoration: none;
-  border-block-start: 1px solid var(--line);
-}
-
-.onTheMap svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
 }
 
 .index .onTheMap:hover {

@@ -12,7 +12,7 @@ import styles from './HomePage.module.css';
 /** `data-view` and `data-spots` tell the drawing behind what each text is about: `blueprint/page.ts`. */
 export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[] }>) {
   const locale = useLocale();
-  const { home, trailer } = useSiteText();
+  const { home, trailer, connect } = useSiteText();
   return (
     <>
       <section className={styles['hero']} data-view="overview">
@@ -65,7 +65,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             <li key={fact.year} data-spot={fact.place}>
               <Link to="/$locale/world/{-$place}" params={{ locale, place: fact.place }}>
                 <span className={styles['year']}>{fact.year}</span>
-                <strong>{fact.title}</strong>
+                <strong className="pointed">{fact.title}</strong>
                 <span className={styles['detail']}>{fact.text}</span>
               </Link>
             </li>
@@ -93,7 +93,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
         <div className={styles['view']} data-window />
       </section>
 
-      <section className={styles['section']} data-view="lighthouse">
+      <section className={styles['section']} data-side="end" data-view="lighthouse">
         <h2>{home.askJen}</h2>
         {home.askJenText.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
@@ -102,6 +102,9 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
           <BrushLink to="/$locale/world/{-$place}" params={{ locale, place: 'lighthouse' }}>
             {home.climb}
           </BrushLink>
+          <Link to="/$locale/connect" params={{ locale }} className={styles['read']}>
+            {connect}
+          </Link>
         </div>
         <div className={styles['view']} data-window />
       </section>

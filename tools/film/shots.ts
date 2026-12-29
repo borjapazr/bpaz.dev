@@ -1328,7 +1328,7 @@ const last: readonly Shot[] = [
 ];
 
 /** Everything that has been filmed. What is not in the cut stays here, for another one. */
-const takes: readonly Shot[] = [
+export const takes: readonly Shot[] = [
   ...cold,
   ...country,
   ...people,

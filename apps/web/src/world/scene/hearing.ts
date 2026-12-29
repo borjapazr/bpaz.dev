@@ -1,9 +1,12 @@
+import type { SecretId } from '@bpaz/contracts';
+
 import type { Point3 } from '../domain/camera.ts';
 import {
   hearOnce,
   type Listener,
   type MomentId,
   type Score,
+  type ScoreId,
   type SoundOfNow,
 } from '../domain/soundscape.ts';
 import type { Sound } from '../sound/create-sound.ts';
@@ -15,7 +18,9 @@ export interface Hearing {
   /** Something has happened at a place, and how big it was: 1 is as big as it gets. */
   once(moment: MomentId, at: Point3, strength: number): void;
   /** Something is about to happen that only happens once: its sound comes before it. */
-  prepare(...moments: readonly MomentId[]): void;
+  prepare(...what: readonly (MomentId | ScoreId)[]): Promise<void>;
+  /** Somebody has found this secret. */
+  sing(secret: SecretId): void;
   stop(): void;
 }
 
@@ -85,8 +90,11 @@ export function startHearing(
     once(moment, at, strength) {
       sound?.once(moment, hearOnce(where().listener, moment, at), strength);
     },
-    prepare(...moments) {
-      for (const moment of moments) sound?.prepare(moment);
+    async prepare(...what) {
+      await Promise.all(what.map(async (one) => sound?.prepare(one)));
+    },
+    sing(secret) {
+      sound?.sing(secret);
     },
     stop() {
       stopped = true;

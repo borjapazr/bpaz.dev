@@ -1,9 +1,10 @@
-/** Tells Blender which squares of the sheet deserve a picture of their own, and where the cows are. */
+/** Tells Blender which parts of the sheet have a picture of their own, and where the cows are. */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { sheet, sheets } from '../../apps/web/src/blueprint/domain/sheet.ts';
 import { closeUps, frameOf, spotOf } from '../../apps/web/src/blueprint/domain/spots.ts';
+import { tiles } from '../../apps/web/src/blueprint/domain/tiles.ts';
 import { borjaPlace } from '../../apps/web/src/world/domain/life/brothers.ts';
 import { tall } from '../../apps/web/src/world/domain/life/game.ts';
 import { herd } from '../../apps/web/src/world/domain/life/herd.ts';
@@ -14,7 +15,9 @@ import { benchPlace, sitterTall } from '../../apps/web/src/world/domain/life/sum
 const build = path.join(import.meta.dirname, '../../art/build');
 const squares = closeUps.flatMap((id) => {
   const spot = spotOf(id);
-  return spot ? [{ id, ...frameOf(spot) }] : [];
+  if (!spot) return [];
+  const { x, y, side } = frameOf(spot);
+  return [{ id, x, y, width: side, height: side }];
 });
 await mkdir(build, { recursive: true });
 await writeFile(
@@ -22,7 +25,8 @@ await writeFile(
   JSON.stringify(
     {
       sheet: [sheets.east.to, sheet.height],
-      squares,
+      'close-ups': squares,
+      tiles,
       herd,
       wheel,
       mars: { ...marsPlace, tall: marsTall },
@@ -36,4 +40,4 @@ await writeFile(
     2,
   ),
 );
-console.log(`${squares.length} close-ups to take`);
+console.log(`${squares.length} close-ups and ${tiles.length} tiles to take`);

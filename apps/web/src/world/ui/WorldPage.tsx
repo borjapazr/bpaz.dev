@@ -154,6 +154,7 @@ export function WorldPage({
   const openOldCode = useCallback(() => {
     world.current?.celebrate();
     tell('konami', 0);
+    world.current?.sing('konami');
   }, [tell]);
   useOldCode(openOldCode);
   const last = useRef({ open, read, tell });
@@ -226,6 +227,7 @@ export function WorldPage({
         },
         onSecret: (secret, saying) => {
           last.current.tell(secret, saying);
+          world.current?.sing(secret);
         },
         // On a phone the card has half of the screen, and now the map needs it
         onExplore: foldOnPhone,

@@ -12,6 +12,7 @@ import {
 import { findArticle } from '../articles/library.ts';
 import { festivalTexts } from '../festivals/index.ts';
 import { makingTexts } from '../making/index.ts';
+import { connectPages } from '../pages/index.ts';
 import { placeTexts } from '../places/index.ts';
 import { privacyTexts } from '../privacy/index.ts';
 import { secretTexts } from '../secrets/index.ts';
@@ -71,6 +72,7 @@ const pages: readonly (readonly [Page, RegExp])[] = [
   ['home', /\b(?:inicio|portada|home|start)\b/],
   ['making', /\b(?:como esta hecha|como esta feita|how (?:it|this) is made|trailer)\b/],
   ['privacy', /\b(?:privacidad|privacidade|privacy)\b/],
+  ['connect', /\b(?:conectar|conectarme|conectarse|integrar|integracion|connect|integrate)\b/],
   ['writing', /\b(?:escritos|articulos|artigos|articles|writing|blog|posts)\b/],
   [
     'about',
@@ -170,6 +172,7 @@ export function whereItLeads(action: Action, locale: Locale): string | null {
       if (action.page === 'world') return world.title;
       if (action.page === 'making') return makingTexts[locale].title;
       if (action.page === 'privacy') return privacyTexts[locale].title;
+      if (action.page === 'connect') return connectPages[locale].title;
       return navigation[action.page];
     case 'open-article':
       return findArticle(action.slug, locale, { drafts: true })?.title ?? null;

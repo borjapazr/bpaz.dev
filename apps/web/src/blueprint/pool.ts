@@ -4,7 +4,7 @@ import { lantern, type Point } from './domain/sheet.ts';
 import type { Placement } from './domain/view.ts';
 
 /** Places that the light visits when nobody guides it, on the sheet. */
-const walk: readonly Point[] = [
+export const roundTheCountry: readonly Point[] = [
   { x: 1590, y: 360 },
   { x: 960, y: 350 },
   { x: 1310, y: 570 },
@@ -24,8 +24,12 @@ export interface PoolGoal {
 
 export interface Where {
   readonly placement: Placement;
+  /** What it visits when nobody guides it. */
+  readonly walk: readonly Point[];
   readonly width: number;
   readonly height: number;
+  /** How much bigger than on a laptop everything is. */
+  readonly proportion: number;
   /** Null when there is nowhere to put it: then it goes out. */
   readonly room: LightRoom | null;
 }
@@ -45,11 +49,11 @@ export function createPool(calm: boolean): Pool {
       return strength;
     },
     move(now, elapsed, { cursor, spot }, where) {
-      const { placement, width, height, room } = where;
+      const { placement, width, height, proportion, room } = where;
       const wanted = room ? 1 : 0;
       // It goes out faster than it lights up: a text is coming
       strength += (wanted - strength) * (calm ? 1 : 1 - Math.exp(-elapsed * (room ? 2.4 : 7)));
-      const whole = Math.min(236, Math.max(108, Math.min(width, height) * 0.215));
+      const whole = Math.min(236 * proportion, Math.max(108, Math.min(width, height) * 0.215));
       const radius = whole * (cursor || spot ? 1 : 0.8) * (0.55 + 0.45 * strength);
       const free = cursor ?? (spot ? toScreen(spot, placement) : nextStop(now, where, radius));
       const goal = room ? insideRoom(free, room, radius) : (onScreen ?? free);
@@ -70,7 +74,7 @@ export function createPool(calm: boolean): Pool {
 }
 
 /** The light only visits what fits whole in its room. */
-function nextStop(now: number, { placement, room }: Where, radius: number): Point {
+function nextStop(now: number, { placement, walk, room }: Where, radius: number): Point {
   const visible = walk
     .map((point) => toScreen(point, placement))
     .filter(
@@ -89,6 +93,6 @@ function toScreen(point: Point, { scale, x, y }: Placement): Point {
   return { x: x + point.x * scale, y: y + point.y * scale };
 }
 
-function toSheet(point: Point, { scale, x, y }: Placement): Point {
+export function toSheet(point: Point, { scale, x, y }: Placement): Point {
   return { x: (point.x - x) / scale, y: (point.y - y) / scale };
 }

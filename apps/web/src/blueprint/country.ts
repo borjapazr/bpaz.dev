@@ -1,16 +1,19 @@
 import type { SpotId } from '@bpaz/contracts';
 
 import { drawingSeconds } from './domain/pen.ts';
-import { type SheetName, sheets } from './domain/sheet.ts';
-import { closeUps, frameOf, type Spot } from './domain/spots.ts';
+import { openSea, roomForTheSea, type Point, type SheetName, sheets } from './domain/sheet.ts';
+import { closeUps, frameOf, type Spot, type Square } from './domain/spots.ts';
 import type { Strokes } from './domain/strokes.ts';
+import { detail, tiles, tilesUnder, unnoticed } from './domain/tiles.ts';
 import type { Placement } from './domain/view.ts';
 import type { Picture } from './draw-light.ts';
 import { buildPaths, clearPaper, drawFinished, drawGrowth, type LinePaper } from './draw-lines.ts';
-import { loadCloseUp, loadStrokes, loadWorldPicture } from './load-sheet.ts';
+import { loadCloseUp, loadStrokes, loadTile, loadWorldPicture } from './load-sheet.ts';
+
+type DrawnName = SheetName | 'sea';
 
 interface DrawnSheet {
-  readonly name: SheetName;
+  readonly name: DrawnName;
   readonly strokes: Strokes;
   readonly paths: readonly Path2D[];
   readonly growth: Float32Array;
@@ -19,25 +22,45 @@ interface DrawnSheet {
 }
 
 /** The second sheet arrives when somebody is already looking that way: more pencils at once. */
-const haste: Readonly<Record<SheetName, number>> = { home: 1, east: 2 };
+const haste: Readonly<Record<DrawnName, number>> = { home: 1, east: 2, sea: 1 };
 const names = ['home', 'east'] as const satisfies readonly SheetName[];
+
+/** How big the usual close-up is. The big one is for a screen that asks for more. */
+const closeUpPixels = 1000;
+/** Pieces in detail that are kept at once. With more, the graphics card would be full of places that nobody looks at. */
+const mostKept = 9;
+
+/** Where the light is, in units of the sheet, and how many pixels of the screen each unit takes. */
+export interface Look {
+  readonly spot: Spot | null;
+  readonly centre: Point;
+  readonly radius: number;
+  readonly density: number;
+  /** On its way it only crosses things: what is worth bringing is where it stops. */
+  readonly isStill: boolean;
+}
 
 /** The whole country, in sheets that arrive when they are looked at. */
 export interface Country {
   bring(name: SheetName): Promise<void>;
   /** Whatever can be seen from here and has not arrived yet. */
-  bringInSight(placement: Placement, width: number): void;
+  bringInSight(placement: Placement, width: number, margin: number): void;
   /** What is going to be seen in a moment: it travels while the drawing gets there. */
-  prepare(spot: Spot): void;
+  prepare(spot: Spot, density: number): void;
   draw(paper: LinePaper, placement: Placement, now: number, again: boolean): void;
-  /** What the light can show: the coloured sheets and, on top, the close-up of what it looks for. */
-  picturesFor(spot: Spot | null): readonly Picture[];
+  /** What the light can show: the coloured sheets, the pieces in detail and, on top, the close-up of what it looks for. */
+  picturesFor(look: Look): readonly Picture[];
   drop(): void;
 }
 
-export function createCountry(calm: boolean, signal: AbortSignal): Country {
-  const drawn = new Map<SheetName, DrawnSheet>();
+export function createCountry(
+  calm: boolean,
+  signal: AbortSignal,
+  forget: (image: ImageBitmap) => void,
+): Country {
+  const drawn = new Map<DrawnName, DrawnSheet>();
   const coloured = new Map<SheetName | SpotId, Picture>();
+  const inDetail = new Map<string, Picture>();
   const asked = new Set<string>();
 
   /** Decoration that does not arrive is not missed, and nobody has to know. */
@@ -51,7 +74,7 @@ export function createCountry(calm: boolean, signal: AbortSignal): Country {
     }
   };
 
-  const bring = (name: SheetName) =>
+  const bring = (name: DrawnName) =>
     once(name, async () => {
       const strokes = await loadStrokes(name, signal);
       drawn.set(name, {
@@ -67,35 +90,80 @@ export function createCountry(calm: boolean, signal: AbortSignal): Country {
     once(`colour ${name}`, async () => {
       const { from, to } = sheets[name];
       const image = await loadWorldPicture(name, signal);
-      coloured.set(name, { image, x: from, y: 0, width: to - from, height: 1000 });
+      const since = performance.now();
+      coloured.set(name, { image, x: from, y: 0, width: to - from, height: 1000, since });
     });
-  const comeCloser = (spot: Spot) =>
+  const comeCloser = (spot: Spot, isBig: boolean) =>
     once(`closer ${spot.id}`, async () => {
-      const image = await loadCloseUp(spot.id, signal);
+      const image = await loadCloseUp(spot.id, isBig, signal);
       const { x, y, side } = frameOf(spot);
-      coloured.set(spot.id, { image, x, y, width: side, height: side });
+      const since = performance.now();
+      coloured.set(spot.id, { image, x, y, width: side, height: side, since });
+    });
+  const detailOf = (id: string) =>
+    once(`detail ${id}`, async () => {
+      const image = await loadTile(id, signal);
+      const tile = tiles.find((other) => other.id === id);
+      if (!tile) return;
+      for (const [oldest, { image: old }] of inDetail) {
+        if (inDetail.size < mostKept) break;
+        inDetail.delete(oldest);
+        asked.delete(`detail ${oldest}`);
+        forget(old);
+      }
+      inDetail.set(id, { image, ...tile, since: performance.now() });
     });
 
+  /** The pieces that are under the light, for a screen that shows more than what the sheet has. */
+  const closeTo = ({ spot, centre, radius, density, isStill }: Look): readonly Picture[] => {
+    if (density < detail.sheet * unnoticed || isThrifty()) return [];
+    const under = tilesUnder(centre, radius);
+    const isCovered =
+      spot !== null && coloured.has(spot.id) && isInside(frameOf(spot), centre, radius);
+    if (isStill && !isCovered) for (const { id } of under) void detailOf(id);
+    return under.flatMap(({ id }) => {
+      const picture = inDetail.get(id);
+      if (!picture) return [];
+      // The last one to be seen is the last one to go
+      inDetail.delete(id);
+      inDetail.set(id, picture);
+      return picture;
+    });
+  };
+
   let inSight: readonly SheetName[] = ['home'];
+  let isSeaInSight = false;
   return {
     bring,
-    bringInSight({ x, scale }, width) {
+    bringInSight({ x, scale }, width, margin) {
       inSight = names.filter((name) => {
         const { from, to } = sheets[name];
         return x + from * scale < width && x + to * scale > 0;
       });
       for (const name of inSight) void bring(name);
+      // It comes after the country, which is what everybody has come to see
+      isSeaInSight =
+        margin > roomForTheSea &&
+        x + openSea.to * scale > 0 &&
+        x + openSea.from * scale < width &&
+        drawn.has('home');
+      if (isSeaInSight) void bring('sea');
     },
-    prepare(spot) {
+    prepare(spot, density) {
       const name = spot.at.x > sheets.home.to ? 'east' : 'home';
       void bring(name);
       void colour(name);
-      if (closeUps.includes(spot.id)) void comeCloser(spot);
+      if (!closeUps.includes(spot.id)) return;
+      void comeCloser(
+        spot,
+        density > (closeUpPixels / frameOf(spot).side) * unnoticed && !isThrifty(),
+      );
     },
     draw(paper, placement, now, again) {
       const seconds = (sheet: DrawnSheet) => ((now - sheet.startedAt) / 1000) * haste[sheet.name];
       const isDone = (sheet: DrawnSheet) => calm || seconds(sheet) >= drawingSeconds;
-      const here = inSight.flatMap((name) => drawn.get(name) ?? []);
+      const shown: readonly DrawnName[] = isSeaInSight ? ['sea', ...inSight] : inSight;
+      const here = shown.flatMap((name) => drawn.get(name) ?? []);
       // The last stroke of a sheet is a good moment to paint it again, clean
       const from = again || here.some((sheet) => !sheet.finished && isDone(sheet));
       if (from) clearPaper(paper);
@@ -109,13 +177,33 @@ export function createCountry(calm: boolean, signal: AbortSignal): Country {
         }
       }
     },
-    picturesFor(spot) {
+    picturesFor(look) {
       for (const name of inSight) void colour(name);
-      const closer = spot && coloured.get(spot.id);
-      return [...inSight.flatMap((name) => coloured.get(name) ?? []), ...(closer ? [closer] : [])];
+      const sheetsHere = inSight.flatMap((name) => coloured.get(name) ?? []);
+      // What is seen closer is a square, and with nothing around it its edges would be seen
+      if (sheetsHere.length === 0) return [];
+      const closer = look.spot && coloured.get(look.spot.id);
+      return [...sheetsHere, ...closeTo(look), ...(closer ? [closer] : [])];
     },
     drop() {
-      for (const { image } of coloured.values()) image.close();
+      for (const { image } of [...coloured.values(), ...inDetail.values()]) image.close();
     },
   };
+}
+
+function isInside({ x, y, side }: Square, centre: Point, radius: number): boolean {
+  return (
+    centre.x - radius > x &&
+    centre.x + radius < x + side &&
+    centre.y - radius > y &&
+    centre.y + radius < y + side
+  );
+}
+
+/** Whoever pays for each byte, or waits for it, sees the same with less detail. */
+function isThrifty(): boolean {
+  const { connection } = navigator as Navigator & {
+    readonly connection?: { readonly saveData?: boolean; readonly effectiveType?: string };
+  };
+  return connection?.saveData === true || /2g|3g/.test(connection?.effectiveType ?? '');
 }
