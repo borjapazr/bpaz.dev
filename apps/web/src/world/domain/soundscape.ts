@@ -177,11 +177,36 @@ const moments = {
   beam: 90,
   rumble: 130,
   sails: 110,
+  // It falls outside of the map, and all of it hears it
+  thunder: 1300,
+  // Of nowhere on the map: it is only of who has found something
+  found: 1,
 } as const;
 export type MomentId = keyof typeof moments;
 
-/** Music of the scenes that the camera follows. It is of nowhere on the map: it goes with who watches. */
-export type ScoreId = 'ride' | 'road' | 'galleon' | 'eightyeight';
+/** Music of the scenes of the map. It is of nowhere on it: it goes with who watches. */
+export const scoreIds = [
+  // The camera follows these ones
+  'ride',
+  'road',
+  'galleon',
+  'eightyeight',
+  // And these ones go on in front of whoever has pressed something
+  'chase',
+  'duel',
+  'awakening',
+  'march',
+  'balance',
+  'race',
+  'deep',
+  'organ',
+  'kraken',
+  'pod',
+  'visitors',
+  'moonlight',
+  'procession',
+] as const;
+export type ScoreId = (typeof scoreIds)[number];
 /** Which one, and how many seconds of it have gone. */
 export interface Score {
   readonly id: ScoreId;

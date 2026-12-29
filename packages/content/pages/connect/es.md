@@ -3,7 +3,7 @@ title: Conecta tu asistente
 summary: Esta web también se deja usar por máquinas. Tu asistente, tu lector de noticias o tu programa pueden entrar, buscar y preguntarle a Jen. Sin clave y sin registro.
 ---
 
-Casi todo lo que puedes hacer aquí con el ratón lo puede hacer también una máquina en tu nombre: leer, buscar, preguntarle a Jen. Hay una puerta para cada caso, y ninguna pide que te registres.
+Casi todo lo que puedes hacer aquí con el ratón lo puede hacer también una máquina en tu nombre: leer, buscar, preguntarle a Jen. Hay una puerta para cada caso, y :circle[ninguna] pide que te registres.
 
 | Si…                                     | Tu puerta es                                  |
 | --------------------------------------- | --------------------------------------------- |
@@ -38,7 +38,14 @@ y qué ha escrito sobre inteligencia artificial.
 
 ## Tu asistente, con MCP
 
-[MCP](https://modelcontextprotocol.io) es el enchufe con el que los asistentes usan herramientas de otros. Aquí hay cuatro: `search` busca en toda la web, `read` lee una página, `ask_jen` le pregunta a la urraca y `show_place` enseña un sitio del mapa.
+[MCP](https://modelcontextprotocol.io) es el enchufe con el que los asistentes usan herramientas de otros. Aquí hay cuatro:
+
+| Herramienta  | Qué hace                           |
+| ------------ | ---------------------------------- |
+| `search`     | Busca en toda la web               |
+| `read`       | Lee una página entera, sin adornos |
+| `ask_jen`    | Le pregunta a la urraca            |
+| `show_place` | Enseña un sitio del mapa           |
 
 En la mayoría de las aplicaciones está en los ajustes, en el apartado de conectores. Eliges añadir uno propio y pegas la dirección:
 
@@ -161,10 +168,37 @@ Un agente que solo sabe el nombre del dominio también se orienta. Estos documen
 | [`/.well-known/api-catalog`](https://bpaz.dev/.well-known/api-catalog)                         | Las API                           |
 | [`/sitemap.xml`](https://bpaz.dev/sitemap.xml)                                                 | Todas las direcciones             |
 
+## Cuánto se puede usar
+
+Entrar es gratis y sin registro, así que hay unos topes para que nadie deje sin sitio a los demás. Se cuentan dos cosas por separado, porque una apenas cuesta nada y la otra sí:
+
+:::figures
+
+- **60** llamadas por minuto
+- **4** preguntas a Jen por minuto
+- **20** preguntas a Jen al día
+
+:::
+
+**Una llamada** es cada vez que tu máquina le pide algo a una dirección que empieza por `/api`, sea lo que sea: buscar, leer, enseñar un sitio o preguntar. Apenas cuestan nada, y el tope está para que nadie bloquee la puerta.
+
+**Una pregunta a Jen** es algo que contesta ella, pensando con un modelo de IA. Cada una cuesta dinero, y por eso hay muchas menos. Son las de `ask_jen`, `/api/ask`, `/api/agent` y `/api/a2a`.
+
+Así que preguntarle a Jen :circle[cuenta dos veces]: gasta una llamada y gasta una pregunta. Leer la web, el Markdown o el RSS no gasta nada.
+
+**Si te pasas de llamadas**, la respuesta es un `429`, y su cabecera `retry-after` dice cuántos segundos faltan para volver. Nunca es más de un minuto.
+
+**Si se acaban las preguntas**, no hay ningún error: en lugar de Jen contesta su buscador, y lo notas porque `source` dice `search`. Pasa lo mismo cuando se agota el presupuesto que hay cada día para todos.
+
+:::note
+
+**La cuenta va con tu conexión, no con tu programa.** Lo que escribes a Jen en esta web y lo que le pregunta tu asistente desde el mismo wifi salen del mismo sitio. Y si tu asistente llama desde los servidores de su empresa, como hacen Claude y ChatGPT, esa cuenta se reparte entre todos los que entran por ahí.
+
+:::
+
 ## Las normas de la casa
 
 - **Aquí se viene a leer.** Ninguna puerta escribe, envía ni compra nada.
-- **Hay sitio para todos, y por eso hay topes.** Cada máquina puede llamar 60 veces por minuto, y preguntarle a Jen 4 veces por minuto y 20 al día, lo mismo que en la web. Si te pasas, la respuesta es un `429` que dice cuándo volver. Y si a Jen se le acaban las preguntas, contesta su buscador.
 - **Una máquina sabe lo mismo que tú.** Nada de lo que no esté escrito en la web sale por ninguna de estas puertas.
 - **Lo que preguntes no se guarda.** Está contado en [Privacidad](/es/privacy).
 

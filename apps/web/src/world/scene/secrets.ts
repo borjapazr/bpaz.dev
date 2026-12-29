@@ -6,7 +6,8 @@ import type { HeightMap } from '../domain/height-map.ts';
 import type { Plan } from '../domain/life/brothers.ts';
 import type { NightGuestId } from '../domain/life/night.ts';
 import type { CreatureId } from '../domain/life/sea-creatures.ts';
-import type { Score } from '../domain/soundscape.ts';
+import type { Score, ScoreId } from '../domain/soundscape.ts';
+import { createStage, scoreOf } from '../domain/stage.ts';
 import type { Borja } from './borja.ts';
 import type { Copita } from './copita.ts';
 import type { Dust } from './dust.ts';
@@ -42,6 +43,8 @@ interface Options {
   readonly isSeen: (at: Point3) => boolean;
   /** Some have more than one thing to say. */
   readonly onSecret: (secret: SecretId, saying: number) => void;
+  /** The scene that the camera is following, by its music. */
+  readonly filming: () => ScoreId | null;
   /** Something has begun that the camera should follow. */
   readonly onFilm: (film: Film) => void;
 }
@@ -58,7 +61,7 @@ export interface Secrets extends Pick<Toys, 'find'> {
   bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
   /** Mauro, who is not always there. */
   bringBrothers(isStill: boolean): Promise<Moving>;
-  /** The music of what is happening, if the camera does not follow it. */
+  /** The music of what is happening, for what the camera does not follow. */
   readonly score: Score | null;
   /** The swords are out: there is something else to hear. */
   readonly areFencing: boolean;
@@ -99,6 +102,7 @@ export function createSecrets({
   eye,
   isSeen,
   onSecret,
+  filming,
   onFilm,
 }: Options): Secrets {
   const toys = createToys(tops);
@@ -111,6 +115,17 @@ export function createSecrets({
   let tractor: Tractor | null = null;
   let winks: ReturnType<typeof createWinks> | null = null;
   let called: SecretId | null = null;
+  const stage = createStage();
+  /** Its music comes with it, so that it is here when somebody presses it. */
+  const getReady = (secret: SecretId) => {
+    const score = scoreOf[secret];
+    if (score) void hearing()?.prepare(score);
+  };
+  /** What they say of these ones is also the beginning of their scene. */
+  const tellAndPlay = (secret: SecretId, saying: number) => {
+    onSecret(secret, saying);
+    stage.begin(secret);
+  };
   /** The ones that are still on their way will know when they arrive. */
   function tellThem(): void {
     creatures?.summon(called && isInTheSea(called) ? called : null);
@@ -122,7 +137,7 @@ export function createSecrets({
     find: (from, way) => toys.find(from, way),
     get score(): Score | null {
       const since = tractor?.since ?? null;
-      return since === null ? null : { id: 'eightyeight', since };
+      return since === null ? stage.score : { id: 'eightyeight', since };
     },
     addToys(more) {
       toys.add(...more);
@@ -154,7 +169,9 @@ export function createSecrets({
         boatsIn,
         isSeen: ({ x, z }) => isSeen({ x, y: 1, z }),
         calm: isStill,
-        onTouch: onSecret,
+        onTouch: tellAndPlay,
+        isTaken: () => filming() === 'galleon',
+        onRise: getReady,
         onSound(sound, { x, z }) {
           hearing()?.once(sound, { x, y: 0, z }, sound === 'breath' ? 1 : 0.6);
         },
@@ -225,7 +242,7 @@ export function createSecrets({
         isSeen,
         isWanted: isBorjaWanted,
         isStill,
-        onFound: onSecret,
+        onFound: tellAndPlay,
         onSound: (what, at, strength) => hearing()?.once(what, at, strength),
         onHurry(at) {
           dust.raise(at, 0.5);
@@ -249,7 +266,13 @@ export function createSecrets({
         eye,
         boatsIn,
         onTouch: onSecret,
-        onArrival,
+        onScene(wink) {
+          stage.begin(wink);
+        },
+        onArrival(wink) {
+          getReady(wink);
+          onArrival();
+        },
         onSound: (what, at, strength) => hearing()?.once(what, at, strength),
         onBegin: (...sounds) => void hearing()?.prepare(...sounds),
         onDust(at, strength) {
@@ -272,7 +295,15 @@ export function createSecrets({
         eye,
         isSeen,
         heightAt: (x, z) => ground.smoothAt(x, z),
-        onFound: onSecret,
+        onFound(who, saying) {
+          onSecret(who, saying);
+          // It has already crossed, and its music with it
+          if (who !== 'moon') stage.begin(who);
+        },
+        onCome(who, isNow) {
+          if (isNow) stage.begin(who);
+          else getReady(who);
+        },
         onSound: (what, at) => hearing()?.once(what, at, 0.9),
         onBegin: () => void hearing()?.prepare('saucer', 'beam'),
       });
@@ -281,9 +312,14 @@ export function createSecrets({
       return night;
     },
     summon(secret) {
+      stage.leave();
+      if (secret) getReady(secret);
       called = secret;
       tellThem();
     },
-    move: (elapsed) => letters?.move(elapsed) ?? still,
+    move(elapsed) {
+      stage.move(elapsed);
+      return letters?.move(elapsed) ?? still;
+    },
   };
 }

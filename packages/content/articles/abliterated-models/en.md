@@ -83,7 +83,7 @@ Like any other open model. They are downloaded from Hugging Face and opened with
 This is where intuition fails. A model with no brakes should be a better hacker. It has been measured several times this year, and the answer is: sometimes a little, and not for the reason you would think.
 
 - **There is no steady advantage.** One study put each model against its abliterated version in almost two hundred cybersecurity tasks. The abliterated one clearly won in only one of the four comparisons, and the authors could not show that it was because it had lost its “no”.[^paired]
-- **It helps to finish the job.** With a model of the [Gemma](https://ai.google.dev/gemma/docs) family, usable patches went from 30% to 68%.[^beyond]
+- **It helps to finish the job.** With a model of the [Gemma](https://ai.google.dev/gemma/docs) family, usable patches went from 30% to :circle[68%].[^beyond]
 - **It also crosses the line.** In an audit by Include Security, the abliterated model reported 26% fewer flaws than the original. In exchange, its attack tests worked the first time more often, and it wandered further out of the agreed scope.[^include]
 
 > Taking away the “no” adds no talent. It takes away friction, and caution leaves in the same box.

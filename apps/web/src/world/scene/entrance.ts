@@ -28,12 +28,13 @@ import {
   windowOfCamera,
   windowOfSheet,
 } from '../domain/entrance/sheet-camera.ts';
-import { createTimeMap } from '../domain/entrance/time-map.ts';
+import { drawTimeMap } from '../domain/entrance/time-map.ts';
 import { createClock, lightReach, moments, smoothstep } from '../domain/entrance/timeline.ts';
 import type { LayerFile } from '../layers.ts';
 import { forgetTimes, timeLayer } from './land-pieces.ts';
 import { lightOverPage } from './light-over-page.ts';
 import { finished, reveal } from './reveal.ts';
+import { createTurns } from './turns.ts';
 
 /** The lamp of the lighthouse. */
 const lantern = { x: -54.6, y: 11.48, z: 8.9 } as const;
@@ -68,7 +69,8 @@ export interface Entrance {
   readonly isLit: boolean;
   /** How much of its light the lighthouse gives, from none to all. */
   readonly lamp: number;
-  prepare(layer: Group): void;
+  /** Says when each thing of a layer lands. Before it is in the scene. */
+  prepare(layer: Group): Promise<void>;
   /** Moves everything on and leaves the camera where it has to be. */
   advance(elapsed: number): void;
   skip(): void;
@@ -118,13 +120,27 @@ export function createEntrance({
   letters,
   onBuilders,
 }: Options): Entrance {
-  const map = createTimeMap();
+  let isFinished = false;
+  /** When each corner of the map gets its colour. Nothing is in the scene before it is known. */
+  const known = (async () => {
+    const rows = drawTimeMap();
+    const turn = createTurns();
+    for (;;) {
+      const row = rows.next();
+      if (row.done) {
+        if (!isFinished) reveal.read(row.value);
+        return row.value;
+      }
+      // A few rows at a time: that is the point
+      // oxlint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop
+      await turn();
+    }
+  })();
   const layers: Group[] = [];
   const glow = createGlow();
   const clock = createClock(isHere);
   const point = new Vector3();
   scene.add(glow);
-  reveal.read(map);
 
   function windowNow(now: number): Window {
     const size = screen();
@@ -209,9 +225,11 @@ export function createEntrance({
     get lamp() {
       return smoothstep(moments.ignite, moments.ignite + 1.4, clock.now);
     },
-    prepare(layer) {
-      timeLayer(layer, map);
-      layers.push(layer);
+    async prepare(layer) {
+      await timeLayer(layer, await known);
+      // Whoever was in a hurry did not wait for this one
+      if (isFinished) forgetTimes(layer);
+      else layers.push(layer);
     },
     advance(elapsed) {
       clock.advance(elapsed);
@@ -222,6 +240,7 @@ export function createEntrance({
       clock.hurry();
     },
     finish() {
+      isFinished = true;
       reveal.set(finished, 0);
       reveal.dispose();
       onBuilders([], []);

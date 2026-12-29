@@ -29,6 +29,8 @@ export function createSea(isBuilding: boolean): {
   /** Another water with the same light, for the rivers. */
   rivers: ShaderMaterial;
   paint(mood: Mood): void;
+  /** Lightning, from 0 to 1. */
+  flare(power: number): void;
   move(seconds: number): void;
 } {
   const uniforms = UniformsUtils.merge([
@@ -41,6 +43,8 @@ export function createSea(isBuilding: boolean): {
       sun: { value: new Vector3() },
       sunShown: { value: 0 },
       evening: { value: 0 },
+      storm: { value: 0 },
+      flash: { value: 0 },
       shore: { value: null },
       waves: { value: null },
     },
@@ -73,7 +77,7 @@ export function createSea(isBuilding: boolean): {
     ${spreadingColour}
     #endif
     uniform float seconds; uniform vec3 deep; uniform vec3 shine; uniform vec3 foam;
-    uniform vec3 sun; uniform float sunShown; uniform float evening; uniform sampler2D shore; uniform sampler2D waves; varying vec3 place;
+    uniform vec3 sun; uniform float sunShown; uniform float evening; uniform float storm; uniform float flash; uniform sampler2D shore; uniform sampler2D waves; varying vec3 place;
     // The same waves at three sizes, each one turned and going its own way
     vec2 lean(vec2 p, float size, float turn, vec2 drift) {
       mat2 turned = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
@@ -87,10 +91,18 @@ export function createSea(isBuilding: boolean): {
       vec2 leaning = swell + lean(p, 19.0, 0.0, vec2(-0.013, -0.009))
         + lean(p, 7.3, 1.1, vec2(0.021, -0.028));
       float calm = exp(-distance * 0.0065);
-      vec3 normal = normalize(vec3(leaning.x * 0.13 * calm, 1.0, leaning.y * 0.13 * calm));
+      float rough = (0.13 + storm * 0.2) * calm;
+      vec3 normal = normalize(vec3(leaning.x * rough, 1.0, leaning.y * rough));
       float rim = pow(1.0 - max(dot(normal, eye), 0.0), 4.0);
       float glint = pow(max(dot(normal, normalize(eye + sun)), 0.0), 260.0) * calm;
       vec3 colour = mix(deep, shine, clamp(rim * 0.75 + 0.1 * leaning.x * calm + 0.05 * swell.y, 0.0, 1.0)) + glint * 0.8;
+      if (storm > 0.0) {
+        // Under a storm the wind breaks the top of the big waves, and the holes between them are darker
+        colour *= 1.0 + storm * 0.3 * (swell.x + swell.y) * exp(-distance * 0.003);
+        float torn = 0.5 + 0.5 * texture2D(waves, p / 3.1 + seconds * 0.05).r;
+        float caps = smoothstep(0.62, 1.15, swell.x * 0.9 + leaning.y * 0.45) * smoothstep(0.55, 0.85, torn);
+        colour = mix(colour, foam, caps * storm * 0.62 * exp(-distance * 0.0045));
+      }
       // The road of light that goes to the sun: narrow at the horizon, wider and in pieces as it comes nearer
       if (sunShown > 0.01) {
         vec2 ahead = -eye.xz / max(length(eye.xz), 0.0001);
@@ -111,9 +123,10 @@ export function createSea(isBuilding: boolean): {
       colour = mix(colour, mix(colour, foam, 0.42), exp(-land * 7.0));
       float beat = land * 26.0 - seconds * 0.55 + 0.9 * sin(p.x * 0.8) + 0.9 * sin(p.y * 0.9);
       float broken = 0.5 + 0.5 * sin(p.x * 5.3 + sin(p.y * 4.1) * 1.7) * sin(p.y * 5.9 + p.x);
-      float line = smoothstep(0.72, 1.0, sin(beat)) * exp(-land * 9.0) * broken;
-      float edge = 1.0 - smoothstep(0.0, 0.045 + 0.02 * broken, land);
+      float line = smoothstep(0.72 - storm * 0.3, 1.0, sin(beat)) * exp(-land * (9.0 - storm * 4.5)) * broken;
+      float edge = 1.0 - smoothstep(0.0, 0.045 + storm * 0.05 + 0.02 * broken, land);
       colour = mix(colour, foam, clamp(line * 0.8 + edge * 0.75, 0.0, 0.9) * calm);
+      colour += vec3(0.55, 0.64, 0.92) * flash * (0.12 + rim * 0.5);
       gl_FragColor = vec4(colour, 1.0);
       #include <colorspace_fragment>
       #include <fog_fragment>
@@ -128,10 +141,16 @@ export function createSea(isBuilding: boolean): {
   });
   const mesh = new Mesh(new PlaneGeometry(5600, 5600).rotateX(-Math.PI / 2), material);
   mesh.renderOrder = 1;
+  /** How fast the waves go, and when they were moved. */
+  let hurry = 1;
+  let before = 0;
   return {
     mesh,
     rivers: createRiverWater(material, isBuilding),
-    paint({ sea, seaShine, seaFoam, sunInSky, sunShown, evening }) {
+    paint({ sea, seaShine, seaFoam, sunInSky, sunShown, evening, storm }) {
+      hurry = 1 + storm * 1.4;
+      const rough = material.uniforms['storm'];
+      if (rough) rough.value = storm;
       material.uniforms['deep']?.value.copy(sea);
       material.uniforms['shine']?.value.copy(seaShine);
       material.uniforms['foam']?.value.copy(seaFoam);
@@ -140,9 +159,15 @@ export function createSea(isBuilding: boolean): {
       if (shown) shown.value = sunShown;
       if (late) late.value = evening;
     },
+    flare(power) {
+      const flash = material.uniforms['flash'];
+      if (flash) flash.value = power;
+    },
     move(seconds) {
+      // With its own clock: if the hour went faster, the whole sea would jump when the wind changes
       const clock = material.uniforms['seconds'];
-      if (clock) clock.value = seconds;
+      if (clock) clock.value += Math.max(0, Math.min(0.2, seconds - before)) * hurry;
+      before = seconds;
     },
   };
 }

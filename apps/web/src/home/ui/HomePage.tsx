@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { BrushLink } from '../../shared/ui/BrushLink.tsx';
+import { Circled } from '../../shared/ui/Circled.tsx';
 import { Trailer } from '../../shared/ui/Trailer.tsx';
 import { ArticleList } from '../../writing/ui/ArticleList.tsx';
 import { TracedName } from './TracedName.tsx';
@@ -29,7 +30,9 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
         </p>
         {/* On a phone the drawing shows here. See `readGap` in the blueprint */}
         <div className={styles['window']} data-window />
-        <p className={`lead ${styles['lead']}`}>{home.lead}</p>
+        <p className={`lead ${styles['lead']}`}>
+          <Circled of="home">{home.lead}</Circled>
+        </p>
         <div className={styles['ways']}>
           <BrushLink to="/$locale/world/{-$place}" params={{ locale }}>
             {home.enter}
@@ -97,7 +100,9 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
       <section className={styles['section']} data-side="end" data-view="lighthouse">
         <h2>{home.askJen}</h2>
         {home.askJenText.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph}>
+            <Circled of="home">{paragraph}</Circled>
+          </p>
         ))}
         <div className={styles['ways']}>
           <BrushLink to="/$locale/world/{-$place}" params={{ locale, place: 'lighthouse' }}>

@@ -9,7 +9,10 @@ import { shapeOf } from './moving.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 
 /** On one leg, on a post, in front of the sea. If somebody bothers him, he changes legs very fast. */
-export function createFighter(file: Group, { isStill, onTouch, onSound }: WinkOptions): Wink {
+export function createFighter(
+  file: Group,
+  { isStill, onTouch, onScene, onSound }: WinkOptions,
+): Wink {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
   const stand = new Mesh(shapeOf(file, 'move_post'), skin);
@@ -55,6 +58,7 @@ export function createFighter(file: Group, { isStill, onTouch, onSound }: WinkOp
           onTouch(wins++);
           if (isStill || since < kickTakes) return;
           since = 0;
+          onScene();
         },
       ),
     ],

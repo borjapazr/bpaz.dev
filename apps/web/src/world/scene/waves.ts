@@ -44,21 +44,29 @@ export function createWaves(): DataTexture {
   });
   const leans = new Float32Array(side * side * 2);
   let steepest = 0;
-  for (let index = 0; index < side * side; index++) {
-    const x = ((index % side) / side) * Math.PI * 2;
-    const z = (Math.floor(index / side) / side) * Math.PI * 2;
-    for (const { east, south, start, lean } of waves) {
-      const slope = Math.cos(x * east + z * south + start) * lean;
-      const length = Math.hypot(east, south) || 1;
-      leans[index * 2] = (leans[index * 2] ?? 0) + (slope * east) / length;
-      leans[index * 2 + 1] = (leans[index * 2 + 1] ?? 0) + (slope * south) / length;
+  // A wave is asked once for each column and once for each row, and not for each of the sixteen thousand points: the
+  // cosine of a sum comes from the two of them
+  const [cosX, sinX] = [new Float64Array(side), new Float64Array(side)];
+  for (const { east, south, start, lean } of waves) {
+    const length = Math.hypot(east, south) || 1;
+    const [toEast, toSouth] = [(lean * east) / length, (lean * south) / length];
+    for (let column = 0; column < side; column++) {
+      const turn = (column / side) * Math.PI * 2 * east;
+      cosX[column] = Math.cos(turn);
+      sinX[column] = Math.sin(turn);
     }
-    steepest = Math.max(
-      steepest,
-      Math.abs(leans[index * 2] ?? 0),
-      Math.abs(leans[index * 2 + 1] ?? 0),
-    );
+    for (let row = 0; row < side; row++) {
+      const turn = (row / side) * Math.PI * 2 * south + start;
+      const [cosZ, sinZ] = [Math.cos(turn), Math.sin(turn)];
+      for (let column = 0; column < side; column++) {
+        const slope = (cosX[column] ?? 0) * cosZ - (sinX[column] ?? 0) * sinZ;
+        const at = (row * side + column) * 2;
+        leans[at] = (leans[at] ?? 0) + slope * toEast;
+        leans[at + 1] = (leans[at + 1] ?? 0) + slope * toSouth;
+      }
+    }
   }
+  for (const lean of leans) steepest = Math.max(steepest, Math.abs(lean));
   const bytes = Uint8Array.from(leans, (lean) => Math.round(127.5 + (127.5 * lean) / steepest));
   const texture = new DataTexture(bytes, side, side, RGFormat, UnsignedByteType);
   texture.wrapS = RepeatWrapping;

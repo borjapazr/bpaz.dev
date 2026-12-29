@@ -10,6 +10,7 @@ import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
 import { currentTheme } from '../../shared/theme/theme.ts';
 import { launch } from '../domain/life/buoys.ts';
+import { scoreOf } from '../domain/stage.ts';
 import type { SkyNow } from '../scene/hours.ts';
 import type { World, WorldState } from '../scene/run-world.ts';
 import type { BuildersHandle } from './Builders.tsx';
@@ -25,7 +26,8 @@ interface MapCalls {
   /** They have pressed a place. */
   readonly onPlace: (id: PlaceId) => void;
   readonly onArticle: (slug: string) => void;
-  readonly onSecret: (secret: SecretId, saying: number) => void;
+  /** Says whether it is the first time that they find it. */
+  readonly onSecret: (secret: SecretId, saying: number) => boolean;
   /** They are walking around by themselves, or looking at something that moves. */
   readonly onExplore: () => void;
 }
@@ -113,8 +115,9 @@ export function useMap(
           window.open(profile.profiles[network], '_blank', 'noopener');
         },
         onSecret: (secret, saying) => {
-          findSecret(secret, saying);
-          world.current?.sing(secret);
+          const isNew = findSecret(secret, saying);
+          // A scene has its own music. For the rest, one sound that says that it has been found, and only once
+          if (isNew && !scoreOf[secret]) world.current?.chime();
         },
         // On a phone the card has half of the screen, and now the map needs it
         onExplore: () => {

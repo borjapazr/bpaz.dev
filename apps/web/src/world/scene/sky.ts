@@ -16,6 +16,8 @@ import { reveal, spreadingColour } from './reveal.ts';
 export interface Sky {
   readonly mesh: Mesh;
   paint(mood: Mood): void;
+  /** Lightning: the clouds light up from inside, and most of all where it falls. */
+  flare(at: Vector3, power: number): void;
   /** The clouds go on, and the stars twinkle. */
   move(seconds: number): void;
   /** Only the colour of the hour, for a machine that cannot keep up. There is no way back. */
@@ -42,6 +44,8 @@ export function createSky(isBuilding: boolean): Sky {
     evening: { value: 0 },
     cloud: { value: 0 },
     rain: { value: 0 },
+    flash: { value: 0 },
+    flashAt: { value: new Vector3() },
     seconds: { value: 0 },
     noise,
     ...reveal.uniforms,
@@ -60,6 +64,7 @@ export function createSky(isBuilding: boolean): Sky {
     uniform vec3 high; uniform vec3 low; uniform vec3 haze; uniform vec3 cloudLight; uniform vec3 cloudShade;
     uniform vec3 glow; uniform vec3 sun; uniform vec3 moon; uniform vec3 moonLight;
     uniform float sunShown; uniform float evening; uniform float night; uniform float cloud; uniform float rain; uniform float seconds;
+    uniform float flash; uniform vec3 flashAt;
     ${readNoise}
     #ifdef BUILDING
     ${spreadingColour}
@@ -222,6 +227,13 @@ export function createSky(isBuilding: boolean): Sky {
         colour = mix(colour, mix(body, haze, (1.0 - smoothstep(0.0, 0.02, height)) * 0.6 + rain * 0.4), shown * mix(0.94, 0.7, rain));
       }
 
+      if (flash > 0.0) {
+        // Along the horizon more than up: it is behind the clouds, and they are a blanket
+        vec3 off = to - flashAt;
+        off.y *= 0.7;
+        float round_ = exp(-length(off) * 2.4);
+        colour += vec3(0.6, 0.68, 0.98) * flash * (round_ * (0.35 + veil * 0.75) + 0.05) * mix(1.0, 0.74, night);
+      }
       float near = max(dot(to, sun), 0.0);
       colour += pow(near, 12.0) * 0.26 * evening * glow * (1.0 - cloud * 0.6);
       #endif
@@ -253,6 +265,11 @@ export function createSky(isBuilding: boolean): Sky {
       uniforms.evening.value = mood.evening;
       uniforms.cloud.value = mood.cloud;
       uniforms.rain.value = mood.rain;
+    },
+    flare({ x, z }, power) {
+      uniforms.flash.value = power;
+      const { position } = mesh;
+      uniforms.flashAt.value.set(x - position.x, 60, z - position.z).normalize();
     },
     move(seconds) {
       uniforms.seconds.value = seconds;

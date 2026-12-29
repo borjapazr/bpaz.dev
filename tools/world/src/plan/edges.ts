@@ -6,7 +6,7 @@ import { at, between, cross, dot, far, less, type OnSheet, unit, type Vector } f
 /** Two faces that make a corner sharper than this have an edge between them. */
 const sharp = Math.cos((32 * Math.PI) / 180);
 export type EdgeKind = 'end' | 'corner' | 'colour';
-interface Face {
+export interface Face {
   readonly normal: Vector;
   readonly colour: string;
 }
@@ -18,12 +18,16 @@ interface Edge {
 
 const key = (point: Vector) => point.map((value) => Math.round(value * 400)).join(' ');
 
+export interface EdgeLine {
+  readonly from: Vector;
+  readonly to: Vector;
+  readonly kind: EdgeKind;
+  /** The faces at its sides, of the ones that can be seen. */
+  readonly faces: readonly Face[];
+}
+
 /** The edges that somebody would draw: where the shape turns away, its corners, and where its colour changes. */
-export function edgesOf({
-  points,
-  triangles,
-  colours,
-}: Thing): { from: Vector; to: Vector; kind: EdgeKind }[] {
+export function edgesOf({ points, triangles, colours }: Thing): EdgeLine[] {
   const names = points.map(key);
   const edges = new Map<string, Edge>();
   for (const corners of triangles) {
@@ -44,8 +48,9 @@ export function edgesOf({
     }
   }
   return [...edges.values()].flatMap(({ from, to, faces }) => {
-    const kind = kindOf(faces.filter(({ normal }) => dot(normal, less(eye, from)) > 0));
-    return kind ? [{ from, to, kind }] : [];
+    const seen = faces.filter(({ normal }) => dot(normal, less(eye, from)) > 0);
+    const kind = kindOf(seen);
+    return kind ? [{ from, to, kind, faces: seen }] : [];
   });
 }
 

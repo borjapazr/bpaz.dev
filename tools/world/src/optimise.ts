@@ -75,10 +75,10 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'grape-harvest.glb': { ratio: 0.18, error: 0.01 },
   'mr-mars.glb': { ratio: 0.2, error: 0.0095 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
-  // Made with as little as it needs already
+  // Made with as little as they need already. The first thing to go would be a sail, or a rope
+  'boats.glb': { ratio: 1, error: 0.0001 },
+  'galleon.glb': { ratio: 1, error: 0.0001 },
   'offshore.glb': { ratio: 1, error: 0.0001 },
-  // Its ropes are the first thing to go, and a ship without ropes is a bathtub
-  'galleon.glb': { ratio: 0.62, error: 0.0016 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
   'neighbours.glb': { ratio: 0.2, error: 0.00006 },
   // Seen from the shore. An arm of the octopus is mostly suckers
@@ -131,6 +131,12 @@ const untouched = new Set([
   'borja.glb move_sleeve-right',
 ]);
 
+/**
+ * Made of flat faces. Where each one looks can be asked to the card, so it does not travel, and two faces of a box that
+ * share a corner share its point too: a third less. Their material says `flatShading`.
+ */
+const faceted = new Set(['boats.glb', 'galleon.glb', 'offshore.glb']);
+
 const kilobytes = async (file: string) => Math.round((await stat(file)).size / 1024);
 
 async function optimiseModel(name: string): Promise<void> {
@@ -146,6 +152,7 @@ async function optimiseModel(name: string): Promise<void> {
   // Some normals arrive with a fourth number, which no format allows
   for (const mesh of document.getRoot().listMeshes()) {
     for (const primitive of mesh.listPrimitives()) {
+      if (faceted.has(name)) primitive.setAttribute('NORMAL', null);
       const normal = primitive.getAttribute('NORMAL');
       if (normal?.getType() !== 'VEC4') continue;
       const normals = Array.from({ length: normal.getCount() }, (_, index) =>

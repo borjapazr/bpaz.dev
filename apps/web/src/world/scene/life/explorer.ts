@@ -66,7 +66,7 @@ function createGlint() {
 /** Somebody with a hat, a torc of gold, and a stone that was very quiet over there. */
 export function createExplorer(
   [body, things]: readonly [Group, Group],
-  { isStill, isSeen, onTouch, onSound, onDust }: WinkOptions,
+  { isStill, isSeen, onTouch, onScene, onSound, onDust }: WinkOptions,
 ): Wink {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
@@ -178,6 +178,7 @@ export function createExplorer(
     if (isStill || !isOver) return;
     isOver = false;
     since = 0;
+    onScene();
   }
   return {
     objects,

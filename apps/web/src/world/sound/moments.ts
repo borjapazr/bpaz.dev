@@ -391,6 +391,44 @@ function rumble(studio: Studio, loud: number): void {
   earth.connect(studio.out);
 }
 
+/** The air that tears, and what is left of it going round the hills. */
+function roll(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  const crack = gainOf(studio, 0);
+  shape(crack.gain, at, [
+    [0.02, loud * 0.8],
+    [0.3, 0.0001],
+  ]);
+  chain(burst(studio, 'white', { at, lasts: 0.35 }), filterOf(studio, 'lowpass', 1800), crack);
+  crack.connect(studio.out);
+  const hills = gainOf(studio, 0);
+  shape(hills.gain, at, [
+    [0.15, loud * 1.2],
+    [0.9, loud * 0.5],
+    [1.5, loud * 0.8],
+    [2.7, loud * 0.35],
+    [5, 0.0001],
+  ]);
+  chain(burst(studio, 'pink', { at, lasts: 5.1 }), filterOf(studio, 'lowpass', 140), hills);
+  hills.connect(studio.out);
+}
+
+/** Four notes that climb, as of a harp far away. */
+function flourish(studio: Studio, loud: number): void {
+  for (const [index, frequency] of [392, 493.9, 587.3, 784].entries()) {
+    const at = studio.context.currentTime + 0.01 + index * 0.11;
+    const string = new OscillatorNode(studio.context, { frequency, type: 'triangle' });
+    const plucked = gainOf(studio, 0);
+    shape(plucked.gain, at, [
+      [0.006, loud * 0.16],
+      [1.4, 0.0001],
+    ]);
+    string.start(at);
+    string.stop(at + 1.5);
+    chain(string, plucked, studio.out);
+  }
+}
+
 /** Canvas that fills, one sail after another. */
 function openSails(studio: Studio, loud: number): void {
   for (const wait of [0, 0.5, 1.1, 1.8]) {
@@ -428,4 +466,6 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
   },
   rumble,
   sails: openSails,
+  thunder: roll,
+  found: flourish,
 };

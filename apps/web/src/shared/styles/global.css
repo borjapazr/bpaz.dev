@@ -328,3 +328,27 @@ a:is(:hover, :focus-visible) > .pointed {
     animation: none !important;
   }
 }
+
+/*
+ * A pen round a number or two words, which does not close the circle, as nobody does. One in each part of a text at most.
+ * See `Circled` and docs/design/system.md.
+ */
+.circle {
+  --round: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M61 4C30 0 3 8 3 21c0 12 24 17 50 16 27-1 45-8 44-19C96 7 70 1 38 5'/%3E%3C/svg%3E");
+
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.3em;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.circle::before {
+  position: absolute;
+  inset: -0.02em -0.5em -0.08em;
+  background: var(--sun);
+  mask: var(--round) 0 0 / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
+}

@@ -43,7 +43,8 @@ The last two stages only exist on the page of the world. Order, weight and the w
 - **While one layer goes to the graphics card, the next two are travelling.**
 - **Pieces come down softly from above; the ground never moves.** With reduced motion they just appear.
 - **The buoys come right after the last layer**, 23 KB, because they are the articles. A map that stands still has them too.
-- **Who moves comes when the map is complete**, some 190 KB: cars, boats, cows, neighbours and Mr. Mars. The budget went from 140 to 180 when half of them were still missing, and to 200 with the boats and the ships of the open sea, which are six drawings and three thousand triangles.
+- **Who moves comes when the map is complete**, some 215 KB: cars, boats, cows, neighbours and Mr. Mars. The budget is 230, with the six fishing boats.
+- **A thing with flat faces does not say where each one looks.** The card can find out, with `flatShading`, and then two faces that share a corner share its point too. The six boats went from 274 KB to 74, and the galleon has four times more triangles than before and weighs the same. The ones that do it are the `faceted` of [`optimise.ts`](../../tools/world/src/optimise.ts).
 - **What the map hides comes last of all**, some 120 KB between the sea and the night, when there is nothing else on its way. Nothing of it is drawn until it comes.
 - **The sound weighs nothing until it can be heard.** Its code travels with the first press on the map. Each recording comes when its place is near enough, some 300 KB; if one does not arrive, the browser makes it with no file.
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.
@@ -55,17 +56,24 @@ On the built site, on this computer, 29 December 2026. A phone is the slow one t
 
 | Page                                         | On a phone              | On a computer |
 | -------------------------------------------- | ----------------------- | ------------- |
-| Home                                         | 97 to 100               | 100           |
+| Home                                         | 100                     | 100           |
 | Writing, about, connect, privacy, an article | 100                     |               |
-| How it is made                               | 99                      |               |
-| **A place of the map**                       | **87 to 92. It was 42** |               |
-| The map                                      | 80 to 87                | 99            |
+| How it is made                               | 99                      | 100           |
+| **A place of the map**                       | **98 to 99. It was 42** |               |
+| **The map**                                  | **99. It was 79**       | 99            |
 
 Everything else, accessibility, good practices, search and agents, is 100 on all of them.
 
 **The text of a place is there from the first moment.** The card came in with a fade, and a browser does not count as painted what begins transparent: on a slow phone the first paragraph was taken as read at 25.8 seconds, and it is at 1.2. It was the page that people share. Now it only fades when it goes from one place to another.
 
 **React draws nothing while somebody moves.** Turning the map, pointing or reading are none of its business, and while the map is built only the number is drawn again: [0026](decisions/0026-react-doctor-inside-the-linter.md).
+
+**Nothing stops the page for more than a few milliseconds while the map arrives.** On a slow phone it was stopped for 0.8 seconds in all, and now it is 0.1: the map went from 79 to 99, and a place from 81 to 98. There were four causes, and none was the one that one would have said:
+
+- **The first drawing waited for the card to learn how to draw.** Asking for a program that is still being compiled stops everything until it is done. Now all of them are asked for at once, they are made aside, and nobody draws before that: `isWarm` in [`run-world.ts`](../../apps/web/src/world/scene/run-world.ts).
+- **The picture of the ground travelled in strips of twenty milliseconds.** They are three times thinner, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
+- **Long sums in one go**: when each corner gets its colour, and when each wall lands. They stop every seven milliseconds to let the page breathe: [`turns.ts`](../../apps/web/src/world/scene/turns.ts).
+- **Several heavy things in the same frame.** One in each.
 
 ## How the world is drawn
 

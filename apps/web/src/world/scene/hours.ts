@@ -1,5 +1,6 @@
 import type { MomentOfDay, WeatherId } from '@bpaz/contracts';
 import {
+  Color,
   type DirectionalLight,
   Fog,
   type HemisphereLight,
@@ -74,6 +75,8 @@ export interface Hours {
   choose(choice: Partial<SkyChoice>): void;
   /** Moves the light on. Says if something has to be drawn, and if the shadows are old. */
   update(elapsed: number): { readonly changed: boolean; readonly shadows: boolean };
+  /** Lightning, from 0 to 1: more light on everything for an instant, and nothing painted again. */
+  flare(amount: number): void;
   /** Everything at its place now, such as when a piece arrives. */
   repaint(): void;
 }
@@ -88,8 +91,11 @@ const names = [
   'rain',
   'mist',
   'wind',
+  'storm',
 ] as const;
 type Changing = Record<(typeof names)[number], number>;
+
+const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
 /** The light of the map: what hour it is, what the sky is like, and how both change. */
 export function createHours({
@@ -114,6 +120,7 @@ export function createHours({
   let sinceAsked = Number.POSITIVE_INFINITY;
   let goal = read();
   const shadowsFrom = new Vector3();
+  const flash = new Color('#c9d6ff');
 
   /** The day that it is on the map, with the hour of its clocks. */
   function readTime(): GalicianTime {
@@ -221,6 +228,10 @@ export function createHours({
       const shadows = shadowsFrom.angleTo(mood.sun) > 0.012;
       if (shadows) shadowsFrom.copy(mood.sun);
       return { changed: true, shadows };
+    },
+    flare(amount) {
+      ambient.intensity = mood.ambientPower * (1 + amount * mix(1.9, 1.1, now?.day ?? 1));
+      fog.color.copy(mood.haze).lerp(flash, amount * mix(0.26, 0.4, now?.day ?? 1));
     },
     repaint: apply,
   };

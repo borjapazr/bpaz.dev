@@ -7,7 +7,16 @@ import type { Strokes } from './domain/strokes.ts';
 import { detail, tiles, tilesUnder, unnoticed } from './domain/tiles.ts';
 import type { Placement } from './domain/view.ts';
 import type { Picture } from './draw-light.ts';
-import { buildPaths, clearPaper, drawFinished, drawGrowth, type LinePaper } from './draw-lines.ts';
+import {
+  buildPaths,
+  clearPaper,
+  drawFinished,
+  drawGrowth,
+  type Finished,
+  inkOf,
+  type LinePaper,
+  openFinished,
+} from './draw-lines.ts';
 import { loadCloseUp, loadStrokes, loadTile, loadWorldPicture } from './load-sheet.ts';
 
 type DrawnName = SheetName | 'sea';
@@ -131,6 +140,19 @@ export function createCountry(
     });
   };
 
+  /** All that is in sight, as it will be when the hand stops. It is there only while something is being drawn. */
+  let finished: { readonly of: string; readonly ink: Finished } | null = null;
+  const finish = (paper: LinePaper, here: readonly DrawnSheet[], placement: Placement) => {
+    const isAsBig = finished?.ink.paper.context.canvas.width === paper.context.canvas.width;
+    const hidden =
+      finished && isAsBig ? { ...finished.ink.paper, ink: paper.ink } : openFinished(paper);
+    if (!hidden) return null;
+    clearPaper(hidden);
+    for (const { paths } of here) drawFinished(hidden, paths, placement);
+    const ink = inkOf(hidden);
+    return ink && { of: here.map(({ name }) => name).join(), ink };
+  };
+
   let inSight: readonly SheetName[] = ['home'];
   let isSeaInSight = false;
   return {
@@ -164,16 +186,20 @@ export function createCountry(
       const isDone = (sheet: DrawnSheet) => calm || seconds(sheet) >= drawingSeconds;
       const shown: readonly DrawnName[] = isSeaInSight ? ['sea', ...inSight] : inSight;
       const here = shown.flatMap((name) => drawn.get(name) ?? []);
+      const isGrowing = here.some((sheet) => !isDone(sheet));
+      if (!isGrowing) finished = null;
+      else if (again || finished?.of !== here.map(({ name }) => name).join())
+        finished = finish(paper, here, placement);
       // The last stroke of a sheet is a good moment to paint it again, clean
       const from = again || here.some((sheet) => !sheet.finished && isDone(sheet));
       if (from) clearPaper(paper);
       for (const sheet of here) {
-        if (isDone(sheet)) {
+        if (isDone(sheet) || !finished) {
           if (from) drawFinished(paper, sheet.paths, placement);
-          sheet.finished = true;
+          sheet.finished = isDone(sheet);
         } else {
           if (from) sheet.growth.fill(0);
-          drawGrowth(paper, sheet.strokes, placement, seconds(sheet), sheet.growth);
+          drawGrowth(paper, finished.ink, sheet.strokes, placement, seconds(sheet), sheet.growth);
         }
       }
     },

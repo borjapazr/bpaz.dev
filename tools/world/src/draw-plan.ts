@@ -19,6 +19,7 @@ import { inside, round, simplify } from './plan/hand.ts';
 import { root } from './plan/lens.ts';
 import { traceOutlines } from './plan/outlines.ts';
 import { readScene } from './plan/scene.ts';
+import { aroundSigns } from './plan/signs.ts';
 import { encode, type Stroke } from './plan/strokes-file.ts';
 import { far, long, type OnSheet } from './plan/vector.ts';
 import { drawRelief, drawWorks, type WorkKind } from './plan/works.ts';
@@ -47,7 +48,8 @@ const look = (
 const looks: Readonly<Record<LineKind, Look>> = {
   coast: look(3, 0, { most: 99, least: 3 }),
   horizon: look(2, 0, { most: 99, least: 6 }),
-  sign: look(3, 0, { most: 99, least: 0.8, loose: 0.2 }),
+  // Whoever is a sign is always drawn, whole: see `plan/signs.ts`
+  sign: look(4, 0, { most: 99, least: 0, loose: 0.1 }),
   ridge: look(2, 1, { most: 40, least: 5 }),
   road: look(2, 1, { most: 40, least: 4 }),
   shore: look(2, 2, { most: 30, least: 5 }),
@@ -96,15 +98,21 @@ function weigh(points: readonly OnSheet[], darkness: number): number {
 
 const fit = createCrowd();
 const strokes = lines
-  .map(({ kind, points, isBoat = false }) => {
+  .flatMap(({ kind, points, isBoat = false }) => {
     const own = looks[kind];
-    return { look: own, isBoat, points: simplify(points, own.loose) };
+    const isSign = kind === 'sign';
+    return (isSign ? [points] : aroundSigns(points)).map((part) => ({
+      look: own,
+      isBoat,
+      isSign,
+      points: simplify(part, own.loose),
+    }));
   })
   .toSorted((a, b) => a.look.turn - b.look.turn || long(b.points) - long(a.points))
-  .flatMap(({ points, isBoat, look: { most, least, darkness } }) =>
-    fit(points, most, least).map((part) => ({
+  .flatMap(({ points, isBoat, isSign, look: { most, least, darkness } }) =>
+    (isSign ? [points] : fit(points, most, least)).map((part) => ({
       points: part,
-      darkness: weigh(part, darkness),
+      darkness: isSign ? darkness : weigh(part, darkness),
       isBoat,
     })),
   );

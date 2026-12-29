@@ -57,6 +57,16 @@ function highlights() {
       if (hName === undefined) throw new Error(`Unknown mark ":${node.name}"`);
       node.data = { hName, hProperties: { className: [node.name] } };
     });
+    // Whoever goes round a word with a pen takes the comma too. Outside, it would be left alone after the circle
+    visit(tree, 'textDirective', (node, index, parent) => {
+      if (node.name !== 'circle' || index === undefined) return;
+      const next = parent?.children[index + 1];
+      if (next?.type !== 'text') return;
+      const [mark] = /^[.,;:]/.exec(next.value) ?? [];
+      if (mark === undefined) return;
+      node.children.push({ type: 'text', value: mark });
+      next.value = next.value.slice(1);
+    });
   };
 }
 

@@ -3,7 +3,7 @@ title: Connect your assistant
 summary: Machines may use this site too. Your assistant, your news reader or your program can come in, search and ask Jen. With no key and no account.
 ---
 
-Almost everything that you can do here with the mouse, a machine can do in your name: read, search, ask Jen. There is a door for each case, and none of them asks you to sign up.
+Almost everything that you can do here with the mouse, a machine can do in your name: read, search, ask Jen. There is a door for each case, and :circle[none] of them asks you to sign up.
 
 | If you…                                        | Your door is                                       |
 | ---------------------------------------------- | -------------------------------------------------- |
@@ -38,7 +38,14 @@ and what he has written about artificial intelligence.
 
 ## Your assistant, with MCP
 
-[MCP](https://modelcontextprotocol.io) is the plug that assistants use for the tools of somebody else. There are four here: `search` looks through the whole site, `read` reads a page, `ask_jen` asks the magpie and `show_place` shows a place of the map.
+[MCP](https://modelcontextprotocol.io) is the plug that assistants use for the tools of somebody else. There are four here:
+
+| Tool         | What it does                           |
+| ------------ | -------------------------------------- |
+| `search`     | Looks through the whole site           |
+| `read`       | Reads a whole page, with no decoration |
+| `ask_jen`    | Asks the magpie                        |
+| `show_place` | Shows a place of the map               |
 
 In most applications it is in the settings, under connectors. You choose to add one of your own and paste the address:
 
@@ -161,10 +168,37 @@ An agent that only knows the name of the domain finds its way too. These documen
 | [`/.well-known/api-catalog`](https://bpaz.dev/.well-known/api-catalog)                         | The APIs                            |
 | [`/sitemap.xml`](https://bpaz.dev/sitemap.xml)                                                 | Every address                       |
 
+## How much you can use
+
+Coming in is free and with no sign-up, so there are some limits for nobody to leave the rest without room. Two things are counted apart, because one costs next to nothing and the other does not:
+
+:::figures
+
+- **60** calls a minute
+- **4** questions to Jen a minute
+- **20** questions to Jen a day
+
+:::
+
+**A call** is each time that your machine asks an address that begins with `/api` for something, whatever it is: to search, to read, to show a place or to ask. They cost next to nothing, and the limit is there for nobody to block the door.
+
+**A question to Jen** is something that she answers, thinking with an AI model. Each one costs money, and that is why there are far fewer. They are the ones of `ask_jen`, `/api/ask`, `/api/agent` and `/api/a2a`.
+
+So asking Jen :circle[counts twice]: it uses up a call and it uses up a question. Reading the site, its Markdown or the RSS uses up nothing.
+
+**If you make too many calls**, the answer is a `429`, and its header `retry-after` says how many seconds are left to come back. It is never more than a minute.
+
+**If the questions run out**, there is no error: her search answers instead of Jen, and you can tell because `source` says `search`. The same happens when the budget that there is each day for everybody is spent.
+
+:::note
+
+**The count goes with your connection, and not with your program.** What you write to Jen on this site and what your assistant asks her from the same wifi come out of the same place. And if your assistant calls from the servers of its company, as Claude and ChatGPT do, that count is shared by everybody who comes in that way.
+
+:::
+
 ## The rules of the house
 
 - **People come here to read.** No door writes, sends or buys anything.
-- **There is room for everybody, and that is why there are limits.** Each machine can call 60 times a minute, and ask Jen 4 times a minute and 20 a day, the same as on the site. Beyond that the answer is a `429` that says when to come back. And when Jen runs out of questions, her search answers.
 - **A machine knows what you know.** Nothing that is not written on the site comes out of any of these doors.
 - **What you ask is not kept.** It is explained in [Privacy](/en/privacy).
 

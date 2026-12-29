@@ -110,8 +110,7 @@ export function WorldPage({
 
   const openOldCode = useCallback(() => {
     world.current?.celebrate();
-    tell('konami', 0);
-    world.current?.sing('konami');
+    if (tell('konami', 0)) world.current?.chime();
   }, [tell, world]);
   useOldCode(openOldCode);
   const goToOverview = useCallback(() => {

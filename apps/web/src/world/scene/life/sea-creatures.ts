@@ -88,6 +88,10 @@ interface Options {
   /** Only what does not move by itself. */
   readonly calm: boolean;
   readonly onTouch: (who: SecretId, saying: number) => void;
+  /** A ship is on its way out, with the camera on it: the sea is all for it. */
+  readonly isTaken: () => boolean;
+  /** It is on its way up. */
+  readonly onRise: (who: CreatureId) => void;
   readonly onSound: (sound: 'breath' | 'splash', at: OnTheWater) => void;
 }
 
@@ -97,13 +101,16 @@ export interface SeaCreatures extends Moving {
   summon(who: CreatureId | null): void;
 }
 
+/** Seconds of a scene until who was in the sea goes. */
+const makesRoom = 2.2;
+
 /**
  * Whale, dolphins, octopus and Nautilus. One at a time, each one in its water, and never where a boat
  * is going to be. And a bottle, which is always there.
  */
 export function createSeaCreatures(
   parts: Group,
-  { boatsIn, isSeen, calm, onTouch, onSound }: Options,
+  { boatsIn, isSeen, calm, isTaken, onTouch, onRise, onSound }: Options,
 ): SeaCreatures {
   const foam = { value: new Color('#e9f6f4') };
   const strength = { value: 0 };
@@ -186,6 +193,8 @@ export function createSeaCreatures(
   let called: CreatureId | null = null;
   let last: CreatureId | null = null;
   let since = 0;
+  /** Seconds that the sea has been for somebody else. */
+  let taken = 0;
   let waiting: number = patience.first;
   let notes = 0;
   let hasBreathed = false;
@@ -317,6 +326,12 @@ export function createSeaCreatures(
         1.05 + Math.sin(seconds * 1.1) * 0.14,
       );
       if (calm && !called) return;
+      if (isTaken()) {
+        taken += elapsed;
+        // By then the camera is somewhere else, and nobody sees who was here go
+        if (up && taken > makesRoom) leave();
+        if (!up) return;
+      } else taken = 0;
       if (!up) {
         waiting -= elapsed;
         if (waiting > 0) return;
@@ -325,8 +340,10 @@ export function createSeaCreatures(
         );
         up = called ? (free[0] ?? null) : nextToCome(free, isSeen, last, Math.random());
         since = 0;
-        if (up) groups[up.who].visible = true;
-        else waiting = patience.noRoom;
+        if (up) {
+          groups[up.who].visible = true;
+          onRise(up.who);
+        } else waiting = patience.noRoom;
         return;
       }
       since += elapsed;

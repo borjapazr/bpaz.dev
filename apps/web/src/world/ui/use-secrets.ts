@@ -1,9 +1,10 @@
 import { secretTexts } from '@bpaz/content';
 import { type SecretId, secretIds } from '@bpaz/contracts';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { remarks } from '../../shared/stage/remarks.ts';
+import { createTelling } from '../domain/telling.ts';
 import { secretsMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
 
@@ -16,15 +17,20 @@ export function useSecrets() {
   const { secrets } = useSiteText().world;
   const found = useMemory(secretsMemory);
 
+  const [isWorthSaying] = useState(createTelling);
+
+  /** Says whether it is the first time that they find it. */
   const tell = useCallback(
-    (id: SecretId, saying: number) => {
+    (id: SecretId, saying: number): boolean => {
+      const isNew = secretsMemory.add(id);
+      if (!isWorthSaying(id, saying) && !isNew) return false;
       const { says } = secretTexts[locale][id];
       const said = says[saying % says.length] ?? says[0];
-      const isNew = secretsMemory.add(id);
       const count = secretsMemory.read().length;
       remarks.make(isNew ? `${said} ${secrets.found(count, secretIds.length)}` : said);
+      return isNew;
     },
-    [locale, secrets],
+    [isWorthSaying, locale, secrets],
   );
   return { found, tell };
 }

@@ -71,37 +71,70 @@ export function drawFinished(
   paper.context.globalAlpha = 1;
 }
 
-/** Adds only what each stroke has grown since the last frame. Nothing is ever painted twice. */
+/** How much wider than the thickest line the pen uncovers, for its edges to be there too. In pixels of the screen. */
+const aroundTheLine = 1.5;
+
+/**
+ * The drawing as it will be, on a paper that nobody sees. The pen does not paint: it uncovers this one. Painting stretch
+ * over stretch left the lines darker than the finished ones, and when the hand stopped all of them got lighter at once.
+ */
+export interface Finished {
+  readonly paper: LinePaper;
+  readonly ink: CanvasPattern;
+}
+
+/** A paper as big as another one, that nobody sees. Null where there is no room for it. */
+export function openFinished({ context, ...paper }: LinePaper): LinePaper | null {
+  const { width, height } = context.canvas;
+  const hidden = Object.assign(document.createElement('canvas'), { width, height });
+  const own = hidden.getContext('2d');
+  return own && { ...paper, context: own };
+}
+
+export function inkOf(paper: LinePaper): Finished | null {
+  const ink = paper.context.createPattern(paper.context.canvas, 'no-repeat');
+  return ink && { paper, ink };
+}
+
+/** Uncovers only what each stroke has grown since the last frame. */
 export function drawGrowth(
   paper: LinePaper,
+  { ink }: Finished,
   strokes: Strokes,
   placement: Placement,
   seconds: number,
   done: Float32Array,
 ): void {
+  const path = new Path2D();
+  let grows = false;
+  for (let index = 0; index < strokes.count; index++) {
+    const before = done[index] ?? 0;
+    if (before >= 1) continue;
+    const length = strokes.length[index] ?? 0;
+    const now = strokeProgress(seconds, index, strokes.count, length * placement.scale);
+    if (now <= before) continue;
+    traceStretch(path, strokes, index, before * length, now * length);
+    done[index] = now;
+    grows = true;
+  }
+  if (!grows) return;
   prepare(paper, placement);
   const { context } = paper;
-  for (const [level, { alpha }] of inks.entries()) {
-    context.beginPath();
-    for (let index = 0; index < strokes.count; index++) {
-      if (strokes.darkness[index] !== level) continue;
-      const before = done[index] ?? 0;
-      if (before >= 1) continue;
-      const length = strokes.length[index] ?? 0;
-      const now = strokeProgress(seconds, index, strokes.count, length * placement.scale);
-      if (now <= before) continue;
-      traceStretch(context, strokes, index, before * length, now * length);
-      done[index] = now;
-    }
-    context.globalAlpha = alpha;
-    context.lineWidth = widthOf(level, paper, placement);
-    context.stroke();
-  }
-  context.globalAlpha = 1;
+  context.lineWidth =
+    widthOf(inks.length - 1, paper, placement) +
+    (aroundTheLine * 2) / paper.density / placement.scale;
+  // What is there goes first: the same line over itself would be a darker one
+  context.globalCompositeOperation = 'destination-out';
+  context.stroke(path);
+  context.globalCompositeOperation = 'source-over';
+  // The hidden paper is measured in its own pixels, and not in the ones of the sheet
+  ink.setTransform(context.getTransform().inverse());
+  context.strokeStyle = ink;
+  context.stroke(path);
 }
 
 function traceStretch(
-  context: CanvasRenderingContext2D,
+  path: Path2D,
   { points, start, size }: Strokes,
   index: number,
   from: number,
@@ -119,8 +152,8 @@ function traceStretch(
     if (walked + length > from && length > 0) {
       const a = Math.max(0, (from - walked) / length);
       const b = Math.min(1, (to - walked) / length);
-      context.moveTo(x + dx * a, y + dy * a);
-      context.lineTo(x + dx * b, y + dy * b);
+      path.moveTo(x + dx * a, y + dy * a);
+      path.lineTo(x + dx * b, y + dy * b);
     }
     walked += length;
   }

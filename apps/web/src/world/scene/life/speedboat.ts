@@ -175,7 +175,7 @@ function createTrail(foam: { value: Color }) {
 /** "Sen présa" means that there is no hurry. Whoever painted that name had a sense of humour. */
 export function createSpeedboat(
   file: Group,
-  { isStill, onTouch, onSound, boatsIn }: WinkOptions,
+  { isStill, onTouch, onScene, onSound, boatsIn }: WinkOptions,
 ): Wink {
   const boat = new Group();
   boat.name = 'speedboat';
@@ -252,6 +252,7 @@ export function createSpeedboat(
           race = next;
           isWaiting = false;
           since = 0;
+          onScene();
         }
       }
       if (since <= race.takes || isWaiting) {

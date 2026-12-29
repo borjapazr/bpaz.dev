@@ -6,15 +6,17 @@ export interface Weather {
   readonly rain: number;
   readonly mist: number;
   readonly wind: number;
+  /** Lightning, a black sky and a sea that breaks. It is what tells a storm from a day of rain. */
+  readonly storm: number;
 }
 
 export const weathers: Readonly<Record<WeatherId, Weather>> = {
-  clear: { cloud: 0.16, rain: 0, mist: 0, wind: 0.14 },
-  clouds: { cloud: 0.6, rain: 0, mist: 0, wind: 0.35 },
-  drizzle: { cloud: 0.86, rain: 0.4, mist: 0.2, wind: 0.12 },
-  rain: { cloud: 1, rain: 0.9, mist: 0.26, wind: 0.45 },
-  fog: { cloud: 0.55, rain: 0, mist: 0.72, wind: 0.03 },
-  storm: { cloud: 1, rain: 1, mist: 0.2, wind: 1 },
+  clear: { cloud: 0.16, rain: 0, mist: 0, wind: 0.14, storm: 0 },
+  clouds: { cloud: 0.6, rain: 0, mist: 0, wind: 0.35, storm: 0 },
+  drizzle: { cloud: 0.86, rain: 0.4, mist: 0.2, wind: 0.12, storm: 0 },
+  rain: { cloud: 1, rain: 0.82, mist: 0.26, wind: 0.35, storm: 0 },
+  fog: { cloud: 0.55, rain: 0, mist: 0.72, wind: 0.03, storm: 0 },
+  storm: { cloud: 1, rain: 1, mist: 0.2, wind: 1, storm: 1 },
 };
 
 /** What it can turn into. Each day starts from the chances of its season. */

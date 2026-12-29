@@ -123,6 +123,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What begins transparent is not painted.** A card that faded in looked instant, and for the browser its text arrived half a minute later on a slow phone. Fade what changes, never what comes with the page. And measure the pages that people share, not only the home page.
 - **A number that changes fifty times needs its own place.** The percentage of the map was state of the page, and with each step React drew all of it again, just when there was not a moment to spare.
 - **What never changes should never be asked for again.** The pieces of the map kept their name, so each visit asked for all of them just in case. Now the version of the folder goes in their address, and a second visit downloads none. The pages answer 304.
+- **The first drawing is not slow, it is waiting.** Half a second of a slow phone was one line: asking a program of the card whether it was ready. A profile with readable names said it in a minute, after days of taking for granted that three dimensions cost that. _Build without minifying, and look at who is on the stack when the page is stuck._
+- **One thing for each frame is not one task for each frame.** What waits for `requestAnimationFrame` wakes up inside of it, with everybody else who was waiting: four small things were one of eighty milliseconds. After the frame, `nextTurn()`.
 
 ## Looks
 
@@ -174,6 +176,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A place that has parts is one place.** Each part lit its own circle and said the same name, and it looked like the same thing twice. Now there is one line round all of them, as a rubber band.
 - **A light that is cut by a straight edge is a stain.** Beside the trailer there was no room for the whole circle. Then it goes out.
 - **What unfolds pushes.** An answer that opened in a card made its whole row grow, with a hole in each of the others. If it has two sides, give both the same room and turn it.
+- **What is painted twice is darker.** The lines of the plan were drawn stretch by stretch, each one over the end of the last one, and with transparent ink that is a darker line. When the hand stopped all of them were painted again, clean, and the whole page got lighter at once. Measuring the ink of each moment showed a step of 10% on a computer and 16% on a phone.
+- **What is missing in a sketch moves what is there.** The sign of Inditex was in its place in both, to the pixel. But the plan had no board and its letters were in pieces, so when the light went over it the eye saw a sign appear somewhere else. _When somebody says that something moves and it does not, look for what one of the two has and the other does not._
+- **A jump of a style is a trap for one screen.** The name of the home page changed its size at 860 pixels of height, and a laptop of 14 inches has 862. A size that depends on the screen is a formula, and not two.
 
 ## Movement
 
@@ -230,6 +235,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The light of a car is what it does to the road.** The cars had lamps at night, and they looked like cars with two stickers. With the beam on the asphalt, the tail in red and both of them going out by day, they drive.
 - **A sun that is where it has to be is behind whoever looks.** The light of the map comes from the south for everything to have a face, so the sun could never be in front. The one that is seen is another one, as with the moon, and nobody has asked why there are no shadows towards it.
 - **Music that ends before the farewell leaves it alone.** The ride of the bikes had its music, and Borja said that there was none: it was twelve decibels down just when the saucer came. Listen to what is remembered, and not to the whole.
+- **Whoever looks at routes on a map does not see feet.** Two neighbours walked back a metre outside of the wall of the promenade, half sunk in the rock, and another one went through a building and through the Dinoseto. Every route is walked now by a test over the map that is published, each quarter of a step.
+- **A joke that is told at each press is not a joke.** Each secret had its melody and its sentence, and pressing the eight letters played and said the same seven times. What answers is the thing. The words and the music are for the first time.
+- **Two scenes in the same sea have to know of each other.** The boats asked each other for room and the galleon asked them, but nobody told the Nautilus, and it came up in front of the farewell. It was seen in a row of pictures of the whole scene, one each second.
 
 ## Blender
 
@@ -255,6 +263,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Shade baked in the corners is for small faces.** A plaster wall is one face, its corners are its darkest points, and all of it came out brown. Big faces take a fifth of the shade that small ones do.
 - **One good face, and not ten recipes.** Borja had a head measured on his portrait, and everybody else had one of the four simpler recipes that came before it. Next to him they looked like toys. Now there is one skull, and a list of what is different in each person: a jaw, a nose, a haircut, the years. A new neighbour is twenty lines, and none of them is worse than the first one.
 - **What a hand holds is asked to the arm.** The rod of who welds ended a palm lower than its spark. Now his feet and his arm are worked out from where the iron is, and not the other way round.
+- **A flat face pays three times.** With where it looks written on each point, no two faces can share a corner, and nothing can be made lighter. The boats weighed four times what they had to: 274 KB, and 74 without it.
 
 ## Film
 

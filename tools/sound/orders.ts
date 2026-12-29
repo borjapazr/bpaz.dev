@@ -24,6 +24,23 @@ export interface Order {
   readonly touch?: string;
   /** It is put together again, with others, instead of only being made as loud as it has to be. */
   readonly mix?: Mix;
+  /**
+   * What is heard until it has a take of its own: a part of another piece of this same site, cut for what is seen. When
+   * the studio gives it one, this is taken away from here.
+   */
+  readonly until?: Borrowed;
+}
+
+export interface Borrowed {
+  /** From the root of the repository. They are takes that nobody else has: what the website plays is already made. */
+  readonly file: string;
+  /** From where to where, in seconds of that piece. */
+  readonly from: number;
+  readonly to: number;
+  /** Seconds that it takes to go. */
+  readonly fades: number;
+  /** What is done to that part before anything else, in the words of FFmpeg. */
+  readonly touch?: string;
 }
 
 export interface Mix {
@@ -344,6 +361,20 @@ export const effects: Readonly<Record<MomentId, Order>> = {
     close: 0.7,
     loudness: -18,
   },
+  thunder: {
+    text: 'Thunder over the sea a few seconds after the lightning: one heavy crack that tears the air, and a long deep roll that goes round the hills and fades. No rain, no wind, no music.',
+    seconds: 7,
+    close: 0.7,
+    loudness: -16,
+    takes: 3,
+  },
+  found: {
+    text: 'Somebody finds a hidden treasure in a video game: one short, warm and gentle flourish of harp and celesta that climbs four notes and rings in a wooden hall. Soft, elegant, not shrill, no drums, no voices.',
+    seconds: 2.2,
+    close: 0.7,
+    // It says that it has been seen, and asks for nothing
+    loudness: -24,
+  },
 };
 
 const adventure = [
@@ -414,7 +445,20 @@ const tractorMix: Mix = {
     .replace('duration=longest;', 'duration=longest,'),
 };
 
-/** The music of the scenes that the camera follows, with the same seconds as what is seen. */
+/** He looks at the gold with the music box of the galleon, and the orchestra comes when he jumps. The model left it silent. */
+const chaseMix: Mix = {
+  with: ['galleon'],
+  filter: [
+    `[1:a]${part(2.7, 5.4)},volume=9dB,afade=t=in:d=0.3,afade=t=out:st=2.2:d=0.5[gold]`,
+    '[gold][0:a]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-18:TP=-2:LRA=11,atrim=0:22.4,afade=t=out:st=20.4:d=2[out]',
+  ].join(';'),
+};
+
+const takeOf = (name: string) => `.private/sounds/takes/${name}.mp3`;
+/** The two that were made for the trailer: `tools/film/music.ts`. */
+const ofTheTrailer = (file: string) => `art/build/film/music/${file}`;
+
+/** The music of the scenes, with the same seconds as what is seen. */
 export const scores: Readonly<Record<ScoreId, Order>> = {
   // Four bikes, a basket, a full moon and a farewell: `domain/life/ride.ts` says when each thing happens
   ride: {
@@ -515,6 +559,423 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
         seconds: 7,
         styles: ['playful', 'ticking clock', 'wonder', 'resolved', ...adventure],
         avoid: notOurs,
+      },
+    ],
+  },
+  // Somebody with a hat, gold, and a stone that was very quiet: `domain/life/chase.ts` says when each thing happens
+  chase: {
+    text: 'Somebody runs away from a stone along a wall',
+    seconds: 23,
+    close: 1,
+    loudness: -18,
+    mix: chaseMix,
+    music: [
+      {
+        text: '[The gold] {it begins at once: strings that hold their breath and one glint of celesta} {he should not have touched it: a low brass blow at the end}',
+        seconds: 3,
+        styles: [...adventure, 'suspense', 'tiptoe', 'hushed'],
+        avoid: notOurs,
+      },
+      {
+        text: '[Run] {the whole orchestra gallops at once: racing strings, snare drum, trumpets that call and answer} {a brave and funny theme of its own, faster and faster}',
+        seconds: 6,
+        styles: [
+          'breathless chase',
+          'heroic brass',
+          'galloping rhythm',
+          'full orchestra',
+          ...adventure,
+        ],
+        avoid: notOurs,
+      },
+      {
+        text: '[The hat] {everything stops: a bassoon and pizzicato strings that look for something on the ground, comical and tender}',
+        seconds: 5.6,
+        styles: ['playful', 'pizzicato', 'bassoon', 'sneaky', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[He walks away] {the theme again, wide and proud, in the horns and trumpets with the whole orchestra} {it ends on one bright chord}',
+        seconds: 8.4,
+        styles: ['triumphant', 'swagger', 'full orchestra', 'resolved', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // Two brothers, two lights and a meadow at night
+  duel: {
+    text: 'Two brothers and two swords of light',
+    seconds: 27,
+    close: 1,
+    loudness: -19,
+    until: { file: takeOf('eightyeight-1'), from: 0.5, to: 17.4, fades: 1.6 },
+    music: [
+      {
+        text: '[Face to face] {it begins at once: a wordless choir over low strings that beat like a heart}',
+        seconds: 5,
+        styles: [
+          'epic duel',
+          'wordless choir',
+          'low strings ostinato',
+          'original orchestral film score',
+        ],
+        avoid: ['lyrics', 'famous melody', 'dubstep', 'electric guitar'],
+      },
+      {
+        text: '[They fight] {choir, timpani and racing strings, brass that hits with the blades} {huge and serious, as a child imagines it} {a theme of its own}',
+        seconds: 14,
+        styles: [
+          'epic',
+          'furious strings',
+          'timpani',
+          'wordless choir',
+          'full orchestra',
+          'original orchestral film score',
+        ],
+        avoid: ['lyrics', 'famous melody', 'dubstep', 'electric guitar'],
+      },
+      {
+        text: '[Brothers] {it opens into a warm and noble melody of horns: they are only playing} {it ends on a long chord}',
+        seconds: 8,
+        styles: ['noble', 'warm', 'french horns', 'resolved', 'original orchestral film score'],
+        avoid: ['lyrics', 'famous melody', 'dubstep', 'electric guitar'],
+      },
+    ],
+  },
+  // A hedge that wakes up in a bad mood: `domain/life/dinoseto.ts`
+  awakening: {
+    text: 'A dinosaur made of leaves wakes up',
+    seconds: 13,
+    close: 1,
+    loudness: -18,
+    // Its great blow falls when it roars
+    until: { file: takeOf('galleon-1'), from: 15.23, to: 28.2, fades: 3 },
+    music: [
+      {
+        text: '[Steps] {it begins at once: three far blows of a bass drum and strings that tremble} {something very big is near}',
+        seconds: 3.7,
+        styles: [...adventure, 'awe', 'tremolo strings', 'growing'],
+        avoid: notOurs,
+      },
+      {
+        text: '[It is alive] {the whole orchestra opens in a wide majestic hymn, horns and strings, pure wonder} {a theme of its own}',
+        seconds: 5.3,
+        styles: ['majestic', 'wonder', 'full orchestra', 'prehistoric', ...adventure],
+        avoid: notOurs,
+      },
+      {
+        text: '[It goes back to sleep] {a clarinet and soft strings go down, tender and a bit funny, until they rest}',
+        seconds: 4,
+        styles: ['tender', 'lullaby', 'resolved', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // An hórreo that stands up and walks: `domain/life/granary.ts`
+  march: {
+    text: 'A stone granary goes for a walk',
+    seconds: 27,
+    close: 1,
+    loudness: -19,
+    // The one of the trailer, in which it also walks: far away while it wakes up, and all of it with its first step
+    until: {
+      file: ofTheTrailer('fiesta-bass.wav'),
+      from: 0,
+      to: 22,
+      fades: 0.6,
+      touch:
+        "asplit=2[near][far];[far]atrim=0:4,lowpass=f=260,volume='0.1+0.7*t/4':eval=frame[wakes];[wakes][near]concat=n=2:v=0:a=1",
+    },
+    music: [
+      {
+        text: '[It wakes up] {it begins at once: a contrabassoon and low strings that stretch, wood that creaks, timpani that grow}',
+        seconds: 4,
+        styles: [...adventure, 'heavy', 'awakening', 'contrabassoon'],
+        avoid: notOurs,
+      },
+      {
+        text: '[It walks] {a huge, pompous and funny march: tubas and trombones on each step, side drum, piccolo and a Galician bagpipe that answer} {a theme of its own}',
+        seconds: 18,
+        styles: [
+          'pompous march',
+          'mock epic',
+          'tuba',
+          'side drum',
+          'Galician gaita',
+          'full orchestra',
+          'original orchestral film score',
+        ],
+        avoid: notOurs,
+      },
+      {
+        text: '[It sits down] {the march gets tired and slower, a bassoon yawns, and one last soft blow}',
+        seconds: 5,
+        styles: ['comical', 'slowing down', 'resolved', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // On one leg, on top of a post: `domain/life/crane.ts`
+  balance: {
+    text: 'Somebody on one leg, on top of a post, at the beach',
+    seconds: 9,
+    close: 1,
+    loudness: -19,
+    // The orchestra comes in with the kick
+    until: { file: takeOf('chase-1'), from: 14.22, to: 20.6, fades: 1.2 },
+    music: [
+      {
+        text: '[On one leg] {it begins at once: a bamboo flute alone over a warm pad and a soft koto, and one drum as he kicks}',
+        seconds: 4,
+        styles: [
+          'bamboo flute',
+          'warm analog pads',
+          '1980s martial arts film',
+          'calm and focus',
+          'instrumental',
+        ],
+        avoid: notOurs,
+      },
+      {
+        text: '[He lands] {strings and horns open with the flute, wide and victorious} {it ends on a long bright chord}',
+        seconds: 5,
+        styles: [
+          'inspiring',
+          'victorious',
+          'strings and horns',
+          '1980s martial arts film',
+          'resolved',
+          'instrumental',
+        ],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // Four engines and a pie that cannot get there cold: `domain/life/speedboat.ts`
+  race: {
+    text: 'A speedboat at full speed',
+    seconds: 28,
+    close: 1,
+    loudness: -19,
+    // Its drums come in when the engines do
+    until: { file: ofTheTrailer('night-1.mp3'), from: 14.19, to: 42.2, fades: 2 },
+    music: [
+      {
+        text: '[Engines] {it begins at once: a synth bass that pulses and climbs, electronic toms at the end}',
+        seconds: 4,
+        styles: ['1980s police series', 'synth bass', 'neon', 'tension that grows', 'instrumental'],
+        avoid: notOurs,
+      },
+      {
+        text: '[Full speed] {big gated drums, racing synth arpeggio, electric guitar and a bright synth lead} {fast, cool and sunny} {a theme of its own}',
+        seconds: 24,
+        styles: [
+          '1980s police series',
+          'fast synthwave',
+          'gated drums',
+          'electric guitar',
+          'exhilarating',
+          'instrumental',
+        ],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // Three breaths and a tail
+  deep: {
+    text: 'A whale comes up to breathe',
+    seconds: 24,
+    close: 1,
+    loudness: -20,
+    until: { file: takeOf('ride-1'), from: 19, to: 42, fades: 1.5 },
+    music: [
+      {
+        text: '[It comes up] {it begins at once: very low strings and a cello that sings like a whale, wide as the sea}',
+        seconds: 10,
+        styles: [
+          'majestic',
+          'ocean',
+          'solo cello',
+          'slow swell',
+          'original orchestral film score',
+          'instrumental',
+        ],
+        avoid: notOurs,
+      },
+      {
+        text: '[Its tail] {horns, harp and strings open like a horizon, and then everything sinks slowly into silence}',
+        seconds: 14,
+        styles: [
+          'awe',
+          'full orchestra',
+          'harp',
+          'resolved',
+          'ocean',
+          'original orchestral film score',
+          'instrumental',
+        ],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // Captain Nemo had one on board
+  organ: {
+    text: 'A submarine of another century goes by',
+    seconds: 26,
+    close: 1,
+    loudness: -20,
+    music: [
+      {
+        text: '[It comes up] {it begins at once: a great pipe organ, solemn and mysterious, over water} {a theme of its own}',
+        seconds: 8,
+        styles: [
+          'pipe organ',
+          'victorian adventure',
+          'mysterious',
+          'original orchestral film score',
+          'instrumental',
+        ],
+        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
+      },
+      {
+        text: '[It sails] {the orchestra joins the organ: noble strings, brass and a clockwork of small metal sounds} {it goes away under the sea}',
+        seconds: 18,
+        styles: [
+          'noble',
+          'pipe organ',
+          'steampunk clockwork',
+          'full orchestra',
+          'resolved',
+          'original orchestral film score',
+          'instrumental',
+        ],
+        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
+      },
+    ],
+  },
+  // First the water boils
+  kraken: {
+    text: 'An octopus as big as a lighthouse',
+    seconds: 22,
+    close: 1,
+    loudness: -19,
+    until: { file: takeOf('galleon-1'), from: 9.4, to: 31.4, fades: 2 },
+    music: [
+      {
+        text: '[Eight arms] {it begins at once: heavy drums, low brass and cellos that twist, a sea monster of an old adventure film} {a theme of its own}',
+        seconds: 14,
+        styles: [
+          'sea monster',
+          'heavy drums',
+          'low brass',
+          'swashbuckling',
+          'full orchestra',
+          'original orchestral film score',
+          'instrumental',
+        ],
+        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
+      },
+      {
+        text: '[It sinks] {it goes down with a tuba and a harp, and a last wink of pizzicato}',
+        seconds: 8,
+        styles: [
+          'sinking',
+          'playful',
+          'tuba',
+          'resolved',
+          'original orchestral film score',
+          'instrumental',
+        ],
+        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
+      },
+    ],
+  },
+  // Five jumps
+  pod: {
+    text: 'Three dolphins that jump',
+    seconds: 13,
+    close: 1,
+    loudness: -20,
+    music: [
+      {
+        text: '[They jump] {it begins at once: harp, flutes and quick strings that leap and fall, bright as sun on the water} {it ends on a small splash of harp}',
+        seconds: 13,
+        styles: ['joyful', 'leaping', 'flutes', 'sparkling', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // They have not come for you
+  visitors: {
+    text: 'A flying saucer has come for a cow',
+    seconds: 16,
+    close: 1,
+    loudness: -20,
+    music: [
+      {
+        text: '[Visitors] {it begins at once: a theremin over trembling strings and a vibraphone, a science fiction film of the fifties, grand and funny} {it ends with a pop}',
+        seconds: 16,
+        styles: [
+          '1950s science fiction film',
+          'theremin',
+          'vibraphone',
+          'big band brass',
+          'mock epic',
+          'original score',
+          'instrumental',
+        ],
+        avoid: ['vocals', 'famous melody', 'dubstep', 'horror'],
+      },
+    ],
+  },
+  // It goes by once
+  moonlight: {
+    text: 'A bicycle crosses the moon',
+    seconds: 10,
+    close: 1,
+    loudness: -20,
+    until: { file: takeOf('ride-1'), from: 9.6, to: 19.6, fades: 2.4 },
+    music: [
+      {
+        text: '[The moon] {it begins at once: strings that take off with a harp, a wide and tender melody that flies and goes away} {a theme of its own}',
+        seconds: 10,
+        styles: ['soaring', 'magical', 'wonder', 'tender', ...adventure],
+        avoid: notOurs,
+      },
+    ],
+  },
+  // Seven of them, and nobody knows who carries them
+  procession: {
+    text: 'Seven lanterns cross a bridge alone',
+    seconds: 26,
+    close: 1,
+    loudness: -20,
+    music: [
+      {
+        text: '[Seven lights] {it begins at once: a low wordless choir, one far church bell and a hurdy-gurdy, solemn and slow, a legend told by the fire}',
+        seconds: 14,
+        styles: [
+          'ancient legend',
+          'wordless choir',
+          'hurdy-gurdy',
+          'Galician folk',
+          'mysterious',
+          'instrumental',
+        ],
+        avoid: ['lyrics', 'famous melody', 'dubstep', 'horror', 'screams'],
+      },
+      {
+        text: '[They go] {the choir opens over warm strings, sad and beautiful, and goes away with the last bell}',
+        seconds: 12,
+        styles: [
+          'ancient legend',
+          'wordless choir',
+          'warm strings',
+          'beautiful',
+          'resolved',
+          'instrumental',
+        ],
+        avoid: ['lyrics', 'famous melody', 'dubstep', 'horror', 'screams'],
       },
     ],
   },

@@ -4,7 +4,7 @@ import type { CameraView, PointOnMap, Views } from './view.ts';
 
 export { coastline } from './coastline.ts';
 export { carnivalWay, festivalsOnMap, fires, pumpkins } from './festivals.ts';
-export { type Offshore, offshore } from './offshore.ts';
+export { type BoatKind, boatKinds, type Offshore, offshore } from './offshore.ts';
 export { onSheet, sheetReach, sheetSize, sheetView } from './sheet.ts';
 export type { CameraView, PointOnMap, Views } from './view.ts';
 

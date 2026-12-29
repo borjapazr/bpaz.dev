@@ -24,7 +24,7 @@ Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e 
 
 Antes de escribir a primeira liña houbo dezanove versións de proba, feitas á présa e pensadas para tirar. Eu contaba o que quería, moitas veces de viva voz. **[Claude](https://claude.com/product/overview)** convertíao nunha páxina que se podía abrir e tocar. Eu mirábaa e dicía que estaba mal.
 
-Saíron 188 comentarios, cada un co seu número. Moitos son hoxe requisitos do proxecto.
+Saíron :circle[188 comentarios], cada un co seu número. Moitos son hoxe requisitos do proxecto.
 
 Daqueles días quedaron tres costumes:
 
@@ -103,7 +103,7 @@ A costa, os ríos, o relevo e as estradas saen de [OpenStreetMap](https://www.op
 
 Ninguén modelou nada co rato. Cada peza é un programa: o peirao, a cova, a catedral ou Copita, que é unha cadela. Escríbense en [Python](https://docs.python.org/es/3/) e [Blender](https://docs.blender.org/api/current/) constrúeas, así que [Git](https://git-scm.com/doc) ensina que cambiou nunha pedra igual que o ensina nunha función.
 
-Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a 4,2 ao refacelo con esa idea.
+Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a :circle[4,2] ao refacelo con esa idea.
 
 <figure><img src="/articles/how-this-site-was-made/night.avif" alt="Santiago de noite, coa catedral iluminada, a praza e un edificio con letras verdes" width="1400" height="788" loading="lazy" decoding="async"><figcaption>De noite, cada farol e cada ventá alumean o que teñen diante. Calcúlase unha vez e cabe nunha imaxe de 15 KB.</figcaption></figure>
 

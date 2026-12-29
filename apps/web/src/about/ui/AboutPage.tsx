@@ -2,6 +2,7 @@ import { guidedTour } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { Circled } from '../../shared/ui/Circled.tsx';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { ReadingPage } from '../../shared/ui/ReadingPage.tsx';
 import { Postcard } from './Postcard.tsx';
@@ -55,7 +56,7 @@ export function AboutPage() {
                 {stage.title}
               </Link>
               <span className={styles['when']}>{stage.when}</span>
-              {stage.text}
+              <Circled of="about">{stage.text}</Circled>
               {stage.did ? (
                 <ol className={styles['did']}>
                   {stage.did.map((step) => (
@@ -83,7 +84,9 @@ export function AboutPage() {
                 <strong>{project.title}</strong>
               )}
               <span className={styles['years']}>{project.year}</span>
-              <span>{project.text}</span>
+              <span>
+                <Circled of="about">{project.text}</Circled>
+              </span>
               <MadeWith tools={project.tools} />
             </li>
           ))}

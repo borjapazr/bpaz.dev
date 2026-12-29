@@ -1,11 +1,12 @@
 /**
  * Asks for the sounds of the map and leaves them ready for the website.
  *
- * Usage: node tools/sound/record.ts [--plan] [--again] [ids…]
+ * Usage: node tools/sound/record.ts [--plan] [--again] [--ready] [ids…]
  *
  * `--plan` only says what would be asked for and what it would cost. `--again` asks for another take of
  * something that is already there. To choose a take, delete the ones that are worse from
- * `.private/sounds/takes` and run it once more: it only asks for what is missing.
+ * `.private/sounds/takes` and run it once more: it only asks for what is missing. `--ready` asks for nothing: it only
+ * leaves ready what there is, with what is borrowed for what has no take yet.
  *
  * What the website plays goes to `apps/web/public/sounds`, in the repository. The takes, as they came, stay on the
  * computer of who asked for them. On another one nothing is asked for again: what is already there counts.
@@ -20,7 +21,7 @@ import { parseArgs, promisify } from 'node:util';
 import { z } from 'zod';
 
 import { makeEffect, makeMusic, prices } from './elevenlabs.ts';
-import { ambiences, effects, ingredients, type Order, scores } from './orders.ts';
+import { ambiences, type Borrowed, effects, ingredients, type Order, scores } from './orders.ts';
 
 const run = promisify(execFile);
 const root = path.join(import.meta.dirname, '../..');
@@ -37,7 +38,7 @@ const published: List = listSchema.parse(
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { plan: { type: 'boolean' }, again: { type: 'boolean' } },
+  options: { plan: { type: 'boolean' }, again: { type: 'boolean' }, ready: { type: 'boolean' } },
 });
 
 interface Job {
@@ -69,7 +70,10 @@ const recorded = async (id: string) =>
 /** How many are missing. The rest of the takes are not thrown away: they are another way of saying it. */
 async function missingOf({ id, order }: Job): Promise<number> {
   const takesHere = await recorded(id);
-  const { length } = takesHere.length > 0 ? takesHere : (published[id]?.files ?? []);
+  if (values.ready) return 0;
+  // What is borrowed is heard, and it is still missing
+  const heardNow = order.until ? [] : (published[id]?.files ?? []);
+  const { length } = takesHere.length > 0 ? takesHere : heardNow;
   return Math.max(0, (order.takes ?? 1) - length) + (values.again ? 1 : 0);
 }
 
@@ -107,6 +111,37 @@ for (const { job, count } of missing) {
     await writeFile(path.join(takes, `${job.id}-${Number(last) + 1}.mp3`), sound);
     console.log(`${job.id}: take ${Number(last) + 1}`);
   }
+}
+
+/** Its name says what is in it, so whoever has kept it never plays an old one. */
+async function publish(draft: string, take: string): Promise<string> {
+  const hash = createHash('sha256')
+    .update(await readFile(draft))
+    .digest('hex')
+    .slice(0, 8);
+  // The browser and the server only know names in lower case
+  const name = `${take.toLowerCase()}.${hash}.mp3`;
+  await copyFile(draft, path.join(shelf, name));
+  await rm(draft);
+  return name;
+}
+
+/** A part of another piece, for what still has none of its own. Null if that piece is not on this computer. */
+async function borrow({ id, order }: Job, { file, from, to, fades, touch }: Borrowed) {
+  const source = path.join(root, file);
+  if (!existsSync(source)) return null;
+  const draft = path.join(workshop, 'draft.mp3');
+  const whole = `[0:a]atrim=${from}:${to},asetpts=PTS-STARTPTS${touch ? `,${touch}` : ''}`;
+  // One turn of the knob for all of it: what begins far away has to stay far away
+  const listen = `-hide_banner -i ${source} -map [out] -f null - -filter_complex`.split(' ');
+  const { stderr } = await run('ffmpeg', [...listen, `${whole},ebur128=framelog=quiet[out]`]);
+  const loud = Number(/I:\s+(-?[\d.]+) LUFS/.exec(stderr)?.[1] ?? order.loudness);
+  const knob = `volume=${(order.loudness - loud).toFixed(2)}dB,alimiter=limit=0.8:level=false`;
+  // The fade is measured from the end, by turning it round
+  const filter = `${whole},${knob},areverse,afade=t=in:d=${fades},areverse[out]`;
+  const write = `-y -loglevel error -i ${source} -map [out] -ar 44100 -ac 2 -b:a 96k -map_metadata -1`;
+  await run('ffmpeg', [...write.split(' '), '-filter_complex', filter, draft]);
+  return publish(draft, `${id}-0`);
 }
 
 /** As loud as it has to be, with no silence before it, and as light as a picture. */
@@ -154,15 +189,7 @@ async function prepare(file: string, { isLoop, order }: Job): Promise<string> {
         ),
         { cwd: takes },
       ));
-  const hash = createHash('sha256')
-    .update(await readFile(draft))
-    .digest('hex')
-    .slice(0, 8);
-  // The browser and the server only know names in lower case
-  const name = `${file.replace('.mp3', '').toLowerCase()}.${hash}.mp3`;
-  await copyFile(draft, path.join(shelf, name));
-  await rm(draft);
-  return name;
+  return publish(draft, file.replace('.mp3', ''));
 }
 
 const list: List = {};
@@ -172,6 +199,11 @@ for (const job of heard) {
   for (const take of await recorded(job.id)) files.push(await prepare(take, job));
   // Without its takes on this computer, what is published stays as it is
   const before = published[job.id];
+  if (files.length === 0 && job.order.until) {
+    // eslint-disable-next-line no-await-in-loop
+    const borrowed = await borrow(job, job.order.until);
+    if (borrowed) files.push(borrowed);
+  }
   if (files.length > 0) list[job.id] = { files, gain: 1 };
   else if (before) list[job.id] = before;
 }
