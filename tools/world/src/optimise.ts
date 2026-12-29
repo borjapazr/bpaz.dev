@@ -26,7 +26,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 import sharp from 'sharp';
 
 import { roundInstances } from './instances.ts';
-import { keepStoneApart, layBoulders, plantFoliage } from './stand-ins.ts';
+import { gatherCopies, keepStoneApart, layBoulders, plantFoliage } from './stand-ins.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: optimise <input folder> <output folder>');
@@ -75,14 +75,16 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
   'grape-harvest.glb': { ratio: 0.18, error: 0.01 },
   'mr-mars.glb': { ratio: 0.2, error: 0.0095 },
   'speedboat.glb': { ratio: 0.34, error: 0.003 },
+  // Two metres from a corner, in the dark
+  'night.glb': { ratio: 0.34, error: 0.007 },
   // Made with as little as they need already. The first thing to go would be a sail, or a rope
   'boats.glb': { ratio: 1, error: 0.0001 },
   'galleon.glb': { ratio: 1, error: 0.0001 },
   'offshore.glb': { ratio: 1, error: 0.0001 },
   // From one end of the map to the other: a thousandth of that is as tall as a person
   'neighbours.glb': { ratio: 0.2, error: 0.00006 },
-  // Seen from the shore. An arm of the octopus is mostly suckers
-  'sea-life.glb': { ratio: 0.3, error: 0.0025 },
+  // Seen from the shore, but the smile of an arroaz is made of few points
+  'sea-life.glb': { ratio: 0.62, error: 0.0016 },
 };
 
 const kinds = ['young', 'bearded', 'old', 'woman', 'sporty', 'lady', 'gentleman'];
@@ -113,12 +115,16 @@ const looksOfPart: Readonly<Record<string, typeof looks>> = {
   // His face is the one of Borja, with a beard that is painted on its points
   'mr-mars.glb move_head': { ratio: 0.47, error: 0.0026 },
   'neighbours.glb move_surfer': { ratio: 0.16, error: 0.012 },
+  // Four children who go by with their hoods up, and a sheet over a basket
+  'toys.glb move_hood': { ratio: 0.42, error: 0.02 },
+  'toys.glb move_cloth-open': { ratio: 0.6, error: 0.012 },
 };
 
 /**
  * Parts that go out as they are. An arm of the octopus is straight here and curls on the map: every
  * ring of its points is a joint. A ball has no point to spare, and the raincoat was made light once
- * already. The beard of Borja is painted on his skin: with fewer points it would be a stain.
+ * already. The beard of Borja is painted on his skin: with fewer points it would be a stain. And a feather
+ * of the magpie is seven lines of points: her drawing is made of them.
  */
 const untouched = new Set([
   'sea-life.glb move_arm',
@@ -129,13 +135,26 @@ const untouched = new Set([
   'borja.glb move_coat',
   'borja.glb move_sleeve-left',
   'borja.glb move_sleeve-right',
+  'toys.glb move_magpie',
+  'toys.glb move_magpie-standing',
+  'toys.glb move_magpie-head',
+  'toys.glb move_magpie-wing',
+  'toys.glb move_magpie-hand',
+  'toys.glb move_feather',
 ]);
 
 /**
  * Made of flat faces. Where each one looks can be asked to the card, so it does not travel, and two faces of a box that
  * share a corner share its point too: a third less. Their material says `flatShading`.
  */
-const faceted = new Set(['boats.glb', 'galleon.glb', 'offshore.glb']);
+const faceted = new Set([
+  'boats.glb',
+  'galleon.glb',
+  'offshore.glb',
+  'toys.glb move_tractor',
+  'sea-life.glb move_nautilus',
+  'sea-life.glb move_bottle',
+]);
 
 const kilobytes = async (file: string) => Math.round((await stat(file)).size / 1024);
 
@@ -144,15 +163,17 @@ async function optimiseModel(name: string): Promise<void> {
   document.setLogger({ debug() {}, info() {}, warn: console.warn, error: console.error });
   await plantFoliage(document, io);
   await layBoulders(document, io);
+  gatherCopies(document);
   // The palette has 8 bits: a colour brighter than white would wrap around and come out blue
   for (const material of document.getRoot().listMaterials()) {
     const [red, green, blue, alpha] = material.getBaseColorFactor();
     material.setBaseColorFactor([Math.min(1, red), Math.min(1, green), Math.min(1, blue), alpha]);
   }
   // Some normals arrive with a fourth number, which no format allows
-  for (const mesh of document.getRoot().listMeshes()) {
-    for (const primitive of mesh.listPrimitives()) {
-      if (faceted.has(name)) primitive.setAttribute('NORMAL', null);
+  for (const node of document.getRoot().listNodes()) {
+    const isFaceted = faceted.has(name) || faceted.has(`${name} ${node.getName()}`);
+    for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
+      if (isFaceted) primitive.setAttribute('NORMAL', null);
       const normal = primitive.getAttribute('NORMAL');
       if (normal?.getType() !== 'VEC4') continue;
       const normals = Array.from({ length: normal.getCount() }, (_, index) =>

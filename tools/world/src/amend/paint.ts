@@ -63,7 +63,11 @@ export function paintGround(
   /** Every point of a shape, with how much of the paint gets there. */
   function visit(
     where: Shape,
-    { ragged, soft }: { readonly ragged: number; readonly soft: number },
+    {
+      ragged,
+      soft,
+      except,
+    }: { readonly ragged: number; readonly soft: number; readonly except?: Shape },
     each: (at: number, amount: number, x: number, z: number) => void,
   ): void {
     const room = roomOf(where, 0.6 + soft);
@@ -73,7 +77,8 @@ export function paintGround(
       for (let column = Math.max(0, Math.floor(left)); column < Math.min(width, right); column++) {
         const [x, z] = [west + (column + 0.5) / eachX, north + (row + 0.5) / eachZ];
         const edge = distanceTo(where, x, z) + (uneven(x * 1.7, z * 1.7) - 0.5) * ragged * 2;
-        const amount = smooth(soft, -soft, edge);
+        const allowed = except ? smooth(-0.04, 0.1, distanceTo(except, x, z)) : 1;
+        const amount = smooth(soft, -soft, edge) * allowed;
         if (amount > 0) each(row * width + column, amount, x, z);
       }
     }
@@ -101,7 +106,7 @@ export function paintGround(
     const [x, z] = [west + ((at % width) + 0.5) / eachX, north + at / width / eachZ];
     blend(at, bankInk(x, z), amount * 0.6);
   }
-  for (const { where, with: paint, from, ragged = 0.12, strength = 1 } of painted) {
+  for (const { where, with: paint, from, except, ragged = 0.12, strength = 1 } of painted) {
     if (paint !== 'grass') {
       const ink = inkOf(paint);
       visit(where, { ragged, soft: 0.07 }, (at, amount, x, z) => {
@@ -113,7 +118,7 @@ export function paintGround(
     const [dx = 0, dz = 0] = from ?? [];
     const offset = Math.round(dz * eachZ) * width + Math.round(dx * eachX);
     const before = data.slice();
-    visit(where, { ragged: 0.8, soft: 0.6 }, (at, amount) => {
+    visit(where, { ragged: 0.8, soft: 0.6, ...(except ? { except } : {}) }, (at, amount) => {
       const copied = [0, 1, 2].map((channel) => before[(at + offset) * 3 + channel] ?? 0);
       blend(at, [copied[0] ?? 0, copied[1] ?? 0, copied[2] ?? 0], amount * strength);
     });

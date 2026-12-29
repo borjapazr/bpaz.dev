@@ -11,6 +11,15 @@ export interface TakenAway {
   readonly between?: readonly [low: number, high: number];
 }
 
+/** Something of a piece that is right, but in the wrong place. */
+export interface Moved extends TakenAway {
+  readonly within: Shape;
+  /** From where to where. It turns round the first one, in radians and against the clock. */
+  readonly from: readonly [x: number, z: number];
+  readonly to: readonly [x: number, z: number];
+  readonly turn?: number;
+}
+
 /** Ground that is made flat, as a digger does, with a bank round it. */
 export interface Levelled {
   readonly where: Shape;
@@ -33,6 +42,8 @@ export interface Painted {
   readonly with: Paint;
   /** For the grass: from where it is copied, so that it is the one of that meadow. */
   readonly from?: readonly [east: number, south: number];
+  /** What it never covers. */
+  readonly except?: Shape;
   /** How ragged its edge is, in metres. */
   readonly ragged?: number;
   /** How much of what was there is still seen: 1 is nothing. */
@@ -77,6 +88,41 @@ export const takenAway: readonly TakenAway[] = [
   { file: 'roads', name: /^estradas$/, within: disc(29.84, -45.1, 0.9), between: [1.94, 1.96] },
   // Where the promenade ends by the Tower, the lines of the street went on into the circle
   { file: 'roads', name: /^estradas$/, within: disc(47.2, -84.96, 0.25) },
+  // A bus and three cars that never moved, on a lane where others do: they went through each other
+  {
+    file: 'vigo',
+    name: /^praza miralles$/,
+    within: path(1.1, [10.6, 73.1], [12.5, 74.25]),
+    between: [8.55, 9.6],
+  },
+  {
+    file: 'vigo',
+    name: /^citexvi$/,
+    within: path(0.9, [12.6, 74.3], [15.2, 75.95]),
+    between: [8.5, 9.06],
+  },
+];
+
+export const moved: readonly Moved[] = [
+  // The shelter of the campus was on the lane of the bus that it waits for
+  {
+    file: 'vigo',
+    name: /^praza miralles$/,
+    within: path(1.5, [12.9, 73.6], [14.5, 74.65]),
+    between: [8.6, 9.9],
+    from: [13.51, 74.1],
+    to: [14.07, 73.27],
+  },
+  // In the square of Frades, the bench was under the tractor
+  {
+    file: 'details',
+    name: /^vida da aldea$/,
+    within: disc(38.54, -6, 0.6),
+    between: [4.6, 5],
+    from: [38.54, -6],
+    to: [34.85, -3.55],
+    turn: 1.22,
+  },
 ];
 
 export const levelled: readonly Levelled[] = [
@@ -267,7 +313,14 @@ export const painted: readonly Painted[] = [
     ragged: 0.4,
     strength: 0.6,
   },
-  // Frades: the brothers play on this meadow, and between their goalposts there is less grass
+  // Frades: the square is a circle, and it had a tongue of earth towards the road
+  {
+    where: box(40.35, -6.75, 3, 1.8),
+    with: 'grass',
+    from: [-4.2, -0.6],
+    except: disc(38.4, -2.25, 4.36),
+  },
+  // The brothers play on this meadow, and between their goalposts there is less grass
   { where: box(32.3, -7, 4.4, 3.6), with: 'earth', ragged: 0.7, strength: 0.22 },
 ];
 

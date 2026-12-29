@@ -4,6 +4,7 @@ import { type Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, type InstancedMesh } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 
+import { isFar } from '../far.ts';
 import { root } from './lens.ts';
 import { moved, type Vector } from './vector.ts';
 
@@ -92,6 +93,7 @@ export function thingsIn(
       const many = copies?.listAttributes()[0]?.getCount() ?? 1;
       const inside = node.getWorldMatrix();
       return (node.getMesh()?.listPrimitives() ?? []).flatMap((primitive) => {
+        if (isFar(primitive)) return [];
         const material = primitive.getMaterial()?.getName() ?? '';
         const position = primitive.getAttribute('POSITION');
         const indices = primitive.getIndices();

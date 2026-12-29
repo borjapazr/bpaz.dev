@@ -2,7 +2,7 @@ import type { Document, Node, Primitive } from '@gltf-transform/core';
 import type { InstancedMesh } from '@gltf-transform/extensions';
 import { compactPrimitive } from '@gltf-transform/functions';
 
-import { levelled, painted, type TakenAway, takenAway } from './amendments.ts';
+import { levelled, moved, painted, type TakenAway, takenAway } from './amendments.ts';
 import { distanceTo } from './shapes.ts';
 
 type Point = readonly [x: number, y: number, z: number];
@@ -16,6 +16,23 @@ export function toMap(matrix: Matrix, [x, y, z]: Point): Point {
     m(1) * x + m(5) * y + m(9) * z + m(13),
     m(2) * x + m(6) * y + m(10) * z + m(14),
   ];
+}
+
+/** And from the map to the place of a node, whatever its units are and wherever it looks. */
+function fromMap(matrix: Matrix): (point: Point) => Point {
+  const m = (row: number, column: number) => matrix[column * 4 + row] ?? 0;
+  const minor = (row: number, column: number) => {
+    const [r1, r2] = [(row + 1) % 3, (row + 2) % 3];
+    const [c1, c2] = [(column + 1) % 3, (column + 2) % 3];
+    return m(r1, c1) * m(r2, c2) - m(r1, c2) * m(r2, c1);
+  };
+  const size = m(0, 0) * minor(0, 0) + m(0, 1) * minor(0, 1) + m(0, 2) * minor(0, 2);
+  return ([x, y, z]) => {
+    const from = [x - m(0, 3), y - m(1, 3), z - m(2, 3)];
+    const own = (axis: number) =>
+      from.reduce((sum, value, row) => sum + value * minor(row, axis), 0) / size;
+    return [own(0), own(1), own(2)];
+  };
 }
 
 /** Which corners belong to the same thing: everything that touches, touches at the same points. */
@@ -57,10 +74,10 @@ export interface Loose {
   readonly size: Point;
 }
 
-/** Takes out of a merged mesh the things that somebody chooses. Returns how many. */
-function cut(primitive: Primitive, matrix: Matrix, isChosen: (thing: Loose) => boolean): number {
+/** Which things of a merged mesh somebody chooses, and to which one each corner of its faces belongs. */
+function choose(primitive: Primitive, matrix: Matrix, isChosen: (thing: Loose) => boolean) {
   const position = primitive.getAttribute('POSITION');
-  if (!position) return 0;
+  if (!position) return { chosen: new Set<number>(), groups: [], order: [], points: [] };
   const points = Array.from({ length: position.getCount() }, (_, index): Point => {
     const [x = 0, y = 0, z = 0] = position.getElement(index, []);
     return toMap(matrix, [x, y, z]);
@@ -80,13 +97,20 @@ function cut(primitive: Primitive, matrix: Matrix, isChosen: (thing: Loose) => b
     }
     rooms.set(group, room);
   }
-  const gone = new Set<number>();
+  const chosen = new Set<number>();
   for (const [group, { low, high }] of rooms) {
     const [x = 0, y = 0, z = 0] = low;
     const [toX = 0, toY = 0, toZ = 0] = high;
     const middle: Point = [(x + toX) / 2, (y + toY) / 2, (z + toZ) / 2];
-    if (isChosen({ middle, size: [toX - x, toY - y, toZ - z] })) gone.add(group);
+    if (isChosen({ middle, size: [toX - x, toY - y, toZ - z] })) chosen.add(group);
   }
+  return { chosen, groups, order, points };
+}
+
+/** Takes out of a merged mesh the things that somebody chooses. Returns how many. */
+function cut(primitive: Primitive, matrix: Matrix, isChosen: (thing: Loose) => boolean): number {
+  const { chosen: gone, groups, order } = choose(primitive, matrix, isChosen);
+  const indices = primitive.getIndices();
   if (gone.size === 0) return 0;
   const kept: number[] = [];
   for (let first = 0; first + 2 < order.length; first += 3) {
@@ -138,6 +162,52 @@ export function takeAway(document: Document, file: string): number {
     }
     // A rule that finds nothing is a mistake: the piece has changed, or the place is wrong
     if (own === 0) throw new Error(`Nothing to take away: ${JSON.stringify(rule)}`);
+    count += own;
+  }
+  return count;
+}
+
+/** What was well made and badly placed goes to its place. Its light is baked later, where it is now. */
+export function moveThings(document: Document, file: string): number {
+  let count = 0;
+  for (const rule of moved.filter((one) => one.file === file)) {
+    const { from, to, turn = 0 } = rule;
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const turned = (x: number, z: number) => [x * cos + z * sin, z * cos - x * sin] as const;
+    let own = 0;
+    for (const node of document.getRoot().listNodes()) {
+      if (!rule.name.test(node.getName()) || node.getExtension('EXT_mesh_gpu_instancing')) continue;
+      const matrix = node.getWorldMatrix();
+      const back = fromMap(matrix);
+      for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
+        const [position, normal] = ['POSITION', 'NORMAL'].map((name) =>
+          primitive.getAttribute(name),
+        );
+        const { chosen, groups, points } = choose(primitive, matrix, ({ middle }) =>
+          isThere(rule, middle),
+        );
+        own += chosen.size;
+        for (const [corner, group] of groups.entries()) {
+          if (!chosen.has(group) || !position) continue;
+          const [x, y, z] = points[corner] ?? [0, 0, 0];
+          const [east, south] = turned(x - from[0], z - from[1]);
+          position.setElement(corner, [...back([to[0] + east, y, to[1] + south])]);
+          if (!normal) continue;
+          // Where it looks turns with it: as the point that is one metre away from its face
+          const [nx = 0, ny = 1, nz = 0] = normal.getElement(corner, []);
+          const [ax, , az] = toMap(matrix, [0, 0, 0]);
+          const [bx, by, bz] = toMap(matrix, [nx, ny, nz]);
+          const [looksEast, looksSouth] = turned(bx - ax, bz - az);
+          const looks = back([ax + looksEast, by, az + looksSouth]);
+          const size = Math.hypot(...looks) || 1;
+          normal.setElement(
+            corner,
+            looks.map((value) => value / size),
+          );
+        }
+      }
+    }
+    if (own === 0) throw new Error(`Nothing to move: ${JSON.stringify(rule)}`);
     count += own;
   }
   return count;

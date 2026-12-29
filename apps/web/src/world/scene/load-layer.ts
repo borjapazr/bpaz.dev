@@ -91,12 +91,35 @@ function layPicture(
   mesh.geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
 }
 
-async function groundPicture(name: string): Promise<Texture> {
-  const picture = await loadPicture(worldFile(`${name}.avif`));
-  picture.colorSpace = SRGBColorSpace;
-  picture.anisotropy = sharpness;
-  return picture;
+/** The ones that are here or on their way: two pieces may wear the same one. */
+const pictures = new Map<string, Promise<Texture>>();
+
+function groundPicture(file: string): Promise<Texture> {
+  const known = pictures.get(file);
+  if (known) return known;
+  const coming = (async () => {
+    const picture = await loadPicture(worldFile(`${file}.avif`));
+    picture.colorSpace = SRGBColorSpace;
+    picture.anisotropy = sharpness;
+    return picture;
+  })();
+  pictures.set(file, coming);
+  return coming;
 }
+
+/**
+ * The picture of the ground has twenty-two million dots, and once it is open it takes more than a hundred megabytes. From
+ * afar a quarter of them is enough, and a phone has no more than five hundred dots of width: it never needs the big one.
+ */
+function pictureFor(file: Layer['file'], isAfar: boolean, isPhone: boolean): string | null {
+  if (file === 'ground') return isAfar || isPhone ? 'far/ground' : 'ground';
+  return file === 'beyond' ? 'beyond' : null;
+}
+
+/** Each visit has a card of its own, and a picture that has been given to one is not for the next. */
+export const forgetPictures = (): void => {
+  pictures.clear();
+};
 
 /** What all the layers of a visit share. */
 export interface Loading {
@@ -105,21 +128,26 @@ export interface Loading {
   readonly isBuilding: boolean;
   /** How much of it has arrived, from 0 to almost 1. */
   readonly onPart?: (part: number) => void;
+  /** As it is seen from a hundred metres, for the pieces that have that version. */
+  readonly fromAfar?: boolean;
+  readonly isPhone?: boolean;
 }
 
 /** How many times bigger a layer is once it is out of its package, more or less. */
 const unpacked = 1.4;
 
 async function loadLayer(
-  { file, weight, castsShadow }: Layer,
-  { water, isBuilding, onPart }: Loading,
+  { file, weight, far, castsShadow }: Layer,
+  { water, isBuilding, onPart, fromAfar = false, isPhone = false }: Loading,
 ): Promise<Group> {
+  const isAfar = fromAfar && far !== undefined;
+  const dressed = pictureFor(file, isAfar, isPhone);
   const [{ scene }, picture] = await Promise.all([
-    loader.loadAsync(worldFile(`${file}.glb`), ({ loaded }) => {
+    loader.loadAsync(worldFile(`${isAfar ? 'far/' : ''}${file}.glb`), ({ loaded }) => {
       // What travels is smaller than what arrives, and nobody says how big it will be
-      onPart?.(Math.min(0.9, loaded / (weight * 1024 * unpacked)));
+      onPart?.(Math.min(0.9, loaded / ((isAfar ? far : weight) * 1024 * unpacked)));
     }),
-    file === 'ground' || file === 'beyond' ? groundPicture(file) : null,
+    dressed ? groundPicture(dressed) : null,
     graniteIsHere,
   ]);
   scene.updateMatrixWorld(true);

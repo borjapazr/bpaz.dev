@@ -2,6 +2,11 @@ export interface Layer {
   readonly file: LayerFile;
   /** Kilobytes that travel, with its picture if it has one. Checked by `layers.test.ts`. */
   readonly weight: number;
+  /**
+   * The ones of its version from afar, in `public/world/far`, for the pieces that have one. It is the one that arrives
+   * first. The whole one comes later, when somebody is near: see `scene/two-versions.ts`.
+   */
+  readonly far?: number;
   /** Pieces that come down from the sky when they arrive. The ground never moves. */
   readonly arrives: 'at-once' | 'from-above';
   readonly castsShadow: boolean;
@@ -43,32 +48,32 @@ export type LayerFile =
  * the rest arrive while the visitor looks around, in the order in which the entrance builds them.
  */
 export const layers: readonly Layer[] = [
-  { file: 'ground', weight: 863, arrives: 'at-once', castsShadow: true },
+  { file: 'ground', weight: 864, far: 308, arrives: 'at-once', castsShadow: true },
   { file: 'rivers', weight: 26, arrives: 'at-once', castsShadow: false },
   { file: 'beyond', weight: 165, arrives: 'at-once', castsShadow: false },
-  { file: 'roads', weight: 361, arrives: 'at-once', castsShadow: true },
-  { file: 'letters', weight: 156, arrives: 'from-above', castsShadow: true },
-  { file: 'santiago', weight: 448, arrives: 'from-above', castsShadow: true },
-  { file: 'ordes', weight: 277, arrives: 'from-above', castsShadow: true },
-  { file: 'village', weight: 220, arrives: 'from-above', castsShadow: true },
-  { file: 'stones', weight: 252, arrives: 'from-above', castsShadow: true },
-  { file: 'ways', weight: 60, arrives: 'from-above', castsShadow: true },
-  { file: 'nature', weight: 137, arrives: 'at-once', castsShadow: true },
-  { file: 'arteixo', weight: 454, arrives: 'from-above', castsShadow: true },
-  { file: 'cave', weight: 79, arrives: 'from-above', castsShadow: true },
-  { file: 'details', weight: 439, arrives: 'from-above', castsShadow: true },
-  { file: 'lighthouse', weight: 83, arrives: 'from-above', castsShadow: true },
+  { file: 'roads', weight: 361, far: 163, arrives: 'at-once', castsShadow: true },
+  { file: 'letters', weight: 157, arrives: 'from-above', castsShadow: true },
+  { file: 'santiago', weight: 448, far: 117, arrives: 'from-above', castsShadow: true },
+  { file: 'ordes', weight: 277, far: 73, arrives: 'from-above', castsShadow: true },
+  { file: 'village', weight: 219, far: 55, arrives: 'from-above', castsShadow: true },
+  { file: 'stones', weight: 252, far: 105, arrives: 'from-above', castsShadow: true },
+  { file: 'ways', weight: 60, far: 14, arrives: 'from-above', castsShadow: true },
+  { file: 'nature', weight: 125, arrives: 'at-once', castsShadow: true },
+  { file: 'arteixo', weight: 454, far: 129, arrives: 'from-above', castsShadow: true },
+  { file: 'cave', weight: 79, far: 13, arrives: 'from-above', castsShadow: true },
+  { file: 'details', weight: 439, far: 95, arrives: 'from-above', castsShadow: true },
+  { file: 'lighthouse', weight: 83, far: 26, arrives: 'from-above', castsShadow: true },
   { file: 'antenna', weight: 72, arrives: 'from-above', castsShadow: true },
-  { file: 'coruna', weight: 241, arrives: 'from-above', castsShadow: true },
-  { file: 'vigo', weight: 520, arrives: 'from-above', castsShadow: true },
-  { file: 'fiesta', weight: 181, arrives: 'from-above', castsShadow: true },
+  { file: 'coruna', weight: 242, far: 71, arrives: 'from-above', castsShadow: true },
+  { file: 'vigo', weight: 501, far: 144, arrives: 'from-above', castsShadow: true },
+  { file: 'fiesta', weight: 181, far: 48, arrives: 'from-above', castsShadow: true },
   { file: 'borja', weight: 120, arrives: 'at-once', castsShadow: true },
   { file: 'copita', weight: 66, arrives: 'at-once', castsShadow: false },
-  { file: 'grelos', weight: 95, arrives: 'from-above', castsShadow: true },
-  { file: 'seller', weight: 48, arrives: 'from-above', castsShadow: true },
+  { file: 'grelos', weight: 95, far: 18, arrives: 'from-above', castsShadow: true },
+  { file: 'seller', weight: 48, far: 8, arrives: 'from-above', castsShadow: true },
   { file: 'lp45', weight: 128, arrives: 'at-once', castsShadow: true, only: 'night' },
   { file: 'lp45-lot', weight: 37, arrives: 'at-once', castsShadow: true, only: 'day' },
-  { file: 'grass', weight: 108, arrives: 'at-once', castsShadow: false },
+  { file: 'grass', weight: 109, arrives: 'at-once', castsShadow: false },
 ];
 
 /** One that is only on the computer of who works on the map. See `build/serve-own-layer.ts`. */

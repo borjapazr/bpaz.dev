@@ -22,7 +22,7 @@ import { paintGround } from './amend/paint.ts';
 import { parkCars } from './amend/park.ts';
 import { sendHome } from './amend/people.ts';
 import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
-import { movePlants, takeAway } from './amend/take-away.ts';
+import { movePlants, moveThings, takeAway } from './amend/take-away.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: amend <folder of raw pieces> <output folder>');
@@ -61,6 +61,8 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   const document = await io.read(path.join(input, file));
   const { name } = path.parse(file);
   const gone = takeAway(document, name) + sendHome(document);
+  const carried = moveThings(document, name);
+  if (carried > 0) console.log(`${name.padEnd(14)} ${carried} things in their right place`);
   if (name === 'arteixo') {
     console.log(`${name.padEnd(14)} ${clearCampus(document)} things of the old campus out`);
     bringPiece(document, await io.read(path.join(repository, 'art/pieces/inditex.glb')));

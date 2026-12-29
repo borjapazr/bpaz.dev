@@ -12,6 +12,8 @@ import { ALL_EXTENSIONS, type InstancedMesh } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
+import { isFar } from './far.ts';
+
 const [pieces, output] = process.argv.slice(2);
 if (!pieces || !output) throw new Error('Usage: light-streets <folder of pieces> <output.avif>');
 
@@ -267,6 +269,7 @@ for (const name of lit) {
   for (const node of document.getRoot().listNodes()) {
     const copies = node.getExtension<InstancedMesh>('EXT_mesh_gpu_instancing');
     for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
+      if (isFar(primitive)) continue;
       const material = primitive.getMaterial();
       // eslint-disable-next-line no-await-in-loop
       const glow = material && (await glowOf(material));

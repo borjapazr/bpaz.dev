@@ -10,7 +10,7 @@ const compress = promisify(brotliCompress);
  * compresses text by itself, but it does not know that a GLB can also be compressed.
  */
 export async function compressWorld(publicFolder: string): Promise<void> {
-  const files = await Array.fromAsync(glob('world/*.glb', { cwd: publicFolder }));
+  const files = await Array.fromAsync(glob('world/**/*.glb', { cwd: publicFolder }));
   await Promise.all(
     files.map(async (name) => {
       const file = path.join(publicFolder, name);
