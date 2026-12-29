@@ -37,6 +37,8 @@ import { createShade } from './shade.ts';
 
 /** From farther than this a person is one point, and nobody is drawn. */
 const tooFar = 120;
+/** And from here they would be a back that covers the whole screen: nobody stands before the camera. */
+const tooNear = 1.5;
 
 /** The parts of a body, in the order of the numbers that the shader knows. */
 const parts = [
@@ -367,7 +369,8 @@ export function createCrowd(
     for (const one of people) {
       const at = whereIs(one, seconds);
       const [x, y, z, turn] = at;
-      one.isHere = isOut(one, playing) && Math.hypot(from.x - x, from.y - y, from.z - z) < tooFar;
+      const away = Math.hypot(from.x - x, from.y - y, from.z - z);
+      one.isHere = isOut(one, playing) && away < tooFar && away > tooNear;
       if (!one.isHere) continue;
       const isWalking = one.company === 'way';
       const time = isWalking ? ((ways[one.index]?.metres ?? 0) / twoSteps) * Math.PI * 2 : seconds;

@@ -126,10 +126,15 @@ def quay() -> None:
                 math.atan2(-(z2 - z1), x2 - x1),
                 ends="last",
             )
-    # From the roundabout, down a ramp of slabs with a kerb at each side
-    works.paving((-41.2, 4.5), (2.4, 1.5), (1.79, 1.34), SLAB)
+    # From the roundabout: a landing over the end of its pavement, and a ramp down to the quay
+    works.paving((-41.2, 4.5), (2.4, 0.8), 1.79, SLAB)
+    works.paving((-41.2, 5.3), (2.4, 1.4), (1.79, 1.34), SLAB)
     for x in (-41.26, -38.74):
-        works.beam((x, 1.8, 4.5), (x, 1.36, 6), 0.13, 0.16, KERB)
+        works.beam((x, 1.8, 4.5), (x, 1.8, 5.3), 0.13, 0.16, KERB)
+        works.beam((x, 1.8, 5.3), (x, 1.36, 6.7), 0.13, 0.16, KERB)
+        # What holds it: without this, one saw the air under the slabs
+        side = [(x, 1.25, 4.5), (x, 1.25, 6.7), (x, 1.34, 6.7), (x, 1.78, 5.3), (x, 1.78, 4.5)]
+        works.face(side if x > -40 else side[::-1], OLD_GRANITE)
     for step in range(6):
         height = top - 0.23 * (step + 1)
         works.box(
@@ -194,7 +199,7 @@ def jetty() -> None:
 
 
 def fishing_tackle(top: float) -> None:
-    for x, z, level in ((-41.7, 5.65, 0), (-41.2, 5.6, 0), (-41.45, 5.63, 1)):
+    for x, z, level in ((-41.86, 5.2, 0), (-41.86, 5.71, 0), (-41.86, 5.46, 1)):
         y = top + level * 0.25
         works.post((x, y, z), 0.22, 0.23, TEAL, sides=10)
         works.ring((x, y + 0.2, z), 0.2, 0.25, ORANGE, tall=0.04, each=0.16)

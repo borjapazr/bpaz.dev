@@ -1,24 +1,27 @@
 import type { CameraView } from '@bpaz/map-data';
 
-import type { Point3 } from '../camera.ts';
+import { type Point3, turnTowards } from '../camera.ts';
 import { smoothstep } from '../entrance/timeline.ts';
-import { add, mix } from '../vector.ts';
+import { mix } from '../vector.ts';
 import { borjaPlace } from './brothers.ts';
 import type { Shot } from './ride-shots.ts';
 import type { OnRoute, Route } from './route.ts';
 import { smoothRoute } from './smooth-route.ts';
+import { softRoute } from './soft-route.ts';
 
-/** Where she waits: on the path of the lighthouse, by the milestone. */
-export const perch: Point3 = { x: -51.3, y: 3.95, z: 8.6 };
+/** Where she waits: on the path of the lighthouse, by the milestone. Whoever comes along it sees her face. */
+export const perch = { x: -51.3, y: 3.95, z: 8.6, turn: -0.2 } as const;
 /** Next to him, in the square. */
 export const meets: Point3 = { x: borjaPlace.x + 1.02, y: borjaPlace.y, z: borjaPlace.z + 0.35 };
 
-/** From the square to the road of the village. */
+/** From the square to the road of the village, between the lamp and the tractor. */
 const outOfTheSquare = [
-  [36.4, 4.62, -5.4],
-  [37.5, 4.6, -7.5],
-  [39.7, 4.59, -8.15],
-  [42.5, 4.59, -7.35],
+  [36.9, 4.62, -3.9],
+  [37.5, 4.61, -5.2],
+  [38.1, 4.6, -6.4],
+  [39.1, 4.59, -7.5],
+  [40.9, 4.59, -7.85],
+  [43, 4.59, -7.4],
   [45.5, 4.59, -6.95],
   [47.5, 4.59, -6.6],
   [48.6, 4.6, -5.2],
@@ -72,34 +75,98 @@ export function wayToTheSea(bus: readonly number[], coast: readonly number[]): R
   );
 }
 
-const fastest = 11.5;
+const fastest = 6.4;
 /** The moments of the story, in seconds. */
 export const beats = {
-  flies: 0.7,
-  lands: 6.2,
-  isHer: 6.7,
-  rides: 10.4,
+  crouches: 1.15,
+  flies: 1.45,
+  isHer: 7,
+  rides: 10.8,
 } as const;
+/** She is about to be there: from here on, what is seen is the square. */
+export const inTheSquare = beats.isHer - 0.5;
 const speedsUp = 3.2;
 const brakes = 4;
 
-export interface Trip {
-  readonly way: Route;
-  readonly arrives: number;
-  readonly takes: number;
-  readonly metresAt: (seconds: number) => number;
+/** From where they are seen, when they have gone so much of a stretch, from 0 to 1. */
+interface Angle {
+  readonly at: number;
+  /** Metres to them, as if they were of the size of people. */
+  readonly away: number;
+  /** Round them from right behind. Less than zero is by their left: there is the other lane, and nothing in the way. */
+  readonly round: number;
+  readonly high: number;
 }
 
-/** The way is long, and a film has cuts: they are seen leaving, and then arriving. */
-const [leaving, arriving] = [136, 106];
+/**
+ * The way is long, and a film has cuts. What is seen of it, in metres from the square: how they leave it, the road of
+ * the village, Ordes with its mural, the bends of the wood, and the coast down to the harbour, that is counted from the
+ * end. Nobody is on foot next to any of them: on this map people are taller than cars, and next to a motorbike of the
+ * size of the cars they would be giants. Where there is no cut the camera goes round them and never stops, or it would
+ * not be a ride.
+ */
+const stretches: readonly { from: number; to: number; angles: readonly Angle[] }[] = [
+  { from: 0, to: 4.8, angles: [] },
+  {
+    from: 15,
+    to: 48,
+    angles: [
+      { at: 0, away: 5.4, round: 0.1, high: 0.3 },
+      { at: 1, away: 4.3, round: -2.3, high: 0.27 },
+    ],
+  },
+  {
+    from: 95,
+    to: 116,
+    angles: [
+      { at: 0, away: 4.6, round: -0.9, high: 0.24 },
+      { at: 1, away: 5.6, round: -0.05, high: 0.32 },
+    ],
+  },
+  {
+    from: 156,
+    to: 192,
+    angles: [
+      { at: 0, away: 4.6, round: -2.8, high: 0.2 },
+      { at: 1, away: 4, round: -1.7, high: 0.2 },
+    ],
+  },
+  {
+    from: -38,
+    to: 0,
+    angles: [
+      { at: 0, away: 4.4, round: -1.3, high: 0.22 },
+      { at: 0.6, away: 5.4, round: -0.15, high: 0.28 },
+    ],
+  },
+];
+const seen = stretches.reduce((sum, { from, to }) => sum + to - from, 0);
+
+interface Along {
+  /** Metres of the way. */
+  readonly metres: number;
+  /** Which one of the stretches. */
+  readonly leg: number;
+  /** How much of the stretch, from 0 to 1. */
+  readonly part: number;
+}
+
+export interface Trip {
+  /** Where they go. */
+  readonly way: Route;
+  /** How that way turns for the camera, that goes after them and is in no hurry. */
+  readonly eye: Route;
+  readonly arrives: number;
+  readonly takes: number;
+  readonly at: (seconds: number) => Along;
+}
 
 /** How long it takes, with the first metres and the last ones slowly. */
-export function tripOn(way: Route): Trip {
-  const seen = Math.min(way.length, leaving + arriving);
+export function tripOn(road: Route): Trip {
   const [first, last] = [(fastest * speedsUp) / 2, (fastest * brakes) / 2];
   const cruise = (seen - first - last) / fastest;
   const arrives = beats.rides + speedsUp + cruise + brakes;
-  const along = (seconds: number): number => {
+  const gone = (seconds: number): number => {
     const since = seconds - beats.rides;
     if (since <= 0) return 0;
     if (since < speedsUp) return (fastest * since ** 2) / (2 * speedsUp);
@@ -108,75 +175,112 @@ export function tripOn(way: Route): Trip {
     return seen - (fastest * left ** 2) / (2 * brakes);
   };
   return {
-    way,
+    way: softRoute(road, 0.7),
+    eye: softRoute(road, 2.6),
     arrives,
     takes: arrives + 9,
-    metresAt(seconds) {
-      const metres = along(seconds);
-      return metres < leaving ? metres : metres + way.length - seen;
+    at(seconds) {
+      let left = gone(seconds);
+      for (const [leg, { from, to }] of stretches.entries()) {
+        const starts = from < 0 ? road.length + from : from;
+        if (left < to - from) return { metres: starts + left, leg, part: left / (to - from) };
+        left -= to - from;
+      }
+      return { metres: road.length, leg: stretches.length - 1, part: 1 };
     },
   };
 }
+
+/**
+ * How big they are. A car of the map is as long as a table, and so are its roads: with the size that they have in the
+ * square they were giants on them. It changes where the film cuts, and nobody sees it.
+ */
+const onTheRoad = 0.38;
 
 export interface MotoPose extends OnRoute {
   readonly lean: number;
   readonly metres: number;
   readonly speed: number;
+  readonly size: number;
 }
 
-export function motoAt({ way, metresAt }: Trip, seconds: number): MotoPose {
-  const metres = metresAt(seconds);
+export function motoAt({ way, at }: Trip, seconds: number): MotoPose {
+  const { metres, leg } = at(seconds);
   // On the cut it would be the speed of light
-  const speed = Math.min(fastest, (metresAt(seconds + 0.05) - metresAt(seconds - 0.05)) / 0.1);
+  const speedAt = (when: number) =>
+    Math.min(fastest, Math.max(0, (at(when + 0.05).metres - at(when - 0.05).metres) / 0.1));
+  const speed = speedAt(seconds);
   const here = way.at(metres);
-  const [before, after] = [way.at(metres - 1.4).turn, way.at(metres + 1.8).turn];
-  const bend = Math.atan2(Math.sin(after - before), Math.cos(after - before));
-  // Nearer the line than the cars, that let them pass
-  const aside = -0.3 * smoothstep(8, 16, metres) * smoothstep(0, 12, way.length - metres);
+  const bend = way.at(metres + 1.6).turn - way.at(metres - 1.6).turn;
+  // A bit nearer the line than the cars, that let them pass
+  const aside = -0.1 * smoothstep(8, 16, metres) * smoothstep(0, 12, way.length - metres);
   return {
     ...here,
     x: here.x + Math.sin(here.turn) * aside,
     z: here.z + Math.cos(here.turn) * aside,
+    // It lifts its nose when it leaves, and looks at the ground when it brakes
+    climb: here.climb + (speedAt(seconds + 0.12) - speedAt(seconds - 0.12)) * 0.05,
     lean: Math.max(-0.42, Math.min(0.42, bend * 0.55)) * (speed / fastest),
     metres,
     speed,
+    size: leg === 0 ? 1 : onTheRoad,
   };
 }
 
-/** The magpie on her way to him: up from the rocks, over the bay, and down among the trees. */
-const flight = smoothRoute(
-  [
-    [perch.x, perch.y + 0.2, perch.z],
-    [-49, 7.5, 7],
-    [-40, 12, 4],
-    [-20, 15, 2],
-    [2, 17.5, 2],
-    [22, 14, 2.2],
-    [32, 8.6, 1.6],
-    [meets.x, meets.y + 0.8, meets.z],
-  ],
-  false,
+/** The magpie on her way to him: up from the path, over the bay, and down among the trees. */
+const flight = softRoute(
+  smoothRoute(
+    [
+      [perch.x, perch.y, perch.z],
+      [-49.7, 5.7, 8.5],
+      [-46, 8.9, 7.2],
+      [-40, 12, 4],
+      [-20, 15, 2],
+      [2, 17.5, 2],
+      [22, 14, 2.2],
+      [32, 8.6, 1.6],
+      [meets.x, meets.y + 0.8, meets.z],
+    ],
+    false,
+  ),
+  0.9,
 );
 
-export interface MagpiePose extends OnRoute {
-  /** From 0, sitting, to 1, flying. */
+/** She has heard you: from here to `crouches` she leaves what she was doing, and then she bends her legs. */
+export const readyAt = (seconds: number) => ({
+  ready: smoothstep(0, 0.35, seconds),
+  crouch: smoothstep(beats.crouches, beats.flies - 0.05, seconds),
+  turn: perch.turn + (flight.at(0).turn - perch.turn) * smoothstep(0.7, beats.flies, seconds),
+});
+
+export interface Flight extends OnRoute {
+  /** From 0, when her feet leave the ground, to 1. */
   readonly flies: number;
+  /** How hard her wings work: to leave, and to brake. */
+  readonly effort: number;
+  readonly rears: number;
 }
 
-/** Null once she is not a magpie any more. */
-export function magpieAt(seconds: number): MagpiePose | null {
-  if (seconds > beats.isHer) return null;
-  const part = Math.min(1, Math.max(0, (seconds - beats.flies) / (beats.lands - beats.flies)));
-  const eased = part < 0.5 ? 2 * part ** 2 * 0.98 + 0.02 * part : 1 - 2 * (1 - part) ** 2;
+/** Null while she is on the ground, and once she is not a magpie any more. */
+export function flightAt(seconds: number): Flight | null {
+  const since = seconds - beats.flies;
+  const lasts = beats.isHer - beats.flies;
+  if (since < 0 || since > lasts) return null;
+  const part = since / lasts;
+  // She leaves with a jump, and not little by little
+  const eased = 0.14 * part + 0.86 * smoothstep(0, 1, part);
+  const rears = smoothstep(0.88, 1, part);
   return {
     ...flight.at(eased * flight.length),
-    flies: smoothstep(0, 0.06, part) * (1 - smoothstep(0.97, 1, part)),
+    flies: smoothstep(0, 0.4, since),
+    effort: Math.max(1 - smoothstep(0.7, 1.7, since), rears),
+    rears,
   };
 }
 
 /** How much of her there is, once the feathers are in the air. */
 export const herAt = (seconds: number): number =>
-  smoothstep(beats.isHer - 0.15, beats.isHer + 0.3, seconds);
+  smoothstep(beats.isHer - 0.1, beats.isHer + 0.3, seconds);
 
 /** Two of them cross the evening when they arrive: one would be bad luck. */
 export function twoAt(trip: Trip, seconds: number, index: 0 | 1): OnRoute | null {
@@ -197,21 +301,21 @@ const plain = (view: CameraView): Shot => ({ view, zoom: 1 });
 export function twoMagpiesShot(trip: Trip, seconds: number, isTall: boolean): Shot | null {
   if (seconds < 0 || seconds > trip.takes) return null;
   const far = isTall ? 1.5 : 1;
-  if (seconds < beats.lands - 0.5) {
-    const { x, y, z, turn } = magpieAt(seconds) ?? { ...perch, turn: 0 };
-    const up = smoothstep(beats.flies, beats.flies + 1.4, seconds);
+  if (seconds < inTheSquare) {
+    const { x, y, z, turn } = flightAt(seconds) ?? perch;
+    const up = smoothstep(beats.flies, beats.flies + 1.5, seconds);
     return plain({
       x,
-      y: y + 0.1,
+      y: y + 0.24 - up * 0.14,
       z,
-      distance: (3.6 + up * 1.2) * far,
+      distance: (3 + up * 1.8) * far,
       // Behind her, a bit to a side
       azimuth: 0.7 + (turn - Math.PI / 2 - 0.35 - 0.7) * up,
       elevation: 0.2 + up * 0.08,
     });
   }
   if (seconds < beats.rides - 0.1) {
-    const since = seconds - beats.lands;
+    const since = seconds - inTheSquare;
     return plain({
       x: (borjaPlace.x + meets.x) / 2,
       y: borjaPlace.y + 0.86,
@@ -221,40 +325,59 @@ export function twoMagpiesShot(trip: Trip, seconds: number, isTall: boolean): Sh
       elevation: 0.08,
     });
   }
-  const moto = motoAt(trip, seconds);
-  const back = moto.turn - Math.PI / 2;
-  const { metres } = moto;
-  const at = add(moto, { x: 0, y: 0.95, z: 0 });
-  const whole = trip.way.length;
-  if (seconds > trip.arrives - 2.2) {
-    const slow = smoothstep(trip.arrives - 2.2, trip.takes, seconds);
-    return plain({
-      ...mix(at, { x: -44, y: 3.2, z: 5.6 }, 0.12 + slow * 0.2),
-      distance: (6.4 + slow * 3) * far,
-      azimuth: 1.32 - slow * 0.1,
-      elevation: 0.09,
-    });
+  const follows = onTheRoadView(trip, seconds, far);
+  const stops = smoothstep(trip.arrives - 3.2, trip.arrives + 0.4, seconds);
+  return plain(stops > 0 ? halfWay(follows, atTheHarbour(trip, seconds, far), stops) : follows);
+}
+
+const between = (one: number, other: number, amount: number) => one + (other - one) * amount;
+
+function halfWay(one: CameraView, other: CameraView, amount: number): CameraView {
+  return {
+    ...mix(one, other, amount),
+    distance: between(one.distance, other.distance, amount),
+    azimuth: one.azimuth + turnTowards(one.azimuth, other.azimuth) * amount,
+    elevation: between(one.elevation, other.elevation, amount),
+  };
+}
+
+/** Round them, and as near as they are small. */
+function onTheRoadView(trip: Trip, seconds: number, far: number): CameraView {
+  const { x, z, size, metres } = motoAt(trip, seconds);
+  const { leg, part } = trip.at(seconds);
+  const { y, turn } = trip.eye.at(metres);
+  const middle = { x, y: y + 0.95 * size, z };
+  const [first, ...rest] = stretches[leg]?.angles ?? [];
+  // They come to it, with the fountain behind. From any other side there is a lamp or a tree before them
+  if (!first) return { ...middle, distance: 4.6 * far, azimuth: 3.1, elevation: 0.12 };
+  let { away, round, high }: Omit<Angle, 'at'> = first;
+  let before = first.at;
+  for (const next of rest) {
+    const amount = smoothstep(before, next.at, part);
+    away = between(away, next.away, amount);
+    round = between(round, next.round, amount);
+    high = between(high, next.high, amount);
+    before = next.at;
   }
-  // From behind as in the games, and every so often from where nobody plays them
-  const left = whole - metres;
-  if (metres < 11) return plain({ ...at, distance: 4.4 * far, azimuth: 2.95, elevation: 0.14 });
-  if (metres < 34)
-    return plain({ ...at, distance: 4.6 * far, azimuth: back + 0.2, elevation: 0.2 });
-  if (metres < 62) {
-    const turned = (metres - 34) * 0.014;
-    return plain({
-      ...at,
-      distance: 3.4 * far,
-      azimuth: back + 2.62 - turned,
-      elevation: 0.09,
-    });
-  }
-  if (metres < leaving)
-    return plain({ ...at, distance: 4.9 * far, azimuth: back - 0.1, elevation: 0.22 });
-  if (left > 88)
-    return plain({ ...at, distance: 3.3 * far, azimuth: back + Math.PI - 0.42, elevation: 0.08 });
-  if (left > 52) return plain({ ...at, distance: 4.9 * far, azimuth: back + 0.08, elevation: 0.2 });
-  return plain({ ...at, distance: 4 * far, azimuth: back + 1.05, elevation: 0.12 });
+  return {
+    ...middle,
+    distance: away * far * size,
+    azimuth: turn - Math.PI / 2 + round,
+    // From a side it looks over whoever comes the other way
+    elevation: high + 0.32 * Math.sin(round) ** 2,
+  };
+}
+
+/** They have stopped to see the sun go down. */
+function atTheHarbour(trip: Trip, seconds: number, far: number): CameraView {
+  const slow = smoothstep(trip.arrives - 2.2, trip.takes, seconds);
+  const { x, y, z } = trip.way.at(trip.way.length);
+  return {
+    ...mix({ x, y: y + 0.4, z }, { x: -44, y: 2.6, z: 5.6 }, 0.06 + slow * 0.12),
+    distance: (3.2 + slow * 1.7) * far,
+    azimuth: 1.32 - slow * 0.1,
+    elevation: 0.12,
+  };
 }
 
 /** What is said, and when. The first one is for the first greeting. */

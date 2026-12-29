@@ -129,7 +129,7 @@ export const secrets: SecretTexts['es'] = {
   dolphins: {
     name: 'Los arroaces',
     riddle: 'Van de tres en tres y saltan sin avisar.',
-    how: 'En el agua, entre el faro y las Cíes. Dan cinco saltos y se van, así que hay que ser rápido.',
+    how: 'Mar adentro, por fuera del faro. Dan cinco saltos y se van, así que hay que ser rápido.',
     says: ['Arroaces. Vienen a la ría desde siempre y nunca han pedido una API.'],
   },
   octopus: {

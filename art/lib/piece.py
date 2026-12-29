@@ -1,5 +1,7 @@
 """What every piece of the map shares: how it is painted and how it leaves Blender."""
 
+import math
+from collections.abc import Sequence
 from pathlib import Path
 
 import bpy
@@ -65,6 +67,43 @@ def bead(place: Place, size: Place, colour: Colour, detail: int = 8) -> bpy.type
     thing = bpy.context.object
     thing.scale, thing.location = size, place
     bpy.ops.object.transform_apply()
+    return finish(thing, colour)
+
+
+def tube(
+    spots: Sequence[Place], thick: float | Sequence[float], colour: Colour, sides: int = 10
+) -> bpy.types.Object:
+    """A round pipe that goes through some points, as thick at each one as it is told."""
+    path = np.array(spots, dtype=float)
+    radii = np.broadcast_to(np.asarray(thick, dtype=float), (len(path),))
+    ways = np.gradient(path, axis=0)
+    ways /= np.linalg.norm(ways, axis=1, keepdims=True)
+    # Any side is good to begin with. From there it goes with the pipe, and does not twist
+    aside = np.cross(ways[0], (0, 0, 1) if abs(ways[0][2]) < 0.9 else (0, 1, 0))
+    points = []
+    for middle, radius, way in zip(path, radii, ways, strict=True):
+        aside = aside - way * aside.dot(way)
+        aside /= np.linalg.norm(aside)
+        above = np.cross(way, aside)
+        for side in range(sides):
+            a = side / sides * math.tau
+            points.append(middle + (aside * math.cos(a) + above * math.sin(a)) * radius)
+    faces = [
+        (
+            ring * sides + side,
+            ring * sides + (side + 1) % sides,
+            (ring + 1) * sides + (side + 1) % sides,
+            (ring + 1) * sides + side,
+        )
+        for ring in range(len(path) - 1)
+        for side in range(sides)
+    ]
+    faces += [tuple(range(sides))[::-1], tuple(range(len(points) - sides, len(points)))]
+    mesh = bpy.data.meshes.new("tube")
+    mesh.from_pydata([tuple(point) for point in points], [], faces)
+    mesh.validate()
+    thing = bpy.data.objects.new("tube", mesh)
+    bpy.context.collection.objects.link(thing)
     return finish(thing, colour)
 
 

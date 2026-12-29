@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { type Doing, figureAt, kinds } from './crowd.ts';
 import { isFiesta, spotlightAt } from './fiesta.ts';
 import { gathering, isThere } from './gathering.ts';
+import { createRoute } from './route.ts';
 
 const seconds = Array.from({ length: 400 }, (_, step) => step / 10);
 const everything = [
@@ -26,14 +30,33 @@ describe('the crowd', () => {
   });
 
   it('does not stand on top of anybody', () => {
-    for (const [index, [, , , x, y, z]] of gathering.entries()) {
+    for (const [index, [, , , x, y, south]] of gathering.entries()) {
       const nearest = Math.min(
         ...gathering
           .filter((_, other) => other !== index)
-          .map(([, , , a, b, c]) => Math.hypot(x - a, y - b, z - c)),
+          .map(([, , , a, b, c]) => Math.hypot(x - a, y - b, south - c)),
       );
       expect(nearest).toBeGreaterThan(0.22);
     }
+  });
+
+  it('waits on the pavement, and not where cars go by', () => {
+    const lane = z.object({ points: z.array(z.number()) });
+    const { cars, bus, trucks, van } = z
+      .object({ cars: z.array(lane), bus: lane, trucks: lane, van: lane })
+      .parse(
+        JSON.parse(
+          readFileSync(new URL('../../../../public/world/routes.json', import.meta.url), 'utf8'),
+        ),
+      );
+    const wheels = [...cars, bus, trucks, van].flatMap(({ points }) => {
+      const way = createRoute(points, true);
+      return Array.from({ length: Math.ceil(way.length * 4) }, (_, step) => way.at(step / 4));
+    });
+    const onTheRoad = gathering.filter(([, , , x, , south]) =>
+      wheels.some((wheel) => Math.hypot(wheel.x - x, wheel.z - south) < 0.62),
+    );
+    expect(onTheRoad).toEqual([]);
   });
 
   it('goes home when it rains, but not the ones under a roof', () => {

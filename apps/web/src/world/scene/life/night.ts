@@ -37,6 +37,7 @@ import { roundToy, type Toy, toyWhile } from '../toys.ts';
 import { cowNamed } from './herd.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createSaucer, glowMaterial } from './saucer.ts';
+import { createTrasno } from './trasno.ts';
 
 /** Seconds until the first one comes, and between one and the next. */
 const patience = { first: 14, least: 30, most: 70, called: 1.5, again: 4 } as const;
@@ -150,8 +151,8 @@ export function createNight(
   );
   for (const one of [lanterns, flames]) one.frustumCulled = false;
 
-  const trasno = new Mesh(shapeOf(parts, 'move_trasno'), skin);
-  trasno.scale.setScalar(1.15);
+  const goblin = createTrasno(parts);
+  const trasno = goblin.group;
 
   const guests: Readonly<Record<NightGuestId, readonly Object3D[]>> = {
     saucer: [saucer, pool],
@@ -265,7 +266,7 @@ export function createNight(
     }
     for (const one of [lanterns, flames]) one.instanceMatrix.needsUpdate = true;
   }
-  function hide(elapsed: number): void {
+  function hide(elapsed: number, seconds: number): void {
     const isNight = (sky?.night ?? 0) > 0.6;
     trasno.visible = isNight;
     if (!isNight) return;
@@ -275,6 +276,7 @@ export function createNight(
     trasno.position.set(x, ground, z);
     const { x: east, z: south } = eye();
     trasno.rotation.y = Math.atan2(east - x, south - z);
+    goblin.live(seconds);
     if (sinceHidden < 12 || isSeen({ x, y: ground + 0.5, z })) return;
     sinceHidden = 0;
     hiding =
@@ -332,7 +334,7 @@ export function createNight(
       sky = mood;
     },
     move(elapsed, seconds) {
-      hide(elapsed);
+      hide(elapsed, seconds);
       if (!here) {
         // Who has been called waits for the night too: it falls while the camera is on its way
         if (!called || (sky?.night ?? 0) > 0.75) waiting -= elapsed;

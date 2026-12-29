@@ -127,7 +127,7 @@ export function createTractor(
   file: Group,
   { isStill, isRoadFree, onTouch, getReady }: Options,
 ): Tractor {
-  const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, flatShading: true });
   extendMaterial(skin, [streetLight]);
   const body = new Mesh(shapeOf(file, 'move_tractor'), skin);
   body.scale.setScalar(size);
