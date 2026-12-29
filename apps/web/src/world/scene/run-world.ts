@@ -56,7 +56,7 @@ import { createCopita } from './copita.ts';
 import { drawByProgram } from './drawing-order.ts';
 import { createDust } from './dust.ts';
 import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
-import { openFilmSet, type Operator } from './film-set.ts';
+import { isSetOpen, openFilmSet, type Operator } from './film-set.ts';
 import { createCinema } from './film.ts';
 import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
@@ -890,7 +890,7 @@ export function runWorld({
         camera.updateProjectionMatrix();
       }
     }
-    if (import.meta.env.DEV && operator?.isFilming) {
+    if (isSetOpen && operator?.isFilming) {
       operator.hold(camera);
       halo.group.visible = false;
     }
@@ -1091,7 +1091,7 @@ export function runWorld({
   resize();
   tell();
 
-  if (import.meta.env.DEV) {
+  if (isSetOpen) {
     operator = openFilmSet(
       {
         look(view) {
@@ -1111,9 +1111,11 @@ export function runWorld({
         brothers(plan) {
           secrets.askBrothers(plan);
         },
+        cost: costOfDrawing,
       },
       scene,
       camera,
+      renderer,
     );
   }
 

@@ -9,6 +9,7 @@ import {
   type PerspectiveCamera,
   type Scene,
   Vector3,
+  type WebGLRenderer,
 } from 'three';
 
 import type { Point3 } from '../domain/camera.ts';
@@ -32,8 +33,14 @@ export interface Whereabouts extends Point3 {
 }
 
 /**
+ * Whether the set is open: while working, and in a build made to be measured on a real phone. The site that is published
+ * does not have a line of it. See `tools/measure`.
+ */
+export const isSetOpen = import.meta.env.DEV || import.meta.env['VITE_OPEN_SET'] === 'yes';
+
+/**
  * What a film needs and a visitor does not: the camera anywhere, with no limits, and pressing things
- * wherever they are. Only while working: the built site does not have it. See `tools/film`.
+ * wherever they are. See `tools/film`.
  */
 export interface FilmSet {
   look(view: CameraView): void;
@@ -43,6 +50,8 @@ export interface FilmSet {
   press(at: Point3): boolean;
   /** What the two of them do from now on. On the map it is chance who says it. */
   brothers(plan: Plan): void;
+  /** Seconds that a picture takes from here, with the card made to finish it before going on. */
+  cost(): number;
 }
 
 export interface Operator {
@@ -81,7 +90,12 @@ function countDrawn(scene: Scene, camera: PerspectiveCamera) {
     .toSorted((one, other) => other.triangles - one.triangles);
 }
 
-export function openFilmSet(set: FilmSet, scene: Scene, visitor: PerspectiveCamera): Operator {
+export function openFilmSet(
+  set: FilmSet,
+  scene: Scene,
+  visitor: PerspectiveCamera,
+  renderer: WebGLRenderer,
+): Operator {
   let lens: (() => Lens) | null = null;
   const matrix = new Matrix4();
   const place = new Vector3();
@@ -92,6 +106,7 @@ export function openFilmSet(set: FilmSet, scene: Scene, visitor: PerspectiveCame
       drawn: () => countDrawn(scene, visitor),
       /** To turn things off one by one, and see what each one costs. */
       scene,
+      renderer,
       /** Asked just before each drawing, when everybody has already moved. */
       lens(next: (() => Lens) | null) {
         lens = next;
