@@ -75,7 +75,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
     <td width="50%" valign="top"><img alt="His career on a sheet of paper. While Plexus is read, the light of the drawing is on its building" src="docs/media/reading.jpg"><br/><sub><b>Reading.</b> The light goes to the place that each paragraph talks about</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img alt="The whole map from the southwest, with a card that offers a guided tour, the secrets and the list of places" src="docs/media/world.jpg"><br/><sub><b>The whole country</b>, with its hour, its weather and its season</sub></td>
+    <td width="50%" valign="top"><img alt="The whole map from the southwest, with fishing boats and a cruise ship behind it, and a card that offers a guided tour, the secrets and the list of places" src="docs/media/world.jpg"><br/><sub><b>The whole country</b>, with its hour, its weather, its season and a cruise ship that goes by</sub></td>
     <td width="50%" valign="top"><img alt="Borja in his square, next to a stone fountain, saying hello, with Copita, his white dog" src="docs/media/square.jpg"><br/><sub><b>Frades.</b> Borja says hello. If nobody comes, he goes for a walk with Copita</sub></td>
   </tr>
   <tr>

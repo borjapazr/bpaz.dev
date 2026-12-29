@@ -1,7 +1,7 @@
 /**
  * Draws what there is on the open sea at the left of the plan, that only a big screen gets to see: fishing boats, launches
- * and mussel rafts. They are the ones of the map, seen from the camera of the plan and with its same strokes: the edges
- * that can be seen, and nothing else. The lines of depth go on outwards from the last one that was drawn.
+ * and mussel rafts. They are the ones of the map, in the same places (`offshore` in `@bpaz/map-data`), seen from the camera
+ * of the plan and with its same strokes: the edges that can be seen, and nothing else. The lines of depth go on outwards from the last one that was drawn.
  *
  * Usage: `node tools/world/src/draw-sea.ts`. It writes `apps/web/public/blueprint/sea.strokes`, always the same.
  */
@@ -9,6 +9,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
+import { type Offshore, offshore } from '@bpaz/map-data';
 import { type Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
@@ -71,15 +72,6 @@ function onSheet(point: Vector): OnSheet {
   return [((x + 1) / 2) * whole.width, ((1 - y) / 2) * whole.height];
 }
 
-/** Where on the water something has to be, to be seen at that point of the sheet. */
-function onWater([x, y]: OnSheet): Vector {
-  const across = ((x / whole.width) * 2 - 1 + shift.x) / lens.x;
-  const over = (1 - (y / whole.height) * 2 + shift.y) / lens.y;
-  const way = vector((axis) => at(right, axis) * across + at(up, axis) * over - at(back, axis));
-  const far = -eye[1] / way[1];
-  return [eye[0] + way[0] * far, 0, eye[2] + way[2] * far];
-}
-
 // ---- What floats
 
 const io = new NodeIO()
@@ -117,73 +109,18 @@ function trianglesOf(document: Document, name: string): Triangle[] {
   });
 }
 
-function box([x, y, z]: Vector, [wide, high, long]: Vector): Triangle[] {
-  const corner = (index: number): Vector => [
-    x + (index & 1 ? wide : -wide) / 2,
-    y + (index & 2 ? high : -high) / 2,
-    z + (index & 4 ? long : -long) / 2,
-  ];
-  const sides = [
-    [0, 2, 3, 1],
-    [4, 5, 7, 6],
-    [0, 1, 5, 4],
-    [2, 6, 7, 3],
-    [0, 4, 6, 2],
-    [1, 3, 7, 5],
-  ] as const;
-  return sides.flatMap(([a, b, c, d]): Triangle[] => [
-    [corner(a), corner(b), corner(c)],
-    [corner(a), corner(c), corner(d)],
-  ]);
-}
-
-/** A batea: a floor of beams over its floats, with the hut of whoever looks after the mussels. */
-const raft: readonly Triangle[] = [
-  ...[-1.5, 1.5].flatMap((x) => [-1.9, 1.9].flatMap((z) => box([x, 0.05, z], [0.62, 0.42, 1.05]))),
-  ...[-1.6, -0.55, 0.55, 1.6].flatMap((x) => box([x, 0.34, 0], [0.13, 0.14, 6])),
-  ...Array.from({ length: 6 }, (_, index) =>
-    box([0, 0.46, -2.75 + index * 1.1], [4.1, 0.1, 0.16]),
-  ).flat(),
-  ...box([0.5, 0.86, 0.4], [1, 0.72, 0.9]),
-];
-
-/** Next to the boats of the map, the size that it really has would be too much. */
-const smaller = ([x, y, z]: Vector): Vector => [x * 0.8, y * 0.8, z * 0.8];
-
-const boats = await io.read(path.join(root, 'apps/web/public/world/boats.glb'));
+const world = path.join(root, 'apps/web/public/world');
+const [boats, others] = await Promise.all([
+  io.read(path.join(world, 'boats.glb')),
+  io.read(path.join(world, 'offshore.glb')),
+]);
 const models = {
   trawler: trianglesOf(boats, 'move_trawler'),
   launch: trianglesOf(boats, 'move_launch'),
-  raft: raft.map(([a, b, c]): Triangle => [smaller(a), smaller(b), smaller(c)]),
+  raft: trianglesOf(others, 'move_raft'),
 } as const;
 
-/**
- * Where each one is on the sheet, and which way it looks. The first group is what the front page has at its left; the
- * second one, what the articles have, which are seen much closer; and the last one, the list of articles.
- */
-const afloat: readonly (readonly [keyof typeof models, OnSheet, turn: number])[] = [
-  ['trawler', [-34, 590], 2.3],
-  ['raft', [-58, 752], 0.5],
-  ['launch', [22, 322], -0.6],
-  ['trawler', [-262, 402], -0.8],
-  ['raft', [-300, 640], 0.4],
-  ['raft', [-216, 684], 0.52],
-  ['launch', [-196, 846], 1.9],
-
-  ['launch', [112, 476], 0.7],
-  ['trawler', [238, 618], 2.6],
-
-  ['launch', [-470, 520], 0.9],
-  ['trawler', [-640, 700], 2],
-  ['trawler', [-868, 452], 2.5],
-  ['raft', [-884, 676], 0.45],
-  ['launch', [-846, 262], -0.5],
-  ['launch', [-1010, 330], 1.2],
-  ['trawler', [-1066, 560], -0.7],
-];
-
-function place(model: readonly Triangle[], spot: OnSheet, turn: number): Triangle[] {
-  const [x, , z] = onWater(spot);
+function place(model: readonly Triangle[], { x, z, turn }: Offshore): Triangle[] {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   const move = ([a, b, c]: Vector): Vector => [x + a * cos + c * sin, b, z - a * sin + c * cos];
   return model.map(([a, b, c]) => [move(a), move(b), move(c)]);
@@ -264,8 +201,7 @@ function seenOf({ from, to }: Edge, triangles: readonly Triangle[]): OnSheet[][]
 }
 
 /** What the water does around something that floats: two broken ellipses, as the ones of the buoys. */
-function ripples(spot: OnSheet, size: number): OnSheet[][] {
-  const [x, , z] = onWater(spot);
+function ripples({ x, z }: Offshore, size: number): OnSheet[][] {
   const arcs = [
     [1.05, 0.5, 2.5],
     [1.32, 0.9, 1.9],
@@ -318,8 +254,9 @@ function lastDepth(): OnSheet[] {
 function depths(): OnSheet[][] {
   const coast = lastDepth();
   const isUnderSomething = ([x, y]: OnSheet) =>
-    afloat.some(([name, [spotX, spotY]]) => {
-      const [wide, high] = name === 'raft' ? [78, 40] : [48, 34];
+    offshore.some(({ kind, x: east, z: south }) => {
+      const [spotX, spotY] = onSheet([east, 0, south]);
+      const [wide, high] = kind === 'raft' ? [70, 36] : [48, 34];
       return Math.hypot((x - spotX) / wide, (y - spotY + 4) / high) < 1;
     });
   return [175, 390, 650, 960, 1330].flatMap((away, turn) => {
@@ -374,11 +311,11 @@ const long = (points: readonly OnSheet[]): number =>
 const strokesOf = (lines: readonly OnSheet[][], darkness: number): Stroke[] =>
   lines.map((points) => ({ points, darkness }));
 const strokes = strokesOf(depths(), 2);
-for (const [name, spot, turn] of afloat) {
-  const triangles = place(models[name], spot, turn);
+for (const one of offshore) {
+  const triangles = place(models[one.kind], one);
   const seen = edgesOf(triangles).flatMap((edge) => seenOf(edge, triangles));
-  strokes.push(...strokesOf(seen, name === 'raft' ? 3 : 4));
-  strokes.push(...strokesOf(ripples(spot, { raft: 2.8, trawler: 2.6, launch: 1.6 }[name]), 2));
+  strokes.push(...strokesOf(seen, one.kind === 'raft' ? 3 : 4));
+  strokes.push(...strokesOf(ripples(one, { raft: 2.8, trawler: 2.6, launch: 1.6 }[one.kind]), 2));
 }
 const worthDrawing = strokes.filter(({ points }) => long(points) > 1.4);
 

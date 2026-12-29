@@ -43,7 +43,7 @@ The last two stages only exist on the page of the world. Order, weight and the w
 - **While one layer goes to the graphics card, the next two are travelling.**
 - **Pieces come down softly from above; the ground never moves.** With reduced motion they just appear.
 - **The buoys come right after the last layer**, 23 KB, because they are the articles. A map that stands still has them too.
-- **Who moves comes when the map is complete**, some 180 KB: cars, boats, cows, neighbours and Mr. Mars. The budget went from 140 to 180 when half of them were still missing.
+- **Who moves comes when the map is complete**, some 190 KB: cars, boats, cows, neighbours and Mr. Mars. The budget went from 140 to 180 when half of them were still missing, and to 200 with the boats and the ships of the open sea, which are six drawings and three thousand triangles.
 - **What the map hides comes last of all**, some 120 KB between the sea and the night, when there is nothing else on its way. Nothing of it is drawn until it comes.
 - **The sound weighs nothing until it can be heard.** Its code travels with the first press on the map. Each recording comes when its place is near enough, some 300 KB; if one does not arrive, the browser makes it with no file.
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.

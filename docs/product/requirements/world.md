@@ -75,6 +75,7 @@ The full list of places is in [World](../../design/world.md).
 | LIF-07 | Whoever does not find the secrets can read where they are, on a parchment, and be taken there                                                                                     | Riddles in sight and answers on their back. What is called comes out in seconds, without waiting for its turn            | Must     | [B]  | –      |
 | LIF-08 | Mauro, his brother, is in the village some days: what he does depends on the hour, on the weather and on chance: football, a duel, a kite, horns, the hose, a puddle or the stars | Never always, never two of anybody, and nobody sees them come or go. Who opens the card of Borja finds him in his square | Must     | [B]  | –      |
 | LIF-09 | What moves has its lights: the cars theirs, with the beam on the road, and the plane its own                                                                                      | They turn on at night, with rain and in the mist, and go out by day                                                      | Should   | [B]  | –      |
+| LIF-11 | The open sea has who works on it and two ships far away, on the map and on the plan                                                                                               | They are the same in both, nobody can press them, and they are in nobody's way                                           | Should   | [B]  | –      |
 
 ## Sound
 
