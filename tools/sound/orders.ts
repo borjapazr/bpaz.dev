@@ -362,7 +362,12 @@ export const effects: Readonly<Record<MomentId, Order>> = {
       takes: 2,
       mix: {
         with: ['popcorn'],
-        filter: `[0:a]silenceremove=start_periods=1:start_threshold=-34dB[pop];[1:a]${after(0.45)},volume=-6dB[corn];[pop][corn]amix=inputs=2:normalize=0:duration=longest,atrim=0:2.3,afade=t=out:st=2:d=0.3[out]`,
+        // Both are as long, and begin at the same time: if not, each time that it is made it is another one
+        filter: [
+          '[0:a]silenceremove=start_periods=1:start_threshold=-34dB,asetpts=N/SR/TB,apad=whole_dur=2.3[pop]',
+          `[1:a]${after(0.45)},volume=-6dB,apad=whole_dur=2.3[corn]`,
+          '[pop][corn]amix=inputs=2:normalize=0:duration=shortest,atrim=0:2.3,afade=t=out:st=2:d=0.3[out]',
+        ].join(';'),
       },
     },
   ),
