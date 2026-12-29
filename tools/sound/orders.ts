@@ -1,5 +1,10 @@
 import { eightyEight, scoreTakes } from '../../apps/web/src/world/domain/life/tractor.ts';
-import type { MomentId, ScoreId, SoundId } from '../../apps/web/src/world/domain/soundscape.ts';
+import {
+  type MomentId,
+  overlap,
+  type ScoreId,
+  type SoundId,
+} from '../../apps/web/src/world/domain/soundscape.ts';
 import type { Stretch } from './elevenlabs.ts';
 
 /** What is asked to whoever makes a sound. In English, which is what those models understand best. */
@@ -72,6 +77,9 @@ const bars = (many: number, tempo: number, beats = 4) => (many * beats * 60) / t
 const after = (seconds: number) => `adelay=${Math.round(seconds * 1000)}:all=1`;
 /** From where a recording is heard. */
 const from = (seconds: number) => `atrim=start=${seconds},asetpts=PTS-STARTPTS`;
+/** Music that goes round: whole bars from its first beat, and what the player puts under the next turn. */
+const round = (first: number, many: number, tempo: number) =>
+  `atrim=${first}:${(first + bars(many, tempo) + overlap).toFixed(3)},asetpts=PTS-STARTPTS`;
 
 const field =
   'Clean field recording, natural, no music, no voice over, steady level from beginning to end.';
@@ -132,26 +140,32 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     -25,
     { seconds: 22 },
   ),
-  party: piece('An original merengue for a summer night', -22, [
-    {
-      text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
-      seconds: 32,
-      styles: merengue,
-      avoid: notAtTheFair,
-    },
-    {
-      text: '[Mambo] {the saxophones answer each other} {the tambora and the guira do not stop}',
-      seconds: 32,
-      styles: merengue,
-      avoid: notAtTheFair,
-    },
-  ]),
+  // It came with nine seconds of silence, and it said goodbye
+  party: piece(
+    'An original merengue for a summer night',
+    -22,
+    [
+      {
+        text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
+        seconds: 32,
+        styles: merengue,
+        avoid: notAtTheFair,
+      },
+      {
+        text: '[Mambo] {the saxophones answer each other} {the tambora and the guira do not stop}',
+        seconds: 32,
+        styles: merengue,
+        avoid: notAtTheFair,
+      },
+    ],
+    { cut: round(9.6, 28, 150) },
+  ),
   // The model plays house very well and has never been behind a wall, so the wall is put here
   club: place(
     'Muffled house music through the thick wall of a nightclub, deep thumping kick drum and bass line at 124 BPM, heard from the street outside',
     -22,
     {
-      cut: 'asplit[l][h];[l]lowpass=f=210:p=2[w];[h]lowpass=f=1400,volume=-21dB[c];[w][c]amix=normalize=0',
+      cut: `${round(0.22, 12, 124)},asplit[l][h];[l]lowpass=f=210:p=2[w];[h]lowpass=f=1400,volume=-21dB[c];[w][c]amix=normalize=0`,
     },
   ),
   fire: place(
@@ -205,10 +219,49 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     'A group of friends at an outdoor tavern table, cheerful overlapping chatter and laughter, glasses and plates that clink, warm summer evening',
     -26,
   ),
-  bagpipe: place(
-    'A Galician bagpipe, gaita, playing alone an original cheerful muiñeira in six eight in a stone square, some natural reverb. No recognisable tune, no drums, no voices.',
+  // A piper alone holds one note after another. Asked for a jig, which is a cousin of the muiñeira, his fingers run
+  bagpipe: piece(
+    'A piper in a square of granite',
     -24,
-    { close: 0.5 },
+    [
+      '[Dance] {the tune runs in quick eighth notes from the very first beat}',
+      '[Second part] {the tune goes higher, still in quick eighth notes, and never stops}',
+    ].map((text) => ({
+      text,
+      seconds: bars(8, 120),
+      styles: [
+        'fast Celtic jig in 6/8 played by one solo bagpipe',
+        'continuous running eighth notes',
+        'nimble fingers, crisp ornaments',
+        'sweet bright Galician gaita',
+        'traditional dance tune',
+        'perfectly in tune, A440',
+        'G major',
+        '120 BPM',
+        'outdoors in a granite square with natural echo',
+        'festive',
+        'high quality recording',
+        'instrumental',
+      ],
+      avoid: [
+        'orchestra',
+        'guitar',
+        'bass',
+        'synthesizer',
+        'vocals',
+        'slow',
+        'long held notes',
+        'sad',
+        'ambient',
+        'fade in',
+        'fade out',
+        'silence',
+        'drums',
+        'percussion',
+        'band',
+      ],
+    })),
+    { cut: round(1.03, 12, 120) },
   ),
   stadium: place(
     'Crowd cheering and applauding at a football match, referee whistle, excited shouts of thousands of fans',

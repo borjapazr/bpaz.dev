@@ -15,7 +15,7 @@
 - **A recording wins, and its drawing waits behind.** For each sound the site asks a list, `/sounds/list.json`. If it is there, it is played; if not, or if it does not arrive, the browser makes it as before. Nothing in the code changes on the day that they come.
 - **What is asked for is in the repository, and what comes is not.** `tools/sound/orders.ts` has the words, the length and the loudness of each sound, and `tools/sound/record.ts` asks for them. The files stay in `.private/sounds`, and in production Caddy serves that folder.
 - **Whoever makes them is one file.** Everything that is particular to ElevenLabs is in `tools/sound/elevenlabs.ts`: two functions. Another one only has to offer the same two.
-- **The end of a recording is over its beginning.** The player starts each turn before the last one ends, so any file can go on for ever, also an MP3, that never joins its own end.
+- **The end of a recording is over its beginning.** The player starts each turn before the last one ends, so any file can go on for ever, also an MP3, that never joins its own end. What has a beat is cut so that the next turn comes in on it: `round`, in `tools/sound/orders.ts`.
 - **The key is in `.env`**, only on the computer of who asks. The site never talks to those models.
 
 ## Consequences

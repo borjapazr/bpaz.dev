@@ -28,11 +28,11 @@
     "gain": 1
   },
   "party": {
-    "files": ["party-1.78f16f2c.mp3"],
+    "files": ["party-1.1ada0a9e.mp3"],
     "gain": 1
   },
   "club": {
-    "files": ["club-2.b5166efe.mp3"],
+    "files": ["club-2.2aecb796.mp3"],
     "gain": 1
   },
   "fire": {
@@ -80,7 +80,7 @@
     "gain": 1
   },
   "bagpipe": {
-    "files": ["bagpipe-1.73b914da.mp3"],
+    "files": ["bagpipe-2.cdbfb398.mp3"],
     "gain": 1
   },
   "stadium": {
@@ -140,7 +140,7 @@
     "gain": 1
   },
   "shoot": {
-    "files": ["shoot-3.37d56c13.mp3", "shoot-4.33babe34.mp3"],
+    "files": ["shoot-3.d0e79f25.mp3", "shoot-4.a6a08324.mp3"],
     "gain": 1
   },
   "kick": {
