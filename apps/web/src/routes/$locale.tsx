@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { AssistantBar } from '../assistant/ui/AssistantBar.tsx';
 import { BlueprintStage } from '../blueprint/ui/BlueprintStage.tsx';
 import { useSiteText } from '../shared/i18n/use-locale.ts';
+import { listenOnTheWayIn } from '../shared/stage/ear.ts';
 import { rememberPresses } from '../shared/stage/last-press.ts';
 import { TopBar } from '../shared/top-bar/TopBar.tsx';
 import { SiteFooter } from '../shared/ui/SiteFooter.tsx';
@@ -28,6 +29,7 @@ function Stage() {
   // What is on the screen, and not what the address says: it changes before the next page has arrived
   const isWorld = useMatch({ from: '/$locale/world/{-$place}', shouldThrow: false }) !== undefined;
   useEffect(rememberPresses, []);
+  useEffect(listenOnTheWayIn, []);
   return (
     <>
       <a className="skip-link" href="#content">

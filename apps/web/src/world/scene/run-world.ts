@@ -12,11 +12,13 @@ import {
   type CameraView,
   type Views,
   visitViews,
+  welcome,
 } from '@bpaz/map-data';
 import {
   DirectionalLight,
   type Group,
   HemisphereLight,
+  type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
@@ -33,6 +35,7 @@ import {
   flipView,
   isAbove,
   isSameView,
+  limits,
   lookAt,
 } from '../domain/camera.ts';
 import { distanceOf } from '../domain/dial.ts';
@@ -63,8 +66,9 @@ import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { letGo } from './let-go.ts';
 import { lightLetters } from './letters.ts';
 import { createLightning } from './lightning.ts';
-import { loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
+import { forgetPictures, loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
+import { createMany } from './many.ts';
 import { layDown } from './picture.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
@@ -74,6 +78,7 @@ import { createSky } from './sky.ts';
 import { createHelm } from './steer.ts';
 import { loadStreetLight, paintStreetLight } from './street-light.ts';
 import { nextTurn } from './turns.ts';
+import { createTwoVersions } from './two-versions.ts';
 
 export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 
@@ -205,6 +210,9 @@ const roomForTheCountry = 1.34;
 const roomForAPlace = 1.15;
 /** One for the shadows, which are the dearest, and one as it is going to be, to know what it costs. */
 const rehearsalsNeeded = 2;
+/** If the last one was slow it may have been learning still. Before thinking badly of a card, it is asked again. */
+const secondChances = 2;
+const isDoubtful = 0.12;
 /** Seconds. Not even a small one with no shadows should take this. */
 const hopeless = 0.4;
 /** Seconds that a visitor waits for everything to be here. After that, the map opens with what there is. */
@@ -212,6 +220,10 @@ const patience = 10;
 /** Milliseconds with nothing big moving, and then a phone may rest. */
 const restsAfter = 1500;
 const secondsToLand = 1.3;
+/** What travels first of a piece: how it is seen from afar, if it has that version. */
+const weightOf = ({ weight, far }: Layer): number => far ?? weight;
+/** Metres from the lens to the first thing that is drawn. The nearer it is, the worse the card tells what is behind what. */
+const nearest = 1;
 const heightOfArrival = 16;
 
 /** Runs the world on a canvas. React only says where to go; everything else happens here. */
@@ -253,14 +265,14 @@ export function runWorld({
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(fieldOfView, 1, 1, 3000);
+  const camera = new PerspectiveCamera(fieldOfView, 1, nearest, 3000);
   const sun = new DirectionalLight();
   const ambient = new HemisphereLight();
   const isBuilding = building !== null;
   const sky = createSky(isBuilding);
   const sea = createSea(isBuilding);
   const beam = createBeam();
-  const rain = createRain();
+  const rain = createRain(onPhone());
   const lightning = createLightning({
     calm,
     onThunder(at, loud) {
@@ -330,6 +342,7 @@ export function runWorld({
   let gathers = isBuilding || isPhone;
   /** How many times it has been drawn for nobody, so that the card has everything before it begins. */
   let rehearsals = 0;
+  let isRehearsed = false;
   /** Something has arrived that the card has not seen yet. */
   let hasNews = false;
   /** How many of those drawings in a row have been hopelessly slow. */
@@ -385,6 +398,8 @@ export function runWorld({
   }
   void lightStreets();
 
+  /** Somebody has moved the map with their hands: from then on it goes where they say. */
+  let isTaken = false;
   const helm = createHelm({
     canvas,
     start: viewFor(goal),
@@ -402,6 +417,8 @@ export function runWorld({
       else onPlace(found.place);
     },
     onLeave() {
+      isTaken = true;
+      isBorjaWanted = isHim(place);
       cinema.leave();
       onExplore();
     },
@@ -422,6 +439,12 @@ export function runWorld({
   let hearing: Hearing | null = null;
   let borja: Borja | null = null;
   const onScreen = new Vector3();
+  /** Trees, stones and blades of grass: the ones that are seen from here, and with the detail that is seen. */
+  const many = createMany();
+  /** Towns, from afar and as they are. */
+  const versions = createTwoVersions(isPhone);
+  const prepare = (objects: readonly Object3D[]) =>
+    Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene)));
   const secrets = createSecrets({
     ground,
     tops,
@@ -443,6 +466,7 @@ export function runWorld({
       cinema.begin(film);
       onWatch();
     },
+    prepare,
   });
   scene.add(halo.group, dust.cloud, fireworks.sky);
   /** Only while a film is being made. */
@@ -510,7 +534,7 @@ export function runWorld({
     buoys,
     calm,
     eye: () => camera.position,
-    isOverwhelmed: () => pace.overwhelmed,
+    isHopeless: () => pace.hopeless,
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
     bringToys: (isRoadFree, isStill) => secrets.bringToys(isRoadFree, isStill),
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
@@ -525,8 +549,8 @@ export function runWorld({
     },
     onFoot: () => secrets.onFoot(),
     cowsCross: () => secrets.cowsCross(),
-    prepare: (objects) =>
-      Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene))),
+    prepare,
+    changeMany: many.change,
     onArrival: paint,
   });
   inhabitants.goToDay(dayOf(goal));
@@ -574,18 +598,35 @@ export function runWorld({
         onBuilders: building.onBuilders,
       })
     : null;
+  if (!entrance) many.settle();
   // They build by day or by night, as the page is. The real hour comes with the light
   if (building) hours.choose({ hour: building.hour, weather: 'clear' });
   function finishEntrance(): void {
     hours.choose({ hour: null, weather: null });
     entrance?.finish();
     entrance = null;
+    many.settle();
     helm.flyTo(viewFor(undefined), true);
     for (const one of [copita, borja]) if (one) one.group.visible = true;
     changed = true;
     tell();
     building?.onBuilt();
-    if (complete) inhabitants?.come({ vines, turbines });
+    if (complete) begin();
+  }
+
+  /**
+   * On a phone, or on a tablet that stands up, the whole country is a stain of colours and nobody knows what to do with
+   * it. It begins there and comes down to a square with somebody who says hello: from that near, one wants to touch it.
+   */
+  const comesDown = () =>
+    isInHand && canvas.clientHeight > canvas.clientWidth && !place && !isTaken;
+  /** Everything is here and nobody is building it: who lives on the map comes, and the visit begins. */
+  function begin(): void {
+    const isWelcome = comesDown();
+    // Whoever says hello has to be there, and not playing with his brother
+    isBorjaWanted ||= isWelcome;
+    inhabitants?.come({ vines, turbines });
+    if (isWelcome) helm.flyTo(welcome);
   }
 
   const landing: { group: Group; seconds: number }[] = [];
@@ -607,7 +648,7 @@ export function runWorld({
   function finish(): void {
     complete = true;
     onState('complete');
-    if (!entrance) inhabitants?.come({ vines, turbines });
+    if (!entrance) begin();
   }
 
   /** Small and with no shadows, for nobody: what has just arrived goes to the card now, and not all at the end. */
@@ -662,6 +703,8 @@ export function runWorld({
     shadowsAreOld = false;
     const cost = costOfDrawing();
     if (rehearsals < rehearsalsNeeded) return;
+    if (cost > isDoubtful && rehearsals < rehearsalsNeeded + secondChances) return;
+    isRehearsed = true;
     pace.expect(cost);
     onState('ready');
   }
@@ -689,7 +732,7 @@ export function runWorld({
     // One heavy thing in each frame: this one, or a look at what has just arrived
     const looks = isGathering && hasNews && isWarm;
     if (!looks) surveyor.work(isGathering ? 7 : 4);
-    if (gathers && rehearsals < rehearsalsNeeded) {
+    if (gathers && !isRehearsed) {
       if (!isAllHere || !surveyor.isDone) {
         if (looks) sketch();
         // On a slow network, a map with four towns is better than a drawing with a percentage
@@ -703,7 +746,7 @@ export function runWorld({
     if (!isWarm) return;
     if (isAllDrawn && !complete && surveyor.isDone) finish();
     const elapsed = pace.step(passed);
-    if (pace.overwhelmed && !isSimple) {
+    if (pace.hopeless && !isSimple) {
       isSimple = true;
       sky.simplify();
     }
@@ -737,10 +780,9 @@ export function runWorld({
       pointing.disturb();
       tell();
     }
-    if (cinema.update(Math.min(0.1, passed))) {
+    if (cinema.isOn || cinema.zoom !== 1) {
       changed = true;
       lastMove = now;
-      tell();
     }
     if (landing.length > 0) {
       land(elapsed);
@@ -762,13 +804,27 @@ export function runWorld({
     const step = Math.min(0.1, unseen);
     unseen = 0;
     if (renderer.getPixelRatio() !== pace.sharpness) resize();
+    const seconds = now / 1000;
+    if (!calm) {
+      const wasGrowing = inhabitants?.isGrowing ?? false;
+      inhabitants?.move(step, seconds);
+      if (wasGrowing) {
+        changed = true;
+        shadowsAreOld ||= !inhabitants?.isGrowing;
+      }
+    }
+    // After who it follows has moved. Before, the camera would always be a drawing late, and they would tremble
+    if (cinema.update(step)) tell();
     if (!entrance) {
       const { view } = helm;
       const { x, y, z } = cameraPosition(view);
       camera.position.set(x, y, z);
       camera.lookAt(view.x, view.y, view.z);
-      if (camera.zoom !== cinema.zoom) {
+      // A film goes nearer than anybody can: what passes before the lens would be seen cut open
+      const near = Math.max(0.15, Math.min(nearest, view.distance / limits.distance[0]));
+      if (camera.zoom !== cinema.zoom || camera.near !== near) {
         camera.zoom = cinema.zoom;
+        camera.near = near;
         camera.updateProjectionMatrix();
       }
     }
@@ -782,20 +838,16 @@ export function runWorld({
       halo.update(step, helm.view.distance);
     }
     sky.mesh.position.copy(camera.position);
+    camera.updateMatrixWorld();
+    many.look(camera, canvas.height, versions.look(camera, canvas.height));
+    if (complete && !entrance) versions.bring(bringWhole);
     // Whoever asks for less movement has it still
     beam.move(calm ? 0 : now / 1000, entrance?.lamp ?? 1);
     if (!calm) {
-      const seconds = now / 1000;
       sky.move(seconds);
       rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
       sea.move(seconds);
       bitClock.value = seconds;
-      const wasGrowing = inhabitants?.isGrowing ?? false;
-      inhabitants?.move(step, seconds);
-      if (wasGrowing) {
-        changed = true;
-        shadowsAreOld ||= !inhabitants?.isGrowing;
-      }
       if (dust.move(seconds)) changed = true;
       if (fireworks.move(step, seconds)) {
         changed = true;
@@ -815,7 +867,27 @@ export function runWorld({
     isAllDrawn = isAllHere;
   });
 
-  function settle(group: Group, { file, arrives, only }: Layer): void {
+  /** A piece with all its faces, for when somebody is near. It arrives with its shaders made, so that nobody notices. */
+  async function bringWhole(layer: Layer): Promise<Group | null> {
+    const group = await loadOrSkip(layer, { water: sea.rivers, isBuilding: false, isPhone });
+    if (!group || stopped) return null;
+    group.visible = false;
+    group.name = `${layer.file}-whole`;
+    group.traverse((object) => {
+      object.matrixAutoUpdate = false;
+    });
+    await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
+    if (stopped) return null;
+    many.add(group);
+    // Its windows have just arrived, and they do not know what time it is
+    paint();
+    return group;
+  }
+
+  function settle(piece: Group, layer: Layer): void {
+    const { file, arrives, only, far } = layer;
+    const group = far === undefined ? piece : versions.put(layer, piece);
+    group.name = file;
     if (file === 'copita') {
       copita = createCopita(group);
       copita.group.visible = !entrance;
@@ -845,6 +917,7 @@ export function runWorld({
       landing.push({ group, seconds: 0 });
     }
     scene.add(group);
+    many.add(group);
     if (file === 'ground') surveyor.measure(group, ground);
     if (file === 'letters') secrets.bringLetters(group);
     if (file === 'antenna') turbines = group;
@@ -854,13 +927,13 @@ export function runWorld({
   }
 
   void (async () => {
-    const total = layers.reduce((sum, { weight }) => sum + weight, 0);
+    const total = layers.reduce((sum, layer) => sum + weightOf(layer), 0);
     const onTheWay: Promise<Group | null>[] = [];
     /** How much of each layer is here, from 0 to 1. */
     const parts = layers.map(() => 0);
     const count = (index: number, part: number) => {
       parts[index] = Math.max(parts[index] ?? 0, part);
-      const arrivedNow = layers.reduce((sum, { weight }, at) => sum + weight * (parts[at] ?? 0), 0);
+      const arrivedNow = layers.reduce((sum, one, at) => sum + weightOf(one) * (parts[at] ?? 0), 0);
       const share = arrivedNow / total;
       // Not everything is travelling: what has arrived has to be put in its place, and that counts too
       const placed = arrived.size / layers.length;
@@ -873,6 +946,8 @@ export function runWorld({
           loadOrSkip(next, {
             water: sea.rivers,
             isBuilding,
+            fromAfar: true,
+            isPhone,
             onPart: (part) => {
               count(layers.indexOf(next), part);
             },
@@ -973,6 +1048,7 @@ export function runWorld({
         },
       },
       scene,
+      camera,
     );
   }
 
@@ -1068,6 +1144,7 @@ export function runWorld({
       helm.stop();
       pointing.stop();
       nightMaterials.clear();
+      forgetPictures();
       letGo(renderer, scene);
     },
   };

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { anchorAt, gapInSight, placeSheet, viewAt, viewOfSpot, views } from './view.ts';
+import {
+  anchorAt,
+  gapInSight,
+  gapsInSight,
+  placeSheet,
+  viewAt,
+  viewOfSpot,
+  views,
+} from './view.ts';
 
 const milestones = [
   { view: 'overview', centre: 400 },
@@ -87,6 +95,15 @@ describe('the gaps of a page on a phone (WEB-04)', () => {
     expect(gapInSight(gaps, 0, 800)?.centre).toBe(400);
     expect(gapInSight(gaps, 1100, 800)?.centre).toBe(400);
     expect(gapInSight(gaps, 1100, 800)?.height).toBe(240);
+  });
+
+  it('are all open while something of them is on the screen, or the light would go out of one at once', () => {
+    const near = [...gaps, { centre: 1050, height: 200 }];
+    expect(gapsInSight(near, 800, 700).map(({ centre }) => centre)).toEqual([250, 700]);
+    // Only its lower edge is left
+    expect(gapsInSight(near, 460, 480).map(({ centre }) => centre)).toEqual([-60]);
+    expect(gapInSight(near, 460, 480)).toBeNull();
+    expect(gapsInSight(near, 520, 420)).toEqual([]);
   });
 
   it('and what a section talks about is in its gap, and walks to the next one with no jumps', () => {

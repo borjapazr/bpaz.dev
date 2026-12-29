@@ -57,11 +57,24 @@ describe('the pace of the world (PRF-01)', () => {
     expect(pace.overwhelmed).toBe(true);
   });
 
-  it('only draws what changes when it is overwhelmed', () => {
+  it('only draws what changes where there is no card', () => {
     const pace = createPace(1);
-    turns(6, () => pace.shouldDraw(0.3, still));
-    expect(turns(50, () => pace.shouldDraw(0.02, still))).toBe(0);
+    turns(6, () => pace.shouldDraw(3, still));
+    expect(pace.hopeless).toBe(true);
+    expect(turns(500, () => pace.shouldDraw(0.02, still))).toBe(0);
     expect(pace.shouldDraw(0.02, moving)).toBe(true);
+  });
+
+  it('never leaves the map still for a bad moment (PRF-12)', () => {
+    const pace = createPace(1.75, true);
+    // Everybody arrives at once, and a phone stumbles
+    turns(8, () => pace.shouldDraw(0.25, still));
+    expect(pace.overwhelmed).toBe(true);
+    expect(pace.hopeless).toBe(false);
+    // Nobody touches the map, and what moves on it goes on moving
+    expect(turns(100, () => pace.shouldDraw(0.03, still))).toBeGreaterThan(60);
+    // At thirty drawings a second it is a good phone, and not a machine that gives up
+    expect(pace.overwhelmed).toBe(false);
   });
 
   it('leaves the page as much time as a drawing takes, and draws once what changed meanwhile', () => {

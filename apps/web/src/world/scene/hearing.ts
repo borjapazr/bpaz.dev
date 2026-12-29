@@ -1,3 +1,4 @@
+import { ear } from '../../shared/stage/ear.ts';
 import type { Point3 } from '../domain/camera.ts';
 import {
   hearOnce,
@@ -46,7 +47,7 @@ export function startHearing(
   let isComing = false;
   function wake() {
     if (!context) {
-      context = new AudioContext();
+      context = ear.open();
       context.addEventListener('statechange', begin);
     }
     void context.resume();
@@ -101,6 +102,7 @@ export function startHearing(
       document.removeEventListener('visibilitychange', rest);
       window.removeEventListener('pagehide', leave);
       window.removeEventListener('pageshow', rest);
+      ear.forget();
       if (sound) sound.stop();
       else void context?.close();
     },

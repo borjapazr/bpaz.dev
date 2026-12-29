@@ -60,6 +60,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A shader reads black where there is no picture.** And black is rarely nothing: for the shore it means that everything is coast. Whatever comes from the network needs a colour for meanwhile, and for never.
 - **A shader that is wrong does not say so in production.** Asking stops everything, so it is only done while working. A name used twice left the sky black and every test was green. A journey asks each browser about each program now, and the first time it found the lamps of the band, that were made before having a colour.
 - **A sun with an edge is a drawing.** It was a disc of two colours, and Borja saw a doll. What makes it real is what it does to the rest: it has no border, the air round it is warmer, the clouds near it light up, and it leaves a road on the sea in as many pieces as waves.
+- **On an iPhone, what is fixed lives inside of the page.** With the bars of the browser hidden the screen is taller than a page that has nothing to scroll, and the map had a strip of paper above and another one below. No height in the style sheet fixes that, because the page ends before. The page of the map is taller than the screen there, and it is seen by its middle.
+- **The sound of an iPhone is opened by the press, and not by the map.** The map arrives seconds after the press that asked for it, and by then no page may sound. The ear is opened in the press, `shared/stage/ear.ts`, and it waits for the map.
 
 ## Jen and other agents
 
@@ -125,6 +127,10 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What never changes should never be asked for again.** The pieces of the map kept their name, so each visit asked for all of them just in case. Now the version of the folder goes in their address, and a second visit downloads none. The pages answer 304.
 - **The first drawing is not slow, it is waiting.** Half a second of a slow phone was one line: asking a program of the card whether it was ready. A profile with readable names said it in a minute, after days of taking for granted that three dimensions cost that. _Build without minifying, and look at who is on the stack when the page is stuck._
 - **One thing for each frame is not one task for each frame.** What waits for `requestAnimationFrame` wakes up inside of it, with everybody else who was waiting: four small things were one of eighty milliseconds. After the frame, `nextTurn()`.
+- **First ask what is slow: the dots or the faces.** Borja's phone stumbled, and the first idea was to draw it with fewer dots. Drawn with a tenth of them, a frame cost exactly the same: all of it was geometry. One line, `DPR=0.3`, saved days of work in the wrong place.
+- **Count who is drawn before making anything lighter.** `filmSet.drawn()` says it in the console while working. Of two million triangles, 771,000 were trees, all of them with all their leaves, from four hundred metres away. A tree was ten dots on the screen.
+- **A decision about a machine has to be able to be taken back.** A phone that was slow for half a second, while everybody arrived on the map, was marked as a machine with no graphics card. From then on nothing that lives there moved, no secret played its scene and the light of the lighthouse stopped. For ever, because it only counted frames when something changed, and nothing changed. Now a bad moment is a moment: `pace.test.ts` has the one of that phone.
+- **The first drawing is not a measure.** It carries the textures and teaches the card its programs. Ask again before thinking badly of anybody.
 
 ## Looks
 
@@ -212,6 +218,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A flight that begins in the middle of another has to begin with its speed.** Pressing one house after another stopped the camera dead each time. It carries on now, less and less, while it turns to the new place.
 - **When the map moves, the mouse does not point.** It was still, the houses went by under it, and each one lit up and went out.
 - **A camera sees nothing nearer than a metre.** The first shot through the coin went through the coin. The lens comes closer; the camera stays.
+- **A camera goes after who it follows, also inside of a frame.** The camera of the ride was placed first and the motorbike moved after it, so it was always one drawing late. At a steady pace nobody sees it. On a screen of a hundred and twenty the two trembled.
+- **Do not hang a camera from a line made of points.** A car can go from one to the next. A camera that copies its turn moves the whole screen at each corner. `softRoute` rounds the way, and a test checks that no frame turns much more than the one before.
+- **The first frame of a flight is the one of who was standing.** A bird that changes from one shape to another needs the moment in between: she looks, she bends her legs, and she leaves with her wings up. Without it, she stops and then she is flying.
 
 ## Life
 
@@ -243,6 +252,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A model changes what it plays where a bar begins.** Asked for four seconds and then the whole orchestra, it came in at six. The tempo is chosen now for a whole number of bars to end where something is seen, four of them if it can be, and what is left is cut from the beginning. The last thing that is asked for is taken for the end, so the end is asked for on its own: four takes out of four had stopped five seconds early.
 - **What goes round is measured all the way round.** The party had nine seconds of silence before its first beat and four of goodbye, and the silence was only cut from what sounds once: for twelve seconds of each minute there was nobody at the fair. What has a beat is cut by whole bars now, plus what the player puts under the next turn, and the drum does not miss a step.
 - **Two scenes in the same sea have to know of each other.** The boats asked each other for room and the galleon asked them, but nobody told the Nautilus, and it came up in front of the farewell. It was seen in a row of pictures of the whole scene, one each second.
+- **Things have the size of what they are next to.** On this map people are taller than cars, because they are who one comes to see. Two people on a motorbike were giants on a road of the size of the cars. They are of the size of people in the square, and of the size of the cars on the road, and the change is in the cut.
+- **A test only protects from what it knows.** One checked that whoever jumps out of the water was far from the coast, and three dolphins came out of the rock of the lighthouse: the islet was not in the line of the coast. When something passes a test and is wrong to the eye, it is the test that needs the new thing.
+- **Look at the map from above now and then.** That is how two neighbours were found waiting on the asphalt, a bus shelter on the lane of its bus and three parked cars where others drive.
 
 ## Blender
 

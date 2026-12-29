@@ -174,7 +174,7 @@
   .card {
     --side: 20px;
 
-    inset: auto 10px calc(var(--bar-room) + 8px);
+    inset: auto 10px calc(var(--bar-room) + var(--over-jen));
     width: calc(100% - 20px);
     max-width: calc(100% - 20px);
     max-height: var(--card-height);

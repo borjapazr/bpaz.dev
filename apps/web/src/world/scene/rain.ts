@@ -4,9 +4,13 @@ import type { Mood } from './moods.ts';
 
 /** All of them only in a storm. What falls on a usual day is a part. */
 const drops = 2800;
+/** On a phone the same drops fall on a strip five times narrower, and one sees only them. */
+const onPhone = 0.5;
+/** From how far the map is seen as a whole, in metres. There the rain is a veil: it says that it rains, and no more. */
+const asAWhole = [70, 260] as const;
 
 /** Rain round whoever is looking: it does not rain on what nobody sees. */
-export function createRain(): {
+export function createRain(isPhone: boolean): {
   readonly lines: LineSegments;
   paint(mood: Mood): void;
   move(seconds: number, eye: Vector3, target: Vector3): void;
@@ -29,6 +33,7 @@ export function createRain(): {
     centre: { value: new Vector3() },
     room: { value: 30 },
     rain: { value: 0 },
+    veil: { value: 1 },
     storm: { value: 0 },
     day: { value: 1 },
   };
@@ -44,16 +49,18 @@ export function createRain(): {
       void main() {
         float fallen = seconds * (0.85 + fract(position.x * 17.0) * 0.3);
         float height = position.y - floor(position.y - fallen) - fallen + rises * (1.0 + storm * 1.1);
-        // The wind of a storm comes in gusts, and leans it as much as it falls
-        float slant = 0.12 + storm * (0.42 + 0.1 * sin(seconds * 0.9));
+        // The wind of a storm comes in gusts, and leans it as much as it falls. From above nobody sees it fall: there
+        // only the wind is seen, and it would be a rain that goes across the map
+        float above = smoothstep(0.6, 0.97, abs(viewMatrix[1][2]));
+        float slant = 0.12 + storm * (0.42 + 0.1 * sin(seconds * 0.9)) * (1.0 - 0.8 * above);
         vec3 place = centre + vec3((position.x - (height - 0.5) * slant) * room * 1.5, (height - 0.25) * room * 0.8, position.z * room);
         vec4 seen = viewMatrix * vec4(place, 1.0);
         near = smoothstep(room * 0.2, room * 0.6, -seen.z);
         gl_Position = projectionMatrix * seen;
       }`,
-      fragmentShader: `uniform float rain; uniform float day; varying float near;
+      fragmentShader: `uniform float rain; uniform float veil; uniform float day; varying float near;
       void main() {
-        gl_FragColor = vec4(mix(vec3(0.5, 0.62, 0.8), vec3(0.94, 0.97, 1.0), day), rain * 0.4 * near);
+        gl_FragColor = vec4(mix(vec3(0.5, 0.62, 0.8), vec3(0.94, 0.97, 1.0), day), rain * veil * near);
       }`,
     }),
   );
@@ -69,7 +76,8 @@ export function createRain(): {
       uniforms.storm.value = storm;
       hurry = 1 + storm * 0.75;
       // Two points for each drop. A drizzle is few of them, and not many that can hardly be seen
-      lines.geometry.setDrawRange(0, 2 * Math.round(drops * (rain * 0.5 + storm * 0.5)));
+      const share = (rain * 0.5 + storm * 0.5) * (isPhone ? onPhone : 1);
+      lines.geometry.setDrawRange(0, 2 * Math.round(drops * share));
       uniforms.day.value = 1 - night;
       lines.visible = rain > 0.02;
     },
@@ -77,7 +85,10 @@ export function createRain(): {
       uniforms.seconds.value += Math.max(0, Math.min(0.2, seconds - before)) * hurry;
       before = seconds;
       uniforms.centre.value.lerpVectors(eye, target, 0.45);
-      uniforms.room.value = Math.min(60, Math.max(8, eye.distanceTo(target) * 0.55));
+      const away = eye.distanceTo(target);
+      uniforms.room.value = Math.min(60, Math.max(8, away * 0.55));
+      const [from, to] = asAWhole;
+      uniforms.veil.value = 0.4 - 0.26 * Math.min(1, Math.max(0, (away - from) / (to - from)));
     },
   };
 }

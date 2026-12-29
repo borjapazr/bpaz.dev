@@ -2,13 +2,16 @@
 export const lowestSharpness = 0.75;
 
 const lateFrame = 0.12;
+/** With no graphics card at all a drawing takes this, and more. */
 const hopelessFrame = 1;
+/** So many on time, one after another, and the bad moment is over. Nobody asks them to be quick. */
+const isOver = 24;
 const slowFrame = 0.024;
 const quickFrame = 0.0175;
 const shortStall = 0.1;
 /** A drawing that takes this leaves time for everything else in a frame. */
 const comfortable = 0.015;
-const tooDear = 0.3;
+const tooDear = 0.5;
 const longestStep = 2;
 /** Turns closer than this, in seconds, are too many for a phone: some screens ask for a hundred and twenty. */
 const enough = 0.01;
@@ -26,8 +29,10 @@ export interface Situation {
 
 export interface Pace {
   readonly sharpness: number;
-  /** Too slow to show a movement step by step: it is better to arrive. */
+  /** Too slow to show a movement step by step: it is better to arrive. It may be only a bad moment. */
   readonly overwhelmed: boolean;
+  /** There is no card here, or as if there were none. Only then what lives on the map stays still. */
+  readonly hopeless: boolean;
   /**
    * What a drawing costs, in seconds, measured before anybody is looking. A weak card starts with fewer dots,
    * instead of finding out in the middle of the entrance.
@@ -69,7 +74,7 @@ export function createPace(sharpest: number, inHand = false): Pace {
     if (late >= 5) {
       overwhelmed = true;
       sharpness = Math.min(sharpest, lowestSharpness);
-    } else if (quick > 60) overwhelmed = false;
+    } else if (onTime > isOver) overwhelmed = false;
     // While pieces arrive there are stalls that say nothing about the machine
     if (loading) return;
     // A very late frame counts as several, or the slowest machines would wait the longest
@@ -90,12 +95,16 @@ export function createPace(sharpest: number, inHand = false): Pace {
     get overwhelmed() {
       return overwhelmed;
     },
+    get hopeless() {
+      return overwhelmed && lastCost > hopelessFrame;
+    },
     expect(cost) {
       // Half of the cost does not depend on the dots, so taking them away does less than it seems
       const fits = Math.min(1, comfortable / Math.max(0.001, cost));
       sharpness = Math.max(Math.min(sharpest, lowestSharpness), sharpest * fits);
       // This one is not going to show a scene step by step, with any number of dots
       overwhelmed ||= cost > tooDear;
+      lastCost = cost;
     },
     step(elapsed) {
       // One stall is a pause, and things go on from where they were. Two in a row are a slow machine,
@@ -116,9 +125,12 @@ export function createPace(sharpest: number, inHand = false): Pace {
       }
       // While pieces arrive, most of the time is for them. Then, the page has as much time as the
       // drawing takes, or it would not answer to anybody; and what changes together is drawn once
-      const breath = lastCost > lateFrame ? 2 * lastCost : 0;
+      const isHopeless = lastCost > hopelessFrame;
+      const breath = lastCost > lateFrame ? lastCost * (isHopeless ? 2 : 1.4) : 0;
       const rest = loading ? Math.max(0.5, 6 * lastCost) : breath;
-      drew = !overwhelmed || ((loading || changed) && sinceDrawn > rest);
+      // With no card only what has changed is drawn. Anybody else is having a bad moment, and what moves on the map
+      // goes on moving: if it stopped, nobody would ever know that the moment is over
+      drew = !overwhelmed || ((loading || changed || !isHopeless) && sinceDrawn > rest);
       if (drew) sinceDrawn = 0;
       return drew;
     },

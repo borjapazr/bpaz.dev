@@ -19,6 +19,8 @@ export const fragmentShader = `#version 300 es
 precision highp float;
 uniform vec2 screen;
 uniform float density, seconds, strength, night;
+/** From where to where the page is open, on a phone. With no openings, the first one is as high as the screen. */
+uniform vec2 openings[2];
 uniform vec2 source;
 uniform vec3 pool;
 uniform vec3 sun;
@@ -46,8 +48,15 @@ float stain(vec2 at) {
   return (cloud(at) * .6 + cloud(at * 2.3 + 7.) * .28 + cloud(at * 5.1 + 3.) * .12) * 2. - 1.;
 }
 
+/** The paper of a text goes over the light, and its edges are soft: a light under them is a stain. */
+float openAt(float y, vec2 opening) {
+  return smoothstep(opening.x - 6., opening.x + 34., y) * (1. - smoothstep(opening.y - 34., opening.y + 6., y));
+}
+
 void main() {
   vec2 point = vec2(gl_FragCoord.x, screen.y * density - gl_FragCoord.y) / density;
+  float open = max(openAt(point.y, openings[0]), openAt(point.y, openings[1]));
+  if (open <= 0.) discard;
   float radius = pool.z;
   vec2 fromPool = point - pool.xy, way = pool.xy - source, from = point - source;
   float far = length(way), away = length(fromPool), fromLantern = length(from);
@@ -76,14 +85,14 @@ void main() {
 
   // How much world there is: none at the lantern, and more with each step
   float arriving = beam * smoothstep(.06, .82, walked + uneven * .07);
-  float world = max(poolWorld, min(1., arriving)) * strength;
+  float world = max(poolWorld, min(1., arriving)) * strength * open;
 
   // How much light there is. It burns at the lantern and spills a bit out of the pool
   float power = beam * mix(.62, .2, sqrt(walked));
   float spill = exp(-max(0., away - radius * .92) / (radius * .16)) * .13;
   float near = fromLantern / radius;
   float lantern = exp(-near * near * 230.) * .85 + exp(-near * 8.) * .26;
-  float light = clamp(max(power, spill) + lantern, 0., 1.) * strength;
+  float light = clamp(max(power, spill) + lantern, 0., 1.) * strength * open;
   if (world + light < .004) discard;
 
   vec4 seen = vec4(0.);

@@ -26,6 +26,7 @@ import { whoDoesSums } from './life/sitter.ts';
 import { createStageLights } from './life/stage-lights.ts';
 import type { Walker } from './life/traffic.ts';
 import { loadModel } from './load-layer.ts';
+import type { Many } from './many.ts';
 import type { Mood } from './moods.ts';
 import type { Toy } from './toys.ts';
 
@@ -49,7 +50,7 @@ interface Options {
   /** From where the visitor looks. */
   readonly eye: () => Vector3;
   /** Too slow to show anything that moves. */
-  readonly isOverwhelmed: () => boolean;
+  readonly isHopeless: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
   readonly bringToys: (isRoadFree: () => boolean, isStill: boolean) => Promise<Moving>;
   readonly bringBrothers: (isStill: boolean) => Promise<Moving>;
@@ -71,6 +72,8 @@ interface Options {
   readonly cowsCross: () => number;
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
+  /** Changes where the copies of something of the map are. */
+  readonly changeMany: Many['change'];
   /** Something has come or gone: the light, the shadows and the picture are old. */
   readonly onArrival: () => void;
 }
@@ -111,7 +114,7 @@ export function createInhabitants({
   buoys,
   calm,
   eye,
-  isOverwhelmed,
+  isHopeless,
   bringCreatures,
   bringToys,
   bringBrothers,
@@ -123,6 +126,7 @@ export function createInhabitants({
   onFoot,
   cowsCross,
   prepare,
+  changeMany,
   onArrival,
 }: Options): Inhabitants {
   const { day } = galicianTime(new Date());
@@ -239,14 +243,16 @@ export function createInhabitants({
     come({ vines, turbines }) {
       isTime = true;
       nature = vines;
-      const isStill = calm || isOverwhelmed();
+      const isStill = calm || isHopeless();
       // The articles are content: they are there also when nothing moves
       void bring('its buoys', async () => {
         sea = await ready(createBuoys(buoys, isStill));
         settle(sea);
       });
       void bring('its crops', async () => {
-        fields = await ready(createFields(vines, isStill));
+        fields = await ready(
+          createFields({ nature: vines, calm: isStill, eye, change: changeMany }),
+        );
         fields.goTo(dayOnTheMap());
         settle(fields);
       });

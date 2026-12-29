@@ -256,14 +256,14 @@
   /* Over the map there is a card. What she says goes just over it, and leaves the clock alone */
   .bar[data-jen='start'] .aside:not([hidden]) {
     position: fixed;
-    inset: auto 14px calc(var(--bar-room) + var(--card-height) + 14px);
+    inset: auto 14px calc(var(--bar-room) + var(--card-height) + var(--over-jen) + 6px);
   }
 
   /* Folded it is only a tag: there is no reason to cover the middle of the map */
   :global(html:has([data-folded='true'][data-footer='false']))
     .bar[data-jen='start']
     .aside:not([hidden]) {
-    inset-block-end: calc(var(--bar-room) + 70px);
+    inset-block-end: calc(var(--bar-room) + var(--over-jen) + 62px);
   }
 
   /* Closing the sheet leaves the focus here. A word underlined says it with less noise than a box */
@@ -276,10 +276,11 @@
     text-underline-offset: var(--link-gap);
   }
 
-  /* She stands on the line of the words, and her head goes over the bar */
+  /* She stands over the word, and half of her is over the bar: a head that only just comes out seems a mistake */
   .jen svg {
-    width: 62px;
-    height: 47px;
-    margin-block-end: -3px;
+    width: 72px;
+    height: 55px;
+    margin-block-end: 1px;
+    filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 -1.2px 0 #fff);
   }
 }
