@@ -5,6 +5,8 @@ export interface TakenAway {
   readonly file: string;
   /** The name that whoever modelled it gave to that part. */
   readonly name: RegExp;
+  /** And what it is made of, when only a part of it goes. */
+  readonly madeOf?: RegExp;
   /** Only what has its middle here. Without it, everything with that name. */
   readonly within?: Shape;
   /** And between these heights. */
@@ -58,6 +60,8 @@ export const takenAway: readonly TakenAway[] = [
   { file: 'vigo', name: /^dinoseto$/, between: [2.6, 5.1] },
   // Cows made of boxes. The ones of `art/pieces/herd.py` come instead
   { file: 'details', name: /^vacas$/ },
+  // The lights of the hórreo, cubes stuck on its boards. The ones of `scene/life/rack.ts` go in rows, and carry something
+  { file: 'details', name: /^hórreo$/, madeOf: /^night$/ },
   // The old quay by the lighthouse. Its kerb was a wall between the lane, the ramp and the steps
   { file: 'lighthouse', name: /^puerto$/ },
   // The parapet of the footbridge went on into the roundabout

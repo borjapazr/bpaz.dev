@@ -48,13 +48,14 @@ interface Lamp {
   readonly faces?: readonly [east: number, south: number];
 }
 
-/** What no texture says: the floodlights of the band, and the lamp of the woman of the grelos. */
+/** What no texture says: the floodlights of the band, the lamp of the woman of the grelos and the rack of the hórreo. */
 const byHand: readonly Lamp[] = [
   { at: [77.4, 9.6, -30.6], colour: [1, 0.24, 0.72], power: 5 },
   { at: [80.2, 9.6, -30.4], colour: [1, 0.82, 0.55], power: 6 },
   { at: [83, 9.6, -30.1], colour: [0.25, 0.62, 1], power: 5 },
   { at: [80, 9.6, -27], colour: [1, 0.7, 0.42], power: 4 },
   { at: [17.9, 6.6, 2.4], colour: [1, 0.72, 0.4], power: 1.3 },
+  { at: [66.2, 5.3, -13], colour: [0.42, 1, 0.72], power: 0.5 },
 ];
 
 /** Metres of the map in each point of the picture. The light is soft: it does not need more. */

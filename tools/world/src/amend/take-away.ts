@@ -149,6 +149,16 @@ export function takeAway(document: Document, file: string): number {
     for (const node of document.getRoot().listNodes()) {
       const mesh = node.getMesh();
       if (!mesh || !rule.name.test(node.getName())) continue;
+      const { madeOf } = rule;
+      if (madeOf) {
+        for (const primitive of mesh.listPrimitives()) {
+          if (!madeOf.test(primitive.getMaterial()?.getName() ?? '')) continue;
+          primitive.dispose();
+          own++;
+        }
+        if (mesh.listPrimitives().length === 0) node.dispose();
+        continue;
+      }
       if (!rule.within) {
         node.dispose();
         own++;

@@ -23,6 +23,14 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 import sharp from 'sharp';
 
 import { isFar } from './far.ts';
+import {
+  beOne,
+  gatherPalette,
+  hangOnOneSheet,
+  isSheet,
+  notASheet,
+  type SizeOnSheet,
+} from './one-sheet.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: from-afar <folder of pieces> <output folder>');
@@ -66,6 +74,23 @@ const layers: Readonly<Record<string, Partial<Looks>>> = {
 
 /** A sign that takes ten dots of the screen does not need more than this. */
 const signs = 96;
+/** And a sheet with all of them, this part of its own. */
+const partOfASheet = 0.3;
+/** A wall of bricks goes on the sheet as many times as it is seen, and all of them in these dots. A quay, that is long, in more. */
+const wall = 160;
+const eachBrick = 20;
+
+const fromAfar: SizeOnSheet = ({ width, height }, { across, down }, isWhole) => {
+  const longest = Math.max(width, height);
+  const room = Math.max(wall, eachBrick * Math.max(across, down));
+  const less = isWhole
+    ? partOfASheet
+    : Math.min(1, signs / longest, room / Math.max(width * across, height * down));
+  return {
+    width: Math.max(4, Math.round(width * less)),
+    height: Math.max(4, Math.round(height * less)),
+  };
+};
 
 const trianglesOf = (primitive: Primitive) => (primitive.getIndices()?.getCount() ?? 0) / 3;
 
@@ -136,7 +161,10 @@ function simplify(document: Document, own: Looks): [before: number, after: numbe
     }
     for (const primitive of primitives) {
       before += trianglesOf(primitive);
-      lighten(document, primitive, own);
+      // Two triangles for each sign: there is nothing to take away
+      if (!isSheet(primitive.getMaterial()?.getBaseColorTexture())) {
+        lighten(document, primitive, own);
+      }
       if (!primitive.isDisposed()) after += trianglesOf(primitive);
     }
     if (mesh.listPrimitives().length === 0) node.dispose();
@@ -158,9 +186,26 @@ for (const [name, own] of Object.entries(layers)) {
   const isExact = name === 'roads';
   document.createExtension(EXTMeshoptCompression).dispose();
   // eslint-disable-next-line no-await-in-loop
+  await document.transform(prune());
+  if (!isExact) {
+    // A face more behind each roof is nothing at a hundred metres, and with it all that is painted is one thing
+    for (const material of document.getRoot().listMaterials()) material.setDoubleSided(true);
+    gatherPalette(document);
+    // eslint-disable-next-line no-await-in-loop
+    await hangOnOneSheet(document, fromAfar, 58);
+    // eslint-disable-next-line no-await-in-loop
+    await beOne(document);
+  }
+  // eslint-disable-next-line no-await-in-loop
   await document.transform(
     prune(),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [signs, signs], quality: 72 }),
+    textureCompress({
+      encoder: sharp,
+      targetFormat: 'webp',
+      resize: [signs, signs],
+      quality: 72,
+      pattern: notASheet,
+    }),
     ...(isExact
       ? [
           quantize({ pattern: /^(?:POSITION|NORMAL|COLOR|TEXCOORD)(?:_\d+)?$/, quantizeNormal: 8 }),

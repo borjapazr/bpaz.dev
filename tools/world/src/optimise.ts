@@ -26,6 +26,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 import sharp from 'sharp';
 
 import { roundInstances } from './instances.ts';
+import { beOne, gatherPalette, hangOnOneSheet, notASheet, type SizeOnSheet } from './one-sheet.ts';
 import { gatherCopies, keepStoneApart, layBoulders, plantFoliage } from './stand-ins.ts';
 
 const [input, output] = process.argv.slice(2);
@@ -156,6 +157,17 @@ const faceted = new Set([
   'sea-life.glb move_bottle',
 ]);
 
+/** The most dots that a side of a picture keeps, and how many times it may be repeated on a sheet. */
+const most = 512;
+const fewTimes = 1;
+
+/** From near each picture keeps its dots. One that is seen again and again, as bricks are, goes on its own. */
+const asItIs: SizeOnSheet = ({ width, height }, { across, down }) => {
+  if (across * down > fewTimes) return null;
+  const less = Math.min(1, most / Math.max(width * across, height * down));
+  return { width: Math.round(width * less), height: Math.round(height * less) };
+};
+
 const kilobytes = async (file: string) => Math.round((await stat(file)).size / 1024);
 
 async function optimiseModel(name: string): Promise<void> {
@@ -228,9 +240,22 @@ async function optimiseModel(name: string): Promise<void> {
       primitive.copy(before);
       before.dispose();
     }
+    await document.transform(prune());
+    // Once they have lost their faces: a sheet for the whole town is as big as the town, and its error with it
+    if (!moves) {
+      gatherPalette(document);
+      await hangOnOneSheet(document, asItIs, 74);
+      await beOne(document);
+    }
     await document.transform(
       prune(),
-      textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 78 }),
+      textureCompress({
+        encoder: sharp,
+        targetFormat: 'webp',
+        resize: [512, 512],
+        quality: 78,
+        pattern: notASheet,
+      }),
       meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
     );
   }
