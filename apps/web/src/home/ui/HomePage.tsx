@@ -65,7 +65,7 @@ export function HomePage({ latest }: Readonly<{ latest: readonly ArticleSummary[
             <li key={fact.year} data-spot={fact.place}>
               <Link to="/$locale/world/{-$place}" params={{ locale, place: fact.place }}>
                 <span className={styles['year']}>{fact.year}</span>
-                <strong>{fact.title}</strong>
+                <strong className="pointed">{fact.title}</strong>
                 <span className={styles['detail']}>{fact.text}</span>
               </Link>
             </li>

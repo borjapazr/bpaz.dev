@@ -24,7 +24,8 @@ interface Label {
   readonly width: number;
 }
 
-const labelHeight = 46;
+/** What is left between two labels. */
+const between = 8;
 /** How much of the way out of another label is done in each drawing. */
 const haste = 0.16;
 
@@ -36,6 +37,7 @@ function placeLabel(
   before: number | undefined,
 ): number {
   const width = label.offsetWidth;
+  const labelHeight = label.offsetHeight + between;
   const x = Math.min(pose.x + 17, innerWidth - width - 12);
   let y = Math.min(pose.y + 19, innerHeight - labelHeight - 16);
   for (const other of placed) {

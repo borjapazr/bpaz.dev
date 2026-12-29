@@ -16,8 +16,13 @@ export function loadWorldPicture(name: SheetName, signal: AbortSignal): Promise<
   return loadPicture(`/blueprint/${name}-world.avif`, signal);
 }
 
-export function loadCloseUp(id: SpotId, signal: AbortSignal): Promise<ImageBitmap> {
-  return loadPicture(`/blueprint/close-ups/${id}.avif`, signal);
+/** Every one is taken in two sizes, and the big one is only for a screen that shows the difference. */
+export function loadCloseUp(id: SpotId, isBig: boolean, signal: AbortSignal): Promise<ImageBitmap> {
+  return loadPicture(`/blueprint/close-ups/${id}${isBig ? '-big' : ''}.avif`, signal);
+}
+
+export function loadTile(id: string, signal: AbortSignal): Promise<ImageBitmap> {
+  return loadPicture(`/blueprint/tiles/${id}.avif`, signal);
 }
 
 async function loadPicture(address: string, signal: AbortSignal): Promise<ImageBitmap> {

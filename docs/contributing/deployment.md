@@ -22,6 +22,9 @@ None is needed for the site to work. The first two are for Jen to talk, and with
 | `JEN_DOLLARS_PER_DAY`                 | What she can spend in a day, among everybody                         | 0.35                            |         |
 | `JEN_QUESTIONS_PER_DAY`               | For each visitor                                                     | 20                              |         |
 | `JEN_QUESTIONS_PER_MINUTE`            | For each visitor                                                     | 4                               |         |
+| `JEN_QUESTIONS_AT_ONCE`               | How many she answers at the same time, among everybody               | 6                               |         |
+| `CALLS_PER_MINUTE`                    | Calls to any door of the assistant, for each visitor                 | 60                              |         |
+| `CALLS_PER_MINUTE_OF_EVERYBODY`       | The same, all together                                               | 1200                            |         |
 | `JEN_INPUT_PRICE`, `JEN_OUTPUT_PRICE` | Dollars for a million tokens of that model, to count what she spends | 0.10 and 0.50                   |         |
 | `PORT`                                | The door                                                             | 3000                            |         |
 
@@ -36,7 +39,8 @@ There is one volume, `/data`, with the counters of the day. It can be lost. Ever
 - [ ] A Hetzner server with Docker, a firewall with only 80, 443 and SSH, and SSH only with keys
 - [ ] In Cloudflare: SSL in "Full (strict)", and the firewall of the server accepting web traffic **only from Cloudflare**
 - [ ] In Cloudflare: **Web Analytics** for `bpaz.dev`, with [its settings](#cloudflare)
-- [ ] A key for Jen with a monthly limit, if she is going to talk
+- [ ] In Cloudflare: the [rate rule](#cloudflare) for `/api/`
+- [ ] A key for Jen with a monthly limit, if she is going to talk. It is the last wall: whatever happens here, nobody spends more than that
 
 ## What is in the registry
 
@@ -100,20 +104,21 @@ And in its `Caddyfile`, what [ours](../../infra/Caddyfile) has: the options of t
 
 The free plan is enough, and no key of it goes anywhere: neither in the code nor in the variables of the server. The domain is already there. The only thing in the code is a permission in [`headers.ts`](../../apps/web/src/shared/headers.ts).
 
-| Where                      | What                                                                         | Why                                                                                               |
-| -------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| DNS                        | `bpaz.dev` and `www` to the new server, **proxied** (the orange cloud)       | Without it there is neither protection nor analytics                                              |
-| SSL/TLS                    | **Full (strict)**, once Caddy has its certificate                            | Also the way to the server is encrypted, and checked. Before the certificate it would be an error |
-| Caching, Browser Cache TTL | **Respect Existing Headers**                                                 | If not, it makes longer what the site asks for                                                    |
-| Caching, once              | Purge everything on the day of the change                                    | Nothing of the old page may be left                                                               |
-| Web Analytics              | Add `bpaz.dev` and choose **Enable**, not "excluding visitor data in the EU" | By default the visits from Europe are not counted, and most of them will be from here             |
-| Bots                       | Agents and search allowed                                                    | This site wants them. A new domain has them allowed, but have a look                              |
-| Speed                      | Rocket Loader **off**                                                        | It changes the scripts of the page, and our security policy would stop it                         |
+| Where                      | What                                                                                             | Why                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DNS                        | `bpaz.dev` and `www` to the new server, **proxied** (the orange cloud)                           | Without it there is neither protection nor analytics                                                                                                                                            |
+| SSL/TLS                    | **Full (strict)**, once Caddy has its certificate                                                | Also the way to the server is encrypted, and checked. Before the certificate it would be an error                                                                                               |
+| Caching, Browser Cache TTL | **Respect Existing Headers**                                                                     | If not, it makes longer what the site asks for                                                                                                                                                  |
+| Caching, once              | Purge everything on the day of the change                                                        | Nothing of the old page may be left                                                                                                                                                             |
+| Web Analytics              | Add `bpaz.dev` and choose **Enable**, not "excluding visitor data in the EU"                     | By default the visits from Europe are not counted, and most of them will be from here                                                                                                           |
+| Security, rate limiting    | One rule: path begins with `/api/`, **more than 50 calls in 10 seconds** from one address, block | The free plan has [one rule](https://developers.cloudflare.com/waf/rate-limiting-rules/), of ten seconds. The assistant has its own limits: this one stops a flood before it gets to the server |
+| Bots                       | Agents and search allowed                                                                        | This site wants them. A new domain has them allowed, but have a look                                                                                                                            |
+| Speed                      | Rocket Loader **off**                                                                            | It changes the scripts of the page, and our security policy would stop it                                                                                                                       |
 
 And what must not be there:
 
 - **A rule that caches everything.** The same address is HTML for people and Markdown for agents, and only the server knows who asks. By default Cloudflare keeps neither pages nor JSON, and that is right.
-- **Any rule for `/api/*`.** What Jen says is of whoever asks.
+- **Any rule that caches `/api/*`.** What Jen says is of whoever asks.
 
 Cloudflare writes its counter in the pages by itself. It cannot if they say `no-transform`, so the pages do not say it. What [the privacy page](../../packages/content/src/privacy) tells is true while this is so: whoever changes it changes the page too.
 

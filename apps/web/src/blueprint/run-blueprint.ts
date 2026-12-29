@@ -6,6 +6,8 @@ import { type Attention, followAttention } from './attention.ts';
 import { createCamera } from './camera.ts';
 import { createCountry } from './country.ts';
 import { roomForLight } from './domain/light-room.ts';
+import type { Point } from './domain/sheet.ts';
+import { buoysOnSheet } from './domain/spots.ts';
 import {
   anchorAt,
   type Free,
@@ -19,9 +21,11 @@ import {
 import { createLightPainter, type LightPainter } from './draw-light.ts';
 import type { LinePaper } from './draw-lines.ts';
 import { type Page, readPage } from './page.ts';
-import { createPool } from './pool.ts';
+import { createPool, roundTheCountry, toSheet } from './pool.ts';
 
 const secondsUntilItWanders = 6.5;
+/** In pixels per second: slower than this the light is not going anywhere. */
+const stillness = 90;
 /** From this moment the drawing says enough for the light to come in. */
 const lightComesIn = 1750;
 
@@ -39,7 +43,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   if (!linePaper) return () => {};
   const lightPainter = createLightPainter(lightCanvas);
 
-  const country = createCountry(calm, signal);
+  const country = createCountry(calm, signal, (image) => lightPainter?.forget(image));
   const camera = createCamera(calm);
   const pool = createPool(calm);
   const attention = followAttention(signal);
@@ -48,6 +52,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   let page = readPage();
   let drawn: { view: View; free: Free } | null = null;
   let prepared: SpotId | null = null;
+  let lightWas: Point = { x: 0, y: 0 };
   let startedAt = Number.POSITIVE_INFINITY;
   let isLightReady = false;
   let frame = 0;
@@ -95,7 +100,9 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     if (page.paper && page.paper.width > width * 0.86) return;
     if (attended && isLightReady && attended.spot.id !== prepared) {
       prepared = attended.spot.id;
-      country.prepare(attended.spot);
+      // As close as the drawing is going to get to it
+      const closest = (placement.scale / view.zoom) * attended.spot.zoom * paper.density;
+      country.prepare(attended.spot, closest);
     }
     const paperEnds = page.paper?.right ?? 0;
     // Over the paper there is nothing to light, and the cursor may have been there since before
@@ -108,8 +115,11 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
       { cursor: isGuided ? cursor : null, spot: attended?.spot.at ?? null },
       {
         placement,
+        // In the page of the articles it does not leave the sea, which is where they are
+        walk: page.milestones[0]?.view === 'offing' ? buoysOnSheet : roundTheCountry,
         width,
         height,
+        proportion: page.proportion,
         room: roomForLight(view, {
           width,
           height,
@@ -117,10 +127,24 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
           listEnds: page.room?.getBoundingClientRect().top ?? 0,
           opening: gap,
           covered: coveredBy(page),
+          margin: page.margin,
+          proportion: page.proportion,
         }),
       },
     );
-    const pictures = isLightReady ? country.picturesFor(attended?.spot ?? null) : [];
+    const { pool: centre, radius } = light;
+    const pace =
+      Math.hypot(centre.x - lightWas.x, centre.y - lightWas.y) / Math.max(elapsed, 0.001);
+    lightWas = centre;
+    const pictures = isLightReady
+      ? country.picturesFor({
+          spot: attended?.spot ?? null,
+          centre: toSheet(centre, placement),
+          radius: radius / placement.scale,
+          density: placement.scale * paper.density,
+          isStill: pace < stillness && pool.strength > 0.5,
+        })
+      : [];
     lightPainter.draw({
       light,
       placement,

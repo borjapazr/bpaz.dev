@@ -1,9 +1,14 @@
 import { type Box, placeCard } from '../reading/place-card.ts';
+import { proportion } from '../stage/proportion.ts';
 
 /** Time to go from the number to its card, to press what it says. In milliseconds. */
 const patience = 180;
 /** What is left free at the edges of the screen. */
 const margin = 12;
+/** What the bar takes from the bottom of the screen, with some air. */
+const barRoom = 82;
+/** How far the line can go before its card is about something else. */
+const near = 8;
 
 const numberIn = (target: EventTarget | null): HTMLAnchorElement | null =>
   target instanceof Element ? target.closest<HTMLAnchorElement>('a[data-footnote-ref]') : null;
@@ -37,17 +42,20 @@ export function followSources(text: HTMLElement, card: HTMLElement): () => void 
   const { signal } = watch;
   let current: HTMLAnchorElement | null = null;
   let leaving = 0;
+  let openedAt = 0;
+  let isTouched = false;
 
   function place(): void {
     const about = current?.getClientRects()[0];
     if (!current || !about) return;
     const column = (current.closest('p, li, td, blockquote') ?? text).getBoundingClientRect();
-    const bar = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue('--bar-room'),
-    );
+    const bar = barRoom * proportion();
     const within: Box = {
       left: Math.max(margin, column.left),
-      right: Math.min(innerWidth - margin, Math.max(column.right, column.left + 280)),
+      right: Math.min(
+        innerWidth - margin,
+        Math.max(column.right, column.left + 280 * proportion()),
+      ),
       top: margin,
       bottom: innerHeight - bar - margin,
     };
@@ -63,6 +71,7 @@ export function followSources(text: HTMLElement, card: HTMLElement): () => void 
     clearTimeout(leaving);
     current?.removeAttribute('data-open');
     current = null;
+    isTouched = false;
     if (card.matches(':popover-open')) card.hidePopover();
   }
 
@@ -76,6 +85,7 @@ export function followSources(text: HTMLElement, card: HTMLElement): () => void 
     number.dataset['open'] = '';
     card.replaceChildren(said);
     if (!card.matches(':popover-open')) card.showPopover();
+    openedAt = number.getBoundingClientRect().top;
     place();
   }
 
@@ -133,8 +143,14 @@ export function followSources(text: HTMLElement, card: HTMLElement): () => void 
       // With no press at all it is the keyboard, and it does want to go down
       if (!number || !isFinger || event.detail === 0) return;
       event.preventDefault();
-      if (number === current) close();
-      else open(number);
+      // Only what a finger opened is closed by a finger. Safari leaves a mouse of its own where the last touch was, and
+      // when the page moves that one opens what gets under it, an instant before somebody touches it
+      if (number === current && isTouched) {
+        close();
+        return;
+      }
+      open(number);
+      isTouched = true;
     },
     { signal },
   );
@@ -152,9 +168,12 @@ export function followSources(text: HTMLElement, card: HTMLElement): () => void 
     },
     { signal },
   );
-  // With a finger on the page the line has gone, and the card would be over what comes next
+  // With a finger on the page the line goes away, and the card would be over what comes next. It is asked where the line is
+  // because a slow phone tells that the page moved when it has already stopped and somebody has pressed
   const follow = () => {
-    if (isFinger) close();
+    if (!current) return;
+    const gone = Math.abs(current.getBoundingClientRect().top - openedAt);
+    if (isFinger && gone > near) close();
     else place();
   };
   window.addEventListener('scroll', follow, { passive: true, signal });

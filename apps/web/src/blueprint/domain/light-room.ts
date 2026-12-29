@@ -20,10 +20,17 @@ interface Screen {
   readonly covered: number;
   /** On a phone, the window that the page leaves. */
   readonly opening: Opening | null;
+  /** What is at each side of the page on a big screen, where it stays in the middle. */
+  readonly margin: number;
+  /** How much bigger than on a laptop everything is. */
+  readonly proportion: number;
 }
 
 /** Where there is no text, a part of the circle may leave the screen. */
 const beyond = 90;
+/** What a text takes on the home page, with a bit of air: a part of the screen, up to what is good to read. */
+const textIn = (width: number, proportion: number): number =>
+  Math.min(600 * proportion, width * 0.41);
 /** In less than this the circle would be cut by a straight edge. */
 const narrowest = 400;
 
@@ -34,7 +41,7 @@ const narrowest = 400;
  */
 export function roomForLight(
   { veilStart, veilEnd, alone }: View,
-  { width, height, paperEnds, listEnds, opening, covered }: Screen,
+  { width, height, paperEnds, listEnds, opening, covered, margin, proportion }: Screen,
 ): LightRoom | null {
   if (width <= 760) {
     if (!opening) return alone > 0.5 ? { left: 0, right: width, top: 0, bottom: height } : null;
@@ -55,8 +62,16 @@ export function roomForLight(
   if (alone > 0.5) return { left: -beyond, right: width + beyond, ...rows };
   if (Math.abs(veilStart - veilEnd) < 0.7) return null;
   return veilStart > veilEnd
-    ? { left: width * 0.46, right: width + beyond, ...rows }
-    : { left: -beyond, right: width * 0.52, ...rows };
+    ? {
+        left: Math.max(width * 0.46, margin + textIn(width, proportion)),
+        right: width + beyond,
+        ...rows,
+      }
+    : {
+        left: -beyond,
+        right: Math.min(width * 0.52, width - margin - textIn(width, proportion)),
+        ...rows,
+      };
 }
 
 /** As far as the last dot of its edge. */

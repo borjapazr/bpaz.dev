@@ -8,10 +8,10 @@
   min-width: 34px;
   height: 36px;
   color: var(--text-soft);
-  font-size: 15px;
+  font-size: var(--t2);
   font-weight: 650;
   text-decoration: none;
-  border-radius: 8px;
+  border-radius: var(--r3);
 }
 
 .menu a:hover {

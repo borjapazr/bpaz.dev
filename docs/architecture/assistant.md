@@ -89,13 +89,20 @@ To give her a voice: create a key with a **monthly limit** in the console of the
 
 [B] for having them, [P] for the numbers.
 
-| Limit        | Today                                                          |
-| ------------ | -------------------------------------------------------------- |
-| Per visitor  | 20 questions a day, 4 a minute                                 |
-| Per question | 400 characters in, 2,000 tokens out, 25 seconds                |
-| Per talk     | The last four questions                                        |
-| In total     | 0.35 USD a day                                                 |
-| Hard stop    | The limit of the key at the provider, with no automatic top-up |
+| Limit        | Today                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| Per visitor  | 20 questions a day, 4 a minute                                                                         |
+| Per question | 400 characters in, 2,000 tokens out, 25 seconds                                                        |
+| Per talk     | The last four questions                                                                                |
+| At once      | Six questions being answered, among everybody                                                          |
+| In total     | 0.35 USD a day                                                                                         |
+| Every door   | 60 calls a minute for each visitor, and 1,200 among everybody. Beyond that, a `429` with `retry-after` |
+| Size         | 64 KB for what is sent to `/api`                                                                       |
+| Hard stop    | The limit of the key at the provider, with no automatic top-up                                         |
+
+**What a question can cost is set aside before asking, and settled afterwards.** Counting it at the end let through everybody who came in the meantime: with three hundred at once, three hundred were paid. Today sixty of them get an answer and the rest a `429`. With no money left, or with six being answered, her search answers, and nobody sees an error.
+
+An address of IPv6 is counted by its network (/64), because a house has as many as it wants. The minutes live in memory and are forgotten; what is written is what the [privacy page](../../packages/content/src/privacy) says.
 
 A visitor is a hash of their address with a salt that changes every day. **Neither the address nor the question is ever stored or logged.**
 

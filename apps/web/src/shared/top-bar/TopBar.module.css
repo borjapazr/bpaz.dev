@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: flex-end;
   height: var(--top-space);
-  padding-inline: clamp(20px, 5vw, 76px);
+  padding-inline: var(--side);
 }
 
 .tools {
@@ -22,20 +22,21 @@
   padding-inline: 6px;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 10px;
+  border-radius: var(--r4);
 }
 
 .bar[data-over='paper'] .name {
   margin-inline-start: -8px;
   padding: 4px 8px 6px;
   background: var(--paper);
-  border-radius: 6px;
+  border-radius: var(--r2);
 }
 
 .name {
   margin-inline-end: auto;
-  font: 900 24px/1 var(--display);
+  font: 900 var(--t6)/1 var(--display);
   letter-spacing: -0.01em;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -47,7 +48,7 @@
   padding-inline: 18px 6px;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--r4);
   transition:
     opacity 0.5s,
     visibility 0.5s;
@@ -60,7 +61,7 @@
 
 .bar[data-over='world'] .name {
   margin-inline-end: 6px;
-  font-size: 20px;
+  font-size: var(--t5);
 }
 
 @media (width <= 760px) {
@@ -68,6 +69,13 @@
     inset: 10px auto auto 10px;
     height: 44px;
     padding-inline-start: 14px;
+  }
+}
+
+/* On the smallest ones the name and the languages share a line */
+@media (width <= 350px) {
+  .bar[data-over='paper'] .name {
+    font-size: var(--t5);
   }
 }
 

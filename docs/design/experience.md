@@ -26,46 +26,17 @@ Scrolling is the browser's own. The camera follows a single smooth curve that go
 | First, understand the problem | Arteixo                                           | Left    |
 | Ask Jen                       | The lighthouse, up close                          | Left    |
 
-### Every sheet
+### Every page
 
-Borja asked for one standard, and there is only one. Every page with a text, from an article to the privacy page, is read on **the same sheet**:
-
-| What              | How                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| The width         | **1040 px at most, for all of them.** There is no narrow one, and no option to ask for it                                                  |
-| The text          | A column of 49 rem in the middle, about 70 characters. Titles, tables, code and pictures begin at the same edge                            |
-| The titles        | In the letters of the site, each one underlined by hand with a felt pen, as wide as its words and always whole                             |
-| The list of parts | Next to the sheet, if the page has several. A line goes down as one reads, and the part where one is, is in bold. An article adds its buoy |
-| The drawing       | What is left under the list. The light goes to what is being read, and never under the list                                                |
-| On a phone        | The sheet takes the screen, with 20 px on each side of the text, and there is no list                                                      |
-
-It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.tsx). A new page uses it and has all of this without asking for anything: `parts` for its list, `data-column` for its content and `ReadingText` for a long text. **A page that looks different is a page that does not use it.**
-
-### Every line and every mark
-
-A line under some words says something, so the same one cannot say two things, nor two say the same. These are all that there are:
-
-| What it is                             | What it says                      | How                                                                                 |
-| -------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------- |
-| A straight line **in ink**             | It leads somewhere                | `--link-line`, `--link-gap`. Everywhere, also on the parchment and in what Jen says |
-| A straight line **in yellow**          | This one is chosen                | `--chosen-line`, `--chosen-gap`: the language, the topic of the articles            |
-| A wavy stroke of a **felt pen**        | Here begins another part          | Under each `h2` of a sheet, from its first letter to the last one                   |
-| A stroke that is almost straight       | Notice these two or three words   | `:brush[…]`                                                                         |
-| Under the **light**                    | Remember these two or three words | `:light[…]`. What a visitor selects looks the same                                  |
-| A **circle** made by hand              | Notice this number                | `:circle[…]`                                                                        |
-| A line of ink made by hand, in the bar | You are here                      | Only in the bar                                                                     |
-| A small **tab** with a number          | Somebody said it, and this is who | One card for all: next to its number, inside the screen, with its link              |
-
-- **They are always whole.** Nothing is half drawn because of where the page is. One was, and it looked like a mistake.
-- The card of a source goes under its number and in its middle, over it if there is no room below, and never on top of it. It opens by pointing, with the keyboard and with a finger; it stays while it is pointed at, and Escape sends it away (WCAG 1.4.13). Where it goes is worked out in [`place-card.ts`](../../apps/web/src/shared/reading/place-card.ts), and a journey opens all of them in seven browsers.
+How all of them are made is [the design system](system.md): the sheet, its list, the lines, the marks and what happens on each screen. Here is only what each one does.
 
 ### Writing
 
-List with emblem, title, summary and date. Every buoy is in sight, and pointing at an article sends the light to its own. The camera does not move. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.
+List with emblem, title, summary and date. **At rest the whole sea is seen**, with every buoy, and the light goes from one to another. Pointing at an article goes to its own, up close, and leaving it comes back to the sea. On the front page the list is shorter and the camera does not move: only the light goes. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.
 
 ### Article
 
-An opaque sheet on the left, the index on the right and, below it, **the buoy of that article, real and in colour, inside the light**. The index begins at the height of the sheet and stays beside it; a line of ink goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
+A sheet, its list next to it and, below it, **the buoy of that article, real and in colour, inside the light**. Over the title, the sign of the buoy, the date and the minutes, in one line. The list stays in sight; a line goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
 
 ### About
 
@@ -85,7 +56,7 @@ Where the page takes the whole screen, each stage brings a postcard of its build
 
 ### Privacy
 
-Six short chapters, in the same voice as the rest: what there is not, what stays on the device, what is written to Jen, how it is limited, where it passes through and who answers. **Every sentence is true of the code.** Whoever changes what is stored or sent changes [the text](../../packages/content/src/privacy) in the same commit. Jen greets with it: "I keep nothing of what you write to me".
+Ten chapters, in the same voice as the rest: what there is not, how visits are counted, what stays on the device, what is written to Jen, who comes with an assistant, how it is limited, where it passes through, what is outside, which rights there are and who answers. **Every sentence is true of the code.** Whoever changes what is stored or sent changes [the text](../../packages/content/src/privacy) in the same commit. Jen greets with it: "I keep nothing of what you write to me".
 
 ### The bar
 
@@ -109,6 +80,8 @@ A town, a festival or a secret have no page: from there one goes back to where t
 | Jen              | Perched on the bar, at the end that covers least                  | The button in the middle, with her head over the edge |
 | The question box | Always there                                                      | Inside the conversation                               |
 | The conversation | A panel over the box, that never moves the page. She hops onto it | A sheet from below, that stays above the keyboard     |
+
+Her window closes when the screen changes from the website to the world, or back: nothing is in front of the change.
 
 Before anything is asked, the conversation offers three questions that make sense on that page. When Jen does something on a phone the sheet closes, or it would cover what she did, and she says it in a line that goes away.
 

@@ -1,3 +1,5 @@
+import { mostTiles } from './domain/tiles.ts';
+
 /**
  * How the light looks, pixel by pixel. It began as the one of sketch v18, and it behaves like light: it
  * burns at the lantern, opens with soft sides, warms what it touches and gets weaker on its way. The
@@ -10,8 +12,8 @@ void main() {
   gl_Position = vec4(corner, 0., 1.);
 }`;
 
-/** As many pictures as can be seen at once: two sheets, and the close-up of what is looked at. */
-export const mostPictures = 3;
+/** As many pictures as can be seen at once: two sheets, the pieces in detail and the close-up of what is looked at. */
+export const mostPictures = 2 + mostTiles + 1;
 
 export const fragmentShader = `#version 300 es
 precision highp float;
@@ -22,6 +24,7 @@ uniform vec3 pool;
 uniform vec3 sun;
 uniform sampler2D pictures[${mostPictures}];
 uniform vec4 places[${mostPictures}];
+uniform float here[${mostPictures}];
 out vec4 colour;
 
 float chance(vec2 cell) {
@@ -88,9 +91,12 @@ void main() {
     { length: mostPictures },
     (_, index) => `
   if (places[${index}].z > 0.) {
-    vec2 at = (point - places[${index}].xy) / places[${index}].zw;
-    vec4 piece = texture(pictures[${index}], at);
-    if (at.x >= 0. && at.x <= 1. && at.y >= 0. && at.y <= 1.) seen = piece + seen * (1. - piece.a);
+    vec2 at = (point - places[${index}].xy) / places[${index}].zw, step_ = 1. / (places[${index}].zw * density);
+    // How far the next pixel is, said and not asked: this way only what is really under a pixel is read
+    if (at.x >= 0. && at.x <= 1. && at.y >= 0. && at.y <= 1.) {
+      vec4 piece = textureGrad(pictures[${index}], at, vec2(step_.x, 0.), vec2(0., step_.y)) * here[${index}];
+      seen = piece + seen * (1. - piece.a);
+    }
   }`,
   ).join('')}
   world *= seen.a;

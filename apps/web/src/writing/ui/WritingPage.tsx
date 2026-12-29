@@ -34,7 +34,10 @@ export function WritingPage({ articles }: Readonly<{ articles: readonly ArticleS
           ))}
         </fieldset>
       ) : null}
-      <ArticleList articles={articles.filter(({ topic }) => chosen === null || topic === chosen)} />
+      <ArticleList
+        isTheSea
+        articles={articles.filter(({ topic }) => chosen === null || topic === chosen)}
+      />
       <p className="note">
         <a href={`/${locale}/feed.xml`}>{writing.feed}</a>
       </p>

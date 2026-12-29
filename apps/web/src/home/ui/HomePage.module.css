@@ -85,7 +85,7 @@
 .read {
   padding: 5px 8px;
   background: var(--paper);
-  border-radius: 3px;
+  border-radius: var(--r1);
 }
 
 .section {
@@ -120,38 +120,36 @@
   color: var(--ink);
   text-decoration: none;
   border-block-end: 2px solid var(--line);
-  transition:
-    background 0.25s,
-    border-color 0.25s;
-}
-
-/* Its content steps aside, and nothing makes room for it: a text that wraps again pushes the page */
-.facts a > * {
-  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.facts a:is(:hover, :focus-visible) > * {
-  translate: 10px 0;
-}
-
-.facts a:is(:hover, :focus-visible) {
-  background: var(--paper-raised);
-  border-color: var(--ink);
 }
 
 .year {
-  font: 900 20px/1.4 var(--display);
+  /* The light goes a little over its edges, and pushes nothing */
+  justify-self: start;
+  align-self: start;
+  margin-inline: -6px;
+  padding-inline: 6px;
+  font: 900 var(--t5)/1.4 var(--display);
+  border-radius: var(--r2);
+  transition:
+    color 0.25s,
+    background-color 0.25s;
+}
+
+/* As in the list of articles, the one that is pointed at has its sign lit: here it is the year */
+.facts a:is(:hover, :focus-visible) .year {
+  color: var(--on-sun);
+  background: var(--sun);
 }
 
 .facts strong {
-  font-size: 20.5px;
+  font-size: var(--t5);
   line-height: 1.22;
 }
 
 .detail {
   grid-column: 2;
   color: var(--text-soft);
-  font-size: 16px;
+  font-size: var(--t3);
   line-height: 1.45;
 }
 
@@ -168,7 +166,7 @@
 
 .principles dt {
   color: var(--ink);
-  font-size: 19px;
+  font-size: var(--t5);
   font-weight: 700;
 }
 
@@ -200,7 +198,7 @@
 @media (width <= 760px) {
   .hero {
     justify-content: flex-start;
-    padding-block: calc(var(--top-space) + 14px) calc(var(--bar-room) + 14px);
+    padding-block: calc(var(--top-space) + 2px) calc(var(--bar-room) + 14px);
   }
 
   /* A text, and under it the piece of the country that it talks about. There is no other gap */
@@ -237,7 +235,17 @@
     display: none;
   }
 
-  /* One under the other, and both begin where the text does */
+  /* One under the other. The quiet one goes with the text, which is what it talks about, and the big one is the end */
+  .ways {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    margin-block-start: -10px;
+  }
+
+  .hero .ways {
+    margin-block-start: 0;
+  }
+
   .read {
     padding-inline: 0;
   }
@@ -249,6 +257,28 @@
 
   .detail {
     grid-column: 1;
+  }
+}
+
+/* The smallest ones: the way in is over the bar, and everything else makes room for it */
+@media (width <= 760px) and (height <= 620px) {
+  .hero {
+    padding-block-end: calc(var(--bar-room) + 6px);
+  }
+
+  .hero .window {
+    min-height: 56px;
+  }
+
+  .hero .lead {
+    margin-block-end: 8px;
+    font-size: var(--t3);
+    line-height: 1.35;
+  }
+
+  .hero .trade {
+    margin-block-end: 8px;
+    font-size: var(--t3);
   }
 }
 

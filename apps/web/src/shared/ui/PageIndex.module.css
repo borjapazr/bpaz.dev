@@ -1,18 +1,13 @@
 .index {
   box-sizing: border-box;
-  /* It ends where the languages of the top end, as the sheet begins where the name does. What a big screen leaves is
-     between the two, for the drawing */
-  width: 100%;
-  max-width: 340px;
-  margin-inline-start: auto;
   padding: 18px 20px 20px;
   overflow-y: auto;
   pointer-events: auto;
-  font-size: 16px;
+  font-size: var(--t3);
   line-height: 1.35;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
-  border-radius: 5px;
+  border-radius: var(--r2);
 }
 
 .index strong {

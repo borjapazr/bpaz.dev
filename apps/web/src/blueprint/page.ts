@@ -1,3 +1,4 @@
+import { proportion } from '../shared/stage/proportion.ts';
 import { type Spot, spotOf } from './domain/spots.ts';
 import { isViewName, type Milestone, type Opening } from './domain/view.ts';
 
@@ -19,6 +20,10 @@ export interface Page {
   readonly room: Element | null;
   readonly wide: Element | null;
   readonly paper: DOMRect | null;
+  /** What is left at each side: a lot on a big screen, where the page stays in the middle. */
+  readonly margin: number;
+  /** How much bigger than on a laptop everything is. */
+  readonly proportion: number;
   /** What is shown while it is read, with its place on the page. */
   readonly texts: readonly ReadText[];
 }
@@ -31,12 +36,15 @@ export interface ReadText {
 }
 
 export function readPage(): Page {
+  const main = document.querySelector('main');
   return {
     milestones: milestones(),
     gaps: gaps(),
     room: document.querySelector('[data-room]'),
     wide: document.querySelector('[data-wide]'),
     paper: document.querySelector('[data-sheet]')?.getBoundingClientRect() ?? null,
+    proportion: proportion(),
+    margin: main ? parseFloat(getComputedStyle(main).paddingInlineStart) : 0,
     texts: [...document.querySelectorAll<HTMLElement>('[data-spots="read"] [data-spot]')].flatMap(
       (element) => {
         const spot = spotOf(element.dataset['spot']);

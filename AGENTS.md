@@ -7,7 +7,8 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 
 1. Read [docs/README.md](docs/README.md): it says which document answers each question.
 2. Read [docs/contributing/lessons.md](docs/contributing/lessons.md): mistakes already paid for.
-3. Find the requirement you are working on in [docs/product/requirements](docs/product/requirements/README.md)
+3. If it is seen, read [docs/design/system.md](docs/design/system.md): the design system, which is always followed.
+4. Find the requirement you are working on in [docs/product/requirements](docs/product/requirements/README.md)
    and use its id in the branch, the tests and the commit.
 
 ## Commands

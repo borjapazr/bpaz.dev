@@ -21,11 +21,11 @@
   padding: 0 12px;
   color: var(--text-soft);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--t3);
   font-weight: 650;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r3);
   cursor: pointer;
 }
 

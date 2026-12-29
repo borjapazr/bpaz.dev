@@ -9,6 +9,8 @@ export interface Picture {
   readonly y: number;
   readonly width: number;
   readonly height: number;
+  /** When it arrived. It comes out over what there was, and nobody sees it change. */
+  readonly since: number;
 }
 
 interface Scene {
@@ -24,6 +26,8 @@ interface Scene {
 
 /** What shines round the lantern, in pixels. */
 const halo = 120;
+/** What a picture takes to come out, in seconds. */
+const comingOut = 0.5;
 
 /** The light on its own canvas. */
 export interface LightPainter {
@@ -31,6 +35,8 @@ export interface LightPainter {
   /** The colours of the page: they change with its theme. */
   dress(): void;
   draw(scene: Scene): void;
+  /** Gives back the room that a picture takes. */
+  forget(image: ImageBitmap): void;
 }
 
 /** Null when there is no graphics card to ask: the drawing is complete without its light. */
@@ -55,6 +61,7 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
     sun: at('sun'),
     night: at('night'),
     places: at('places'),
+    here: at('here'),
   };
   gl.uniform1iv(
     at('pictures'),
@@ -62,6 +69,7 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
   );
   const textures = new Map<ImageBitmap, WebGLTexture>();
   const places = new Float32Array(mostPictures * 4);
+  const here = new Float32Array(mostPictures);
   let size = { width: 0, height: 0, density: 1 };
   let isClean = true;
 
@@ -79,6 +87,8 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.generateMipmap(gl.TEXTURE_2D);
+    // The graphics card has its own copy from here on
+    image.close();
   }
 
   const painter: LightPainter = {
@@ -133,13 +143,20 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
           ],
           index * 4,
         );
+        here[index] = Math.min(1, (seconds - picture.since / 1000) / comingOut);
       }
       gl.uniform4fv(uniforms.places, places);
+      gl.uniform1fv(uniforms.here, here);
       gl.uniform2f(uniforms.source, source.x, source.y);
       gl.uniform3f(uniforms.pool, pool.x, pool.y, radius);
       gl.uniform1f(uniforms.seconds, seconds);
       gl.uniform1f(uniforms.strength, strength);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    forget(image) {
+      gl.deleteTexture(textures.get(image) ?? null);
+      textures.delete(image);
+      image.close();
     },
   };
   painter.dress();

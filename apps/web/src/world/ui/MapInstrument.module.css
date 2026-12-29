@@ -52,6 +52,7 @@
 
 .north {
   fill: #fff;
+  /* In the units of the drawing */
   font: 800 9.5px var(--body);
   text-anchor: middle;
 }

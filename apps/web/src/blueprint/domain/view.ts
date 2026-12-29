@@ -44,7 +44,7 @@ export const views: Record<ViewName, View> = {
     veilEnd: 1,
   },
   // Every buoy, with the lighthouse at the end
-  offing: { ...textAtStart, focus: { x: 575, y: 485 }, zoom: 1.08, room: 1 },
+  offing: { ...textAtStart, focus: { x: 545, y: 450 }, zoom: 0.94, room: 1 },
   land: { ...textAtStart, focus: { x: 1300, y: 370 }, zoom: 1.45, room: 1 },
   stage: { ...textAtStart, focus: { x: 1000, y: 490 }, zoom: 1, veilStart: 0, alone: 1 },
 };

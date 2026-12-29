@@ -150,7 +150,7 @@ Un axente que só sabe o nome do dominio tamén se orienta. Estes documentos con
 ## As normas da casa
 
 - **Aquí vense ler.** Ningunha porta escribe, envía nin compra nada.
-- **Ler e buscar non ten tope.** Preguntarlle a Jen, si, o mesmo ca na web: unhas poucas preguntas por minuto e unhas vinte ao día. Se se acaban, contesta o seu buscador.
+- **Hai sitio para todos, e por iso hai topes.** Cada máquina pode chamar 60 veces por minuto, e preguntarlle a Jen 4 veces por minuto e 20 ao día, o mesmo ca na web. Se te pasas, a resposta é un `429` que di cando volver. E se a Jen se lle acaban as preguntas, contesta o seu buscador.
 - **Unha máquina sabe o mesmo ca ti.** Nada do que non estea escrito na web sae por ningunha destas portas.
 - **O que preguntes non se garda.** Está contado en [Privacidade](/gl/privacy).
 

@@ -150,7 +150,7 @@ An agent that only knows the name of the domain finds its way too. These documen
 ## The rules of the house
 
 - **People come here to read.** No door writes, sends or buys anything.
-- **Reading and searching has no limit.** Asking Jen does, the same as on the site: a few questions a minute and about twenty a day. When they run out, her search answers.
+- **There is room for everybody, and that is why there are limits.** Each machine can call 60 times a minute, and ask Jen 4 times a minute and 20 a day, the same as on the site. Beyond that the answer is a `429` that says when to come back. And when Jen runs out of questions, her search answers.
 - **A machine knows what you know.** Nothing that is not written on the site comes out of any of these doors.
 - **What you ask is not kept.** It is explained in [Privacy](/en/privacy).
 

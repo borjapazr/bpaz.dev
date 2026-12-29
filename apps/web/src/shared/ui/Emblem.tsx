@@ -11,10 +11,27 @@ const drawings: Record<Article['emblem'], string> = {
   cursor: 'M13 6l6 32 7-12 13-4zM26 26l9 14M6 42c4-3 7-3 11 0s7 3 11 0',
 };
 
+/** Where each one begins and ends in its square, from side to side and with its stroke. */
+const sides: Record<Article['emblem'], readonly [from: number, to: number]> = {
+  lamp: [13, 37],
+  graph: [5, 43],
+  windows: [5, 43],
+  hexagon: [7, 41],
+  rack: [10, 38],
+  cursor: [5, 40],
+};
+
+interface EmblemProps {
+  readonly name: Article['emblem'];
+  /** With no air of its own at the sides: it begins in the same line as the words under it. */
+  readonly isTight?: boolean;
+}
+
 /** The sign an article carries on its buoy, in the list and on its page. */
-export function Emblem({ name }: Readonly<{ name: Article['emblem'] }>) {
+export function Emblem({ name, isTight = false }: EmblemProps) {
+  const [from, to] = isTight ? sides[name] : [0, 48];
   return (
-    <svg className="emblem" viewBox="0 0 48 48" aria-hidden="true">
+    <svg className="emblem" viewBox={`${from} 0 ${to - from} 48`} aria-hidden="true">
       <path d={drawings[name]} />
     </svg>
   );

@@ -20,7 +20,12 @@ interface ReadingPageProps {
  */
 export function ReadingPage({ view, parts, children }: ReadingPageProps) {
   return (
-    <div className={styles['reading']} data-view={view} data-spots="read">
+    // What is read is shown while it is read. A list is another thing: there it is what is pointed at
+    <div
+      className={styles['reading']}
+      data-view={view}
+      data-spots={parts === undefined ? undefined : 'read'}
+    >
       <Sheet>{children}</Sheet>
       <div className={styles['beside']}>
         {parts ? <PageIndex {...parts} /> : null}

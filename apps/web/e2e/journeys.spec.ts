@@ -359,6 +359,18 @@ test('the note that Jen leaves on the map goes away when her window opens (AST-0
   await expect(note).toHaveCount(0);
 });
 
+test('her window closes on the way into the world, so nothing is in front of it (AST-21)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'On a phone her window covers the way in');
+  await page.goto('/es/about');
+  const conversation = await openJen(page);
+  await page.getByRole('link', { name: 'Entrar en mi mundo' }).click();
+  await expect(conversation).toBeHidden();
+  await expect(page).toHaveURL(/\/es\/world/);
+});
+
 test('the conversation goes down with what Jen writes, unless somebody goes up to read (AST-19)', async ({
   page,
 }) => {

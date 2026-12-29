@@ -74,6 +74,6 @@ WebMCP needs Chrome with `chrome://flags/#enable-webmcp-testing`. The tools appe
 ## Rules
 
 1. **Reading only.** No door writes, sends or buys anything. Mastra can open many more, and they stay closed.
-2. **Same limits as a person.** Whoever comes through MCP or A2A is a visitor.
+2. **Same limits as a person.** Whoever comes through MCP or A2A is a visitor: 60 calls a minute at any door, and the [questions of Jen](assistant.md#limits). Beyond that the answer is a `429` that says when to come back.
 3. **Nothing that the website does not say.** Not even to another machine.
 4. **An unfinished standard lives in one file**, so that following its next version is changing that file.

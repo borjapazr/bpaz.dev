@@ -14,14 +14,15 @@ Five sections, one for each kind of question. If you are an agent, start with [A
 
 ## 🎨 [`design/`](design/) · How it looks, moves and speaks
 
-| Read                                             | To know                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------ |
-| [Experience](design/experience.md)               | Each page, transition and gesture                            |
-| [World](design/world.md)                         | What is on the map, where, and how true it is                |
-| [Content and voice](design/content-and-voice.md) | How we write, in which language, and which facts are checked |
-| [Blender](design/blender.md)                     | What gets modelled, in which order and with which rules      |
-| [Trailer](design/trailer.md)                     | How it was made and how to make the next one                 |
-| [References](design/references.md)               | Where every place and idea comes from                        |
+| Read                                             | To know                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------- |
+| [**Design system**](design/system.md)            | **Letters, spaces, lines, pieces and screens. It is always followed** |
+| [Experience](design/experience.md)               | Each page, transition and gesture                                     |
+| [World](design/world.md)                         | What is on the map, where, and how true it is                         |
+| [Content and voice](design/content-and-voice.md) | How we write, in which language, and which facts are checked          |
+| [Blender](design/blender.md)                     | What gets modelled, in which order and with which rules               |
+| [Trailer](design/trailer.md)                     | How it was made and how to make the next one                          |
+| [References](design/references.md)               | Where every place and idea comes from                                 |
 
 ## 🏛️ [`architecture/`](architecture/) · How it is built
 

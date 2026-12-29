@@ -35,21 +35,19 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
         ),
       }}
     >
-      <article
-        className={styles['article']}
-        lang={article.locale}
-        data-spot={`buoy-${article.emblem}`}
-      >
-        <header className={styles['title']}>
-          <Emblem name={article.emblem} />
+      <article lang={article.locale} data-spot={`buoy-${article.emblem}`}>
+        <header>
+          <div className={styles['over']}>
+            <Emblem isTight name={article.emblem} />
+            <p className={styles['details']} lang={locale}>
+              <time dateTime={article.published}>{longDate(article.published, locale)}</time>
+              <span>{writing.minutes(article.minutes)}</span>
+              {article.draft ? <span>{writing.draft}</span> : null}
+            </p>
+          </div>
           <h1>{article.title}</h1>
+          <p className="lead">{article.summary}</p>
         </header>
-        <p className="lead">{article.summary}</p>
-        <p className={styles['details']} lang={locale}>
-          <time dateTime={article.published}>{longDate(article.published, locale)}</time>
-          <span>{writing.minutes(article.minutes)}</span>
-          {article.draft ? <span>{writing.draft}</span> : null}
-        </p>
         {article.locale === locale ? null : <p className="note">{writing.onlyIn}</p>}
         <ReadingText html={article.html} />
       </article>

@@ -1,45 +1,36 @@
 /*
- * The sign of its buoy and the title, in a row. The title begins where the text does: the sign is in the margin, where
- * there is one, so nothing pushes the words and most titles fit in one line.
+ * Over the title, as in a newspaper: the sign of its buoy, when it was written and how long it takes. All of it begins
+ * where the text does, on any screen, and nothing pushes the title.
  */
-.title {
-  --size: 60px;
-  position: relative;
+.over {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  margin-block-end: var(--s3);
 }
 
-.title svg {
-  position: absolute;
-  inset: -7px calc(100% + var(--s3)) auto auto;
-  width: var(--size);
-  height: var(--size);
-  stroke-width: 1.6;
-}
-
-/* With no margin for it, they share the line */
-@media (width <= 1080px) {
-  .title {
-    --size: 48px;
-    display: grid;
-    grid-template-columns: var(--size) 1fr;
-    gap: var(--s3);
-    align-items: start;
-  }
-
-  .title svg {
-    position: static;
-  }
+.over svg {
+  flex: none;
+  width: auto;
+  height: 46px;
+  stroke-width: 1.9;
 }
 
 .details {
   display: flex;
   flex-wrap: wrap;
-  margin-block: 0 var(--s6);
+  /* As wide as the row, and what the first diamond takes too */
+  margin: 0 -30px 0 0;
   /* Each one brings its diamond, and the ones that begin a line are left out of it */
   translate: -30px;
   clip-path: inset(0 0 0 30px);
   color: var(--text-soft);
-  font-size: 15.5px;
+  font-size: var(--t2);
   font-weight: 500;
+}
+
+.details > * {
+  white-space: nowrap;
 }
 
 .details > *::before {
@@ -60,7 +51,7 @@
   margin-block-start: var(--s4);
   padding-block-start: var(--s3);
   color: var(--text-soft);
-  font-size: 15px;
+  font-size: var(--t2);
   text-decoration: none;
   border-block-start: 1px solid var(--line);
 }

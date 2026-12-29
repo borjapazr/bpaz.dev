@@ -43,6 +43,11 @@ export function spotOf(id: string | undefined): Spot | null {
   return (id && spots[id]) || null;
 }
 
+/** Where each buoy floats. The light goes from one to another when a page is about all of them. */
+export const buoysOnSheet: readonly Point[] = emblems.flatMap(
+  (emblem) => spotOf(`buoy-${emblem}`)?.at ?? [],
+);
+
 /** What has a picture of its own, taken closer: the ones that some text talks about. */
 export const closeUps: readonly SpotId[] = [
   'lighthouse',

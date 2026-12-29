@@ -1,6 +1,6 @@
 .about h2 {
   margin: var(--s7) 0 var(--s4);
-  font-size: 27px;
+  font-size: var(--t7);
   line-height: 1.15;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .stages a {
-  font-size: 20px;
+  font-size: var(--t5);
   font-weight: 700;
 }
 
@@ -44,7 +44,7 @@
   display: block;
   margin: 1px 0 5px;
   color: var(--text-soft);
-  font-size: 15px;
+  font-size: var(--t2);
   font-weight: 500;
 }
 
@@ -87,7 +87,7 @@
 
 .years {
   color: var(--text-soft);
-  font-size: 15px;
+  font-size: var(--t2);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -101,7 +101,7 @@
 .projects :is(a, strong) {
   justify-self: start;
   color: var(--ink);
-  font-size: 19px;
+  font-size: var(--t5);
   font-weight: 700;
 }
 
@@ -112,7 +112,7 @@
   margin: 10px 0 0;
   padding: 0;
   color: var(--text-soft);
-  font-size: 14.5px;
+  font-size: var(--t1);
   list-style: none;
 }
 
@@ -135,7 +135,7 @@
 
 .habits dt {
   color: var(--ink);
-  font-size: 19px;
+  font-size: var(--t5);
   font-weight: 700;
 }
 

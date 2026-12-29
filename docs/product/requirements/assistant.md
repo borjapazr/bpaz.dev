@@ -30,6 +30,7 @@ Details in [Assistant](../../architecture/assistant.md).
 | AST-18 | While the answer comes, a gust of light goes over the letters of what she is doing, and with each pass it is something else                                                    | What she is really looking for goes first. Still with reduced motion                           | Should   | [B]  | –          |
 | AST-19 | The conversation goes down with what she is writing, as the eyes do                                                                                                            | Whoever goes up to read something again is left there until they come back or ask              | Should   | [B]  | ✓          |
 | AST-20 | What she writes comes in a soft yellow and dries into ink: the last words are a gradient that goes with her                                                                    | No blur. Readable on both themes                                                               | Should   | [B]  | –          |
+| AST-21 | Her window closes when the screen changes from the website to the world, or back                                                                                               | Nothing is in front of the change                                                              | Must     | [B]  | –          |
 
 ## Other agents
 

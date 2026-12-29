@@ -134,9 +134,14 @@ test('a page begins where the name does and ends where the languages do, with it
   const edges = async (what: string) => {
     const box = await page.locator(what).first().boundingBox();
     if (!box) throw new Error(`There is no ${what}`);
-    return { left: Math.round(box.x), right: Math.round(box.x + box.width) };
+    return {
+      left: Math.round(box.x),
+      right: Math.round(box.x + box.width),
+      top: Math.round(box.y),
+      bottom: Math.round(box.y + box.height),
+    };
   };
-  for (const width of [1100, 1280, 1418, 1600, 1920, 2560]) {
+  for (const width of [1100, 1280, 1470, 1728, 1920, 2560, 3440]) {
     /* oxlint-disable no-await-in-loop -- one after another */
     await page.setViewportSize({ width, height: 900 });
     for (const address of ['/es/writing/how-this-site-was-made', '/es/about', '/es/privacy']) {
@@ -152,9 +157,26 @@ test('a page begins where the name does and ends where the languages do, with it
       // The name has 8 px of paper at each side
       expect(sheet.left, where).toBe(name.left + 8);
       expect(list.right, where).toBe(languages.right);
-      expect(list.left, where).toBeGreaterThan(sheet.right + 20);
+      // One distance between boxes, on any screen: over the languages, under them, and from the sheet to its list
+      const gutter = languages.top;
+      expect(sheet.top - languages.bottom, where).toBe(gutter);
+      expect(list.top, where).toBe(sheet.top);
+      expect(list.left - sheet.right, where).toBe(gutter);
+      // And as much air at one side of the page as at the other
+      expect(Math.abs(sheet.left - (width - list.right)), where).toBeLessThan(2);
       expect(Math.abs(text.left - sheet.left - (sheet.right - text.right)), where).toBeLessThan(2);
     }
     /* oxlint-enable no-await-in-loop */
   }
+});
+
+test('in the list of articles the drawing waits for somebody to point at one, and does not choose for them (WEB-09)', async ({
+  page,
+}) => {
+  await page.goto('/es/writing');
+  // What each value does is in blueprint/page.ts: with `read` it went to a buoy that nobody had asked for
+  await expect(page.locator('ul[data-spots="point"] > li[data-spot^="buoy-"]')).not.toHaveCount(0);
+  await expect(page.locator('[data-spots="read"]')).toHaveCount(0);
+  await page.goto('/es/about');
+  await expect(page.locator('[data-spots="read"]')).toHaveCount(1);
 });

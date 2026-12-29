@@ -9,6 +9,8 @@ const computer = {
   paperEnds: 0,
   listEnds: 0,
   covered: 0,
+  margin: 72,
+  proportion: 1,
   opening: null,
 };
 const phone = {
@@ -17,6 +19,8 @@ const phone = {
   paperEnds: 0,
   listEnds: 0,
   covered: 0,
+  margin: 20,
+  proportion: 1,
   opening: { centre: 380, height: 280 },
 };
 
@@ -24,6 +28,12 @@ describe('the light is never under a text (WEB-04)', () => {
   it('keeps to the side that the section leaves', () => {
     expect(roomForLight(views.overview, computer)?.left).toBeGreaterThan(600);
     expect(roomForLight(views.hillfort, computer)?.right).toBeLessThan(800);
+  });
+
+  it('goes after the text on a big screen, where the page stays in the middle', () => {
+    const huge = { ...computer, width: 3440, height: 1440, margin: 728, proportion: 1.48 };
+    expect(roomForLight(views.overview, huge)?.left).toBeGreaterThan(728 + 560 * 1.48);
+    expect(roomForLight(views.hillfort, huge)?.right).toBeLessThan(3440 - 728 - 560 * 1.48);
   });
 
   it('goes out while a section leaves by one side and the next one comes by the other', () => {
