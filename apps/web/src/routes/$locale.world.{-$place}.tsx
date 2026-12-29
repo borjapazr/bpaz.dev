@@ -14,12 +14,15 @@ import {
   weatherIdSchema,
 } from '@bpaz/contracts';
 import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { showDrafts } from '../shared/show-drafts.ts';
 import { hourOfSecret, sightOf } from '../world/ui/sight.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
+
+/** What is known of each place, for whoever goes from one to another. */
+const bringPlaces = async () => import('../world/known-place.ts');
 
 interface WorldSearch {
   /** Its buoy is what somebody comes to see. */
@@ -74,7 +77,7 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
   // They came with the page, and will not change while somebody looks at it
   staleTime: Infinity,
   loader: async ({ params: { locale, place } }) => {
-    const { knownPlace } = await import('../world/known-place.ts');
+    const { knownPlace } = await bringPlaces();
     return {
       articles: listArticles(locale, { drafts: showDrafts }),
       place: place ? knownPlace(locale, place) : null,
@@ -98,6 +101,8 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
 });
 
 function World() {
+  // The first page was already written, so nobody has asked for them yet. On the map one can go anywhere without a network
+  useEffect(() => void bringPlaces().catch(() => null), []);
   const { place } = Route.useParams();
   const search = Route.useSearch();
   const { articles } = Route.useLoaderData();
