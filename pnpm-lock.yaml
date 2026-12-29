@@ -283,6 +283,9 @@ importers:
       '@bpaz/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@bpaz/map-data':
+        specifier: workspace:*
+        version: link:../../packages/map-data
       '@hono/node-server':
         specifier: 2.1.13
         version: 2.1.13(hono@5.0.3)

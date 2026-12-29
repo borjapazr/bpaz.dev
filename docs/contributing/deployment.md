@@ -11,6 +11,26 @@ Cloudflare ── Caddy ── app:3000 ─┬─ the website   pages, drawing a
 
 What is needed for it is in [`infra/`](../../infra): `Dockerfile`, `start.mjs`, `compose.yaml` and `Caddyfile`. CI builds it on every pull request, starts it without permission to write or to do anything special, asks the website and Jen for something, and goes through its pages with a browser.
 
+## The first day, step by step
+
+All together, so that nothing is left behind. Each line is explained further down.
+
+| #   | What                                                                                                | It is right when                                           | Who             |
+| --- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
+| 1   | A key for Jen in the console of Claude, with a **monthly limit**                                    | It is kept somewhere safe, and in no chat                  | Borja           |
+| 2   | [`pnpm release`](#a-new-version)                                                                    | `1.0.0` is in GitHub, with its image                       | When he says so |
+| 3   | The server: Docker, a firewall with 22, 80 and 443, SSH only with keys                              | `docker run --rm hello-world` says hello                   | Both            |
+| 4   | [The files](#publish) in the server, and the `.env` with the version and the key                    | `docker compose config` does not complain                  | Both            |
+| 5   | Cloudflare: `bpaz.dev` and `www` to the server, **with the cloud in grey** for now                  | `dig +short bpaz.dev` gives the address of the server      | Borja           |
+| 6   | `docker compose up --detach --wait`                                                                 | `https://bpaz.dev` opens, with a certificate made by Caddy | Both            |
+| 7   | [Cloudflare](#cloudflare): the cloud in orange, SSL in **Full (strict)**, and the rest of its table | `curl -sI https://bpaz.dev/es` says `server: cloudflare`   | Borja           |
+| 8   | The firewall of the server: 80 and 443 **only from Cloudflare**                                     | The address of the server, by itself, does not answer      | Both            |
+| 9   | [Check it](#check-it), and on a phone                                                               | Everything there says what it has to                       | Both            |
+| 10  | The variable `SITE` in GitHub                                                                       | The check of Monday, started by hand, is green             | Both            |
+| 11  | [So that it is found](#so-that-it-is-found)                                                         | Google says that it has read the map of the site           | Borja           |
+
+The cloud goes in grey first because Caddy asks for its certificate through the door 80, and with Cloudflare in the middle and its strict mode there would be nothing to check yet.
+
 ## The variables
 
 None is needed for the site to work. The first two are for Jen to talk, and without them she looks in her notes.
@@ -153,12 +173,52 @@ And open it on a phone. Then, in _Settings → Secrets and variables → Actions
 
 ## So that it is found
 
-Once, when it is on the air:
+Once, when it is on the air, and in this order.
 
-- [ ] [Google Search Console](https://search.google.com/search-console): add the domain, checked with a record in the DNS of Cloudflare, and send it `https://bpaz.dev/sitemap.xml`
-- [ ] [Bing Webmaster Tools](https://www.bing.com/webmasters): it can bring everything from the one of Google. Other search engines and some assistants read from there
-- [ ] Try an article in the [rich results test](https://search.google.com/test/rich-results)
-- [ ] Put the address on GitHub, LinkedIn and X. The site says that those profiles are his, and they have to say that the site is his
+### 1. Google
+
+1. Open [Search Console](https://search.google.com/search-console) and add a property of type **Domain**: `bpaz.dev`. It is the one that counts `www`, `http` and every language together.
+2. It asks for a record in the DNS. If Cloudflare is in its list, it does it by itself after signing in. If not: in Cloudflare, _DNS → Records → Add_, type `TXT`, name `@`, and the text that starts with `google-site-verification=`. Then **Verify**. It may take from minutes to a couple of days, and [the record stays for ever](https://support.google.com/webmasters/answer/9008080).
+3. _Sitemaps_: write `https://bpaz.dev/sitemap.xml` and send it. It has to say **Success**, and the 144 pages of today.
+4. _URL inspection_, at the top: paste each of these and press **Request indexing**. The rest will be found from them.
+
+   ```text
+   https://bpaz.dev/es
+   https://bpaz.dev/gl
+   https://bpaz.dev/en
+   https://bpaz.dev/es/about
+   https://bpaz.dev/es/writing/how-this-site-was-made
+   https://bpaz.dev/es/writing/abliterated-models
+   ```
+
+5. A week later, look at _Pages_: what has got in, and what has not and why. That the pages in Galician take longer is normal. _Performance_ says for which words people find it.
+
+### 2. Bing, and those who read from it
+
+1. [Bing Webmaster Tools](https://www.bing.com/webmasters): sign in and choose to **import from Google Search Console**. Nothing has to be verified again. See in _Sitemaps_ that ours is there.
+2. Tell it which pages there are, without waiting for it to come. The same when there is a new article:
+
+   ```sh
+   node tools/search/tell-search-engines.ts          # what it would say
+   node tools/search/tell-search-engines.ts --send   # and says it
+   ```
+
+   It uses [IndexNow](https://www.indexnow.org). Cloudflare has something like it, Crawler Hints, and [it is no use here](https://developers.cloudflare.com/cache/advanced-configuration/crawler-hints/): it only tells of what it keeps in its cache, and our pages are not there.
+
+### 3. See it as others see it
+
+| Where                                                              | What with                              | What has to come out                                                  |
+| ------------------------------------------------------------------ | -------------------------------------- | --------------------------------------------------------------------- |
+| [Rich results](https://search.google.com/test/rich-results)        | An article, and `/es/about`            | Article, breadcrumbs and profile page, with no errors                 |
+| [PageSpeed Insights](https://pagespeed.web.dev)                    | `/es`, an article and `/es/world/vigo` | [Close to these](../architecture/performance.md#what-lighthouse-says) |
+| [Is it agent ready](https://isitagentready.com)                    | `https://bpaz.dev`                     | What it does not find, and why                                        |
+| [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector) | `/es` and an article                   | The picture and the title. It also makes it forget the old page       |
+| [SSL Labs](https://www.ssllabs.com/ssltest)                        | `bpaz.dev`                             | A or better                                                           |
+| Claude or ChatGPT, as a connector                                  | `https://bpaz.dev/api/mcp`             | "Show me the lighthouse on the map of bpaz" gives a card              |
+
+### 4. Say that it is yours
+
+Put `https://bpaz.dev` on the profiles of GitHub, LinkedIn and X. The site says that those profiles are his, and search engines believe it when they say it too. In GitHub, also in the _About_ of the repository.
 
 ## Details that matter
 

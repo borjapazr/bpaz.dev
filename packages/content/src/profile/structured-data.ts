@@ -20,7 +20,7 @@ const person = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidade de Vigo' },
   // Where he lives says no more than the site: the country, and not the house
   homeLocation: { '@type': 'AdministrativeArea', name: profile.location },
-  knowsAbout: [...profile.skills, ...profile.interests],
+  knowsAbout: [...new Set([...profile.skills, ...profile.interests])],
   knowsLanguage: ['gl', 'es', 'en'],
   sameAs: Object.values(profile.profiles),
 };

@@ -10,7 +10,7 @@ src/
 ├── server.ts           joins everything and listens
 ├── http/               the doors
 │   ├── ag-ui.ts        the website, and any other screen: the answer while it is written
-│   ├── mcp.ts          assistants: search, read and ask
+│   ├── mcp/            assistants: search, read, ask and the card of a place
 │   ├── a2a.ts          other agents
 │   └── discovery.ts    the documents that say all of this to who arrives
 ├── answer-question/    domain · application · adapters
@@ -23,7 +23,7 @@ src/
 │   └── scorers/        how an answer is measured
 └── shared/config.ts    settings, checked when it starts
 dev/                    the Claude Code of your computer as a model. It never gets published
-evals/                  her exam: fifty-three questions, in three languages
+evals/                  her exam: eighty-six questions, in three languages
 ```
 
 | Door              | For                                                                               |

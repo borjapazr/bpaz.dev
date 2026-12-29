@@ -169,7 +169,7 @@ jobs:
       - name: What is going to be deployed, in a browser
         run: |
           pnpm exec playwright install chromium
-          xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test pages reading --project computer
+          xvfb-run --auto-servernum pnpm --filter @bpaz/web exec playwright test pages reading guest-card --project computer
         env:
           SITE: http://localhost:3000
       - name: It goes away when it is asked to

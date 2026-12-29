@@ -95,7 +95,7 @@ By weight, each one within the budget:
 
 ### Later
 
-Driving the tractor. For other agents: a card of the map inside the assistant of somebody else ([MCP Apps](https://modelcontextprotocol.io)), and A2A while she writes.
+Driving the tractor. For other agents there is already [a card of the map inside the assistant of somebody else](../architecture/agents.md#what-is-newest-of-mcp), and A2A while she writes.
 
 ## Risks
 

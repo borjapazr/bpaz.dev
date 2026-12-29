@@ -4,7 +4,7 @@ import { contentLibrary } from './answer-question/adapters/content-library.ts';
 import { createJenWriter } from './answer-question/adapters/jen-writer.ts';
 import { createAnswerQuestion } from './answer-question/application/answer-question.ts';
 import { createApp } from './http/app.ts';
-import { createMcpDoor } from './http/mcp.ts';
+import { createMcpDoor } from './http/mcp/door.ts';
 import { createSqliteAllowance } from './limit-usage/adapters/sqlite-allowance.ts';
 import { createPace } from './limit-usage/domain/pace.ts';
 import type { JenModel } from './mastra/agents/jen.ts';
