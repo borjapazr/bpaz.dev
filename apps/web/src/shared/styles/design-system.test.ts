@@ -3,6 +3,8 @@ import { join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { papers } from '../theme/theme.ts';
+
 /** Everything that a visitor reads. The instruments of the map have their own sizes. */
 const slices = ['home', 'writing', 'about', 'making', 'connect', 'privacy', 'shared', 'assistant'];
 const source = resolve(import.meta.dirname, '../..');
@@ -45,6 +47,12 @@ describe('the design system is followed (WEB-24). See docs/design/system.md', ()
 
   it('has four corners, round ones and the ones made by hand', () => {
     expect(against(/border-radius:([^;]+);/g, isCorner)).toEqual([]);
+  });
+
+  it('tells the browser the same paper that the page has', () => {
+    const { text } = styles.find(({ file }) => file.endsWith('global.css')) ?? { text: '' };
+    const [light, dark] = [...text.matchAll(/--paper: (#[\da-f]+)/g)].map(([, colour]) => colour);
+    expect(papers).toEqual({ light, dark });
   });
 
   it('jumps at the same widths', () => {

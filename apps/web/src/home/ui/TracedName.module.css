@@ -86,3 +86,14 @@
     margin-block-end: 6px;
   }
 }
+
+/* Lying down there is width and no height: one line too, on the side of the text */
+@media (height <= 520px) and (orientation: landscape) {
+  .name {
+    --line: min(76px, 8.6vw);
+
+    flex-direction: row;
+    gap: calc(var(--line) * 0.21);
+    margin-block-end: 4px;
+  }
+}

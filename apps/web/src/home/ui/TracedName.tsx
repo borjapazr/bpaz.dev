@@ -18,7 +18,7 @@ const filled = 960;
 /** The name is marked first, line by line, like stone, and filled afterwards. */
 export function TracedName() {
   return (
-    <h1 className={styles['name']}>
+    <h1 className={styles['name']} translate="no">
       <span className="visually-hidden">Borja Paz</span>
       <Word letters={firstName} width={firstNameWidth} start={0} />
       <Word letters={lastName} width={lastNameWidth} start={firstName.length} />

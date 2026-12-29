@@ -3,7 +3,7 @@
   --side: 24px;
 
   position: fixed;
-  inset: 20px 20px auto auto;
+  inset: 20px calc(20px + var(--notch-end)) auto auto;
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -211,7 +211,7 @@
 
 @media (height <= 520px) and (orientation: landscape) {
   .card {
-    inset: 8px 8px auto auto;
+    inset: 8px calc(8px + var(--notch-end)) auto auto;
     width: min(340px, 44vw);
     max-height: calc(100svh - var(--bar-room) - 12px);
   }

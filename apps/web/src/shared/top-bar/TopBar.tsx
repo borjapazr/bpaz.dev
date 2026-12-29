@@ -19,7 +19,12 @@ export function TopBar() {
     <header className={styles['bar']} data-over={isWorld ? 'world' : 'paper'}>
       {/* The front page already says it, and very big */}
       {isHome ? null : (
-        <Link {...wayTo(sectionFrom(here, 'home'), locale)} className={styles['name']} data-brand>
+        <Link
+          {...wayTo(sectionFrom(here, 'home'), locale)}
+          className={styles['name']}
+          translate="no"
+          data-brand
+        >
           Borja Paz
         </Link>
       )}

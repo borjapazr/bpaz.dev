@@ -124,6 +124,9 @@ test('all the titles are underlined in the same way, from end to end (WEB-23)', 
   }
 });
 
+/** What grows with the screen has decimals, and a browser draws them where it can. */
+const same = (one: number, other: number): boolean => Math.abs(one - other) < 1.1;
+
 test('a page begins where the name does and ends where the languages do, with its text in the middle (WEB-23)', async ({
   page,
 }, { project }) => {
@@ -131,22 +134,23 @@ test('a page begins where the name does and ends where the languages do, with it
     project.name !== 'computer',
     'It is the same everywhere, and here there are all the widths',
   );
-  const edges = async (what: string) => {
-    const box = await page.locator(what).first().boundingBox();
-    if (!box) throw new Error(`There is no ${what}`);
-    return {
-      left: Math.round(box.x),
-      right: Math.round(box.x + box.width),
-      top: Math.round(box.y),
-      bottom: Math.round(box.y + box.height),
-    };
-  };
+  /** Where it begins and ends, without the paper that it brings at each side. */
+  const edges = async (what: string) =>
+    page
+      .locator(what)
+      .first()
+      .evaluate((element) => {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const air = element.matches('[data-brand]')
+          ? parseFloat(getComputedStyle(element).paddingInlineStart)
+          : 0;
+        return { left: left + air, right: right - air, top, bottom };
+      });
   for (const width of [1100, 1280, 1470, 1728, 1920, 2560, 3440]) {
     /* oxlint-disable no-await-in-loop -- one after another */
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: Math.max(800, Math.round(width * 0.5)) });
     for (const address of ['/es/writing/how-this-site-was-made', '/es/about', '/es/privacy']) {
       await page.goto(address);
-      const where = `${address} at ${width}`;
       const [name, languages, sheet, text, list] = await Promise.all([
         edges('a[data-brand]'),
         edges('[data-settings]'),
@@ -154,17 +158,26 @@ test('a page begins where the name does and ends where the languages do, with it
         edges('[data-sheet] > :nth-child(2)'),
         edges('nav[data-parts]'),
       ]);
-      // The name has 8 px of paper at each side
-      expect(sheet.left, where).toBe(name.left + 8);
-      expect(list.right, where).toBe(languages.right);
       // One distance between boxes, on any screen: over the languages, under them, and from the sheet to its list
       const gutter = languages.top;
-      expect(sheet.top - languages.bottom, where).toBe(gutter);
-      expect(list.top, where).toBe(sheet.top);
-      expect(list.left - sheet.right, where).toBe(gutter);
-      // And as much air at one side of the page as at the other
-      expect(Math.abs(sheet.left - (width - list.right)), where).toBeLessThan(2);
-      expect(Math.abs(text.left - sheet.left - (sheet.right - text.right)), where).toBeLessThan(2);
+      const rules = {
+        'the sheet begins where the name does': same(sheet.left, name.left),
+        'the list ends where the languages do': same(list.right, languages.right),
+        'the list begins as high as the sheet': same(list.top, sheet.top),
+        'there is as much under the languages as over them': same(
+          sheet.top - languages.bottom,
+          gutter,
+        ),
+        'and between the sheet and its list': same(list.left - sheet.right, gutter),
+        'the text is in the middle of the sheet': same(
+          text.left - sheet.left,
+          sheet.right - text.right,
+        ),
+        'the page is in the middle of the screen': same(sheet.left, width - list.right),
+        'and does not leave a big screen empty': list.right - sheet.left > width * 0.55,
+      };
+      const broken = Object.entries(rules).flatMap(([rule, isKept]) => (isKept ? [] : [rule]));
+      expect(broken, `${address} at ${width}`).toEqual([]);
     }
     /* oxlint-enable no-await-in-loop */
   }

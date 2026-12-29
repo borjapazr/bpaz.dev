@@ -92,19 +92,22 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 
 **The styles are written in the pixels of a laptop, and the build turns them into proportions** ([`in-proportion.ts`](../../apps/web/build/in-proportion.ts)). They are parts of one letter, the one of `html`, which is 16 pixels up to a screen of 1470 and grows with it from there on. So a 4K screen, or a laptop with the page made smaller, shows the same composition, and not a small page lost in the middle.
 
-| Screen                          | What happens                                                                                        |
-| ------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Up to 760                       | A phone: one column, 20 at each side, the bar with five drawings, panels that come from below       |
-| Up to 1080                      | A tablet: one column in the middle, without the list                                                |
-| Up to 1470                      | A computer: the page is as wide as the screen, with its margins                                     |
-| From there on                   | Everything grows together, more slowly than the screen: 80% of it at 1920, 75% at 2560, 69% at 3840 |
-| Wide and not high               | It grows with the height too, or there would be three lines on the screen                           |
-| A phone lying down, or very low | The way in is always over the bar, and the drawing gives way                                        |
+| Screen                          | What happens                                                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Up to 760                       | A phone: one column, 20 at each side, the bar with five drawings, panels that come from below                    |
+| Up to 1080                      | A tablet: one column in the middle, without the list                                                             |
+| Up to 1470                      | A computer: the page is as wide as the screen, with its margins                                                  |
+| From there on                   | Everything grows together, more slowly than the screen: 80% of it at 1920, 75% at 2560, 69% at 3840              |
+| Wide and not high               | It grows with the height too, or there would be three lines on the screen                                        |
+| A phone lying down, or very low | The name in one line, and the way in always over the bar. The drawing gives way                                  |
+| A phone with a notch            | The map and the drawing go to the edges. What is read or pressed keeps out of it: `--notch-start`, `--notch-end` |
 
 - **Write pixels, as always.** One or two stay as they are: a line of 1.4 pixels is a blurred line.
 - **Inside a drawing a pixel is of the drawing.** It already grows whole. Its strokes and hinges are known by their name, and any other measure needs a comment: `/* In the units of the drawing */`. When this was not so, the head of Jen came off.
 - **What is measured in code** and compared with something written there multiplies it by [`proportion()`](../../apps/web/src/shared/stage/proportion.ts).
 - **Jumps**: 760 and 1080 for the page. Before adding another one, let things wrap, or use `clamp()`.
+- **What has the focus is never under the bar**: `scroll-padding` on the page.
+- **A name is not translated**: `translate="no"` on _Borja Paz_ and on every program, or a browser reads _Borja Peace_.
 - An address or the name of a file has no spaces. `overflow-wrap: anywhere`, or it leaves a small phone.
 
 ## Lines and marks

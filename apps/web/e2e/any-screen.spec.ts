@@ -93,6 +93,37 @@ for (const address of [
   });
 }
 
+test('the way into the world is over the bar on every phone, also lying down (DEV-01)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'computer', 'Every size is tried here');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [932, 430],
+  ] as const) {
+    for (const locale of ['es', 'gl', 'en']) {
+      /* oxlint-disable no-await-in-loop -- one after another */
+      await page.setViewportSize({ width, height });
+      await page.goto(`/${locale}`);
+      const [button, bar] = await Promise.all([
+        page.locator('main [data-way]').first().boundingBox(),
+        page.locator('[data-jen]').boundingBox(),
+      ]);
+      if (!button || !bar) throw new Error('Nothing is seen');
+      expect(button.y + button.height, `${locale} at ${width} × ${height}`).toBeLessThanOrEqual(
+        bar.y,
+      );
+      /* oxlint-enable no-await-in-loop */
+    }
+  }
+});
+
 /** Where a link is, and each thing in it. */
 const places = (link: Element) =>
   [link, ...link.children].map((part) => {

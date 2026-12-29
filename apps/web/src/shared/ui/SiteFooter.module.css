@@ -119,7 +119,7 @@
   .row nav {
     display: grid;
     grid-template-columns: auto auto;
-    gap: 6px 28px;
+    gap: 6px 16px;
   }
 
   .networks {

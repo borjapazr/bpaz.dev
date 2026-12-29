@@ -114,6 +114,8 @@ const copy: Readonly<Record<Locale, string>> = { es: 'Copiar', gl: 'Copiar', en:
 function headedCode(locale: Locale) {
   return () => (tree: HtmlRoot) => {
     visit(tree, 'element', (node, index, parent) => {
+      // Whoever has the page translated does not want the programs translated too
+      if (node.tagName === 'pre' || node.tagName === 'code') node.properties['translate'] = 'no';
       const [code] = node.children;
       if (node.tagName !== 'pre' || index === undefined || !parent) return undefined;
       if (code?.type !== 'element' || code.tagName !== 'code') return undefined;

@@ -16,7 +16,7 @@ export function SiteFooter() {
     <footer className={styles['footer']}>
       <div className={styles['who']}>
         <div>
-          <strong>Borja Paz</strong>
+          <strong translate="no">Borja Paz</strong>
           <p>
             <b>{home.trade.role}</b> {home.trade.at}{' '}
             <Link to="/$locale/world/{-$place}" params={{ locale, place: 'inditex' }}>

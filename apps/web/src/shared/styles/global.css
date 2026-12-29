@@ -74,9 +74,13 @@
    * stays together in the middle, as wide as on a laptop, and what is left at both sides is for the drawing.
    */
   --page: calc(var(--measure) + 228px + var(--s5) + 332px);
-  --side: max(clamp(20px, 5vw, 76px), (100% - var(--page)) / 2);
+  /* What the notch of a phone lying down takes from each side, for what is stuck to it. Nothing on any other screen */
+  --notch-start: max(0px, env(safe-area-inset-left, 0px) - 8px);
+  --notch-end: max(0px, env(safe-area-inset-right, 0px) - 8px);
+  --notch: max(var(--notch-start), var(--notch-end));
+  --side: max(clamp(20px, 5vw, 76px), 16px + var(--notch), (100% - var(--page)) / 2);
   /* What the bar takes from the bottom of the screen */
-  --bar-room: 82px;
+  --bar-room: calc(64px + max(18px, env(safe-area-inset-bottom, 0px)));
   /* What is between two boxes, in every direction: over the languages, under them, and from the sheet to its list */
   --gutter: var(--s5);
   --top-space: calc(44px + 2 * var(--gutter));
@@ -114,6 +118,10 @@ html {
    */
   font-size: max(16px, min(5.5px + 0.714vw, 5.5px + 1.31vh));
   background: var(--paper);
+  /* What has the focus is never under the bar */
+  scroll-padding-block-end: calc(var(--bar-room) + var(--s5));
+  /* A finger leaves light, and not the grey of each phone */
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--sun) 35%, transparent);
   scrollbar-color: var(--ink) transparent;
   scrollbar-width: thin;
 }
@@ -228,6 +236,11 @@ a {
   text-underline-offset: var(--link-gap);
 }
 
+/* Pressing twice is pressing twice, and does not make the page bigger. Two fingers still do */
+:is(a, button, summary, label, input) {
+  touch-action: manipulation;
+}
+
 button {
   color: inherit;
   font: inherit;
@@ -302,7 +315,7 @@ a:is(:hover, :focus-visible) > .pointed {
 
 @media (width <= 760px) {
   :root {
-    --bar-room: 78px;
+    --bar-room: calc(68px + max(10px, env(safe-area-inset-bottom, 0px)));
     --gutter: var(--s3);
   }
 }

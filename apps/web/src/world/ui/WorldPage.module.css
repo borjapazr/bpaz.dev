@@ -67,7 +67,7 @@
 
 .instrument {
   position: fixed;
-  inset: 96px auto auto 38px;
+  inset: 96px auto auto calc(38px + var(--notch-start));
   z-index: 2;
   opacity: 0;
   visibility: hidden;
@@ -121,13 +121,13 @@
 
 @media (height <= 520px) {
   .instrument {
-    inset: 84px auto auto 34px;
+    inset: 84px auto auto calc(34px + var(--notch-start));
   }
 }
 
 @media (width <= 760px) {
   .instrument {
-    inset: 21px 34px auto auto;
+    inset: 21px calc(34px + var(--notch-end)) auto auto;
   }
 }
 

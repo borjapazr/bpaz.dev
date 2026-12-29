@@ -37,7 +37,7 @@
 
 .panel {
   position: fixed;
-  inset: 284px auto auto 20px;
+  inset: 284px auto auto calc(20px + var(--notch-start));
   width: 326px;
   max-width: calc(100vw - 20px);
   max-height: calc(100svh - 284px - 16px);

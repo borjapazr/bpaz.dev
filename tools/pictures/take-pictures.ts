@@ -97,7 +97,7 @@ async function settle(page: Page): Promise<void> {
 async function talk(page: Page): Promise<void> {
   await page.waitForTimeout(1500);
   await page.getByRole('button', { name: 'Jen, the magpie' }).click();
-  await page.getByRole('button', { name: 'What did he do at Plexus?' }).click();
+  await page.getByRole('button', { name: 'What did he study?' }).click();
   await page.waitForTimeout(1500);
 }
 

@@ -176,7 +176,7 @@
 
 .tools div {
   display: grid;
-  grid-template-columns: 112px 1fr;
+  grid-template-columns: 128px 1fr;
   gap: 12px;
   padding-block-end: 9px;
   border-block-end: 1px solid var(--line);
