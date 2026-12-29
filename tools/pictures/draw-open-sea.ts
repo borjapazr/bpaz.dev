@@ -35,32 +35,21 @@ function depth(index: number): string {
   return `<path d="M${first[0]} ${first[1]}${turns.join('')}" stroke="url(#far)" stroke-width="${index % 2 === 0 ? 1.5 : 1}"/>`;
 }
 
-/** The rose: a star of eight points, half of each one filled, as they were engraved. */
+/** The rose, with only what it needs: a ring of marks, a thin cross and the north. */
 function rose(x: number, y: number, size: number): string {
   const at = (angle: number, far: number) =>
     `${round(x + Math.sin(angle) * far)} ${round(y - Math.cos(angle) * far)}`;
-  const points = Array.from({ length: 8 }, (_, index) => {
-    const angle = (index * Math.PI) / 4;
-    const far = index % 2 === 0 ? size : size * 0.62;
-    const near = size * (index % 2 === 0 ? 0.2 : 0.17);
-    const [left, right] = [angle - Math.PI / 8, angle + Math.PI / 8];
-    return [
-      `<path d="M${at(angle, far)}L${at(left, near)}L${x} ${y}Z"/>`,
-      `<path d="M${at(angle, far)}L${at(right, near)}L${x} ${y}Z" fill="#000"/>`,
-    ].join('');
-  });
   const marks = Array.from({ length: 32 }, (_, index) => {
     const angle = (index * Math.PI) / 16;
-    return `M${at(angle, size * 0.8)}L${at(angle, size * (index % 4 === 0 ? 0.72 : 0.76))}`;
+    return `M${at(angle, size)}L${at(angle, size - (index % 8 === 0 ? 9 : index % 4 === 0 ? 6 : 3))}`;
   });
-  const north = `M${round(x - 5)} ${round(y - size - 9)}v-13l10 13v-13`;
-  return [
-    `<circle cx="${x}" cy="${y}" r="${round(size * 0.8)}"/>`,
-    `<circle cx="${x}" cy="${y}" r="${round(size * 0.84)}" stroke-width="1"/>`,
-    line(marks.join(''), 1),
-    ...points,
-    line(north, 2),
-  ].join('');
+  const needles = Array.from({ length: 4 }, (_, index) => {
+    const angle = (index * Math.PI) / 2;
+    const [left, right] = [angle - Math.PI / 4, angle + Math.PI / 4];
+    return `M${at(left, 4)}L${at(angle, size - 14)}L${at(right, 4)}`;
+  });
+  const north = `M${round(x - 3)} ${round(y - size - 6)}v-8l6 8v-8`;
+  return [line(marks.join(''), 0.9), line(needles.join(''), 0.9), line(north, 1.1)].join('');
 }
 
 /** A dorna with its sail up. Clinker built, with its bow a bit higher than what one expects. */
@@ -112,7 +101,7 @@ const soundings = [
 
 const drawing = [
   ...Array.from({ length: 5 }, (_, index) => depth(index)),
-  rose(196, 318, 84),
+  rose(196, 318, 46),
   dorna(214, 880),
   ...soundings.map(([value, x, y]) => sounding(value, x, y)),
 ].join('\n');
