@@ -54,8 +54,8 @@ export function useFlight(jen: RefObject<HTMLElement | null>, perch: string): ()
       flying.current = null;
       delete bird.dataset['flies'];
     };
-    animation.addEventListener('finish', lands);
-    animation.addEventListener('cancel', lands);
+    // Somebody who changes their mind cancels it, and that is a way of landing too
+    void animation.finished.then(lands, lands);
   }, [jen, perch]);
 
   return useCallback(() => {

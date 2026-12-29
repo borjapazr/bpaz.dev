@@ -47,8 +47,8 @@ export function createWake(
       fragmentShader: `uniform vec3 foam; uniform float seconds; varying vec2 at; void main() {
         float behind = 1.0 - at.x;
         float side = abs(at.y - 0.5) * 2.0;
-        float arm = smoothstep(0.16, 0.0, abs(side - behind * 0.9)) * smoothstep(1.0, 0.1, behind);
-        float churn = smoothstep(0.22, 0.0, side) * smoothstep(0.55, 0.0, behind);
+        float arm = (1.0 - smoothstep(0.0, 0.16, abs(side - behind * 0.9))) * (1.0 - smoothstep(0.1, 1.0, behind));
+        float churn = (1.0 - smoothstep(0.0, 0.22, side)) * (1.0 - smoothstep(0.0, 0.55, behind));
         float broken = 0.65 + 0.35 * sin(at.x * 60.0 + seconds * 6.0 + side * 9.0);
         gl_FragColor = vec4(foam, (arm * 0.55 + churn * 0.6) * broken);
         #include <colorspace_fragment>
@@ -80,7 +80,7 @@ export function createFoam(radius: number, { foam, seconds, strength }: Water): 
         float far = length(at);
         float bubbles = 0.62 * spray(place * 1.6 + vec2(seconds * 0.8, -seconds * 0.6))
           + 0.38 * spray(place * 3.7 - vec2(seconds * 1.1, seconds * 0.7));
-        float froth = smoothstep(1.0, 0.25, far) * smoothstep(0.44, 0.7, bubbles + (1.0 - far) * 0.2);
+        float froth = (1.0 - smoothstep(0.25, 1.0, far)) * smoothstep(0.44, 0.7, bubbles + (1.0 - far) * 0.2);
         gl_FragColor = vec4(foam, froth * strength * 0.9);
         #include <colorspace_fragment>
       }`,
@@ -108,7 +108,7 @@ export function createSpout({ foam, seconds, strength }: Water): Mesh {
       varying vec2 at; ${spray}
       void main() {
         float drops = spray(vec2(at.x * 14.0, at.y * 5.0 - seconds * 5.0));
-        float column = smoothstep(1.0, 0.5, at.y) * smoothstep(0.0, 0.08, at.y);
+        float column = (1.0 - smoothstep(0.5, 1.0, at.y)) * smoothstep(0.0, 0.08, at.y);
         gl_FragColor = vec4(foam, smoothstep(0.32, 0.75, drops) * column * strength * 0.85);
         #include <colorspace_fragment>
       }`,

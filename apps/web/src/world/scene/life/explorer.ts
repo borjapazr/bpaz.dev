@@ -54,7 +54,7 @@ function createGlint() {
       fragmentShader: `uniform float power; varying vec2 at; void main() {
         float cross_ = exp(-abs(at.x) * 26.0) * exp(-abs(at.y) * 3.4) + exp(-abs(at.y) * 26.0) * exp(-abs(at.x) * 3.4);
         float light = exp(-length(at) * 7.0) * 0.6 + cross_;
-        gl_FragColor = vec4(vec3(1.0, 0.84, 0.42) * light * power * smoothstep(1.0, 0.5, length(at)), 1.0);
+        gl_FragColor = vec4(vec3(1.0, 0.84, 0.42) * light * power * (1.0 - smoothstep(0.5, 1.0, length(at))), 1.0);
         #include <colorspace_fragment>
       }`,
     }),

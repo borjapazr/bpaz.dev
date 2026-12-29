@@ -1,4 +1,5 @@
-import { type PointerEvent, type ReactNode, type Ref, useRef } from 'react';
+import { useHydrated } from '@tanstack/react-router';
+import { type PointerEvent, type ReactNode, type Ref, useRef, useState } from 'react';
 
 import { useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
@@ -37,6 +38,10 @@ export function WorldCard({
 }: WorldCardProps) {
   const { controls } = useSiteText().world;
   const from = useRef<number | null>(null);
+  const isHydrated = useHydrated();
+  /** What it says came with the page, or has come afterwards. Whoever opens an address reads from the first moment. */
+  const [said, setSaid] = useState({ title, isNew: isHydrated });
+  if (said.title !== title) setSaid({ title, isNew: true });
 
   function pull({ clientY }: PointerEvent) {
     if (from.current === null) return;
@@ -79,7 +84,13 @@ export function WorldCard({
           <LineIcon name="fold" />
         </button>
       </header>
-      <div className={styles['body']} data-part="text" key={title} inert={isFolded}>
+      <div
+        className={styles['body']}
+        data-part="text"
+        data-new={said.isNew}
+        key={title}
+        inert={isFolded}
+      >
         {children}
       </div>
       {footer}

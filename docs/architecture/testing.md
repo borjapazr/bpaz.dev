@@ -2,18 +2,18 @@
 
 ## What each check is for
 
-| Check           | Tool                                             | Runs                                       | Stops                                                                         |
-| --------------- | ------------------------------------------------ | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| Private data    | `tools/guard`                                    | Every commit, CI                           | Keys, private addresses, folders of a computer                                |
-| Format and lint | oxfmt, oxlint with type rules                    | Every commit, over what changed; CI        | Forgotten promises, `any`, hooks used badly, accessibility slips              |
-| Types           | TypeScript                                       | Push, CI                                   | A missing translation, a place without a position                             |
-| Rules           | Vitest                                           | Push, CI                                   | Broken search, camera, limits, answers without a source, a heavy world        |
-| Borders         | dependency-cruiser                               | Push, CI                                   | A slice that imports another, a `domain` that touches the outside             |
-| Unused code     | knip                                             | CI                                         | Files and packages nobody uses                                                |
-| Infrastructure  | actionlint, zizmor, hadolint, shellcheck, lychee | Commit of any of it, CI                    | Unsafe workflows, bad images, broken links                                    |
-| Agents          | `tools/agents`                                   | CI for skills, `pnpm agents:check` for MCP | A skill that no agent can find, a server that does not answer                 |
-| Journeys        | Playwright                                       | CI, and by hand with `test:e2e`            | See [the journeys](#journeys) and [the rough weather](#rough-weather)         |
-| Image           | Docker and Playwright                            | CI                                         | A server that does not start, or an image that is not the site that was tried |
+| Check           | Tool                                             | Runs                                       | Stops                                                                                                                        |
+| --------------- | ------------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Private data    | `tools/guard`                                    | Every commit, CI                           | Keys, private addresses, folders of a computer                                                                               |
+| Format and lint | oxfmt, oxlint with type rules and React Doctor   | Every commit, over what changed; CI        | Forgotten promises, `any`, hooks used badly, accessibility slips, shaders that each graphics card would paint in its own way |
+| Types           | TypeScript                                       | Push, CI                                   | A missing translation, a place without a position                                                                            |
+| Rules           | Vitest                                           | Push, CI                                   | Broken search, camera, limits, answers without a source, a heavy world                                                       |
+| Borders         | dependency-cruiser                               | Push, CI                                   | A slice that imports another, a `domain` that touches the outside                                                            |
+| Unused code     | knip                                             | CI                                         | Files and packages nobody uses                                                                                               |
+| Infrastructure  | actionlint, zizmor, hadolint, shellcheck, lychee | Commit of any of it, CI                    | Unsafe workflows, bad images, broken links                                                                                   |
+| Agents          | `tools/agents`                                   | CI for skills, `pnpm agents:check` for MCP | A skill that no agent can find, a server that does not answer                                                                |
+| Journeys        | Playwright                                       | CI, and by hand with `test:e2e`            | See [the journeys](#journeys) and [the rough weather](#rough-weather)                                                        |
+| Image           | Docker and Playwright                            | CI                                         | A server that does not start, or an image that is not the site that was tried                                                |
 
 Everything but the last two is `pnpm check`. Turborepo runs it in parallel and remembers what has not changed: two seconds the first time, a fifth of a second the next.
 
@@ -50,6 +50,7 @@ What makes it fast, all of it measured before it was kept:
 - Jen finds things with no server behind her, remembers the talk, draws a tour and steps aside to show it
 - The guided visit is offered once, goes from one chapter to another and has an end
 - The agent of the browser searches, reads, opens a page and changes the light, through WebMCP
+- The card of a place works inside the assistant of somebody else. Only in the image, which is where the server of Jen is
 - The theme is remembered, a wrong address says so, a terminal gets its profile
 - Pages come from files, pieces travel compressed, nobody else can run code here
 
@@ -65,6 +66,7 @@ The name of each test ends with the id of its requirement when it has one.
 | No graphics card, or no WebGL                               | Every place is there, in words                                                    |
 | **A phone takes the card back** to give it to somebody else | The map comes back alone                                                          |
 | A town never arrives                                        | There is a gap, and the map ends                                                  |
+| The picture of the shore never arrives                      | The sea has no foam at its edges, and it is still a sea                           |
 | The network goes away in the middle                         | What is there stays there, and Jen still finds things                             |
 | 3G, and the network of a lift                               | One can read before anything else arrives, and the map opens with what there is   |
 | A processor six times slower                                | It answers                                                                        |

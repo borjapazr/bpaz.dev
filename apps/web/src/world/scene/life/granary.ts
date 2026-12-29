@@ -87,7 +87,7 @@ export function createGranary(
         gl_Position = projectionMatrix * seen;
       }`,
       fragmentShader: `varying vec2 at; void main() {
-        gl_FragColor = vec4(vec3(1.0, 0.72, 0.16) * exp(-length(at) * 4.5) * smoothstep(1.0, 0.4, length(at)), 1.0);
+        gl_FragColor = vec4(vec3(1.0, 0.72, 0.16) * exp(-length(at) * 4.5) * (1.0 - smoothstep(0.4, 1.0, length(at))), 1.0);
         #include <colorspace_fragment>
       }`,
     }),

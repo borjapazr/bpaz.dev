@@ -31,6 +31,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0023 | [Recordings, over the sound made on the spot](0023-recordings-over-the-sound-made-on-the-spot.md)  | Accepted [B]           |
 | 0024 | [One image with everything](0024-one-image-with-everything.md)                                     | Accepted [B]           |
 | 0025 | [Versions that write themselves](0025-versions-that-write-themselves.md)                           | Accepted [B]           |
+| 0026 | [React Doctor inside the linter, and no React Compiler](0026-react-doctor-inside-the-linter.md)    | Accepted [P]           |
 
 ## Template
 

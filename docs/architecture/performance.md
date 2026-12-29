@@ -49,6 +49,24 @@ The last two stages only exist on the page of the world. Order, weight and the w
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.
 - **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
 
+## What Lighthouse says
+
+On the built site, on this computer, 29 December 2026. A phone is the slow one that Lighthouse pretends to have.
+
+| Page                                         | On a phone              | On a computer |
+| -------------------------------------------- | ----------------------- | ------------- |
+| Home                                         | 97 to 100               | 100           |
+| Writing, about, connect, privacy, an article | 100                     |               |
+| How it is made                               | 99                      |               |
+| **A place of the map**                       | **87 to 92. It was 42** |               |
+| The map                                      | 80 to 87                | 99            |
+
+Everything else, accessibility, good practices, search and agents, is 100 on all of them.
+
+**The text of a place is there from the first moment.** The card came in with a fade, and a browser does not count as painted what begins transparent: on a slow phone the first paragraph was taken as read at 25.8 seconds, and it is at 1.2. It was the page that people share. Now it only fades when it goes from one place to another.
+
+**React draws nothing while somebody moves.** Turning the map, pointing or reading are none of its business, and while the map is built only the number is drawn again: [0026](decisions/0026-react-doctor-inside-the-linter.md).
+
 ## How the world is drawn
 
 1. **Straight to the screen.** No intermediate buffers and no effects over the whole image. See [0003](decisions/0003-webgl2-without-post-processing.md).

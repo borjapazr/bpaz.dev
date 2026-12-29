@@ -102,7 +102,7 @@ test.describe('the map', () => {
   test('a town that never arrives is a gap, and not a broken map', async ({ page }) => {
     const thrown: string[] = [];
     page.on('pageerror', ({ message }) => thrown.push(message));
-    await page.route(/\/world\/(?:vigo|santiago|lamps)\./, (route) => route.abort());
+    await page.route(/\/world\/(?:vigo|santiago|lamps|shore|rock)\./, (route) => route.abort());
     await page.goto('/es/world');
     await isComplete(page);
     expect(thrown).toEqual([]);

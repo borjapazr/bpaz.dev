@@ -1,3 +1,5 @@
+import { Script } from 'node:vm';
+
 import type { Answer, AskRequest } from '@bpaz/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -5,7 +7,7 @@ import { contentLibrary } from '../answer-question/adapters/content-library.ts';
 import type { AnswerQuestion, Progress } from '../answer-question/application/answer-question.ts';
 import { createPace } from '../limit-usage/domain/pace.ts';
 import { createApp } from './app.ts';
-import { createMcpDoor } from './mcp.ts';
+import { createMcpDoor } from './mcp/door.ts';
 
 const answer: Answer = {
   text: 'Estudió en Vigo.',
@@ -192,6 +194,7 @@ describe('MCP: the site for the agents of others (AGT-03)', () => {
       { name: 'search', annotations: { readOnlyHint: true } },
       { name: 'read', annotations: { readOnlyHint: true } },
       { name: 'ask_jen', annotations: { readOnlyHint: true } },
+      { name: 'show_place', annotations: { readOnlyHint: true } },
     ]);
   });
 
@@ -229,6 +232,104 @@ describe('MCP: the site for the agents of others (AGT-03)', () => {
   });
 });
 
+/** As the version of July 2026 wants it: each call says who it is and what it understands. */
+async function modern(method: string, params: object = {}, name?: string) {
+  const version = '2026-07-28';
+  const response = await setUp().post(
+    '/api/mcp',
+    {
+      jsonrpc: '2.0',
+      id: 1,
+      method,
+      params: {
+        ...params,
+        _meta: {
+          'io.modelcontextprotocol/protocolVersion': version,
+          'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' },
+          'io.modelcontextprotocol/clientCapabilities': {},
+        },
+      },
+    },
+    {
+      'mcp-protocol-version': version,
+      'mcp-method': method,
+      ...(name ? { 'mcp-name': name } : {}),
+    },
+  );
+  const { result }: { result: Record<string, unknown> } = JSON.parse(await response.text());
+  return result;
+}
+
+const poll = async (cursor: string | null) =>
+  modern(
+    'events/poll',
+    { name: 'article.published', arguments: { language: 'es' }, cursor },
+    'article.published',
+  );
+
+describe('MCP: what is newest (AGT-09)', () => {
+  it('shows a place, with words for whoever cannot see the card', async () => {
+    const shown = await modern(
+      'tools/call',
+      { name: 'show_place', arguments: { place: 'vigo', language: 'gl' } },
+      'show_place',
+    );
+    expect(shown).toMatchObject({
+      content: [{ text: expect.stringContaining('https://bpaz.dev/gl/world/vigo') }],
+      structuredContent: { place: 'vigo', name: 'Vigo', near: expect.any(Array) },
+    });
+  });
+
+  it('gives a card that asks nobody for anything', async () => {
+    const { tools } = await modern('tools/list');
+    expect(tools).toContainEqual(
+      expect.objectContaining({ _meta: { ui: { resourceUri: 'ui://bpaz/place.html' } } }),
+    );
+    const { contents } = await modern(
+      'resources/read',
+      { uri: 'ui://bpaz/place.html' },
+      'ui://bpaz/place.html',
+    );
+    expect(contents).toMatchObject([{ mimeType: 'text/html;profile=mcp-app' }]);
+    const page = String(Array.isArray(contents) ? contents[0].text : '');
+    expect(page).not.toMatch(/(?:src|href)=|url\(|https?:\/\//);
+    // It goes in the conversation of somebody else: it cannot weigh
+    expect(page.length).toBeLessThan(24_000);
+    const [, script = ''] = /<script>([\s\S]*)<\/script>/.exec(page) ?? [];
+    // Nobody compiles it, so here it is seen at least that it can be read
+    expect(() => new Script(script)).not.toThrow();
+  });
+
+  it('teaches how to talk about Borja', async () => {
+    const { skills } = await modern('skills/list');
+    expect(skills).toMatchObject([{ frontmatter: { name: 'borja-paz' } }]);
+  });
+
+  it('tells of a new article, once, and from then on only what comes later', async () => {
+    const first = await poll(null);
+    expect(first).toMatchObject({ events: [], hasMore: false });
+    const all = await poll('2020-01-01/nothing');
+    expect(all['events']).toContainEqual(
+      expect.objectContaining({
+        eventId: 'how-this-site-was-made',
+        data: expect.objectContaining({
+          url: 'https://bpaz.dev/es/writing/how-this-site-was-made',
+        }),
+      }),
+    );
+    expect(all['cursor']).toBe(first['cursor']);
+    expect(await poll(String(all['cursor']))).toMatchObject({ events: [] });
+  });
+
+  it('says how an address can go on', async () => {
+    const { completion } = await modern('completion/complete', {
+      ref: { type: 'ref/resource', uri: 'bpaz://page{+path}' },
+      argument: { name: 'path', value: '/es/world/sant' },
+    });
+    expect(completion).toMatchObject({ values: ['/es/world/santiago'] });
+  });
+});
+
 const send = async (method: string, params: unknown) =>
   (await setUp().post('/api/a2a', { jsonrpc: '2.0', id: 7, method, params })).json();
 
@@ -255,7 +356,57 @@ describe('A2A: an agent talks to Jen (AGT-04)', () => {
   });
 
   it.each([
+    ['SendStreamingMessage', 'statusUpdate', 'TASK_STATE_COMPLETED'],
+    ['message/stream', 'status-update', 'completed'],
+  ])('is seen writing with %s (AGT-10)', async (method, last, state) => {
+    const { post } = setUp(
+      { type: 'looking-for', words: 'vigo' },
+      { type: 'text', delta: 'Estudió' },
+    );
+    const response = await post('/api/a2a', { jsonrpc: '2.0', id: 7, method, params: { message } });
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    const steps = (await response.text())
+      .split('\n\n')
+      .filter(Boolean)
+      .map((line) => line.replace('data: ', ''));
+    // It begins, two pieces of the answer, where it comes from and the end
+    expect(steps).toHaveLength(5);
+    expect(steps[1]).toContain('"text":"Estudió"');
+    expect(steps[2]).toContain('"text":" en Vigo."');
+    expect(steps[2]).toContain('"append":true');
+    expect(steps[3]).toContain('https://bpaz.dev/es/world/vigo');
+    expect(steps[4]).toContain(last);
+    expect(steps[4]).toContain(`"state":"${state}"`);
+  });
+
+  it('takes back what was wrong, and says the good one in its place', async () => {
+    const { post } = setUp({ type: 'text', delta: 'He won a Nobel' });
+    const params = { message };
+    const call = { jsonrpc: '2.0', id: 7, method: 'SendStreamingMessage', params };
+    const text = await (await post('/api/a2a', call)).text();
+    expect(text).toMatch(/"text":"Estudió en Vigo\."[^\n]*"append":false/);
+  });
+
+  it('answers in the language of the question', async () => {
+    const { asked, post } = setUp();
+    const params = { message };
+    await post('/api/a2a', { jsonrpc: '2.0', id: 7, method: 'SendMessage', params });
+    expect(asked).toHaveBeenCalledWith(expect.objectContaining({ locale: 'en' }), 'local');
+  });
+
+  it('does not pretend to speak a version that it does not know', async () => {
+    const { post } = setUp();
+    const call = { jsonrpc: '2.0', id: 7, method: 'SendMessage', params: { message } };
+    const say = async (version: string) =>
+      (await post('/api/a2a', call, { 'a2a-version': version })).json();
+    expect(await say('1.0')).toHaveProperty('result');
+    expect(await say('2.0')).toMatchObject({ error: { code: -32_009 } });
+  });
+
+  it.each([
     ['GetTask', { id: 'x' }, -32_001],
+    ['SendMessage', { message: { ...message, taskId: 'x' } }, -32_001],
+    ['CreateTaskPushNotificationConfig', {}, -32_003],
     ['Dance', {}, -32_601],
     ['SendMessage', { message: { parts: [] } }, -32_602],
   ])('says what is wrong with %s', async (method, params, code) => {

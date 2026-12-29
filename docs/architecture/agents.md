@@ -2,21 +2,21 @@
 
 People are not the only ones who visit a website any more. Everything that somebody can read or do here, an agent can too, with the same limits and no key. [B]
 
-- [How they arrive](#how-they-arrive) · [How they find it](#how-they-find-it) · [In the browser: WebMCP](#in-the-browser-webmcp) · [Trying it](#trying-it) · [Rules](#rules)
+- [How they arrive](#how-they-arrive) · [How they find it](#how-they-find-it) · [What is newest of MCP](#what-is-newest-of-mcp) · [In the browser: WebMCP](#in-the-browser-webmcp) · [Trying it](#trying-it) · [Rules](#rules)
 
 ## How they arrive
 
 Seven doors, one house. Behind the ones that answer questions there is a single use case, [`answer-question`](../../apps/assistant/README.md), with its sources and its limits.
 
-| Door                                                      | For                                                                       | Where                                                                |
-| --------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Markdown**                                              | Reading a page for a tenth of what its HTML costs                         | Any address with `.md`, or with `Accept: text/markdown`              |
-| [**llms.txt**](https://llmstxt.org)                       | Knowing which pages there are                                             | `/llms.txt`                                                          |
-| [**MCP**](https://modelcontextprotocol.io)                | An assistant that wants to search, read or ask                            | `/api/mcp`: tools `search`, `read` and `ask_jen`, pages, two prompts |
-| [**A2A**](https://a2a-protocol.org)                       | An agent that wants to talk to Jen, in versions 1.0 and 0.3               | `/api/a2a`                                                           |
-| [**AG-UI**](https://docs.ag-ui.com)                       | A screen that wants to show her while she writes. **Our website uses it** | `/api/agent`                                                         |
-| [**A2UI**](https://a2ui.org)                              | What she draws: five components of our own catalogue                      | Inside AG-UI, and `/api/a2ui/catalog.json`                           |
-| [**WebMCP**](https://webmachinelearning.github.io/webmcp) | The agent of the browser of the visitor                                   | The page offers eleven tools                                         |
+| Door                                                      | For                                                                       | Where                                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Markdown**                                              | Reading a page for a tenth of what its HTML costs                         | Any address with `.md`, or with `Accept: text/markdown`               |
+| [**llms.txt**](https://llmstxt.org)                       | Knowing which pages there are                                             | `/llms.txt`                                                           |
+| [**MCP**](https://modelcontextprotocol.io)                | An assistant that wants to search, read, ask or see the map               | `/api/mcp`: [four tools and three extensions](#what-is-newest-of-mcp) |
+| [**A2A**](https://a2a-protocol.org)                       | An agent that wants to talk to Jen, in versions 1.0 and 0.3               | `/api/a2a`: at once, or word by word                                  |
+| [**AG-UI**](https://docs.ag-ui.com)                       | A screen that wants to show her while she writes. **Our website uses it** | `/api/agent`                                                          |
+| [**A2UI**](https://a2ui.org)                              | What she draws: five components of our own catalogue                      | Inside AG-UI, and `/api/a2ui/catalog.json`                            |
+| [**WebMCP**](https://webmachinelearning.github.io/webmcp) | The agent of the browser of the visitor                                   | The page offers eleven tools                                          |
 
 There is a plain one too: `POST /api/ask`, described in `/api/openapi.json`.
 
@@ -37,6 +37,33 @@ An agent that knows nothing but the domain starts at the catalogue, and from the
 Every page names its Markdown and the catalogues in its `Link` header, and `robots.txt` says that assistants may read and quote. **It says nothing about training: that is for Borja to decide.** [P]
 
 Each server describes itself. The assistant writes the cards, next to the doors they talk about, in [`http/discovery.ts`](../../apps/assistant/src/http/discovery.ts). The website writes the Markdown, in [`agents/`](../../apps/web/src/agents). So a card cannot say something that its server does not do.
+
+## What is newest of MCP
+
+`search`, `read` and `ask_jen` are tools like any other. Around them, in [`http/mcp`](../../apps/assistant/src/http/mcp), there are three extensions that not everybody understands yet. Who does not know them sees the rest, and nothing is lost.
+
+| Extension                                                                | What it is for here                                                                                                                                                                                                         | State                  |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| [**MCP Apps**](https://modelcontextprotocol.io/extensions/apps/overview) | `show_place` gives **a card inside the conversation of somebody else**: the country drawn in ink, with its points to walk from one place to another, and a button that opens the map in 3D. With no card, the same in words | Final                  |
+| [**Skills**](https://modelcontextprotocol.io/extensions/skills/overview) | The server teaches how to talk about Borja: the same `SKILL.md` that is found from the domain                                                                                                                               | Final since 2026       |
+| [**Events**](https://modelcontextprotocol.io/extensions/events/overview) | `article.published`: an assistant asks now and then, and knows of a new article                                                                                                                                             | In beta. An experiment |
+
+- **The card asks nobody for anything.** The drawing, the colours and the code go inside, in 16 KB, so its permission to connect is empty. It is written by hand because the library that does it weighs more than the whole of it, and the [journey](testing.md#journeys) of the image opens it in a frame that does what the specification says.
+- **Events only answer when they are asked.** The other two ways, a line that stays open and a call to an address of somebody, would keep things of who listens, to tell them about two articles.
+- Whoever writes an address by hand is told how it can go on: `/es/world/s` is Santiago or San Antón.
+
+**With the tools of each protocol, and not only with ours.** Looked at on 29 December 2026:
+
+| Protocol | With what                                                                                                          | Result                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MCP      | [`@modelcontextprotocol/conformance`](https://www.npmjs.com/package/@modelcontextprotocol/conformance) 0.2         | All that can be asked of a server like this: headers, lists, cache and the 38 checks of Skills. The rest needs tools of a laboratory that nobody would find useful here |
+| MCP Apps | The host of [`ext-apps`](https://github.com/modelcontextprotocol/ext-apps) 2.2                                     | It opens, changes place, tells the model what is being looked at and opens the map                                                                                      |
+| A2A      | The client of [`@a2a-js/sdk`](https://www.npmjs.com/package/@a2a-js/sdk) 1.3 and the schema of the specification   | Both versions, at once and word by word                                                                                                                                 |
+| AG-UI    | The client of [`@ag-ui/client`](https://www.npmjs.com/package/@ag-ui/client), which checks the order of the events | Right                                                                                                                                                                   |
+| A2UI     | The processor and the schemas of [`@a2ui/web_core`](https://www.npmjs.com/package/@a2ui/web_core) 0.19             | It found that the catalogue did not say its version, and an old one was assumed. Now it does                                                                            |
+| WebMCP   | Chrome 159 and the category "Agentic browsing" of Lighthouse                                                       | 100 on every page                                                                                                                                                       |
+
+One thing does not pass, and it is on purpose: a server that is only for its own computer has to refuse who comes from another address. This one is for everybody, and it has nothing to protect.
 
 ## In the browser: WebMCP
 

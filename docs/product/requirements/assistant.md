@@ -36,13 +36,15 @@ Details in [Assistant](../../architecture/assistant.md).
 
 Details in [Other agents](../../architecture/agents.md). Borja asked for all of them. [B]
 
-| Id     | Requirement                                                                            | Accepted when                                               | Priority | From | Sketch |
-| ------ | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- | ---- | ------ |
-| AGT-01 | Every page is also Markdown, and `/llms.txt` tells them all                            | The index only links pages that exist                       | Should   | [B]  | –      |
-| AGT-02 | AG-UI: any screen can show Jen while she answers. Ours does                            | The events follow the protocol                              | Should   | [B]  | –      |
-| AGT-03 | The site is an MCP server: search, read and ask Jen                                    | It only reads, and has the same limits as a person          | Should   | [B]  | –      |
-| AGT-04 | A2A: another agent talks to Jen                                                        | Versions 1.0 and 0.3                                        | Could    | [B]  | –      |
-| AGT-05 | WebMCP: the agent of the browser uses the page in front of the visitor                 | Eleven tools, in the two shapes that browsers have          | Should   | [B]  | –      |
-| AGT-06 | Everything above can be found from the domain alone                                    | Each document follows its specification and leads somewhere | Should   | [B]  | –      |
-| AGT-07 | An agent says nothing that the website does not say                                    | Same sources, same privacy                                  | Must     | [P]  | –      |
-| AGT-08 | A page tells people how to come in with an assistant, a reader, a browser or a program | Everything on it can be copied and works                    | Should   | [B]  | –      |
+| Id     | Requirement                                                                                   | Accepted when                                                                       | Priority | From | Sketch |
+| ------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- | ---- | ------ |
+| AGT-01 | Every page is also Markdown, and `/llms.txt` tells them all                                   | The index only links pages that exist                                               | Should   | [B]  | –      |
+| AGT-02 | AG-UI: any screen can show Jen while she answers. Ours does                                   | The events follow the protocol                                                      | Should   | [B]  | –      |
+| AGT-03 | The site is an MCP server: search, read and ask Jen                                           | It only reads, and has the same limits as a person                                  | Should   | [B]  | –      |
+| AGT-04 | A2A: another agent talks to Jen                                                               | Versions 1.0 and 0.3                                                                | Could    | [B]  | –      |
+| AGT-05 | WebMCP: the agent of the browser uses the page in front of the visitor                        | Eleven tools, in the two shapes that browsers have                                  | Should   | [B]  | –      |
+| AGT-06 | Everything above can be found from the domain alone                                           | Each document follows its specification and leads somewhere                         | Should   | [B]  | –      |
+| AGT-07 | An agent says nothing that the website does not say                                           | Same sources, same privacy                                                          | Must     | [P]  | –      |
+| AGT-08 | A page tells people how to come in with an assistant, a reader, a browser or a program        | Everything on it can be copied and works                                            | Should   | [B]  | –      |
+| AGT-09 | What is newest of MCP: a card of the map in the assistant of somebody else, skills and events | It works in the host of the specification, and without it the same is said in words | Could    | [B]  | –      |
+| AGT-10 | A2A: another agent sees Jen answer word by word                                               | In both versions, with the official client                                          | Could    | [B]  | –      |

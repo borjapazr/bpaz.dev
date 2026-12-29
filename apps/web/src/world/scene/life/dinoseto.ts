@@ -37,7 +37,7 @@ function bendingBox(pose: { value: readonly [number, number, number, number] }):
     vertexHead: 'uniform vec4 pose;',
     vertexBody: `{
       float neck = smoothstep(1.35, 2.15, position.y) * smoothstep(0.0, 0.5, position.z);
-      float behind = smoothstep(-0.55, -1.9, position.z);
+      float behind = (1.0 - smoothstep(-1.9, -0.55, position.z));
       float c = cos(pose.x * neck); float s = sin(pose.x * neck);
       vec3 from = vec3(position.x, position.y, position.z - 0.35);
       transformed = vec3(from.x * c + from.z * s, position.y, 0.35 + from.z * c - from.x * s);

@@ -44,7 +44,7 @@ const bending: Extension = {
     // The neck gets longer when it goes down: it has to reach the grass
     transformed += vec3(0.0, -0.1, 0.02) * along * pose.x;
     vec3 looks = aroundX(aroundY(normal, side), bend);
-    float hangs = step(position.z, -0.545) * smoothstep(0.7, 0.25, position.y);
+    float hangs = step(position.z, -0.545) * (1.0 - smoothstep(0.25, 0.7, position.y));
     transformed.x += hangs * pose.w * 0.32;
     #ifdef USE_INSTANCING
       looks = mat3(instanceMatrix) * looks;

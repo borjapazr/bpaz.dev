@@ -26,7 +26,8 @@ Versions installed on 27 December 2026. They are exact: an update is always a vi
 | Tools                             | mise                                                    | 2026.12         | One file for every tool, with checksums. [0017](decisions/0017-mise-for-every-tool.md) | [B] |
 | Monorepo                          | pnpm, Turborepo                                         | 12.30, 2.11     | [0015](decisions/0015-exact-versions-that-wait-a-week.md)                              | [P] |
 | Types                             | TypeScript, native compiler                             | 7.1             | As strict as it gets                                                                   | [B] |
-| Lint and format                   | Oxc: oxlint with type rules, oxfmt                      | 1.98, 0.83      | The whole repository in under a second. [0013](decisions/0013-oxc-and-lefthook.md)     | [B] |
+| Lint and format                   | Oxc: oxlint with type rules, oxfmt                      | 1.98, 0.83      | The whole repository in seconds. [0013](decisions/0013-oxc-and-lefthook.md)            | [B] |
+| React, router and shaders         | The rules of React Doctor, inside oxlint                | 0.9             | [0026](decisions/0026-react-doctor-inside-the-linter.md)                               | [B] |
 | Git hooks                         | lefthook, commitlint                                    | 2.3, 21.3       | In parallel, and only over what changed                                                | [B] |
 | Tests                             | Vitest, Playwright, axe                                 | 5.1, 1.66, 4.14 | Playwright also runs the engine of Safari                                              | [P] |
 | Borders                           | dependency-cruiser                                      | 18.9            | Nobody skips the architecture without noticing                                         | [P] |
@@ -37,13 +38,13 @@ Versions installed on 27 December 2026. They are exact: an update is always a vi
 
 ## Agents of other people
 
-| For                 | Tool                                | Version     | Why                                                     | Who |
-| ------------------- | ----------------------------------- | ----------- | ------------------------------------------------------- | --- |
-| Agent to page       | AG-UI, `@ag-ui/core`                | 1.0         | Jen is seen while she writes. Only its types and events | [B] |
-| Generated interface | A2UI                                | 1.0         | Five components of ours. Its messages, not its renderer | [B] |
-| Site to assistant   | MCP, `@modelcontextprotocol/server` | 2.6         | The official package, with no session to keep           | [B] |
-| Agent to agent      | A2A                                 | 1.0 and 0.3 | One page of our own code                                | [B] |
-| Browser to page     | WebMCP, `webmcp-types`              | In trial    | Only types. Chrome has it behind a flag                 | [B] |
+| For                 | Tool                                | Version     | Why                                                                         | Who |
+| ------------------- | ----------------------------------- | ----------- | --------------------------------------------------------------------------- | --- |
+| Agent to page       | AG-UI, `@ag-ui/core`                | 1.0         | Jen is seen while she writes. Only its types and events                     | [B] |
+| Generated interface | A2UI                                | 1.0         | Five components of ours. Its messages, not its renderer                     | [B] |
+| Site to assistant   | MCP, `@modelcontextprotocol/server` | 2.6         | The official package, with no session to keep. Also Apps, Skills and Events | [B] |
+| Agent to agent      | A2A                                 | 1.0 and 0.3 | One page of our own code                                                    | [B] |
+| Browser to page     | WebMCP, `webmcp-types`              | In trial    | Only types. Chrome has it behind a flag                                     | [B] |
 
 What each one is for: [Other agents](agents.md).
 

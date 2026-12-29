@@ -33,8 +33,8 @@ const flame = new ShaderMaterial({
     float moving = round_(vec2(place.x * 1.1 + own, place.y * 1.3 - seconds * 1.1));
     place.x += (moving - 0.5) * place.y * 1.2;
     float wide = 0.62 * pow(1.0 - place.y, 0.75) * (0.75 + 0.4 * moving);
-    float fire = smoothstep(wide, wide * 0.25, abs(place.x))
-      * smoothstep(1.0, 0.35, place.y + moving * 0.35) * smoothstep(0.0, 0.06, place.y);
+    float fire = (1.0 - smoothstep(wide * 0.25, wide + 0.001, abs(place.x)))
+      * (1.0 - smoothstep(0.35, 1.0, place.y + moving * 0.35)) * smoothstep(0.0, 0.06, place.y);
     vec3 colour = mix(vec3(1.0, 0.2, 0.03), vec3(1.0, 0.82, 0.32), fire * fire);
     gl_FragColor = vec4(colour * fire * power, 1.0);
     #include <colorspace_fragment>

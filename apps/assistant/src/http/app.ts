@@ -12,8 +12,9 @@ import {
 import type { Pace } from '../limit-usage/domain/pace.ts';
 import { visitorOf } from '../limit-usage/domain/visitor.ts';
 import { answerAgent } from './a2a.ts';
-import { eventsOf, eventStream, requestIn } from './ag-ui.ts';
+import { eventsOf, requestIn } from './ag-ui.ts';
 import { discoveryDocuments } from './discovery.ts';
+import { eventStream } from './event-stream.ts';
 
 interface Dependencies {
   readonly answerQuestion: AnswerQuestion;
@@ -65,9 +66,13 @@ export function createApp({ answerQuestion, mcp, pace, model }: Dependencies) {
 
     // Other agents and the applications where they live
     .all('/api/mcp', (context) => mcp(context.req.raw))
-    .post('/api/a2a', async (context) =>
-      context.json(await answerAgent(await context.req.text(), answerQuestion, visitorIn(context))),
-    );
+    .post('/api/a2a', async (context) => {
+      const answer = await answerAgent(await context.req.text(), answerQuestion, {
+        visitor: visitorIn(context),
+        version: context.req.header('a2a-version'),
+      });
+      return Symbol.asyncIterator in answer ? eventStream(answer) : context.json(answer);
+    });
   for (const { path, type, body } of discoveryDocuments) {
     app.get(path, (context) =>
       context.body(body, 200, { 'content-type': type, 'cache-control': 'public, max-age=3600' }),

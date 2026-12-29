@@ -109,8 +109,8 @@ const material = new ShaderMaterial({
         light = lanes * smoothstep(0.0, 0.14, along) * pow(1.0 - along, 1.5) * (1.0 - abs(at.x) * 0.55) * 0.5;
       } else {
         float away = length(at);
-        light = smoothstep(0.36, 0.24, away) * 1.5 + exp(-away * away * 5.0) * 0.5;
-        light *= smoothstep(1.0, 0.7, away);
+        light = (1.0 - smoothstep(0.24, 0.36, away)) * 1.5 + exp(-away * away * 5.0) * 0.5;
+        light *= (1.0 - smoothstep(0.7, 1.0, away));
       }
       gl_FragColor = vec4(ink * light * power, 1.0);
       #include <colorspace_fragment>

@@ -129,7 +129,7 @@ export function glowMaterial(colour: Color): ShaderMaterial {
     }`,
     fragmentShader: `uniform vec3 colour; varying vec2 at; void main() {
       float far = length(at);
-      float light = smoothstep(0.16, 0.05, far) + exp(-far * 5.0) * smoothstep(1.0, 0.2, far) * 0.7;
+      float light = (1.0 - smoothstep(0.05, 0.16, far)) + exp(-far * 5.0) * (1.0 - smoothstep(0.2, 1.0, far)) * 0.7;
       gl_FragColor = vec4(colour * light, 1.0);
       #include <colorspace_fragment>
     }`,

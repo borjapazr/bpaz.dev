@@ -17,6 +17,8 @@ interface Stage {
   readonly weather: WeatherId | undefined;
 }
 
+export type ChooseSky = (choice: Partial<SkyChoice>) => void;
+
 /**
  * The sky, when something needs another one. It changes only what has to change, and afterwards the map goes back to what
  * the visitor had: the hour of Galicia, or the one that they had chosen. Returns how a visitor chooses.
@@ -24,7 +26,7 @@ interface Stage {
 export function useStagedSky(
   world: RefObject<World | null>,
   { isHere, isVisit, secret, isFestival, moment, weather }: Stage,
-): (choice: Partial<SkyChoice>) => void {
+): ChooseSky {
   /** What they had when it began. */
   const own = useRef<SkyNow['chosen'] | null>(null);
 

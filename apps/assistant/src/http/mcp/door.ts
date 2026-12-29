@@ -16,16 +16,24 @@ import {
   maximumQuestionLength,
   placeIds,
 } from '@bpaz/contracts';
-import { createMcpHandler, McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
+import {
+  completable,
+  createMcpHandler,
+  McpServer,
+  ResourceTemplate,
+} from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import {
   type AnswerQuestion,
   wholeAnswer,
-} from '../answer-question/application/answer-question.ts';
-import type { Library } from '../answer-question/application/ports.ts';
-import { visitorOf } from '../limit-usage/domain/visitor.ts';
-import { identity, origin } from './identity.ts';
+} from '../../answer-question/application/answer-question.ts';
+import type { Library } from '../../answer-question/application/ports.ts';
+import { visitorOf } from '../../limit-usage/domain/visitor.ts';
+import { identity, origin } from '../identity.ts';
+import { news } from './news.ts';
+import { offerPlaces } from './show-place.ts';
+import { skills } from './skills.ts';
 
 const published = { drafts: false };
 
@@ -71,7 +79,8 @@ export function createMcpDoor({ library, answerQuestion }: Dependencies) {
   function createServer(visitor: string): McpServer {
     const server = new McpServer(identity, {
       instructions:
-        'What Borja Paz has published: who he is, his career, his projects, his articles and the places of his miniature Galicia. Start with search. Use ask_jen for a short answer with its sources, and read for the whole text of a page. Always give the address of what you quote.',
+        'What Borja Paz has published: who he is, his career, his projects, his articles and the places of his miniature Galicia. Start with search. Use ask_jen for a short answer with its sources, read for the whole text of a page, and show_place when somebody wants to see the map. Always give the address of what you quote.',
+      extensions: [skills, news],
     });
 
     server.registerTool(
@@ -146,6 +155,8 @@ export function createMcpDoor({ library, answerQuestion }: Dependencies) {
       },
     );
 
+    offerPlaces(server);
+
     server.registerResource(
       'profile',
       'bpaz://profile',
@@ -171,6 +182,13 @@ export function createMcpDoor({ library, answerQuestion }: Dependencies) {
             })),
           ),
         }),
+        // Whoever writes the address by hand is told how it can go on
+        complete: {
+          path: (start) =>
+            locales
+              .flatMap((locale) => pages(locale).map(({ path }) => path))
+              .filter((path) => path.startsWith(start)),
+        },
       }),
       { title: 'Page', description: 'Every page as Markdown', mimeType: 'text/markdown' },
       ({ href }, { path }) => {
@@ -205,7 +223,10 @@ export function createMcpDoor({ library, answerQuestion }: Dependencies) {
         title: 'A tour of his Galicia',
         description: 'A walk through the map, stop by stop',
         argsSchema: z.object({
-          language: localeSchema.default(defaultLocale).describe('es, gl or en'),
+          language: completable(
+            localeSchema.default(defaultLocale).describe('es, gl or en'),
+            (start) => locales.filter((locale) => locale.startsWith(start ?? '')),
+          ),
         }),
       },
       ({ language }) => ({

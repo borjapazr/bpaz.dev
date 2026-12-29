@@ -38,7 +38,7 @@ e que escribiu sobre intelixencia artificial.
 
 ## O teu asistente, con MCP
 
-[MCP](https://modelcontextprotocol.io) é o enchufe co que os asistentes usan ferramentas doutros. Aquí hai tres: `search` busca en toda a web, `read` le unha páxina e `ask_jen` pregúntalle á pega.
+[MCP](https://modelcontextprotocol.io) é o enchufe co que os asistentes usan ferramentas doutros. Aquí hai catro: `search` busca en toda a web, `read` le unha páxina, `ask_jen` pregúntalle á pega e `show_place` ensina un sitio do mapa.
 
 Na maioría das aplicacións está nos axustes, no apartado de conectores. Escolles engadir un propio e pegas o enderezo:
 
@@ -67,6 +67,18 @@ Xa está. Para probalo, dille isto:
 ```text title="Para probalo"
 Pregúntalle a bpaz que é un furancho.
 ```
+
+```text title="E para velo"
+Ensíname o faro no mapa de bpaz.
+```
+
+Se o teu asistente sabe ensinar tarxetas, sairache :light[o plano de Galicia na propia conversa], cos seus puntos para ir dun sitio a outro. Se non, contaracho con palabras.
+
+:::note
+
+**Dúas cousas en probas.** O teu asistente pode pedir que o avisen cando publico un artigo, e aprender de aquí mesmo como se fala de min. Son dúas extensións de MCP acabadas de saír, [Events](https://modelcontextprotocol.io/extensions/events/overview) e [Skills](https://modelcontextprotocol.io/extensions/skills/overview), e aínda non as entenden todos.
+
+:::
 
 ## O teu navegador, con WebMCP
 
@@ -127,6 +139,8 @@ curl https://bpaz.dev/api/a2a \
     } }
   }'
 ```
+
+Con `message/stream` no canto de `message/send`, o teu axente pode vela contestar palabra a palabra.
 
 ## A túa pantalla, con AG-UI e A2UI
 

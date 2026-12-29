@@ -64,10 +64,10 @@ function createRings(count: number, foam: { value: Color }, seconds: { value: nu
         float angle = atan(at.y, at.x);
         float broken = 0.6 + 0.4 * sin(angle * 5.0 + seconds * 0.7 + own) * sin(angle * 9.0 - seconds + own);
         float wave = 1.24 + 0.05 * sin(seconds * 1.6 + own);
-        float close = smoothstep(0.2, 0.0, abs(far_ - wave)) * broken;
+        float close = (1.0 - smoothstep(0.0, 0.2, abs(far_ - wave))) * broken;
         float leaves = fract(seconds * 0.28 + own);
-        float ripple = smoothstep(0.09, 0.0, abs(far_ - 1.2 - leaves)) * (1.0 - leaves) * 0.5;
-        gl_FragColor = vec4(foam, (close * 0.7 + ripple) * smoothstep(2.2, 1.6, far_));
+        float ripple = (1.0 - smoothstep(0.0, 0.09, abs(far_ - 1.2 - leaves))) * (1.0 - leaves) * 0.5;
+        gl_FragColor = vec4(foam, (close * 0.7 + ripple) * (1.0 - smoothstep(1.6, 2.2, far_)));
         #include <colorspace_fragment>
       }`,
     }),
@@ -98,7 +98,7 @@ function createLamps(buoys: readonly Buoy[]) {
       }`,
       fragmentShader: `varying float light; void main() {
         float far_ = length(gl_PointCoord - 0.5) * 2.0;
-        float glow = pow(max(0.0, 1.0 - far_), 3.0) * 0.6 + smoothstep(0.14, 0.02, far_);
+        float glow = pow(max(0.0, 1.0 - far_), 3.0) * 0.6 + (1.0 - smoothstep(0.02, 0.14, far_));
         gl_FragColor = vec4(vec3(1.0, 0.86, 0.55) * glow * light, 1.0);
       }`,
     }),

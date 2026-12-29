@@ -100,9 +100,9 @@ const bending: Extension = {
     vec3 looks = normal;
     if (abs(part - 1.0) < 0.5) {
       bool isLeft = position.x > 0.0;
-      float own = smoothstep(${(body.hip + 0.04).toFixed(2)}, 0.3, position.y) * smoothstep(0.0, 0.014, abs(position.x));
+      float own = (1.0 - smoothstep(0.3, ${(body.hip + 0.04).toFixed(2)}, position.y)) * smoothstep(0.0, 0.014, abs(position.x));
       float hip = -(isLeft ? steps.x : steps.z) * own;
-      float knee = (isLeft ? steps.y : steps.w) * smoothstep(0.24, 0.16, position.y);
+      float knee = (isLeft ? steps.y : steps.w) * (1.0 - smoothstep(0.16, 0.24, position.y));
       vec3 kneeAt = vec3(0.0, ${body.knee.toFixed(2)}, 0.0);
       vec3 hipAt = vec3(0.0, ${body.hip.toFixed(2)}, 0.0);
       at = hipAt + turnX(kneeAt + turnX(at - kneeAt, knee) - hipAt, hip);

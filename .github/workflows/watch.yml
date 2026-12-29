@@ -78,6 +78,6 @@ jobs:
         with: { persist-credentials: false }
       - uses: $/.github/actions/setup
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm --filter @bpaz/web exec playwright test pages reading --project computer --project phone
+      - run: pnpm --filter @bpaz/web exec playwright test pages reading guest-card --project computer --project phone
         env:
           SITE: ${{ vars.SITE }}

@@ -71,6 +71,8 @@ export function surfaceWith(surfaceId: string, drawing: Drawing): Surface {
 export function catalog() {
   return {
     catalogId,
+    // Whoever does not find it here believes that it is an old one, and turns down what is drawn with it
+    protocolVersion: '1.0',
     instructions:
       'Each surface has one component, called root. Texts are written in the language of the visitor.',
     components: Object.fromEntries(

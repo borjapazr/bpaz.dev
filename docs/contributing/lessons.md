@@ -57,6 +57,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What teaches a machine about itself cannot be the worst moment of its life.** The pace of the map learned while the pieces arrived, so a good phone was taken for a hopeless one and lost the entrance. Gather first, rehearse with nobody looking, measure, and then begin.
 - **Nothing divided by nothing is silence for ever.** Where no source was near, the loudness of the rest was compared with a leader that was not there. The browser refuses such a number, and from then on no sound changed. It was seen by listening from a phone at the lighthouse, with the console open.
 - **A file name in capitals was one that nobody found.** `takeOff` was recorded, listed and refused by a pattern of lower case letters, and what was heard was the voice made on the spot. Fifty six of fifty seven looked like all of them: a check has to ask for each file as the browser does.
+- **A shader reads black where there is no picture.** And black is rarely nothing: for the shore it means that everything is coast. Whatever comes from the network needs a colour for meanwhile, and for never.
 - **A shader that is wrong does not say so in production.** Asking stops everything, so it is only done while working. A name used twice left the sky black and every test was green. A journey asks each browser about each program now, and the first time it found the lamps of the band, that were made before having a colour.
 - **A sun with an edge is a drawing.** It was a disc of two colours, and Borja saw a doll. What makes it real is what it does to the rest: it has no border, the air round it is warmer, the clouds near it light up, and it leaves a road on the sea in as many pieces as waves.
 
@@ -72,6 +73,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A thing that throws inside WebMCP arrives as "something went wrong".** Give the reason back as an answer, with what to do next.
 - **She was covering what she was showing.** An assistant that takes you to a place has to step aside when it arrives.
 - **What only fails without `https` fails on the phone of who tries it.** `crypto.randomUUID` is not there on a plain address of the network. The error was swallowed, Jen went to her notes, and to "hello" she said that she had nothing about it. Now she needs none of that, and she has manners of her own when there is no model.
+- **Try each protocol with the tools of whoever wrote it.** Our tests said that the drawings of Jen were right, because we wrote both sides. The official library turned them down: the catalogue did not say its version, and it took it for an old one.
+- **Give it to a real assistant and listen.** Every check of MCP was green, and Claude said that it had found no way to see the bridge in 3D, with its address in its hand: nobody had told it that the page and the map are the same address. What is obvious for whoever sees the screen has to be written for whoever only gets words.
+- **A guest in the page of somebody else brings everything with them.** The card of a place asks for no letters, no pictures and no permission. It opens at once, and there is nothing that the other side can forbid.
 - **The types of a draft are not what a browser has.** They said that `waitForToolsUntil` was always there. Chrome 159 has the tools and not that, and with it the whole site was blank for whoever had the newest thing on: an error in an effect takes the page with it. The tests used another Chrome, two versions ahead. _What is new is asked for as if it could fail, and it is tried in the browser that people have._
 
 ## Tools and the computer
@@ -90,6 +94,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A hole in a tool is also a hole, but it is not the site's.** The eleven alerts of GitHub came from the documentation server and the command line of Mastra, which never leave the computer. `pnpm why -r` says it in a second. `overrides` closes them until who asks for the old version stops doing it.
 - **A cancelled run is a broken main for whoever looks at the badge.** Three merges in a row, and GitHub cancelled the one in the middle, even with `cancel-in-progress` off: only one run can wait in each group. On main each commit is its own group.
 - **What goes into the repository is downloaded by its robots too.** `uses: $/…` is safer than `./…`, and it brings the whole repository in one file for each job. With the trailer inside it doubled, and one day it did not arrive in time. `export-ignore` in `.gitattributes` leaves the films out of that file, and nobody who clones notices.
+- **A tool for everybody finds what nobody was looking for.** After a hundred reviews by eye, the rules of React Doctor found in three seconds a sea of white foam and fifty fades that the language leaves undefined. Run the usual tools too, and read each finding before believing it: two out of three did not apply here.
+- **Look at what a tool sends before running it.** The one of React gives its mark on its own server. With the network cut by the system it found the same, and its rules fit in the linter that was already here.
 - **What is released has to be what was tried.** The image of a version was built again from its tag: the same code, another day, with nobody looking. It is the one of its commit now, with one more name.
 
 ## Performance
@@ -114,6 +120,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 - **Measure what the visitor gets, and not the workshop.** "It lags at the start" was true, and in the development server most of it was Three.js asking the card about each shader. The built website had something else: the height of each town, read at once while it came down. With the processor four times slower there were seven long stops, and now there are two. _Build it, slow it down, and look again before fixing anything._
 - **99 % is the longest number.** The percentage only counted what travels, and what was left was putting it in its place and drawing it once. Count everything that takes time, and when only the last step is left say it with words.
+- **What begins transparent is not painted.** A card that faded in looked instant, and for the browser its text arrived half a minute later on a slow phone. Fade what changes, never what comes with the page. And measure the pages that people share, not only the home page.
+- **A number that changes fifty times needs its own place.** The percentage of the map was state of the page, and with each step React drew all of it again, just when there was not a moment to spare.
 - **What never changes should never be asked for again.** The pieces of the map kept their name, so each visit asked for all of them just in case. Now the version of the folder goes in their address, and a second visit downloads none. The pages answer 304.
 
 ## Looks

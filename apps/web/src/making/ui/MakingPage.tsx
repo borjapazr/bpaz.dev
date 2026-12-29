@@ -9,8 +9,9 @@ import type { SpotId } from '@bpaz/contracts';
 import { Link } from '@tanstack/react-router';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { Chapters, headingsOf } from '../../shared/ui/Chapters.tsx';
+import { Chapters } from '../../shared/ui/Chapters.tsx';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
+import { headingsOf } from '../../shared/ui/headings-of.ts';
 import { ReadingPage, ReadingText } from '../../shared/ui/ReadingPage.tsx';
 import { Trailer } from '../../shared/ui/Trailer.tsx';
 

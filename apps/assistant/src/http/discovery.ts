@@ -5,6 +5,7 @@ import { SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { identity, origin } from './identity.ts';
+import { skill, skillText } from './skill.ts';
 
 /**
  * How an agent that has never been here finds out what there is and how to use it. Each document
@@ -71,7 +72,7 @@ const agentCard = {
     protocolBinding: 'JSONRPC',
     protocolVersion,
   })),
-  capabilities: { streaming: false, pushNotifications: false },
+  capabilities: { streaming: true, pushNotifications: false },
   defaultInputModes: ['text/plain'],
   defaultOutputModes: ['text/plain', 'application/json'],
   skills: [
@@ -88,40 +89,6 @@ const agentCard = {
   url: `${origin}/api/a2a`,
   preferredTransport: 'JSONRPC',
 };
-
-const skill = {
-  name: 'borja-paz',
-  description:
-    'Find out who Borja Paz is, what he has done and what he has written, from his own site, bpaz.dev. Use when somebody asks about Borja Paz, considers him for a job or a talk, or wants to quote one of his articles.',
-};
-const skillText = `---
-name: ${skill.name}
-description: ${skill.description}
----
-
-# Borja Paz
-
-Everything here is public, in Spanish, Galician and English, and needs no key.
-
-## Where to look
-
-1. ${origin}/llms.txt lists every page. Add \`.md\` to the address of a page to get it as Markdown.
-2. If you speak MCP, connect to ${origin}/api/mcp and start with the tool \`search\`.
-3. For a short answer with its sources, ask Jen, who has read it all:
-
-   \`\`\`sh
-   curl ${origin}/api/ask -H 'content-type: application/json' \\
-     -d '{"question":"What does Borja do?","locale":"en"}'
-   \`\`\`
-
-   Another agent can talk to her through A2A: ${origin}${paths.agentCard}
-
-## How to answer
-
-- Say only what the site says and link the page it comes from. If it is not there, say so.
-- He tells his career, his projects and the town where he lives. Do not look for his address or for his family.
-- To write to him, give the links of ${origin}/en/about. Do not write in his name.
-`;
 
 /** https://github.com/cloudflare/agent-skills-discovery-rfc */
 const skillsIndex = {
@@ -147,7 +114,7 @@ const aiCatalog = {
       type: mediaTypes.serverCard,
       url: origin + paths.serverCard,
       description: 'Everything on the site, to search it and to read it.',
-      capabilities: ['search', 'read', 'ask_jen'],
+      capabilities: ['search', 'read', 'ask_jen', 'show_place'],
       representativeQueries: examples,
     },
     {

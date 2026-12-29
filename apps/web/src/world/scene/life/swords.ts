@@ -58,7 +58,7 @@ export function createSword(
           // All along the blade it is as far as its nearest point
           float far = length(vec2(at.x, max(0.0, abs(at.y) - reach)));
           float light = exp(-far * 5.6) * 0.95 + exp(-far * 15.0) * 1.3;
-          gl_FragColor = vec4(tint * light * power * smoothstep(1.0, 0.7, far), 1.0);
+          gl_FragColor = vec4(tint * light * power * (1.0 - smoothstep(0.7, 1.0, far)), 1.0);
           #include <colorspace_fragment>
         }`,
     }),
@@ -97,14 +97,14 @@ export function createSpot(size: number, isFlat: boolean) {
       fragmentShader: isFlat
         ? `uniform vec3 tint; uniform float power; varying vec2 at; void main() {
             float far = length(at);
-            gl_FragColor = vec4(tint * power * exp(-far * far * 5.0) * smoothstep(1.0, 0.6, far), 1.0);
+            gl_FragColor = vec4(tint * power * exp(-far * far * 5.0) * (1.0 - smoothstep(0.6, 1.0, far)), 1.0);
             #include <colorspace_fragment>
           }`
         : `uniform vec3 tint; uniform float power; varying vec2 at; void main() {
             float far = length(at);
             float rays = pow(abs(cos(atan(at.y, at.x) * 4.0)), 18.0) * exp(-far * 3.5) * 0.8;
             float light = exp(-far * 9.0) * 1.6 + rays;
-            gl_FragColor = vec4(tint * light * power * smoothstep(1.0, 0.5, far), 1.0);
+            gl_FragColor = vec4(tint * light * power * (1.0 - smoothstep(0.5, 1.0, far)), 1.0);
             #include <colorspace_fragment>
           }`,
     }),

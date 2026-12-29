@@ -38,7 +38,7 @@ and what he has written about artificial intelligence.
 
 ## Your assistant, with MCP
 
-[MCP](https://modelcontextprotocol.io) is the plug that assistants use for the tools of somebody else. There are three here: `search` looks through the whole site, `read` reads a page and `ask_jen` asks the magpie.
+[MCP](https://modelcontextprotocol.io) is the plug that assistants use for the tools of somebody else. There are four here: `search` looks through the whole site, `read` reads a page, `ask_jen` asks the magpie and `show_place` shows a place of the map.
 
 In most applications it is in the settings, under connectors. You choose to add one of your own and paste the address:
 
@@ -67,6 +67,18 @@ That is all. To try it, say this:
 ```text title="To try it"
 Ask bpaz what a furancho is.
 ```
+
+```text title="And to see it"
+Show me the lighthouse on the map of bpaz.
+```
+
+If your assistant can show cards, you will get :light[the map of Galicia inside the conversation], with its points to go from one place to another. If it cannot, it will tell you in words.
+
+:::note
+
+**Two things on trial.** Your assistant can ask to be told when I publish an article, and learn right here how to talk about me. They are two extensions of MCP that have just come out, [Events](https://modelcontextprotocol.io/extensions/events/overview) and [Skills](https://modelcontextprotocol.io/extensions/skills/overview), and not everybody understands them yet.
+
+:::
 
 ## Your browser, with WebMCP
 
@@ -127,6 +139,8 @@ curl https://bpaz.dev/api/a2a \
     } }
   }'
 ```
+
+With `message/stream` instead of `message/send`, your agent sees her answer word by word.
 
 ## Your screen, with AG-UI and A2UI
 

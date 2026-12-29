@@ -126,6 +126,10 @@
     padding 0.42s,
     opacity 0.25s,
     visibility 0.42s;
+}
+
+/* From one place to another. What comes with the page is there from the first moment, and the browser counts it so */
+.body[data-new='true'] {
   animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 

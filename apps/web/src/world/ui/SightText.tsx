@@ -4,9 +4,8 @@ import {
   parchmentTexts,
   placeTexts,
   secretTexts,
-  siteTexts,
 } from '@bpaz/content';
-import type { Locale, PlaceId } from '@bpaz/contracts';
+import type { PlaceId } from '@bpaz/contracts';
 import { Link, useHydrated } from '@tanstack/react-router';
 import { Fragment, useState } from 'react';
 
@@ -20,21 +19,6 @@ import { PlaceStamp } from './PlaceStamp.tsx';
 import type { Sight } from './sight.ts';
 
 import styles from './SightText.module.css';
-
-export function titleOf(sight: Sight, locale: Locale): string {
-  switch (sight.kind) {
-    case 'place':
-      return placeTexts[locale][sight.id].name;
-    case 'article':
-      return sight.article.title;
-    case 'buoys':
-      return siteTexts[locale].writing.title;
-    case 'festival':
-      return festivalTexts[locale][sight.id].name;
-    case 'secret':
-      return secretTexts[locale][sight.id].name;
-  }
-}
 
 /** What the cornfield is doing. The page was written another day, so it is said when it wakes up. */
 function FieldToday() {

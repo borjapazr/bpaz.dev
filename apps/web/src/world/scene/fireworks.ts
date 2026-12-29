@@ -100,7 +100,7 @@ export function createFireworks({ view, onBurst }: Options): Fireworks {
       void main() {
         float far = length(gl_PointCoord - 0.5) * 2.0;
         if (far > 1.0) discard;
-        vec3 core = mix(tint, vec3(1.0), smoothstep(0.4, 0.0, far) * 0.55 * left * left);
+        vec3 core = mix(tint, vec3(1.0), (1.0 - smoothstep(0.0, 0.4, far)) * 0.55 * left * left);
         float power = pow(left, 0.8) * (1.0 - far) * 0.62;
         gl_FragColor = vec4(mix(core, vec3(0.9), day * 0.4) * power, 1.0);
         #include <colorspace_fragment>

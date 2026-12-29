@@ -1,11 +1,14 @@
 import { secretTexts } from '@bpaz/content';
 import { type SecretId, secretIds } from '@bpaz/contracts';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { remarks } from '../../shared/stage/remarks.ts';
 import { secretsMemory } from './memories.ts';
 import { useMemory } from './memory.ts';
+
+/** How long somebody has to be looking at a secret for it to be theirs, in milliseconds. */
+const timeToSee = 5000;
 
 /** The secrets that this visitor knows, and what happens when they find one: Jen has something to say. */
 export function useSecrets() {
@@ -24,4 +27,18 @@ export function useSecrets() {
     [locale, secrets],
   );
   return { found, tell };
+}
+
+/**
+ * Who is taken there from the parchment and stays to look has found it too. It is written down when they go: if they
+ * press it before, Jen has something to say.
+ */
+export function useLookingAt(secret: SecretId | null): void {
+  useEffect(() => {
+    if (!secret) return;
+    const since = performance.now();
+    return () => {
+      if (performance.now() - since > timeToSee) secretsMemory.add(secret);
+    };
+  }, [secret]);
 }

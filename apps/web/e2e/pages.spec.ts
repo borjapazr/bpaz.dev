@@ -67,6 +67,19 @@ test('a page is complete without JavaScript (WEB-14)', async ({ browser }) => {
   await context.close();
 });
 
+test('the text of a place is there from the first moment, and fades from one to another (PRF-10)', async ({
+  page,
+}) => {
+  await page.goto('/es/world/plexus');
+  const text = page.locator('[data-part="text"]');
+  await expect(text).toContainText('Plexus Tech, de 2016 a 2026');
+  // What begins transparent is not painted for the browser, and on a slow phone it took half a minute
+  await expect(text).toHaveCSS('animation-name', 'none');
+  await page.getByRole('link', { name: 'Santiago', exact: true }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santiago');
+  await expect(text).not.toHaveCSS('animation-name', 'none');
+});
+
 test('every page says where it is in the other languages', async ({ page }) => {
   await page.goto('/gl/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'gl');
