@@ -73,7 +73,7 @@ export function createHalo(ground: HeightMap): Halo {
         gl_Position.z -= 0.0012 * gl_Position.w;
       }`,
       fragmentShader: `uniform float drawn; uniform float power; varying vec2 at; void main() {
-        float ink = smoothstep(1.0, 0.35, abs(at.y)) * smoothstep(drawn, drawn - 0.02, at.x);
+        float ink = (1.0 - smoothstep(0.35, 1.0, abs(at.y))) * (1.0 - smoothstep(drawn - 0.02, drawn, at.x));
         gl_FragColor = vec4(1.0, 0.95, 0.8, ink * power);
         #include <colorspace_fragment>
       }`,
@@ -94,7 +94,7 @@ export function createHalo(ground: HeightMap): Halo {
       }`,
       fragmentShader: `uniform float drawn; uniform float power; varying vec2 at; void main() {
         float up = 1.0 - (at.y * 0.5 + 0.5);
-        gl_FragColor = vec4(vec3(1.0, 0.84, 0.52) * up * up * 0.3 * power * smoothstep(drawn, drawn - 0.1, at.x), 1.0);
+        gl_FragColor = vec4(vec3(1.0, 0.84, 0.52) * up * up * 0.3 * power * (1.0 - smoothstep(drawn - 0.1, drawn, at.x)), 1.0);
       }`,
     }),
   );

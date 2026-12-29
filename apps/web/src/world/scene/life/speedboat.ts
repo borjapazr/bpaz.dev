@@ -87,7 +87,7 @@ function createSpray(foam: { value: Color }) {
           gl_Position = projectionMatrix * seen;
         }`,
       fragmentShader: `uniform vec3 foam; varying vec2 inside; varying float life; void main() {
-          gl_FragColor = vec4(foam, life * smoothstep(1.0, 0.15, length(inside)));
+          gl_FragColor = vec4(foam, life * (1.0 - smoothstep(0.15, 1.0, length(inside))));
           #include <colorspace_fragment>
         }`,
     }),
@@ -134,8 +134,8 @@ function createTrail(foam: { value: Color }) {
           float age = at.y; float side = abs(at.x);
           float broken = spray(vec2(at.x * 4.0, at.z * 1.7)) * 0.6 + spray(vec2(at.x * 11.0, at.z * 5.0)) * 0.4;
           // The two waves that open, and what the engines have beaten between them
-          float edges = smoothstep(0.34, 0.0, abs(side - 0.7 + broken * 0.12)) * smoothstep(0.3, 0.62, broken + 0.2);
-          float middle = smoothstep(0.85, 0.1, side) * smoothstep(0.22 + age * 0.55, 0.62 + age * 0.4, broken + 0.12);
+          float edges = (1.0 - smoothstep(0.0, 0.34, abs(side - 0.7 + broken * 0.12))) * smoothstep(0.3, 0.62, broken + 0.2);
+          float middle = (1.0 - smoothstep(0.1, 0.85, side)) * smoothstep(0.22 + age * 0.55, 0.62 + age * 0.4, broken + 0.12);
           gl_FragColor = vec4(foam, min(1.0, edges * 0.6 + middle * 0.95) * pow(1.0 - age, 1.3) * 0.92);
           #include <colorspace_fragment>
         }`,

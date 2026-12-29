@@ -79,12 +79,12 @@ export function createSky(isBuilding: boolean): Sky {
       vec2 spot = fract(sheet) - 0.5 - (vec2(random(cell + 3.1), random(cell + 7.7)) - 0.5) * 0.7;
       float size = mix(0.035, 0.085, pow(random(cell + 1.3), 5.0));
       float twinkle = 0.72 + 0.28 * sin(seconds * (1.0 + chance * 2.0) + chance * 60.0);
-      return vec3(0.82, 0.89, 1.0) * smoothstep(size, 0.0, length(spot)) * twinkle;
+      return vec3(0.82, 0.89, 1.0) * (1.0 - smoothstep(0.0, size, length(spot))) * twinkle;
     }
 
     // How much of a sea there is here: a stain with an uneven shore
     float sea_(vec2 p, vec2 middle, float size, float shore) {
-      return smoothstep(1.18, 0.72, length(p - middle) / size + shore);
+      return (1.0 - smoothstep(0.72, 1.18, length(p - middle) / size + shore));
     }
 
     // Craters of one size, scattered: how the ground leans in xy, and how pale their dust is in z
@@ -101,9 +101,9 @@ export function createSky(isBuilding: boolean): Sky {
         float far = length(from) / size;
         if (far > 1.7) continue;
         // Down inside, and a rim that goes up at its edge
-        float slope = smoothstep(0.35, 0.9, far) * smoothstep(1.02, 0.94, far) - 0.55 * smoothstep(0.96, 1.08, far) * smoothstep(1.5, 1.08, far);
+        float slope = smoothstep(0.35, 0.9, far) * (1.0 - smoothstep(0.94, 1.02, far)) - 0.55 * smoothstep(0.96, 1.08, far) * (1.0 - smoothstep(1.08, 1.5, far));
         all.xy -= normalize(from + 0.0001) * slope;
-        all.z += (smoothstep(1.7, 0.9, far) * 0.5 - smoothstep(0.9, 0.5, far) * 0.42) * luck / chance;
+        all.z += ((1.0 - smoothstep(0.9, 1.7, far)) * 0.5 - (1.0 - smoothstep(0.5, 0.9, far)) * 0.42) * luck / chance;
       }
       return all;
     }
@@ -142,7 +142,7 @@ export function createSky(isBuilding: boolean): Sky {
       // Tycho, Copernicus and Kepler, with the dust that they threw
       vec2 tycho = q - vec2(-0.13, -0.68);
       float turn = atan(tycho.y, tycho.x);
-      float ray = pow(0.5 + 0.5 * sin(turn * 9.0 + sin(turn * 4.0) * 2.2), 5.0) * smoothstep(1.35, 0.05, length(tycho));
+      float ray = pow(0.5 + 0.5 * sin(turn * 9.0 + sin(turn * 4.0) * 2.2), 5.0) * (1.0 - smoothstep(0.05, 1.35, length(tycho)));
       float dust = ray * 0.2 + exp(-length(tycho) * 14.0) * 0.4;
       dust += exp(-length(q - vec2(-0.33, 0.17)) * 13.0) * 0.42 + exp(-length(q - vec2(-0.6, 0.14)) * 17.0) * 0.32;
       float grey = mix(0.93, 0.5, clamp(seas, 0.0, 1.0)) * (0.9 + 0.16 * clouds(q * 9.0, 0.0)) + rims.z + dust * 0.5;
@@ -152,7 +152,7 @@ export function createSky(isBuilding: boolean): Sky {
       grey *= clamp(1.0 + (dot(leaning, normalize(moonLight)) - dot(bulge, normalize(moonLight))) * 0.95, 0.35, 1.3);
       grey *= 0.86 + 0.14 * bulge.z;
       vec3 colour = vec3(1.0, 0.965, 0.88) * grey * day + vec3(0.09, 0.12, 0.19) * (1.0 - day);
-      return vec4(colour, smoothstep(1.0, 0.94, away));
+      return vec4(colour, (1.0 - smoothstep(0.94, 1.0, away)));
     }
 
     // How much light there is towards the sun. It has no edge: a middle that dazzles, and air that is lit less and
@@ -162,7 +162,7 @@ export function createSky(isBuilding: boolean): Sky {
       vec3 near = mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.6, 0.24), evening);
       vec3 far = mix(vec3(1.0, 0.84, 0.58), vec3(1.0, 0.36, 0.12), evening);
       float size = mix(0.0095, 0.0165, evening);
-      float body = smoothstep(size * mix(1.7, 1.12, evening), size * mix(0.35, 0.82, evening), away);
+      float body = (1.0 - smoothstep(size * mix(0.35, 0.82, evening), size * mix(1.7, 1.12, evening), away));
       vec3 light = near * (exp(-away / 0.011) * mix(0.75, 0.3, evening) + exp(-away / 0.036) * mix(0.42, 0.3, evening));
       light += far * (exp(-away / 0.11) * 0.2 + exp(-away / 0.34) * mix(0.05, 0.13, evening));
       return light + mix(vec3(1.0, 0.985, 0.93), vec3(1.0, 0.74, 0.36), evening) * body;
@@ -219,7 +219,7 @@ export function createSky(isBuilding: boolean): Sky {
         vec3 body = mix(mix(cloudShade, low, 0.4), cloudLight, smoothstep(0.12, 0.85, lit));
         // What is between the sun and whoever looks is lit from behind, and most of all at its edges
         body = brighten(body * mix(vec3(1.0), vec3(1.02, 0.94, 0.78), warmth * 0.5), shine * mix(0.95, 0.4, shown));
-        colour = mix(colour, mix(body, haze, smoothstep(0.02, 0.0, height) * 0.6 + rain * 0.4), shown * mix(0.94, 0.7, rain));
+        colour = mix(colour, mix(body, haze, (1.0 - smoothstep(0.0, 0.02, height)) * 0.6 + rain * 0.4), shown * mix(0.94, 0.7, rain));
       }
 
       float near = max(dot(to, sun), 0.0);

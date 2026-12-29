@@ -113,7 +113,7 @@ function createCharge() {
         float far = length(at);
         float ring = exp(-pow(abs((far - 0.42 * power) * 7.0), 2.0)) * 0.55;
         float light = exp(-far * 5.5) * 0.9;
-        gl_FragColor = vec4(tint * (ring + light) * power * smoothstep(1.0, 0.6, far), 1.0);
+        gl_FragColor = vec4(tint * (ring + light) * power * (1.0 - smoothstep(0.6, 1.0, far)), 1.0);
         #include <colorspace_fragment>
       }`,
     }),

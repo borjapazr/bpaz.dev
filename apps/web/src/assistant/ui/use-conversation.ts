@@ -65,7 +65,8 @@ export function useConversation(onAction: (action: Action, said: string | null) 
   const [mood, setMood] = useState<Mood>('calm');
   const [isAnswering, setAnswering] = useState(false);
   const last = useRef(0);
-  const leaving = useRef(new AbortController());
+  const [firstTalk] = useState(() => new AbortController());
+  const leaving = useRef(firstTalk);
 
   function say(message: Omit<Message, 'id'>): number {
     last.current++;

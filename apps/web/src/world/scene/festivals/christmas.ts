@@ -68,7 +68,7 @@ const bulbMaterial = new ShaderMaterial({
   varying vec3 colour; varying float bulb; varying float shine; varying float faint; void main() {
     float far_ = length(gl_PointCoord - 0.5) * 2.0;
     float size = bulb * mix(1.0, 0.7, night);
-    float glass = smoothstep(size, size * 0.6, far_);
+    float glass = (1.0 - smoothstep(size * 0.6, size, far_));
     float glow = pow(max(0.0, 1.0 - far_), 2.4);
     vec3 lit = colour * mix(0.8, 0.3 + shine * 0.9, night) * glass;
     gl_FragColor = vec4(max(lit, colour * colour * glow * shine * 0.6) * faint, glass * faint);

@@ -26,7 +26,7 @@ function createTrail() {
       vertexShader: `varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `uniform float seen; varying vec2 at; void main() {
         float two = exp(-pow(abs((abs(at.x - 0.5) - 0.2) * 9.0), 2.0));
-        float fades = pow(1.0 - at.y, 0.6) * smoothstep(1.0, 0.8, at.y);
+        float fades = pow(1.0 - at.y, 0.6) * (1.0 - smoothstep(0.8, 1.0, at.y));
         gl_FragColor = vec4(vec3(1.0), two * (1.0 - fades) * smoothstep(0.0, 0.5, at.y) * 0.5 * seen);
       }`,
     }),

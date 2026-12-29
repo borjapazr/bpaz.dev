@@ -1,29 +1,19 @@
-import { RepeatWrapping, SRGBColorSpace, TextureLoader } from 'three';
+import { RepeatWrapping, SRGBColorSpace } from 'three';
 
+import { arrivingPicture } from './arriving-picture.ts';
 import type { Extension } from './extend-material.ts';
-import { worldFile } from './world-file.ts';
 
 /** Metres of the model that the picture covers before it repeats. */
 const size = 5.5;
 
-const loading = Promise.withResolvers<void>();
-/** Without its picture a rock is black. If it never comes, black is better than nothing. */
-export const graniteIsHere = loading.promise;
-
-const picture = new TextureLoader().load(
-  worldFile('rock.avif'),
-  () => {
-    loading.resolve();
-  },
-  undefined,
-  () => {
-    loading.resolve();
-  },
-);
-picture.colorSpace = SRGBColorSpace;
-picture.wrapS = RepeatWrapping;
-picture.wrapT = RepeatWrapping;
-picture.anisotropy = 8;
+/** Without it each stone has its own colour, and no grain. */
+const rock = arrivingPicture('rock.avif', 128, (picture) => {
+  picture.colorSpace = SRGBColorSpace;
+  picture.wrapS = RepeatWrapping;
+  picture.wrapT = RepeatWrapping;
+  picture.anisotropy = 8;
+});
+export const graniteIsHere = rock.settled;
 
 /**
  * Granite seen from three sides at once, so it never stretches. Grey is neutral in the picture:
@@ -31,7 +21,7 @@ picture.anisotropy = 8;
  */
 export const granite = (name: string, paint: string): Extension => ({
   name,
-  uniforms: { rock: { value: picture } },
+  uniforms: { rock: rock.uniform },
   shared: 'varying vec3 rockPlace; varying vec3 rockFace;',
   vertexBody: `{
     mat4 toWorld = modelMatrix;
@@ -59,5 +49,5 @@ export const stonePiece = granite('stone piece', 'diffuseColor.rgb *= stone;');
 export const stoneWalls = granite(
   'stone walls',
   `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.30, 0.26) * stone,
-    smoothstep(0.66, 0.46, rockFace.y));`,
+    (1.0 - smoothstep(0.46, 0.66, rockFace.y)));`,
 );

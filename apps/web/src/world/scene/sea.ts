@@ -5,23 +5,23 @@ import {
   Mesh,
   PlaneGeometry,
   ShaderMaterial,
-  TextureLoader,
   UniformsLib,
   UniformsUtils,
   Vector3,
 } from 'three';
 
+import { arrivingPicture } from './arriving-picture.ts';
 import type { Mood } from './moods.ts';
 import { reveal, spreadingColour } from './reveal.ts';
 import { createRiverWater } from './rivers.ts';
 import { createWaves } from './waves.ts';
-import { worldFile } from './world-file.ts';
 
-/** How far each spot of the sea is from land: 0 at the shore and 1 from six metres on. */
-const shore = new TextureLoader().load(worldFile('shore.avif'));
-// Smaller copies of it would mix land and sea on the edge of the map
-shore.generateMipmaps = false;
-shore.minFilter = LinearFilter;
+/** How far each spot of the sea is from land: 0 at the shore and 1 from six metres on. Until it is known, it is open sea. */
+const shore = arrivingPicture('shore.avif', 255, (picture) => {
+  // Smaller copies of it would mix land and sea on the edge of the map
+  picture.generateMipmaps = false;
+  picture.minFilter = LinearFilter;
+});
 
 /** Flat water with waves drawn in the light. Moving real geometry would cost much more. */
 export function createSea(isBuilding: boolean): {
@@ -46,7 +46,7 @@ export function createSea(isBuilding: boolean): {
     },
   ]);
   // Added afterwards: `merge` makes copies, and a picture that is still travelling cannot be copied
-  uniforms['shore'] = { value: shore };
+  uniforms['shore'] = shore.uniform;
   uniforms['waves'] = { value: createWaves() };
   Object.assign(uniforms, reveal.uniforms);
   const { west, east, north, south } = shoreArea;
@@ -101,7 +101,7 @@ export function createSea(isBuilding: boolean): {
         float road = exp(-pow(abs(aside / wide), 2.0)) * exp(-down * mix(5.5, 3.6, evening));
         // Each wave gives back its own bit. Far away they are too many to be told apart
         float bits = 0.5 + 0.5 * leaning.x + 0.45 * leaning.y;
-        float broken = mix(smoothstep(0.5, 0.95, bits), 0.42 + 0.3 * bits, smoothstep(0.16, 0.03, down));
+        float broken = mix(smoothstep(0.5, 0.95, bits), 0.42 + 0.3 * bits, (1.0 - smoothstep(0.03, 0.16, down)));
         colour += mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.56, 0.25), evening) * road * broken * sunShown * mix(0.5, 0.75, evening);
       }
       vec2 onMap = vec2((place.x - WEST) / (EAST - WEST), (SOUTH - place.z) / (SOUTH - NORTH));

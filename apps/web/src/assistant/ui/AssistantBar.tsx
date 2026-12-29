@@ -1,6 +1,6 @@
 import type { Action } from '@bpaz/contracts';
 import { Link, useRouter } from '@tanstack/react-router';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { again } from '../../shared/stage/again.ts';
@@ -72,12 +72,14 @@ export function AssistantBar() {
   }, [open, isWorld]);
 
   // From one side to the other the screen is for the change, and her window would be in front of it
+  const closeForTheChange = useEffectEvent(close);
   useEffect(
     () =>
       router.subscribe('onBeforeNavigate', ({ fromLocation, toLocation }) => {
-        if (fromLocation && isWorldAddress(fromLocation) !== isWorldAddress(toLocation)) close();
+        if (!fromLocation || isWorldAddress(fromLocation) === isWorldAddress(toLocation)) return;
+        closeForTheChange();
       }),
-    [router, close],
+    [router],
   );
 
   useEffect(() => {

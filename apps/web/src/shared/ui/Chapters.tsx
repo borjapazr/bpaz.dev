@@ -34,10 +34,3 @@ export function Chapters<Id extends string>({
     </section>
   ));
 }
-
-/** What the list next to the page says of them. */
-export const headingsOf = <Id extends string>({
-  ids,
-  sections,
-}: Pick<ChaptersProps<Id>, 'ids' | 'sections'>) =>
-  ids.map((id) => ({ id, text: sections[id].title }));

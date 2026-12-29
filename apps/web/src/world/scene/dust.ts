@@ -52,7 +52,7 @@ export function createDust(): Dust {
       fragmentShader: `uniform vec3 tint; varying float left;
       void main() {
         float far = length(gl_PointCoord - 0.5) * 2.0;
-        gl_FragColor = vec4(tint, smoothstep(1.0, 0.0, far) * left * sqrt(left) * 0.62);
+        gl_FragColor = vec4(tint, (1.0 - smoothstep(0.0, 1.0, far)) * left * sqrt(left) * 0.62);
         #include <colorspace_fragment>
       }`,
     }),

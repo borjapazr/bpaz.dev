@@ -32,7 +32,7 @@ export const houses: Extension = {
       vec3 face = normalize(houseFace);
       float up = face.y;
       float isClay = smoothstep(1.9, 2.5, own.r / max(own.g, 0.01)) * smoothstep(0.12, 0.2, own.r)
-        * step(own.b, own.g * 1.25) * smoothstep(0.3, 0.45, up) * smoothstep(0.985, 0.95, up);
+        * step(own.b, own.g * 1.25) * smoothstep(0.3, 0.45, up) * (1.0 - smoothstep(0.95, 0.985, up));
       if (isClay > 0.0) {
         // Along the eaves and down the slope
         vec2 along = normalize(vec2(-face.z, face.x) + 1e-5);

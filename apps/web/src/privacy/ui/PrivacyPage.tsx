@@ -1,7 +1,8 @@
 import { privacyIds, privacyTexts } from '@bpaz/content';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { Chapters, headingsOf } from '../../shared/ui/Chapters.tsx';
+import { Chapters } from '../../shared/ui/Chapters.tsx';
+import { headingsOf } from '../../shared/ui/headings-of.ts';
 import { ReadingPage, ReadingText } from '../../shared/ui/ReadingPage.tsx';
 
 /** What happens with the data of whoever comes in. */

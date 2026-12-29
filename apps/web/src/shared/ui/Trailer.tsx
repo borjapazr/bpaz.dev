@@ -11,11 +11,13 @@ const film = {
     light: '/trailer/trailer.av1.mp4',
     codecs: 'av01.0.08M.10',
     plain: '/trailer/trailer.mp4',
+    poster: '/trailer/poster.avif',
   },
   tall: {
     light: '/trailer/trailer-tall.av1.mp4',
     codecs: 'av01.0.05M.10',
     plain: '/trailer/trailer-tall.mp4',
+    poster: '/trailer/poster-tall.avif',
   },
 } as const;
 
@@ -48,10 +50,10 @@ export function Trailer({
           <picture>
             <source
               media="(width <= 760px) and (orientation: portrait)"
-              srcSet="/trailer/poster-tall.avif"
+              srcSet={film.tall.poster}
             />
             <img
-              src="/trailer/poster.avif"
+              src={film.wide.poster}
               alt=""
               width={1920}
               height={1080}
@@ -69,10 +71,14 @@ export function Trailer({
           </span>
         </a>
       ) : (
+        // It plays because somebody has just pressed the button, and with its music: that is what they have asked for
+        // oxlint-disable-next-line react-doctor/no-autoplay-without-muted
         <video
           controls
           autoPlay
           playsInline
+          // The same picture that was there, so nobody sees black while the film arrives
+          poster={film[playing].poster}
           ref={(video) => {
             video?.focus({ preventScroll: true });
             video?.scrollIntoView({ block: 'center' });

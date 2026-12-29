@@ -28,6 +28,7 @@ const oneOf = ({ files }: Recording) => files[Math.floor(Math.random() * files.l
 async function readList(): Promise<List> {
   try {
     const response = await fetch(`${shelf}/list.json`);
+    if (!response.ok) return {};
     const list: unknown = await response.json();
     if (typeof list !== 'object' || list === null) return {};
     return Object.fromEntries(Object.entries(list).filter(([, value]) => isRecording(value)));
