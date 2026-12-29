@@ -52,25 +52,26 @@ You arrive at a normal website: quick, easy to read, in Spanish, Galician and En
 
 Press one button and you are inside. **The land is who I am**: the village I come from, the university, the companies. **The sea is what I write.** The lighthouse joins both, and on its railing lives **Jen**, a magpie. She finds things, says where she took them from, takes you there, and admits it when she does not know.
 
-|     |                                                                                                                                                                                                                                                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                                                                                                                                          |
-| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look. A phone gathers them behind the drawing, never for more than ten seconds, and rests when nobody moves.                                                                                 |
-| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                                                                                                                                               |
-| 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.                                                                                                                           |
-| 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody.                                                                                                                   |
-| 🧭  | **Somebody shows you around.** Seventeen stops round the map, in four minutes: it begins at noon, the evening falls on the way and it has an end.                                                                                                                                                                   |
-| 🤫  | **The map keeps secrets.** There are more than twenty, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                                                                                                                                  |
-| 🔊  | **Each place sounds like itself**: the sea, the gulls, a bagpipe, somebody who welds. It begins with your first press, it is turned off with one button, and it remembers.                                                                                                                                          |
-| 🔎  | **It says what it is.** Every page is written beforehand in three languages that know about each other, with its own title, its picture to share and its data for search engines.                                                                                                                                   |
-| 🤝  | **Other agents are welcome.** MCP, A2A and AG-UI, every page in Markdown, and **WebMCP**: the agent of your browser can search, open an article or move the map with the same actions as the buttons. There is a catalogue that leads to all of it. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp` |
-| 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                                                                                                                                          |
+|     |                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                                                                                                                                                                                                                                                                             |
+| 🧩  | **The world arrives by layers.** With 1.5 MB you can already move around the map, and the towns keep landing while you look. A phone gathers them behind the drawing, never for more than ten seconds, and rests when nobody moves.                                                                                                                                                                                                                    |
+| 🖥️  | **The same on any screen.** A small phone, one lying down with its notch, a laptop or a 4K: the page keeps its proportions and stays together. The picture under the light has the detail that each screen can show, and a phone never pays for it. There is a [design system](docs/design/system.md), and a test that watches it.                                                                                                                     |
+| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                                                                                                                                                                                                                                                                                  |
+| 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.                                                                                                                                                                                                                                                              |
+| 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody.                                                                                                                                                                                                                                                      |
+| 🧭  | **Somebody shows you around.** Seventeen stops round the map, in four minutes: it begins at noon, the evening falls on the way and it has an end.                                                                                                                                                                                                                                                                                                      |
+| 🤫  | **The map keeps secrets.** There are twenty-four, each one with its own notes, and nobody on the map will tell you. For who gives up, a parchment does. And each place leaves its stamp, as on the Camino.                                                                                                                                                                                                                                             |
+| 🔊  | **Each place sounds like itself**: the sea, the gulls, a bagpipe, somebody who welds. It begins with your first press, it is turned off with one button, and it remembers.                                                                                                                                                                                                                                                                             |
+| 🔎  | **It says what it is.** Every page is written beforehand in three languages that know about each other, with its own title, its picture to share and its data for search engines.                                                                                                                                                                                                                                                                      |
+| 🤝  | **Other agents are welcome.** MCP, A2A and AG-UI, every page in Markdown, and **WebMCP**: the agent of your browser can search, open an article or move the map with the same actions as the buttons. There is a catalogue that leads to all of it, [a page](https://bpaz.dev/en/connect) that tells how to come in, and a limit for each visitor so that there is room for everybody. `claude mcp add --transport http bpaz https://bpaz.dev/api/mcp` |
+| 🪶  | **It works without almost everything**: without JavaScript to read, without WebGL, without the server of Jen and without a language model.                                                                                                                                                                                                                                                                                                             |
 
 ## 👀 Have a look
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img alt="The home page: a blue drawing on white paper. A cone of yellow light leaves the lighthouse, and where it falls the drawing is a coloured town" src="docs/media/home.jpg"><br/><sub><b>The home page.</b> The light follows you, and what it touches is real</sub></td>
+    <td width="50%" valign="top"><img alt="The home page: a blue drawing on white paper. A cone of yellow light leaves the lighthouse, and where it falls the drawing is a coloured campus with its name on it: Inditex" src="docs/media/home.jpg"><br/><sub><b>The home page.</b> The light follows you, and what it touches is real</sub></td>
     <td width="50%" valign="top"><img alt="His career on a sheet of paper. While Plexus is read, the light of the drawing is on its building" src="docs/media/reading.jpg"><br/><sub><b>Reading.</b> The light goes to the place that each paragraph talks about</sub></td>
   </tr>
   <tr>
@@ -82,7 +83,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
     <td width="50%" valign="top"><img alt="Under a roof of sheets, somebody in a leather apron welds a magpie made of iron. The arc lights the whole shed" src="docs/media/forge.jpg"><br/><sub><b>Welding is integration.</b> And it is heard when it is seen</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img alt="Seven cows, brown and black and white, graze in a meadow with stone walls. The oaks behind are orange" src="docs/media/cows.jpg"><br/><sub><b>November.</b> The oaks turn, and the cows look at who comes</sub></td>
+    <td width="50%" valign="top"><img alt="A black and white cow lifts its head from the grass and looks at whoever comes. Behind there are more cows, a stone wall and orange oaks" src="docs/media/cows.jpg"><br/><sub><b>November.</b> The oaks turn, and the cows look at who comes</sub></td>
     <td width="50%" valign="top"><img alt="The tail of a whale, open like a fan, comes out of the sea at sunset. A fishing boat goes by, and Vigo is behind" src="docs/media/whale.jpg"><br/><sub><b>The sea is the blog.</b> A buoy for each article, and more than buoys</sub></td>
   </tr>
   <tr>
@@ -107,7 +108,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
 <table>
   <tr>
     <td><img alt="The home page on a phone, with a bar of five buttons" src="docs/media/phone-home.jpg" width="230"></td>
-    <td><img alt="A conversation with Jen on a phone: a question, and the source that answers it" src="docs/media/phone-jen.jpg" width="230"></td>
+    <td><img alt="A conversation with Jen on a phone: a question, her answer, the places it is about and where it comes from" src="docs/media/phone-jen.jpg" width="230"></td>
     <td><img alt="Christmas in Vigo on a phone, with its card" src="docs/media/phone-world.jpg" width="230"></td>
   </tr>
 </table>
@@ -129,12 +130,12 @@ mise trust && mise run setup
 mise exec -- pnpm dev     # website on :3000, assistant on :3001
 ```
 
-| Command         | Does                                                                |
-| --------------- | ------------------------------------------------------------------- |
-| `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds |
-| `pnpm test:e2e` | Journeys in seven browsers and devices, also with a bad network     |
-| `pnpm build`    | Every page, the feeds and the server                                |
-| `pnpm release`  | A new version, with its number, its news and its image              |
+| Command         | Does                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds                         |
+| `pnpm test:e2e` | Journeys in seven browsers and devices, also with a bad network. CI does it in four minutes |
+| `pnpm build`    | Every page, the feeds and the server                                                        |
+| `pnpm release`  | A new version, with its number, its news and its image                                      |
 
 `pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 
@@ -155,7 +156,7 @@ flowchart LR
 A monorepo that says what it is about before what it is made with:
 
 ```
-apps/web/src/        home · writing · about · making · blueprint · world · assistant · agents · terminal
+apps/web/src/        home · writing · about · making · connect · privacy · blueprint · world · assistant · agents · terminal
 apps/assistant/src/   answer-question · limit-usage         (domain · application · adapters)
 packages/            contracts · content · map-data
 tools/               world · film · pictures · agents · guard
@@ -188,20 +189,20 @@ docker run --publish 3000:3000 ghcr.io/borjapazr/bpaz.dev
 
 - The domain proxied, SSL in **Full (strict)** and the times of the cache as the site says them (_Respect Existing Headers_).
 - **Web Analytics** on, with the visits from Europe. No cookies, and Cloudflare writes it in the pages by itself.
-- No rule that caches everything, nothing for `/api/*`, and Rocket Loader off. The words of Jen go through one by one, with nothing to turn on.
+- One rule of rate for `/api/`, to stop a flood before it gets to the server, none that caches everything, and Rocket Loader off. The words of Jen go through one by one, with nothing to turn on.
 
 Step by step, and why: [Deployment](docs/contributing/deployment.md).
 
 ## 📚 Documentation
 
-|                                                                                                       |                                                                      |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 🎯 [Vision](docs/product/vision.md) and [requirements](docs/product/requirements/README.md)           | What it is, who it is for and what it must do                        |
-| 🎨 [Design](docs/README.md#-design--how-it-looks-moves-and-speaks)                                    | Experience, map, voice, Blender and trailer                          |
-| 🏛️ [Architecture](docs/architecture/README.md) and [decisions](docs/architecture/decisions/README.md) | How it is built and why                                              |
-| 🛠️ [Contributing](docs/contributing/getting-started.md)                                               | Start, deploy and the [lessons](docs/contributing/lessons.md) learnt |
-| 📖 [How it was made](docs/story/how-it-was-made.md)                                                   | From a lighthouse to a country in nineteen sketches                  |
-| 🤖 [AGENTS.md](AGENTS.md)                                                                             | The way in for coding agents: rules, skills and tools                |
+|                                                                                                                               |                                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 🎯 [Vision](docs/product/vision.md) and [requirements](docs/product/requirements/README.md)                                   | What it is, who it is for and what it must do                                   |
+| 🎨 [Design system](docs/design/system.md) and [the rest of the design](docs/README.md#-design--how-it-looks-moves-and-speaks) | Letters, spaces, lines and screens. Experience, map, voice, Blender and trailer |
+| 🏛️ [Architecture](docs/architecture/README.md) and [decisions](docs/architecture/decisions/README.md)                         | How it is built and why                                                         |
+| 🛠️ [Contributing](docs/contributing/getting-started.md)                                                                       | Start, deploy and the [lessons](docs/contributing/lessons.md) learnt            |
+| 📖 [How it was made](docs/story/how-it-was-made.md)                                                                           | From a lighthouse to a country in nineteen sketches                             |
+| 🤖 [AGENTS.md](AGENTS.md)                                                                                                     | The way in for coding agents: rules, skills and tools                           |
 
 ## 🧭 Where it is going
 
@@ -221,6 +222,8 @@ Step by step, and why: [Deployment](docs/contributing/deployment.md).
 - [x] What search engines and the agents of a browser need: structured data, a map of the site and WebMCP
 - [x] The first two articles
 - [x] Versions that write themselves, and one image with everything inside
+- [x] A page that tells how to come in with an assistant, a reader or a program, with limits for everybody
+- [x] A design system, and the same page on any screen
 - [ ] First version on the air
 
 The detail is in the [roadmap](docs/contributing/roadmap.md).

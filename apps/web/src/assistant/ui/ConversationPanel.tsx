@@ -1,4 +1,3 @@
-import { whereItLeads } from '@bpaz/content';
 import type { Action, Citation } from '@bpaz/contracts';
 import { Link, useRouter } from '@tanstack/react-router';
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -12,7 +11,7 @@ import { JenDrawing } from './JenDrawing.tsx';
 import { Magpie, type Mood } from './Magpie.tsx';
 import { Telling } from './Telling.tsx';
 import { Thinking } from './Thinking.tsx';
-import type { Message } from './use-conversation.ts';
+import type { Message, Offered } from './use-conversation.ts';
 import { useFollowing } from './use-following.ts';
 
 import styles from './ConversationPanel.module.css';
@@ -206,9 +205,9 @@ function Said({ message, onLeave, onAct, onTold }: SaidProps) {
       {surface && isTold ? <JenDrawing surface={surface} onAct={onAct} /> : null}
       {offers.length > 0 && isTold ? (
         <ul className={styles['offers']}>
-          {offers.map((action) => (
+          {offers.map(({ action, where }) => (
             <li key={JSON.stringify(action)}>
-              <Offer action={action} onAct={onAct} />
+              <Offer action={action} where={where} onAct={onAct} />
             </li>
           ))}
         </ul>
@@ -227,9 +226,8 @@ function Said({ message, onLeave, onAct, onTold }: SaidProps) {
 }
 
 /** Where she can take them. It says it when that is on the map, and not on a page. */
-function Offer({ action, onAct }: Readonly<{ action: Action; onAct: (action: Action) => void }>) {
+function Offer({ action, where, onAct }: Readonly<Offered & { onAct: (action: Action) => void }>) {
   const { jen, world } = useSiteText();
-  const locale = useLocale();
   const isOnTheMap = action.type !== 'open-page' && action.type !== 'open-article';
   return (
     <button
@@ -238,7 +236,7 @@ function Offer({ action, onAct }: Readonly<{ action: Action; onAct: (action: Act
         onAct(action);
       }}
     >
-      <strong>{whereItLeads(action, locale) ?? world.title}</strong>
+      <strong>{where ?? world.title}</strong>
       {isOnTheMap ? <small>{jen.onTheMap}</small> : null}
       <LineIcon name="arrow" />
     </button>

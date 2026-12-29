@@ -5,7 +5,7 @@ export {
   type Topic,
   topics,
 } from './articles/article.ts';
-export { findArticle, type LibraryOptions, listArticles } from './articles/library.ts';
+export { findArticle, type LibraryOptions, listArticles, readArticle } from './articles/library.ts';
 export { topicsOf } from './articles/topics.ts';
 export { feedOf } from './feed/feed-of.ts';
 export * from './festivals/index.ts';

@@ -17,6 +17,7 @@ import { promisify } from 'node:util';
 import sharp from 'sharp';
 
 import { shots } from './shots.ts';
+import { wantedStills } from './stills.ts';
 import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
@@ -119,22 +120,10 @@ async function makePreview(stills: string): Promise<void> {
     .toFile(path.join(media, 'trailer-preview.webp'));
 }
 
-/** Pictures of the README that a visitor has to earn: which shot, at what second, and their name. */
-const stills = [
-  ['village', 0.1, 'village'],
-  ['speedboat', 1.75, 'speedboat'],
-  ['forge', 1.1, 'forge'],
-  ['duel', 0.64, 'duel'],
-  ['letters', 0.95, 'letters'],
-  ['whale', 1.35, 'whale'],
-  ['bikes', 0.9, 'bikes'],
-  ['tractor', 1.35, 'tractor'],
-] as const;
-
 /** From the shots and not from the master: there they have no words on top. */
 function takeStills(): Promise<unknown> {
   return Promise.all(
-    stills.map(async ([shot, second, name]) => {
+    wantedStills.map(async ([shot, second, name]) => {
       await sharp(await pictureOf(`art/build/film/${shot}.mp4`, second))
         .resize({ width: 1440 })
         .jpeg({ quality: 84, mozjpeg: true })

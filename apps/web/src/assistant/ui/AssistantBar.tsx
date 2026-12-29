@@ -18,6 +18,7 @@ import { BrushLink } from '../../shared/ui/BrushLink.tsx';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { PenStroke } from '../../shared/ui/PenStroke.tsx';
+import { bringNotes } from '../bring-notes.ts';
 import { AskField } from './AskField.tsx';
 import { ConversationPanel } from './ConversationPanel.tsx';
 import { Magpie } from './Magpie.tsx';
@@ -65,6 +66,10 @@ export function AssistantBar() {
   };
   const { messages, mood, isAnswering, ask, act, startOver } = useConversation(stepAside);
   useLeaving(bar, open, close);
+
+  useEffect(() => {
+    if (open || isWorld) void bringNotes().catch(() => null);
+  }, [open, isWorld]);
 
   // From one side to the other the screen is for the change, and her window would be in front of it
   useEffect(

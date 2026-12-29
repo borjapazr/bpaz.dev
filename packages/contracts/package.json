@@ -4,6 +4,7 @@
   "private": true,
   "description": "Actions and types shared by the website and the assistant",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },

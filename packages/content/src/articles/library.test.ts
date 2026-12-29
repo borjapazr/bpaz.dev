@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Article } from './article.ts';
-import { findArticle, listArticles } from './library.ts';
+import type { ArticleSummary } from './article.ts';
+import { findArticle, listArticles, readArticle } from './library.ts';
 
 const written = vi.hoisted(() =>
   (
@@ -11,7 +11,7 @@ const written = vi.hoisted(() =>
       ['only-spanish', 'es', false],
       ['unfinished', 'es', true],
     ] as const
-  ).map(([slug, locale, draft]): Article => ({
+  ).map(([slug, locale, draft]): ArticleSummary => ({
     slug,
     locale,
     draft,
@@ -21,12 +21,17 @@ const written = vi.hoisted(() =>
     topic: 'ai',
     emblem: 'lamp',
     minutes: 1,
-    headings: [],
-    html: '<p>A sentence.</p>',
-    text: 'A sentence.',
   })),
 );
-vi.mock(import('../../generated/articles.ts'), () => ({ articles: written }));
+vi.mock(import('../../generated/summaries.ts'), () => ({ summaries: written }));
+vi.mock(import('../../generated/texts.ts'), () => ({
+  texts: {
+    'only-spanish.es': async () =>
+      Promise.resolve({ text: { html: '<p>Hola.</p>', headings: [] } }),
+    'unfinished.es': async () =>
+      Promise.resolve({ text: { html: '<p>Aún no.</p>', headings: [] } }),
+  },
+}));
 
 const published = { drafts: false };
 
@@ -45,7 +50,14 @@ describe('the articles', () => {
     expect(listArticles('es', { drafts: true })).toHaveLength(3);
   });
 
-  it('go in lists without their text', () => {
-    expect(listArticles('es', published)[0]).not.toHaveProperty('html');
+  it('bring their text only when somebody opens them (PRF-09)', async () => {
+    expect(listArticles('gl', published)[1]).not.toHaveProperty('html');
+    // In the only language that it has
+    await expect(readArticle('only-spanish', 'gl', published)).resolves.toMatchObject({
+      locale: 'es',
+      html: '<p>Hola.</p>',
+    });
+    await expect(readArticle('unfinished', 'es', published)).resolves.toBeUndefined();
+    await expect(readArticle('nobody-wrote-it', 'es', published)).resolves.toBeUndefined();
   });
 });

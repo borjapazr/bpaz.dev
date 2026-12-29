@@ -28,7 +28,8 @@ const pictures: readonly Picture[] = [
     path: '/en',
     theme: 'light',
     size: wide,
-    prepare: (page) => lightUp(page, 0.7, 0.45),
+    // On the campus of Inditex
+    prepare: (page) => lightUp(page, 0.6, 0.23),
   },
   { name: 'reading', path: '/en/about', theme: 'light', size: wide, prepare: readAboutPlexus },
   { name: 'world', path: `/en/world?${noon}`, theme: 'light', size: wide, prepare: enter },
@@ -98,7 +99,9 @@ async function talk(page: Page): Promise<void> {
   await page.waitForTimeout(1500);
   await page.getByRole('button', { name: 'Jen, the magpie' }).click();
   await page.getByRole('button', { name: 'What did he study?' }).click();
-  await page.waitForTimeout(1500);
+  // Until she has said it all, with where it comes from
+  await page.getByRole('list', { name: 'Where it comes from' }).waitFor({ timeout: 40_000 });
+  await page.waitForTimeout(2500);
 }
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] });

@@ -43,13 +43,12 @@ describe('compiling an article', () => {
   });
 
   it('marks words with the light or with a circle, also with something inside, and nothing else', async () => {
-    const { html, text } = await compileArticle(
+    const { html } = await compileArticle(
       `${frontMatter}\nIt was :light[a **switch**], of :circle[2.7].`,
       identity,
     );
     expect(html).toContain('<mark class="light">a <strong>switch</strong></mark>');
     expect(html).toContain('<span class="circle">2.7</span>');
-    expect(text).toBe('It was a switch, of 2.7.');
     await expect(compileArticle(`${frontMatter}\nIt was :lite[this].`, identity)).rejects.toThrow(
       /lite/,
     );

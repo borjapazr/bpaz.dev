@@ -1,6 +1,7 @@
 import { type Locale } from '@bpaz/contracts';
 
-import { findArticle, type LibraryOptions, listArticles } from '../articles/library.ts';
+import { wholeArticles } from '../../generated/whole-articles.ts';
+import { type LibraryOptions, listArticles } from '../articles/library.ts';
 import { siteTexts } from '../site/index.ts';
 
 const origin = 'https://bpaz.dev';
@@ -28,7 +29,7 @@ export function feedOf(locale: Locale, options: LibraryOptions): string {
     .toSorted((one, other) => other.published.localeCompare(one.published))
     .map((article) => {
       const address = origin + `/${locale}/writing/${article.slug}`;
-      const html = findArticle(article.slug, locale, options)?.html ?? '';
+      const html = wholeArticles[`${article.slug}.${article.locale}`] ?? '';
       return `
     <item>
       <title>${escape(article.title)}</title>

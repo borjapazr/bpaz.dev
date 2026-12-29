@@ -1,6 +1,7 @@
 import type { Locale } from '@bpaz/contracts';
 
-import { articles } from '../../generated/articles.ts';
+import { summaries } from '../../generated/summaries.ts';
+import { texts } from '../../generated/texts.ts';
 import type { Article, ArticleSummary } from './article.ts';
 
 export interface LibraryOptions {
@@ -8,38 +9,42 @@ export interface LibraryOptions {
   readonly drafts: boolean;
 }
 
-function summaryOf({
-  html: _html,
-  text: _text,
-  headings: _headings,
-  ...summary
-}: Article): ArticleSummary {
-  return summary;
-}
-
 /** Articles for a reader of a language. One without a translation appears in Spanish, and says so. */
 export function listArticles(locale: Locale, { drafts }: LibraryOptions): ArticleSummary[] {
-  const visible = articles.filter((article) => drafts || !article.draft);
+  const visible = summaries.filter((article) => drafts || !article.draft);
   const slugs = [...new Set(visible.map((article) => article.slug))];
-  return slugs.flatMap((slug) => {
-    const article = pick(visible, slug, locale);
-    return article ? [summaryOf(article)] : [];
-  });
+  return slugs.flatMap((slug) => pick(visible, slug, locale) ?? []);
 }
 
+/** What is said of an article before opening it. */
 export function findArticle(
   slug: string,
   locale: Locale,
   { drafts }: LibraryOptions,
-): Article | undefined {
+): ArticleSummary | undefined {
   return pick(
-    articles.filter((article) => drafts || !article.draft),
+    summaries.filter((article) => drafts || !article.draft),
     slug,
     locale,
   );
 }
 
-function pick(from: readonly Article[], slug: string, locale: Locale): Article | undefined {
+/** The whole article. Its text is a file of its own, so that nobody downloads the ones that they are not reading. */
+export async function readArticle(
+  slug: string,
+  locale: Locale,
+  options: LibraryOptions,
+): Promise<Article | undefined> {
+  const summary = findArticle(slug, locale, options);
+  const loaded = await (summary && texts[`${slug}.${summary.locale}`]?.());
+  return summary && loaded ? { ...summary, ...loaded.text } : undefined;
+}
+
+function pick(
+  from: readonly ArticleSummary[],
+  slug: string,
+  locale: Locale,
+): ArticleSummary | undefined {
   const versions = from.filter((article) => article.slug === slug);
   return (
     versions.find((article) => article.locale === locale) ??

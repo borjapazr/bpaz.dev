@@ -8,16 +8,17 @@ How to read the tables: [Requirements](README.md).
 
 Budgets in [Performance and loading](../../architecture/performance.md).
 
-| Id     | Requirement                                                       | Accepted when                                                                 | Priority | From | Sketch                             |
-| ------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- | ---- | ---------------------------------- |
-| PRF-01 | Runs on almost any modern PC                                      | 60 fps on a laptop with integrated graphics, lowering sharpness if needed     | Must     | N118 | ✓ on M5; integrated GPU not tested |
-| PRF-02 | Loading is progressive, designed for slow networks                | Readable text on slow 3G in under 3 s; the world arrives in stages            | Must     | N146 | ~                                  |
-| PRF-03 | Reading never loads the world                                     | Under 250 KB for an article                                                   | Must     | [P]  | –                                  |
-| PRF-04 | No visible regressions between versions                           | Effects compared side by side                                                 | Must     | N157 | ✓                                  |
-| PRF-05 | Drawing stops when the tab is hidden                              |                                                                               | Must     | [P]  | ✓                                  |
-| PRF-06 | Going in and out of the map leaves nothing in memory              | After three visits, the same as after one                                     | Must     | [B]  | –                                  |
-| PRF-07 | A phone rests when nobody moves the map                           | Thirty drawings a second instead of sixty, and it wakes up at the first touch | Must     | [B]  | –                                  |
-| PRF-08 | One sign says that the map is coming, and it is never over a text | A journey counts them, on a phone and on a computer                           | Must     | [B]  | –                                  |
+| Id     | Requirement                                                                                           | Accepted when                                                                                    | Priority | From | Sketch                             |
+| ------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------- | ---- | ---------------------------------- |
+| PRF-01 | Runs on almost any modern PC                                                                          | 60 fps on a laptop with integrated graphics, lowering sharpness if needed                        | Must     | N118 | ✓ on M5; integrated GPU not tested |
+| PRF-02 | Loading is progressive, designed for slow networks                                                    | Readable text on slow 3G in under 3 s; the world arrives in stages                               | Must     | N146 | ~                                  |
+| PRF-03 | Reading never loads the world                                                                         | Under 300 KB for an article                                                                      | Must     | [P]  | –                                  |
+| PRF-04 | No visible regressions between versions                                                               | Effects compared side by side                                                                    | Must     | N157 | ✓                                  |
+| PRF-05 | Drawing stops when the tab is hidden                                                                  |                                                                                                  | Must     | [P]  | ✓                                  |
+| PRF-06 | Going in and out of the map leaves nothing in memory                                                  | After three visits, the same as after one                                                        | Must     | [B]  | –                                  |
+| PRF-07 | A phone rests when nobody moves the map                                                               | Thirty drawings a second instead of sixty, and it wakes up at the first touch                    | Must     | [B]  | –                                  |
+| PRF-08 | One sign says that the map is coming, and it is never over a text                                     | A journey counts them, on a phone and on a computer                                              | Must     | [B]  | –                                  |
+| PRF-09 | A page brings its own text and no other, and the picture under the light is of the size of the screen | The build weighs every page and stops over 300 KB. A phone downloads none of the detailed pieces | Must     | [B]  | –                                  |
 
 ## Devices and accessibility
 

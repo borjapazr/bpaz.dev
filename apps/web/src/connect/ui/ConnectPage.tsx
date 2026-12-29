@@ -1,12 +1,12 @@
-import { connectPages } from '@bpaz/content';
+import type { WrittenPage } from '@bpaz/content';
 
-import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { useSiteText } from '../../shared/i18n/use-locale.ts';
 import { ReadingPage, ReadingText } from '../../shared/ui/ReadingPage.tsx';
 
 /** For whoever would rather come in with an assistant, a reader or a program. */
-export function ConnectPage() {
+export function ConnectPage({ page }: Readonly<{ page: WrittenPage }>) {
   const { onThisPage } = useSiteText();
-  const { title, summary, headings, html } = connectPages[useLocale()];
+  const { title, summary, headings, html } = page;
   return (
     <ReadingPage view="land" parts={{ title: onThisPage, headings: headings }}>
       <article data-spot="antenna">

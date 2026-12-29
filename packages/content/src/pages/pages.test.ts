@@ -1,11 +1,11 @@
 import { locales } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { answerFromSearch, connectPages, libraryFor, markdownOf, siteTexts } from '../index.ts';
+import { answerFromSearch, libraryFor, markdownOf, readConnectPage, siteTexts } from '../index.ts';
 
 describe('how to connect', () => {
-  it('has the same parts in the three languages', () => {
-    const [first, ...others] = locales.map((locale) => connectPages[locale]);
+  it('has the same parts in the three languages', async () => {
+    const [first, ...others] = await Promise.all(locales.map(readConnectPage));
     for (const other of others) {
       expect(other.headings).toHaveLength(first?.headings.length ?? 0);
       expect(other.html.match(/data-copy/g)).toHaveLength(
@@ -14,8 +14,8 @@ describe('how to connect', () => {
     }
   });
 
-  it.each(locales)('leads only to parts that are there: %s', (locale) => {
-    const { html, headings } = connectPages[locale];
+  it.each(locales)('leads only to parts that are there: %s', async (locale) => {
+    const { html, headings } = await readConnectPage(locale);
     const ids = headings.map(({ id }) => id);
     const ways = [...html.matchAll(/href="#([^"]+)"/g)].map(([, id = '']) => decodeURI(id));
     expect(ways.length).toBeGreaterThan(5);

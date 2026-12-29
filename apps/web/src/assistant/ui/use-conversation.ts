@@ -1,4 +1,3 @@
-import { orderIn, whereItLeads } from '@bpaz/content';
 import {
   type Action,
   type Answer,
@@ -13,9 +12,15 @@ import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { mapRemote } from '../../shared/stage/map-remote.ts';
 import { setTheme } from '../../shared/theme/theme.ts';
 import { addressOfAction } from '../address-of-action.ts';
-import { askJen } from '../ask-jen.ts';
+import { bringNotes } from '../bring-notes.ts';
 import { isDoneByHerself } from '../by-herself.ts';
 import type { Mood } from './Magpie.tsx';
+
+/** Something that she can do, and the name of where it leads, if it has one. */
+export interface Offered {
+  readonly action: Action;
+  readonly where: string | null;
+}
 
 export interface Message {
   readonly id: number;
@@ -26,7 +31,7 @@ export interface Message {
   /** What could be asked next. */
   readonly next?: readonly string[];
   /** Where she can take them. Nothing moves until they press. */
-  readonly offers?: readonly Action[];
+  readonly offers?: readonly Offered[];
   /** She is still at it, and `text` is only what she is looking for, if it is known. */
   readonly isUnfinished?: boolean;
 }
@@ -106,6 +111,16 @@ export function useConversation(onAction: (action: Action, said: string | null) 
     const answerId = say({ from: 'jen', text: '', isUnfinished: true });
     const path = router.state.location.pathname;
     const { signal } = leaving.current;
+    const notes = await bringNotes().catch(() => null);
+    if (signal.aborted) return null;
+    if (!notes) {
+      // The network went away before she had anything to look at
+      change(answerId, { text: jen.nothing });
+      setAnswering(false);
+      setMood('calm');
+      return { text: jen.nothing, citations: [], source: 'search' };
+    }
+    const { askJen, orderIn, whereItLeads } = notes;
     for await (const step of askJen({ question, locale, path, history }, signal)) {
       if (signal.aborted) return null;
       if (step.type === 'looking-for') {
@@ -118,10 +133,12 @@ export function useConversation(onAction: (action: Action, said: string | null) 
         const situation = { pathname: path, isOrder: orderIn(question) !== null };
         const all = action ? [action, ...also] : [];
         const now = all.filter((one) => isDoneByHerself(one, situation));
-        const offers = all.filter((one) => !now.includes(one) && !isDrawn(one, surface));
+        const offers = all
+          .filter((one) => !now.includes(one) && !isDrawn(one, surface))
+          .map((one) => ({ action: one, where: whereItLeads(one, locale) }));
         // To an order of these words she answers "here we go", and she is not going yet
         const [first] = offers;
-        const where = first && situation.isOrder ? whereItLeads(first, locale) : null;
+        const where = first && situation.isOrder ? first.where : null;
         const text = where === null ? step.answer.text : jen.offered(where);
         change(answerId, { text, citations, surface, next, offers });
         setAnswering(false);

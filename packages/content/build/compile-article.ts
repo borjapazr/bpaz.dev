@@ -219,7 +219,6 @@ export async function compileArticle(
     minutes: Math.max(1, Math.round(text.split(' ').length / wordsPerMinute)),
     headings,
     html,
-    text,
   });
 }
 

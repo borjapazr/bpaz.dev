@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { brotliCompressSync } from 'node:zlib';
 
 import { feeds, prerenderedPages } from '../src/shared/i18n/prerendered-pages.ts';
 
@@ -20,3 +21,41 @@ if (missing.length > 0) {
   );
   process.exit(1);
 }
+
+/**
+ * What somebody downloads to read a page: its HTML, its styles, its code and its letters. Everything else can wait. For a
+ * while every page brought all the articles whole, in the three languages, and nobody noticed: each one that was written
+ * made all of them heavier. See docs/architecture/performance.md.
+ */
+const mostToRead = 300_000;
+const travels = (text: string | Buffer): number => brotliCompressSync(text).length;
+const known = new Map<string, number>();
+function weightOf(file: string): number {
+  const before = known.get(file);
+  if (before !== undefined) return before;
+  const whole = readFileSync(`${root}${file}`);
+  // Letters are packed already
+  const weight = file.endsWith('.woff2') ? whole.length : travels(whole);
+  known.set(file, weight);
+  return weight;
+}
+
+const weights = prerenderedPages
+  .filter(({ path }) => !path.includes('/world'))
+  .map(({ path }) => {
+    const html = readFileSync(`${root}${path}/index.html`, 'utf8');
+    const files = new Set(html.match(/\/assets\/[\w.-]+\.(?:js|css|woff2)/g));
+    return { path, weight: [...files].reduce((sum, file) => sum + weightOf(file), travels(html)) };
+  })
+  .toSorted((one, other) => other.weight - one.weight);
+const inKilobytes = (weight: number) => `${Math.round(weight / 1000)} KB`;
+const tooHeavy = weights.filter(({ weight }) => weight > mostToRead);
+if (tooHeavy.length > 0) {
+  console.error(
+    `These pages weigh more than ${inKilobytes(mostToRead)}:\n${tooHeavy.map(({ path, weight }) => `${path}: ${inKilobytes(weight)}`).join('\n')}`,
+  );
+  process.exit(1);
+}
+const [heaviest] = weights;
+if (heaviest)
+  console.warn(`The heaviest page to read is ${heaviest.path}: ${inKilobytes(heaviest.weight)}`);

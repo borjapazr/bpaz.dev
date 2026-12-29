@@ -26,6 +26,8 @@ Twenty-one, installed with `npx skills` in `.agents/skills`, where Codex and Ope
 | Documents | `documentation-and-adrs`                                                                   | `addyosmani/agent-skills`                      |
 | Sound     | `sound-effects`                                                                            | `elevenlabs/skills`, official                  |
 
+All of them were looked at again on 29 December 2026: each one is the most installed of its kind in [skills.sh](https://skills.sh), and its repository is alive. `a2ui` has a more installed neighbour, and ours is the one of its authors.
+
 **In how things look, [our design system](../design/system.md) is over any skill.** The last two help to see what is missing, such as a notch or a focus that is covered. They do not choose letters, colours or words.
 
 **TanStack brings its own.** They come inside its packages, so they always match the installed version:

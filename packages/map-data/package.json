@@ -4,6 +4,7 @@
   "private": true,
   "description": "Positions, heights and roads: one source for web, tools and Blender",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },

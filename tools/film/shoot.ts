@@ -7,24 +7,30 @@
  * - `--proof`: four small pictures of each shot, to see whether the camera is where it has to be.
  * - `--draft`: every frame, small and fast, for the test of flashes. It goes to `draft`.
  * - `--tall`: for phones. Only the shots that are in that film.
+ * - `--stills`: only the pictures of the README that are of a shot, each one at its moment. It leaves the film as it is.
  * - `--part 1/2`: the first half of them, for two of these at the same time.
  */
 import { execFile } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
 import { promisify } from 'node:util';
 
+import sharp from 'sharp';
+
 import { type FilmPage, openSet, type Part } from './set.ts';
 import type { Frame, Shot } from './shot.ts';
-import { shots } from './shots.ts';
+import { shots, takes } from './shots.ts';
+import { wantedStills } from './stills.ts';
 
 const run = promisify(execFile);
-const [isProof, isTall, isDraft] = ['--proof', '--tall', '--draft'].map((word) =>
-  process.argv.includes(word),
+const [isProof, isTall, isDraft, isStill] = ['--proof', '--tall', '--draft', '--stills'].map(
+  (word) => process.argv.includes(word),
 );
 const [part = 1, parts = 1] = (process.argv[process.argv.indexOf('--part') + 1] ?? '')
   .split('/')
   .map((word) => Number(word) || 1);
-const known = new Set(shots.map(({ name }) => name));
+/** A picture may be of something that was filmed and is not in the film. */
+const all = isStill ? takes : shots;
+const known = new Set(all.map(({ name }) => name));
 const names = process.argv.slice(2).filter((word) => known.has(word));
 const site = process.env['SITE'] ?? 'http://localhost:3000';
 const folder = `art/build/film${isTall ? '/tall' : ''}${isDraft ? '/draft' : ''}`;
@@ -77,19 +83,26 @@ async function mixPictures(pictures: readonly string[], to: string): Promise<voi
   await Promise.all(pictures.map((picture) => rm(picture)));
 }
 
-async function takeFrames(film: FilmPage, shot: Shot, stills: string): Promise<number> {
+/** All of them, or only the last one: what is before it still has to happen. */
+async function takeFrames(
+  film: FilmPage,
+  shot: Shot,
+  stills: string,
+  only?: number,
+): Promise<number> {
   const { seconds, act, page, pace, rig } = shot;
   const frames = Math.round(seconds * framesPerSecond);
   if (rig) await film.rig(typeof rig === 'function' ? await rig(film) : rig, seconds);
   const proofs = new Set([0, 0.33, 0.66, 1].map((amount) => Math.round((frames - 1) * amount)));
-  for (let index = 0; index < frames; index++) {
+  const end = only === undefined ? frames : Math.min(frames, only + 1);
+  for (let index = 0; index < end; index++) {
     const now = index / framesPerSecond;
     // One frame after another: that is what a film is
     /* eslint-disable no-await-in-loop */
     await act?.(film, now, (second) => index === Math.round(second * framesPerSecond));
     const speed = pace?.(now) ?? 1;
     const file = `${stills}/${String(index).padStart(4, '0')}.jpg`;
-    const isWanted = !isProof || proofs.has(index);
+    const isWanted = only === undefined ? !isProof || proofs.has(index) : index === only;
     if (page) {
       // While the world stands still there is no trail to leave, and words have to be sharp
       const times = now > (shot.trailFrom ?? 0) ? (shot.trail ?? 1) : 1;
@@ -124,8 +137,38 @@ async function join(stills: string, to: string): Promise<void> {
   await run('ffmpeg', ['-y', '-loglevel', 'error', ...pictures, ...codec, ...colour, ...range, to]);
 }
 
+/** The moment of a shot that is in the README, and nothing else of it. */
+async function shootStill(shot: Shot, second: number, name: string): Promise<void> {
+  const folderOf = `${folder}/stills/${name}`;
+  const last = Math.round(second * framesPerSecond);
+  await onSet(shot, folderOf, async (film) => {
+    await takeFrames(film, shot, folderOf, last);
+  });
+  await sharp(`${folderOf}/${String(last).padStart(4, '0')}.jpg`)
+    .resize({ width: 1440 })
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toFile(`docs/media/${name}.jpg`);
+  console.warn(`docs/media/${name}.jpg`);
+}
+
 async function shoot(shot: Shot): Promise<void> {
-  const { name, path, opening, prepare } = shot;
+  const { name } = shot;
+  const stills = `${folder}/${name}`;
+  let frames = 0;
+  await onSet(shot, stills, async (film) => {
+    frames = await takeFrames(film, shot, stills);
+  });
+  if (!isProof && !isDraft) await join(stills, `${folder}/${name}.mp4`);
+  console.warn(`${name}: ${String(frames)} frames`);
+}
+
+/** Opens the page of a shot, waits for everybody to be there, and lets it be filmed. */
+async function onSet(
+  shot: Shot,
+  stills: string,
+  take: (film: FilmPage) => Promise<void>,
+): Promise<void> {
+  const { path, opening, prepare } = shot;
   const film = await set.open(path, opening);
   const { page } = film;
   if (shot.page) await page.waitForLoadState('networkidle');
@@ -137,24 +180,23 @@ async function shoot(shot: Shot): Promise<void> {
   }
   await film.hold();
   await prepare?.(film);
-  const stills = `${folder}/${name}`;
   await rm(stills, { recursive: true, force: true });
   await mkdir(stills, { recursive: true });
-  const frames = await takeFrames(film, shot, stills);
+  await take(film);
   await film.close();
-  if (!isProof && !isDraft) await join(stills, `${folder}/${name}.mp4`);
-  console.warn(`${name}: ${String(frames)} frames`);
 }
 
-const wanted = shots
+const wanted = all
   .filter(({ tall }) => !isTall || tall)
   .map((shot) => (isTall ? Object.assign({}, shot, shot.tall) : shot))
   .filter(({ name }) => names.length === 0 || names.includes(name))
   .filter((_, index) => index % parts === part - 1);
 for (const shot of wanted) {
+  const still = wantedStills.find(([name]) => name === shot.name);
+  if (isStill && !still) continue;
   try {
     // eslint-disable-next-line no-await-in-loop
-    await shoot(shot);
+    await (isStill && still ? shootStill(shot, still[1], still[2]) : shoot(shot));
   } catch (error) {
     // The others are still worth it, and this one says why
     console.error(`${shot.name}: ${error instanceof Error ? error.message : String(error)}`);
