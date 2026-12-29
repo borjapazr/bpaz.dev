@@ -1,5 +1,5 @@
 import type { ArticleSummary } from '@bpaz/content';
-import type { FestivalId, MomentOfDay, PlaceId, SecretId } from '@bpaz/contracts';
+import type { FestivalId, PlaceId, SecretId } from '@bpaz/contracts';
 
 import type { Buoy } from '../domain/life/buoys.ts';
 import type { Goal } from '../scene/run-world.ts';
@@ -20,30 +20,6 @@ interface Asked {
   readonly secret?: SecretId | undefined;
   readonly areBuoys?: boolean;
 }
-
-/** At what time each secret comes out, or is better seen: in the dark a stone is a shadow. */
-export const hourOfSecret: Partial<Readonly<Record<SecretId, MomentOfDay>>> = {
-  copita: 'midday',
-  'two-magpies': 'sunset',
-  mauro: 'midday',
-  stone: 'midday',
-  tractor: 'midday',
-  torc: 'midday',
-  bottle: 'midday',
-  granary: 'sunset',
-  crane: 'sunset',
-  speedboat: 'midday',
-  galleon: 'sunset',
-  whale: 'midday',
-  dolphins: 'midday',
-  octopus: 'midday',
-  nautilus: 'midday',
-  swords: 'night',
-  saucer: 'night',
-  moon: 'night',
-  lights: 'night',
-  trasno: 'night',
-};
 
 export function sightOf(
   place: PlaceId | undefined,

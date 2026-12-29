@@ -89,6 +89,10 @@ run = [
   "node tools/pictures/publish-home.ts",
 ]
 
+[tasks."world:plan"]
+description = "Draws the plan that is behind the website, from the same pieces and the same camera as its photograph"
+run = "node --max-old-space-size=6144 tools/world/src/draw-plan.ts"
+
 [tasks."world:figures"]
 description = "Renders the figures of the articles that are not drawings"
 run = [

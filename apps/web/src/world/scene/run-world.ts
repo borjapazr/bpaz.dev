@@ -147,6 +147,8 @@ export interface World {
   readonly steering: Steering;
   /** Another hour or another weather. With null, the ones of Galicia now. */
   chooseSky(choice: Partial<SkyChoice>): void;
+  /** What sky it is. Null while there is no map. */
+  readonly sky: SkyNow | null;
   /** Gets to the end of the entrance at once. */
   skip(): void;
   /** Without a goal, to the whole map: it is what every button that leads there says. */
@@ -184,6 +186,7 @@ const noWorld: World = {
     isFromAbove: false,
   },
   chooseSky: nothing,
+  sky: null,
   skip: nothing,
   goTo: nothing,
   goToOverview: nothing,
@@ -955,6 +958,9 @@ export function runWorld({
     chooseSky(choice) {
       hours.choose(choice);
       changed = true;
+    },
+    get sky() {
+      return hours.sky;
     },
     skip() {
       entrance?.skip();

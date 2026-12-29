@@ -53,6 +53,7 @@ import { SkyClock } from './SkyClock.tsx';
 import { TourBar } from './TourBar.tsx';
 import { useOldCode } from './use-old-code.ts';
 import { useSecrets } from './use-secrets.ts';
+import { useStagedSky } from './use-staged-sky.ts';
 import { VisitBar } from './VisitBar.tsx';
 import { EndOfVisit, Invitation, StopText } from './VisitText.tsx';
 import { WorldCard } from './WorldCard.tsx';
@@ -352,15 +353,6 @@ export function WorldPage({
   const hasSomethingToRead = sight !== null || visit !== null || isVisitOver;
   const isShort = isInvited || isVisitOver || visit !== null || sight?.kind === 'secret';
   const isHere = state === 'ready' || state === 'complete';
-  useEffect(() => {
-    if (!isHere || (!moment && !weather)) return;
-    world.current?.chooseSky({
-      ...(moment ? { moment } : {}),
-      ...(weather ? { weather } : {}),
-    });
-  }, [isHere, moment, weather]);
-
-  const isStaged = visit !== null || sight?.kind === 'secret';
   // Who is taken there from the parchment and stays to look has found it too. It is written down when they go:
   // if they press it before, Jen has something to say
   const shownSecret = isHere && sight?.kind === 'secret' ? sight.id : null;
@@ -372,17 +364,20 @@ export function WorldPage({
     };
   }, [shownSecret]);
 
-  const wasStaged = useRef(false);
-  useEffect(() => {
-    // The visit and the secrets choose their hour. After them, the map goes back to the one that it is
-    if (wasStaged.current && !isStaged) world.current?.chooseSky({ hour: null, weather: null });
-    wasStaged.current = isStaged;
-  }, [isStaged]);
+  const chooseSky = useStagedSky(world, {
+    isHere,
+    isVisit: visit !== null,
+    secret: sight?.kind === 'secret' ? sight.id : null,
+    isFestival: sight?.kind === 'festival',
+    moment,
+    weather,
+  });
+  const askForSky = useEffectEvent(chooseSky);
 
   useEffect(() => {
     // Who asks for a dark page here is asking for the night, and the other way round
     const theme = new MutationObserver(() => {
-      world.current?.chooseSky({ hour: hourOf(currentTheme()) });
+      askForSky({ hour: hourOf(currentTheme()) });
     });
     theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
     return () => {
@@ -449,9 +444,9 @@ export function WorldPage({
           <SkyClock
             now={sky}
             festival={sight?.kind === 'festival' ? sight.id : undefined}
-            onChoose={(choice) => world.current?.chooseSky(choice)}
+            onChoose={chooseSky}
             onNow={() => {
-              world.current?.chooseSky({ hour: null, weather: null });
+              chooseSky({ hour: null, weather: null });
               if (sight?.kind === 'festival') open(undefined);
             }}
           />

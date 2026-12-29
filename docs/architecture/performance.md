@@ -34,7 +34,7 @@ The world is over its limit because its pieces come from the sketch, which draws
 
 **The picture under the light is of the size of the screen.** The whole country comes first, light and enough for a phone. A screen that can show more asks for the pieces where the light stops, from 25 to 130 KB each. See [the design system](../design/system.md#the-picture-under-the-light).
 
-**The drawing is also cut in pieces.** The first sheet goes from the open sea to the cathedral. The one with Vigo and the antenna, 257 KB, only travels when somebody looks that way, and the close-up of a building, from 22 to 76 KB, when a text talks about it. On a phone, behind a page that covers everything, no picture travels at all.
+**The drawing is also cut in pieces.** The first sheet goes from the open sea to the cathedral. The one with Vigo and the antenna, 263 KB, only travels when somebody looks that way, and the close-up of a building, from 22 to 76 KB, when a text talks about it. On a phone, behind a page that covers everything, no picture travels at all.
 
 The last two stages only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
 

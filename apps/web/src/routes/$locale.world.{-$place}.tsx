@@ -18,7 +18,7 @@ import { useEffect, useMemo } from 'react';
 
 import { pageHead } from '../shared/i18n/page-head.ts';
 import { showDrafts } from '../shared/show-drafts.ts';
-import { hourOfSecret, sightOf } from '../world/ui/sight.ts';
+import { sightOf } from '../world/ui/sight.ts';
 import { WorldPage } from '../world/ui/WorldPage.tsx';
 
 /** What is known of each place, for whoever goes from one to another. */
@@ -110,8 +110,8 @@ function World() {
   const { article, festival, secret, open, tour, moment, weather } = useHydrated() ? search : {};
   const visit = tour === guidedTour ? visitStepAt(place) : null;
   const isGuided = visit !== null;
-  // Some things are only there at their hour, and with a clear sky
-  const hour = visit?.moment ?? (secret && !place ? hourOfSecret[secret] : undefined);
+  // Each stop of the visit has its hour. What a secret needs depends on the sky that there is: `domain/needed-sky.ts`
+  const hour = visit?.moment;
   const sight = useMemo(
     () =>
       sightOf(

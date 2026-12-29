@@ -213,7 +213,8 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
   await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
     const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
     await clock.click();
-    await page.getByRole('button', { name: 'Lluvia' }).click();
+    // Some days it is already raining, and the clock says it too
+    await page.getByRole('button', { name: 'Lluvia', exact: true }).click();
     await expect(clock).toHaveAccessibleName(/Lluvia$/);
     await page.getByRole('button', { name: 'Volver a ahora' }).click();
     await expect(page.getByRole('button', { name: 'Volver a ahora' })).toBeHidden();
@@ -592,4 +593,92 @@ test('on a phone the map goes with the finger, and comes closer with two (NAV-14
   ]);
   await touch('touchEnd', []);
   await expect.poll(async () => Number(await zoom.inputValue())).toBeGreaterThan(far);
+});
+
+test('the map turns as in any other one: with a key, with the arrows and with two fingers on a trackpad (NAV-21)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'With a finger it is another journey');
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/world?moment=midday&weather=clear');
+  const map = page.locator('canvas[aria-label]');
+  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
+  const compass = page.getByRole('button', { name: /^Brújula/ });
+  const heading = async () => await compass.getAttribute('aria-label');
+  /** Something is done, and it looks somewhere else. */
+  const turnsWith = async (what: string, act: () => Promise<void>) => {
+    await test.step(what, async () => {
+      const before = await heading();
+      await act();
+      await expect.poll(heading).not.toBe(before);
+    });
+  };
+  const box = await map.boundingBox();
+  if (!box) throw new Error('There is no map');
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const drag = async (button: 'left' | 'right') => {
+    await page.mouse.move(middle.x - 90, middle.y);
+    await page.mouse.down({ button });
+    await page.mouse.move(middle.x + 90, middle.y, { steps: 6 });
+    await page.mouse.up({ button });
+  };
+  await turnsWith('the right button', () => drag('right'));
+  await turnsWith('Shift while dragging', async () => {
+    await page.keyboard.down('Shift');
+    await drag('left');
+    await page.keyboard.up('Shift');
+  });
+  await turnsWith('two fingers on a trackpad, with Shift', async () => {
+    await page.keyboard.down('Shift');
+    for (let step = 0; step < 6; step++) {
+      // oxlint-disable-next-line no-await-in-loop -- one after another
+      await page.mouse.wheel(50, 0);
+    }
+    await page.keyboard.up('Shift');
+  });
+  await turnsWith('the arrows, with Shift', async () => {
+    await map.focus();
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForTimeout(700);
+    await page.keyboard.up('ArrowLeft');
+    await page.keyboard.up('Shift');
+  });
+  await turnsWith('two fingers that turn, as Safari says it', () =>
+    map.evaluate((canvas, { x, y }) => {
+      const send = (type: string, rotation: number) => {
+        const event = new Event(type, { cancelable: true });
+        canvas.dispatchEvent(Object.assign(event, { scale: 1, rotation, clientX: x, clientY: y }));
+      };
+      send('gesturestart', 0);
+      send('gesturechange', 70);
+      send('gestureend', 70);
+    }, middle),
+  );
+});
+
+test('a secret changes the sky only if it needs to, and leaves it as it was (LIF-12)', async ({
+  page,
+}) => {
+  test.slow();
+  await comesBack(page);
+  await page.clock.setFixedTime(new Date('2026-06-10T11:00:00Z'));
+  await page.goto('/es/world?secret=stone');
+  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
+  const sky = page.getByRole('button', { name: /en el mapa\./ });
+  // By day a stone is seen, whatever the weather
+  await expect(sky).toHaveAttribute('aria-label', /^Son las 13:00/);
+  const before = (await sky.getAttribute('aria-label')) ?? '';
+
+  await page.getByRole('link', { name: 'Volver al pergamino' }).click();
+  const parchment = page.getByRole('dialog', { name: 'Lo que esconde el mapa' });
+  const goblin = parchment.getByRole('listitem').filter({ hasText: 'un gorro rojo' });
+  await goblin.getByText('¿Dónde está?').click();
+  await goblin.getByRole('link', { name: 'Llévame' }).click();
+  await expect(sky).toHaveAttribute('aria-label', /^Son las 23:00/);
+
+  await page.getByRole('link', { name: 'Volver al pergamino' }).click();
+  await expect(sky).toHaveAttribute('aria-label', before);
 });

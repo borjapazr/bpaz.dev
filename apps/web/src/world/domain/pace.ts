@@ -102,7 +102,8 @@ export function createPace(sharpest: number, inHand = false): Pace {
       // and time does not wait for it: a turn of one second would take five
       const most = overwhelmed ? longestStep : Math.max(shortStall, before * 1.5);
       before = elapsed;
-      return Math.min(elapsed, most, longestStep);
+      // The first frame may say that it was due before the loop began
+      return Math.max(0, Math.min(elapsed, most, longestStep));
     },
     shouldDraw(elapsed, { loading, changed, quiet = false }) {
       sinceDrawn += elapsed;

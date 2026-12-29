@@ -1,5 +1,6 @@
 import type { SpotId } from '@bpaz/contracts';
 
+import { secondsBetween } from '../shared/stage/clock.ts';
 import { stageCover } from '../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../shared/stage/stage-drawing.ts';
 import { type Attention, followAttention } from './attention.ts';
@@ -64,7 +65,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
       before = now;
       return;
     }
-    const elapsed = Math.min(0.1, (now - before) / 1000);
+    const elapsed = secondsBetween(before, now);
     before = now;
     const attended = attention.now(now, page);
     const spot = attended?.moves ? attended.spot : null;

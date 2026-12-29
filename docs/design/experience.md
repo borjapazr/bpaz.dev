@@ -144,15 +144,19 @@ A place is more than its centre: pointing at the Tower lights up A Coruña. Smal
 
 ### Moving
 
-|                          | Mouse                                                              | Fingers                              | Keyboard              |
-| ------------------------ | ------------------------------------------------------------------ | ------------------------------------ | --------------------- |
-| Move                     | Drag                                                               | One finger                           | Arrows or WASD        |
-| Zoom                     | Wheel, towards the cursor, or the ring of the compass              | Pinch, or the ring                   | + and −               |
-| Turn and tilt            | Right button, or drag the compass                                  | Two fingers, or drag the compass     | Q and E, R and F      |
-| Face north               | Click the edge of the compass                                      | Tap the edge                         | Enter, on the compass |
-| Go somewhere             | Click it, on the map or on the compass                             | Tap it, on the map or on the compass |                       |
-| From above and in 3D     | The button on the edge of the compass                              | Same                                 |                       |
-| Back to the general view | The yellow button on its edge. It is only there when you have left | Same                                 | Escape or 0           |
+|                          | Mouse                                                                          | Fingers                              | Keyboard                                  |
+| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------- |
+| Move                     | Drag                                                                           | One finger                           | Arrows or WASD                            |
+| Zoom                     | Wheel, towards the cursor, or the ring of the compass                          | Pinch, or the ring                   | + and −                                   |
+| Turn and tilt            | Any other button, or Shift, Ctrl or Option while dragging. Or drag the compass | Two fingers, or drag the compass     | Shift and the arrows, or Q and E, R and F |
+| Face north               | Click the edge of the compass                                                  | Tap the edge                         | Enter, on the compass                     |
+| Go somewhere             | Click it, on the map or on the compass                                         | Tap it, on the map or on the compass |                                           |
+| From above and in 3D     | The button on the edge of the compass                                          | Same                                 |                                           |
+| Back to the general view | The yellow button on its edge. It is only there when you have left             | Same                                 | Escape or 0                               |
+
+**On a trackpad** two fingers up and down come closer, sideways move, and with Shift turn and tilt. To open and close them comes closer too. In Safari the map also turns with them, as a sheet of paper: it is the only browser that tells a page how two fingers turn, so in the rest there is a key.
+
+The keys are the ones that people already know: [Ctrl from Mapbox](https://docs.mapbox.com/mapbox-gl-js/guides/user-interactions/gestures/), [Shift from Google Earth](https://developers.google.com/maps/documentation/earth/use-keyboard-shortcuts) and [Option from the maps of Apple](https://support.apple.com/guide/maps/keyboard-shortcuts-and-gestures-mps36380d1ed/mac). The rules are in [`steering.ts`](../../apps/web/src/world/domain/steering.ts).
 
 Zooming out raises the camera; zooming in lowers it.
 
@@ -261,7 +265,8 @@ The list is in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts) and w
 **The parchment tells where everything is**, for who gives up or does not want to look for it. It opens from the card of the map, from the end of the visit and from Jen, and it has its own address: `/es/world?open=parchment`.
 
 - **Riddles in sight, and the answer on the back of each one**: where it is, when it comes out and what to do. Whoever only wants a clue does not find out more than that. One line turns them all over. A card turns in its place, and moves no other.
-- **It takes there, and what hides comes out.** Whoever goes to see the whale does not wait for its turn: `?secret=whale` calls it, with the hour and the sky that it needs, and if it leaves before anybody presses it, it comes back.
+- **It takes there, and what hides comes out.** Whoever goes to see the whale does not wait for its turn: `?secret=whale` calls it, and changes the hour or the sky only if with the ones of now it could not be seen, and if it leaves before anybody presses it, it comes back.
+- **The sky changes only when it has to.** Every secret was looked at by day, by night, in the fog and in a storm. By day all of them are seen, whatever the weather. Five live at night, and of them the saucer and the bike of the moon want a clear sky, and the lights and the duel want no rain. Neither does Mauro, who is on the grass. Seven more would be lost in the dark: the two magpies, the stone, the torc, the bottle, the speedboat, the whale and the dolphins. The rest stay with the hour that it is. When people leave, they find the sky that they had. The list is in [`needed-sky.ts`](../../apps/web/src/world/domain/needed-sky.ts). A festival is another matter: it goes to its day, at its best hour.
 - **The ones that have been found** have their name and a stamp. Being taken there and seeing it counts too.
 - **At the end, what changes on its own**: the night, the bad weather, the seven dates of the year, the sounds and the credential.
 - It is old paper, by day and by night, like the credential, torn by hand: no two edges are the same.

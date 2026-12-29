@@ -100,6 +100,8 @@ export interface SiteText {
     readonly latest: string;
     readonly allArticles: string;
     readonly curiosity: string;
+    /** Where they lead, before anybody presses one. */
+    readonly curiosityText: string;
     readonly facts: readonly CuriosityFact[];
     readonly problem: string;
     readonly problemText: string;
@@ -243,6 +245,7 @@ export interface SiteText {
         >
       >;
       /** The letter of the north on the compass. */
+      readonly turn: string;
       readonly north: string;
       readonly zoom: string;
       readonly fromAbove: string;

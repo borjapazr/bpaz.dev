@@ -10,7 +10,7 @@ import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
 import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
 import { createFields, type Fields } from './fields.ts';
-import type { Hours } from './hours.ts';
+import type { Hours, SkyNow } from './hours.ts';
 import { createAtTheDoor, type Neighbour } from './life/at-the-door.ts';
 import { createLife, type Life } from './life/create-life.ts';
 import { createCrowd } from './life/crowd.ts';
@@ -90,7 +90,7 @@ export interface Inhabitants {
   readonly isPlaying: boolean;
   /** The map is complete, and there is ground to stand on. */
   come(homes: Homes): void;
-  /** To the day of a festival, at its best hour. With null, back to the one that it is. */
+  /** To the day of a festival, at its best hour. With null, back to the day that it is and to the sky that there was. */
   goToDay(festival: FestivalId | null): void;
   paint(mood: Mood): void;
   move(elapsed: number, seconds: number): void;
@@ -145,6 +145,8 @@ export function createInhabitants({
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
   let asked: FestivalId | null = null;
+  /** The sky that the visitor had before the first festival. */
+  let before: SkyNow['chosen'] = { hour: null, weather: null };
   /** What grows on the map: the vines are in it. */
   let nature: Group | null = null;
   let isTime = false;
@@ -318,11 +320,12 @@ export function createInhabitants({
     },
     goToDay(festival) {
       if (festival === asked) return;
+      if (asked === null) before = hours.sky?.chosen ?? before;
       asked = festival;
       hours.choose(
         festival
           ? { hour: bestHour[festival], weather: 'clear', day: dayFor(festival, day) }
-          : { hour: null, weather: null, day: null },
+          : { ...before, day: null },
       );
       fields?.goTo(dayOnTheMap());
       if (isTime) void celebrate();

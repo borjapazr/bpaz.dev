@@ -10,7 +10,10 @@ export const roundTheCountry: readonly Point[] = [
   { x: 1310, y: 570 },
   { x: 1240, y: 170 },
   { x: 1420, y: 270 },
-  { x: 460, y: 470 },
+  // At sea it stops on something: a circle of water alone says nothing
+  { x: 740, y: 560 },
+  { x: 615, y: 475 },
+  { x: 404, y: 462 },
   { x: 1880, y: 530 },
 ];
 const secondsPerPlace = 3.6;

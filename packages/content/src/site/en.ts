@@ -59,6 +59,7 @@ export const site: SiteText = {
     latest: 'The latest I have put to sea',
     allArticles: 'All the articles',
     curiosity: 'Where curiosity has taken me',
+    curiosityText: 'Each story has its place on the map. Press one and I will take you there.',
     facts: [
       {
         year: '2016',
@@ -361,8 +362,8 @@ export const site: SiteText = {
     failed: 'Your browser cannot show the 3D map. Here are all the places, in writing.',
     overview: 'Overview',
     close: 'Close',
-    hint: 'Drag to move, zoom with the wheel or two fingers, and press any place.',
-    hintTouch: 'Drag with one finger to move, zoom with two, and tap any place.',
+    hint: 'Drag to move, and with Shift to turn. Zoom with the wheel or two fingers, and press any place.',
+    hintTouch: 'Drag with one finger to move, zoom or turn with two, and tap any place.',
     credential: {
       title: 'The credential',
       lead: 'Every place you visit leaves its stamp, as on the Camino. There is no order and no hurry. Three of them I will not tell you.',
@@ -462,6 +463,7 @@ export const site: SiteText = {
         west: 'west',
         northwest: 'northwest',
       },
+      turn: 'Drag to turn',
       north: 'N',
       zoom: 'Zoom',
       fromAbove: 'Look from above',

@@ -139,6 +139,7 @@ export function MapInstrument({
         type="button"
         className={styles['dial']}
         aria-label={text.compass(text.headings[heading])}
+        title={text.turn}
         onPointerDown={grab}
         onPointerMove={move}
         onPointerUp={release}
