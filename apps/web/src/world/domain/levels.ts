@@ -20,6 +20,24 @@ export interface Sight {
   readonly dots: number;
 }
 
+/** The same picture, for the eye: until the camera goes farther than this from where it was, nothing is sorted again. */
+const step = { metres: 0.004, turn: 0.0016, lens: 0.0001 } as const;
+
+const isNear = (some: readonly number[], others: readonly number[], room: number): boolean =>
+  some.every((one, index) => Math.abs(one - (others[index] ?? 0)) < room);
+
+export function isAlmostTheSame(one: Sight, other: Sight): boolean {
+  const away = Math.hypot(one.x - other.x, one.y - other.y, one.z - other.z);
+  return (
+    // From up high a metre is less than a dot
+    away < step.metres * Math.max(1, one.y) &&
+    isNear(one.ahead, other.ahead, step.turn) &&
+    isNear(one.up, other.up, step.turn) &&
+    isNear(one.sides, other.sides, step.lens) &&
+    one.dots === other.dots
+  );
+}
+
 export type Level = 'near' | 'far' | 'none';
 
 /** Something round, and how thin its thinnest side is. */

@@ -20,6 +20,7 @@ import {
   rackPlace,
   rows,
 } from '../../domain/life/rack.ts';
+import { staysWithin } from '../lookout.ts';
 import type { Moving } from './moving.ts';
 
 /** From farther than this a lamp is less than a dot. */
@@ -100,7 +101,7 @@ export function createRack({ eye, isStill, onArrival }: Options): Moving {
     }),
   );
   mesh.name = 'rack';
-  mesh.frustumCulled = false;
+  staysWithin(mesh, rackPlace, 2.4);
   let last: number | null = null;
 
   function show(seconds: number, attention: number): void {

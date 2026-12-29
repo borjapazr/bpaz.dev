@@ -1,5 +1,6 @@
-import { Box3, Group, type Object3D, type PerspectiveCamera } from 'three';
+import { Box3, Group, type Object3D } from 'three';
 
+import type { Sight } from '../domain/levels.ts';
 import { awayFrom, isSeenWhole, nextToBring, wholeFrom } from '../domain/nearest-first.ts';
 import type { Box } from '../domain/vector.ts';
 import type { Layer } from '../layers.ts';
@@ -20,7 +21,7 @@ export interface TwoVersions {
   /** The piece that has arrived, seen from afar. Gives back what goes to the map: its place, for this one and the next. */
   put(layer: Layer, afar: Group): Group;
   /** Chooses which version of each piece is seen from here. True when any of them has changed. */
-  look(camera: PerspectiveCamera, dotsHigh: number): boolean;
+  look(sight: Sight): boolean;
   /** Brings the next piece that is worth it, if nobody else is on its way. */
   bring(load: (layer: Layer) => Promise<Object3D | null>): void;
 }
@@ -61,11 +62,10 @@ export function createTwoVersions(isPhone: boolean): TwoVersions {
       });
       return place;
     },
-    look(camera, dotsHigh) {
-      const dots = ((camera.projectionMatrix.elements[5] ?? 1) * dotsHigh) / 2;
-      reach = wholeFrom(dots, isPhone);
+    look(sight) {
+      reach = wholeFrom(sight.dots, isPhone);
       for (const town of towns) {
-        town.away = awayFrom(town.box, camera.position);
+        town.away = awayFrom(town.box, sight);
         if (town.whole) show(town, isSeenWhole(town.away, reach, town.whole.visible));
       }
       const changed = hasChanged;

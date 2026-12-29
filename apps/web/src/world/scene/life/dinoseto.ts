@@ -17,6 +17,7 @@ import {
   thumps,
 } from '../../domain/life/dinoseto.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
+import { roams, staysWithin } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy } from '../toys.ts';
 import { shapeOf } from './moving.ts';
@@ -64,7 +65,8 @@ export function createDinoseto(
   whole.rotation.y = place.turn;
   whole.scale.setScalar(place.size);
   const body = new Mesh(shapeOf(file, 'move_dinoseto'), box);
-  body.frustumCulled = false;
+  // It bows and gets up: farther than its own points
+  staysWithin(body, { x: 0, y: 1.2, z: 0.4 }, 3.4);
   /** The head turns with the neck, round the same axis, and tips from its nape. */
   const neck = new Group();
   neck.position.set(0, 0, 0.35);
@@ -88,7 +90,7 @@ export function createDinoseto(
     new MeshLambertMaterial({ color: '#7fb04e', side: DoubleSide }),
     leaves,
   );
-  falling.frustumCulled = false;
+  roams(falling);
   falling.visible = false;
   const leaf = new Object3D();
 

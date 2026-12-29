@@ -68,6 +68,7 @@ import { letGo } from './let-go.ts';
 import { lightLetters } from './letters.ts';
 import { createLightning } from './lightning.ts';
 import { forgetPictures, loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
+import { createLookout } from './lookout.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
 import { createMany } from './many.ts';
 import { layDown } from './picture.ts';
@@ -469,6 +470,7 @@ export function runWorld({
   let hearing: Hearing | null = null;
   let borja: Borja | null = null;
   const onScreen = new Vector3();
+  const lookout = createLookout();
   /** Trees, stones and blades of grass: the ones that are seen from here, and with the detail that is seen. */
   const many = createMany();
   /** Towns, from afar and as they are. */
@@ -579,6 +581,7 @@ export function runWorld({
     buoys,
     calm,
     eye: () => camera.position,
+    isInPicture: lookout.sees,
     isHopeless: () => pace.hopeless,
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
     bringToys: (isRoadFree, isStill) => secrets.bringToys(isRoadFree, isStill),
@@ -901,7 +904,9 @@ export function runWorld({
     }
     sky.mesh.position.copy(camera.position);
     camera.updateMatrixWorld();
-    many.look(camera, canvas.height, versions.look(camera, canvas.height));
+    const isAnother = lookout.look(camera, canvas.height);
+    many.look(lookout.sight, versions.look(lookout.sight) || isAnother);
+    if (calm && isAnother) inhabitants?.look();
     if (complete && !entrance) versions.bring(bringWhole);
     // Whoever asks for less movement has it still
     beam.move(calm ? 0 : now / 1000, entrance?.lamp ?? 1);

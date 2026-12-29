@@ -31,6 +31,7 @@ import {
 } from '../../domain/life/night.ts';
 import { add } from '../../domain/vector.ts';
 import { extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import type { Mood } from '../moods.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy, type Toy, toyWhile } from '../toys.ts';
@@ -149,7 +150,7 @@ export function createNight(
     glowMaterial(new Color('#ffc46a')),
     lights.count,
   );
-  for (const one of [lanterns, flames]) one.frustumCulled = false;
+  for (const one of [lanterns, flames]) roams(one);
 
   const goblin = createTrasno(parts);
   const trasno = goblin.group;

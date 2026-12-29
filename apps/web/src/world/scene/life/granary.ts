@@ -25,6 +25,7 @@ import {
   strollTakes,
 } from '../../domain/life/granary.ts';
 import { extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy } from '../toys.ts';
 import { shapeOf } from './moving.ts';
@@ -52,8 +53,7 @@ export function createGranary(
   body.add(eyes);
   const many = (name: string) => {
     const mesh = new InstancedMesh(shapeOf(file, `move_granary-${name}`), skin, hips.length);
-    mesh.frustumCulled = false;
-    return mesh;
+    return roams(mesh);
   };
   const [thighs, shins, joints, feet, caps] = [
     many('thigh'),
@@ -98,7 +98,7 @@ export function createGranary(
     new MeshLambertMaterial({ color: '#fff6dd' }),
     popcorn * 2,
   );
-  for (const one of [corn, tail, flakes]) one.frustumCulled = false;
+  for (const one of [corn, tail, flakes]) roams(one);
 
   const [from, to, along] = [new Vector3(), new Vector3(), new Vector3()];
   const down = new Vector3(0, -1, 0);

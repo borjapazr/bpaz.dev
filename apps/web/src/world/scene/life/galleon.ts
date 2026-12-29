@@ -36,6 +36,7 @@ import {
   stoneAt,
   stonesCount,
 } from '../../domain/life/galleon.ts';
+import { roams } from '../lookout.ts';
 import { roundToy } from '../toys.ts';
 import { shapeOf } from './moving.ts';
 import { glowMaterial } from './saucer.ts';
@@ -162,7 +163,7 @@ export function createGalleon(
     new MeshLambertMaterial({ color: '#8d877a' }),
     stonesCount,
   );
-  for (const one of [lights, loose, bats]) one.frustumCulled = false;
+  for (const one of [lights, loose, bats]) roams(one);
   lights.renderOrder = 5;
 
   const place = new Matrix4();

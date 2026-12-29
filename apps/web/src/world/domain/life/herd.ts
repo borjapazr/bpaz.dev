@@ -3,23 +3,26 @@ import { smoothstep } from '../entrance/timeline.ts';
 
 export type Coat = 'blonde' | 'patched';
 
+/** The one of Frades, and the one by the river, below the castle of the roundabout. */
+export const meadows = ['frades', 'river'] as const;
+
 export interface Cow extends Point3 {
   readonly coat: Coat;
+  readonly meadow: (typeof meadows)[number];
   /** Where it looks. 0 is to the south. */
   readonly turn: number;
 }
 
-/** The meadow of Frades and the one by the river, below the castle of the roundabout. */
 export const herd: readonly Cow[] = [
-  { coat: 'blonde', x: 63.4, y: 4.58, z: -1.3, turn: 1.67 },
-  { coat: 'patched', x: 66, y: 4.56, z: -0.3, turn: 4.51 },
-  { coat: 'patched', x: 61.4, y: 4.56, z: -0.6, turn: 1.34 },
-  { coat: 'blonde', x: 66.6, y: 4.56, z: -2.6, turn: 5.3 },
-  { coat: 'patched', x: 63.9, y: 4.57, z: -3.3, turn: 3.28 },
-  { coat: 'blonde', x: 61.2, y: 4.56, z: 1.2, turn: 2.31 },
-  { coat: 'patched', x: -12.1, y: 3.44, z: 5.5, turn: 4.32 },
-  { coat: 'blonde', x: -11.3, y: 3.74, z: 4.1, turn: 1.97 },
-  { coat: 'patched', x: -10.9, y: 3.79, z: 6.6, turn: 5.21 },
+  { coat: 'blonde', meadow: 'frades', x: 63.4, y: 4.58, z: -1.3, turn: 1.67 },
+  { coat: 'patched', meadow: 'frades', x: 66, y: 4.56, z: -0.3, turn: 4.51 },
+  { coat: 'patched', meadow: 'frades', x: 61.4, y: 4.56, z: -0.6, turn: 1.34 },
+  { coat: 'blonde', meadow: 'frades', x: 66.6, y: 4.56, z: -2.6, turn: 5.3 },
+  { coat: 'patched', meadow: 'frades', x: 63.9, y: 4.57, z: -3.3, turn: 3.28 },
+  { coat: 'blonde', meadow: 'frades', x: 61.2, y: 4.56, z: 1.2, turn: 2.31 },
+  { coat: 'patched', meadow: 'river', x: -12.1, y: 3.44, z: 5.5, turn: 4.32 },
+  { coat: 'blonde', meadow: 'river', x: -11.3, y: 3.74, z: 4.1, turn: 1.97 },
+  { coat: 'patched', meadow: 'river', x: -10.9, y: 3.79, z: 6.6, turn: 5.21 },
 ];
 
 /** Where three of them go when they feel like crossing the road, and towards where they look there. */

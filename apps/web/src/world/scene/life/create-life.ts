@@ -1,6 +1,7 @@
 import type { Group } from 'three';
 
 import { loadModel } from '../load-layer.ts';
+import type { Lookout } from '../lookout.ts';
 import { type Boats, createBoats } from './boats.ts';
 import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
@@ -18,16 +19,20 @@ export interface Life extends Moving {
   readonly isRoadFree: Traffic['isFree'];
 }
 
+interface Options {
+  /** The piece of the map with the ones of the wind, once it is here. */
+  readonly turbines: Group | null;
+  /** Who is on the road without a car. */
+  readonly onFoot: () => readonly Walker[];
+  readonly hour: () => number;
+  readonly isInPicture: Lookout['sees'];
+}
+
 /**
  * Everything that moves on its own. It comes last, when the map is complete, and weighs as much as
  * a picture: without it the map is still, and that is all.
  */
-export async function createLife(
-  turbinesLayer: Group | null,
-  /** Who is on the road without a car. */
-  onFoot: () => readonly Walker[],
-  hour: () => number,
-): Promise<Life> {
+export async function createLife({ turbines, onFoot, hour, isInPicture }: Options): Promise<Life> {
   const [routes, vehicles, boats, plane, offshore] = await Promise.all([
     loadRoutes(),
     loadModel('vehicles'),
@@ -42,9 +47,9 @@ export async function createLife(
     fleet,
     createGulls(),
     createPlane(plane),
-    createOffshore(offshore, boats),
+    createOffshore(offshore, boats, isInPicture),
     createWelder(hour),
-    ...(turbinesLayer ? [createTurbines(turbinesLayer)] : []),
+    ...(turbines ? [createTurbines(turbines)] : []),
   ];
   return {
     boatsIn: (seconds) => fleet.whereIn(seconds),

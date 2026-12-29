@@ -29,6 +29,7 @@ import { extendMaterial } from '../extend-material.ts';
 import { createFigure, type Figure } from '../figure.ts';
 import { type Moving, shapeOf } from '../life/moving.ts';
 import { loadModel } from '../load-layer.ts';
+import { roams } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 
 const boxColours = ['#b3262c', '#2747b8', '#d8a11d'] as const;
@@ -105,7 +106,6 @@ export async function createHarvest(nature: Group | null, ground: HeightMap): Pr
 
   const bunches = new InstancedMesh(shapeOf(file, 'move_bunch'), paint, Math.max(1, vines.length));
   bunches.castShadow = true;
-  bunches.frustumCulled = false;
   for (const [index, { x, y, z }] of vines.entries()) {
     // Each one on its side, and most of them where they are seen: to the south
     const own = Math.sin(index * 12.9898) * 43758.5453;
@@ -120,9 +120,8 @@ export async function createHarvest(nature: Group | null, ground: HeightMap): Pr
   const boxes = new InstancedMesh(shapeOf(file, 'move_box'), paint.clone(), boxesOnJetty);
   extendMaterial(boxes.material, [streetLight]);
   boxes.castShadow = true;
-  boxes.frustumCulled = false;
   const loads = new InstancedMesh(shapeOf(file, 'move_load'), paint, boxesOnJetty);
-  loads.frustumCulled = false;
+  for (const one of [bunches, boxes, loads]) roams(one);
   const colour = new Color();
   for (let index = 0; index < boxesOnJetty; index++) {
     place.position.set(

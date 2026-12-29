@@ -29,6 +29,7 @@ import { whoDoesSums } from './life/sitter.ts';
 import { createStageLights } from './life/stage-lights.ts';
 import type { Walker } from './life/traffic.ts';
 import { loadModel } from './load-layer.ts';
+import type { Lookout } from './lookout.ts';
 import type { Many } from './many.ts';
 import type { Mood } from './moods.ts';
 import type { Toy } from './toys.ts';
@@ -52,6 +53,7 @@ interface Options {
   readonly calm: boolean;
   /** From where the visitor looks. */
   readonly eye: () => Vector3;
+  readonly isInPicture: Lookout['sees'];
   /** Too slow to show anything that moves. */
   readonly isHopeless: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
@@ -104,6 +106,8 @@ export interface Inhabitants {
   goToDay(festival: FestivalId | null): void;
   paint(mood: Mood): void;
   move(elapsed: number, seconds: number): void;
+  /** The same as in `Moving`. */
+  look(): void;
   /** The corn is on its way from one season to another. */
   readonly isGrowing: boolean;
   leave(): void;
@@ -121,6 +125,7 @@ export function createInhabitants({
   buoys,
   calm,
   eye,
+  isInPicture,
   isHopeless,
   bringCreatures,
   bringToys,
@@ -331,7 +336,7 @@ export function createInhabitants({
       void bring('its people', async () => {
         crowd = await ready(
           Promise.all([loadModel('crowd'), loadRoutes()]).then(([file, { people }]) =>
-            createCrowd(file, people, { eye, isStill, isPlaying }),
+            createCrowd(file, people, { eye, isStill, isPlaying, isInPicture }),
           ),
         );
         settle(crowd);
@@ -343,7 +348,7 @@ export function createInhabitants({
         settle(stageLights);
       });
       void bring('its traffic', async () => {
-        life = await ready(createLife(turbines, onFoot, () => hours.hour));
+        life = await ready(createLife({ turbines, onFoot, hour: () => hours.hour, isInPicture }));
         settle(life);
       });
       void bring('what happens at night', async () => {
@@ -368,6 +373,9 @@ export function createInhabitants({
     },
     move(elapsed, seconds) {
       for (const one of everybody()) one?.move(elapsed, seconds);
+    },
+    look() {
+      for (const one of everybody()) one?.look?.();
     },
     leave() {
       hasLeft = true;

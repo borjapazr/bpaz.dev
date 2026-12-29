@@ -30,6 +30,7 @@ import {
   whenCalled,
 } from '../../domain/life/sea-creatures.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import type { Mood } from '../moods.ts';
 import { roundToy, type Toy, toyWhile } from '../toys.ts';
 import { type Moving, shapeOf } from './moving.ts';
@@ -162,7 +163,7 @@ export function createSeaCreatures(
   const bodies = new InstancedMesh(shapeOf(parts, 'move_dolphin'), dolphinSkin, pod.length);
   const bending = new InstancedBufferAttribute(new Float32Array(pod.length * 2), 2);
   bodies.geometry.setAttribute('bending', bending);
-  bodies.frustumCulled = false;
+  roams(bodies);
   dolphins.add(bodies);
 
   const octopus = new Group();
@@ -180,7 +181,7 @@ export function createSeaCreatures(
     limb.updateMatrix();
     limbs.setMatrixAt(arm, limb.matrix);
   }
-  limbs.frustumCulled = false;
+  roams(limbs);
   octopus.add(head, limbs);
 
   const nautilus = new Group();

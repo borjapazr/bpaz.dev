@@ -14,6 +14,7 @@ import { type Season, seasonOn } from '../domain/season.ts';
 import { extendMaterial } from './extend-material.ts';
 import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
+import { roams } from './lookout.ts';
 import type { Many } from './many.ts';
 import { streetLight } from './street-light.ts';
 import { autumnNow } from './woods.ts';
@@ -120,8 +121,8 @@ export async function createFields({ nature, calm, eye, change }: Options): Prom
     const mesh = new InstancedMesh(shapeOf(file, `move_${name}`), material, plants.length);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    return { mesh, plants, sizeOf };
+    mesh.name = name;
+    return { mesh: roams(mesh), plants, sizeOf };
   };
   const crops = [
     crop('plant', stalks, green, ({ corn: tall }, isPicked) =>

@@ -13,6 +13,7 @@ import {
 
 import type { Point3 } from '../../domain/camera.ts';
 import { hoseEnd, hosePlace } from '../../domain/life/brothers.ts';
+import { roams } from '../lookout.ts';
 
 const drops = 240;
 /** Metres per second of the water when it leaves the hose. */
@@ -27,7 +28,7 @@ export function createWater() {
     drops,
   );
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-  mesh.frustumCulled = false;
+  roams(mesh);
   const place = new Object3D();
   const [flies, upwards] = [new Vector3(), new Vector3(0, 1, 0)];
   /** Where each one was thrown to. The jet sways, and the drops in the air do not know. */

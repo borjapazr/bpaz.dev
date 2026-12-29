@@ -5,6 +5,7 @@ import { createBus } from '../../domain/life/bus.ts';
 import { speedsOf } from '../../domain/life/keep-distance.ts';
 import { createRoute, type Route } from '../../domain/life/route.ts';
 import { extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import type { Mood } from '../moods.ts';
 import { streetLight } from '../street-light.ts';
 import { bodies, createCarLights, lightCars } from './car-lights.ts';
@@ -75,7 +76,7 @@ export function createTraffic(
   const shade = createShade(drivers.length, 1.15, 0.7);
   const lamps = createCarLights(bodies.car, drivers.length);
   fleet.name = 'cars';
-  fleet.frustumCulled = false;
+  roams(fleet);
   fleet.receiveShadow = true;
   const paint = new Color();
   for (const index of drivers.keys()) {

@@ -4,8 +4,6 @@ import {
   InstancedMesh,
   Matrix4,
   type Object3D,
-  type PerspectiveCamera,
-  Quaternion,
   Vector3,
 } from 'three';
 
@@ -46,8 +44,8 @@ export interface Many {
   castShadows(isDrawingThem: boolean): void;
   /** Where each one is and how big, in metres: x, y and z of its middle, and its radius. */
   visit(each: (x: number, y: number, z: number, radius: number) => void): void;
-  /** Sorts them from where the camera is now. If it has not moved and nothing else has changed, it costs nothing. */
-  look(camera: PerspectiveCamera, dotsHigh: number, hasChanged: boolean): void;
+  /** Sorts them from where the map is looked at now. If the picture is the same as before, it costs nothing. */
+  look(sight: Sight, hasChanged: boolean): void;
 }
 
 const matrix = new Matrix4();
@@ -164,9 +162,6 @@ function send(mesh: InstancedMesh, count: number): void {
   }
 }
 
-/** The same place, for the eye: until the camera goes farther than this from it, nothing is sorted again. */
-const step = { metres: 0.004, turn: 0.0016 } as const;
-
 /**
  * A country has four thousand trees and nine thousand blades of grass, and from afar a tree is ten dots. Drawn all
  * of them with all their leaves they were most of what the card had to do. Here each one gets the detail that can be
@@ -176,8 +171,6 @@ export function createMany(): Many {
   const kinds = new Map<InstancedMesh, Kind>();
   let isSorted = false;
   let isNew = true;
-  const [from, turned] = [new Vector3(), new Quaternion()];
-  let seenAs = '';
 
   function add(layer: Object3D): void {
     for (const [near, far] of pairsOf(layer)) {
@@ -292,32 +285,9 @@ export function createMany(): Many {
     castShadows(isDrawingThem) {
       for (const { shade } of kinds.values()) if (shade) shade.visible = isDrawingThem;
     },
-    look(camera, dotsHigh, hasChanged) {
-      if (!isSorted) return;
-      isNew ||= hasChanged;
-      const { elements: lens } = camera.projectionMatrix;
-      const [wide, , , , , high, , , across, over] = lens;
-      const said = `${wide.toFixed(4)} ${high.toFixed(4)} ${across.toFixed(4)} ${over.toFixed(4)} ${dotsHigh}`;
-      const isNear =
-        from.distanceTo(camera.position) < step.metres * Math.max(1, camera.position.y) &&
-        turned.angleTo(camera.quaternion) < step.turn;
-      if (!isNew && isNear && said === seenAs) return;
+    look(sight, hasChanged) {
+      if (!isSorted || !(isNew || hasChanged)) return;
       isNew = false;
-      seenAs = said;
-      from.copy(camera.position);
-      turned.copy(camera.quaternion);
-      const { elements: m } = camera.matrixWorld;
-      const sight: Sight = {
-        x: m[12],
-        y: m[13],
-        z: m[14],
-        ahead: [-m[8], -m[9], -m[10]],
-        right: [m[0], m[1], m[2]],
-        up: [m[4], m[5], m[6]],
-        // The middle of the screen is not where the camera looks: a card covers a part of it
-        sides: [(-1 + across) / wide, (1 + across) / wide, (-1 + over) / high, (1 + over) / high],
-        dots: (dotsHigh * high) / 2,
-      };
       for (const kind of kinds.values()) if (kind.piece.visible) sort(kind, sight);
     },
   };

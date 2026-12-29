@@ -12,6 +12,7 @@ import {
 } from 'three';
 
 import { bowAt, bows, kiteAt, stringAt } from '../../domain/life/kite.ts';
+import { roams } from '../lookout.ts';
 
 /** Four cloths of four colours, a bit bent by the wind. In metres. */
 function sail(): BufferGeometry {
@@ -75,7 +76,7 @@ export function createKite() {
   const whole = new Group();
   whole.name = 'kite';
   whole.add(kite, tail, string);
-  for (const one of [kite, tail, string]) one.frustumCulled = false;
+  roams(tail);
   const place = new Object3D();
   return {
     whole,
@@ -96,6 +97,7 @@ export function createKite() {
         tail.setMatrixAt(index, place.matrix);
       }
       places.needsUpdate = true;
+      cord.computeBoundingSphere();
       tail.instanceMatrix.needsUpdate = true;
     },
   };

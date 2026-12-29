@@ -36,6 +36,7 @@ import { extendMaterial } from '../extend-material.ts';
 import { createFigure, type Figure } from '../figure.ts';
 import type { Film } from '../film.ts';
 import { loadModel } from '../load-layer.ts';
+import { roams } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy, type Toy } from '../toys.ts';
 import { createCarLights } from './car-lights.ts';
@@ -115,7 +116,7 @@ export function createTwoMagpies(
     new MeshLambertMaterial({ side: DoubleSide, vertexColors: true }),
     feathers,
   );
-  cloud.frustumCulled = false;
+  roams(cloud);
   cloud.visible = false;
   const tint = new Color();
   for (let index = 0; index < feathers; index++) {

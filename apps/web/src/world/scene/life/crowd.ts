@@ -30,6 +30,7 @@ import { body, drop, legsOf } from '../../domain/life/pose.ts';
 import { createRoute } from '../../domain/life/route.ts';
 import { paceIn } from '../../domain/life/stroll.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
+import type { Lookout } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import type { Routes } from './routes.ts';
@@ -212,6 +213,8 @@ export interface CrowdOptions {
   readonly isStill: boolean;
   /** Whether the band is on the stage. */
   readonly isPlaying: () => boolean;
+  /** Whether any of something round is in the picture. */
+  readonly isInPicture: Lookout['sees'];
 }
 
 /**
@@ -222,7 +225,7 @@ export interface CrowdOptions {
 export function createCrowd(
   file: Group,
   routes: Routes['people'],
-  { eye, isStill, isPlaying }: CrowdOptions,
+  { eye, isStill, isPlaying, isInPicture }: CrowdOptions,
 ): Moving {
   const people: Person[] = [];
   const inks: string[] = [];
@@ -280,6 +283,8 @@ export function createCrowd(
       from += size;
     }
     const mesh = new Mesh(shape, skin);
+    mesh.name = thing ? `crowd-${thing}` : 'crowd';
+    // Each one is looked at on their own: with none in the picture there is no drawing
     mesh.frustumCulled = false;
     return { mesh, numbers, who, ...(thing ? { thing } : {}) };
   };
@@ -370,17 +375,21 @@ export function createCrowd(
       const at = whereIs(one, seconds);
       const [x, y, z, turn] = at;
       const away = Math.hypot(from.x - x, from.y - y, from.z - z);
-      one.isHere = isOut(one, playing) && away < tooFar && away > tooNear;
+      if (one.company === 'wave' && one.index === 0) {
+        surfer.position.set(x, y, z);
+        surfer.rotation.y = turn;
+      }
+      one.isHere =
+        isOut(one, playing) &&
+        away < tooFar &&
+        away > tooNear &&
+        isInPicture(x, y + one.size / 2, z, one.size);
       if (!one.isHere) continue;
       const isWalking = one.company === 'way';
       const time = isWalking ? ((ways[one.index]?.metres ?? 0) / twoSteps) * Math.PI * 2 : seconds;
       const figure = figureAt(one.doing, time, one.phase);
       const isCovered = isWalking && rain > 0.3;
       write(one, at, isCovered ? { ...figure, right: [0.02, 0.52, 1.05, 0.3] } : figure);
-      if (one.company === 'wave' && one.index === 0) {
-        surfer.position.set(x, y, z);
-        surfer.rotation.y = turn;
-      }
       if (one.company === 'wave' || one.company === 'inside') continue;
       stand.position.set(x, y + 0.02, z);
       stand.rotation.y = turn;
@@ -410,13 +419,12 @@ export function createCrowd(
       if (isStill) show(0);
     },
     move(elapsed, seconds) {
-      if (isStill) {
-        // They do not move, but who looks at them does
-        show(0);
-        return;
-      }
+      if (isStill) return;
       for (const one of ways) one.metres += paceIn(rain, one.speed) * elapsed;
       show(seconds);
+    },
+    look() {
+      show(0);
     },
   };
 }
