@@ -203,6 +203,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A box that hides what is left over also cuts the tails of the letters.** The folded card ended its title in three dots, and the g of «La granja» lost its tail. Room above and below, and the same taken away from outside.
 - **What is going to appear has its place drawn before.** The stamp of a place fell on a blank circle. Its outline waits there from the first moment, as the square for the stamp on a postcard.
 - **An edge that looks like the one of a sheet may be the one of a picture.** The light of the lighthouse ended in a straight line, and it seemed to be under the text. It was the top of the drawing: over it there was nothing to light. The first fix was for a cause that was not the one: reproduce the picture first, and then look for who paints that line.
+- **`1fr` is never narrower than its longest word.** Three stamps in a row were three columns of `1fr`, and on a narrow card one of the names pushed the last of them out of it. `repeat(auto-fill, minmax(92px, 1fr))` puts as many as there is room for.
+- **A sweep has to open what can be opened.** Every page had been looked at on every screen, and on a phone lying down the conversation with Jen was a slit of a hundred pixels: nobody had opened it there. The room that was kept so that she could stand on top was more than what was left. `tools/measure/map.ts` opens everything that opens over the map, and it found that in its first run.
 
 ## Movement
 

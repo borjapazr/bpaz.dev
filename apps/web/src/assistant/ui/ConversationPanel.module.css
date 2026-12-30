@@ -342,6 +342,13 @@
   background: var(--line);
 }
 
+/* A phone lying down. There is no room for anybody on top of it: it takes the whole height, and she goes next to her name */
+@media (width > 760px) and (height <= 560px) {
+  .panel {
+    height: calc(100svh - var(--bar-room) - 16px);
+  }
+}
+
 @media (width <= 760px) {
   /* It goes down to the end of the screen, also behind the keyboard: a phone draws its buttons over it, and between them
      there would be a piece of the page. Its line goes round it whole, or it would get thin in the corners */

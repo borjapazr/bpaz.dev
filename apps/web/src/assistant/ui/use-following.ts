@@ -7,20 +7,22 @@ const haste = 0.16;
 
 /**
  * Goes down with what is being written, as the eyes of who reads do. Whoever goes up to read something again
- * is left there, until they come back to the end or something new is asked.
+ * is left there, until they come back to the end or something new is asked. `asked` is the last thing that somebody has
+ * asked, and 0 when nobody has.
  */
 export function useFollowing(
   box: RefObject<HTMLElement | null>,
   text: RefObject<HTMLElement | null>,
   asked: number,
 ): void {
-  const isFollowing = useRef(true);
+  // Until something is asked there is nothing to go after: what she offers is read from the top
+  const isFollowing = useRef(asked > 0);
   const answered = useRef(asked);
 
   useEffect(() => {
     if (answered.current === asked) return;
     answered.current = asked;
-    isFollowing.current = true;
+    isFollowing.current = asked > 0;
   }, [asked]);
 
   useEffect(() => {

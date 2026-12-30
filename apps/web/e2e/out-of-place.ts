@@ -17,15 +17,23 @@ export function outOfPlace(): string[] {
     if (!text.textContent?.trim() || !element || !isSeen) continue;
     if (element.closest('.visually-hidden, .skip-link')) continue;
     if (getComputedStyle(element).clipPath !== 'none') continue;
-    // Whoever hides what does not fit cuts it. Whoever scrolls inside does not
-    let box = { left: 0, right: innerWidth, top: -Infinity, bottom: Infinity };
+    // Whoever hides what does not fit cuts it. Whoever scrolls inside does not, and each side has its own way
+    const box = { left: 0, right: innerWidth, top: -Infinity, bottom: Infinity };
+    let [isAcross, isDown] = [false, false];
     for (let around: Element | null = element; around; around = around.parentElement) {
-      const { overflowX } = getComputedStyle(around);
-      if (overflowX === 'visible') continue;
-      if (overflowX === 'auto' || overflowX === 'scroll')
-        box = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
-      else if (around !== document.body) box = around.getBoundingClientRect();
-      break;
+      if (around === document.body) break;
+      const { overflowX, overflowY } = getComputedStyle(around);
+      const edges = around.getBoundingClientRect();
+      if (!isAcross && overflowX !== 'visible') {
+        isAcross = true;
+        const isCut = overflowX === 'hidden' || overflowX === 'clip';
+        [box.left, box.right] = isCut ? [edges.left, edges.right] : [-Infinity, Infinity];
+      }
+      if (!isDown && overflowY !== 'visible') {
+        isDown = true;
+        if (overflowY === 'hidden' || overflowY === 'clip')
+          [box.top, box.bottom] = [edges.top, edges.bottom];
+      }
     }
     range.selectNodeContents(text);
     // Over the letters and under them there is some air that belongs to the line, and nobody misses it

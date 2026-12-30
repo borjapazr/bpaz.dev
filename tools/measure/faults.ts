@@ -16,6 +16,8 @@ export function faultsOfThePage(): string[] {
   // Two things that float and one is over the other. What takes the whole screen is what is behind them
   const floating = [...document.querySelectorAll('body *')].filter((element) => {
     if (getComputedStyle(element).position !== 'fixed' || !isSeen(element)) return false;
+    // A window that somebody has opened is over the rest because it has to be
+    if (element.closest('dialog, [popover]')) return false;
     const { width, height } = element.getBoundingClientRect();
     return width > 4 && height > 4 && width * height < innerWidth * innerHeight * 0.8;
   });
@@ -34,7 +36,12 @@ export function faultsOfThePage(): string[] {
     .filter((one) => isSeen(one) && !one.closest('p, li p, figcaption, td, .visually-hidden'))
     .filter((one) => !one.matches('.visually-hidden, .skip-link, [data-footnote-backref]'))
     .map((one) => ({ one, box: one.getBoundingClientRect() }))
-    .filter(({ box }) => box.width > 0 && box.height > 0);
+    .filter(({ box }) => box.width > 0 && box.height > 0)
+    // What has gone out of a list that scrolls is still somewhere, and nobody can press it there
+    .filter(({ one, box }) => {
+      const there = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return !there || one.contains(there) || there.contains(one);
+    });
   const finger = 24;
   for (const { one, box } of targets) {
     if (box.width >= finger && box.height >= finger) continue;

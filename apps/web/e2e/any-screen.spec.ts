@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { openJen } from './ask-jen.ts';
 import { outOfPlace } from './out-of-place.ts';
 
 /** From the smallest phone to a screen that takes the whole desk, lying down too, and each side of every jump of the design. */
@@ -73,6 +74,29 @@ test('the way into the world is over the bar on every phone, also lying down (DE
       );
       /* oxlint-enable no-await-in-loop */
     }
+  }
+});
+
+test('what Jen offers is read from its beginning on every phone, also lying down (AST-22)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'computer', 'Every size is tried here');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height, offered] of [
+    [320, 568, 3],
+    [568, 320, 1],
+    [667, 375, 2],
+    [844, 390, 3],
+    [932, 430, 3],
+  ] as const) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.setViewportSize({ width, height });
+    await page.goto('/es/about');
+    const conversation = await openJen(page);
+    await expect(conversation.getByText('Hola, soy Jen.')).toBeInViewport({ ratio: 1 });
+    for (const question of (await conversation.locator('li button').all()).slice(0, offered))
+      await expect(question, `at ${width} × ${height}`).toBeInViewport({ ratio: 0.9 });
+    /* oxlint-enable no-await-in-loop */
   }
 });
 

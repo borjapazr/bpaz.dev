@@ -89,3 +89,19 @@
     padding-inline-start: 6px;
   }
 }
+
+/* And on these ones its corner is wider than what is left */
+@media (width <= 345px) {
+  .bar[data-over='world'],
+  .bar[data-over='world'] .tools {
+    gap: 0;
+  }
+
+  .bar[data-over='world'] {
+    padding-inline: 2px;
+  }
+
+  .bar[data-over='world'] button {
+    width: 34px;
+  }
+}

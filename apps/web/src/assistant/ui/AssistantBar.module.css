@@ -186,6 +186,17 @@
     }
   }
 
+  /* On a phone lying down there is nothing over the panel: she stands inside, after her name */
+  @media (height <= 560px) {
+    @supports (bottom: anchor(top)) {
+      .bar[data-open='true'] .jen {
+        inset: auto auto calc(anchor(top) - 51px) calc(anchor(left) + 74px);
+        width: 56px;
+        height: 43px;
+      }
+    }
+  }
+
   /* A bird looks where she flies. She turns round once she has landed */
   .bar .jen[data-flies] svg {
     transition-duration: 0.12s;
