@@ -916,8 +916,9 @@ const asked: Asking = {
   answer:
     'Software Architect y AI Builder en Inditex. Es de Frades, Galicia, y curioso de serie: primero entiende el problema y luego elige la solución.',
   presses: 1.1,
-  answers: 1.6,
-  says: 1.3,
+  // She thinks for long enough for the light to go over her words
+  answers: 2.5,
+  says: 1.2,
   marks: ['Software Architect y AI Builder en Inditex', 'Frades, Galicia', 'curioso de serie'],
 };
 const jen = askJen(asked);
@@ -970,10 +971,10 @@ const words: readonly Shot[] = [
     act: jen.act,
     // Closer and closer, until there is only what she says about him
     page: [
-      { at: 0, x: 0.3, y: 0.68, wide: 0.64 },
-      { at: 1.1, x: 0.3, y: 0.66, wide: 0.62 },
-      { at: 2.4, x: 0.255, y: 0.51, wide: 0.47 },
-      { at: 6, x: 0.25, y: 0.5, wide: 0.42 },
+      { at: 0, x: 0.42, y: 0.58, wide: 0.84 },
+      { at: 1.1, x: 0.4, y: 0.58, wide: 0.8 },
+      { at: 2.3, x: 0.26, y: 0.45, wide: 0.5 },
+      { at: 6, x: 0.25, y: 0.43, wide: 0.44 },
     ],
     tall: {
       // As wide as a phone, and as tall as the film

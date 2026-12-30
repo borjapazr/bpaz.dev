@@ -179,6 +179,24 @@ describe('what is heard on the map (SND-01)', () => {
       }
     });
 
+    // The one of Vigo is in the middle of its picture, and Riazor is next to the city
+    it('and nobody hears the football from another place (SND-04)', () => {
+      const heard = placeIds.flatMap((place) =>
+        [false, true].flatMap((isTall) => {
+          const view = placesOnMap[place][isTall ? 'tall' : 'wide'];
+          const listener = { ...earOf(cameraPosition(view), view, isTall), ...facingNorth };
+          const crowd = listenFrom(listener, { ...works, cheers: 1 }).stadium.volume;
+          const shouts = stadiums.flatMap(({ at: grass }) =>
+            (['goal', 'miss', 'whistle', 'ball'] as const).map(
+              (moment) => hearOnce(listener, moment, grass).volume,
+            ),
+          );
+          return Math.max(crowd, ...shouts) > 0.004 ? [place] : [];
+        }),
+      );
+      expect(new Set(heard)).toEqual(new Set(['riazor', 'coruna', 'vigo']));
+    });
+
     it('and LP45 is muffled from the street, and whole for who is at its door (SND-06)', () => {
       for (const isPhone of [false, true]) {
         const { wide, tall } = placesOnMap.lp45;

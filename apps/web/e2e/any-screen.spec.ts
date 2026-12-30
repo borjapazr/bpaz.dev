@@ -193,6 +193,9 @@ test.describe('a phone with a notch, lying down (DEV-06)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-beside-the-notch');
     const map = await page.locator(canvas).boundingBox();
     expect(map).toMatchObject({ x: -notch.left, width: width + notch.left });
+    // It is of the page, and it is the page that is moved: what is fixed is cut at that edge on a phone
+    expect(await page.evaluate(() => scrollX)).toBe(notch.left);
+    await expect(page.locator(canvas)).toHaveCSS('position', 'absolute');
     // What is read is not moved away twice
     expect((await page.locator('header').first().boundingBox())?.x).toBeLessThan(24);
     await context.close();

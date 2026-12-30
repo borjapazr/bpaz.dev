@@ -1,5 +1,7 @@
 import { useLayoutEffect } from 'react';
 
+import { lookForTheNotch } from '../../shared/stage/beside-the-notch.ts';
+
 /** Half of what the page of the map is taller than the screen: more than the bars of any browser take. */
 const room = 140;
 
@@ -10,15 +12,28 @@ const room = 140;
  */
 export function useWholeScreen(): void {
   useLayoutEffect(() => {
-    if (!CSS.supports('-webkit-touch-callout', 'none')) return;
+    const top = CSS.supports('-webkit-touch-callout', 'none') ? room : 0;
+    const root = document.documentElement;
     const goToTheMiddle = () => {
-      if (Math.abs(scrollY - room) > 1) scrollTo({ top: room, behavior: 'instant' });
+      // Beside the notch, the page is moved what the notch takes and the map gets under it
+      const left =
+        Number.parseFloat(getComputedStyle(root).getPropertyValue('--beyond-start')) || 0;
+      if (top === 0 && left === 0) return;
+      if (Math.abs(scrollY - top) > 1 || Math.abs(scrollX - left) > 1)
+        scrollTo({ top, left, behavior: 'instant' });
     };
-    goToTheMiddle();
+    // It is asked here too: what is inside of the page finds out before the page itself
+    const turn = () => {
+      lookForTheNotch();
+      goToTheMiddle();
+    };
+    turn();
+    addEventListener('resize', turn);
     // Whoever changes of page is taken to its top, and that comes after this
     addEventListener('scroll', goToTheMiddle, { passive: true });
     return () => {
       removeEventListener('scroll', goToTheMiddle);
+      removeEventListener('resize', turn);
     };
   }, []);
 }

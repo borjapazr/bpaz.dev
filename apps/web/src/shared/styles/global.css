@@ -34,6 +34,8 @@
   --text-soft: #46578c;
   --line: #15389b2e;
   --sun: #ffcd2e;
+  /* The one of the map, from far */
+  --sea: #3b6d95;
   /* What is written over it, by day and by night */
   --on-sun: #0e2256;
   /* What a magpie has on her wing when the sun gives on it. Only for what Jen is saying */
@@ -120,6 +122,7 @@
     --text: #f3f7ff;
     --text-soft: #c3d2fb;
     --line: #ffffff3a;
+    --sea: #17385f;
     --plume-violet: #c3b8ff;
     --plume-blue: #8fc4ff;
     --plume-teal: #6fe6e0;
