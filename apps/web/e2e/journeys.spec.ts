@@ -522,6 +522,11 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const title = page.getByRole('heading', { level: 1 });
   await page.goto('/es/world');
+  // Both ways are in sight, and on a phone nothing has to be moved to choose
+  await expect(page.getByRole('link', { name: 'Empezar la visita' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Prefiero ir a mi aire' })).toBeInViewport({
+    ratio: 1,
+  });
   await page.getByRole('link', { name: 'Empezar la visita' }).click();
   await expect(page).toHaveURL(/\/es\/world\/frades\?tour=guided$/);
   await expect(page.getByText('De aquí soy, 1 de 7')).toBeVisible();

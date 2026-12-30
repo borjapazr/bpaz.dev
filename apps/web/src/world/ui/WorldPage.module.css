@@ -133,6 +133,13 @@
   }
 }
 
+/* With little height, what is asked goes before what this is */
+@media (width <= 760px) and (height <= 700px) {
+  .lead {
+    display: none;
+  }
+}
+
 /* A phone lying down has its card on this side, however small it is, and the compass goes to the other one */
 @media (height <= 520px) and (orientation: landscape) {
   .instrument {

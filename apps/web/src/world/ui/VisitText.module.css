@@ -53,3 +53,24 @@
 .ways a:hover svg {
   transform: translateX(3px);
 }
+
+/* The first thing that somebody finds on the map. On a phone both are in sight, and nothing has to be moved to choose */
+@media (width <= 760px) {
+  .choice {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-block: 12px 8px;
+  }
+
+  .choice :is(a, button) {
+    justify-content: center;
+    padding-inline: 10px;
+    font-size: 15px;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .choice svg {
+    display: none;
+  }
+}

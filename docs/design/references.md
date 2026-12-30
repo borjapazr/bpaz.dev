@@ -37,13 +37,15 @@ Where every real place comes from. **Photos are never stored in this repository*
 | [ChetasLua, The Tea Ride](https://github.com/ChetasLua/the-tea-ride)               | A flat print that opens into a world. Everything you touch answers                                                 |                                 |
 | [ChetasLua, super-mario-realism](https://github.com/ChetasLua/super-mario-realism) | A visible quality setting, weather that changes the world and not only the sky, a close-up inspector of characters | Protected characters            |
 
-From that last one, for the real project: a "quality" choice in the settings (automatic by default), wet ground and puddles after rain, and a turntable view for Jen, Copita and Borja. [P]
+From that last one: a turntable view for Jen, Copita and Borja. [P]
+
+**Folio 2025 was read again for its speed**, on 30 December 2026. It puts in order what it draws, warms everything up behind the curtain, with what is hidden too, and gives phones less. So do we, with one difference: here the machine is measured, and there its name is read. What it has and we do not are [KTX2](https://www.khronos.org/ktx/) textures, that take from four to eight times less of the card. They weigh more on the way and need a program of their own to be opened, so they are for the day when the memory of the card is what is missing. Today it is not.
 
 ## Brands
 
 | Brand               | Used                     | State                    |
 | ------------------- | ------------------------ | ------------------------ |
-| Inditex             | Wordmark on the campus   | Not cleared              |
-| Plexus              | Wordmark on the building | Not cleared              |
+| Inditex             | Wordmark on the campus   | Borja says that it can   |
+| Plexus              | Wordmark on the building | Borja says that it can   |
 | GitHub, LinkedIn, X | Symbols carved in stone  | Check each brand's rules |
-| LP45                | Name                     | Not cleared              |
+| LP45                | Name                     | Borja says that it can   |

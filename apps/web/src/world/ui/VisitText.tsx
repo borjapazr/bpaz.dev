@@ -32,7 +32,7 @@ export function Invitation({ onAnswer }: Readonly<{ onAnswer: () => void }>) {
   return (
     <>
       <p>{invitation}</p>
-      <nav className={styles['ways']} aria-label={start}>
+      <nav className={`${styles['ways']} ${styles['choice']}`} aria-label={start}>
         <Link
           to="/$locale/world/{-$place}"
           params={{ locale, place: firstStop }}
