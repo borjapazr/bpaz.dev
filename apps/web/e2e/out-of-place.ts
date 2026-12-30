@@ -5,7 +5,9 @@ export function outOfPlace(): string[] {
   // oxlint-disable-next-line unicorn/consistent-function-scoping
   const name = (element: Element) =>
     `${element.tagName.toLowerCase()} «${(element.textContent ?? '').replaceAll(/\s+/g, ' ').trim().slice(0, 40)}»`;
-  if (document.documentElement.scrollWidth > innerWidth)
+  // Beside the notch it is on purpose: that is how the map gets under it
+  const { dataset, scrollWidth } = document.documentElement;
+  if (scrollWidth > innerWidth && dataset['besideTheNotch'] === undefined)
     found.add('the page is wider than the screen');
 
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
