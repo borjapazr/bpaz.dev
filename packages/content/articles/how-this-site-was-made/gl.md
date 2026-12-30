@@ -147,7 +147,7 @@ E mirar a web fotograma a fotograma serviu para algo máis ca presumir. Ao rodar
 
 Un portátil pode con case todo. Un móbil ten batería, quéntase e, se unha páxina lle pide de máis, péchaa sen dar explicacións. Aquí vive un país enteiro, e ao principio non cabía.
 
-**O primeiro foi deixar de adiviñar.** O mapa ía a tiróns e botámoslles a culpa aos píxeles. Debuxado coa décima parte, tardaba exactamente o mesmo. O problema eran os triángulos: dous millóns en cada imaxe, case todos máis pequenos ca un punto. Había árbores con todas as súas follas que, desde onde se miraban, medían dez píxeles. Agora cada vila ten dúas versións, unha de lonxe e outra de preto, e cada árbore escolle a súa. Quedan uns :circle[seiscentos mil], e a imaxe é a mesma.
+**O primeiro foi deixar de adiviñar.** O mapa ía a tiróns e botámoslles a culpa aos píxeles. Debuxado coa décima parte, tardaba exactamente o mesmo. O problema eran os triángulos: dous millóns en cada imaxe, case todos máis pequenos ca un punto. Había árbores con todas as súas follas que, desde onde se miraban, medían dez píxeles. Agora cada vila ten dúas versións, unha de lonxe e outra de preto, e cada árbore escolle a súa. Quedan uns :circle[seiscentos mil] e a imaxe é a mesma.
 
 **O segundo, a memoria.** No meu iPhone o mapa púñase negro, logo quedaba quieto e logo non estaba. Un iPhone debuxa cada páxina nun proceso á parte, e péchao cando ocupa de máis. Pesado co motor de Safari, o noso pasaba dos dous xigas á cuarta visita. Dentro había de todo:
 

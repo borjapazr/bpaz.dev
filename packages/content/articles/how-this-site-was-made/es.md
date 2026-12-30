@@ -147,7 +147,7 @@ Y mirar la web fotograma a fotograma sirvió para algo más que presumir. Al rod
 
 Un portátil puede con casi todo. Un móvil tiene batería, se calienta y, si una página le pide demasiado, la cierra sin dar explicaciones. Aquí vive un país entero, y al principio no cabía.
 
-**Lo primero fue dejar de adivinar.** El mapa iba a tirones y le echamos la culpa a los píxeles. Dibujado con la décima parte, tardaba exactamente lo mismo. El problema eran los triángulos: dos millones en cada imagen, casi todos más pequeños que un punto. Había árboles con todas sus hojas que, desde donde se miraban, medían diez píxeles. Ahora cada pueblo tiene dos versiones, una de lejos y otra de cerca, y cada árbol elige la suya. Quedan unos :circle[seiscientos mil], y la imagen es la misma.
+**Lo primero fue dejar de adivinar.** El mapa iba a tirones y le echamos la culpa a los píxeles. Dibujado con la décima parte, tardaba exactamente lo mismo. El problema eran los triángulos: dos millones en cada imagen, casi todos más pequeños que un punto. Había árboles con todas sus hojas que, desde donde se miraban, medían diez píxeles. Ahora cada pueblo tiene dos versiones, una de lejos y otra de cerca, y cada árbol elige la suya. Quedan unos :circle[seiscientos mil] y la imagen es la misma.
 
 **Lo segundo, la memoria.** En mi iPhone el mapa se ponía negro, luego se quedaba quieto y luego no estaba. Un iPhone dibuja cada página en un proceso aparte, y lo cierra cuando ocupa demasiado. Pesado con el motor de Safari, el nuestro pasaba de los dos gigas a la cuarta visita. Dentro había de todo:
 

@@ -12,6 +12,7 @@ import {
   turnTowards,
 } from '../../domain/camera.ts';
 import { createGrip, type Pair, type Relief } from '../../domain/grip.ts';
+import { createHeldKeys } from '../../domain/held-keys.ts';
 import { isTurning, readWheel, wantedTurn } from '../../domain/steering.ts';
 
 export interface Helm {
@@ -133,7 +134,7 @@ export function createHelm({
   /** How fast each thing changes now, in a second. */
   let going = still;
   const fingers = new Map<number, { x: number; y: number }>();
-  const keys = new Set<string>();
+  const keys = createHeldKeys();
   let travelled = 0;
   let turning = false;
 
@@ -305,21 +306,27 @@ export function createHelm({
   canvas.addEventListener(
     'keydown',
     (event) => {
-      keys.add(event.key.toLowerCase());
+      keys.press(event.key);
       if (event.key.startsWith('Arrow')) event.preventDefault();
     },
     { signal },
   );
-  canvas.addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()), { signal });
+  canvas.addEventListener(
+    'keyup',
+    (event) => {
+      keys.release(event.key);
+    },
+    { signal },
+  );
   canvas.addEventListener(
     'blur',
     () => {
-      keys.clear();
+      keys.forget();
     },
     { signal },
   );
 
-  const has = (...names: string[]) => names.some((name) => keys.has(name));
+  const { has } = keys;
   let pressed = 0;
   function readKeys(elapsed: number): void {
     pressed += elapsed;
@@ -338,6 +345,7 @@ export function createHelm({
     if (arrow('up', true) || has('f')) turn(0, -angle * 0.55);
     if (has('+', '=')) comeTo(grip.goal.distance * (1 - elapsed * 1.6));
     if (has('-')) comeTo(grip.goal.distance * (1 + elapsed * 1.6));
+    keys.read();
   }
 
   return {
@@ -378,7 +386,7 @@ export function createHelm({
     turn,
     comeTo,
     update(elapsed) {
-      if (keys.size > 0) readKeys(elapsed);
+      if (keys.isAny) readKeys(elapsed);
       else pressed = 0;
       grip.swingOn(elapsed);
       if (flight) {
