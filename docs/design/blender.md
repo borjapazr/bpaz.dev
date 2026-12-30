@@ -55,7 +55,7 @@ Everything that the first sketch had in simple volumes has been modelled, in thi
 | `far_`   | Version for the distance                  |
 
 - **Origin** at the ground, in the centre of the piece. **Metres**, Y up on export, front facing +Z.
-- **Path:** `.blend` in `art/`, one GLB per place, glTF-Transform with Meshopt and KTX2, automatic check of weight, names and triangles.
+- **Path:** `.blend` in `art/`, one GLB per place, glTF-Transform with Meshopt, pictures in WebP and AVIF, automatic check of weight, names and triangles. Why not KTX2 is in [Performance](../architecture/performance.md#what-it-takes-of-a-phone).
 
 ## Working with the MCP server
 

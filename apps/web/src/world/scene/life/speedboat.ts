@@ -16,6 +16,7 @@ import {
 
 import { createRace, landsBetween, type Race, raceAmong } from '../../domain/life/speedboat.ts';
 import { shapeOf } from './moving.ts';
+import { createRibbons } from './ribbons.ts';
 import { roundToy } from './toys.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 
@@ -27,26 +28,11 @@ const trail = { spots: 96, every: 0.07 } as const;
 
 /** Water thrown to both sides and behind, as it goes. Each drop is as long as it is fast. */
 function createSpray(foam: { value: Color }) {
-  const [corners, own, kinds, order]: [number[], number[], number[], number[]] = [[], [], [], []];
-  for (let index = 0; index < drops; index++) {
-    const first = index * 4;
-    for (const [side, tail] of [
-      [-1, 0],
-      [1, 0],
-      [1, 1],
-      [-1, 1],
-    ] as const) {
-      corners.push(side, tail, 0);
-      own.push(index / drops, (index * 0.618) % 1, (index * 0.377) % 1, index % 3);
-      kinds.push(index % mist === 0 ? 1 : 0);
-    }
-    order.push(first, first + 1, first + 2, first, first + 2, first + 3);
-  }
-  const shape = new BufferGeometry();
-  shape.setIndex(order);
-  shape.setAttribute('position', new Float32BufferAttribute(corners, 3));
-  shape.setAttribute('own', new Float32BufferAttribute(own, 4));
-  shape.setAttribute('isMist', new Float32BufferAttribute(kinds, 1));
+  const shape = createRibbons(drops, (index) => [index % 3]);
+  const isMist = Array.from({ length: drops * 4 }, (_, corner) =>
+    Number(Math.floor(corner / 4) % mist === 0),
+  );
+  shape.setAttribute('isMist', new Float32BufferAttribute(isMist, 1));
   const uniforms = { time: { value: 0 }, power: { value: 0 }, foam };
   const mesh = new Mesh(
     shape,
