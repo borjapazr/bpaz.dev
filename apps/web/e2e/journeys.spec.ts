@@ -29,6 +29,24 @@ test('reading never runs the 3D, that travels when the page is quiet (PRF-03, PR
   expect(await page.evaluate(() => '__THREE__' in window)).toBe(false);
 });
 
+test('whoever has the page open when a new version goes out still gets into the map (OPS-06)', async ({
+  page,
+}) => {
+  test.slow();
+  await comesBack(page);
+  // The code of the map has another name in the new version, and the one of this page is not there any more
+  await page.route('**/run-world-*.js', (route) => route.fulfill({ status: 404 }), { times: 1 });
+  await page.goto('/es');
+  const comesAgain = page.waitForEvent('load');
+  await page
+    .getByRole('link', { name: /Entrar en mi mundo|Mi mundo/ })
+    .first()
+    .click();
+  await comesAgain;
+  await expect(page).toHaveURL(/\/es\/world$/);
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+});
+
 test('whoever saves their data is not brought anything that they have not asked for (PRF-16)', async ({
   page,
 }) => {

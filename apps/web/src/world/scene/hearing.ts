@@ -1,5 +1,6 @@
 import { ear } from '../../shared/stage/ear.ts';
 import { onPhone } from '../../shared/ui/on-phone.ts';
+import { asAFavour } from '../ahead/as-a-favour.ts';
 import type { Point3 } from '../domain/camera.ts';
 import {
   hearOnce,
@@ -63,17 +64,19 @@ export function startHearing(
     begin();
   }
   async function load(ready: AudioContext) {
-    const { createSound } = await import('../sound/create-sound.ts');
-    if (!stopped) sound = createSound(ready);
+    try {
+      const { createSound } = await import('../sound/create-sound.ts');
+      if (!stopped) sound = createSound(ready);
+    } catch (error) {
+      console.warn('The map goes on in silence', error);
+    }
   }
   /**
    * What only sounds when something happens travels behind everything else, so that the first time is not the one that
    * is missed. The music of the scenes is eight megabytes: in a hand each piece comes when its scene begins.
    */
-  async function bringTheRest(ready: Sound) {
-    const { bringAhead } = await import('../ahead/bring-ahead.ts');
-    await bringAhead(await ready.later(!onPhone()), () => stopped);
-  }
+  const bringTheRest = (ready: Sound) =>
+    asAFavour(async ({ bringAhead }) => bringAhead(await ready.later(!onPhone()), () => stopped));
   function begin() {
     if (context?.state !== 'running') return;
     context.removeEventListener('statechange', begin);

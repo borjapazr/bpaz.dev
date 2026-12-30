@@ -54,6 +54,7 @@ Budgets in [Performance and loading](../../architecture/performance.md).
 | OPS-02 | Daily backup of the database, restore tested                                             |                                                                                                                                                               | Must     | [P]  | –      |
 | OPS-03 | Nobody writes a version by hand                                                          | One command chooses the number, tells what is new and publishes the image                                                                                     | Must     | [B]  | –      |
 | OPS-05 | What fails on the server is kept and easy to find, and it never says to whom             | In the journal of the server, that outlives each version. Tried by breaking it: no address, no browser and no question                                        | Must     | N225 | –      |
+| OPS-06 | A new version goes out while somebody has the site open, and nothing breaks for them     | What they ask for has another name now: the page comes back with the new one, where they were, and only once. Without a network it stays and says so          | Must     | [P]  | –      |
 | OPS-04 | What gets to `main` is delivered in the registry, and what is released is what was tried | The image of a version is the one of its commit                                                                                                               | Must     | [B]  | –      |
 
 ## Project

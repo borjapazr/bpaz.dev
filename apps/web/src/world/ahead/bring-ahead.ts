@@ -50,12 +50,8 @@ export async function bringAhead(files: readonly string[], isOver: () => boolean
 
 /** What the map needs to open: its code, and then its pieces in order. */
 export async function bringMapAhead(isOver: () => boolean): Promise<void> {
-  try {
-    const answer = await fetch('/ahead.json', { priority: 'low' });
-    if (!answer.ok) return;
-    const { code } = codeSchema.parse(await answer.json());
-    await bringAhead([code, ...neededToOpen(onPhone()).map(worldFile)], isOver);
-  } catch {
-    // It was a favour: without it, the map asks for its things when somebody enters
-  }
+  const answer = await fetch('/ahead.json', { priority: 'low' });
+  if (!answer.ok) return;
+  const { code } = codeSchema.parse(await answer.json());
+  await bringAhead([code, ...neededToOpen(onPhone()).map(worldFile)], isOver);
 }

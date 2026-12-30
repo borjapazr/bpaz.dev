@@ -5,6 +5,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { again } from '../../shared/stage/again.ts';
 import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
 import { farewell } from '../../shared/stage/farewell.ts';
+import { lookForNewerVersion } from '../../shared/stage/newer-version.ts';
 import { soundSwitch } from '../../shared/stage/sound-switch.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
@@ -161,7 +162,17 @@ export function useMap(
       });
       if (card.current) world.current.cover(coverOf(card.current));
     }
-    void enter();
+    void (async () => {
+      try {
+        await enter();
+      } catch (error) {
+        const comesBack = await lookForNewerVersion();
+        if (left || comesBack) return;
+        console.warn('The map cannot be opened', error);
+        setState('failed');
+        onBuilt();
+      }
+    })();
     return () => {
       left = true;
       farewell.leave(letters);

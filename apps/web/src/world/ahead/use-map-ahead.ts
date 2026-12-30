@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { asAFavour } from './as-a-favour.ts';
+
 /** What somebody needs to have begun to read, in milliseconds. */
 const settles = 4000;
 
@@ -15,10 +17,7 @@ export function useMapAhead(isReading: boolean): void {
     const timer = setTimeout(() => {
       // A page that is not finished yet has enough with itself
       if (document.readyState !== 'complete') return;
-      void (async () => {
-        const { bringMapAhead } = await import('./bring-ahead.ts');
-        await bringMapAhead(() => isOver);
-      })();
+      void asAFavour(({ bringMapAhead }) => bringMapAhead(() => isOver));
     }, settles);
     return () => {
       isOver = true;
