@@ -196,14 +196,14 @@ document
 
 ### What has to be run
 
-| If you have touched          | Run                                                        | And look at                                                 |
-| ---------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
-| Anything                     | `pnpm check`                                               | What you have changed, by day and by night, on both screens |
-| A piece, a picture, a shader | `pnpm measure` and `pnpm measure:memory`, before and after | The same place in both versions, one picture over the other |
-| Who lives there, or a secret | `pnpm measure:memory`                                      | Twelve pictures in a row, and with reduced motion           |
-| How it is loaded             | `pnpm measure:networks`                                    | With the slow network of the browser                        |
-| Something over the map       | `pnpm sweep:map`                                           | 320 pixels, and a phone lying down                          |
-| A sound                      | `pnpm measure:sound`                                       | It is listened to, on a phone                               |
+| If you have touched          | Run                                                        | And look at                                                                                        |
+| ---------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Anything                     | `pnpm check`                                               | What you have changed, by day and by night, on both screens                                        |
+| A piece, a picture, a shader | `pnpm measure` and `pnpm measure:memory`, before and after | [`pnpm sweep:versions`](../architecture/testing.md#sweeps): every place, next to the one of `main` |
+| Who lives there, or a secret | `pnpm measure:memory`                                      | Twelve pictures in a row, and with reduced motion                                                  |
+| How it is loaded             | `pnpm measure:networks`                                    | With the slow network of the browser                                                               |
+| Something over the map       | `pnpm sweep:map`                                           | 320 pixels, and a phone lying down                                                                 |
+| A sound                      | `pnpm measure:sound`                                       | It is listened to, on a phone                                                                      |
 
 All but the first need the built site in another terminal: `pnpm build && pnpm preview:phone`. **One version after the other, and with nothing else running**: two at once share the card, and the numbers are of nobody.
 
@@ -221,23 +221,26 @@ A simulator of a phone has the screen of a phone and the card of this computer. 
 
 ## When something goes wrong
 
-| What is seen                                 | What it almost always is                                                                                                         |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Things are black, and others are right       | A picture that is not on the card. It was closed before it was handed over, or it did not fit                                    |
-| Black only on some Android phones            | `pow` of a negative number, or a `smoothstep` that goes from more to less                                                        |
-| The map stays still and the page does not    | `shouldDraw` says no: [`pace.ts`](../../apps/web/src/world/domain/pace.ts), and who tells it that the card is behind             |
-| It disappears when the phone turns           | The canvas has another size and nobody has drawn after it                                                                        |
-| It stumbles when a town arrives              | A shader or a picture that goes to the card in the middle of a drawing: it has to pass through `getReady`                        |
-| Something vanishes at the edge of the screen | It moves, and three.js believes that it is where it was the first time: `roams`, `staysWithin`                                   |
-| Two surfaces that tremble                    | They are in the same plane                                                                                                       |
-| The phone gets hot                           | Too many triangles, too many orders, or something of the page that is drawn again without anybody seeing it change               |
-| It works the first time and not the eighth   | Something is not given back. `pnpm measure` says what in Chrome, and `pnpm measure:memory` in Safari. **Both are needed**        |
-| It only happens in Safari                    | It is tried with its engine: `--project=safari` or `iphone` in the journeys. It has another idea of memory, of bars and of touch |
+| What is seen                                  | What it almost always is                                                                                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Things are black, and others are right        | A picture that is not on the card. It was closed before it was handed over, or it did not fit                                                             |
+| Black only on some Android phones             | `pow` of a negative number, or a `smoothstep` that goes from more to less                                                                                 |
+| The map stays still and the page does not     | `shouldDraw` says no: [`pace.ts`](../../apps/web/src/world/domain/pace.ts), and who tells it that the card is behind                                      |
+| It disappears when the phone turns            | The canvas has another size and nobody has drawn after it                                                                                                 |
+| It stumbles when a town arrives               | A shader or a picture that goes to the card in the middle of a drawing: it has to pass through `getReady`                                                 |
+| Something vanishes at the edge of the screen  | It moves, and three.js believes that it is where it was the first time: `roams`, `staysWithin`                                                            |
+| There are no shadows, or only near the middle | The camera of the sun: whoever makes the paper of its shadows calls `updateProjectionMatrix()` too: [`sun.ts`](../../apps/web/src/world/scene/sky/sun.ts) |
+| Something shines at night all over, in white  | Its picture of the lights has not got to the card: [`night-lights.ts`](../../apps/web/src/world/scene/materials/night-lights.ts)                          |
+| Two surfaces that tremble                     | They are in the same plane                                                                                                                                |
+| The phone gets hot                            | Too many triangles, too many orders, or something of the page that is drawn again without anybody seeing it change                                        |
+| It works the first time and not the eighth    | Something is not given back. `pnpm measure` says what in Chrome, and `pnpm measure:memory` in Safari. **Both are needed**                                 |
+| It only happens in Safari                     | It is tried with its engine: `--project=safari` or `iphone` in the journeys. It has another idea of memory, of bars and of touch                          |
 
 ## Before saying that it is finished
 
 - [ ] The rule is in `domain`, with its test
 - [ ] By day and by night, on a computer and on a phone, from near and from the general view
+- [ ] `pnpm sweep:versions` against `main`: what is different is what was meant to be, and nothing else
 - [ ] With reduced motion, and in the light version
 - [ ] `pnpm measure` and `pnpm measure:memory`, before and after. If something has gone up, it is said why
 - [ ] The three languages, if it says something

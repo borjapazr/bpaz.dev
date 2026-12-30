@@ -31,7 +31,7 @@ import { createRoadMaterial } from '../materials/road-material.ts';
 import { soil } from '../materials/soil.ts';
 import { streetLight } from '../materials/street-light.ts';
 import { autumn, isWood } from '../materials/woods.ts';
-import { halvePictures, loadPicture } from './picture.ts';
+import { halvePictures, loadPicture, sharpness } from './picture.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(nightApart);
 
@@ -39,9 +39,6 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(night
 const signGlow = 0.42;
 /** Lamps are painted with one colour each, and too much light would leave them flat. */
 const lampGlow = 0.75;
-
-/** Letters are stretched on their signs, and most are seen from one side. */
-const sharpness = 8;
 
 /** Light per vertex: on models like these it looks the same and costs a fraction. */
 function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
@@ -57,13 +54,13 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     forceSinglePass: true,
   });
   if (source.emissiveMap || source.emissive.getHex() !== 0) {
-    const file = closedNightOf(source.userData);
+    const closed = closedNightOf(source);
     material.emissive = source.emissive;
-    material.emissiveMap = file ? unlit : source.emissiveMap;
+    material.emissiveMap = closed ? unlit : source.emissiveMap;
     material.emissiveIntensity = 0;
     const isSign = source.map !== null && source.map.source === source.emissiveMap?.source;
     const isPainted = source.name.startsWith('Palette');
-    nightMaterials.set(material, { glow: isSign ? signGlow : isPainted ? lampGlow : 1, file });
+    nightMaterials.set(material, { glow: isSign ? signGlow : isPainted ? lampGlow : 1, closed });
   }
   for (const picture of [material.map, material.emissiveMap]) {
     if (picture && picture !== unlit) picture.anisotropy = sharpness;

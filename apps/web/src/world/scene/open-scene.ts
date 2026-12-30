@@ -1,23 +1,17 @@
 import { fieldOfView } from '@bpaz/map-data';
 import {
-  DepthTexture,
-  DirectionalLight,
-  type DirectionalLightShadow,
+  type DirectionalLight,
   HemisphereLight,
-  LessEqualCompare,
-  LinearFilter,
   PCFShadowMap,
   PerspectiveCamera,
-  RedFormat,
   Scene,
   setConsoleFunction,
-  UnsignedShortType,
   WebGLRenderer,
-  WebGLRenderTarget,
 } from 'three';
 
 import { type CardAccounts, keepAccounts } from '../../shared/stage/card-accounts.ts';
 import { drawByProgram } from './drawing-order.ts';
+import { createSun } from './sky/sun.ts';
 
 /** Metres from the lens to the first thing that is drawn. The nearer it is, the worse the card tells what is behind what. */
 export const nearest = 1;
@@ -50,21 +44,6 @@ export interface OpenScene {
   readonly camera: PerspectiveCamera;
   readonly sun: DirectionalLight;
   readonly ambient: HemisphereLight;
-}
-
-/**
- * What the shadows are drawn on. The one that three.js makes by itself takes eight bytes for each dot: four of a depth that
- * could tell apart two sheets of paper, and four of a colour that nobody looks at. Here they are two, that tell six
- * millimetres of the map, and one, because a card wants a colour to draw on. On a computer it goes from 128 MB to 48.
- */
-export function shadowPaper({ mapSize: { x: side } }: DirectionalLightShadow): WebGLRenderTarget {
-  const depth = new DepthTexture(side, side, UnsignedShortType);
-  depth.name = 'shadows of the sun';
-  // As three.js asks for it: the card compares, and softens the edge
-  depth.compareFunction = LessEqualCompare;
-  depth.minFilter = LinearFilter;
-  depth.magFilter = LinearFilter;
-  return new WebGLRenderTarget(side, side, { format: RedFormat, depthTexture: depth });
 }
 
 /** An empty scene with its light and its camera, on a canvas. Null when this browser cannot draw it. */
@@ -102,21 +81,8 @@ export function openScene(
   scene.matrixWorldAutoUpdate = false;
   const camera = new PerspectiveCamera(fieldOfView, 1, nearest, 3000);
   const ambient = new HemisphereLight();
-  const sun = new DirectionalLight();
-  sun.castShadow = true;
   // In a hand the whole map is as wide as the hand, and four times fewer dots are all that it can show
-  sun.shadow.mapSize.setScalar(isLight ? 1024 : isInHand ? 2048 : 4096);
-  Object.assign(sun.shadow.camera, {
-    left: -112,
-    right: 112,
-    top: 118,
-    bottom: -118,
-    near: 10,
-    far: 420,
-  });
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.12;
-  sun.target.position.set(18, 0, -4);
+  const sun = createSun(isLight ? 1024 : isInHand ? 2048 : 4096);
   scene.add(sun, sun.target, ambient);
   return {
     renderer,

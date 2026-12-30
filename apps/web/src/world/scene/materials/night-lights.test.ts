@@ -1,4 +1,11 @@
-import { Group, type Material, Mesh, MeshStandardMaterial } from 'three';
+import {
+  ClampToEdgeWrapping,
+  Group,
+  type Material,
+  Mesh,
+  MeshStandardMaterial,
+  RepeatWrapping,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { closedNightOf, nightApart } from './night-lights.ts';
@@ -8,7 +15,11 @@ const town = () => ({
   materials: [
     { pbrMetallicRoughness: { baseColorTexture: { index: 0 } }, emissiveTexture: { index: 1 } },
   ],
-  textures: [{ source: 0 }, { source: 1 }],
+  textures: [
+    { source: 0, sampler: 0 },
+    { source: 1, sampler: 0 },
+  ],
+  samplers: [{ wrapS: 10_497, wrapT: 10_497 }],
   images: [
     { bufferView: 0, mimeType: 'image/webp' },
     { bufferView: 1, mimeType: 'image/webp' },
@@ -45,8 +56,20 @@ describe('the lights of the night, apart (PRF-19, WLD-23)', () => {
 
   it('are known by whoever wears them, also by a copy: without them its walls shine as a lamp', async () => {
     const { wall, copy } = await open(town());
-    expect(closedNightOf(wall.userData)?.size).toBe(40_000);
-    expect(closedNightOf(copy.userData)?.size).toBe(40_000);
+    expect(closedNightOf(wall)?.file.size).toBe(40_000);
+    expect(closedNightOf(copy)?.file.size).toBe(40_000);
+  });
+
+  it('are laid as their model says, that is not always as the picture of the day: the disco has none', async () => {
+    const wallpaper = await open(town());
+    expect(closedNightOf(wallpaper.wall)).toMatchObject({ wrapS: RepeatWrapping });
+    const disco = town();
+    disco.samplers[0] = { wrapS: 33_071, wrapT: 33_071 };
+    const { wall } = await open(disco);
+    expect(closedNightOf(wall)).toMatchObject({
+      wrapS: ClampToEdgeWrapping,
+      wrapT: ClampToEdgeWrapping,
+    });
   });
 
   it('stay in the model when they are four colours, or the same picture as by day', async () => {
@@ -55,7 +78,7 @@ describe('the lights of the night, apart (PRF-19, WLD-23)', () => {
     await open(small);
     expect(small.materials[0]).toHaveProperty('emissiveTexture');
     const same = town();
-    same.textures[1] = { source: 0 };
+    same.textures[1] = { source: 0, sampler: 0 };
     await open(same);
     expect(same.materials[0]).toHaveProperty('emissiveTexture');
   });

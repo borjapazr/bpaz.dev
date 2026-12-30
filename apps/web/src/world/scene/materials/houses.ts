@@ -20,7 +20,7 @@ export const houses: Extension = {
     float near = 1.0 - smoothstep(22.0, 75.0, length(vViewPosition));
     if (near > 0.0) {
       vec3 own = diffuseColor.rgb;
-      vec3 face = mapFace;
+      vec3 face = normalize(mapFace);
       float up = face.y;
       float isClay = smoothstep(1.9, 2.5, own.r / max(own.g, 0.01)) * smoothstep(0.12, 0.2, own.r)
         * step(own.b, own.g * 1.25) * smoothstep(0.3, 0.45, up) * (1.0 - smoothstep(0.95, 0.985, up));

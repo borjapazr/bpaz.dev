@@ -2,7 +2,7 @@ import type { DirectionalLight, PerspectiveCamera, Scene, WebGLRenderer } from '
 
 import type { Many } from './land/many.ts';
 import type { Company } from './life/company.ts';
-import { shadowPaper } from './open-scene.ts';
+import { shadowPaper } from './sky/sun.ts';
 
 interface Options {
   readonly renderer: WebGLRenderer;

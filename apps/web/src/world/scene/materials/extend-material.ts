@@ -2,7 +2,8 @@ import { type IUniform, type MeshLambertMaterial, ShaderChunk } from 'three';
 
 /**
  * A small addition to a material of Three.js: what it needs, and what it does to the colour. In both shaders there are
- * `mapPlace`, where that point is on the map, and in the second one `mapFace`, where it looks.
+ * `mapPlace`, where that point is on the map, and in the second one `mapFace`, where it looks: between two corners that do
+ * not agree it is shorter than one, and that is how the stone of a slope ends little by little.
  */
 export interface Extension {
   readonly name: string;
@@ -70,7 +71,7 @@ const theRest = `
   #ifdef FLAT_SHADED
     mapFace = normalize(cross(dFdx(mapPlace), dFdy(mapPlace)));
   #else
-    mapFace = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz);
+    mapFace = (vec4(vNormal, 0.0) * viewMatrix).xyz;
   #endif
   #ifdef USE_FOG
     vFogDepth = vViewPosition.z;

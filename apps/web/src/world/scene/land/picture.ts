@@ -11,6 +11,8 @@ import {
 import { insist } from '../../insist.ts';
 import { nextTurn } from '../turns.ts';
 
+/** Of a picture of the map. Letters are stretched on their signs, and most are seen from one side. */
+export const sharpness = 8;
 /** Neither the colour nor the alpha is touched: three.js does that, as with any other picture. */
 const asItIs = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
 /**

@@ -1,6 +1,7 @@
 import { RepeatWrapping, SRGBColorSpace } from 'three';
 
 import { arrivingPicture } from '../land/arriving-picture.ts';
+import { sharpness } from '../land/picture.ts';
 import type { Extension } from './extend-material.ts';
 
 /** Metres of the model that the picture covers before it repeats. */
@@ -11,7 +12,7 @@ const rock = arrivingPicture('rock.avif', 128, (picture) => {
   picture.colorSpace = SRGBColorSpace;
   picture.wrapS = RepeatWrapping;
   picture.wrapT = RepeatWrapping;
-  picture.anisotropy = 8;
+  picture.anisotropy = sharpness;
 });
 export const graniteIsHere = rock.settled;
 

@@ -1,15 +1,19 @@
 import {
+  ClampToEdgeWrapping,
   DataTexture,
+  type Material,
   Mesh,
   MeshLambertMaterial,
+  MirroredRepeatWrapping,
   type Object3D,
   RepeatWrapping,
   SRGBColorSpace,
   type WebGLRenderer,
+  type Wrapping,
 } from 'three';
 import type { GLTF, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 
-import { handOver, openPicture } from '../land/picture.ts';
+import { handOver, openPicture, sharpness } from '../land/picture.ts';
 import type { Mood } from '../sky/moods.ts';
 
 /** From this many bytes on a picture is a sheet with the signs of a town, and not four colours. */
@@ -22,11 +26,18 @@ export const unlit = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 unlit.colorSpace = SRGBColorSpace;
 unlit.needsUpdate = true;
 
+/** A picture as it came inside of its model, and what there is of it beyond its edges. */
+interface Closed {
+  readonly file: Blob;
+  readonly wrapS: Wrapping;
+  readonly wrapT: Wrapping;
+}
+
 interface NightWear {
   /** How much it shines, compared with a window. */
   readonly glow: number;
-  /** Its picture, closed as it came, if it can wait for the night. */
-  readonly file: Blob | null;
+  /** Its picture, if it can wait for the night. */
+  readonly closed: Closed | null;
 }
 
 /** Windows, lamps and signs, and how each one shines. Only at night. */
@@ -40,11 +51,25 @@ interface Model {
   }[];
   readonly textures?: readonly {
     readonly source?: number;
+    readonly sampler?: number;
     readonly extensions?: { readonly EXT_texture_webp?: { readonly source: number } };
   }[];
   readonly images?: readonly { readonly bufferView?: number; readonly mimeType?: string }[];
   readonly bufferViews?: readonly { readonly byteLength: number }[];
+  readonly samplers?: readonly { readonly wrapS?: number; readonly wrapT?: number }[];
 }
+
+/** By the number that a model gives it, which is the one of WebGL. One that says nothing goes on for ever. */
+const wrappings: ReadonlyMap<number, Wrapping> = new Map([
+  [33_071, ClampToEdgeWrapping],
+  [33_648, MirroredRepeatWrapping],
+]);
+const wrappingOf = (said = 0): Wrapping => wrappings.get(said) ?? RepeatWrapping;
+
+/** What each material wears at night. It is not in the material: three.js copies them through text, and a file is lost. */
+const closedOf = new WeakMap<Material, Closed>();
+/** The picture of the night that `nightApart` has left closed. */
+export const closedNightOf = (material: Material): Closed | null => closedOf.get(material) ?? null;
 
 /** What is asked here of who reads a model. */
 type Reader = Pick<GLTFParser, 'associations' | 'getDependency'> & { readonly json: Model };
@@ -60,11 +85,17 @@ interface NightApart {
  */
 export function nightApart(parser: Reader): NightApart {
   /** By the number that each material has in its model. */
-  const closed = new Map<number, Blob>();
+  const found = new Map<number, Closed>();
   return {
     name: 'night-apart',
     async beforeRoot() {
-      const { materials = [], textures = [], images = [], bufferViews = [] } = parser.json;
+      const {
+        materials = [],
+        textures = [],
+        images = [],
+        bufferViews = [],
+        samplers = [],
+      } = parser.json;
       const imageOf = (texture: number): number => {
         const { source, extensions } = textures[texture] ?? {};
         return extensions?.EXT_texture_webp?.source ?? source ?? -1;
@@ -80,30 +111,31 @@ export function nightApart(parser: Reader): NightApart {
           if (byDay && imageOf(byDay.index) === image) return;
           if ((bufferViews[bufferView]?.byteLength ?? 0) < worthClosing) return;
           delete material.emissiveTexture;
+          const { wrapS, wrapT } = samplers[textures[lights.index]?.sampler ?? -1] ?? {};
           const bytes: ArrayBuffer = await parser.getDependency('bufferView', bufferView);
-          closed.set(index, new Blob([bytes], { type: mimeType }));
+          found.set(index, {
+            file: new Blob([bytes], { type: mimeType }),
+            wrapS: wrappingOf(wrapS),
+            wrapT: wrappingOf(wrapT),
+          });
         }),
       );
     },
-    // And not before. What is painted on its points wears a copy of its material, and three.js makes it through text: a file
-    // does not get to the other side, and a town with no windows and all of its light is a white town
+    // And not before: what is painted on its points wears a copy of its material. A town with no windows and all of its light
+    // is a white town
     afterRoot({ scene }) {
       scene.traverse((one) => {
         if (!(one instanceof Mesh)) return;
         const { material }: Mesh = one;
         for (const each of [material].flat()) {
-          const file = closed.get(parser.associations.get(each)?.materials ?? -1);
-          if (file) each.userData['night'] = file;
+          const closed = found.get(parser.associations.get(each)?.materials ?? -1);
+          if (closed) closedOf.set(each, closed);
         }
       });
       return null;
     },
   };
 }
-
-/** The picture of the night that `nightApart` has left closed. */
-export const closedNightOf = ({ night }: Readonly<Record<string, unknown>>): Blob | null =>
-  night instanceof Blob ? night : null;
 
 interface Options {
   readonly renderer: WebGLRenderer;
@@ -139,18 +171,17 @@ export function createNightLights({ renderer, isInHand, isOver, onLit }: Options
 
   async function light(material: MeshLambertMaterial, before: Promise<void>): Promise<void> {
     await before;
-    const file = nightMaterials.get(material)?.file;
+    const closed = nightMaterials.get(material)?.closed;
     const isLate = () => !isDark || isOver() || !nightMaterials.has(material);
-    if (!file || isLate()) {
+    if (!closed || isLate()) {
       asked.delete(material);
       return;
     }
-    const picture = await openPicture(file, isInHand);
+    const picture = await openPicture(closed.file, isInHand);
     picture.colorSpace = SRGBColorSpace;
-    picture.anisotropy = material.map?.anisotropy ?? 1;
-    // It is laid as the one of the day
-    picture.wrapS = material.map?.wrapS ?? RepeatWrapping;
-    picture.wrapT = material.map?.wrapT ?? RepeatWrapping;
+    picture.anisotropy = sharpness;
+    picture.wrapS = closed.wrapS;
+    picture.wrapT = closed.wrapT;
     await handOver(renderer, [picture], isLate);
     if (isLate()) {
       picture.dispose();
@@ -185,20 +216,20 @@ export function createNightLights({ renderer, isInHand, isOver, onLit }: Options
       const wasDark = isDark;
       isDark = nightLights > faint;
       if (!isDark && !wasDark) return;
-      for (const [material, { file }] of nightMaterials) {
-        if (!file) continue;
+      for (const [material, { closed }] of nightMaterials) {
+        if (!closed) continue;
         if (isDark) void ask(material);
         else putOut(material);
       }
     },
     async dress(piece) {
       if (!isDark) return;
-      const theirs = [...lambertsOf(piece)].filter((one) => nightMaterials.get(one)?.file);
+      const theirs = [...lambertsOf(piece)].filter((one) => nightMaterials.get(one)?.closed);
       await Promise.all(theirs.map(ask));
     },
     forget(piece) {
       for (const material of lambertsOf(piece)) {
-        if (nightMaterials.get(material)?.file) putOut(material);
+        if (nightMaterials.get(material)?.closed) putOut(material);
         nightMaterials.delete(material);
       }
     },

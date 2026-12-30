@@ -41,8 +41,8 @@ What to touch, what to look at and what has already gone wrong, for each kind of
 
 ```sh
 pnpm build && pnpm preview:phone    # and in another terminal:
-pnpm sweep:pages                    # 50 pages, by day and by night, on 11 screens: half a minute
-pnpm sweep:map                      # everything that opens over the map, on 7 screens: three minutes
+pnpm sweep:pages                    # 50 pages, by day and by night, on 12 screens: half a minute
+pnpm sweep:map                      # everything that opens over the map, on 9 screens: three minutes
 ```
 
 Both say what is cut, what is over something else, what is too small for a finger and what the browser complains about. They have to say zero.

@@ -28,6 +28,7 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 | `pnpm test:e2e`                                       | Journeys in a real browser                                                            |
 | `pnpm release:next`                                   | Which version would be the next one. `pnpm release` makes it: only if Borja asks      |
 | `pnpm sweep:pages`, `pnpm sweep:map`                  | Every page, and everything that opens over the map, on every screen: what looks wrong |
+| `pnpm sweep:versions <one> <other>`                   | Every place of the map in two versions, by day and at night: where they are different |
 | `pnpm measure`                                        | What the map costs, place by place, and if a visit leaves something in memory         |
 | `pnpm measure:memory`                                 | What it takes in Safari, and if it comes back when the phone takes its card away      |
 | `pnpm measure:sound`                                  | How loud everything is, at the speaker: every place, effect and piece of music        |
