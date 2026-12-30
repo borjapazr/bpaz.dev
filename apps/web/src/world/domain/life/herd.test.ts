@@ -30,7 +30,7 @@ describe('cows that are alive (LIF-04)', () => {
   });
 
   it('turn their neck by the short side, and only as much as a neck turns', () => {
-    const cow = { coat: 'blonde', x: 0, y: 0, z: 0, turn: 0 } as const;
+    const cow = { coat: 'blonde', meadow: 'frades', x: 0, y: 0, z: 0, turn: 0 } as const;
     expect(neckTowards(cow, { x: 0, z: 5 })).toBeCloseTo(0);
     expect(neckTowards(cow, { x: 5, z: 5 })).toBeCloseTo(Math.PI / 4);
     expect(neckTowards(cow, { x: -5, z: -1 })).toBe(-1);

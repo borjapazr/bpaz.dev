@@ -1,51 +1,59 @@
-/* Where the gust is, from one side of the phrase to the other */
-@property --gust {
+/* Where the light is, from one side of the phrase to the other */
+@property --light {
   inherits: false;
   initial-value: -40%;
   syntax: '<percentage>';
 }
 
-/* The light of the lighthouse goes by, and only the letters know: nothing else is on the screen */
-.phrase {
-  /* The yellow of the site cannot be read on white paper */
-  --warm: #a87400;
-
-  width: fit-content;
+.thinking {
+  display: flex;
+  gap: 1.05em;
+  align-items: baseline;
+  isolation: isolate;
   margin: 0;
+  padding-inline-start: 0.75em;
+}
+
+/* Each time that the beam looks this way, what it finds is a moment of darker ink */
+.phrase {
   color: transparent;
   background:
     linear-gradient(
       100deg,
-      transparent calc(var(--gust) - 24%),
-      var(--warm) var(--gust),
-      transparent calc(var(--gust) + 20%)
+      transparent calc(var(--light) - 26%),
+      var(--ink) var(--light),
+      transparent calc(var(--light) + 22%)
     ),
     linear-gradient(var(--text-soft), var(--text-soft));
   background-clip: text;
   animation:
-    gust 2.6s cubic-bezier(0.35, 0.2, 0.65, 0.8) infinite,
-    appear 0.35s both;
-}
-
-:global(html[data-theme='dark']) .phrase {
-  --warm: #ffd95e;
+    goes-by 2.6s cubic-bezier(0.35, 0.2, 0.65, 0.8) infinite,
+    appears 0.35s both;
 }
 
 /* It passes, and then it rests: the phrase changes while there is no light */
-@keyframes gust {
+@keyframes goes-by {
   0%,
   4% {
-    --gust: -30%;
+    --light: -30%;
   }
 
   88%,
   100% {
-    --gust: 130%;
+    --light: 130%;
   }
 }
 
-@keyframes appear {
+@keyframes appears {
   from {
     opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phrase {
+    color: var(--text-soft);
+    background: none;
+    animation: none;
   }
 }

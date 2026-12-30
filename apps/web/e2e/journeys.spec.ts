@@ -1,17 +1,63 @@
 import { surfaceWith } from '@bpaz/contracts';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { answerWith, askJen, openJen } from './ask-jen.ts';
-import { comesBack } from './known-visitor.ts';
+import { comesBack, openTheCard } from './known-visitor.ts';
 
-test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
-  const heavy: string[] = [];
+/** What a page asks for that is only of the map. */
+function mapFilesOf(page: Page): readonly string[] {
+  const files: string[] = [];
   page.on('request', (request) => {
-    if (/\/world\/.*\.(glb|avif)|run-world/.test(request.url())) heavy.push(request.url());
+    const { pathname } = new URL(request.url());
+    if (/^\/world\/|\/run-world/.test(pathname)) files.push(pathname);
   });
+  return files;
+}
+
+test('reading never runs the 3D, that travels when the page is quiet (PRF-03, PRF-16)', async ({
+  page,
+}) => {
+  const files = mapFilesOf(page);
   await page.goto('/es/writing');
   await page.waitForLoadState('networkidle');
-  expect(heavy).toEqual([]);
+  expect(files).toEqual([]);
+  // The code first, and then the pieces in the order in which the map asks for them
+  await expect.poll(() => files.length, { timeout: 20_000 }).toBeGreaterThan(5);
+  expect(files[0]).toMatch(/\/run-world/);
+  expect(files).toContain('/world/far/ground.glb');
+  // Three.js leaves its mark as soon as it runs
+  expect(await page.evaluate(() => '__THREE__' in window)).toBe(false);
+});
+
+test('whoever has the page open when a new version goes out still gets into the map (OPS-06)', async ({
+  page,
+}) => {
+  test.slow();
+  await comesBack(page);
+  // The code of the map has another name in the new version, and the one of this page is not there any more
+  await page.route('**/run-world-*.js', (route) => route.fulfill({ status: 404 }), { times: 1 });
+  await page.goto('/es');
+  const comesAgain = page.waitForEvent('load');
+  await page
+    .getByRole('link', { name: /Entrar en mi mundo|Mi mundo/ })
+    .first()
+    .click();
+  await comesAgain;
+  await expect(page).toHaveURL(/\/es\/world$/);
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+});
+
+test('whoever saves their data is not brought anything that they have not asked for (PRF-16)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+  });
+  const files = mapFilesOf(page);
+  await page.goto('/es/writing');
+  await page.waitForResponse('**/ahead.json', { timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  expect(files).toEqual([]);
 });
 
 test('the drawing stays alive from one page to another', async ({ page }) => {
@@ -143,6 +189,7 @@ test('the world opens, and each place has its address (NAV-08)', async ({ page, 
   });
   await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  await openTheCard(page);
   await page.locator('summary', { hasText: 'Los sitios del mapa' }).click();
   await page
     .getByRole('navigation', { name: 'Los sitios del mapa' })
@@ -189,10 +236,16 @@ test('the sections of the bar stay on the side where one is (NAV-17)', async ({ 
 test('the map is steered by hand, and so is its sky', async ({ page }) => {
   test.slow();
   await comesBack(page);
+  const from = Math.floor(Date.now() / 3_600_000) * 3600;
+  await page.route('**/forecast.json', (route) =>
+    route.fulfill({ json: { from, hours: ['storm', 'storm', 'storm'] } }),
+  );
   await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
 
   await test.step('the card folds and leaves the map alone', async () => {
+    await openTheCard(page);
     await page.getByRole('button', { name: 'Recoger la ficha' }).click();
     await expect(page.getByRole('button', { name: 'Abrir la ficha' })).toBeVisible();
   });
@@ -210,14 +263,18 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
     await page.getByRole('button', { name: 'Vista general' }).click();
     await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
   });
-  await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
-    const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
+  await test.step('its sky is the one of Santiago, and it says who tells it (LIF-19)', async () => {
+    await expect(clock).toHaveAccessibleName(/Temporal$/);
     await clock.click();
-    // Some days it is already raining, and the clock says it too
+    await expect(page.getByRole('link', { name: /Open-Meteo/ })).toBeVisible();
+  });
+  await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
     await page.getByRole('button', { name: 'Lluvia', exact: true }).click();
     await expect(clock).toHaveAccessibleName(/Lluvia$/);
+    await expect(page.getByRole('link', { name: /Open-Meteo/ })).toBeHidden();
     await page.getByRole('button', { name: 'Volver a ahora' }).click();
     await expect(page.getByRole('button', { name: 'Volver a ahora' })).toBeHidden();
+    await expect(clock).toHaveAccessibleName(/Temporal$/);
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/es\/world$/);
   });
@@ -267,6 +324,7 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
+  await openTheCard(page);
   await page.getByText('Cuaderno de secretos').click();
   await expect(page.getByRole('button', { name: 'Las letras' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Secreto 2, sin encontrar' })).toBeVisible();
@@ -301,7 +359,7 @@ test('each place leaves its stamp on the credential, and stays there', async ({ 
   await expect(page).toHaveURL(/\/es\/world\/santiago$/);
   await page.goto('/gl/world');
   // With no graphics card the page does not answer while the map gets ready
-  await expect(page.locator('summary', { hasText: /A credencial\s*1 de/ })).toBeVisible({
+  await expect(page.locator('summary', { hasText: 'A credencial' })).toContainText('1 de', {
     timeout: 60_000,
   });
 });
@@ -485,6 +543,7 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   await test.step('after it, the map is as always, with a button to start again', async () => {
     await page.getByRole('link', { name: 'Explorar el mapa' }).click();
     await expect(page).toHaveURL(/\/es\/world$/);
+    await openTheCard(page);
     await expect(page.getByRole('link', { name: 'Visita guiada, en 17 paradas' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Empezar la visita' })).toHaveCount(0);
   });
@@ -495,6 +554,9 @@ test('a parchment tells what the map hides, and takes there (LIF-07)', async ({ 
   await comesBack(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/world');
+  // The card folds when the page wakes up, and not before: without its code there is only a text
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
+  await openTheCard(page);
   await page.getByRole('link', { name: 'Lo que esconde el mapa' }).click();
   const parchment = page.getByRole('dialog', { name: 'Lo que esconde el mapa' });
   await expect(parchment.getByText('Si el mar hierve delante del faro')).toBeVisible();
@@ -568,6 +630,16 @@ test('on a phone the map goes with the finger, and comes closer with two (NAV-14
   const heightOnDial = async () =>
     Number(/ (-?[\d.]+)\)/.exec((await sight.getAttribute('transform')) ?? '')?.[1]);
 
+  // The map begins in the village, where a finger moves a few metres. From above it is half of the country
+  await page.getByRole('button', { name: 'Vista general' }).click();
+  await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
+  let last = Number.NaN;
+  const isStill = async () => {
+    const [now, was] = [await heightOnDial(), last];
+    last = now;
+    return now === was;
+  };
+  await expect.poll(isStill, { intervals: [400] }).toBe(true);
   const before = await heightOnDial();
   await touch('touchStart', [[200, 260]]);
   await touch('touchMove', [[200, 220]]);
@@ -605,8 +677,8 @@ test('the map turns as in any other one: with a key, with the arrows and with tw
   await page.goto('/es/world?moment=midday&weather=clear');
   const map = page.locator('canvas[aria-label]');
   await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
-  const compass = page.getByRole('button', { name: /^Brújula/ });
-  const heading = async () => await compass.getAttribute('aria-label');
+  // In degrees. The name of the compass only changes from one of its eight points to the next
+  const heading = async () => await page.locator('[data-part="land"]').getAttribute('transform');
   /** Something is done, and it looks somewhere else. */
   const turnsWith = async (what: string, act: () => Promise<void>) => {
     await test.step(what, async () => {

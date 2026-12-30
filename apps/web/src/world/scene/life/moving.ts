@@ -15,6 +15,8 @@ export interface Moving {
   paint(mood: Mood): void;
   /** Seconds since the last time, and since the beginning. */
   move(elapsed: number, seconds: number): void;
+  /** For who asks for less movement: nobody has moved, but the map is looked at from somewhere else. */
+  look?(): void;
 }
 
 /**

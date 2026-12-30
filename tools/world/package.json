@@ -11,7 +11,8 @@
     "for-blender": "node src/for-blender.ts",
     "weigh": "node src/weigh.ts",
     "dress": "node src/dress.ts",
-    "light-streets": "node src/light-streets.ts"
+    "light-streets": "node src/light-streets.ts",
+    "from-afar": "node src/from-afar.ts"
   },
   "dependencies": {
     "@bpaz/map-data": "workspace:*",

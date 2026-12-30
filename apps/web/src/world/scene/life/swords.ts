@@ -12,6 +12,7 @@ import {
 } from 'three';
 
 import { blade } from '../../domain/life/duel.ts';
+import { staysWithin } from '../lookout.ts';
 import { shapeOf } from './moving.ts';
 
 /** A sword of light: a white heart, and a glow that always looks at whoever looks at it. */
@@ -63,7 +64,7 @@ export function createSword(
         }`,
     }),
   );
-  glow.frustumCulled = false;
+  staysWithin(glow, { x: 0, y: blade.from + blade.long / 2, z: 0 }, blade.long);
   group.add(hilt, heart, glow);
   return { group, power };
 }

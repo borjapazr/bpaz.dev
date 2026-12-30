@@ -9,8 +9,16 @@ import {
   type Vector3,
 } from 'three';
 
-import { type Coat, cowAt, cowOnItsWay, herd, neckTowards } from '../../domain/life/herd.ts';
+import {
+  type Coat,
+  cowAt,
+  cowOnItsWay,
+  herd,
+  meadows,
+  neckTowards,
+} from '../../domain/life/herd.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 
@@ -65,8 +73,12 @@ interface Options {
 export function createHerd(file: Group, { eye, isStill, crossing, heightAt }: Options): Moving {
   const place = new Object3D();
   place.scale.setScalar(size);
-  const groups = coats.map((coat) => {
-    const cows = herd.flatMap((cow, index) => (cow.coat === coat ? [{ cow, index }] : []));
+  // Each meadow on its own: they are far from each other, and only one of them is ever seen from near
+  const kinds = coats.flatMap((coat) => meadows.map((meadow) => ({ coat, meadow })));
+  const groups = kinds.map(({ coat, meadow }) => {
+    const cows = herd.flatMap((cow, index) =>
+      cow.coat === coat && cow.meadow === meadow ? [{ cow, index }] : [],
+    );
     const shape = shapeOf(file, cowNamed(coat));
     const pose = new InstancedBufferAttribute(new Float32Array(cows.length * 4), 4);
     pose.setUsage(DynamicDrawUsage);
@@ -82,8 +94,8 @@ export function createHerd(file: Group, { eye, isStill, crossing, heightAt }: Op
       place.updateMatrix();
       mesh.setMatrixAt(at, place.matrix);
     }
-    mesh.computeBoundingSphere();
-    return { mesh, pose, cows };
+    mesh.name = `cows-${meadow}`;
+    return { mesh: roams(mesh), pose, cows };
   });
 
   let wasAway = 0;

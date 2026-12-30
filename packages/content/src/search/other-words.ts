@@ -107,10 +107,15 @@ export const otherWords: Readonly<Record<string, Localised<string>>> = {
     gl: 'web sitio páxina tecnoloxía construída programada feita',
     en: 'web site page technology stack built made',
   },
+  'making:world': {
+    es: 'cómo mapa mundo 3D hecho construido datos terreno relieve',
+    gl: 'como mapa mundo 3D feito construído datos terreo relevo',
+    en: 'how map world 3D made built data terrain relief',
+  },
   'making:models': {
-    es: 'modelos modelado 3D perro Copita quién hizo',
-    gl: 'modelos modelado 3D can Copita quen fixo',
-    en: 'models modelled 3D dog Copita who made',
+    es: 'modelos modelado 3D Blender perro Copita quién hizo',
+    gl: 'modelos modelado 3D Blender can Copita quen fixo',
+    en: 'models modelled 3D Blender dog Copita who made',
   },
   'making:jen': {
     es: 'asistente agente chat bot urraca inteligencia artificial modelo de lenguaje',

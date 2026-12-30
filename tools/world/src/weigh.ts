@@ -20,11 +20,16 @@ async function weightOf(layer: string): Promise<number> {
 }
 
 let text = await readFile(list, 'utf8');
-let total = 0;
-for (const [line, layer = ''] of text.matchAll(/file: '([\da-z-]+)', weight: \d+/g)) {
+let [total, first] = [0, 0];
+for (const [line, layer = '', far] of text.matchAll(
+  /file: '([\da-z-]+)', weight: \d+(, far: \d+)?/g,
+)) {
   const weight = await weightOf(layer);
-  total += weight;
-  text = text.replace(line, `file: '${layer}', weight: ${weight}`);
+  const fromAfar = far ? await weightOf(`far/${layer}`) : null;
+  total += weight + (fromAfar ?? 0);
+  first += fromAfar ?? weight;
+  const said = fromAfar === null ? '' : `, far: ${fromAfar}`;
+  text = text.replace(line, `file: '${layer}', weight: ${weight}${said}`);
 }
 await writeFile(list, text);
-console.log(`The whole world travels in ${total} KB`);
+console.log(`The map opens with ${first} KB, and the whole world travels in ${total} KB`);

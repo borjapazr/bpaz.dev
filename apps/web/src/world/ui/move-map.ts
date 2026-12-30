@@ -1,6 +1,6 @@
 import type { MapMove } from '@bpaz/contracts';
 
-import type { Steering } from '../scene/run-world.ts';
+import type { Steering } from '../scene/world.ts';
 
 /** What a hand would do, for who asks for it with words. */
 export function moveMap(steering: Steering, how: Exclude<MapMove, 'whole-country'>): void {

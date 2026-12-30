@@ -13,6 +13,7 @@ import {
 
 import { fleet } from '../../domain/life/fleet.ts';
 import { type ShipName, shipAt } from '../../domain/life/offshore.ts';
+import type { Lookout } from '../lookout.ts';
 import type { Mood } from '../moods.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createWake } from './water.ts';
@@ -30,7 +31,7 @@ const kinds = ['raft', ...boatKinds] as const;
  * Who works at the left of the country, and two ships that go by along the horizon. Decoration: nobody can press them.
  * One drawing for each kind of boat, however many there are, and three for each ship.
  */
-export function createOffshore(parts: Group, boats: Group): Moving {
+export function createOffshore(parts: Group, boats: Group, sees: Lookout['sees']): Moving {
   const material = new MeshLambertMaterial({
     vertexColors: true,
     side: DoubleSide,
@@ -49,10 +50,13 @@ export function createOffshore(parts: Group, boats: Group): Moving {
     const spots = offshore.filter((one) => one.kind === kind);
     const shape = shapeOf(kind === 'raft' ? parts : boats, `move_${kind}`);
     const mesh = new InstancedMesh(shape, material, spots.length);
-    // They are spread over half of the sea: what can be seen of them is not worth asking
+    mesh.name = `offshore-${kind}`;
+    shape.computeBoundingSphere();
+    // They are spread over half of the sea. Each one is looked at on its own
     mesh.frustumCulled = false;
-    return { spots, mesh, swell: swellOf(kind) };
+    return { spots, mesh, swell: swellOf(kind), big: (shape.boundingSphere?.radius ?? 0) + 1 };
   });
+  lamps.name = 'offshore-lamps';
   lamps.frustumCulled = false;
 
   const horizon = (['cruise', 'freighter'] as const satisfies readonly ShipName[]).map((name) => {
@@ -71,9 +75,11 @@ export function createOffshore(parts: Group, boats: Group): Moving {
   let rough = 1;
   function sway(seconds: number): void {
     let lamp = 0;
-    for (const { spots, mesh, swell } of afloat) {
+    for (const { spots, mesh, swell, big } of afloat) {
       const { up, roll, lamp: at } = swell;
+      let here = 0;
       for (const [index, { x, z, turn }] of spots.entries()) {
+        if (!sees(x, 1, z, big)) continue;
         const own = index * 2.1 + x;
         one.position.set(x, Math.sin(seconds * 1.1 + own) * up * rough, z);
         one.rotation.set(
@@ -82,13 +88,17 @@ export function createOffshore(parts: Group, boats: Group): Moving {
           Math.sin(seconds * 0.7 + own) * roll * 0.6 * rough,
         );
         one.updateMatrix();
-        mesh.setMatrixAt(index, one.matrix);
+        mesh.setMatrixAt(here++, one.matrix);
         one.translateX(at[0]).translateY(at[1]);
         one.updateMatrix();
         lamps.setMatrixAt(lamp++, one.matrix);
       }
+      mesh.count = here;
+      mesh.visible = here > 0;
       mesh.instanceMatrix.needsUpdate = true;
     }
+    lamps.count = lamp;
+    lamps.visible = lamp > 0;
     lamps.instanceMatrix.needsUpdate = true;
   }
   sway(0);

@@ -1,11 +1,13 @@
 import type { FestivalId, PlaceId } from '@bpaz/contracts';
 import type { Group, Object3D, Scene, Vector3 } from 'three';
 
+import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import { galicianTime } from '../domain/hours.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { isFiesta } from '../domain/life/fiesta.ts';
 import { straight } from '../domain/life/tractor.ts';
+import type { MomentId } from '../domain/soundscape.ts';
 import { dayFor, dayOfTheYear, festivalOn } from '../domain/year.ts';
 import { createBuoys } from './buoys.ts';
 import { createFestival } from './festivals/create-festival.ts';
@@ -15,17 +17,21 @@ import { createAtTheDoor, type Neighbour } from './life/at-the-door.ts';
 import { createLife, type Life } from './life/create-life.ts';
 import { createCrowd } from './life/crowd.ts';
 import { whoWelds } from './life/father.ts';
+import { createFootball, type Football } from './life/football.ts';
 import { createHerd } from './life/herd.ts';
 import { cowAtTheDoor } from './life/milker.ts';
 import { whoCutsHair } from './life/mother.ts';
 import type { Moving } from './life/moving.ts';
 import { mrMars } from './life/mr-mars.ts';
 import { createNeighbours } from './life/neighbours.ts';
+import { createRack } from './life/rack.ts';
 import { loadRoutes } from './life/routes.ts';
 import { whoDoesSums } from './life/sitter.ts';
 import { createStageLights } from './life/stage-lights.ts';
 import type { Walker } from './life/traffic.ts';
 import { loadModel } from './load-layer.ts';
+import type { Lookout } from './lookout.ts';
+import type { Many } from './many.ts';
 import type { Mood } from './moods.ts';
 import type { Toy } from './toys.ts';
 
@@ -48,8 +54,9 @@ interface Options {
   readonly calm: boolean;
   /** From where the visitor looks. */
   readonly eye: () => Vector3;
+  readonly isInPicture: Lookout['sees'];
   /** Too slow to show anything that moves. */
-  readonly isOverwhelmed: () => boolean;
+  readonly isHopeless: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
   readonly bringToys: (isRoadFree: () => boolean, isStill: boolean) => Promise<Moving>;
   readonly bringBrothers: (isStill: boolean) => Promise<Moving>;
@@ -65,12 +72,18 @@ interface Options {
   readonly onToys: (toys: readonly Toy[]) => void;
   /** Somebody has pressed a neighbour, and this is where the map tells who they are. */
   readonly onNeighbour: (opens: PlaceId | undefined) => void;
+  /** Something sounds once, at a place of the map. */
+  readonly onSound: (what: MomentId, at: Point3, strength: number) => void;
   /** Who is on the road without a car. */
   readonly onFoot: () => readonly Walker[];
   /** How far on the road the cows by the river are, from 0 to 1. */
   readonly cowsCross: () => number;
   /** Makes the shaders of what is about to come. */
   readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
+  /** Changes where the copies of something of the map are. */
+  readonly changeMany: Many['change'];
+  /** Somebody with joints: from here on they are drawn with everybody else. */
+  readonly join: (somebody: Object3D) => void;
   /** Something has come or gone: the light, the shadows and the picture are old. */
   readonly onArrival: () => void;
 }
@@ -94,8 +107,12 @@ export interface Inhabitants {
   goToDay(festival: FestivalId | null): void;
   paint(mood: Mood): void;
   move(elapsed: number, seconds: number): void;
+  /** The same as in `Moving`. */
+  look(): void;
   /** The corn is on its way from one season to another. */
   readonly isGrowing: boolean;
+  /** How loud the people of the nearest stadium are, from 0 to 1. */
+  readonly cheers: number;
   leave(): void;
 }
 
@@ -111,7 +128,8 @@ export function createInhabitants({
   buoys,
   calm,
   eye,
-  isOverwhelmed,
+  isInPicture,
+  isHopeless,
   bringCreatures,
   bringToys,
   bringBrothers,
@@ -120,9 +138,12 @@ export function createInhabitants({
   isBandWanted,
   onToys,
   onNeighbour,
+  onSound,
   onFoot,
   cowsCross,
   prepare,
+  changeMany,
+  join,
   onArrival,
 }: Options): Inhabitants {
   const { day } = galicianTime(new Date());
@@ -141,6 +162,8 @@ export function createInhabitants({
   let atTheirDoor: readonly Neighbour[] = [];
   let winks: Moving | null = null;
   let night: Moving | null = null;
+  let rack: Moving | null = null;
+  let football: Football | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
@@ -191,6 +214,8 @@ export function createInhabitants({
     ...atTheirDoor,
     winks,
     night,
+    rack,
+    football,
     celebrated,
   ];
   // If it rains, it is called off, whoever has come
@@ -236,17 +261,22 @@ export function createInhabitants({
     get isGrowing() {
       return fields?.isGrowing ?? false;
     },
+    get cheers() {
+      return football?.noise ?? 0;
+    },
     come({ vines, turbines }) {
       isTime = true;
       nature = vines;
-      const isStill = calm || isOverwhelmed();
+      const isStill = calm || isHopeless();
       // The articles are content: they are there also when nothing moves
       void bring('its buoys', async () => {
         sea = await ready(createBuoys(buoys, isStill));
         settle(sea);
       });
       void bring('its crops', async () => {
-        fields = await ready(createFields(vines, isStill));
+        fields = await ready(
+          createFields({ nature: vines, calm: isStill, eye, change: changeMany }),
+        );
         fields.goTo(dayOnTheMap());
         settle(fields);
       });
@@ -273,7 +303,14 @@ export function createInhabitants({
       });
       winks = bringWinks(isStill, onArrival, boatsIn);
       settle(winks);
-      const around = { eye, hour: () => hours.hour, isStill, onArrival, onTouch: onNeighbour };
+      const around = {
+        eye,
+        hour: () => hours.hour,
+        isStill,
+        join,
+        onArrival,
+        onTouch: onNeighbour,
+      };
       atTheirDoor = [
         createAtTheDoor(whoDoesSums, around),
         createAtTheDoor(cowAtTheDoor, around),
@@ -285,9 +322,18 @@ export function createInhabitants({
         settle(one);
         onToys(one.toys);
       }
+      rack = createRack({
+        eye,
+        isStill,
+        onArrival: (at) => {
+          onSound('bip', at, 0.5);
+        },
+      });
+      settle(rack);
       void bring('his brother', async () => {
         brothers = await ready(bringBrothers(isStill));
         settle(brothers);
+        for (const object of brothers.objects) join(object);
       });
       void bring('its neighbours', async () => {
         neighbours = await ready(
@@ -295,10 +341,27 @@ export function createInhabitants({
         );
         settle(neighbours);
       });
+      void bring('its two matches', async () => {
+        football = await ready(
+          Promise.resolve(
+            createFootball({
+              eye,
+              isStill,
+              isInPicture,
+              onSound: (what, at, strength) => {
+                onSound(what === 'kick' ? 'ball' : what, at, strength);
+              },
+            }),
+          ),
+        );
+        settle(football);
+      });
+      // Who walks and who drives go by the same file
+      const routes = loadRoutes();
       void bring('its people', async () => {
         crowd = await ready(
-          Promise.all([loadModel('crowd'), loadRoutes()]).then(([file, { people }]) =>
-            createCrowd(file, people, { eye, isStill, isPlaying }),
+          Promise.all([loadModel('crowd'), routes]).then(([file, { people }]) =>
+            createCrowd(file, people, { eye, isStill, isPlaying, isInPicture }),
           ),
         );
         settle(crowd);
@@ -310,7 +373,9 @@ export function createInhabitants({
         settle(stageLights);
       });
       void bring('its traffic', async () => {
-        life = await ready(createLife(turbines, onFoot, () => hours.hour));
+        life = await ready(
+          createLife({ routes, turbines, onFoot, hour: () => hours.hour, isInPicture }),
+        );
         settle(life);
       });
       void bring('what happens at night', async () => {
@@ -335,6 +400,9 @@ export function createInhabitants({
     },
     move(elapsed, seconds) {
       for (const one of everybody()) one?.move(elapsed, seconds);
+    },
+    look() {
+      for (const one of everybody()) one?.look?.();
     },
     leave() {
       hasLeft = true;

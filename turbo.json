@@ -26,6 +26,7 @@
     "//#lint": { "dependsOn": ["@bpaz/content#build"] },
     "//#lint:infra": {},
     "//#boundaries": { "dependsOn": ["@bpaz/content#build"] },
+    "//#typecheck:tools": { "dependsOn": ["@bpaz/content#build"] },
     "//#unused": { "dependsOn": ["@bpaz/content#build"] },
     "//#test": { "dependsOn": ["@bpaz/content#build"] },
     "//#guard": { "cache": false, "passThroughEnv": ["PRIVATE_PATTERNS"] }

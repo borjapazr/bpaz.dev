@@ -38,6 +38,7 @@ import {
 } from '../../domain/life/ride.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
 import type { Film } from '../film.ts';
+import { roams } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy, type Toy } from '../toys.ts';
 import { createMagpie } from './magpie.ts';
@@ -124,7 +125,7 @@ function createPassenger(file: Group) {
   inBasket.add(wicker);
   for (const one of [closed, open]) if (one) inBasket.add(one);
   const glow = new InstancedMesh(new PlaneGeometry(1, 1), glowMaterial(new Color('#ff9a3c')), 1);
-  glow.frustumCulled = false;
+  roams(glow);
   const heart = new Vector3();
   const size = new Matrix4();
   const upright = new Quaternion();
@@ -201,9 +202,8 @@ export function createBikes(
   const count: number = parkedBikes.length;
   const many = (name: string, size = count) => {
     const mesh = new InstancedMesh(shapeOf(file, name), createSkin(), size);
-    mesh.frustumCulled = false;
     mesh.castShadow = true;
-    return mesh;
+    return roams(mesh);
   };
   const machine = many('move_bike');
   const frame = many('move_bike-frame');

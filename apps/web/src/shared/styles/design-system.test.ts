@@ -1,5 +1,5 @@
 import { globSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -57,6 +57,23 @@ describe('the design system is followed (WEB-24). See docs/design/system.md', ()
 
   it('jumps at the same widths', () => {
     expect(against(/width\s*[<>]=?\s*(\d+)px/g, (value) => jumps.has(value))).toEqual([]);
+  });
+
+  it('keeps nothing that nobody wears', () => {
+    const code = globSync('**/*.tsx', { cwd: source })
+      .map((file) => readFileSync(join(source, file), 'utf8'))
+      .filter((text) => text.includes('.module.css'));
+    const unworn = globSync('**/*.module.css', { cwd: source }).flatMap((file) => {
+      const wearers = code.filter((text) => text.includes(`/${basename(file)}'`)).join('\n');
+      const rules = readFileSync(join(source, file), 'utf8')
+        .replaceAll(/\/\*[\s\S]*?\*\//g, '')
+        .replaceAll(/:global\([^)]*\)|url\([^)]*\)/g, '');
+      const names = [...rules.matchAll(/\.([a-z][\w-]*)/gi)].map(([, name = '']) => name);
+      return [...new Set(names)]
+        .filter((name) => !wearers.includes(`'${name}'`))
+        .map((name) => `${file}: ${name}`);
+    });
+    expect(unworn).toEqual([]);
   });
 
   it('takes the colours of a page by their name', () => {

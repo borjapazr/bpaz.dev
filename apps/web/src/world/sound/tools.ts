@@ -11,6 +11,8 @@ export interface Studio {
 export interface Voice {
   /** Called several times a second while it can be heard, with how loud it is. */
   turn?(now: number, volume: number): void;
+  /** Only the ones that have something to give back: what is made on the spot takes nothing. */
+  stop?(): void;
 }
 
 export type CreateVoice = (studio: Studio) => Voice;

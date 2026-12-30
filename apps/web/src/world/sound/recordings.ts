@@ -1,4 +1,11 @@
-import { type MomentId, overlap, type ScoreId, type SoundId } from '../domain/soundscape.ts';
+import {
+  type MomentId,
+  overlap,
+  type ScoreId,
+  scoreIds,
+  type SoundId,
+  soundIds,
+} from '../domain/soundscape.ts';
 import type { Voice } from './tools.ts';
 
 /** Where they are. `list.json` says what has been recorded: nothing, until somebody does it. */
@@ -38,40 +45,61 @@ async function readList(): Promise<List> {
 
 export interface Recordings {
   has(id: SoundId | MomentId): boolean;
+  /** Once it has been heard and is not going to be for a while: what is open takes thirty times what it weighs. */
+  forget(id: SoundId | ScoreId): void;
   /** A place that sounds without an end, or null if its file does not arrive. */
   loop(id: SoundId, out: AudioNode): Promise<Voice | null>;
   /** The music of a scene, or null if nobody has recorded it. */
   score(id: ScoreId): Promise<AudioBuffer | null>;
   /** Something is about to happen: what it sounds like comes now, and not when it is late. */
   prepare(id: MomentId | ScoreId): Promise<void>;
-  /** Something that is heard once. False if it is not here yet: it will be for the next time. */
-  play(id: MomentId, out: AudioNode, loud: number): boolean;
+  /** Something that is heard once. False if it does not come in time: it will be here for the next one. */
+  play(id: MomentId, out: AudioNode, loud: number): Promise<boolean>;
+  /** The files of what only sounds when something happens and, after them, the music of the scenes. */
+  later(isWithMusic: boolean): readonly string[];
 }
+
+/** Later than this, in milliseconds, the kick would be heard when the ball is already far. */
+const inTime = 120;
+const tooLate = (): Promise<null> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, inTime, null);
+  });
+
+/** They are asked for as soon as somebody is near enough to hear them. */
+const places: ReadonlySet<string> = new Set(soundIds);
+const music: ReadonlySet<string> = new Set(scoreIds);
 
 export async function openRecordings(context: AudioContext): Promise<Recordings> {
   const list = await readList();
-  const coming = new Map<string, Promise<AudioBuffer | null>>();
-  const here = new Map<string, AudioBuffer>();
+  /** The ones that are open, or on their way. */
+  const open = new Map<string, Promise<AudioBuffer | null>>();
 
+  async function read(file: string): Promise<AudioBuffer | null> {
+    try {
+      const response = await fetch(`${shelf}/${file}`);
+      if (response.ok) return await context.decodeAudioData(await response.arrayBuffer());
+    } catch {
+      // The same as a file that is not there: something else sounds in its place
+    }
+    // It may have been a bad moment of the network. The next one who needs it asks for it again
+    open.delete(file);
+    return null;
+  }
   function bring(file: string): Promise<AudioBuffer | null> {
-    const known = coming.get(file);
-    if (known) return known;
-    const next = (async () => {
-      try {
-        const response = await fetch(`${shelf}/${file}`);
-        if (!response.ok) return null;
-        const buffer = await context.decodeAudioData(await response.arrayBuffer());
-        here.set(file, buffer);
-        return buffer;
-      } catch {
-        return null;
-      }
-    })();
-    coming.set(file, next);
+    const next = open.get(file) ?? read(file);
+    open.set(file, next);
     return next;
   }
+  const filesOf = (isWanted: (id: string) => boolean) =>
+    Object.entries(list).flatMap(([id, { files }]) =>
+      isWanted(id) ? files.map((file) => `${shelf}/${file}`) : [],
+    );
   return {
     has: (id) => id in list,
+    forget(id) {
+      for (const file of list[id]?.files ?? []) open.delete(file);
+    },
     async loop(id, out) {
       const recording = list[id];
       const file = recording && oneOf(recording);
@@ -79,6 +107,7 @@ export async function openRecordings(context: AudioContext): Promise<Recordings>
       if (!recording || !buffer) return null;
       const fade = Math.min(overlap, buffer.duration / 4);
       let next = 0;
+      const playing = new Set<AudioBufferSourceNode>();
       /** Each turn starts before the last one ends: no file is needed that joins its own end. */
       const start = (at: number, from: number) => {
         const source = new AudioBufferSourceNode(context, { buffer });
@@ -90,6 +119,10 @@ export async function openRecordings(context: AudioContext): Promise<Recordings>
         gain.gain.linearRampToValueAtTime(0, ends);
         source.connect(gain).connect(out);
         source.start(at, from);
+        playing.add(source);
+        source.addEventListener('ended', () => {
+          playing.delete(source);
+        });
         next = ends - fade;
       };
       return {
@@ -98,6 +131,9 @@ export async function openRecordings(context: AudioContext): Promise<Recordings>
           // After a silence it goes on from here, and does not run to catch up
           else if (next < now) start(now + 0.02, 0);
           else if (next < now + 0.6) start(next, 0);
+        },
+        stop() {
+          for (const source of playing) source.stop();
         },
       };
     },
@@ -109,19 +145,22 @@ export async function openRecordings(context: AudioContext): Promise<Recordings>
     async prepare(id) {
       await Promise.all((list[id]?.files ?? []).map(bring));
     },
-    play(id, out, loud) {
+    async play(id, out, loud) {
       const recording = list[id];
       const file = recording && oneOf(recording);
       if (!recording || !file) return false;
-      const buffer = here.get(file);
-      if (!buffer) {
-        void bring(file);
-        return false;
-      }
+      const buffer = await Promise.race([bring(file), tooLate()]);
+      if (!buffer) return false;
       const source = new AudioBufferSourceNode(context, { buffer });
       source.connect(new GainNode(context, { gain: recording.gain * loud })).connect(out);
       source.start();
       return true;
+    },
+    later(isWithMusic) {
+      return [
+        ...filesOf((id) => !places.has(id) && !music.has(id)),
+        ...(isWithMusic ? filesOf((id) => music.has(id)) : []),
+      ];
     },
   };
 }

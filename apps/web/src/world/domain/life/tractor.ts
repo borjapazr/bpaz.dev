@@ -2,8 +2,8 @@ import type { Point3 } from '../camera.ts';
 import { smoothstep } from '../entrance/timeline.ts';
 import { smoothRoute } from './smooth-route.ts';
 
-/** On the way out of the square of Frades, at the beginning of the straight. */
-export const parkedTractor = { x: 39.7, y: 4.63, z: -6.55 } as const;
+/** On the edge of the square of Frades, half on it and half on the grass, at the beginning of the straight. */
+export const parkedTractor = { x: 39.75, y: 4.6, z: -6.42 } as const;
 
 const way = smoothRoute(
   [

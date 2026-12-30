@@ -1,5 +1,5 @@
 import type { Light } from './domain/light.ts';
-import type { Placement } from './domain/view.ts';
+import type { Opening, Placement } from './domain/view.ts';
 import { fragmentShader, mostPictures, vertexShader } from './light-shader.ts';
 
 /** A piece of the coloured world, with the place it takes on the sheet. */
@@ -22,6 +22,8 @@ interface Scene {
   readonly seconds: number;
   /** Where the paper of the page ends: a light that came out on its other side would be a stain. */
   readonly from: number;
+  /** What the texts of a phone leave free now, one under the other. Null when they are not over the drawing: all is free. */
+  readonly openings: readonly Opening[] | null;
 }
 
 /** What shines round the lantern, in pixels. */
@@ -62,6 +64,8 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
     night: at('night'),
     places: at('places'),
     here: at('here'),
+    openings: at('openings'),
+    horizon: at('horizon'),
   };
   gl.uniform1iv(
     at('pictures'),
@@ -70,6 +74,7 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
   const textures = new Map<ImageBitmap, WebGLTexture>();
   const places = new Float32Array(mostPictures * 4);
   const here = new Float32Array(mostPictures);
+  const edges = new Float32Array(4);
   let size = { width: 0, height: 0, density: 1 };
   let isClean = true;
 
@@ -107,7 +112,7 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
       gl.uniform3fv(uniforms.sun, colourOf(style.getPropertyValue('--sun')));
       gl.uniform1f(uniforms.night, red + green + blue < 1.5 ? 1 : 0);
     },
-    draw({ light, placement, pictures, strength, seconds, from }) {
+    draw({ light, placement, pictures, strength, seconds, from, openings }) {
       const isOut = strength <= 0.01 || pictures.length === 0;
       if (isOut && isClean) return;
       gl.disable(gl.SCISSOR_TEST);
@@ -151,6 +156,16 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
       gl.uniform3f(uniforms.pool, pool.x, pool.y, radius);
       gl.uniform1f(uniforms.seconds, seconds);
       gl.uniform1f(uniforms.strength, strength);
+      const open = openings ?? [{ centre: size.height / 2, height: size.height + 200 }];
+      for (const index of [0, 1]) {
+        // One that is not there is out of the screen
+        const { centre, height } = open[index] ?? { centre: -300, height: 0 };
+        edges[index * 2] = centre - height / 2;
+        edges[index * 2 + 1] = centre + height / 2;
+      }
+      gl.uniform2fv(uniforms.openings, edges);
+      // Half a dot inside: its very edge belongs to nobody
+      gl.uniform1f(uniforms.horizon, placement.y + 0.5 / size.density);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     forget(image) {

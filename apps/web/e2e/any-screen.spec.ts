@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+import { openJen } from './ask-jen.ts';
+import { outOfPlace } from './out-of-place.ts';
+
 /** From the smallest phone to a screen that takes the whole desk, lying down too, and each side of every jump of the design. */
 const screens = [
   [320, 568],
@@ -15,56 +18,6 @@ const screens = [
   [1920, 1080],
   [3440, 1440],
 ] as const;
-
-/** What a visitor would see cut, out of the screen or over something else. Empty when all is in its place. */
-function outOfPlace(): string[] {
-  const found = new Set<string>();
-  // It runs in the page, where there is nothing of this file
-  // oxlint-disable-next-line unicorn/consistent-function-scoping
-  const name = (element: Element) =>
-    `${element.tagName.toLowerCase()} «${(element.textContent ?? '').replaceAll(/\s+/g, ' ').trim().slice(0, 40)}»`;
-  if (document.documentElement.scrollWidth > innerWidth)
-    found.add('the page is wider than the screen');
-
-  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  while (texts.nextNode()) {
-    const text = texts.currentNode;
-    const element = text.parentElement;
-    const isSeen = element?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (!text.textContent?.trim() || !element || !isSeen) continue;
-    if (element.closest('.visually-hidden, .skip-link')) continue;
-    if (getComputedStyle(element).clipPath !== 'none') continue;
-    // Whoever hides what does not fit cuts it. Whoever scrolls inside does not
-    let box = { left: 0, right: innerWidth };
-    for (let around: Element | null = element; around; around = around.parentElement) {
-      const { overflowX } = getComputedStyle(around);
-      if (overflowX === 'visible') continue;
-      if (overflowX === 'auto' || overflowX === 'scroll')
-        box = { left: -Infinity, right: Infinity };
-      else if (around !== document.body) box = around.getBoundingClientRect();
-      break;
-    }
-    range.selectNodeContents(text);
-    for (const { left, right, width } of range.getClientRects())
-      if (width > 1 && (right > box.right + 1 || left < box.left - 1))
-        found.add(`cut: ${name(element)}`);
-  }
-
-  for (const row of document.querySelectorAll('header, [data-settings], ul[data-spots] a')) {
-    const parts = [...row.children].filter((part) => part.checkVisibility());
-    const boxes = parts.map((part) => part.getBoundingClientRect());
-    for (const [index, one] of boxes.entries()) {
-      for (const [other, next] of boxes.entries()) {
-        if (other <= index) continue;
-        const across = Math.min(one.right, next.right) - Math.max(one.left, next.left);
-        const down = Math.min(one.bottom, next.bottom) - Math.max(one.top, next.top);
-        if (across > 1 && down > 1) found.add(`one over another: ${name(row)}`);
-      }
-    }
-  }
-  return [...found];
-}
 
 for (const address of [
   '/es',
@@ -122,6 +75,52 @@ test('the way into the world is over the bar on every phone, also lying down (DE
       /* oxlint-enable no-await-in-loop */
     }
   }
+});
+
+test('what Jen offers is read from its beginning on every phone, also lying down (AST-22)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'computer', 'Every size is tried here');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height, offered] of [
+    [320, 568, 3],
+    [568, 320, 1],
+    [667, 375, 2],
+    [844, 390, 3],
+    [932, 430, 3],
+  ] as const) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.setViewportSize({ width, height });
+    await page.goto('/es/about');
+    const conversation = await openJen(page);
+    await expect(conversation.getByText('Hola, soy Jen.')).toBeInViewport({ ratio: 1 });
+    for (const question of (await conversation.locator('li button').all()).slice(0, offered))
+      await expect(question, `at ${width} × ${height}`).toBeInViewport({ ratio: 0.9 });
+    /* oxlint-enable no-await-in-loop */
+  }
+});
+
+test('a phone that is turned while Jen talks finds her window in its place (AST-22)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'computer', 'Every size is tried here');
+  await page.setViewportSize({ width: 390, height: 745 });
+  await page.goto('/es/about');
+  const conversation = await openJen(page);
+  const hello = conversation.getByText('Hola, soy Jen.');
+  await expect(hello).toBeInViewport({ ratio: 1 });
+  for (const [width, height] of [
+    [844, 340],
+    [390, 745],
+    [844, 340],
+  ] as const) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.setViewportSize({ width, height });
+    await expect(hello, `at ${width} × ${height}`).toBeInViewport({ ratio: 1 });
+    /* oxlint-enable no-await-in-loop */
+  }
+  await conversation.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(conversation).toBeHidden();
 });
 
 /** Where a link is, and each thing in it. */

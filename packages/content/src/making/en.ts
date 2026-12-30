@@ -2,11 +2,11 @@ import type { MakingText } from './making-text.ts';
 
 export const making: MakingText = {
   title: 'How it is made',
-  lead: 'It is two sites in one: a website that reads fast, and a miniature Galicia that is only downloaded if you go in. Everything is open, for whoever wants to look.',
+  lead: 'It is two sites in one: a website that reads fast, and a miniature Galicia that does not start until you go in. Everything is open, for whoever wants to look.',
   sections: {
     website: {
       title: 'The website',
-      text: 'TanStack Start, React 19 and TypeScript. Each page is written once, when building, in Spanish, Galician and English, and reads without JavaScript too. While you read, not a single triangle of the map is downloaded: a test keeps an eye on that.',
+      text: 'TanStack Start, React 19 and TypeScript. Each page is written once, when building, in Spanish, Galician and English, and reads without JavaScript too. While you read, not a single triangle of the map moves: its first pieces arrive once the page is quiet, and never if you are saving data. A test keeps an eye on that.',
     },
     drawing: {
       title: 'The drawing',
@@ -14,7 +14,7 @@ export const making: MakingText = {
     },
     world: {
       title: 'The map',
-      text: 'Coast, rivers, relief and roads come from open data: OpenStreetMap and Terrain Tiles. Distances cheat a little; bearings do not. Three.js moves it, and it arrives by layers: with 1.5 MB you can already walk around while the rest keeps landing.',
+      text: 'Coast, rivers, relief and roads come from open data: OpenStreetMap and Terrain Tiles. Distances cheat a little; bearings do not. The weather is what Santiago has, hour by hour, according to Open-Meteo. Three.js moves it, and it arrives by layers: with 1 MB you can already walk around while the rest keeps landing. On a computer it has more detail; on a phone, as much as fits.',
     },
     models: {
       title: 'The pieces',

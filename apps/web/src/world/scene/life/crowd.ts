@@ -1,5 +1,5 @@
 import {
-  type BufferGeometry,
+  BufferAttribute,
   Color,
   DoubleSide,
   DynamicDrawUsage,
@@ -30,13 +30,17 @@ import { body, drop, legsOf } from '../../domain/life/pose.ts';
 import { createRoute } from '../../domain/life/route.ts';
 import { paceIn } from '../../domain/life/stroll.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
+import type { Lookout } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import type { Routes } from './routes.ts';
 import { createShade } from './shade.ts';
+import { createWake } from './water.ts';
 
 /** From farther than this a person is one point, and nobody is drawn. */
 const tooFar = 120;
+/** And from here they would be a back that covers the whole screen: nobody stands before the camera. */
+const tooNear = 1.5;
 
 /** The parts of a body, in the order of the numbers that the shader knows. */
 const parts = [
@@ -146,44 +150,46 @@ interface Drawn {
   readonly thing?: Thing;
 }
 
+/** The three numbers of a point, or what is taken for granted when the file does not say it. */
+const threeOf = (
+  of: BufferAttribute | InterleavedBufferAttribute | undefined,
+  index: number,
+  otherwise: readonly [number, number, number],
+) => (of ? ([of.getX(index), of.getY(index), of.getZ(index)] as const) : otherwise);
+
 /** All the parts of something in one shape, each point with the number of the part that it goes with. */
 function gather(
   file: Group,
   named: readonly (readonly [name: string, part: number | 'both'])[],
   isDyed: boolean,
 ): InstancedBufferGeometry {
-  const all = new InstancedBufferGeometry();
-  const [position, normal, color, part, order]: number[][] = [[], [], [], [], []];
+  const position: number[] = [];
+  const normal: number[] = [];
+  const color: number[] = [];
+  const part: number[] = [];
+  const order: number[] = [];
   for (const [name, number] of named) {
-    const shape: BufferGeometry = shapeOf(file, name);
-    const first = (position?.length ?? 0) / 3;
-    const [points, looks, paint] = ['position', 'normal', 'color'].map((one) =>
-      shape.getAttribute(one),
-    );
-    const count = points?.count ?? 0;
+    const { attributes, index: corners } = shapeOf(file, name);
+    const first = part.length;
+    const count = attributes['position']?.count ?? 0;
     for (let index = 0; index < count; index++) {
-      const x = points?.getX(index) ?? 0;
-      position?.push(x, points?.getY(index) ?? 0, points?.getZ(index) ?? 0);
-      normal?.push(looks?.getX(index) ?? 0, looks?.getY(index) ?? 1, looks?.getZ(index) ?? 0);
-      color?.push(paint?.getX(index) ?? 1, paint?.getY(index) ?? 1, paint?.getZ(index) ?? 1);
-      part?.push(number === 'both' ? (x > 0 ? 3 : 5) : number);
+      const place = threeOf(attributes['position'], index, [0, 0, 0]);
+      position.push(...place);
+      normal.push(...threeOf(attributes['normal'], index, [0, 1, 0]));
+      color.push(...threeOf(attributes['color'], index, [1, 1, 1]));
+      part.push(number === 'both' ? (place[0] > 0 ? 3 : 5) : number);
     }
-    for (let index = 0; index < (shape.index?.count ?? count); index++) {
-      order?.push(first + (shape.index?.getX(index) ?? index));
-    }
+    for (let index = 0; index < (corners?.count ?? count); index++)
+      order.push(first + (corners?.getX(index) ?? index));
   }
-  all.setAttribute('position', new Float32BufferAttribute(position ?? [], 3));
-  all.setAttribute('normal', new Float32BufferAttribute(normal ?? [], 3));
-  all.setAttribute('color', new Float32BufferAttribute(color ?? [], 3));
-  all.setAttribute('part', new Float32BufferAttribute(part ?? [], 1));
-  all.setAttribute(
-    'dyed',
-    new Float32BufferAttribute(
-      (part ?? []).map(() => (isDyed ? 1 : 0)),
-      1,
-    ),
-  );
-  all.setIndex(order ?? []);
+  const all = new InstancedBufferGeometry();
+  all.setAttribute('position', new Float32BufferAttribute(position, 3));
+  all.setAttribute('normal', new Float32BufferAttribute(normal, 3));
+  all.setAttribute('color', new Float32BufferAttribute(color, 3));
+  all.setAttribute('part', new Float32BufferAttribute(part, 1));
+  const dyed = new Float32Array(part.length).fill(isDyed ? 1 : 0);
+  all.setAttribute('dyed', new BufferAttribute(dyed, 1));
+  all.setIndex(order);
   return all;
 }
 
@@ -210,6 +216,8 @@ export interface CrowdOptions {
   readonly isStill: boolean;
   /** Whether the band is on the stage. */
   readonly isPlaying: () => boolean;
+  /** Whether any of something round is in the picture. */
+  readonly isInPicture: Lookout['sees'];
 }
 
 /**
@@ -220,7 +228,7 @@ export interface CrowdOptions {
 export function createCrowd(
   file: Group,
   routes: Routes['people'],
-  { eye, isStill, isPlaying }: CrowdOptions,
+  { eye, isStill, isPlaying, isInPicture }: CrowdOptions,
 ): Moving {
   const people: Person[] = [];
   const inks: string[] = [];
@@ -278,6 +286,8 @@ export function createCrowd(
       from += size;
     }
     const mesh = new Mesh(shape, skin);
+    mesh.name = thing ? `crowd-${thing}` : 'crowd';
+    // Each one is looked at on their own: with none in the picture there is no drawing
     mesh.frustumCulled = false;
     return { mesh, numbers, who, ...(thing ? { thing } : {}) };
   };
@@ -305,9 +315,17 @@ export function createCrowd(
   ];
   const shade = createShade(people.length, 0.5, 0.5);
   const stand = new Object3D();
-  /** The first one on a board, by a name: it is who a film follows. */
-  const surfer = new Object3D();
-  surfer.name = 'surfers';
+  const [foam, clock] = [{ value: new Color('#e9f6f4') }, { value: 0 }];
+  /** What each board opens in the water. The first one has a name: it is who a film follows. */
+  const boards = Array.from({ length: surferCount }, () => {
+    const board = new Object3D();
+    const wake = createWake(2.8, foam, clock);
+    // It opens at the nose of the board, and not before it
+    wake.position.x -= 0.35;
+    board.add(wake);
+    return board;
+  });
+  if (boards[0]) boards[0].name = 'surfers';
   const ways = routes.map(({ speed, points }, index) => {
     const way = createRoute(points, true);
     return { way, speed, metres: way.length * ((index * 0.618 + 0.1) % 1) };
@@ -361,23 +379,31 @@ export function createCrowd(
   }
 
   function show(seconds: number): void {
+    clock.value = seconds;
     const from = eye();
     const playing = isPlaying();
     let spots = 0;
     for (const one of people) {
       const at = whereIs(one, seconds);
       const [x, y, z, turn] = at;
-      one.isHere = isOut(one, playing) && Math.hypot(from.x - x, from.y - y, from.z - z) < tooFar;
+      const away = Math.hypot(from.x - x, from.y - y, from.z - z);
+      one.isHere =
+        isOut(one, playing) &&
+        away < tooFar &&
+        away > tooNear &&
+        isInPicture(x, y + one.size / 2, z, one.size);
+      const board = one.company === 'wave' ? boards[one.index] : undefined;
+      if (board) {
+        board.position.set(x, 0, z);
+        board.rotation.y = turn;
+        board.visible = one.isHere;
+      }
       if (!one.isHere) continue;
       const isWalking = one.company === 'way';
       const time = isWalking ? ((ways[one.index]?.metres ?? 0) / twoSteps) * Math.PI * 2 : seconds;
       const figure = figureAt(one.doing, time, one.phase);
       const isCovered = isWalking && rain > 0.3;
       write(one, at, isCovered ? { ...figure, right: [0.02, 0.52, 1.05, 0.3] } : figure);
-      if (one.company === 'wave' && one.index === 0) {
-        surfer.position.set(x, y, z);
-        surfer.rotation.y = turn;
-      }
       if (one.company === 'wave' || one.company === 'inside') continue;
       stand.position.set(x, y + 0.02, z);
       stand.rotation.y = turn;
@@ -401,19 +427,19 @@ export function createCrowd(
   show(0);
 
   return {
-    objects: [...drawn.map(({ mesh }) => mesh), shade, surfer],
+    objects: [...drawn.map(({ mesh }) => mesh), shade, ...boards],
     paint(mood) {
       ({ night, rain } = mood);
+      foam.value.copy(mood.seaFoam);
       if (isStill) show(0);
     },
     move(elapsed, seconds) {
-      if (isStill) {
-        // They do not move, but who looks at them does
-        show(0);
-        return;
-      }
+      if (isStill) return;
       for (const one of ways) one.metres += paceIn(rain, one.speed) * elapsed;
       show(seconds);
+    },
+    look() {
+      show(0);
     },
   };
 }

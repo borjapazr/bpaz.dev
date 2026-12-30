@@ -53,7 +53,9 @@
 }
 
 .card[data-folded='true'] h1 {
-  /* A long title ends in three dots, and not outside of the tag */
+  /* A long title ends in three dots, and not outside of the tag. What it hides starts under the tails of its letters */
+  margin-block: -0.25em;
+  padding-block: 0.25em;
   overflow: hidden;
   font-size: 21px;
   text-overflow: ellipsis;
@@ -174,7 +176,7 @@
   .card {
     --side: 20px;
 
-    inset: auto 10px calc(var(--bar-room) + 8px);
+    inset: auto 10px calc(var(--bar-room) + var(--over-jen));
     width: calc(100% - 20px);
     max-width: calc(100% - 20px);
     max-height: var(--card-height);
@@ -218,5 +220,9 @@
     inset: 8px calc(8px + var(--notch-end)) auto auto;
     width: min(340px, 44vw);
     max-height: calc(100svh - var(--bar-room) - 12px);
+  }
+
+  .card header {
+    padding-block: 8px 0;
   }
 }

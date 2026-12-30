@@ -15,6 +15,29 @@
   transition:
     transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1),
     visibility 0.6s;
+  view-transition-name: bar;
+}
+
+/*
+ * Between the map and a page the browser changes one picture for another. The bar and who is on it are in both, so they
+ * are in neither: there is one bar, always there, and one magpie, who flies over the change
+ */
+:global(::view-transition-group(bar)),
+:global(::view-transition-group(jen)),
+:global(::view-transition-new(bar)),
+:global(::view-transition-new(jen)) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:global(::view-transition-old(bar)),
+:global(::view-transition-old(jen)) {
+  display: none;
+}
+
+:global(::view-transition-group(bar)),
+:global(::view-transition-group(jen)) {
+  z-index: 2;
 }
 
 /* The screen is for the map while they build it */
@@ -65,6 +88,9 @@
   padding: 0;
   background: none;
   border: 0;
+  /* She bends her legs from her feet */
+  transform-origin: 50% 92%;
+  view-transition-name: jen;
 }
 
 .long,
@@ -137,6 +163,15 @@
     transform: scaleX(-1) translateY(-6px);
   }
 
+  /* With little height she is as small as on any phone. If not, over the map she stands on the clock, and nobody can press it */
+  @media (height <= 520px) {
+    .jen {
+      inset-block-end: calc(100% - 5px);
+      width: 72px;
+      height: 55px;
+    }
+  }
+
   .bar[data-jen='start'] .jen {
     inset-inline: 8px auto;
   }
@@ -157,6 +192,17 @@
 
     .bar[data-open='true'] .jen svg {
       transform: scaleX(-1);
+    }
+  }
+
+  /* On a phone lying down there is nothing over the panel: she stands inside, after her name */
+  @media (height <= 560px) {
+    @supports (bottom: anchor(top)) {
+      .bar[data-open='true'] .jen {
+        inset: auto auto calc(anchor(top) - 51px) calc(anchor(left) + 74px);
+        width: 56px;
+        height: 43px;
+      }
     }
   }
 
@@ -230,14 +276,14 @@
   /* Over the map there is a card. What she says goes just over it, and leaves the clock alone */
   .bar[data-jen='start'] .aside:not([hidden]) {
     position: fixed;
-    inset: auto 14px calc(var(--bar-room) + var(--card-height) + 14px);
+    inset: auto 14px calc(var(--bar-room) + var(--card-height) + var(--over-jen) + 6px);
   }
 
   /* Folded it is only a tag: there is no reason to cover the middle of the map */
   :global(html:has([data-folded='true'][data-footer='false']))
     .bar[data-jen='start']
     .aside:not([hidden]) {
-    inset-block-end: calc(var(--bar-room) + 70px);
+    inset-block-end: calc(var(--bar-room) + var(--over-jen) + 62px);
   }
 
   /* Closing the sheet leaves the focus here. A word underlined says it with less noise than a box */
@@ -250,10 +296,17 @@
     text-underline-offset: var(--link-gap);
   }
 
-  /* She stands on the line of the words, and her head goes over the bar */
+  /* She stands over the word, and half of her is over the bar: a head that only just comes out seems a mistake */
   .jen svg {
-    width: 62px;
-    height: 47px;
-    margin-block-end: -3px;
+    width: 72px;
+    height: 55px;
+    margin-block-end: 1px;
+    filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 -1.2px 0 #fff);
+  }
+}
+
+@media print {
+  .bar {
+    display: none;
   }
 }

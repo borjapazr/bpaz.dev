@@ -22,7 +22,8 @@ import { paintGround } from './amend/paint.ts';
 import { parkCars } from './amend/park.ts';
 import { sendHome } from './amend/people.ts';
 import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
-import { movePlants, takeAway } from './amend/take-away.ts';
+import { movePlants, moveThings, takeAway } from './amend/take-away.ts';
+import { endStreets } from './amend/turning-circle.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: amend <folder of raw pieces> <output folder>');
@@ -61,6 +62,8 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   const document = await io.read(path.join(input, file));
   const { name } = path.parse(file);
   const gone = takeAway(document, name) + sendHome(document);
+  const carried = moveThings(document, name);
+  if (carried > 0) console.log(`${name.padEnd(14)} ${carried} things in their right place`);
   if (name === 'arteixo') {
     console.log(`${name.padEnd(14)} ${clearCampus(document)} things of the old campus out`);
     bringPiece(document, await io.read(path.join(repository, 'art/pieces/inditex.glb')));
@@ -82,6 +85,10 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   if (gone > 0) await document.transform(prune());
   const laid = name === 'roads' ? shapesOf(document) : [];
   const points = laid.reduce((sum, primitive) => sum + layOnGround(primitive, before), 0);
+  if (name === 'roads') {
+    const { came, went } = endStreets(document);
+    console.log(`${name.padEnd(14)} ${came} faces of the circles where streets end, for ${went}`);
+  }
   await io.write(path.join(output, file), document);
   if (gone + plants + points > 0) {
     console.log(

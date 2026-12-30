@@ -18,6 +18,8 @@ import {
 import { dequantize } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
+import { leaveNear } from './far.ts';
+
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: for-blender <folder of pieces> <output folder>');
 
@@ -50,6 +52,7 @@ await mkdir(output, { recursive: true });
 const tints: Record<string, ReturnType<typeof tintsOf>> = {};
 for (const file of (await readdir(input)).filter((name) => name.endsWith('.glb'))) {
   const document = await io.read(path.join(input, file));
+  leaveNear(document);
   await document.transform(dequantize());
   document.createExtension(EXTMeshoptCompression).dispose();
   const piece = path.parse(file).name;

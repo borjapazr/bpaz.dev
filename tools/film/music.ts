@@ -1,141 +1,126 @@
 /**
- * Asks for the music of the trailer: a verse, a rise and a chorus of twenty-two seconds. Nobody here writes
- * it: what is here is what it has to be, and several ways of being it to choose from. `arrange-music.ts` makes
- * the minute of the film out of it.
+ * Asks for the music of the trailer: a minute with its band. Nobody here writes it, and what is here is what it has to be.
+ * Its tune is the one of `art/music/fiesta-seed.mp3`, twenty-two seconds that were chosen among three: it goes on from
+ * them. `arrange-music.ts` puts it on the film.
  *
- * Usage: node tools/film/music.ts [--plan] [fiesta|neon|drive…]
+ * Usage: node tools/film/music.ts [--plan] [--takes 3]
  *
  * It leaves each take in `art/build/film/music`. The key is in `.env`: see `tools/sound/elevenlabs.ts`.
  */
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { makeMusic, prices, type Stretch } from '../sound/elevenlabs.ts';
+import { bringMusic, makeMusic, prices, type Stretch } from '../sound/elevenlabs.ts';
+import { type PartName, parts } from './piece.ts';
 
+const root = path.join(import.meta.dirname, '../..');
+const seed = path.join(root, 'art/music/fiesta-seed.mp3');
+
+/** A village fiesta that plays punk. It names nobody: it is a sound, and not a song. */
+const band = [
+  'Celtic punk rock',
+  'real live rock band in a big room',
+  'deep punchy bass guitar that drives everything',
+  'fast live drums with big toms',
+  'overdriven electric guitars',
+  'Galician gaita bagpipe and tin whistle playing the festive tune in unison, perfectly in tune, A440',
+  'rowdy village fiesta, joyful',
+  'D major',
+  '120 BPM',
+  'huge punchy mix with a fat low end',
+  'great production quality',
+];
 const never = [
-  'dark',
-  'industrial',
-  'techno',
-  'gloomy',
-  'ambient',
+  'chiptune',
+  'video game',
+  'synthesizer',
+  'lyrics',
+  'solo singer',
   'slow',
-  'spoken words',
-  'out of tune',
-  'detuned',
-  'dissonant',
-  'droning single note',
+  'ambient',
   'fade in',
+  'out of tune',
+  'thin sound',
 ];
 
-/** Everything is at 120 beats a minute, as the cuts of the film. None names anybody: it is a sound, not a song. */
-const ideas = {
-  /** A village fiesta that plays punk. It is the one that is heard, with the bass that `add-bass.py` puts under it. */
-  fiesta: [
-    'Celtic punk rock party meets disco',
-    'fast punchy live drums with tambourine and hand claps',
-    'driving fuzzy bass',
-    'overdriven punk guitars',
-    'Galician gaita bagpipe and tin whistle playing a festive melody in unison, perfectly in tune',
-    'concert pitch A440',
-    'gang vocals "hey!"',
-    'rowdy village fiesta, joyful',
-    '120 bpm',
-    'bright punchy mix',
-  ],
-  /** Neon, palm trees and a lot of cheek. */
-  neon: [
-    'retro 1980s electro funk meets indie dance',
-    'tight disco drums with hand claps and cowbell',
-    'bouncy slap bass',
-    'funky rhythm guitar',
-    'brassy synth stabs',
-    'falsetto and soulful female voices answering each other',
-    'neon and palm trees',
-    'cheeky, fresh, irresistible',
-    '120 bpm',
-    'bright punchy mix',
-  ],
-  /** A convertible by the sea, and a machine that never lets go. */
-  drive: [
-    'neo-psychedelic disco rock with French touch',
-    'motorik four on the floor drums that never let go',
-    'chugging palm muted electric guitar',
-    'playful rubbery bass line',
-    'shimmering bright retro synths',
-    'dreamy male falsetto hook',
-    'sunny convertible by the sea',
-    'fresh, cheeky, euphoric',
-    '120 bpm',
-    'warm punchy analog mix',
-  ],
-} as const satisfies Record<string, readonly string[]>;
-type Idea = keyof typeof ideas;
-
-/** What everybody waits for, in each one. */
-const hooks: Readonly<Record<Idea, string>> = {
-  fiesta: '{gaita and gang shouts answer each other} {bigger, over the same groove}',
-  neon: '{a vocal hook without words that anybody can sing after hearing it once, "ooh ooh"} {synths open wide over the same groove}',
-  drive:
-    '{a vocal hook without words that anybody can sing after hearing it once, "ooh ooh"} {synths open wide over the same groove}',
-};
-
-/** `arrange-music.ts` knows where each one is. The rise comes by itself, at the end of the verse. */
-const partsOf = (idea: Idea) => [
-  {
-    text: '[Verse] {full band from the very first beat} {the bass and the guitar lock together} {it never stops}',
-    seconds: 10,
-    styles: ['full band', 'groovy'],
+/** `like` is the stretch of the seed that it takes after, in seconds. */
+const wishes: Readonly<Record<PartName, Omit<Stretch, 'seconds'>>> = {
+  intro: {
+    text: '[Intro] {very sparse, far away in a village street: only one lone gaita that begins the tune, hand claps and one tambourine, no band at all} {tom roll in the last bar}',
+    styles: [
+      'solo Galician gaita bagpipe far away',
+      'hand claps',
+      'tambourine',
+      'outdoors, distant, quiet',
+      'D major',
+      '120 BPM',
+    ],
+    avoid: ['full band', 'electric guitar', 'bass guitar', 'drum kit', 'synthesizer', 'loud'],
+    like: { from: 0, to: 8, strength: 'low' },
   },
-  {
-    text: `[Chorus] ${hooks[idea]}`,
-    seconds: 12,
-    styles: ['euphoric', 'bigger', 'full band'],
-  },
-];
-const whole = 22;
-
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: { plan: { type: 'boolean' } },
-});
-const isIdea = (word: string): word is Idea => word in ideas;
-const unknown = positionals.filter((word) => !isIdea(word));
-if (unknown.length > 0) throw new Error(`Nobody has had the idea of ${unknown.join(', ')}`);
-const wanted = positionals.length > 0 ? positionals.filter(isIdea) : (['fiesta'] as const);
-
-const stretchesOf = (idea: Idea): readonly Stretch[] =>
-  partsOf(idea).map(({ text, seconds, styles }) => ({
-    text,
-    seconds,
-    styles: [...styles, ...ideas[idea]],
+  verse: {
+    text: '[Verse] {on the first beat the whole band crashes in} {the bass gallops under the gaita and never stops}',
+    styles: ['full band', 'relentless groove', ...band],
     avoid: never,
-  }));
+    like: { from: 0, to: 14, strength: 'high' },
+  },
+  quiet: {
+    text: '[Break] {the band drops out: only the bass guitar, hand claps and a muted guitar keep the pulse, quietly}',
+    styles: ['stripped down', 'quiet', 'bass guitar and hand claps only', 'D major', '120 BPM'],
+    avoid: [...never, 'bagpipe', 'loud drums'],
+    follows: 'medium',
+  },
+  build: {
+    text: '[Build] {everybody comes back and climbs, snare roll and gang shouts in the last two bars}',
+    styles: ['rising', 'snare roll', 'gang vocals hey', ...band],
+    avoid: never,
+    like: { from: 8, to: 16, strength: 'high' },
+  },
+  chorus: {
+    text: '[Chorus] {the biggest moment: gaita and gang shouts answer each other}',
+    styles: ['euphoric', 'gang vocals hey', 'twice as big', ...band],
+    avoid: never,
+    like: { from: 16, to: 21.9, strength: 'high' },
+  },
+  finale: {
+    text: '[Finale] {the tune once more with everything, and one last hit of the whole band that rings}',
+    styles: ['grand finale', 'final hit', ...band],
+    avoid: never,
+    like: { from: 16, to: 21.9, strength: 'high' },
+  },
+};
+const stretches: readonly Stretch[] = parts.map(({ name, from, to }) => ({
+  ...wishes[name],
+  seconds: to - from,
+}));
+
+const { values } = parseArgs({
+  options: { plan: { type: 'boolean' }, takes: { type: 'string', default: '3' } },
+});
+const takes = Number(values.takes);
+const whole = parts.at(-1)?.to ?? 0;
 console.log(
-  `${wanted.length} × ${whole} seconds, some ${Math.round(wanted.length * whole * prices.music)} credits`,
+  `${takes} × ${whole} seconds, some ${Math.round(takes * whole * prices.music)} credits`,
 );
 if (values.plan) {
-  for (const idea of wanted) {
-    console.log(`\n${idea}`);
-    for (const { text, seconds, styles } of stretchesOf(idea)) {
-      console.log(`  ${String(seconds).padStart(4)} s  ${text}\n          ${styles.join(', ')}`);
-    }
+  for (const { text, seconds, styles } of stretches) {
+    console.log(`  ${String(seconds).padStart(4)} s  ${text}\n          ${styles.join(', ')}`);
   }
   process.exit(0);
 }
 
-const root = path.join(import.meta.dirname, '../..');
 if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'));
 const folder = path.join(root, 'art/build/film/music');
 await mkdir(folder, { recursive: true });
-for (const idea of wanted) {
-  // eslint-disable-next-line no-await-in-loop
-  const taken = (await readdir(folder)).filter((file) =>
-    new RegExp(`^${idea}-\\d+\\.mp3$`).test(file),
-  );
-  const file = path.join(folder, `${idea}-${taken.length + 1}.mp3`);
-  // eslint-disable-next-line no-await-in-loop
-  await writeFile(file, await makeMusic(stretchesOf(idea)));
+const song = await bringMusic(await readFile(seed));
+for (let take = 0; take < takes; take++) {
+  // One after another: they do not let many at once
+  /* eslint-disable no-await-in-loop */
+  const taken = (await readdir(folder)).filter((file) => /^fiesta-\d+\.mp3$/.test(file)).length;
+  const file = path.join(folder, `fiesta-${taken + 1}.mp3`);
+  await writeFile(file, await makeMusic(stretches, song));
+  /* eslint-enable no-await-in-loop */
   console.log(file);
 }

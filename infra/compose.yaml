@@ -7,7 +7,8 @@ x-hardened: &hardened
   read_only: true
   cap_drop: [ALL]
   security_opt: ['no-new-privileges:true']
-  logging: { driver: local, options: { max-size: 10m, max-file: '3' } }
+  # In the journal of the server, that turns its own pages and outlives every version. Docker loses them with each one
+  logging: { driver: '${LOG_DRIVER:-journald}' }
 
 services:
   # Everything that is bpaz.dev, in one image. It only needs what is in `.env`, and works without it

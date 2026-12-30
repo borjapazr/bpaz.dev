@@ -15,6 +15,8 @@ const beats = {
 } as const;
 export const { thumps } = beats;
 export const roarsAt = beats.roars;
+/** It is heard before its mouth is open: it growls while it breathes in. */
+export const growlsAt = beats.breathes;
 export const dinosetoTakes = 10.5;
 
 export interface DinosetoPose {

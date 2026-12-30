@@ -4,12 +4,13 @@ import { describe, expect, it } from 'vitest';
 import {
   byTheShortWay,
   carryOn,
-  stayOverGround,
   cameraPosition,
+  comeCloser,
   fitPlace,
   fitTo,
   flipView,
   flyBetween,
+  goOver,
   speedBetween,
   groundUnder,
   holdGround,
@@ -17,6 +18,9 @@ import {
   keepInside,
   limits,
   lookAt,
+  lookAtGround,
+  lowestEye,
+  turnOver,
   turnTowards,
 } from './camera.ts';
 
@@ -167,22 +171,67 @@ describe('the map under the finger (NAV-13)', () => {
   });
 });
 
+const wall = (x: number) => (x > 0 ? 6 : 0);
 const hill = (x: number, z: number) => Math.max(0, 14 - Math.hypot(x, z) * 0.7);
 
 describe('the eye never goes under the ground (NAV-19)', () => {
-  it('leaves alone who is already in the air', () => {
-    const fine = { x: 40, y: 1, z: 0, distance: 20, azimuth: 0, elevation: 0.4 };
-    expect(stayOverGround(fine, hill)).toBe(fine);
-  });
-
-  it.each([
+  const inside: readonly (readonly [number, number, number, number, number, number])[] = [
     [0, 1, 0, 8, 0, 0.06],
     [12, 0.5, 0, 14, -Math.PI / 2, 0.06],
     [3, -2, 3, 6, 2.2, 0.1],
-  ])('takes out who was inside a hill', (x, y, z, distance, azimuth, elevation) => {
-    const view = stayOverGround({ x, y, z, distance, azimuth, elevation }, hill);
-    const eye = cameraPosition(view);
-    expect(eye.y).toBeGreaterThan(hill(eye.x, eye.z) + 0.5);
-    expect(view.y).toBeGreaterThan(hill(x, z));
+  ];
+
+  it('leaves alone who is already in the air', () => {
+    const fine = { x: 40, y: 1, z: 0, distance: 20, azimuth: 0, elevation: 0.4 };
+    expect(turnOver(fine, hill)).toBe(fine);
+    expect(goOver(fine, hill)).toBe(fine);
+  });
+
+  it.each(inside)(
+    'takes out who was inside a hill, turning or going over it',
+    (x, y, z, distance, azimuth, elevation) => {
+      const view = { x, y, z, distance, azimuth, elevation };
+      for (const next of [goOver(turnOver(view, hill), hill), goOver(view, hill)]) {
+        const eye = cameraPosition(next);
+        expect(eye.y).toBeGreaterThan(hill(eye.x, eye.z) + 0.5);
+      }
+      expect(goOver(view, hill).elevation).toBe(elevation);
+    },
+  );
+
+  it('goes up before the hill and not at once', () => {
+    const heights = Array.from({ length: 200 }, (_, step) => lowestEye(-8 + step * 0.05, 0, wall));
+    const climbs = heights.map((height, step) => height - (heights[step - 1] ?? height));
+    expect(Math.max(...climbs.slice(0, 150))).toBeLessThan(1.4);
+    expect(heights[0]).toBeLessThan(1);
+  });
+});
+
+describe('what the camera looks at (NAV-24)', () => {
+  const past = { x: 60, y: 14, z: 0, distance: 5, azimuth: 0.4, elevation: 0.35 };
+
+  it('is the ground, once a hill has been left behind, and nothing moves on the screen', () => {
+    const seen = lookAtGround(past, hill);
+    expect(seen.y).toBeCloseTo(0.3, 1);
+    expect(seen.distance).toBeGreaterThan(30);
+    const [before, after] = [cameraPosition(past), cameraPosition(seen)];
+    for (const axis of ['x', 'y', 'z'] as const) expect(after[axis]).toBeCloseTo(before[axis], 6);
+    expect(seen).toMatchObject({ azimuth: past.azimuth, elevation: past.elevation });
+  });
+
+  it('is inside of the map, also from its edge', () => {
+    const outwards = { x: 100, y: 4, z: 0, distance: 6, azimuth: -Math.PI / 2, elevation: 0.08 };
+    const { x, distance } = lookAtGround(outwards, () => 0);
+    expect(x).toBeLessThanOrEqual(limits.east[1]);
+    expect(distance).toBeGreaterThanOrEqual(limits.distance[0]);
+  });
+
+  it('comes closer to what is pointed at, that does not move from there', () => {
+    const point = { right: 0.12, up: -0.08 };
+    const under = groundUnder(vigo, point);
+    const near = holdGround(comeCloser(vigo, under, 0.5), under, point);
+    expect(near.distance).toBeCloseTo(vigo.distance / 2);
+    const now = groundUnder(near, point, under.y);
+    expect([now.x, now.z]).toEqual([expect.closeTo(under.x, 6), expect.closeTo(under.z, 6)]);
   });
 });

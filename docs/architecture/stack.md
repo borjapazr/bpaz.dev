@@ -76,5 +76,6 @@ What each one is for: [Other agents](agents.md).
 | ------------------------------ | -------------------- | --------------------------------------------------------------- |
 | OpenStreetMap                  | ODbL                 | Credit on the site                                              |
 | Terrain Tiles                  | Several open sources | Credit on the site                                              |
+| Open-Meteo                     | CC BY 4.0            | Credit next to the weather, in the panel of the clock           |
 | Piazzolla, Bricolage Grotesque | SIL OFL              | They come from Fontsource with their licence                    |
 | Inditex and Plexus logos       | Trademarks           | Not cleared. See [Open questions](../product/open-questions.md) |

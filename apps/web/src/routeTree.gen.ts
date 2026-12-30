@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteImport } from './routes/$locale'
+import { Route as ForecastDotjsonRouteImport } from './routes/forecast[.]json'
 import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale.about'
 import { Route as LocaleConnectRouteImport } from './routes/$locale.connect'
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const LocaleRoute = LocaleRouteImport.update({
   id: '/$locale',
   path: '/$locale',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForecastDotjsonRoute = ForecastDotjsonRouteImport.update({
+  id: '/forecast.json',
+  path: '/forecast.json',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleIndexRoute = LocaleIndexRouteImport.update({
@@ -81,6 +87,7 @@ const LocaleWritingSlugRoute = LocaleWritingSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
+  '/forecast.json': typeof ForecastDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
   '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forecast.json': typeof ForecastDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
   '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
+  '/forecast.json': typeof ForecastDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
   '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$locale'
+    | '/forecast.json'
     | '/$locale/about'
     | '/$locale/connect'
     | '/$locale/feed.xml'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forecast.json'
     | '/$locale/about'
     | '/$locale/connect'
     | '/$locale/feed.xml'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$locale'
+    | '/forecast.json'
     | '/$locale/about'
     | '/$locale/connect'
     | '/$locale/feed.xml'
@@ -161,6 +173,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRoute: typeof LocaleRouteWithChildren
+  ForecastDotjsonRoute: typeof ForecastDotjsonRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -177,6 +190,13 @@ declare module '@tanstack/react-router' {
       path: '/$locale'
       fullPath: '/$locale'
       preLoaderRoute: typeof LocaleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forecast.json': {
+      id: '/forecast.json'
+      path: '/forecast.json'
+      fullPath: '/forecast.json'
+      preLoaderRoute: typeof ForecastDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/': {
@@ -275,6 +295,7 @@ const LocaleRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRoute: LocaleRouteWithChildren,
+  ForecastDotjsonRoute: ForecastDotjsonRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

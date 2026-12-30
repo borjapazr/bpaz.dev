@@ -2,11 +2,11 @@ import type { MakingText } from './making-text.ts';
 
 export const making: MakingText = {
   title: 'Como está feita',
-  lead: 'Son dous sitios nun: unha web que se le axiña e unha Galicia en miniatura que só se descarga se entras. Está todo aberto, para quen queira mirar.',
+  lead: 'Son dous sitios nun: unha web que se le axiña e unha Galicia en miniatura que non se pon en marcha ata que entras. Está todo aberto, para quen queira mirar.',
   sections: {
     website: {
       title: 'A web',
-      text: 'TanStack Start, React 19 e TypeScript. Cada páxina escríbese unha soa vez, ao construíla, en galego, castelán e inglés, e lese tamén sen JavaScript. Mentres les non se descarga nin un triángulo do mapa: hai unha proba que o vixía.',
+      text: 'TanStack Start, React 19 e TypeScript. Cada páxina escríbese unha soa vez, ao construíla, en galego, castelán e inglés, e lese tamén sen JavaScript. Mentres les non se move nin un triángulo do mapa: as súas primeiras pezas chegan cando a páxina xa está queda, e nunca se aforras datos. Hai unha proba que o vixía.',
     },
     drawing: {
       title: 'O debuxo',
@@ -14,7 +14,7 @@ export const making: MakingText = {
     },
     world: {
       title: 'O mapa',
-      text: 'A costa, os ríos, o relevo e as estradas saen de datos abertos: OpenStreetMap e Terrain Tiles. As distancias fan un pouco de trampa; os rumbos, non. Móveo Three.js, e chega por capas: con 1,5 MB xa podes pasear mentres o resto vai aterrando.',
+      text: 'A costa, os ríos, o relevo e as estradas saen de datos abertos: OpenStreetMap e Terrain Tiles. As distancias fan un pouco de trampa; os rumbos, non. O tempo é o que vai en Santiago, hora a hora, segundo Open-Meteo. Móveo Three.js, e chega por capas: con 1 MB xa podes pasear mentres o resto vai aterrando. Nun ordenador vese con máis detalle; nun móbil, co que lle cabe.',
     },
     models: {
       title: 'As pezas',

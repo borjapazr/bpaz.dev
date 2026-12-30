@@ -152,7 +152,7 @@ jobs:
       - run: docker build --file infra/Dockerfile --tag bpaz .
       - name: It starts with no variables, and both the website and Jen answer
         run: |
-          docker run --detach --name app --read-only --tmpfs /tmp --tmpfs /data:uid=65532 --cap-drop ALL --publish 3000:3000 bpaz
+          docker run --detach --name app --env FORECAST=off --read-only --tmpfs /tmp --tmpfs /data:uid=65532 --cap-drop ALL --publish 3000:3000 bpaz
           for _ in $(seq 30); do
             state=$(docker inspect --format '{{.State.Health.Status}}' app)
             [ "$state" = healthy ] && break

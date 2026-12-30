@@ -18,7 +18,7 @@ sys.path.append(str(Path(__file__).parents[1]))
 from lib.garments import short_sleeves, slender
 from lib.haircuts import Cut, strands
 from lib.heads import Look, head
-from lib.piece import export, finish, new_scene, together
+from lib.piece import export, finish, new_scene, together, tube
 from lib.solid import Noise, Points, capsule, ellipsoid, join, to_mesh
 from lib.somebody import ELBOW, SHOULDER, SIDES, arm, thread
 from lib.wardrobe import jeans, sneakers
@@ -166,13 +166,55 @@ def _over_the_wheels(works: Works, axle: float, ends: tuple[float, float], red: 
             )
 
 
+def _pipes(axle: float, front: float, chrome: tuple) -> list[bpy.types.Object]:
+    """What is round and shines: both exhausts with their silencer, the fork and the handlebar."""
+
+    def at(x: float, y: float, z: float) -> tuple[float, float, float]:
+        return (x, -z, y)
+
+    parts = [tube([at(0.42, 0.835, -0.12), at(0.42, 0.835, 0.12)], 0.016, chrome, 8)]
+    black = ink("#1b1d21")
+    for side in (-1, 1):
+        exhaust = (
+            # How far ahead, how high, how far from the middle, and how thick
+            (0.2, 0.37, 0.105, 0.023),
+            (0.252, 0.31, 0.122, 0.024),
+            (0.25, 0.245, 0.136, 0.025),
+            (0.2, 0.205, 0.143, 0.026),
+            (0.08, 0.194, 0.147, 0.026),
+            (-0.26, 0.2, 0.148, 0.027),
+            (-0.3, 0.203, 0.148, 0.03),
+            (-0.35, 0.208, 0.148, 0.043),
+            (-0.6, 0.238, 0.148, 0.047),
+            (-0.84, 0.268, 0.148, 0.047),
+            (-0.87, 0.272, 0.148, 0.038),
+        )
+        parts += [
+            tube([at(x, y, side * z) for x, y, z, _ in exhaust], [r for *_, r in exhaust], chrome),
+            tube(
+                [at(-0.866, 0.2715, side * 0.148), at(-0.874, 0.2725, side * 0.148)], 0.028, black
+            ),
+            tube([at(front, axle, side * 0.0875), at(0.45, 0.78, side * 0.0875)], 0.021, chrome, 8),
+            tube(
+                [
+                    at(0.42, 0.835, side * 0.1),
+                    at(0.415, 0.86, side * 0.13),
+                    at(0.385, 0.915, side * 0.19),
+                    at(0.355, 0.928, side * 0.245),
+                ],
+                0.013,
+                chrome,
+                8,
+            ),
+            tube([at(0.36, 0.928, side * 0.24), at(0.25, 0.91, side * 0.34)], 0.018, black, 8),
+        ]
+    return parts
+
+
 def _handlebar(works: Works) -> None:
     """Its lamp with a clock over it, the mirrors, and what is red behind."""
     chrome, black = ink("#cfd5da"), ink("#1b1d21")
-    works.beam((0.42, 0.84, -0.1), (0.42, 0.84, 0.1), 0.04, 0.03, chrome)
     for z in (-1, 1):
-        works.beam((0.42, 0.84, z * 0.1), (0.36, 0.93, z * 0.24), 0.026, 0.026, chrome)
-        works.beam((0.36, 0.93, z * 0.24), (0.25, 0.91, z * 0.34), 0.034, 0.034, black)
         works.beam((0.38, 0.93, z * 0.22), (0.37, 1.04, z * 0.27), 0.01, 0.01, chrome)
         works.ball((0.36, 1.05, z * 0.28), (0.012, 0.035, 0.05), chrome, 8)
     works.ball((0.53, 0.77, 0), (0.085, 0.09, 0.09), black, 12)
@@ -213,7 +255,7 @@ def motorbike() -> list[bpy.types.Object]:
         side = 0.028 if spoke % 2 else -0.028
         tip = (math.cos(a) * 0.226, math.sin(a) * 0.226, 0)
         wheel.beam((0, 0, side), tip, 0.009, 0.009, chrome)
-    wheel.beam((0, 0, -0.06), (0, 0, 0.06), 0.09, 0.09, engine)
+    wheel.solid([round_of(0.05, 0.062, 12), round_of(0.05, -0.062, 12)], engine)
     disc = [round_of(0.12, 0.062, 16), round_of(0.12, 0.068, 16)]
     wheel.solid(disc, chrome)
 
@@ -225,10 +267,6 @@ def motorbike() -> list[bpy.types.Object]:
         )
         works.beam((-0.12, 0.26, z), (0.3, 0.3, z), 0.035, 0.035, black)
         works.beam((0.3, 0.3, z), (0.44, 0.66, z * 0.4), 0.035, 0.035, black)
-        works.beam((front, axle, z * 1.25), (0.45, 0.78, z * 1.25), 0.042, 0.042, chrome)
-        works.beam((0.2, 0.36, z * 1.6), (0.24, 0.22, z * 2), 0.05, 0.05, chrome)
-        works.beam((0.24, 0.22, z * 2), (-0.3, 0.2, z * 2.1), 0.055, 0.055, chrome)
-        works.beam((-0.3, 0.2, z * 2.1), (-0.86, 0.27, z * 2.1), 0.085, 0.085, chrome)
         works.beam((0.02, 0.235, z * 2.4), (0.02, 0.235, z * 3.4), 0.03, 0.03, black)
         works.beam((-0.3, 0.3, z * 2), (-0.3, 0.3, z * 3), 0.025, 0.025, black)
     works.box((0.06, 0.31, 0), (0.34, 0.17, 0.2), engine)
@@ -255,6 +293,7 @@ def motorbike() -> list[bpy.types.Object]:
 
     parts = [
         machine,
+        *_pipes(axle, front, chrome),
         finish(to_mesh("tank", tank, (-0.2, -0.17, 0.55), (0.48, 0.17, 0.84), 0.012, 620), red),
         finish(
             to_mesh("saddle", saddle, (-0.95, -0.16, 0.58), (0.05, 0.16, 0.8), 0.012, 420), seat

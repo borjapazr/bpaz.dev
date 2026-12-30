@@ -52,6 +52,7 @@ export const privacy: PrivacyText = {
       text: [
         'Para traerche unha páxina alguén ten que saber a onde mandala. Aquí son dous: Cloudflare, que vai diante e frea os ataques, e o servidor onde vive a web, que non apunta quen entra.',
         'Todo vai cifrado polo camiño. E se algo falla, o servidor escribe que fallou, non a quen lle pasou.',
+        'O tempo que vai no mapa pregúntallo o servidor a Open-Meteo unhas poucas veces ao día, e a resposta vale para todos. Nesa pregunta só vai onde está Santiago: nin sequera se sabe se viñeches.',
       ],
     },
     links: {

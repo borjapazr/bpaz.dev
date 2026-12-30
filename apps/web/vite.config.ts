@@ -7,6 +7,7 @@ import { defineConfig } from 'vite';
 
 import { compressWorld } from './build/compress-world.ts';
 import { inProportion } from './build/in-proportion.ts';
+import { nameMapCode } from './build/name-map-code.ts';
 import { serveOwnLayer } from './build/serve-own-layer.ts';
 import { versionOf } from './build/version-of.ts';
 import { cacheAndSecurity } from './src/shared/headers.ts';
@@ -53,7 +54,11 @@ export default defineConfig({
         '/.well-known/**': 'http://localhost:3001',
       },
       compressPublicAssets: { brotli: true, gzip: true },
-      hooks: { 'vite:compile:before': ({ options }) => compressWorld(options.output.publicDir) },
+      hooks: {
+        async 'vite:compile:before'({ options: { output } }) {
+          await Promise.all([compressWorld(output.publicDir), nameMapCode(output.publicDir)]);
+        },
+      },
     }),
     react(),
   ],

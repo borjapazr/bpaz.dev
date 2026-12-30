@@ -1,8 +1,8 @@
 import type { ArticleSummary } from '@bpaz/content';
 import type { FestivalId, PlaceId, SecretId } from '@bpaz/contracts';
 
+import type { Goal } from '../domain/goal.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
-import type { Goal } from '../scene/run-world.ts';
 
 /** What the address asks to see, and the card talks about. Without one, it is the whole map. */
 export type Sight =

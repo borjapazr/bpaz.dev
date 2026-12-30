@@ -7,6 +7,7 @@ flowchart LR
   visitor([Visitor]) --> cloudflare[Cloudflare] --> caddy[Caddy]
   caddy -->|pages, drawing, world| web[apps/web<br/>TanStack Start]
   caddy -->|/api, /.well-known| assistant[apps/assistant<br/>Hono + Mastra]
+  web -->|four times a day| weather[(Open-Meteo)]
   assistant --> model[(Language model)]
   assistant --> sqlite[(SQLite<br/>limits only)]
   web --- content[packages/content]
@@ -27,6 +28,7 @@ apps/
 │   ├── writing/         list and read articles
 │   ├── about/           career and how he works
 │   ├── making/          how the site is made
+│   ├── connect/         how to come in with an assistant, a reader or a program
 │   ├── privacy/         what happens with the data of a visitor
 │   ├── blueprint/       the drawing that draws itself, and the light that goes to what is read
 │   ├── world/           the 3D map: layers, camera, sea, sky and cards
@@ -47,7 +49,12 @@ packages/
 └── config/              TypeScript bases
 tools/
 ├── world/               makes the pieces of the world light enough for the web
+├── sound/               asks for the recordings of the map
+├── film/                films the trailer and edits it
 ├── pictures/            takes the pictures of the README and of shared links
+├── measure/             looks at every page and at the map on every screen, and says what they cost
+├── preview/             the built site, for a phone on the same wifi
+├── search/              tells the search engines which pages there are
 ├── agents/              proves that MCP servers and skills work
 └── guard/               stops private data
 infra/                   Dockerfile, compose and Caddyfile
@@ -59,7 +66,7 @@ infra/                   Dockerfile, compose and Caddyfile
 2. **Hexagonal where there are rules**, which is the assistant. `domain` imports nothing but `zod` and packages of this repository. `application` defines the ports. `adapters` talk to Mastra and SQLite, and nothing else imports Mastra.
 3. **The 3D world is not hexagonal.** A port for each tree adds nothing. Its rules (camera, nearest place) are pure functions in `world/domain`, tested without a browser.
 4. **One action, one definition.** Going to a place, opening an article or changing the theme is defined once in `contracts`, with a Zod schema and a description for the model. Buttons, addresses and Jen use it.
-5. **The website never loads the world.** It arrives through one `import()` from the page of the world. A test fails if reading an article downloads any of it.
+5. **The website never runs the world.** It begins with one `import()` from the page of the world. Its files may come [ahead](performance.md#before-anybody-asks), once the page is quiet, and a test fails if they come before or if any of it runs.
 6. **Positions live in one file**, `packages/map-data`. Nobody types a coordinate anywhere else.
 
 `pnpm boundaries` checks 1, 2 and 5. After touching its rules, try a forbidden import and see it fail.
@@ -72,9 +79,25 @@ The drawing and Jen live in `routes/$locale.tsx`, above the pages. When a visito
 
 `shared/stage/stage-cover.ts` is how the world says "I cover the stage", so the drawing stops working underneath without either of them knowing the other.
 
+## The world, from the inside
+
+It is the biggest slice, and it is split by what each thing knows:
+
+| In `world/` | Has                                                                                                                                             | Knows nothing of                   |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `domain/`   | The rules, as functions of time: where the camera goes, how somebody walks, which sky there is, what is heard from here, when a machine is slow | The canvas, React, the network     |
+| `scene/`    | What is drawn. [`run-world.ts`](../../apps/web/src/world/scene/run-world.ts) joins all of it and has the loop; `life/` is who lives there       | React. It is told what to do       |
+| `sound/`    | What is heard, from recordings or made on the spot                                                                                              | The scene: it is told where one is |
+| `ui/`       | The card, the compass, the sky, the parchment. React                                                                                            | Three.js                           |
+| `forecast/` | The weather of Galicia, asked by the server                                                                                                     | The map                            |
+| `ahead/`    | What is brought while somebody reads                                                                                                            | What is inside of it               |
+| `layers.ts` | Every file of the map, its order and its weight                                                                                                 |                                    |
+
+Each turn of the loop does the same, and in this order: the sky, the view, what is big, and then, if it is worth drawing, who lives there, the camera, what is chosen to be drawn, and the drawing. A thing that moves is a function in `domain`, somebody who puts it in its place in `scene/life`, and one line in [`inhabitants.ts`](../../apps/web/src/world/scene/inhabitants.ts).
+
 ## Pages are files
 
-The 81 pages are written once, when building, as plain HTML with their full text. Only `/` needs a server: it reads the language of the browser and redirects, or answers with a profile if it is a terminal.
+The 144 pages are written once, when building, as plain HTML with their full text. Only `/` needs a server: it reads the language of the browser and redirects, or answers with a profile if it is a terminal. So does `/forecast.json`, which is the weather of Santiago for the map: [0027](decisions/0027-real-weather-asked-once-for-everybody.md).
 
 | Address                          | Shows                                             |
 | -------------------------------- | ------------------------------------------------- |

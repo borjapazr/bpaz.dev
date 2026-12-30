@@ -33,6 +33,10 @@ export function galicianTime(now: Date): GalicianTime {
   };
 }
 
+/** The same moment for the rest of the world, in seconds since 1970. */
+export const momentOf = ({ day, hour, offset }: GalicianTime): number =>
+  (day * 24 + hour - offset) * 3600;
+
 const latitude = (42.9 * Math.PI) / 180;
 const longitude = -8.5;
 

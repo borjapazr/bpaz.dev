@@ -16,7 +16,7 @@ import {
   zoomOf,
 } from '../domain/dial.ts';
 import { nearestPlace } from '../domain/nearest-place.ts';
-import type { Steering } from '../scene/run-world.ts';
+import type { Steering } from '../scene/world.ts';
 import { ZoomRing } from './ZoomRing.tsx';
 
 import styles from './MapInstrument.module.css';
@@ -154,7 +154,7 @@ export function MapInstrument({
       >
         <svg viewBox="-60 -60 120 120" aria-hidden="true">
           <circle className={styles['rim']} r="51.500" />
-          <g ref={land}>
+          <g ref={land} data-part="land">
             {marks.map((index) => (
               <path
                 key={index}

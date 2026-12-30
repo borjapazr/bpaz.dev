@@ -1,5 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
+import { isCalm } from '../../shared/ui/is-calm.ts';
+
 /** This close to the end, in pixels, somebody is reading the last thing. */
 const near = 36;
 /** How much of the way that is left is done in each frame. */
@@ -7,26 +9,28 @@ const haste = 0.16;
 
 /**
  * Goes down with what is being written, as the eyes of who reads do. Whoever goes up to read something again
- * is left there, until they come back to the end or something new is asked.
+ * is left there, until they come back to the end or something new is asked. `asked` is the last thing that somebody has
+ * asked, and 0 when nobody has.
  */
 export function useFollowing(
   box: RefObject<HTMLElement | null>,
   text: RefObject<HTMLElement | null>,
   asked: number,
 ): void {
-  const isFollowing = useRef(true);
+  // Until something is asked there is nothing to go after: what she offers is read from the top
+  const isFollowing = useRef(asked > 0);
   const answered = useRef(asked);
 
   useEffect(() => {
     if (answered.current === asked) return;
     answered.current = asked;
-    isFollowing.current = true;
+    isFollowing.current = asked > 0;
   }, [asked]);
 
   useEffect(() => {
     const [seen, written] = [box.current, text.current];
     if (!seen || !written) return;
-    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isStill = isCalm();
     let frame = 0;
     const left = () => seen.scrollHeight - seen.clientHeight - seen.scrollTop;
     const go = () => {
@@ -34,7 +38,7 @@ export function useFollowing(
       const rest = left();
       if (!isFollowing.current || rest < 1) return;
       // Browsers keep whole pixels, and less than one would never arrive
-      seen.scrollTop += isCalm ? rest : Math.max(1, rest * haste);
+      seen.scrollTop += isStill ? rest : Math.max(1, rest * haste);
       frame = requestAnimationFrame(go);
     };
     const follow = () => {

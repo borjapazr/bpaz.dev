@@ -2,6 +2,8 @@ import { beyondArea, groundArea } from '@bpaz/map-data';
 import {
   Float32BufferAttribute,
   type Group,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
   type Material,
   Mesh,
   MeshLambertMaterial,
@@ -13,9 +15,9 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import { type Layer, ownLayer } from '../layers.ts';
+import { filesOf, type Layer, ownLayer } from '../layers.ts';
+import { worldFile } from '../world-file.ts';
 import { bakedLight } from './baked-light.ts';
-import { bits } from './bits.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
 import { houses } from './houses.ts';
@@ -28,7 +30,6 @@ import { createRoadMaterial } from './road-material.ts';
 import { soil } from './soil.ts';
 import { streetLight } from './street-light.ts';
 import { autumn, isWood } from './woods.ts';
-import { worldFile } from './world-file.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -43,10 +44,6 @@ const lampGlow = 0.75;
 /** Letters are stretched on their signs, and most are seen from one side. */
 const sharpness = 8;
 
-/** What shines at night has a colour of its own for it. */
-const isLamp = ({ emissive, emissiveMap }: MeshStandardMaterial) =>
-  emissiveMap !== null || emissive.getHex() !== 0;
-
 /** Light per vertex: on models like these it looks the same and costs a fraction. */
 function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
   const material = new MeshLambertMaterial({
@@ -57,6 +54,8 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     transparent: source.transparent,
     opacity: source.opacity,
     alphaTest: source.alphaTest,
+    // A pane of glass is seen the same from both sides. Drawn once for each of them, it is two shaders and two drawings
+    forceSinglePass: true,
   });
   if (source.emissiveMap || source.emissive.getHex() !== 0) {
     material.emissive = source.emissive;
@@ -70,6 +69,32 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     if (picture) picture.anisotropy = sharpness;
   }
   return material;
+}
+
+/**
+ * Some pieces bring a fourth number with their paint, how much of it can be seen through, and it always says the same.
+ * With it three.js makes another shader for whoever has it: a dozen of them, to read a one.
+ */
+function forgetSeeThrough({ geometry }: Mesh): void {
+  const paint = geometry.getAttribute('color');
+  if (paint?.itemSize !== 4) return;
+  const { array, normalized } = paint;
+  const [all, first] =
+    paint instanceof InterleavedBufferAttribute
+      ? [paint.data, paint.offset]
+      : [new InterleavedBuffer(array, 4), 0];
+  geometry.setAttribute('color', new InterleavedBufferAttribute(all, 3, first, normalized));
+}
+
+/** A file of the world, with everything that it brings. */
+async function open(file: string, onPart?: (loaded: number) => void): Promise<Group> {
+  const { scene } = await loader.loadAsync(worldFile(file), ({ loaded }) => {
+    onPart?.(loaded);
+  });
+  scene.traverse((one) => {
+    if (one instanceof Mesh) forgetSeeThrough(one);
+  });
+  return scene;
 }
 
 /**
@@ -91,12 +116,26 @@ function layPicture(
   mesh.geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
 }
 
-async function groundPicture(name: string): Promise<Texture> {
-  const picture = await loadPicture(worldFile(`${name}.avif`));
-  picture.colorSpace = SRGBColorSpace;
-  picture.anisotropy = sharpness;
-  return picture;
+/** The ones that are here or on their way: two pieces may wear the same one. */
+const pictures = new Map<string, Promise<Texture>>();
+
+function groundPicture(file: string): Promise<Texture> {
+  const known = pictures.get(file);
+  if (known) return known;
+  const coming = (async () => {
+    const picture = await loadPicture(worldFile(file));
+    picture.colorSpace = SRGBColorSpace;
+    picture.anisotropy = sharpness;
+    return picture;
+  })();
+  pictures.set(file, coming);
+  return coming;
 }
+
+/** Each visit has a card of its own, and a picture that has been given to one is not for the next. */
+export const forgetPictures = (): void => {
+  pictures.clear();
+};
 
 /** What all the layers of a visit share. */
 export interface Loading {
@@ -105,21 +144,26 @@ export interface Loading {
   readonly isBuilding: boolean;
   /** How much of it has arrived, from 0 to almost 1. */
   readonly onPart?: (part: number) => void;
+  /** As it is seen from a hundred metres, for the pieces that have that version. */
+  readonly fromAfar?: boolean;
+  readonly isPhone?: boolean;
 }
 
 /** How many times bigger a layer is once it is out of its package, more or less. */
 const unpacked = 1.4;
 
 async function loadLayer(
-  { file, weight, castsShadow }: Layer,
-  { water, isBuilding, onPart }: Loading,
+  layer: Layer,
+  { water, isBuilding, onPart, fromAfar = false, isPhone = false }: Loading,
 ): Promise<Group> {
-  const [{ scene }, picture] = await Promise.all([
-    loader.loadAsync(worldFile(`${file}.glb`), ({ loaded }) => {
+  const { file, weight, far = weight, castsShadow } = layer;
+  const wears = filesOf(layer, { isAfar: fromAfar, isPhone });
+  const [scene, picture] = await Promise.all([
+    open(wears.model, (loaded) => {
       // What travels is smaller than what arrives, and nobody says how big it will be
-      onPart?.(Math.min(0.9, loaded / (weight * 1024 * unpacked)));
+      onPart?.(Math.min(0.9, loaded / ((fromAfar ? far : weight) * 1024 * unpacked)));
     }),
-    file === 'ground' || file === 'beyond' ? groundPicture(file) : null,
+    wears.picture ? groundPicture(wears.picture) : null,
     graniteIsHere,
   ]);
   scene.updateMatrixWorld(true);
@@ -151,10 +195,6 @@ async function loadLayer(
         ...(object.material.name === 'old-stone' ? [floodlit] : []),
         ...(isBuilding ? [comesDown] : []),
         ...(file === 'lp45' ? [goldenNeon, buildsItself] : []),
-        // The lights of the hórreo are the ones of this piece that nobody painted
-        ...(file === 'details' && isLamp(object.material) && !object.geometry.hasAttribute('color')
-          ? [bits]
-          : []),
       ];
       object.material = plainMaterial(object.material);
       extendMaterial(object.material, extensions);
@@ -172,9 +212,7 @@ export async function loadOwnLayer(loading: Loading): Promise<Group | null> {
 }
 
 /** A model with its own materials, for what does not belong to any layer. */
-export async function loadModel(file: string): Promise<Group> {
-  return (await loader.loadAsync(worldFile(`${file}.glb`))).scene;
-}
+export const loadModel = (file: string): Promise<Group> => open(`${file}.glb`);
 
 /** Networks fail: each layer gets a second chance, and then the world goes on without it. */
 export async function loadOrSkip(layer: Layer, loading: Loading): Promise<Group | null> {

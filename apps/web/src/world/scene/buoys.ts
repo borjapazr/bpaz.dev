@@ -19,6 +19,7 @@ import {
 import type { Buoy } from '../domain/life/buoys.ts';
 import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
+import { roams } from './lookout.ts';
 
 /** The paint of each body goes with its emblem, so that a buoy is known from far away. */
 const paints: Readonly<Record<Emblem, readonly [number, number, number]>> = {
@@ -127,7 +128,7 @@ export async function createBuoys(buoys: readonly Buoy[], calm: boolean): Promis
   const clock = { value: 0 };
   const rings = createRings(buoys.length, foam, clock);
   const lamps = createLamps(buoys);
-  for (const mesh of [bodies, rings]) mesh.frustumCulled = false;
+  for (const mesh of [bodies, rings]) roams(mesh);
   rings.renderOrder = 2;
   for (const [index, { emblem, wear }] of buoys.entries()) {
     const paint = new Color().setRGB(...paints[emblem]).lerp(rust, wear * 0.6);
@@ -157,9 +158,11 @@ export async function createBuoys(buoys: readonly Buoy[], calm: boolean): Promis
       const turn = hasGoodSide.has(emblem)
         ? goodSide - own + Math.sin(seconds * 0.5 + own) * 0.34
         : seconds * 0.3;
-      signs[index]?.matrix
+      const sign = signs[index];
+      sign?.matrix
         .copy(body.matrix)
         .multiply(onTop.makeRotationY(turn).setPosition(0, signHeight, 0));
+      if (sign) sign.matrixWorldNeedsUpdate = true;
       rings.setMatrixAt(index, flat.makeTranslation(x, 0.05, z));
       lamps.places.setXYZ(index, x, body.position.y + lampHeight, z);
       const turnOf = (seconds + index * 0.9) % 5;

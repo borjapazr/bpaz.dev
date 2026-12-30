@@ -3,7 +3,10 @@
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
-      "entry": ["infra/start.mjs", "tools/{agents,film,guard,pictures,preview,search,sound}/*.ts"],
+      "entry": [
+        "infra/start.mjs",
+        "tools/{agents,film,guard,measure,pictures,preview,search,sound}/*.ts"
+      ],
       "ignoreDependencies": ["chrome-devtools-mcp", "@mastra/mcp-docs-server"]
     },
     "apps/web": {

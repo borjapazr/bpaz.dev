@@ -128,7 +128,7 @@ export const secrets: SecretTexts['en'] = {
   dolphins: {
     name: 'The dolphins',
     riddle: 'They go three by three and jump without warning.',
-    how: 'In the water, between the lighthouse and the Cíes. Five jumps and they are gone, so be quick.',
+    how: 'Out at sea, beyond the lighthouse. Five jumps and they are gone, so be quick.',
     says: ['Dolphins. They have always come to the ría, and never asked for an API.'],
   },
   octopus: {

@@ -20,6 +20,8 @@ interface Screen {
   readonly covered: number;
   /** On a phone, the window that the page leaves. */
   readonly opening: Opening | null;
+  /** From where on there is country to see: the sheet has an end, and over it there is only sky. */
+  readonly countryStarts: number;
   /** What is at each side of the page on a big screen, where it stays in the middle. */
   readonly margin: number;
   /** How much bigger than on a laptop everything is. */
@@ -41,16 +43,23 @@ const narrowest = 400;
  */
 export function roomForLight(
   { veilStart, veilEnd, alone }: View,
-  { width, height, paperEnds, listEnds, opening, covered, margin, proportion }: Screen,
+  {
+    width,
+    height,
+    paperEnds,
+    listEnds,
+    opening,
+    countryStarts,
+    covered,
+    margin,
+    proportion,
+  }: Screen,
 ): LightRoom | null {
   if (width <= 760) {
     if (!opening) return alone > 0.5 ? { left: 0, right: width, top: 0, bottom: height } : null;
-    return {
-      left: 0,
-      right: width,
-      top: opening.centre - opening.height / 2,
-      bottom: opening.centre + opening.height / 2,
-    };
+    const bottom = opening.centre + opening.height / 2;
+    const top = opening.centre - opening.height / 2;
+    return { left: 0, right: width, top: Math.min(bottom, Math.max(top, countryStarts)), bottom };
   }
   const rows = { top: -beyond, bottom: height * 0.94 };
   if (paperEnds > 0) {
@@ -72,6 +81,31 @@ export function roomForLight(
         right: Math.min(width * 0.52, width - margin - textIn(width, proportion)),
         ...rows,
       };
+}
+
+/** How far something is out of a line, and nothing if it is inside. */
+const out = (value: number, from: number, to: number) => Math.max(from - value, 0, value - to);
+
+/**
+ * Of the places where the light may stop, the ones where it fits. When there is none, as in a window that is almost
+ * gone, the nearest one: a light over nothing is a stain, and what is half seen is still something.
+ */
+export function stopsIn(
+  room: LightRoom,
+  places: readonly Point[],
+  radius: number,
+): readonly Point[] {
+  const fitting = places.filter(
+    ({ x, y }) =>
+      x > room.left + radius * 0.8 &&
+      x < room.right - radius * 0.5 &&
+      y > room.top + radius * 0.5 &&
+      y < room.bottom - radius * 0.5,
+  );
+  if (fitting.length > 0) return fitting;
+  const farFrom = ({ x, y }: Point) =>
+    Math.hypot(out(x, room.left, room.right), out(y, room.top, room.bottom));
+  return places.toSorted((one, other) => farFrom(one) - farFrom(other)).slice(0, 1);
 }
 
 /** As far as the last dot of its edge. */

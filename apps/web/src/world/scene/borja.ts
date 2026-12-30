@@ -16,8 +16,8 @@ import type { Mood } from './moods.ts';
 const size = tall.borja;
 const eyes = 0.8 * size;
 /** From here on somebody has come to see him, and from there on they have gone. */
-const comesNear = 17;
-const goesAway = 24;
+const comesNear = 24;
+const goesAway = 30;
 /** From this much rain he puts on his raincoat, the yellow one. */
 const getsWet = 0.3;
 /** Metres of two steps. */

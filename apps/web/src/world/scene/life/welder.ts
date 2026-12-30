@@ -10,6 +10,7 @@ import {
 import { smoothstep } from '../../domain/entrance/timeline.ts';
 import { drop, joint, workAt } from '../../domain/life/shed.ts';
 import { arcIn } from '../../domain/life/welder.ts';
+import { staysWithin } from '../lookout.ts';
 import type { Moving } from './moving.ts';
 import { createSpot } from './swords.ts';
 
@@ -74,7 +75,7 @@ function createSparks() {
         }`,
     }),
   );
-  mesh.frustumCulled = false;
+  staysWithin(mesh, { x: 0, y: -0.5, z: 0 }, 3);
   return { mesh, uniforms };
 }
 

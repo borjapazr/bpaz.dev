@@ -1,10 +1,18 @@
+/* Taller than the screen, and seen by its middle: see `use-whole-screen.ts`. The first number is twice the one there */
+@supports (-webkit-touch-callout: none) {
+  .world {
+    min-height: calc(280px + 100lvh);
+  }
+}
+
 .canvas {
   position: fixed;
   inset: 0 0 auto;
   z-index: 0;
   width: 100%;
-  /* As high as the screen gets. The bar of the browser comes and goes over it, and nothing is drawn again */
-  height: 100lvh;
+  /* As high as the screen gets. The bar of the browser comes and goes over it, and nothing is drawn again. Chrome on
+     an iPhone says that the highest screen is the one with its bars: there it is as high as it is now */
+  height: max(100lvh, 100%);
   outline-offset: -4px;
   cursor: grab;
   visibility: hidden;
@@ -119,15 +127,16 @@
   font-size: 13px;
 }
 
-@media (height <= 520px) {
-  .instrument {
-    inset: 84px auto auto calc(34px + var(--notch-start));
-  }
-}
-
 @media (width <= 760px) {
   .instrument {
     inset: 21px calc(34px + var(--notch-end)) auto auto;
+  }
+}
+
+/* A phone lying down has its card on this side, however small it is, and the compass goes to the other one */
+@media (height <= 520px) and (orientation: landscape) {
+  .instrument {
+    inset: 84px auto auto calc(34px + var(--notch-start));
   }
 }
 

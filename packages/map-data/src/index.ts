@@ -3,6 +3,9 @@ import type { Emblem, LandmarkId, PlaceId, SecretId } from '@bpaz/contracts';
 import type { CameraView, PointOnMap, Views } from './view.ts';
 
 export { coastline } from './coastline.ts';
+
+/** The islet of the lighthouse, seen from above. The line of the coast is the one of the country, and it does not have it. */
+export const lighthouseRock = { x: -55, z: 10.2, radius: 9 } as const;
 export { carnivalWay, festivalsOnMap, fires, pumpkins } from './festivals.ts';
 export { type BoatKind, boatKinds, type Offshore, offshore } from './offshore.ts';
 export { onSheet, sheetReach, sheetSize, sheetView } from './sheet.ts';
@@ -23,6 +26,16 @@ export const fieldOfView = 30;
 export const overview: Views = {
   wide: { x: 0, y: 10, z: 10, distance: 201, azimuth: -0.54, elevation: 0.185 },
   tall: { x: 6, y: 0, z: -7.5, distance: 486.19, azimuth: -0.14, elevation: 1.02 },
+};
+
+/** Where the map begins on a phone, once it is there: the square of Frades, with its fountain and with him saying hello. */
+export const welcome: CameraView = {
+  x: 37.5,
+  y: 5.4,
+  z: -1.9,
+  distance: 18,
+  azimuth: -0.2,
+  elevation: 0.33,
 };
 
 export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
@@ -387,7 +400,8 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
     wide: { x: -80, y: 1, z: 17, distance: 47, azimuth: -1, elevation: 0.17 },
     tall: { x: -79.5, y: 1, z: 17.5, distance: 60, azimuth: -1, elevation: 0.17 },
   },
-  dolphins: both({ x: -57.4, y: 0.8, z: 14.5, distance: 20, azimuth: -1, elevation: 0.17 }, 1.7),
+  // From the open sea, with the lighthouse behind
+  dolphins: both({ x: -74, y: 1.2, z: 15, distance: 17, azimuth: -1.2, elevation: 0.14 }, 1.6),
   octopus: both({ x: -71, y: 2, z: 16, distance: 32, azimuth: -0.9, elevation: 0.2 }, 1.6),
   nautilus: both({ x: -63.5, y: 1, z: 20, distance: 36, azimuth: -0.42, elevation: 0.2 }, 1.7),
   bottle: both({ x: -45.5, y: 0.2, z: -5, distance: 6, azimuth: -1.7, elevation: 0.3 }, 1.4),

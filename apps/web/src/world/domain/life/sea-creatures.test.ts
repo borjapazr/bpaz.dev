@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { buoysOnMap, coastline, fartherBuoys } from '@bpaz/map-data';
+import { buoysOnMap, coastline, fartherBuoys, lighthouseRock } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -72,6 +72,8 @@ describe('who lives in the sea (LIF-05)', () => {
       }));
       expect(shore.length).toBeGreaterThan(100);
       expect(room(one, shore)).toBeGreaterThan(2);
+      // The islet of the lighthouse is not in the line of the coast, and somebody jumped through it
+      expect(room(one, [lighthouseRock])).toBeGreaterThan(lighthouseRock.radius + 0.5);
     },
   );
 
@@ -106,20 +108,39 @@ describe('how they come up', () => {
     expect(seen).toBeGreaterThan(0.8);
   });
 
-  it('the dolphins jump one after another, and one day they are gone', () => {
+  it('the dolphins come with their fins out, jump one after another, and one day they are gone', () => {
     const air = every(needs.dolphins.lasts).map(
-      (seconds) => dolphinsAt(seconds).filter(({ jump }) => jump !== null).length,
+      (seconds) => dolphinsAt(seconds).filter(({ isOut }) => isOut).length,
     );
-    expect(air[0]).toBe(1);
+    expect(air[0]).toBe(0);
     expect(Math.max(...air)).toBe(3);
     expect(air.at(-1)).toBe(0);
+    // Before the first jump there is a fin on the water, and at both ends there is nothing
+    expect(dolphinsAt(1.7)[0]?.y).toBeGreaterThan(-0.45);
+    for (const seconds of [0, needs.dolphins.lasts]) {
+      for (const { y } of dolphinsAt(seconds)) expect(y).toBeLessThan(-0.9);
+    }
+  });
+
+  it('and they never go from one place to another without swimming there', () => {
+    const frames = every(needs.dolphins.lasts, 1 / 60);
+    for (const index of [0, 1, 2]) {
+      const poses = frames.map((seconds) => dolphinsAt(seconds)[index]);
+      for (const [frame, pose] of poses.slice(1).entries()) {
+        const before = poses[frame];
+        if (!pose || !before) throw new Error('One of them is missing');
+        expect(Math.hypot(pose.ahead - before.ahead, pose.y - before.y)).toBeLessThan(0.16);
+        expect(Math.abs(pose.tilt - before.tilt)).toBeLessThan(0.12);
+        expect(Math.abs(pose.bend - before.bend)).toBeLessThan(0.25);
+      }
+    }
   });
 
   it('and leave foam where they go out and where they come in', () => {
-    const [first] = dolphinsAt(0.1);
-    const [last] = dolphinsAt(1.45);
+    const [first] = dolphinsAt(2);
+    const [last] = dolphinsAt(3.2);
     expect(first?.splash.strength).toBeGreaterThan(0.5);
-    expect(last?.jump).toBeNull();
+    expect(last?.isOut).toBe(false);
     expect(last?.splash.strength).toBeGreaterThan(0.8);
     expect(last?.splash.ahead).toBeGreaterThan((first?.splash.ahead ?? 0) + 2);
     expect(dolphinsAt(needs.dolphins.lasts + 1).every(({ splash }) => splash.strength === 0)).toBe(
@@ -162,7 +183,8 @@ describe('who comes next', () => {
   });
 
   it('comes where somebody can see it, when it is possible', () => {
-    expect(nextToCome(appearances, isFarWest, null, 0.5)?.who).toBe('whale');
+    const seen = nextToCome(appearances, isFarWest, null, 0.5);
+    expect(seen?.x).toBeLessThan(-85);
     expect(nextToCome(appearances, nobody, null, 0.5)).not.toBeNull();
   });
 

@@ -17,6 +17,21 @@ const nameOf = (id: StampId, locale: Locale) =>
 const sizeOf = (text: string, size: number, most: number) =>
   text.length > most ? (size * most) / text.length : size;
 
+/** Where a stamp is going to be: its outline on the paper, that goes when the ink covers it. */
+export function StampOutline({ id, isCovered }: Readonly<{ id: StampId; isCovered: boolean }>) {
+  return (
+    <svg
+      className={styles['outline']}
+      data-covered={isCovered}
+      viewBox="-66 -66 132 132"
+      aria-hidden="true"
+    >
+      <circle r={56} />
+      <use href={`${drawings}#${id}`} transform={`rotate(${turnOf(id)})`} {...whole} />
+    </svg>
+  );
+}
+
 /** The stamp of a place, with its ink: worn at the edges, missing here and there, never straight. */
 export function Stamp({ id, isNew = false }: Readonly<{ id: StampId; isNew?: boolean }>) {
   const locale = useLocale();

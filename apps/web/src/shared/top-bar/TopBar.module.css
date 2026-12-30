@@ -72,13 +72,6 @@
   }
 }
 
-/* On the smallest ones the name and the languages share a line */
-@media (width <= 350px) {
-  .bar[data-over='paper'] .name {
-    font-size: var(--t5);
-  }
-}
-
 /* The compass needs its corner, and who this is stays one press away */
 @media (width <= 420px) {
   .bar[data-over='world'] .name {
@@ -87,5 +80,37 @@
 
   .bar[data-over='world'] {
     padding-inline-start: 6px;
+  }
+}
+
+/* On the smallest ones the name and the languages share a line, and over the map the compass leaves less than they take */
+@media (width <= 350px) {
+  .bar[data-over='paper'] .name {
+    font-size: var(--t5);
+  }
+
+  .bar[data-over='world'],
+  .bar[data-over='world'] .tools {
+    gap: 0;
+  }
+
+  .bar[data-over='world'] {
+    padding-inline: 2px;
+  }
+
+  .bar[data-over='world'] button {
+    width: 34px;
+  }
+}
+
+@media print {
+  .bar {
+    position: static;
+    height: auto;
+    padding: 0 0 var(--s4);
+  }
+
+  .tools {
+    display: none;
   }
 }

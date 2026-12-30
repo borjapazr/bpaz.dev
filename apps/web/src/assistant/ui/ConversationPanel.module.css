@@ -3,7 +3,9 @@
   inset: auto auto calc(100% + 8px) -2px;
   width: min(500px, 100vw - 36px);
   max-width: none;
-  max-height: calc(100svh - var(--bar-room) - var(--top-space) - 110px);
+  /* As high from the start as it is going to be: what somebody is about to press does not move while she talks */
+  height: min(600px, 100svh - var(--bar-room) - var(--top-space) - 110px);
+  max-height: none;
   margin: 0;
   padding: 0;
   overflow: visible;
@@ -80,6 +82,13 @@
   mask: linear-gradient(transparent, #000 12px calc(100% - 20px), transparent);
 }
 
+/* What she offers is at the top and the small print at the bottom, next to where one writes */
+.written {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
 .hello {
   margin-block-end: 12px;
 }
@@ -116,8 +125,56 @@
   transform: translateX(4px);
 }
 
-.keeps {
-  margin-block: 14px 4px;
+/* Two quiet doors, next to where one writes: they are there from the first moment, and they do not ask for anything */
+.doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-block-start: auto;
+  padding-block-start: 18px;
+}
+
+.doors a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  align-items: center;
+  padding: 10px 12px 11px;
+  color: var(--text);
+  line-height: 1.25;
+  text-decoration: none;
+  border: 2px solid var(--line);
+  border-radius: var(--r3);
+  transition: border-color 0.15s;
+}
+
+.doors a:hover {
+  border-color: var(--ink);
+}
+
+.doors svg {
+  grid-row: span 2;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  color: var(--on-sun);
+  background: var(--sun);
+  border-radius: 50%;
+  transition: rotate 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.doors a:hover svg {
+  rotate: -9deg;
+}
+
+.doors strong {
+  align-self: end;
+  color: var(--ink);
+  font-size: var(--t2);
+}
+
+.doors small {
+  align-self: start;
   color: var(--text-soft);
   font-size: var(--t1);
 }
@@ -285,15 +342,39 @@
   background: var(--line);
 }
 
+/* A phone lying down. There is no room for anybody on top of it: it takes the whole height, and she goes next to her name */
+@media (width > 760px) and (height <= 560px) {
+  .panel {
+    height: calc(100svh - var(--bar-room) - 16px);
+  }
+}
+
 @media (width <= 760px) {
+  /* It goes down to the end of the screen, also behind the keyboard: a phone draws its buttons over it, and between them
+     there would be a piece of the page. Its line goes round it whole, or it would get thin in the corners */
   .panel {
     position: fixed;
-    inset: auto 0 var(--covered, 0);
+    inset: auto 0 0;
+    box-sizing: border-box;
     width: 100%;
-    max-height: calc(var(--room, 100svh) - 76px);
-    border-width: 2px 0 0;
-    border-radius: var(--r4) var(--r4) 0 0;
+    height: calc(min(var(--room, 100svh) - 76px, 680px) + var(--covered, 0px));
+    padding-block-end: var(--covered, 0);
+    border-block-end: 0;
+    border-radius: 18px 18px 0 0;
     transform: translateY(100%);
+  }
+
+  /* Safari draws the page under its own bar too, lower than where anything that is fixed gets, and through that bar it
+     was seen: the sheet goes on below the end of the screen */
+  .panel::after {
+    position: absolute;
+    inset: 100% -2px auto;
+    height: 60vh;
+    background: inherit;
+    border: solid var(--ink);
+    border-width: 0 2px;
+    content: '';
+    pointer-events: none;
   }
 
   .panel:not([open]) {
@@ -326,8 +407,31 @@
     transform: scaleX(-1);
   }
 
+  /* Little room: all of it is for what is said, and she goes next to her name */
+  .panel[data-low] {
+    height: calc(var(--room, 100svh) - 10px + var(--covered, 0px));
+  }
+
+  .panel[data-low] .perch {
+    inset: 8px auto auto 78px;
+    width: 56px;
+  }
+
+  .panel[data-low] .field {
+    padding-block-end: max(10px, env(safe-area-inset-bottom));
+  }
+
   .suggestions button {
     min-height: 54px;
+  }
+
+  .doors {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .doors a {
+    padding: 7px 12px 8px 10px;
   }
 
   .field {

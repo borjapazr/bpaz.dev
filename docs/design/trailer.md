@@ -48,28 +48,27 @@ Bloodshot is built from source, once, outside of the repository: `git clone`, `.
 
 It has to have the drive of the trailers of the big games, and it cannot be the song of any of them: those songs have an owner, and one minute of them costs more than everything else here. What can be asked for is a piece of our own with that energy.
 
-[`music.ts`](../../tools/film/music.ts) asks for twenty-two seconds: a verse, a rise and a chorus. The one that is heard is `fiesta`, Celtic punk with a gaita and a tin whistle that carry the tune, guitars and people who shout. Borja chose it among three. [B] It names no artist and no song, and its tune is its own. It is in the repository: [`art/music/fiesta.mp3`](../../art/music/fiesta.mp3).
+The one that is heard is [`fiesta`](../../art/music/fiesta.mp3), Celtic punk with a gaita and a tin whistle that carry the tune, guitars and people who shout. It names no artist and no song, and its tune is its own. Borja chose it among three short ones, [`fiesta-seed`](../../art/music/fiesta-seed.mp3), and asked for it again with more under it. [B]
 
-**Its bass is played by a program.** He wanted the same piece with more under it. Asked for that, a model writes another song: two takes came with a bass that did not leave one note, and with an end where there was none. [`add-bass.py`](../../tools/film/add-bass.py) plays over the piece instead: it knows its chords, its beat and that it is seven cents over A440, because all of that can be measured. A bass guitar that gallops and jumps an octave in the chorus, a clean note under it that makes room for each blow of the bass drum, and war drums where a phrase begins. Half of its strength is over 150 Hz: the speaker of a phone has nothing below.
+**It is played whole by its band.** The first time a model played twenty-two seconds, a program put the bass that was missing, and another one cut it by bars and repeated it until it took a minute. It was in tune, on the beat and a bit of a machine. [`music.ts`](../../tools/film/music.ts) asks for sixty-six seconds that take after those twenty-two, part by part: an introduction far away in a village street, a verse where the whole band comes in, a quiet stretch with only bass and hand claps, a build, a chorus and a finale with one last blow. [`piece.ts`](../../tools/film/piece.ts) says where each one is.
 
-**A model plays twenty seconds very well, and a minute not so well.** Over a minute it lost its way, went flat or came in at any time. [`arrange-music.ts`](../../tools/film/arrange-music.ts) makes the film out of the short piece, by whole bars at 120 beats a minute: it is heard far away until the country is there, it falls on the first cut, it goes under the words while somebody reads what Jen says, and the chorus comes back for what nobody announces and for the end. It never stops for anything else: a silence that is not for something looks like a mistake. The seams last 12 milliseconds. A short piece is also cheap to try, and he can listen to it before anything is edited.
+**It goes on the film by whole bars, in five stretches.** [`arrange-music.ts`](../../tools/film/arrange-music.ts) puts it so that the chorus falls on the first cut: until then it comes nearer and nearer, as somebody who walks towards the fiesta. It goes under the words while somebody reads what Jen says, comes back with the night, and the finale is for what nobody announces and for the end. It never stops for anything else: a silence that is not for something looks like a mistake. The seams last 14 milliseconds.
 
 **What is out of tune cannot be fixed afterwards, but it can be measured.** The first bagpipe was twenty cents away in the chorus. Asked only to be in tune, another one held a single note for a minute, and that is in tune too. [`measure-music.py`](../../tools/film/measure-music.py) does it. Numbers throw away what is bad. What is good, only an ear can say.
 
 ```sh
-python3 tools/film/add-bass.py art/music/fiesta.mp3 art/build/film/music/fiesta-bass.wav
-node tools/film/arrange-music.ts art/build/film/music/fiesta-bass.wav          # and once more with --tall
-node tools/film/edit.ts --music art/build/film/music/fiesta-bass-arranged.wav
+node tools/film/arrange-music.ts          # and once more with --tall
+node tools/film/edit.ts --music art/build/film/music/fiesta-arranged.wav
 ```
 
-To ask for another piece, `node tools/film/music.ts --plan` says what it would ask for and what it costs. It needs the same key as [the sounds of the map](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md).
+To ask for another one, `node tools/film/music.ts --plan` says what it would ask for and what it costs. It needs the same key as [the sounds of the map](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md).
 
 ## Before it goes out
 
 - [x] No flash that WCAG 2.3.1 forbids: `bloodshot qa` finds none, in the wide film and in the tall one.
 - [x] Its music.
 - [x] Borja has listened to the three, and chose this one. [B]
-- [ ] He listens to its bass, with headphones.
+- [ ] He listens to the piece played whole, with headphones.
 - [x] −15 LUFS, and never above −1 dBTP.
 - [x] No fact that the site does not say.
 - [x] Nobody and nowhere that waits for consent. The set closes the door to the layers that are only on one computer.

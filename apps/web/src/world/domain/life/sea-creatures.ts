@@ -52,23 +52,38 @@ export function whaleAt(seconds: number): WhalePose | null {
   };
 }
 
-/** Three of them, one after another, and each jump takes them a bit farther. */
+/**
+ * Three of them, one after another. They come with their fins cutting the water, and each jump takes them a bit
+ * farther. The one that jumps highest is not always the first one.
+ */
 const dolphins = {
   count: 3,
   jumps: 5,
-  every: 2.5,
-  inTheAir: 1.35,
-  apart: 0.45,
-  stride: 4.4,
-  leap: 3.4,
+  /** Seconds that they swim before the first one, and after the last. */
+  comes: 1.9,
+  goes: 1.6,
+  every: 2.6,
+  inTheAir: 1.2,
+  apart: 0.42,
+  stride: 4.5,
+  leap: 3.1,
+  /** Metres from the water to the middle of their body, when only the fin comes out of it. */
+  deep: 0.34,
+  high: [1.75, 1.35, 1.6],
   /** How long the foam stays where they went out and where they came in. */
-  foam: 0.9,
+  foam: 1,
 } as const;
 
 export interface DolphinPose {
+  readonly ahead: number;
   readonly aside: number;
-  /** Null under the water. */
-  readonly jump: { readonly ahead: number; readonly y: number; readonly tilt: number } | null;
+  readonly y: number;
+  readonly tilt: number;
+  /** How much it bends, in radians for each metre of its body: more than zero with its back up. */
+  readonly bend: number;
+  /** Where its tail is in its beat, from -1 to 1. */
+  readonly beat: number;
+  readonly isOut: boolean;
   readonly splash: { readonly ahead: number; readonly strength: number };
 }
 
@@ -76,27 +91,60 @@ const fade = (seconds: number) =>
   seconds < 0 ? 0 : Math.min(1, seconds / 0.08) * Math.max(0, 1 - seconds / dolphins.foam);
 
 export function dolphinsAt(seconds: number): readonly DolphinPose[] {
+  const { comes, every, inTheAir, stride, leap, deep, jumps, high } = dolphins;
   return Array.from({ length: dolphins.count }, (_, index) => {
     const own = seconds - index * dolphins.apart;
-    const jump = Math.min(dolphins.jumps - 1, Math.max(0, Math.floor(own / dolphins.every)));
-    const start = jump * dolphins.stride;
-    const since = own - jump * dolphins.every;
-    const amount = since / dolphins.inTheAir;
-    const goesIn = fade(since - dolphins.inTheAir);
+    const sinceFirst = own - comes;
+    const jump = Math.min(jumps - 1, Math.max(0, Math.floor(sinceFirst / every)));
+    const since = sinceFirst - jump * every;
+    const start = jump * stride;
+    const aside = index * 0.95 + Math.sin(own * 0.7 + index * 2) * 0.12;
+    const beat = Math.sin(own * 7.5);
+    const isOut = since >= 0 && since < inTheAir;
+    // Up from the deep at the beginning, and back to it at the end
+    const under =
+      -deep -
+      1.5 * (1 - smoothstep(0, 1.1, own)) -
+      1.6 * smoothstep(inTheAir + 0.5, inTheAir + dolphins.goes, jump === jumps - 1 ? since : 0);
+    if (since < 0) {
+      const ahead = (since * stride) / every;
+      const splash = { ahead: 0, strength: 0 };
+      // It looks up before it jumps
+      const ready = smoothstep(-0.6, 0, since);
+      const tilt = mix(0.05, 0.98, ready);
+      const bend = mix(0.06 * beat, 0.12, ready);
+      return { ahead, aside, y: under, tilt, bend, beat, isOut, splash };
+    }
+    const height = high[(index + jump) % high.length] ?? high[0];
+    if (isOut) {
+      const amount = since / inTheAir;
+      const arc = Math.sin(amount * Math.PI);
+      return {
+        ahead: start + amount * leap,
+        aside,
+        y: -deep + arc * (height + deep),
+        tilt: 0.98 * Math.cos(amount * Math.PI),
+        bend: 0.12 + 0.42 * arc,
+        beat: Math.sin(amount * 9) * (1 - amount) * 0.8,
+        isOut,
+        splash: { ahead: start + 0.35, strength: fade(since) * 0.7 },
+      };
+    }
+    // Head first, as deep as it has jumped high, and up again for the next one
+    const amount = Math.min(1, (since - inTheAir) / (every - inTheAir));
+    const dive = Math.sin(amount * Math.PI) * 0.75;
+    // For the next jump it looks up. After the last one it goes on down
+    const looks = jump === jumps - 1 ? -0.35 : 0.98;
     return {
-      aside: index * 0.8,
-      jump:
-        amount < 0 || amount > 1
-          ? null
-          : {
-              ahead: start + amount * dolphins.leap,
-              y: -0.5 + Math.sin(amount * Math.PI) * 2.1,
-              tilt: mix(1.05, -1.05, amount),
-            },
-      splash:
-        goesIn > 0
-          ? { ahead: start + dolphins.leap - 0.3, strength: goesIn }
-          : { ahead: start + 0.3, strength: fade(since) * 0.7 },
+      ahead: start + leap + amount * (stride - leap),
+      aside,
+      y: under - dive,
+      tilt: mix(-0.98, looks, smoothstep(0, 1, amount)),
+      // To come up again it bends the other way
+      bend: 0.12 - 0.36 * Math.sin(amount * Math.PI),
+      beat,
+      isOut,
+      splash: { ahead: start + leap - 0.35, strength: fade(since - inTheAir) },
     };
   });
 }
@@ -154,9 +202,10 @@ export const appearances: readonly Appearance[] = [
   { who: 'whale', x: -88, z: 6, heading: -0.9 },
   { who: 'whale', x: -92, z: -72, heading: 0.09 },
   { who: 'whale', x: -86, z: 66, heading: -0.2 },
-  { who: 'dolphins', x: -84, z: 14, heading: -1 },
-  { who: 'dolphins', x: -60, z: 6, heading: -1.3 },
-  { who: 'dolphins', x: -48, z: 44, heading: -1.571 },
+  // Three waters with nothing in them, west of the rock of the lighthouse
+  { who: 'dolphins', x: -72, z: 24, heading: 1.9 },
+  { who: 'dolphins', x: -100, z: 8, heading: 0.1 },
+  { who: 'dolphins', x: -94, z: 30, heading: 0.45 },
   { who: 'octopus', x: -72, z: 17, heading: -0.45 },
   { who: 'octopus', x: -57, z: 64, heading: -0.45 },
   { who: 'nautilus', x: -43, z: 22.5, heading: 0 },
@@ -165,7 +214,7 @@ export const appearances: readonly Appearance[] = [
 /** Where each one comes up when it is called: the place that is seen best from the coast. */
 export const whenCalled: Readonly<Record<CreatureId, Appearance>> = {
   whale: { who: 'whale', x: -88, z: 6, heading: -0.9 },
-  dolphins: { who: 'dolphins', x: -60, z: 6, heading: -1.3 },
+  dolphins: { who: 'dolphins', x: -72, z: 24, heading: 1.9 },
   octopus: { who: 'octopus', x: -72, z: 17, heading: -0.45 },
   nautilus: { who: 'nautilus', x: -43, z: 22.5, heading: 0 },
 };
@@ -175,7 +224,10 @@ export const needs: Readonly<
   Record<CreatureId, { readonly reach: number; readonly lasts: number }>
 > = {
   whale: { reach: 6, lasts: whale.breath * whale.breaths },
-  dolphins: { reach: 3, lasts: dolphins.jumps * dolphins.every + 1 },
+  dolphins: {
+    reach: 3,
+    lasts: dolphins.comes + dolphins.jumps * dolphins.every + dolphins.goes,
+  },
   octopus: { reach: 8.5, lasts: octopus.stays },
   nautilus: { reach: 5, lasts: nautilusTakes },
 };
@@ -187,7 +239,9 @@ export function waterOf({ who, x, z, heading }: Appearance, seconds: number): On
     return nautilusWay.at(Math.min(nautilusWay.length, seconds * nautilusSpeed));
   }
   const ahead =
-    who === 'whale' ? seconds * whale.speed : (seconds / dolphins.every) * dolphins.stride;
+    who === 'whale'
+      ? seconds * whale.speed
+      : ((seconds - dolphins.comes) / dolphins.every) * dolphins.stride;
   return { x: x + Math.cos(heading) * ahead, z: z - Math.sin(heading) * ahead };
 }
 

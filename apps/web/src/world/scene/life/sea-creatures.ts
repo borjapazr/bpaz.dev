@@ -4,6 +4,7 @@ import {
   Color,
   DoubleSide,
   Group,
+  InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
   Mesh,
@@ -29,6 +30,7 @@ import {
   whenCalled,
 } from '../../domain/life/sea-creatures.ts';
 import { type Extension, extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import type { Mood } from '../moods.ts';
 import { roundToy, type Toy, toyWhile } from '../toys.ts';
 import { type Moving, shapeOf } from './moving.ts';
@@ -66,6 +68,27 @@ const curls: Extension = {
       normal.x,
       normal.y * cos(turn) - normal.z * sin(turn),
       normal.y * sin(turn) + normal.z * cos(turn));
+    vNormal = normalize(normalMatrix * mat3(instanceMatrix) * bent);
+  }`,
+};
+
+/** Nobody jumps as stiff as a board: an arroaz bends as a bow, and its tail beats on its own. */
+const arches: Extension = {
+  name: 'arches',
+  // How much it bends in each metre, and where its tail is in its beat
+  vertexHead: 'attribute vec2 bending;',
+  vertexBody: `{
+    float bend = abs(bending.x) < 0.001 ? 0.001 : bending.x;
+    float turn = position.x * bend;
+    float tail = max(0.0, -0.2 - position.x);
+    transformed = vec3(
+      sin(turn) / bend + position.y * sin(turn),
+      (cos(turn) - 1.0) / bend + position.y * cos(turn) + bending.y * tail * tail * 0.34,
+      position.z);
+    vec3 bent = vec3(
+      normal.x * cos(turn) + normal.y * sin(turn),
+      normal.y * cos(turn) - normal.x * sin(turn),
+      normal.z);
     vNormal = normalize(normalMatrix * mat3(instanceMatrix) * bent);
   }`,
 };
@@ -132,10 +155,16 @@ export function createSeaCreatures(
   const pod = [0, 1, 2].map(() => {
     const froth = { value: 0 };
     const splash = createFoam(1.5, { foam, seconds: clock, strength: froth });
-    const body = meshOf('move_dolphin');
-    dolphins.add(body, splash);
-    return { body, splash, froth };
+    dolphins.add(splash);
+    return { splash, froth, place: new Object3D() };
   });
+  const dolphinSkin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  extendMaterial(dolphinSkin, [arches]);
+  const bodies = new InstancedMesh(shapeOf(parts, 'move_dolphin'), dolphinSkin, pod.length);
+  const bending = new InstancedBufferAttribute(new Float32Array(pod.length * 2), 2);
+  bodies.geometry.setAttribute('bending', bending);
+  roams(bodies);
+  dolphins.add(bodies);
 
   const octopus = new Group();
   const head = meshOf('move_octopus');
@@ -152,7 +181,7 @@ export function createSeaCreatures(
     limb.updateMatrix();
     limbs.setMatrixAt(arm, limb.matrix);
   }
-  limbs.frustumCulled = false;
+  roams(limbs);
   octopus.add(head, limbs);
 
   const nautilus = new Group();
@@ -177,9 +206,15 @@ export function createSeaCreatures(
       new Matrix4().makeScale(1, wide, wide).setPosition(-2.6 + hoop * 0.86, 0, 0),
     );
   }
-  nautilus.add(meshOf('move_nautilus'), brass, wake);
+  // Both are made of flat plates, and where each one looks does not travel
+  const plates = new MeshLambertMaterial({
+    vertexColors: true,
+    side: DoubleSide,
+    flatShading: true,
+  });
+  nautilus.add(meshOf('move_nautilus', plates), brass, wake);
 
-  const bottle = meshOf('move_bottle');
+  const bottle = meshOf('move_bottle', plates);
   bottle.scale.setScalar(1.5);
   bottle.position.set(bottlePlace.x, bottlePlace.y, bottlePlace.z);
   bottle.rotation.set(0.5, 0, 1.05);
@@ -229,26 +264,28 @@ export function createSeaCreatures(
 
   function showDolphins({ x, z, heading }: Appearance): void {
     const poses = dolphinsAt(since);
-    const jumping = poses.filter(({ jump }) => jump !== null).length;
+    const jumping = poses.filter(({ isOut }) => isOut).length;
     if (jumping < inTheAir) onSound('splash', waterOf({ who: 'dolphins', x, z, heading }, since));
     inTheAir = jumping;
     const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
-    for (const [index, { body, splash, froth }] of pod.entries()) {
+    for (const [index, { splash, froth, place }] of pod.entries()) {
       const pose = poses[index];
       if (!pose) continue;
-      const { jump, aside } = pose;
-      const place = (one: Object3D, ahead: number, y: number) => {
-        one.position.set(x + cos * ahead - sin * aside, y, z - sin * ahead - cos * aside);
+      const { ahead, aside, y, tilt, bend, beat } = pose;
+      const put = (one: Object3D, far: number, high: number) => {
+        one.position.set(x + cos * far - sin * aside, high, z - sin * far - cos * aside);
       };
-      body.visible = jump !== null;
-      if (jump) {
-        place(body, jump.ahead, jump.y);
-        body.rotation.set(0, heading, jump.tilt, 'YXZ');
-      }
-      place(splash, pose.splash.ahead, 0.12);
+      put(place, ahead, y);
+      place.rotation.set(0, heading, tilt, 'YXZ');
+      place.updateMatrix();
+      bodies.setMatrixAt(index, place.matrix);
+      bending.setXY(index, bend, beat);
+      put(splash, pose.splash.ahead, 0.12);
       froth.value = pose.splash.strength;
       splash.visible = pose.splash.strength > 0;
     }
+    bodies.instanceMatrix.needsUpdate = true;
+    bending.needsUpdate = true;
   }
 
   function showOctopus({ x, z, heading }: Appearance, seconds: number): void {
@@ -273,7 +310,7 @@ export function createSeaCreatures(
 
   const middleOf: Readonly<Record<CreatureId, () => { x: number; y: number; z: number }>> = {
     whale: () => ({ x: whale.position.x, y: 0.4, z: whale.position.z }),
-    dolphins: () => pod.find(({ body }) => body.visible)?.body.position ?? dolphins.position,
+    dolphins: () => pod[1]?.place.position ?? dolphins.position,
     octopus: () => ({ x: octopus.position.x, y: octopus.position.y + 3, z: octopus.position.z }),
     nautilus: () => nautilus.position,
   };

@@ -10,6 +10,7 @@ const documentation: Readonly<Record<string, Address>> = {
   TypeScript: 'https://www.typescriptlang.org/docs/',
   OpenStreetMap: 'https://www.openstreetmap.org/about',
   'Terrain Tiles': 'https://registry.opendata.aws/terrain-tiles/',
+  'Open-Meteo': 'https://open-meteo.com/',
   'Three.js': 'https://threejs.org/docs/',
   Python: { es: 'https://docs.python.org/es/3/', en: 'https://docs.python.org/3/' },
   Blender: 'https://docs.blender.org/api/current/',

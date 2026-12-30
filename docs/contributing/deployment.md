@@ -46,6 +46,7 @@ None is needed for the site to work. The first two are for Jen to talk, and with
 | `CALLS_PER_MINUTE`                    | Calls to any door of the assistant, for each visitor                 | 60                              |         |
 | `CALLS_PER_MINUTE_OF_EVERYBODY`       | The same, all together                                               | 1200                            |         |
 | `JEN_INPUT_PRICE`, `JEN_OUTPUT_PRICE` | Dollars for a million tokens of that model, to count what she spends | 0.10 and 0.50                   |         |
+| `FORECAST`                            | With `off`, nobody is asked what the weather is like in Santiago     | It is asked, four times a day   |         |
 | `PORT`                                | The door                                                             | 3000                            |         |
 
 The keys of the sounds and the music are only for the computer where they are made, and Cloudflare needs none.
@@ -114,11 +115,11 @@ For another version, change `VERSION` in `.env` and say `docker compose up --det
 
 ```sh
 docker run --detach --name bpaz --restart unless-stopped --init --read-only --tmpfs /tmp \
-  --cap-drop ALL --env-file .env --volume bpaz:/data \
+  --cap-drop ALL --env-file .env --volume bpaz:/data --log-driver journald \
   --publish 127.0.0.1:3000:3000 ghcr.io/borjapazr/bpaz.dev:latest
 ```
 
-And in its `Caddyfile`, what [ours](../../infra/Caddyfile) has: the options of the top and the block of `bpaz.dev`, with `localhost:3000` where it says `app:3000`. The port is only for that computer. **Whoever is in front has to write `X-Visitor-Address`**: the limits of Jen believe it.
+And in its `Caddyfile`, what [ours](../../infra/Caddyfile) has: the options of the top, with [what it does not write](#what-has-happened), and the block of `bpaz.dev`, with `localhost:3000` where it says `app:3000`. The port is only for that computer. **Whoever is in front has to write `X-Visitor-Address`**: the limits of Jen believe it.
 
 ## Cloudflare
 
@@ -170,6 +171,40 @@ curl -sI https://bpaz.dev/sitemap.xml      # 200, and application/xml
 ```
 
 And open it on a phone. Then, in _Settings → Secrets and variables → Actions → Variables_ of the repository, `SITE` with `https://bpaz.dev`: [every Monday](../architecture/testing.md#every-monday) a browser will go through it.
+
+## What has happened
+
+The website, Jen and Caddy write in the journal of the server. It is on its disk, it survives a restart and every new version, and it throws its oldest pages away by itself. The first day, to say how much it can keep:
+
+```sh
+sudo mkdir -p /etc/systemd/journald.conf.d
+sudo tee /etc/systemd/journald.conf.d/bpaz.conf > /dev/null <<'END'
+[Journal]
+Storage=persistent
+SystemMaxUse=500M
+MaxRetentionSec=3month
+END
+sudo systemctl restart systemd-journald
+```
+
+| To see                                                             | In the server                                                              |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| What is happening now                                              | `docker compose logs --follow`                                             |
+| The website and Jen, also of the versions before this one          | `journalctl CONTAINER_NAME=bpaz-dev-app-1 --since yesterday`               |
+| Whoever is in front: certificates, and a site that does not answer | `journalctl CONTAINER_NAME=bpaz-dev-caddy-1 --since yesterday`             |
+| The same in a file, to take it somewhere else                      | `journalctl CONTAINER_NAME=bpaz-dev-app-1 --since '1 week ago' > bpaz.log` |
+| How much it takes                                                  | `journalctl --disk-usage`                                                  |
+
+**It says what has failed and never to whom.** There is no line for each visit, and no address, browser or question gets there: [the privacy page](../../packages/content/src/privacy) promises it. Caddy writes all that by itself with each error, and our [`Caddyfile`](../../infra/Caddyfile) takes it out. Whoever uses another one has to do the same, and whoever writes a new line has to think of it before.
+
+| Line                                                 | What it means                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `The model failed: …`                                | Jen has answered with her search. With `credit` or `api-key` in it, look at the console of Claude |
+| `The website has failed: GET /es, …`                 | A page that has not been served, and why. `Jen has failed` is the same for her                    |
+| `The website has fallen (…), and everything stops`   | One of the two has died. Docker starts both again by itself                                       |
+| `There is no forecast, and the map makes its own up` | Open-Meteo has not answered. It is asked again in five minutes, and nobody notices                |
+
+A computer without that journal, such as a Mac, needs `LOG_DRIVER=local` in its `.env`.
 
 ## So that it is found
 

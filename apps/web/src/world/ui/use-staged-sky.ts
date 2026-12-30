@@ -3,7 +3,7 @@ import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
 import { skyFor } from '../domain/needed-sky.ts';
 import type { SkyChoice, SkyNow } from '../scene/hours.ts';
-import type { World } from '../scene/run-world.ts';
+import type { World } from '../scene/world.ts';
 
 interface Stage {
   readonly isHere: boolean;

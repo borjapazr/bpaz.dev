@@ -5,6 +5,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { again } from '../../shared/stage/again.ts';
 import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
 import { farewell } from '../../shared/stage/farewell.ts';
+import { lookForNewerVersion } from '../../shared/stage/newer-version.ts';
 import { soundSwitch } from '../../shared/stage/sound-switch.ts';
 import { stageCover } from '../../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
@@ -12,7 +13,7 @@ import { currentTheme } from '../../shared/theme/theme.ts';
 import { launch } from '../domain/life/buoys.ts';
 import { scoreOf } from '../domain/stage.ts';
 import type { SkyNow } from '../scene/hours.ts';
-import type { World, WorldState } from '../scene/run-world.ts';
+import type { World, WorldState } from '../scene/world.ts';
 import type { BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { hourOf } from './hour-of.ts';
@@ -161,7 +162,17 @@ export function useMap(
       });
       if (card.current) world.current.cover(coverOf(card.current));
     }
-    void enter();
+    void (async () => {
+      try {
+        await enter();
+      } catch (error) {
+        const comesBack = await lookForNewerVersion();
+        if (left || comesBack) return;
+        console.warn('The map cannot be opened', error);
+        setState('failed');
+        onBuilt();
+      }
+    })();
     return () => {
       left = true;
       farewell.leave(letters);

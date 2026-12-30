@@ -186,7 +186,10 @@ function takeTheClock({ day, isHeld: held }: { day: number; isHeld: boolean }): 
           const sheet = document.createElement('canvas');
           [sheet.width, sheet.height] = [map.width, map.height];
           // With eight bits, sixteen thin layers of paint would leave bands in the sky
-          const settings: object = { alpha: false, colorType: 'float16' };
+          const settings: CanvasRenderingContext2DSettings & { readonly colorType: 'float16' } = {
+            alpha: false,
+            colorType: 'float16',
+          };
           paper = sheet.getContext('2d', settings);
           if (!paper) throw new Error('There is no paper');
         }
@@ -328,6 +331,10 @@ export async function openSet({ site, size, framesPerSecond, density }: FilmSetO
     });
     // A layer that is only on this computer is not for a film that everybody will see
     await context.route('**/world/own.glb', (route) => route.fulfill({ status: 204 }));
+    // And neither is the weather of whoever films, on the day when they film
+    await context.route('**/forecast.json', (route) =>
+      route.fulfill({ json: { from: 0, hours: [] } }),
+    );
     // Nobody hears a film while it is made. The entrance is a shot of its own. In the others the map is already built
     await context.addInitScript((remembered) => {
       for (const [name, value] of Object.entries({ sound: 'off', ...remembered }))

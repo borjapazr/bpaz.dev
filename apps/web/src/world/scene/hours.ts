@@ -9,6 +9,7 @@ import {
   Vector3,
 } from 'three';
 
+import { foretold, type Forecast, noForecast } from '../domain/forecast.ts';
 import {
   type Daylight,
   dayInMs,
@@ -16,6 +17,7 @@ import {
   type GalicianTime,
   galicianTime,
   lightAt,
+  momentOf,
   moonPhase,
 } from '../domain/hours.ts';
 import { weatherOf, weathers } from '../domain/weather.ts';
@@ -44,6 +46,8 @@ export interface SkyNow {
   readonly hour: number;
   readonly weather: WeatherId;
   readonly isReal: boolean;
+  /** The weather is the one that it is there, and not the one that the map makes up when nobody tells it. */
+  readonly isForetold: boolean;
   readonly daylight: Daylight;
   /** What somebody has chosen of it. Null for what comes from Galicia. */
   readonly chosen: Pick<Chosen, 'hour' | 'weather'>;
@@ -73,6 +77,8 @@ export interface Hours {
   readonly daylight: Daylight;
   /** Changes on their own, such as the first light, take some seconds. */
   choose(choice: Partial<SkyChoice>): void;
+  /** Somebody knows what the weather is like there. The sky changes little by little, as when it is chosen. */
+  learn(forecast: Forecast): void;
   /** Moves the light on. Says if something has to be drawn, and if the shadows are old. */
   update(elapsed: number): { readonly changed: boolean; readonly shadows: boolean };
   /** Lightning, from 0 to 1: more light on everything for an instant, and nothing painted again. */
@@ -111,6 +117,7 @@ export function createHours({
   const fog = new Fog(0, 320, 1150);
   scene.fog = fog;
   let choice: Chosen = { hour: null, weather: null, day: null, moon: null };
+  let forecast = noForecast;
   let now: (Changing & { moon: number }) | null = null;
   let told = '';
   let sky: SkyNow | null = null;
@@ -135,7 +142,12 @@ export function createHours({
     const hour = choice.hour ?? time.hour;
     hourNow = hour;
     dayNow = time.day;
-    const weather = choice.weather ?? weatherOf(time.day, hour);
+    // Another day has the weather of a day like that one: nobody knows the real one
+    const real =
+      choice.weather === null && choice.day === null
+        ? foretold(forecast, momentOf({ ...time, hour }))
+        : undefined;
+    const weather = choice.weather ?? real ?? weatherOf(time.day, hour);
     const daylight = daylightOf(time.day, time.offset);
     daylightNow = daylight;
     const isReal = choice.hour === null && choice.weather === null;
@@ -143,10 +155,11 @@ export function createHours({
       hour,
       weather,
       isReal,
+      isForetold: real !== undefined,
       daylight,
       chosen: { hour: choice.hour, weather: choice.weather },
     };
-    const said = `${hour.toFixed(2)} ${weather} ${choice.hour === null} ${choice.weather === null}`;
+    const said = `${hour.toFixed(2)} ${weather} ${choice.hour === null} ${choice.weather === null} ${sky.isForetold}`;
     if (said !== told) {
       told = said;
       onSky(sky);
@@ -199,6 +212,10 @@ export function createHours({
         const { day, offset } = readTime();
         choice = { ...choice, hour: hourOf(moment, daylightOf(day, offset)) };
       }
+      goal = read();
+    },
+    learn(news) {
+      forecast = news;
       goal = read();
     },
     update(elapsed) {

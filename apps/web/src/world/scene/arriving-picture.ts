@@ -1,6 +1,6 @@
 import { DataTexture, type Texture, TextureLoader } from 'three';
 
-import { worldFile } from './world-file.ts';
+import { worldFile } from '../world-file.ts';
 
 interface ArrivingPicture {
   /** For the shaders. It is always the same object, so whoever has it sees the picture when it comes. */

@@ -11,6 +11,7 @@ import {
 
 import { smoothstep } from '../../domain/entrance/timeline.ts';
 import { onStage, spotlightAt, stage } from '../../domain/life/fiesta.ts';
+import { roams } from '../lookout.ts';
 import type { Moving } from './moving.ts';
 import { createSpot } from './swords.ts';
 
@@ -50,7 +51,7 @@ export function createStageLights(isPlaying: () => boolean, eye: () => Vector3):
     }),
     count,
   );
-  cones.frustumCulled = false;
+  roams(cones);
   // They have a colour from the beginning: their shader is made before they are lit, and it asks for one
   for (let index = 0; index < count; index++) {
     cones.setColorAt(index, colours[index % colours.length] ?? new Color());

@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0 0 auto;
   /* As high as the screen gets: with each move of the bar of a phone it would be drawn from the start */
-  height: 100lvh;
+  height: max(100lvh, 100%);
   z-index: 0;
   pointer-events: none;
 }
@@ -49,14 +49,29 @@
 /* On a phone the drawing goes on behind the whole page: whole in what the texts leave, and a hint under them */
 @media (width <= 760px) {
   .stage {
-    --around: rgb(0 0 0 / calc(0.34 + 0.66 * var(--alone, 0)));
+    /* There may be two gaps on the screen, and each one opens its own mask. One over the other they leave a third */
+    --around: rgb(0 0 0 / calc(0.19 + 0.81 * var(--alone, 0)));
     --inside: #000;
 
-    mask: linear-gradient(
-      var(--around) calc(var(--window-centre) - var(--window-half) - 18px),
-      var(--inside) calc(var(--window-centre) - var(--window-half) + 26px)
-        calc(var(--window-centre) + var(--window-half) - 26px),
-      var(--around) calc(var(--window-centre) + var(--window-half) + 18px)
-    );
+    mask:
+      linear-gradient(
+        var(--around) calc(var(--window-centre) - var(--window-half) - 18px),
+        var(--inside) calc(var(--window-centre) - var(--window-half) + 26px)
+          calc(var(--window-centre) + var(--window-half) - 26px),
+        var(--around) calc(var(--window-centre) + var(--window-half) + 18px)
+      ),
+      linear-gradient(
+        var(--around) calc(var(--other-centre) - var(--other-half) - 18px),
+        var(--inside) calc(var(--other-centre) - var(--other-half) + 26px)
+          calc(var(--other-centre) + var(--other-half) - 26px),
+        var(--around) calc(var(--other-centre) + var(--other-half) + 18px)
+      );
+    mask-composite: add;
+  }
+}
+
+@media print {
+  .stage {
+    display: none;
   }
 }

@@ -39,7 +39,7 @@ function startWhereItDoesNotShow(contour: paper.Path): paper.Path {
   const start =
     straight?.getLocationAtTime(0.5) ??
     contour.getLocationOf(smooth?.point ?? contour.firstSegment.point);
-  contour.splitAt(start);
+  if (start) contour.splitAt(start);
   contour.closePath();
   return contour;
 }
@@ -62,7 +62,8 @@ function write(contour: paper.Path): string {
 /** From the biggest to the smallest: the silhouette first, and then its holes. */
 function clean({ contours }: Outline): string[] {
   const pieces = new paper.CompoundPath({ pathData: contours.join(''), fillRule: 'nonzero' });
-  const joined = pieces.unite();
+  // With nothing: what is joined is itself, where its own pieces cross
+  const joined = pieces.unite(new paper.Path());
   const paths = joined instanceof paper.CompoundPath ? joined.children : [joined];
   return paths
     .filter((path) => path instanceof paper.Path)

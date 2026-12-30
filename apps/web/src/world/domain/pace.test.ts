@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createPace, lowestSharpness, type Situation } from './pace.ts';
+import { createPace, type Situation } from './pace.ts';
+import { lowestSharpness } from './sharpness.ts';
 
 const still: Situation = { loading: false, changed: false };
 const moving: Situation = { loading: false, changed: true };
@@ -33,6 +34,28 @@ describe('the pace of the world (PRF-01)', () => {
     expect(phone.sharpness).toBe(1.75);
   });
 
+  it('rests more when it has been left alone for a while', () => {
+    const quiet: Situation = { ...still, quiet: true };
+    const phone = createPace(1.75, true);
+    turns(60 * 21, () => phone.shouldDraw(1 / 60, quiet));
+    expect(turns(60, () => phone.shouldDraw(1 / 60, quiet))).toBe(20);
+    phone.shouldDraw(1 / 60, moving);
+    expect(turns(60, () => phone.shouldDraw(1 / 60, moving))).toBe(60);
+  });
+
+  it('is as sharp as it can be when it is still, whatever happened while it was arriving (PRF-13)', () => {
+    const quiet: Situation = { ...still, quiet: true };
+    const phone = createPace(1.75, true);
+    // Its first drawings are dear, and then it stumbles while everybody arrives
+    phone.expect(0.04);
+    turns(12, () => phone.shouldDraw(0.2, loading));
+    turns(20, () => phone.shouldDraw(0.2, moving));
+    expect(phone.sharpness).toBeLessThan(1);
+    // Two seconds with nobody touching it
+    turns(150, () => phone.shouldDraw(1 / 60, quiet));
+    expect(phone.sharpness).toBe(1.75);
+  });
+
   it('does not draw a hundred and twenty times a second in a hand', () => {
     const phone = createPace(1.75, true);
     expect(turns(120, () => phone.shouldDraw(1 / 120, moving))).toBe(60);
@@ -41,8 +64,10 @@ describe('the pace of the world (PRF-01)', () => {
 
   it('loses sharpness on a slow machine, but keeps drawing', () => {
     const pace = createPace(2);
-    expect(turns(300, () => pace.shouldDraw(0.04, still))).toBe(300);
-    expect(pace.sharpness).toBe(lowestSharpness);
+    const costOfItsDots = () => 0.008 + 0.032 * (pace.sharpness / 2) ** 2;
+    expect(turns(300, () => pace.shouldDraw(costOfItsDots(), still))).toBe(300);
+    expect(pace.sharpness).toBeLessThan(1.6);
+    expect(pace.sharpness).toBeGreaterThan(lowestSharpness);
   });
 
   it('leaves room for loading when it is overwhelmed', () => {
@@ -57,11 +82,24 @@ describe('the pace of the world (PRF-01)', () => {
     expect(pace.overwhelmed).toBe(true);
   });
 
-  it('only draws what changes when it is overwhelmed', () => {
+  it('only draws what changes where there is no card', () => {
     const pace = createPace(1);
-    turns(6, () => pace.shouldDraw(0.3, still));
-    expect(turns(50, () => pace.shouldDraw(0.02, still))).toBe(0);
+    turns(6, () => pace.shouldDraw(3, still));
+    expect(pace.hopeless).toBe(true);
+    expect(turns(500, () => pace.shouldDraw(0.02, still))).toBe(0);
     expect(pace.shouldDraw(0.02, moving)).toBe(true);
+  });
+
+  it('never leaves the map still for a bad moment (PRF-12)', () => {
+    const pace = createPace(1.75, true);
+    // Everybody arrives at once, and a phone stumbles
+    turns(8, () => pace.shouldDraw(0.25, still));
+    expect(pace.overwhelmed).toBe(true);
+    expect(pace.hopeless).toBe(false);
+    // Nobody touches the map, and what moves on it goes on moving
+    expect(turns(100, () => pace.shouldDraw(0.03, still))).toBeGreaterThan(60);
+    // At thirty drawings a second it is a good phone, and not a machine that gives up
+    expect(pace.overwhelmed).toBe(false);
   });
 
   it('leaves the page as much time as a drawing takes, and draws once what changed meanwhile', () => {

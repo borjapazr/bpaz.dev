@@ -129,6 +129,8 @@ export interface Free {
   readonly opening: Opening | null;
   /** The one that is nearest to the middle of the screen, whichever it is. */
   readonly gap: Opening | null;
+  /** All the ones that are on the screen, though it is only a part of them. The nearest to its middle first. */
+  readonly gaps: readonly Opening[];
   /** The middle of the free side. Only on a computer. */
   readonly room: Point | null;
 }
@@ -136,19 +138,28 @@ export interface Free {
 type Anchors = Pick<Free, 'opening' | 'room'>;
 const nothingFree: Anchors = { opening: null, room: null };
 
+/** The gaps of which something is on the screen, from the nearest to its middle to the farthest. */
+export function gapsInSight(
+  gaps: readonly Opening[],
+  scrolled: number,
+  screen: number,
+): readonly Opening[] {
+  return gaps
+    .map((gap) => ({ ...gap, centre: gap.centre - scrolled }))
+    .filter(({ centre, height }) => centre + height / 2 > 0 && centre - height / 2 < screen)
+    .toSorted(
+      (one, other) => Math.abs(one.centre - screen / 2) - Math.abs(other.centre - screen / 2),
+    );
+}
+
 /** Which gap is in front of who reads, if there is one that is mostly on the screen. */
 export function gapInSight(
   gaps: readonly Opening[],
   scrolled: number,
   height: number,
 ): Opening | null {
-  const seen = gaps
-    .map((gap) => ({ ...gap, centre: gap.centre - scrolled }))
-    .filter(({ centre }) => centre > 0 && centre < height)
-    .toSorted(
-      (one, other) => Math.abs(one.centre - height / 2) - Math.abs(other.centre - height / 2),
-    );
-  return seen[0] ?? null;
+  const [nearest] = gapsInSight(gaps, scrolled, height);
+  return nearest && nearest.centre > 0 && nearest.centre < height ? nearest : null;
 }
 
 /** What has to fit in the opening, on the sheet: from the lighthouse to the cathedral. */

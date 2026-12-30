@@ -5,6 +5,7 @@ import { createBus } from '../../domain/life/bus.ts';
 import { speedsOf } from '../../domain/life/keep-distance.ts';
 import { createRoute, type Route } from '../../domain/life/route.ts';
 import { extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import type { Mood } from '../moods.ts';
 import { streetLight } from '../street-light.ts';
 import { bodies, createCarLights, lightCars } from './car-lights.ts';
@@ -23,7 +24,7 @@ const colours = [
   '#5f6f7c',
 ];
 /** Wheels touch the road, which is a bit over the ground. */
-const road = 0.05;
+export const road = 0.05;
 
 function put(on: Object3D, way: Route, metres: number): void {
   const { x, y, z, turn, climb } = way.at(metres);
@@ -36,21 +37,24 @@ export interface Traffic extends Moving {
   isFree(x: number, z: number, radius: number): boolean;
 }
 
-/** Everything with wheels, on its own side of the road and round the roundabouts as the code says. */
 /** Somebody on the road who is not in a car. Whoever passes does not stop: the cars move over. */
 export interface Walker extends Pick<Point3, 'x' | 'z'> {
   readonly passes?: boolean;
 }
 
+/** How much room each one leaves, in metres: what is wide has to go nearly out of the road. */
+const room = { car: 0.34, heavy: 0.56 } as const;
+
 /** To its right, while there is somebody next to it who goes faster. */
-function letPass(car: Object3D, { x, z }: Walker): void {
+function letPass(car: Object3D, { x, z }: Walker, leaves: number): void {
   const { position, rotation } = car;
   const away = Math.hypot(position.x - x, position.z - z);
-  const aside = 0.34 * (1 - Math.min(1, Math.max(0, (away - 2.4) / 4)));
+  const aside = leaves * (1 - Math.min(1, Math.max(0, (away - 2.4) / 4)));
   position.x += Math.sin(rotation.y) * aside;
   position.z += Math.cos(rotation.y) * aside;
 }
 
+/** Everything with wheels, on its own side of the road and round the roundabouts as the code says. */
 export function createTraffic(
   parts: Group,
   { cars, bus, trucks, van }: Routes,
@@ -72,7 +76,7 @@ export function createTraffic(
   const shade = createShade(drivers.length, 1.15, 0.7);
   const lamps = createCarLights(bodies.car, drivers.length);
   fleet.name = 'cars';
-  fleet.frustumCulled = false;
+  roams(fleet);
   fleet.receiveShadow = true;
   const paint = new Color();
   for (const index of drivers.keys()) {
@@ -141,7 +145,7 @@ export function createTraffic(
         driver.now += (pace - driver.now) * (1 - Math.exp(-elapsed * 5));
         driver.metres = (driver.metres + driver.now * elapsed) % driver.way.length;
         put(place, driver.way, driver.metres);
-        for (const one of passing) letPass(place, one);
+        for (const one of passing) letPass(place, one, room.car);
         place.updateMatrix();
         fleet.setMatrixAt(index, place.matrix);
         shade.setMatrixAt(index, place.matrix);
@@ -150,11 +154,13 @@ export function createTraffic(
       for (const mesh of [fleet, shade]) mesh.instanceMatrix.needsUpdate = true;
       line.ride(elapsed);
       put(coach.mesh, coach.way, line.metres);
+      for (const one of passing) letPass(coach.mesh, one, room.heavy);
       coach.mesh.updateMatrix();
       heavyLights.bus.follow(0, coach.mesh);
       for (const one of [parcel, ...cargo]) {
         one.metres = (one.metres + one.speed * elapsed) % one.way.length;
         put(one.mesh, one.way, one.metres);
+        for (const passer of passing) letPass(one.mesh, passer, room.heavy);
         one.mesh.updateMatrix();
       }
       heavyLights.van.follow(0, parcel.mesh);

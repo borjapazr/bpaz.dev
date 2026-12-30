@@ -4,19 +4,18 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 
 ## Budgets
 
-| What                           | Limit                  | Today                                                      | Checked by                                      |
-| ------------------------------ | ---------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
-| What it takes to read any page | 300 KB                 | 277 KB the longest article: HTML, styles, code and letters | `apps/web/build/check-pages.ts`, in every build |
-| World, to start moving         | 1.5 MB                 | 1.49 MB                                                    | `world/layers.test.ts`                          |
-| World, complete                | 5 MB                   | **6.4 MB. Over the limit**, see below                      | `world/layers.test.ts`, at 6.5                  |
-| Reading downloads any 3D       | Never                  | Never                                                      | `e2e/journeys.spec.ts`                          |
-| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                  | By hand: CI has no graphics card                |
-| Frame in the world             | 33 ms, phone           | **Not measured on a real one**                             | By hand                                         |
-| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                | By hand                                         |
+| What                           | Limit                  | Today                                                                                                                                                          | Checked by                                      |
+| ------------------------------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| What it takes to read any page | 300 KB                 | 285 KB the longest article: HTML, styles, code and letters                                                                                                     | `apps/web/build/check-pages.ts`, in every build |
+| World, to start moving         | 0.8 MB                 | 0.66 MB. It was 1.4                                                                                                                                            | `world/layers.test.ts`                          |
+| World, open and complete       | 2.5 MB                 | 2.5 MB. It was 5.6                                                                                                                                             | `world/layers.test.ts`                          |
+| World, all of it from near     | 5.75 MB                | 5.7 MB, for who goes everywhere                                                                                                                                | `world/layers.test.ts`                          |
+| Reading runs any 3D            | Never                  | Never. Its files come [ahead](#before-anybody-asks), behind everything else                                                                                    | `e2e/journeys.spec.ts`                          |
+| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                                                                                                                      | By hand: CI has no graphics card                |
+| Frame in the world             | 33 ms, phone           | Fluid on an iPhone 14 Pro, in Safari and in Chrome [B]. It draws sixty times a second when somebody moves it, thirty when nobody does and twenty after a while | By hand, on a real one                          |
+| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                                                                                                                    | By hand                                         |
 
-Measured on 27 December 2026. **Still to be tried:** a laptop with integrated graphics, a real phone and a real Safari.
-
-The world is over its limit because its pieces come from the sketch, which draws every window as geometry. The ones from [Blender](../design/blender.md) have to bring it down to 5 MB. The test stops it from growing until then.
+Measured on 30 December 2026. **Still to be tried:** a laptop with integrated graphics and a real Android.
 
 ## Loading by layers
 
@@ -27,8 +26,9 @@ The world is over its limit because its pieces come from the sketch, which draws
 | 1. Page           | HTML with all its text, styles                           | 12 KB        | Read                      |
 | 2. Identity       | Letters and code                                         | 265 KB       | Everything on the website |
 | 3. Drawing        | The strokes, and then the coloured picture for the light | 435 KB       | Play with the light       |
-| 4. World, base    | Ground, rivers, land around and roads. Three.js          | 1.49 MB      | Move around the map       |
-| 5. World, by area | Lighthouse, letters, trees and then town by town         | up to 6.2 MB | Look closely              |
+| 4. World, base    | Ground, rivers, land around and roads. Three.js          | 0.66 MB      | Move around the map       |
+| 5. World, by area | Letters, and then town by town, as each one is from afar | 2.4 MB       | See all of it             |
+| 6. World, near    | Each town with every window, when somebody gets close    | up to 5.6 MB | Look closely              |
 
 **A page brings its own text and no other.** Each article, in each language, is a file that comes when somebody opens it. What Jen needs to look for something comes when her window opens, and the texts of the places, with the map. For some days all of that was in the code of every page, 350 KB, because one import from `@bpaz/content` brought the whole package: its modules say now that they have no side effects, and the build weighs every page.
 
@@ -36,7 +36,7 @@ The world is over its limit because its pieces come from the sketch, which draws
 
 **The drawing is also cut in pieces.** The first sheet goes from the open sea to the cathedral. The one with Vigo and the antenna, 263 KB, only travels when somebody looks that way, and the close-up of a building, from 22 to 76 KB, when a text talks about it. On a phone, behind a page that covers everything, no picture travels at all.
 
-The last two stages only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
+The last three stages only exist on the page of the world. Order, weight and the way each layer arrives are in [`world/layers.ts`](../../apps/web/src/world/layers.ts). A new layer is one more line there.
 
 - **A layer that fails is asked for again, and then leaves a gap in the map.** Never a broken page.
 - **On a phone they gather behind the drawing** and are seen all at once, because building and moving at the same time makes it stumble. After ten seconds nobody waits any longer: the map opens with what there is, and the rest lands while they look.
@@ -50,19 +50,39 @@ The last two stages only exist on the page of the world. Order, weight and the w
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.
 - **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
 
+### Before anybody asks
+
+While somebody reads, the files that the map needs to open come to the cache of the browser: its code and the first layers. They are only brought, and nothing of them runs. See [0028](decisions/0028-the-map-brought-ahead.md).
+
+- **After everything else**: when the page is complete, its pictures are here and nothing has moved for a moment. One after another, and the browser is told that they do not matter.
+- **As much as it takes to open**: a phone brings less than a computer.
+- **Never from who saves data**, nor on a slow network: if the first file takes too long, there is no second one.
+
+| On 4G, from the page to the map | Before | Now    |
+| ------------------------------- | ------ | ------ |
+| A phone, until it can be moved  | 3.34 s | 2.24 s |
+| A computer, the same            | 1.95 s | 0.80 s |
+| A computer, complete            | 4.83 s | 2.07 s |
+
+### What is brought is let go
+
+A sound weighs on the way and thirty times more once it is open. All of them together would be 453 MB. The ones that nobody has heard for twelve seconds are let go, and what is only passed by is not asked for: [`earshot.ts`](../../apps/web/src/world/domain/earshot.ts). Walking over twenty places left 205 MB for ever, and now it is 96 and goes down.
+
 ## What Lighthouse says
 
-On the built site, on this computer, 29 December 2026. A phone is the slow one that Lighthouse pretends to have.
+On the built site, on this computer, 30 December 2026, more than once each. A phone is the slow one that Lighthouse pretends to have.
 
 | Page                                         | On a phone              | On a computer |
 | -------------------------------------------- | ----------------------- | ------------- |
-| Home                                         | 100                     | 100           |
-| Writing, about, connect, privacy, an article | 100                     |               |
+| Home, in the three languages                 | 100                     | 100           |
+| Writing, about, connect, privacy, an article | 100                     | 100           |
 | How it is made                               | 99                      | 100           |
-| **A place of the map**                       | **98 to 99. It was 42** |               |
-| **The map**                                  | **99. It was 79**       | 99            |
+| **A place of the map**                       | **98 to 99. It was 42** | 100           |
+| **The map**                                  | **99. It was 79**       | 100           |
 
-Everything else, accessibility, good practices, search and agents, is 100 on all of them.
+Everything else, accessibility, good practices, search and agents, is 100 on all of them. The first text is there at 1.2 seconds on that phone, nothing moves afterwards, and the page is stopped for a tenth of a second at most.
+
+**What Lighthouse does not press.** On a phone four times slower than this computer, each press is answered in 56 to 88 milliseconds: the theme, Jen, a question to her, the card, the clock, a place, the map. Up to 200 is taken as good.
 
 **The text of a place is there from the first moment.** The card came in with a fade, and a browser does not count as painted what begins transparent: on a slow phone the first paragraph was taken as read at 25.8 seconds, and it is at 1.2. It was the page that people share. Now it only fades when it goes from one place to another.
 
@@ -71,7 +91,7 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 **Nothing stops the page for more than a few milliseconds while the map arrives.** On a slow phone it was stopped for 0.8 seconds in all, and now it is 0.1: the map went from 79 to 99, and a place from 81 to 98. There were four causes, and none was the one that one would have said:
 
 - **The first drawing waited for the card to learn how to draw.** Asking for a program that is still being compiled stops everything until it is done. Now all of them are asked for at once, they are made aside, and nobody draws before that: `isWarm` in [`run-world.ts`](../../apps/web/src/world/scene/run-world.ts).
-- **The picture of the ground travelled in strips of twenty milliseconds.** They are three times thinner, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
+- **Pictures went to the card whole.** The one of the ground stopped the page for a quarter of a second, and the signs of each town, that come when the map is already open, for forty milliseconds in the middle of a drawing: that was the stumble of getting near a town. All of them go before they are seen, the large ones in strips, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
 - **Long sums in one go**: when each corner gets its colour, and when each wall lands. They stop every seven milliseconds to let the page breathe: [`turns.ts`](../../apps/web/src/world/scene/turns.ts).
 - **Several heavy things in the same frame.** One in each.
 
@@ -81,20 +101,63 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 2. **Light per vertex.** With models like these it looks the same and costs a fraction.
 3. **One shadow map, drawn once.** The sun only moves when the theme changes.
 4. **Night is not more lights.** Windows glow by themselves, and what they light around them is one picture, seen from above: see below.
-5. **Everything that does not move is merged** by layer and material. Trees and grass are instances.
+5. **Everything that does not move is merged** by layer and material. Trees and grass are instances, and each one is drawn with [the faces that it deserves](#each-thing-with-the-faces-that-it-deserves).
 6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn, with its shaders already made. So do the buoys, the crops, the festival and the traffic that come after the last one.
-7. **Sharpness gives way, never the map.** The scene measures its own frames, lowers its resolution fast and raises it slowly.
-8. **An overwhelmed machine draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card on a machine with no graphics card went from 4.3 seconds to 0.1. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
+7. **Sharpness gives way, never the map, and only while it helps.** In motion it gives dots away if that makes it faster, and gives them back if it does not. Still, it is always as sharp as it can be: [`sharpness.ts`](../../apps/web/src/world/domain/sharpness.ts).
+8. **A machine with no graphics card draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card there went from 4.3 seconds to 0.1. **One that only had a bad moment goes on moving**, and forgets it after 24 frames on time. A phone that stumbled once, while everybody arrived, was taken for one of the others: nothing that lives on the map moved again. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
 9. **Complete means drawn.** The first picture with every piece and its shadows takes one frame with a graphics card and six seconds without it. The map says that it is complete after that picture, never before.
 
-10. **A phone rests.** With nobody moving the map it draws thirty times a second and not sixty, and the first touch wakes it up. The sea, the cars and the birds look the same, and the processor goes from 13 to 7 % on an M5. Neither does it follow the screens that ask for a hundred and twenty.
+10. **A phone rests.** With nobody moving the map it draws thirty times a second and not sixty, twenty after a while, and the first touch wakes it up. The sea, the cars and the birds look the same, and the processor goes from 13 to 7 % on an M5. Neither does it follow the screens that ask for a hundred and twenty.
 11. **What is shared remembers.** The grain of the stone or the lights of the cars are the same in every visit, and Three.js leaves in each of them a note of every renderer that has used it. Each visit left its whole map behind, with its canvas and its page. [`let-go.ts`](../../apps/web/src/world/scene/let-go.ts) takes the notes away and gives the graphics card back.
+
+12. **A card is not asked for more than it can do.** It takes each drawing at once and does it later, so a slow one seems quick until its queue is full, and then the page waits for all of it. With a mark after each drawing it is known when it has been done, without making anybody wait: with three of them waiting, nothing new is asked for. Without a graphics card, opening the map on a secret took more than a minute, and now it is fourteen seconds: [`backlog.ts`](../../apps/web/src/world/scene/backlog.ts).
 
 | In memory after going in and out | First time | Third time, before | Third time, now |
 | -------------------------------- | ---------- | ------------------ | --------------- |
 | Graphics contexts                | 1          | 4                  | 1               |
 | Shader programs                  | 1          | 389                | 1               |
 | Nodes of the page                | 530        | 2,299              | 530             |
+
+## Each thing with the faces that it deserves
+
+The map had two million triangles in every picture, and a phone stumbled. Drawing it with a tenth of the dots took exactly the same time, so the dots were not the reason. All of it was geometry, and most of it was smaller than one dot.
+
+- **A town has two versions.** The one from afar has about an eighth of the triangles, and it is the one that opens the map. The one with every window comes when somebody gets near, one town at a time. On a computer all of them come, once the map is open and nobody is waiting. It is seen from nearer than 70 metres on a phone and 140 on a computer, where two metres are still a good handful of dots: [`two-versions.ts`](../../apps/web/src/world/scene/two-versions.ts).
+- **A tree, a lamp or a bush has two shapes.** The round one is for when it is under thirty dots tall. What is out of the screen is not drawn, and what is thinner than half a dot either. Each one chooses for itself, and the sums are only done when the camera moves: [`levels.ts`](../../apps/web/src/world/domain/levels.ts) has the rule and [`many.ts`](../../apps/web/src/world/scene/many.ts) the drawing.
+- **Its shadow does not change with it.** The one of the ground is drawn once, with everybody inside.
+- **A phone keeps the small picture of the ground**, that has more dots than its screen anyway.
+
+`tools/world/src/from-afar.ts` makes the versions from afar out of the finished pieces, so nobody has to model anything twice. It never moves a point of a town more than seven centimetres, which are two dots from where the change happens.
+
+| One picture, on a phone screen, on an M5 | Triangles before | Now  | Milliseconds before | Now        |
+| ---------------------------------------- | ---------------- | ---- | ------------------- | ---------- |
+| The whole country                        | 1,993k           | 571k | 12.6                | 5 to 7     |
+| Frades, from near                        | 1,407k           | 809k | 9.1                 | 2.1 to 2.6 |
+
+**What a phone pays for is each thing that is asked for, and not each face.** On an iPhone 14 Pro the card had time to spare and its processor did not: some 0.065 milliseconds for each drawing. So what goes together is drawn together:
+
+- **The signs, the posters and the fronts of a town are on one sheet**, and all that is painted with the palette is one mesh: [`one-sheet.ts`](../../tools/world/src/one-sheet.ts). Vigo went from 36 drawings to 15, and to 8 from afar.
+- **Everybody with joints is one drawing.** Each part goes on moving as before, and only says where it is: [`company.ts`](../../apps/web/src/world/scene/company.ts).
+- **What has the same program goes together**: [`drawing-order.ts`](../../apps/web/src/world/scene/drawing-order.ts). And nothing is asked for what has no copies on the screen, or for who is too far to be a dot.
+
+| From the square, on a phone | Before | Now |
+| --------------------------- | ------ | --- |
+| Drawings in each picture    | 169    | 131 |
+| Orders to the card          | 1,430  | 847 |
+| Changes of program          | 147    | 67  |
+
+`pnpm measure`, on 30 December 2026. All of them at sixty drawings a second on an M5, turning round the place:
+
+| One picture       | Orders, on a phone | Triangles | Orders, on a computer | Triangles |
+| ----------------- | ------------------ | --------- | --------------------- | --------- |
+| The whole country | 101                | 639k      | 229                   | 1,094k    |
+| Frades            | 112                | 713k      | 179                   | 1,205k    |
+| Santiago          | 122                | 647k      | 156                   | 785k      |
+| Vigo              | 101                | 575k      | 141                   | 776k      |
+| Arteixo           | 79                 | 530k      | 89                    | 520k      |
+| The fiesta        | 106                | 631k      | 174                   | 1,133k    |
+
+**It was looked at twice from each place, before and after, one picture over the other.** If somebody can tell them apart, the rule is wrong, and not their eyes. While `pnpm dev` is running, `filmSet.drawn()` in the console says who is on the screen and with how many triangles.
 
 ## Light that costs nothing
 
@@ -118,6 +181,12 @@ The same goes for the shore: a small picture says how far each spot of the sea i
 | AVIF for the ground                | 392 KB instead of 815 in WebP, with the same look                                    |
 | Brotli, when building              | Almost half of what is left. `apps/web/build/compress-world.ts`                      |
 
+## How it is measured
+
+`pnpm build && pnpm preview:phone`, and in another terminal `pnpm measure`: what it takes to open the map, what each place draws, how many times in a second, and what is left in memory after four visits. **It fails if each visit leaves something.** Orders to the card, triangles and kilobytes are the same on any computer. Milliseconds are not, so they are compared with the version before, one after the other and with nothing else running.
+
+What a phone does can only be said by a phone. The simulated ones are of the size of a phone and as quick as this computer: before a version that touches the map goes out, it is tried on a real one, with `pnpm preview:phone`.
+
 ## Checklist for any change to the world
 
 - [ ] `pnpm test` agrees with the new weights
@@ -125,7 +194,3 @@ The same goes for the shore: a small picture says how far each spot of the sea i
 - [ ] No new light, pass or effect over the whole screen
 - [ ] Measured at Retina resolution against the previous version, one after the other
 - [ ] By day and by night, on a computer and on a phone
-
-## What the sketch reached
-
-With people, traffic, weather and secrets, at 1080p on the same M5: 2 to 7 ms of graphics card per frame and 485 draw calls by day. It is the reference for when life arrives to the real map.

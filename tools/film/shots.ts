@@ -17,6 +17,7 @@ import {
   secondOf,
 } from '../../apps/web/src/world/domain/life/ride.ts';
 import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedboat.ts';
+import { onTheRoad } from '../../apps/web/src/world/domain/life/two-magpies.ts';
 import { arcIn } from '../../apps/web/src/world/domain/life/welder.ts';
 import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
 import { type Asking, askJen } from './jen.ts';
@@ -46,6 +47,12 @@ const key = (at: number, eye: Place, look: Place, fov?: number, roll?: number): 
   ...(fov === undefined ? {} : { fov }),
   ...(roll === undefined ? {} : { roll }),
 });
+
+/** The ones of `traffic.ts`, by their number. */
+const cars = Array.from({ length: 43 }, (_, index) => `cars:${String(index)}`);
+
+/** Next to the two of them, who on the road are as small as the cars. */
+const sized = ([x, y, z]: Place): Place => [x * onTheRoad, y * onTheRoad, z * onTheRoad];
 
 /** From a view of the site to the same one with our camera. */
 function from(view: CameraView, at: number, fov = 30): Key {
@@ -203,10 +210,10 @@ function acrossTheMoon(seconds: number, lens = 1): Key[] {
 }
 
 /** With who goes up in the light, and looks back. */
-const goingHome = (seconds: number): Key[] =>
+const goingHome = (seconds: number, pace = 1): Key[] =>
   [0, 0.5, 1].map((part) => {
     const now = part * seconds;
-    const { x, y, z } = guestPlace(farewell + goodbye.rises + 0.65 + now);
+    const { x, y, z } = guestPlace(farewell + goodbye.rises + 0.65 + now * pace);
     const away = 1.9 + part * 0.5;
     return key(
       now,
@@ -487,7 +494,8 @@ const country: readonly Shot[] = [
       );
       const [car] = await film.whereAll([who]);
       if (!car) throw new Error('The car has gone');
-      // From where the car was, up between the cables. Next to it, they would go by too fast to be looked at
+      // From where the car was, up between the cables and past the first tower: any of them near the lens would go by too
+      // fast to be looked at, and a dark stripe that crosses the sky again and again is a flash
       const beside = (ahead: number, up: number, aside: number): Place => [
         car.x + car.east.x * ahead + car.south.x * aside,
         car.y + up,
@@ -496,8 +504,8 @@ const country: readonly Shot[] = [
       return {
         shake: 0.4,
         keys: [
-          key(0, beside(-2.2, 0.4, 0.3), beside(12, 1.4, 0), 66, 0.05),
-          key(2, beside(0.4, 3.4, -0.6), beside(14, 1.2, 0), 60, -0.03),
+          key(0, beside(-0.4, 1.8, -0.55), beside(12, 1.5, -0.2), 48, 0.05),
+          key(2, beside(1.3, 2.2, -0.6), beside(14, 1.2, -0.2), 44, -0.03),
         ],
       };
     },
@@ -528,8 +536,8 @@ const country: readonly Shot[] = [
         on: { who: 'moto', ahead: 'east', soft: 0.02 },
         shake: 0.6,
         keys: [
-          key(0, [3.2, 0.7, -0.7], [0, 1.02, 0], 40, 0.04),
-          key(2, [2.7, 0.85, -1.7], [0, 1.05, 0], 38, -0.02),
+          key(0, sized([3.2, 0.7, -0.7]), sized([0, 1.02, 0]), 40, 0.04),
+          key(2, sized([2.7, 0.85, -1.7]), sized([0, 1.05, 0]), 38, -0.02),
         ],
       };
     },
@@ -962,10 +970,10 @@ const words: readonly Shot[] = [
     act: jen.act,
     // Closer and closer, until there is only what she says about him
     page: [
-      { at: 0, x: 0.3, y: 0.72, wide: 0.6 },
-      { at: 1.2, x: 0.3, y: 0.74, wide: 0.56 },
-      { at: 2.8, x: 0.255, y: 0.74, wide: 0.46 },
-      { at: 6, x: 0.25, y: 0.745, wide: 0.42 },
+      { at: 0, x: 0.3, y: 0.68, wide: 0.64 },
+      { at: 1.1, x: 0.3, y: 0.66, wide: 0.62 },
+      { at: 2.4, x: 0.255, y: 0.51, wide: 0.47 },
+      { at: 6, x: 0.25, y: 0.5, wide: 0.42 },
     ],
     tall: {
       // As wide as a phone, and as tall as the film
@@ -1130,7 +1138,8 @@ const dark: readonly Shot[] = [
     opening: night,
     prepare: riding(farewell + goodbye.rises + 0.65, 'guest'),
     rig: { shake: 0.2, keys: goingHome(2) },
-    tall: {},
+    // Slower in a tall frame: at the end the ship would fill half of it, with its windows on and off
+    tall: { pace: () => 0.58, rig: { shake: 0.2, keys: goingHome(2, 0.58) } },
   },
 ];
 

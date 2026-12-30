@@ -14,6 +14,7 @@ import bpy
 import numpy as np
 
 sys.path.append(str(Path(__file__).parents[1]))
+from lib.feathers import magpie
 from lib.homestead import RUBBER, tractor
 from lib.living import blend
 from lib.piece import (
@@ -25,8 +26,10 @@ from lib.piece import (
     points_of,
     rock_material,
     together,
+    tube,
 )
 from lib.solid import Noise, Points, capsule, ellipsoid, join, to_mesh
+from lib.swimmers import arc
 from lib.wardrobe import rain_hood
 from lib.works import Works, ink
 
@@ -130,27 +133,31 @@ BROWN, BELLY = (0.3, 0.155, 0.08), (0.5, 0.27, 0.15)
 
 
 def _being(points: Points) -> np.ndarray:
-    """A wide and flat head on a neck like a stalk, and a belly like a pear."""
-    solid = ellipsoid(points, (-0.005, 0, 0.1), (0.074, 0.08, 0.1))
-    solid = join(solid, capsule(points, (0, 0, 0.17), (0.012, 0, 0.29), 0.024, 0.021), 0.03)
-    solid = join(solid, ellipsoid(points, (0.0, 0, 0.345), (0.082, 0.098, 0.047)), 0.02)
-    solid = join(solid, ellipsoid(points, (0.052, 0, 0.318), (0.044, 0.05, 0.03)), 0.022)
-    for side in (-1, 1):
-        solid = join(
-            solid, ellipsoid(points, (0.045, side * 0.045, 0.37), (0.035, 0.034, 0.024)), 0.012
-        )
-        foot = ellipsoid(points, (0.03, side * 0.045, 0.012), (0.06, 0.034, 0.016))
-        solid = join(solid, foot, 0.012)
-    # Wrinkles of who has slept badly for years
-    return solid - 0.0022 * np.sin(points[2] * 190 + points[0] * 40)
+    """A pear with a long neck, and over it a head that is wider than high."""
+    both = (points[0], np.abs(points[1]), points[2])
+    solid = ellipsoid(points, (0, 0, 0.092), (0.062, 0.071, 0.076))
+    solid = join(solid, ellipsoid(points, (-0.004, 0, 0.142), (0.046, 0.058, 0.05)), 0.03)
+    solid = join(solid, capsule(points, (0.002, 0, 0.16), (0.022, 0, 0.262), 0.0275, 0.0215), 0.018)
+    skull = ellipsoid(points, (0.016, 0, 0.322), (0.069, 0.098, 0.05))
+    skull = join(skull, ellipsoid(points, (-0.03, 0, 0.338), (0.05, 0.072, 0.046)), 0.03)
+    # Under its eyes there is almost nothing: a small mouth, and two holes to smell
+    skull = join(skull, ellipsoid(points, (0.066, 0, 0.292), (0.029, 0.043, 0.021)), 0.02)
+    solid = join(solid, skull, 0.014)
+    # Lids as heavy as the ones of a turtle, over and under
+    solid = join(solid, ellipsoid(both, (0.062, 0.047, 0.331), (0.0305, 0.034, 0.029)), 0.01)
+    folds = np.sin(points[2] * 230) * 0.0016 * np.clip((0.27 - points[2]) / 0.02, 0, 1)
+    folds = folds * np.clip((points[2] - 0.17) / 0.02, 0, 1)
+    feet = ellipsoid(both, (0.022, 0.034, 0.012), (0.05, 0.03, 0.014))
+    return np.maximum(join(solid + folds, feet, 0.012), -points[2])
 
 
 def _long_arm(points: Points) -> np.ndarray:
-    """From its shoulder forward, with the finger that everybody knows."""
-    solid = capsule(points, (0, 0, 0), (0.075, 0.012, -0.03), 0.017, 0.013)
+    """Down to its feet, with three fingers. The longest one says where home is."""
+    solid = capsule(points, (0, 0, 0), (0.07, 0, -0.022), 0.0145, 0.0115)
     solid = join(
-        solid, capsule(points, (0.075, 0.012, -0.03), (0.15, 0, 0.02), 0.013, 0.012), 0.008
+        solid, capsule(points, (0.07, 0, -0.022), (0.138, 0, 0.012), 0.0115, 0.0105), 0.006
     )
+    solid = join(solid, ellipsoid(points, (0.147, 0, 0.018), (0.015, 0.014, 0.0095)), 0.006)
     for aside in (-0.012, 0.004):
         finger = capsule(points, (0.15, aside, 0.02), (0.178, aside * 1.6, 0.022), 0.0065, 0.006)
         solid = join(solid, finger, 0.004)
@@ -159,21 +166,35 @@ def _long_arm(points: Points) -> np.ndarray:
 
 
 def guest() -> list[bpy.types.Object]:
-    whole = to_mesh("being", _being, (-0.12, -0.13, -0.02), (0.13, 0.13, 0.42), 0.006, 720)
-    x, _, z = points_of(whole)
-    pale = np.clip((x - 0.02) / 0.05, 0, 1) * np.clip((0.19 - z) / 0.05, 0, 1)
-    parts = [finish(whole, blend(BROWN, BELLY, pale))]
+    """Somebody who has come from very far, and does not know what a basket is."""
+    whole = to_mesh("being", _being, (-0.12, -0.14, -0.02), (0.13, 0.14, 0.42), 0.0056, 640)
+    points = points_of(whole)
+    x, _, z = points
+    pale = np.clip((x - 0.018) / 0.04, 0, 1) * np.clip((0.2 - z) / 0.05, 0, 1)
+    spots = np.clip((Noise(31)(points, 0.05, 2) - 0.08) / 0.12, 0, 1) * np.clip(
+        (0.02 - x) / 0.04, 0, 1
+    )
+    colours = blend(blend(BROWN, BELLY, pale), ink("#4e3626"), spots * 0.6)
+    parts = [finish(whole, colours)]
     for side in (-1, 1):
         parts += [
-            bead((0.07, side * 0.045, 0.364), (0.011, 0.025, 0.02), ink("#e8e2cf"), 10),
-            bead((0.077, side * 0.044, 0.364), (0.007, 0.0165, 0.0165), ink("#3f8fd0"), 10),
-            bead((0.0825, side * 0.043, 0.364), (0.004, 0.009, 0.01), ink("#10131a"), 8),
-            bead((0.0855, side * 0.043 + 0.004, 0.369), (0.0016, 0.003, 0.003), PAINT, 5),
+            bead((0.0745, side * 0.0505, 0.3305), (0.0215, 0.0245, 0.021), ink("#efe9d6"), 8),
+            bead((0.0855, side * 0.0515, 0.3305), (0.0125, 0.0155, 0.0155), ink("#3f78a8"), 7),
+            bead((0.0925, side * 0.0515, 0.3305), (0.0072, 0.0092, 0.0095), ink("#0d1016"), 6),
+            bead((0.0975, side * 0.0515 + 0.0045, 0.336), (0.0024, 0.0031, 0.0031), PAINT, 4),
+            bead((0.0945, side * 0.007, 0.3005), (0.0022, 0.0026, 0.0018), ink("#3a2418"), 3),
         ]
-    for side in (-1, 1):
-        parts.append(
-            bead((0.094, side * 0.009, 0.322), (0.003, 0.004, 0.003), (0.05, 0.02, 0.01), 5)
-        )
+    smile = arc(
+        [
+            (0.078, -0.03, 0.2875),
+            (0.0925, -0.014, 0.2825),
+            (0.0955, 0, 0.2815),
+            (0.0925, 0.014, 0.2825),
+            (0.078, 0.03, 0.2885),
+        ],
+        8,
+    )
+    parts.append(tube(smile, 0.0019, ink("#3a2016"), 4))
     arms = []
     for side, name in ((-1, "right"), (1, "left")):
         arm = finish(
@@ -208,48 +229,6 @@ def cloth(name: str, is_open: bool) -> bpy.types.Object:
     step, triangles = (0.0065, 620) if is_open else (0.008, 340)
     whole = to_mesh(name, sheet, (-0.2, -0.2, 0.16), (0.2, 0.2, 0.46), step, triangles)
     return finish(whole, LINEN)
-
-
-# A magpie that flies: the one who shows the way ---------------------------------------------
-
-BLACK, WHITE, SHEEN = (0.018, 0.02, 0.028), (0.86, 0.86, 0.83), (0.03, 0.11, 0.2)
-
-
-def magpie() -> list[bpy.types.Object]:
-    """Of the size of the map, looking to +X, with each wing round its shoulder."""
-
-    def body(points: Points) -> np.ndarray:
-        solid = ellipsoid(points, (0, 0, 0), (0.15, 0.062, 0.06))
-        solid = join(solid, ellipsoid(points, (0.15, 0, 0.035), (0.055, 0.045, 0.045)), 0.05)
-        beak = capsule(points, (0.19, 0, 0.035), (0.245, 0, 0.022), 0.015, 0.004)
-        solid = join(solid, beak, 0.008)
-        tail = ellipsoid(points, (-0.3, 0, 0.012), (0.22, 0.036, 0.009))
-        return join(solid, tail, 0.03)
-
-    bird = to_mesh("bird", body, (-0.55, -0.1, -0.1), (0.27, 0.1, 0.11), 0.007, 400)
-    x, y, z = points_of(bird)
-    colours = blend(BLACK, WHITE, np.clip((0.0 - z) / 0.012, 0, 1) * (np.abs(x + 0.02) < 0.1))
-    colours = blend(colours, SHEEN, np.clip((-0.2 - x) / 0.1, 0, 1))
-    eyes = [bead((0.172, side * 0.038, 0.048), (0.007, 0.004, 0.007), WHITE, 6) for side in (-1, 1)]
-
-    def wing(points: Points) -> np.ndarray:
-        """To +Y. It is wide at the shoulder and its fingers are open at the tip."""
-        solid = ellipsoid(points, (-0.03, 0.12, 0), (0.1, 0.17, 0.011))
-        for finger in range(5):
-            a = math.radians(-8 + finger * 15)
-            tip = (-0.02 - math.sin(a) * 0.22, 0.2 + math.cos(a) * 0.19, 0)
-            feather = capsule(points, (-0.03, 0.17, 0), tip, 0.028, 0.013)
-            solid = join(solid, np.maximum(feather, np.abs(points[2]) - 0.007), 0.01)
-        return solid
-
-    left = to_mesh("wing", wing, (-0.35, -0.08, -0.03), (0.12, 0.45, 0.03), 0.007, 300)
-    x, y, _ = points_of(left)
-    inks = blend(BLACK, SHEEN, np.clip((y - 0.05) / 0.1, 0, 1) * np.clip((-0.02 - x) / 0.04, 0, 1))
-    inks = blend(inks, WHITE, np.clip((y - 0.19) / 0.02, 0, 1) * np.clip((0.33 - y) / 0.02, 0, 1))
-    return [
-        together("move_magpie", (0, 0, 0), [finish(bird, colours), *eyes]),
-        together("move_magpie-wing", (0, 0, 0), [finish(left, inks)]),
-    ]
 
 
 def as_rock(thing: bpy.types.Object, moss: float) -> bpy.types.Object:

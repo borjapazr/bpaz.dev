@@ -6,7 +6,7 @@ export const wantedStills = [
   ['village', 0.1, 'village'],
   ['cows', 0.5, 'cows'],
   ['speedboat', 1.75, 'speedboat'],
-  ['forge', 1.1, 'forge'],
+  ['forge', 0.8, 'forge'],
   ['duel', 0.64, 'duel'],
   ['letters', 0.95, 'letters'],
   ['whale', 1.35, 'whale'],

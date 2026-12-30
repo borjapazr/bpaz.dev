@@ -23,6 +23,7 @@ import {
   tractorTakes,
 } from '../../domain/life/tractor.ts';
 import { extendMaterial } from '../extend-material.ts';
+import { roams } from '../lookout.ts';
 import { streetLight } from '../street-light.ts';
 import { roundToy, type Toy } from '../toys.ts';
 import { type Moving, shapeOf } from './moving.ts';
@@ -89,8 +90,7 @@ function createFire(count: number) {
     }),
     count,
   );
-  mesh.frustumCulled = false;
-  return { mesh, heights, uniforms };
+  return { mesh: roams(mesh), heights, uniforms };
 }
 
 /** The light that grows round it on its way to eighty-eight. One, soft, and it never blinks. */
@@ -127,7 +127,7 @@ export function createTractor(
   file: Group,
   { isStill, isRoadFree, onTouch, getReady }: Options,
 ): Tractor {
-  const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, flatShading: true });
   extendMaterial(skin, [streetLight]);
   const body = new Mesh(shapeOf(file, 'move_tractor'), skin);
   body.scale.setScalar(size);

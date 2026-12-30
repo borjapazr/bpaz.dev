@@ -23,6 +23,7 @@ import { useOldCode } from './use-old-code.ts';
 import { useLookingAt, useSecrets } from './use-secrets.ts';
 import { useStagedSky } from './use-staged-sky.ts';
 import { useWays } from './use-ways.ts';
+import { useWholeScreen } from './use-whole-screen.ts';
 import { VisitBar } from './VisitBar.tsx';
 import { WorldCard } from './WorldCard.tsx';
 
@@ -84,7 +85,9 @@ export function WorldPage({
   const place = sight?.kind === 'place' ? sight.id : undefined;
   const secret = sight?.kind === 'secret' ? sight.id : null;
   const festival = sight?.kind === 'festival' ? sight.id : undefined;
-  const [isFolded, setIsFolded] = useState(false);
+  useWholeScreen();
+  /** What they have done with the card. Until then it is as it suits the screen. */
+  const [folded, setIsFolded] = useState<boolean | null>(null);
   const isHydrated = useHydrated();
   const isInvited = useInvitation() && !sight && !isVisitOver;
   /** From another page of the site. Who opens the address of a place has come to read it. */
@@ -95,6 +98,10 @@ export function WorldPage({
   }, []);
   const { open, paused, resume } = useWays(place, visit, unfold);
   const { found, tell } = useSecrets();
+  /** Who comes for a place reads while the map arrives. The card of the whole country has nothing to say until then. */
+  const hasSomethingToRead = sight !== null || visit !== null || isVisitOver;
+  /** Who has begun with the card of a place finds the next one open too. */
+  const [comesForTheMap] = useState(!hasSomethingToRead);
   const map = useMap(sight, articles, {
     onPlace: open,
     onArticle: (slug) => {
@@ -107,6 +114,10 @@ export function WorldPage({
     },
   });
   const { refs, world, state, isHere, sky, isAway, isBuilding, wasBuilt, builds, skip } = map;
+  // On a phone it takes half of the screen. Who has already been here comes to see the map, and it is one touch away.
+  // Without a map, it is all there is
+  const isJustTheMap = comesForTheMap && !hasSomethingToRead && !isInvited && state !== 'failed';
+  const isFolded = folded ?? (isHydrated && isJustTheMap && onPhone());
 
   const openOldCode = useCallback(() => {
     world.current?.celebrate();
@@ -118,8 +129,6 @@ export function WorldPage({
     if (sight) open(undefined);
   }, [open, sight, world]);
 
-  /** Who comes for a place reads while the map arrives. The card of the whole country has nothing to say until then. */
-  const hasSomethingToRead = sight !== null || visit !== null || isVisitOver;
   const isShort = isInvited || isVisitOver || visit !== null || secret !== null;
   useLookingAt(isHere ? secret : null);
   const chooseSky = useStagedSky(world, {

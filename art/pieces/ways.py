@@ -23,7 +23,6 @@ OLD_GRANITE = ink("#99958a")
 SLAB = ink("#c9c3b4")
 DARK_SLAB = ink("#8f8c84")
 KERB = ink("#d2ccbd")
-ASPHALT = ink("#57585b")
 TURF = ink("#6f9a48")
 LEAF = ink("#3f6b36")
 WOOD = ink("#9a7a55")
@@ -126,10 +125,15 @@ def quay() -> None:
                 math.atan2(-(z2 - z1), x2 - x1),
                 ends="last",
             )
-    # From the roundabout, down a ramp of slabs with a kerb at each side
-    works.paving((-41.2, 4.5), (2.4, 1.5), (1.79, 1.34), SLAB)
+    # From the roundabout: a landing over the end of its pavement, and a ramp down to the quay
+    works.paving((-41.2, 4.5), (2.4, 0.8), 1.79, SLAB)
+    works.paving((-41.2, 5.3), (2.4, 1.4), (1.79, 1.34), SLAB)
     for x in (-41.26, -38.74):
-        works.beam((x, 1.8, 4.5), (x, 1.36, 6), 0.13, 0.16, KERB)
+        works.beam((x, 1.8, 4.5), (x, 1.8, 5.3), 0.13, 0.16, KERB)
+        works.beam((x, 1.8, 5.3), (x, 1.36, 6.7), 0.13, 0.16, KERB)
+        # What holds it: without this, one saw the air under the slabs
+        side = [(x, 1.25, 4.5), (x, 1.25, 6.7), (x, 1.34, 6.7), (x, 1.78, 5.3), (x, 1.78, 4.5)]
+        works.face(side if x > -40 else side[::-1], OLD_GRANITE)
     for step in range(6):
         height = top - 0.23 * (step + 1)
         works.box(
@@ -194,7 +198,7 @@ def jetty() -> None:
 
 
 def fishing_tackle(top: float) -> None:
-    for x, z, level in ((-41.7, 5.65, 0), (-41.2, 5.6, 0), (-41.45, 5.63, 1)):
+    for x, z, level in ((-41.86, 5.2, 0), (-41.86, 5.71, 0), (-41.86, 5.46, 1)):
         y = top + level * 0.25
         works.post((x, y, z), 0.22, 0.23, TEAL, sides=10)
         works.ring((x, y + 0.2, z), 0.2, 0.25, ORANGE, tall=0.04, each=0.16)
@@ -356,9 +360,11 @@ def castle_gate(spot, far: float, floor: float, turn: float) -> None:
 
 
 def spa_square() -> None:
-    """The avenue of the spa ends in a small square that goes round its spring."""
+    """The avenue of the spa ends in a small square that goes round its spring.
+
+    Its asphalt is of the roads, as in every other place: `tools/world/src/amend/turning-circle.ts`.
+    """
     middle, x, z = (-26.7, 3.58, -0.7), -26.7, -0.7
-    works.ring((x, 3.58, z), 0.85, 1.96, ASPHALT, tall=0.065, each=0.4)
     works.ring((x, 3.62, z), 0.76, 0.88, KERB, tall=0.13, uneven=0.08, gap=0.006)
     for low, high, wide, narrow in ((0.12, 0.2, 0.77, 0.6), (0.2, 0.24, 0.6, 0.3)):
         steps = 18
@@ -386,9 +392,8 @@ def spa_square() -> None:
         angle = index / 9 * math.tau + 0.2
         place = (x + math.cos(angle) * 0.6, 3.84, z - math.sin(angle) * 0.6)
         works.ball(place, (0.13, 0.12, 0.13), flowers[index % 3] if index % 2 else LEAF, 4)
-    # The road comes in from the north, and there the pavement opens
-    opening, wide = 1.77, 0.62
-    from_, to = opening + wide, opening - wide + math.tau
+    # The road comes in from the north, and there the pavement goes down to it
+    from_, to = 2.42, 0.84 + math.tau
     works.ring(middle, 1.96, 2.05, KERB, tall=0.17, start=from_, end=to, uneven=0.08, gap=0.006)
     works.ring(
         middle, 2.05, 2.62, SLAB, tall=0.16, start=from_, end=to, each=0.42, uneven=0.12, gap=0.008
@@ -401,7 +406,7 @@ def spa_square() -> None:
         OLD_GRANITE,
         tall=0.62,
         start=-1.25,
-        end=1.15,
+        end=0.95,
         each=0.4,
         uneven=0.2,
         gap=0.01,
@@ -413,7 +418,7 @@ def spa_square() -> None:
         SLAB,
         tall=0.08,
         start=-1.25,
-        end=1.15,
+        end=0.95,
         each=0.6,
         uneven=0.1,
         gap=0.006,
@@ -423,7 +428,7 @@ def spa_square() -> None:
     for angle in (-2.1, 3.3):
         lamp(x + math.cos(angle) * 2.3, 3.74, z - math.sin(angle) * 2.3)
     # Both ends of the wall
-    for angle in (-1.27, 1.17):
+    for angle in (-1.27, 0.97):
         far = (x + math.cos(angle) * 2.76, z - math.sin(angle) * 2.76)
         stone.box((far[0], 3.86, far[1]), (0.36, 0.86, 0.36), GRANITE, angle)
         stone.box((far[0], 4.32, far[1]), (0.44, 0.07, 0.44), SLAB, angle)
@@ -432,9 +437,8 @@ def spa_square() -> None:
 
 
 def turn_by_the_tower() -> None:
-    """The street ends in a circle with its kerb, and in its middle a stone with an arrow."""
+    """In the middle of the circle where the street ends, a kerb and a stone with an arrow."""
     x, y, z = 47.2, 5.92, -84.96
-    works.ring((x, y - 0.052, z), 0.3, 1.31, ASPHALT, tall=0.065, each=0.4)
     works.ring((x, y, z), 0.24, 0.34, KERB, tall=0.11, uneven=0.08, gap=0.006)
     works.post((x, y, z), 0.1, 0.25, ink("#6f8f3f"), sides=14)
     works.post((x, y + 0.08, z), 0.3, 0.09, SLAB, 0.05, 7)

@@ -10,6 +10,7 @@ import {
 } from 'three';
 
 import { dropAt, drops, puddle, splashAge } from '../../domain/life/puddles.ts';
+import { roams } from '../lookout.ts';
 
 /** Some water on the paving, and what comes out of it when somebody falls with both feet. */
 export function createPuddle() {
@@ -33,7 +34,7 @@ export function createPuddle() {
     new MeshBasicMaterial({ color: '#e6f2f8', transparent: true, opacity: 0.8 }),
     drops,
   );
-  splash.frustumCulled = false;
+  roams(splash);
   const whole = new Group();
   whole.name = 'puddle';
   whole.position.set(puddle.x, puddle.y + 0.012, puddle.z);

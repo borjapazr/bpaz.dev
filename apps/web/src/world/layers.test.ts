@@ -18,8 +18,9 @@ function kilobytes(file: string): number {
   return (piece.length + (existsSync(picture) ? statSync(picture).size : 0)) / 1024;
 }
 
+/** What travels before the map can be seen: from afar, the pieces that have that version. */
 const total = (from: number, to?: number) =>
-  layers.slice(from, to).reduce((sum, { weight }) => sum + weight, 0);
+  layers.slice(from, to).reduce((sum, { weight, far }) => sum + (far ?? weight), 0);
 
 /** What moves on its own, which comes when the map is complete. */
 const moving = ['boats', 'buoys', 'crowd', 'herd', 'neighbours', 'offshore', 'plane', 'vehicles'];
@@ -53,6 +54,18 @@ describe('the layers of the world', () => {
     expect(known.toSorted()).toEqual(published.toSorted());
   });
 
+  it('have a version from afar, and only the ones that say so (PRF-11)', () => {
+    const published = readdirSync(path.join(folder, 'far')).filter((name) => name.endsWith('.glb'));
+    const known = layers.filter(({ far }) => far !== undefined).map(({ file }) => `${file}.glb`);
+    expect(known.toSorted()).toEqual(published.toSorted());
+    for (const { file, weight, far } of layers) {
+      if (far === undefined) continue;
+      expect(Math.abs(kilobytes(`far/${file}`) - far)).toBeLessThan(Math.max(4, far * 0.05));
+      // Or it would not be worth the journey
+      expect(far).toBeLessThan(weight * 0.5);
+    }
+  });
+
   it('are followed by something light that moves', () => {
     expect(moving.reduce((sum, file) => sum + kilobytes(file), 0)).toBeLessThan(230);
   });
@@ -76,8 +89,9 @@ describe('the layers of the world', () => {
   });
 
   it('let the visitor start with a light download, and stay within budget', () => {
-    expect(total(0, layersToStart)).toBeLessThan(1500);
-    // The pieces of the sketch. With the ones from Blender this has to come down to 5,000
-    expect(total(0)).toBeLessThan(6200);
+    expect(total(0, layersToStart)).toBeLessThan(800);
+    expect(total(0)).toBeLessThan(2500);
+    // And everything, for who goes to see all of it from near
+    expect(layers.reduce((sum, { weight }) => sum + weight, 0)).toBeLessThan(5750);
   });
 });

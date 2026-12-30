@@ -1,3 +1,4 @@
+import { createEarshot } from '../domain/earshot.ts';
 import {
   type Heard,
   type Listener,
@@ -8,6 +9,7 @@ import {
   type SoundId,
   soundIds,
   type SoundOfNow,
+  throughTheDoor,
 } from '../domain/soundscape.ts';
 import { createBirds, createCows, createCrickets, createGulls } from './animals.ts';
 import { moments } from './moments.ts';
@@ -73,6 +75,8 @@ const voices: Readonly<Record<SoundId, readonly [create: CreateVoice, loud: numb
   christmas: [createChristmas, 1.6],
 };
 const master = 0.7;
+/** A sound that is cut in the middle leaves a beep behind. In this time nobody hears that it goes, in seconds. */
+const goesAway = 0.02;
 /** What goes on and off at once needs a hand as fast as itself, in seconds. */
 const hands: Partial<Readonly<Record<SoundId, number>>> = { welding: 0.03 };
 const usualHand = 0.35;
@@ -80,6 +84,8 @@ const usualHand = 0.35;
 const nowAndThen = { salon: { moment: 'dryer', least: 14, most: 30 } } as const satisfies Partial<
   Record<SoundId, { moment: MomentId; least: number; most: number }>
 >;
+/** Places with a wall and a door: from afar only what goes through it is heard. */
+const closed: ReadonlySet<SoundId> = new Set(['club']);
 /** Below this nobody hears it: it is not worth working for. */
 const silence = 0.004;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
@@ -93,6 +99,7 @@ interface Speaking {
   loud: number;
   readonly gain: GainNode;
   readonly side: StereoPannerNode;
+  readonly door: BiquadFilterNode | null;
 }
 
 export interface Sound {
@@ -102,10 +109,14 @@ export interface Sound {
   once(moment: MomentId, heard: Heard, strength: number): void;
   /** Something is going to happen in a moment, and it only happens once. Done when it is ready to be heard. */
   prepare(what: MomentId | ScoreId): Promise<void>;
+  /** The files that may be needed later, or never: what only sounds when something happens. */
+  later(isWithMusic: boolean): Promise<readonly string[]>;
   /** The music of what is being watched. Null when there is nothing to accompany. */
   accompany(score: Score | null): void;
   /** Somebody has found something: a few notes, the first time and never again. */
   chime(): void;
+  /** Who leaves the page takes the sound with them, and finds it again when they come back. */
+  rest(isResting: boolean): void;
   /** Goes quiet little by little, and leaves nothing working. */
   stop(): void;
 }
@@ -124,12 +135,15 @@ export function createSound(context: AudioContext): Sound {
   map.connect(out);
   const noises = createNoises(context);
   const speaking = new Map<SoundId, Speaking>();
+  const earshot = createEarshot<SoundId>();
   let recordings: Recordings | null = null;
   let playing: { readonly id: ScoreId; stop(): void } | null = null;
+  let isAway = false;
   /** When she will turn it on. Whoever has just come hears the scissors first. */
   let turnsOn = Infinity;
+  const opening = openRecordings(context);
   void (async () => {
-    recordings = await openRecordings(context);
+    recordings = await opening;
   })();
 
   /** A voice is made the first time that somebody can hear it. */
@@ -138,14 +152,17 @@ export function createSound(context: AudioContext): Sound {
     if (known) return known;
     const gain = new GainNode(context, { gain: 0 });
     const side = new StereoPannerNode(context);
-    gain.connect(side).connect(map);
+    const door = closed.has(id)
+      ? new BiquadFilterNode(context, { type: 'lowpass', frequency: throughTheDoor(0), Q: 0.4 })
+      : null;
+    (door ? gain.connect(door) : gain).connect(side).connect(map);
     const [create, loud] = voices[id];
     const make = () => create({ context, noises, out: gain });
     const isRecorded = recordings?.has(id) ?? false;
     // Recordings come as loud as they have to be
     const one: Speaking = isRecorded
-      ? { voice: {}, loud: 1, gain, side }
-      : { voice: make(), loud, gain, side };
+      ? { voice: {}, loud: 1, gain, side, door }
+      : { voice: make(), loud, gain, side, door };
     speaking.set(id, one);
     if (isRecorded) {
       void (async () => {
@@ -157,17 +174,28 @@ export function createSound(context: AudioContext): Sound {
     return one;
   }
 
+  /** Nobody has heard it for a while. Its file is still in the browser, and opening it again takes a moment. */
+  function hush(id: SoundId): void {
+    const one = speaking.get(id);
+    if (!one?.voice.stop) return;
+    speaking.delete(id);
+    one.voice.stop();
+    for (const node of [one.gain, one.door, one.side]) node?.disconnect();
+    recordings?.forget(id);
+  }
+
   /** It arrives when it arrives, and then it goes on from where the scene is. */
   function play({ id, since }: Score) {
     const startedAt = context.currentTime - since;
     const gain = new GainNode(context, { gain: 0 });
     gain.connect(out);
     let isOver = false;
+    let source: AudioBufferSourceNode | null = null;
     void (async () => {
       const buffer = await recordings?.score(id);
       const from = Math.max(0, context.currentTime - startedAt);
       if (!buffer || isOver || from > buffer.duration) return;
-      const source = new AudioBufferSourceNode(context, { buffer });
+      source = new AudioBufferSourceNode(context, { buffer });
       source.connect(gain);
       source.start(0, from);
       gain.gain.setTargetAtTime(1, context.currentTime, 0.08);
@@ -184,7 +212,9 @@ export function createSound(context: AudioContext): Sound {
         map.gain.cancelScheduledValues(context.currentTime);
         map.gain.setTargetAtTime(1, context.currentTime, givesWay);
         setTimeout(() => {
+          source?.stop();
           gain.disconnect();
+          recordings?.forget(id);
         }, givesWay * 6000);
       },
     };
@@ -195,8 +225,10 @@ export function createSound(context: AudioContext): Sound {
     const place = new StereoPannerNode(context, { pan: side });
     place.connect(out);
     const loud = Math.min(1, volume * strength * 1.4);
-    if (recordings?.play(moment, place, loud)) return;
-    moments[moment]({ context, noises, out: place }, loud);
+    void (async () => {
+      if (await recordings?.play(moment, place, loud)) return;
+      moments[moment]({ context, noises, out: place }, loud);
+    })();
   }
 
   /** A dryer that is always on is a noise. One that goes on and off is a hairdresser's. */
@@ -221,7 +253,9 @@ export function createSound(context: AudioContext): Sound {
       const { currentTime } = context;
       for (const id of soundIds) {
         const { volume, side } = heard[id];
-        if (volume < silence && !speaking.has(id)) continue;
+        const said = earshot.look(id, volume >= silence, currentTime);
+        if (said === 'can-go') hush(id);
+        if (said !== 'has-to-be-here') continue;
         const one = speak(id);
         one.gain.gain.setTargetAtTime(
           volume < silence ? 0 : volume * one.loud,
@@ -229,6 +263,7 @@ export function createSound(context: AudioContext): Sound {
           hands[id] ?? usualHand,
         );
         one.side.pan.setTargetAtTime(side, currentTime, 0.35);
+        one.door?.frequency.setTargetAtTime(throughTheDoor(volume), currentTime, usualHand);
         if (volume >= silence) one.voice.turn?.(currentTime, volume);
       }
       turnOnAndOff(heard.salon);
@@ -236,6 +271,9 @@ export function createSound(context: AudioContext): Sound {
     once,
     async prepare(what) {
       await recordings?.prepare(what);
+    },
+    async later(isWithMusic) {
+      return (await opening).later(isWithMusic);
     },
     accompany(score) {
       if (!recordings || score?.id === playing?.id) return;
@@ -245,6 +283,16 @@ export function createSound(context: AudioContext): Sound {
     chime() {
       // Whoever is watching a scene already has its music
       if (!playing) once('found', { volume: 1, side: 0 }, 0.7);
+    },
+    rest(isResting) {
+      if (isResting === isAway) return;
+      isAway = isResting;
+      const { currentTime } = context;
+      out.gain.cancelScheduledValues(currentTime);
+      if (isResting) {
+        out.gain.setValueAtTime(out.gain.value, currentTime);
+        out.gain.linearRampToValueAtTime(0, currentTime + goesAway);
+      } else out.gain.setTargetAtTime(master, currentTime, 0.3);
     },
     stop() {
       out.gain.setTargetAtTime(0, context.currentTime, 0.18);

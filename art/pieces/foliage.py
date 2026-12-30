@@ -3,6 +3,9 @@
 A crown is a dark heart covered with loose leaves. Every leaf looks outwards, so light falls on it
 as if it were a soft ball, while its outline is the one of a tree.
 
+Each plant comes twice. From afar a tree is ten dots on a screen, and there are thousands: the
+ones called `-far` are what is left of it then, a few faces with the light of the leaves on them.
+
 Usage: blender --background --python art/pieces/foliage.py
 """
 
@@ -85,6 +88,23 @@ class Plant:
             self.shape.faces.new([points[vertex.index] for vertex in face.verts])
         ball.free()
 
+    def ball(self, centre: Vector, size: Vector, faces: int = 20) -> None:
+        """A crown seen from afar, as wide as its leaves and with their light."""
+        ball = bmesh.new()
+        if faces == 8:
+            bmesh.ops.create_uvsphere(ball, u_segments=4, v_segments=2, radius=1)
+        else:
+            bmesh.ops.create_icosphere(ball, subdivisions=1, radius=1)
+        ball.verts.ensure_lookup_table()
+        points = []
+        for vertex in ball.verts:
+            place = centre + Vector(a * b for a, b in zip(vertex.co, size, strict=True))
+            light = 0.66 + 0.2 * vertex.co.z
+            points.append(self.point(place, vertex.co, (light, light, light * 0.93)))
+        for face in ball.faces:
+            self.shape.faces.new([points[vertex.index] for vertex in face.verts])
+        ball.free()
+
     def trunk(
         self, bottom: Vector, top: Vector, wide: float, narrow: float, sides: int = 5
     ) -> None:
@@ -149,6 +169,23 @@ def eucalyptus() -> bpy.types.Object:
     return plant.finish()
 
 
+def far_away() -> list[bpy.types.Object]:
+    """The same four, from where nobody can count their leaves."""
+    crown, bush, grove, eucalyptus = (
+        Plant(f"{name}-far") for name in ("crown", "bush", "grove", "eucalyptus")
+    )
+    crown.ball(Vector((0, 0, 0)), Vector((1.02, 1.02, 1.02)))
+    bush.ball(Vector((0, 0, 0)), Vector((1.12, 1.12, 1.1)), faces=8)
+    grove.ball(Vector((0.02, 0.02, 0.9)), Vector((0.64, 0.62, 0.6)))
+    grove.ball(Vector((0.45, -0.32, 0.62)), Vector((0.54, 0.52, 0.46)), faces=8)
+    grove.ball(Vector((-0.44, 0.3, 0.6)), Vector((0.56, 0.54, 0.46)), faces=8)
+    foot, top = Vector((0, 0, -0.05)), Vector((0.05, 0.02, 1.5))
+    eucalyptus.trunk(foot, top, wide=0.07, narrow=0.04, sides=3)
+    eucalyptus.ball(Vector((0.04, 0, 1.62)), Vector((0.29, 0.29, 0.68)))
+    eucalyptus.ball(Vector((0.3, -0.08, 1.2)), Vector((0.27, 0.27, 0.46)), faces=8)
+    return [crown.finish(), bush.finish(), grove.finish(), eucalyptus.finish()]
+
+
 random.seed(1997)
 new_scene()
-export("foliage", [crown(), bush(), grove(), eucalyptus()])
+export("foliage", [crown(), bush(), grove(), eucalyptus(), *far_away()])

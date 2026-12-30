@@ -8,7 +8,10 @@ import path from 'node:path';
  */
 export function versionOf(folder: string): string {
   const hash = createHash('sha256');
-  for (const name of readdirSync(folder).toSorted()) {
+  const files = readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((one) => one.isFile())
+    .map((one) => path.relative(folder, path.join(one.parentPath, one.name)));
+  for (const name of files.toSorted()) {
     hash.update(name).update(readFileSync(path.join(folder, name)));
   }
   return hash.digest('hex').slice(0, 8);

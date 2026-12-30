@@ -16,7 +16,7 @@ Esta é a historia de como se fixo, coas ferramentas, as contas e os fallos. :li
 
 ## Dúas webs nunha
 
-A decisión que o ordenou todo chegou no sexto bosquexo: aquí hai dúas webs. Unha é normal, ábrese ao momento e lese ata sen JavaScript. A outra é o mapa, e só se descarga se entras. Mentres les isto non chegou ao teu aparello nin un triángulo de Galicia, e hai unha proba automática que o vixía.
+A decisión que o ordenou todo chegou no sexto bosquexo: aquí hai dúas webs. Unha é normal, ábrese ao momento e lese ata sen JavaScript. A outra é o mapa, e non se pon en marcha ata que entras. Mentres les isto, se a túa rede vai sobrada, as súas primeiras pezas van chegando por detrás e sen facer ruído. Hai unha proba automática que vixía que non molesten.
 
 Dentro do mapa manda outra norma, aínda máis antiga: a terra conta quen son e o mar, o que escribo. Cada baliza que aboia a carón do faro é un artigo. Este tamén ten a súa.
 
@@ -41,9 +41,9 @@ Traballar así cambia de sitio o esforzo. Escribir código sae case de balde. O 
 Por iso o repositorio está cheo de cousas que non son código:
 
 - **Un [`AGENTS.md`](https://agents.md)** dunha páxina, coas ordes, onde vai cada cousa e o que non se fai nunca.
-- **Vinte e cinco decisións de arquitectura**, cos seus motivos e co que se descartou.
-- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Pasa das douscentas, e é do primeiro que le o axente ao chegar.
-- **Cambios pequenos.** Case cen, un detrás doutro, cada un coa súa explicación.
+- **Case trinta decisións de arquitectura**, cos seus motivos e co que se descartou.
+- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Pasa das trescentas, e é do primeiro que le o axente ao chegar.
+- **Cambios pequenos.** Máis de cen, un detrás doutro, cada un coa súa explicación.
 
 E como quen escribe é unha máquina, vixíana outras. Hai máis de mil probas. Hai regras de formato, de tipos e de fronteiras entre módulos. Hai un garda que busca datos privados antes de cada cambio, porque o repositorio é público. Ao final, un navegador de verdade percorre a web coma se fose unha visita: en sete navegadores e aparellos distintos, e tamén con mala cobertura.
 
@@ -101,6 +101,8 @@ Hai unha idea que sostén o resto: cada acción defínese :light[unha soa vez]. 
 
 A costa, os ríos, o relevo e as estradas saen de [OpenStreetMap](https://www.openstreetmap.org/about) e [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). As distancias fan trampa para que caiba todo. Os rumbos, non.
 
+O ceo tampouco é de mentira. A hora é a de Galicia e o tempo, o que vai en Santiago, hora a hora, segundo [Open-Meteo](https://open-meteo.com/). Se alí chove, aquí móllanse as vacas.
+
 Ninguén modelou nada co rato. Cada peza é un programa: o peirao, a cova, a catedral ou Copita, que é unha cadela. Escríbense en [Python](https://docs.python.org/es/3/) e [Blender](https://docs.blender.org/api/current/) constrúeas, así que [Git](https://git-scm.com/doc) ensina que cambiou nunha pedra igual que o ensina nunha función.
 
 Blender tamén fai unha conta longuísima: canto ceo ve cada recuncho do mapa. Ese dato viaxa gardado en cada punto, e o teu ordenador só ten que multiplicar. É o truco de case todo o demais: **facer antes, e unha soa vez, o que non depende de quen mira**. Nos bosquexos, un fotograma de noite pasou de 27 milisegundos a :circle[4,2] ao refacelo con esa idea.
@@ -135,7 +137,7 @@ Co mapa case rematado, tocaba ensinalo. Coma os videoxogos grandes: un silencio,
 
 Está rodado na propia web. Un programa fai de plató: para o reloxo da páxina, coloca unha cámara coa súa lente e o seu pulso, e saca os fotogramas dun en un. Cada un mestura doce instantes, para que o movemento se vexa coma no cine. O guión é un ficheiro de [TypeScript](https://www.typescriptlang.org/docs/) con trinta planos, e móntao **[Bloodshot](https://github.com/anomalyco/bloodshot)**, un estudio de vídeo que se manexa con código.
 
-A música compúxoa un modelo de [ElevenLabs](https://elevenlabs.io/docs) a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. Tocaba ben, pero nun minuto perdíase e entraba cando quería. Así que toca vinte e dous segundos, estrofa e retrouso. Un programa tócalle por debaixo o baixo que lle faltaba, seguindo os seus acordes, e outro córtao todo por compases e colócao para que cada golpe caia no seu plano.
+A música compúxoa un modelo de [ElevenLabs](https://elevenlabs.io/docs) a partir dunha partitura escrita con palabras: aquí soa ao lonxe, aquí entran todos, aquí que respire. A primeira vez tocou vinte e dous segundos, e un programa repetíaos ata chegar ao minuto. Ía a tempo, e soaba a máquina. Así que a segunda vez escoitou eses vinte e dous segundos e tocou a peza enteira, parte por parte e con toda a banda. Agora o programa só a coloca, por compases enteiros, para que cada golpe caia no seu plano.
 
 Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura. Están pedidos un a un, coa súa duración e o seu volume. Cada escena agochada ten ademais a súa propia melodía, pedida por compases para que os seus golpes caian no que se ve: o hórreo pon unha pata en cada pulso.
 
@@ -152,6 +154,7 @@ Unha selección. O caderno enteiro está no repositorio.
 - **Unha proba non probaba nada.** Vixiaba as fronteiras entre módulos e saía sempre en verde, porque o que buscaba non existía. Desde entón, cada vixiante novo ten que morder unha vez antes de que alguén se fíe del.
 - **Un coche aparcou debaixo dunha vaca.** Os coches freaban diante do rabaño, pero só coñecían a do medio. Viuse no tráiler, e agora coñecen as tres.
 - **Co navegador máis novo, a web saía en branco.** Pediámoslle algo que os papeis dicían que tiña, e non o tiña. As probas usaban outra versión. Agora tamén pasan polo navegador que ten todo o mundo.
+- **Os paxaros non marchaban nunca.** Cada son do mapa, unha vez aberto, ocupa once megas, e ninguén os pechaba. Quen o paseaba enteiro acababa con catrocentos megas de gaivotas, campás e coches que xa non oía.
 
 <figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="Un polbo xigante vermello sae do mar diante do faro" width="1400" height="788" loading="lazy" decoding="async"><figcaption>Un dos segredos do mapa. Se o mar ferve diante do faro, non é a auga.</figcaption></figure>
 

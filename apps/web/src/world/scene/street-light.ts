@@ -1,10 +1,10 @@
 import { groundArea } from '@bpaz/map-data';
 import { DataTexture, LinearFilter, type Texture, Vector4 } from 'three';
 
+import { worldFile } from '../world-file.ts';
 import type { Extension } from './extend-material.ts';
 import type { Mood } from './moods.ts';
 import { loadPicture } from './picture.ts';
-import { worldFile } from './world-file.ts';
 
 const { west, east, north, south } = groundArea;
 /** Until the picture arrives, everything is as dark as before. */
@@ -33,6 +33,9 @@ export const streetLight: Extension = {
     vec4 standing = vec4(transformed, 1.0);
     #ifdef USE_INSTANCING
       standing = instanceMatrix * standing;
+    #endif
+    #ifdef USE_BATCHING
+      standing = batchingMatrix * standing;
     #endif
     lampPlace = (modelMatrix * standing).xyz;
   }`,

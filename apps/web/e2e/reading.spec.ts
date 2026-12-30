@@ -58,7 +58,7 @@ test('what happens with the data is one step from anywhere she can be asked (SEC
 }) => {
   await page.goto('/es/writing');
   const conversation = await openJen(page);
-  await conversation.getByRole('link', { name: 'Privacidad' }).click();
+  await conversation.getByRole('link', { name: /^No guardo nada/ }).click();
   await expect(page).toHaveURL(/\/es\/privacy$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacidad');
   expect(await context.cookies()).toEqual([]);

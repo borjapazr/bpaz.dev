@@ -3,6 +3,8 @@ import type { SpotId } from '@bpaz/contracts';
 import { secondsBetween } from '../shared/stage/clock.ts';
 import { stageCover } from '../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../shared/stage/stage-drawing.ts';
+import { whenIdle } from '../shared/stage/when-idle.ts';
+import { isCalm } from '../shared/ui/is-calm.ts';
 import { type Attention, followAttention } from './attention.ts';
 import { createCamera } from './camera.ts';
 import { createCountry } from './country.ts';
@@ -13,6 +15,7 @@ import {
   anchorAt,
   type Free,
   gapInSight,
+  gapsInSight,
   type Opening,
   type Placement,
   placeSheet,
@@ -39,7 +42,7 @@ interface Canvases {
 export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => void {
   const abort = new AbortController();
   const { signal } = abort;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = isCalm();
   const linePaper = lines.getContext('2d');
   if (!linePaper) return () => {};
   const lightPainter = createLightPainter(lightCanvas);
@@ -80,7 +83,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     stageDrawing.place(placement, lines.parentElement);
     country.bringInSight(placement, paper.width, page.margin);
     const moved = view !== drawn?.view || !isSameRoom(free, drawn.free);
-    if (moved) veil(lines, view, free.gap);
+    if (moved) veil(lines, view, free.gaps);
     country.draw(paper, placement, now, moved);
     drawn = { view, free };
     if (now - startedAt > lightComesIn || calm)
@@ -92,7 +95,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     elapsed: number,
     placement: Placement,
     attended: Attention | null,
-    { gap }: Free,
+    { gap, gaps }: Free,
     view: View,
   ): void => {
     if (!lightPainter) return;
@@ -127,6 +130,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
           paperEnds,
           listEnds: page.room?.getBoundingClientRect().top ?? 0,
           opening: gap,
+          countryStarts: placement.y,
           covered: coveredBy(page),
           margin: page.margin,
           proportion: page.proportion,
@@ -153,6 +157,7 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
       strength: pool.strength,
       seconds: now / 1000,
       from: paperEnds,
+      openings: page.gaps.length > 0 ? gaps : null,
     });
   };
 
@@ -239,6 +244,7 @@ function freeNow({ gaps, milestones, room }: Page, view: View): Free {
       ? { ...first, centre: anchorAt(milestones, scrollY + innerHeight / 2) - scrollY }
       : null,
     gap: gapInSight(gaps, scrollY, innerHeight),
+    gaps: gapsInSight(gaps, scrollY, innerHeight).slice(0, 2),
     room:
       box && box.width > 0 ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null,
   };
@@ -253,30 +259,23 @@ function coveredBy({ wide }: Page): number {
 function isSameRoom(one: Free, other: Free): boolean {
   return (
     one.opening?.centre === other.opening?.centre &&
-    one.gap?.centre === other.gap?.centre &&
+    one.gaps.length === other.gaps.length &&
+    one.gaps.every(({ centre }, index) => centre === other.gaps[index]?.centre) &&
     one.room?.x === other.room?.x &&
     one.room?.y === other.room?.y
   );
 }
 
 /** Paper comes back on the side where the text goes. The style sheet turns this into a mask. */
-function veil(canvas: HTMLCanvasElement, view: View, opening: Opening | null): void {
+function veil(canvas: HTMLCanvasElement, view: View, openings: readonly Opening[]): void {
   const { style } = canvas.parentElement ?? canvas;
   style.setProperty('--veil-start', view.veilStart.toFixed(3));
   style.setProperty('--veil-end', view.veilEnd.toFixed(3));
   style.setProperty('--alone', view.alone.toFixed(3));
-  style.setProperty('--window-centre', `${opening?.centre.toFixed(1) ?? 0}px`);
-  style.setProperty('--window-half', `${((opening?.height ?? 0) / 2).toFixed(1)}px`);
-}
-
-function whenIdle(): Promise<void> {
-  return new Promise((resolve) => {
-    if ('requestIdleCallback' in globalThis) {
-      requestIdleCallback(() => {
-        resolve();
-      });
-    } else {
-      setTimeout(resolve, 200);
-    }
-  });
+  // All the gaps that are on the screen are open, or one of them would go dark when the next one gets nearer
+  for (const [index, name] of ['window', 'other'].entries()) {
+    const { centre, height } = openings[index] ?? { centre: -200, height: 0 };
+    style.setProperty(`--${name}-centre`, `${centre.toFixed(1)}px`);
+    style.setProperty(`--${name}-half`, `${(height / 2).toFixed(1)}px`);
+  }
 }

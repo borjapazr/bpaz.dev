@@ -9,6 +9,8 @@ import {
   ShaderMaterial,
 } from 'three';
 
+import { roams } from '../lookout.ts';
+
 /** From the middle of a vehicle, that looks to +x: where its nose and its tail are, and its lamps. */
 export interface Body {
   readonly nose: number;
@@ -120,7 +122,7 @@ const material = new ShaderMaterial({
 /** The lights of all the vehicles of a kind. They are on from the evening, and with thick fog or rain. */
 export function createCarLights(body: Body, count: number) {
   const mesh = new InstancedMesh(shapeOfLights(body), material, count);
-  mesh.frustumCulled = false;
+  roams(mesh);
   return {
     mesh,
     /** They go where the vehicle goes. */

@@ -64,6 +64,8 @@ export function useConversation(onAction: (action: Action, said: string | null) 
   const [messages, setMessages] = useState<readonly Message[]>([]);
   const [mood, setMood] = useState<Mood>('calm');
   const [isAnswering, setAnswering] = useState(false);
+  /** Also what was said before beginning again: she does not offer it any more. */
+  const [asked, setAsked] = useState<readonly string[]>([]);
   const last = useRef(0);
   const [firstTalk] = useState(() => new AbortController());
   const leaving = useRef(firstTalk);
@@ -109,6 +111,7 @@ export function useConversation(onAction: (action: Action, said: string | null) 
     setMood('thinking');
     const history = turnsIn(messages);
     say({ from: 'visitor', text: question });
+    setAsked((before) => [...before, question]);
     const answerId = say({ from: 'jen', text: '', isUnfinished: true });
     const path = router.state.location.pathname;
     const { signal } = leaving.current;
@@ -163,5 +166,5 @@ export function useConversation(onAction: (action: Action, said: string | null) 
     setMessages([]);
   }
 
-  return { messages, mood, isAnswering, ask, act, startOver };
+  return { messages, asked, mood, isAnswering, ask, act, startOver };
 }

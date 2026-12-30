@@ -9,6 +9,8 @@ import {
 } from '@gltf-transform/core';
 import type { InstancedMesh } from '@gltf-transform/extensions';
 
+import { addFar, addRoughly, isFar } from './far.ts';
+
 const modelled = path.join(import.meta.dirname, '../../../art/pieces');
 
 const trianglesOf = (primitive: Primitive) =>
@@ -60,9 +62,12 @@ function plantFor(node: Node, primitive: Primitive, instances: InstancedMesh): s
   return near ? 'crown' : 'bush';
 }
 
-/** Moves and stretches the points of a model until it fills the same space as the old shape. */
-function fit(model: Accessor, old: Accessor): Float32Array<ArrayBuffer> {
-  const [from, to] = [model, old].map((points) => ({
+/**
+ * Moves and stretches the points of a model until it fills the same space as the old shape. The one that is seen
+ * from afar goes with the one that it stands for, `whole`: if it is a bit smaller, it stays a bit smaller.
+ */
+function fit(model: Accessor, old: Accessor, whole = model): Float32Array<ArrayBuffer> {
+  const [from, to] = [whole, old].map((points) => ({
     low: points.getMin([]),
     high: points.getMax([]),
   }));
@@ -83,18 +88,23 @@ const numbersOf = (accessor: Accessor | null) =>
     ).flat(),
   );
 
-function takeShapeOf(document: Document, primitive: Primitive, model: Primitive): void {
+function takeShapeOf(
+  document: Document,
+  primitive: Primitive,
+  model: Primitive,
+  old = primitive.getAttribute('POSITION'),
+  whole = model.getAttribute('POSITION'),
+): void {
   const buffer = document.getRoot().listBuffers()[0] ?? document.createBuffer();
   const position = model.getAttribute('POSITION');
-  const old = primitive.getAttribute('POSITION');
-  if (!position || !old) return;
+  if (!position || !old || !whole) return;
   const create = (
     type: 'VEC3' | 'SCALAR',
     values: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer>,
   ) => document.createAccessor().setType(type).setArray(values).setBuffer(buffer);
   primitive
     .setAttribute('TEXCOORD_0', null)
-    .setAttribute('POSITION', create('VEC3', fit(position, old)))
+    .setAttribute('POSITION', create('VEC3', fit(position, old, whole)))
     .setAttribute('NORMAL', create('VEC3', numbersOf(model.getAttribute('NORMAL'))))
     .setAttribute('COLOR_0', create('VEC3', numbersOf(model.getAttribute('COLOR_0'))))
     .setIndices(create('SCALAR', new Uint16Array(model.getIndices()?.getArray() ?? [])));
@@ -129,9 +139,14 @@ export async function plantFoliage(document: Document, io: NodeIO): Promise<void
   const plants = await modelsOf(io, 'foliage.glb');
   for (const { node, instances, primitive } of repeatedShapes(document)) {
     const name = plantFor(node, primitive, instances) ?? '';
-    const plant = plants.get(name);
+    const [plant, afar] = [plants.get(name), plants.get(`${name}-far`)];
     if (!plant) continue;
+    const old = primitive.getAttribute('POSITION');
     takeShapeOf(document, primitive, plant);
+    if (afar && old) {
+      const far = addFar(document, node, primitive);
+      takeShapeOf(document, far, afar, old, plant.getAttribute('POSITION'));
+    }
     // The website gives them their autumn. Eucalyptus and hedges are always green
     if (name === 'crown' || name === 'grove') node.setName('season_woods');
   }
@@ -167,7 +182,7 @@ export async function keepStoneApart(
 
 /**
  * The same with the stones. They get a material of their own, called `rock`, because the website
- * covers it with granite.
+ * covers it with granite. The ball that the sketch had is what is seen from afar.
  */
 export async function layBoulders(document: Document, io: NodeIO): Promise<void> {
   const boulders = [...(await modelsOf(io, 'boulders.glb')).values()];
@@ -176,6 +191,62 @@ export async function layBoulders(document: Document, io: NodeIO): Promise<void>
   for (const { node, instances, primitive } of repeatedShapes(document)) {
     if (ballOf(primitive, instances) !== 'stone' || node.getName() === 'lejanía') continue;
     const boulder = boulders[turn++ % boulders.length];
-    if (boulder) takeShapeOf(document, primitive.setMaterial(rock), boulder);
+    if (!boulder) continue;
+    const ball = primitive.setMaterial(rock).clone();
+    takeShapeOf(document, primitive, boulder);
+    if (trianglesOf(ball) < 40) addFar(document, node, primitive, ball);
   }
+}
+
+/** Two groups of copies are of the same thing when they have the same faces, in the same place, and look the same. */
+const kindOf = (node: Node, instances: InstancedMesh, primitive: Primitive) => {
+  const position = primitive.getAttribute('POSITION');
+  const box = [...(position?.getMin([]) ?? []), ...(position?.getMax([]) ?? [])];
+  const material = primitive.getMaterial();
+  return JSON.stringify([
+    node.getName().startsWith('season_') ? node.getName() : '',
+    trianglesOf(primitive),
+    position?.getCount(),
+    box.map((value) => Math.round(value * 1000)),
+    [material?.getName(), material?.getBaseColorFactor(), material?.getEmissiveFactor()],
+    instances.listSemantics(),
+    node.getWorldMatrix(),
+  ]);
+};
+
+/** From so many copies and so many faces on, it is worth having something lighter for when they are far. */
+const worthIt = { copies: 12, faces: 90, part: 0.22 } as const;
+
+/**
+ * The sketch planted its trees by zones, with the same tree again in each one. Together each species is one
+ * thing for the card, however many there are: from eighty orders to a dozen.
+ */
+export function gatherCopies(document: Document): number {
+  const first = new Map<string, InstancedMesh>();
+  let gone = 0;
+  for (const { node, instances, primitive } of repeatedShapes(document)) {
+    const kind = kindOf(node, instances, primitive);
+    const others = first.get(kind);
+    if (!others) {
+      first.set(kind, instances);
+      continue;
+    }
+    for (const semantic of instances.listSemantics()) {
+      const [all, own] = [others.getAttribute(semantic), instances.getAttribute(semantic)];
+      if (!all || !own) throw new Error(`Copies of the same thing without ${semantic}`);
+      const numbers = [all, own].flatMap((one) =>
+        Array.from({ length: one.getCount() }, (_, index) => one.getElement(index, [])).flat(),
+      );
+      all.setArray(new Float32Array(numbers));
+    }
+    node.dispose();
+    gone += 1;
+  }
+  for (const { node, instances, primitive } of repeatedShapes(document)) {
+    const copies = instances.listAttributes()[0]?.getCount() ?? 0;
+    const hasBoth = node.getMesh()?.listPrimitives().some(isFar);
+    if (hasBoth || copies < worthIt.copies || trianglesOf(primitive) < worthIt.faces) continue;
+    addRoughly(document, node, primitive, worthIt.part);
+  }
+  return gone;
 }

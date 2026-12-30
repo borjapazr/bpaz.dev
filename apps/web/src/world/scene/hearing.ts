@@ -1,3 +1,6 @@
+import { ear } from '../../shared/stage/ear.ts';
+import { onPhone } from '../../shared/ui/on-phone.ts';
+import { asAFavour } from '../ahead/as-a-favour.ts';
 import type { Point3 } from '../domain/camera.ts';
 import {
   hearOnce,
@@ -8,9 +11,14 @@ import {
   type SoundOfNow,
 } from '../domain/soundscape.ts';
 import type { Sound } from '../sound/create-sound.ts';
+import { createKeeper, type Keeper } from './keep-sounding.ts';
 
 /** How often the sound asks where the visitor is, in milliseconds. An ear does not need more. */
 const every = 100;
+/** And how many of those times it looks if it is still heard. */
+const looksEvery = 4;
+/** What the last sound needs to go, in milliseconds, before the ear is closed. */
+const fades = 45;
 
 export interface Hearing {
   /** Something has happened at a place, and how big it was: 1 is as big as it gets. */
@@ -39,47 +47,84 @@ export function startHearing(
     readonly now: SoundOfNow;
     readonly score: Score | null;
   },
+  isMapHere: () => boolean,
 ): Hearing {
   let context: AudioContext | null = null;
+  let keeper: Keeper | null = null;
   let sound: Sound | null = null;
   let stopped = false;
   let isComing = false;
+  let isRestComing = false;
   function wake() {
     if (!context) {
-      context = new AudioContext();
+      context = ear.open();
       context.addEventListener('statechange', begin);
+      keeper = createKeeper(context);
     }
-    void context.resume();
     begin();
   }
-  const stopWaiting = () => {
-    for (const press of presses) document.removeEventListener(press, wake, true);
-  };
   async function load(ready: AudioContext) {
-    const { createSound } = await import('../sound/create-sound.ts');
-    if (!stopped) sound = createSound(ready);
+    try {
+      const { createSound } = await import('../sound/create-sound.ts');
+      if (!stopped) sound = createSound(ready);
+    } catch (error) {
+      console.warn('The map goes on in silence', error);
+    }
   }
+  /**
+   * What only sounds when something happens travels behind everything else, so that the first time is not the one that
+   * is missed. The music of the scenes is eight megabytes: in a hand each piece comes when its scene begins.
+   */
+  const bringTheRest = (ready: Sound) =>
+    asAFavour(async ({ bringAhead }) => bringAhead(await ready.later(!onPhone()), () => stopped));
   function begin() {
     if (context?.state !== 'running') return;
     context.removeEventListener('statechange', begin);
-    stopWaiting();
     if (isComing) return;
     isComing = true;
     void load(context);
   }
-  for (const press of presses) document.addEventListener(press, wake, true);
+  /** A press may always be the one that a phone was waiting for to give the sound back. */
+  const press = () => {
+    wake();
+    if (context?.state !== 'running') keeper?.look(false);
+  };
+  for (const name of presses) document.addEventListener(name, press, true);
   if (isAwake()) wake();
+  let turns = 0;
   const timer = setInterval(() => {
+    turns += 1;
+    if (turns % looksEvery === 0 && !document.hidden) look();
     const { listener, now, score } = where();
     sound?.listen(listener, now);
     sound?.accompany(score);
+    if (!sound || isRestComing || !isMapHere()) return;
+    isRestComing = true;
+    void bringTheRest(sound);
   }, every);
-  const rest = () => {
-    void (document.hidden ? context?.suspend() : context?.resume());
-  };
-  // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser
+  /** It is not turned up until it is really heard: what comes back is what was left, and not a shout. */
+  function look() {
+    if (keeper?.look(false)) sound?.rest(false);
+  }
+  // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser. First it
+  // goes quiet: closed while it sounds, a phone goes on saying the last thing that it had in its mouth
   const leave = () => {
-    void context?.suspend();
+    if (!sound) return;
+    sound.rest(true);
+    // A page that goes away is not given any other turn, so it is this one that waits for the last sound to go
+    const gone = performance.now() + fades;
+    while (performance.now() < gone) continue;
+    keeper?.look(true);
+  };
+  const rest = () => {
+    if (!document.hidden) {
+      look();
+      return;
+    }
+    sound?.rest(true);
+    setTimeout(() => {
+      if (document.hidden) keeper?.look(true);
+    }, fades);
   };
   document.addEventListener('visibilitychange', rest);
   window.addEventListener('pagehide', leave);
@@ -97,10 +142,11 @@ export function startHearing(
     stop() {
       stopped = true;
       clearInterval(timer);
-      stopWaiting();
+      for (const name of presses) document.removeEventListener(name, press, true);
       document.removeEventListener('visibilitychange', rest);
       window.removeEventListener('pagehide', leave);
       window.removeEventListener('pageshow', rest);
+      ear.forget();
       if (sound) sound.stop();
       else void context?.close();
     },

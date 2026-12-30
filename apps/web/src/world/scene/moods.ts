@@ -219,9 +219,9 @@ export function paintMood(mood: Mood, moment: Moment): void {
       .lerp(inks.grey[name], dull * (1 - gold * 0.5))
       .lerp(inks.storm[name], storm * day * 0.92);
   }
-  // By night it can only be blacker
+  // By night it can only be blacker. Not as much as it would be: what nobody can see is not a storm, it is a black screen
   for (const name of ['skyHigh', 'skyLow', 'cloudLight', 'cloudShade', 'haze'] as const)
-    mood[name].multiplyScalar(1 - storm * (1 - day) * 0.45);
+    mood[name].multiplyScalar(1 - storm * (1 - day) * 0.3);
   // It comes up in the east and goes down in the west, always from the south: the side we look from
   const angle = course * Math.PI;
   if (day < 0.12) mood.sun.set(-60, 90, 50);
@@ -238,14 +238,19 @@ export function paintMood(mood: Mood, moment: Moment): void {
     (1 - smoothstep(0, 0.3, rain));
   // The sun and the moon change places when both are at their weakest, so nobody sees the change
   const handover = 1 - 0.75 * Math.exp(-(((day - 0.12) / 0.09) ** 2));
+  // The light of a clear night is already little, and the weather can only take a part of it
+  const takes = mix(0.4, 1, day);
   mood.sunPower =
     (mix(0.95, 3.3, day) + gold * 2.1) *
-    (1 - cloud * 0.3) *
-    (1 - rain * 0.35) *
-    (1 - mist * 0.45) *
-    (1 - storm * 0.5) *
+    (1 - cloud * 0.3 * takes) *
+    (1 - rain * 0.35 * takes) *
+    (1 - mist * 0.45 * takes) *
+    (1 - storm * 0.5 * takes) *
     handover;
-  mood.ambientPower = (mix(1.05, 1.85, day) + gold * 0.3) * (1 + cloud * 0.12) * (1 - storm * 0.24);
+  mood.ambientPower =
+    (mix(1.05, 1.85, day) + gold * 0.3) *
+    (1 + cloud * mix(0.3, 0.12, day)) *
+    (1 - storm * 0.24 * day);
   mood.nightLights = 1.6 * (1 - smoothstep(0.3, 0.95, day));
   mood.night = smoothstep(0.42, 0.05, day);
   mood.cloud = cloud;

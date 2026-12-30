@@ -475,9 +475,23 @@
 }
 
 .text :global([data-footnote-backref]) {
-  margin-inline-start: var(--s1);
-  font-family: system-ui, sans-serif;
+  display: inline-grid;
+  place-items: center;
+  /* A finger needs more than an arrow */
+  margin: -8px -8px -8px 0;
+  padding: 8px;
+  vertical-align: -0.14em;
   text-decoration: none;
+}
+
+.text :global([data-footnote-backref]) svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .text :global(.footnotes) h2 {
@@ -500,7 +514,10 @@
   top: var(--s5);
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   height: calc(100svh - var(--top-space) - var(--bar-room));
+  /* The magpie stands on the bar, and she would cover the last line of the list */
+  padding-block-end: 82px;
   /* It begins where the sheet does */
   margin-block-start: var(--top-space);
   pointer-events: none;
@@ -518,6 +535,18 @@
   }
 
   .beside {
+    display: none;
+  }
+}
+
+@media print {
+  .reading {
+    display: block;
+  }
+
+  .beside,
+  .ways,
+  .text figure:global(.code) button {
     display: none;
   }
 }

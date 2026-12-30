@@ -3,7 +3,9 @@
   overflow: visible;
 }
 
+/* Open, also for whoever asks for less movement: closed, she would have no eye */
 .lid {
+  transform: scaleY(0);
   transform-origin: 50% 50%;
   animation: blink 5.2s infinite;
   transform-box: fill-box;
@@ -50,6 +52,7 @@
 
 .head {
   transform-origin: 112px 56px;
+  transition: transform 0.2s;
   animation: look 7s infinite;
 }
 
@@ -68,32 +71,54 @@
   transform-box: fill-box;
 }
 
-/* Whoever carries her says that she flies: the wing beats, and the legs go back */
-.wing {
-  transform-origin: 112px 60px;
+/* Whoever carries her says that she flies: she lies on the air, opens her wings and puts her legs away */
+.body {
+  transform-origin: 96px 72px;
 }
 
 .legs {
   transform-origin: 94px 96px;
-  transition: transform 0.18s;
 }
 
-:global([data-flies]) .wing {
-  animation: beat 0.17s infinite alternate ease-in-out;
+.body,
+.legs {
+  transition: transform 0.2s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.open {
+  transform-origin: 108px 61px;
+  opacity: 0;
+}
+
+.wing,
+.open {
+  transition: opacity 0.07s;
+}
+
+:global([data-flies]) .body {
+  transform: rotate(21deg);
+}
+
+:global([data-flies]) .head {
+  animation: none;
+  transform: rotate(-19deg);
+}
+
+:global([data-flies]) .tail {
+  animation: none;
+  transform: rotate(4deg);
 }
 
 :global([data-flies]) .legs {
-  transform: rotate(58deg) scaleY(0.72);
+  transform: rotate(62deg) scaleY(0.66);
 }
 
-@keyframes beat {
-  from {
-    transform: rotate(74deg) scale(1.12);
-  }
+:global([data-flies]) .wing {
+  opacity: 0;
+}
 
-  to {
-    transform: rotate(-34deg) scale(1.05);
-  }
+:global([data-flies]) .open {
+  opacity: 1;
 }
 
 @keyframes blink {

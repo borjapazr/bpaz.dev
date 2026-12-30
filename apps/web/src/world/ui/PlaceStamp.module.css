@@ -1,15 +1,16 @@
 .box {
   float: right;
+  /* The stamp falls exactly over its outline */
+  display: grid;
+  grid-template-areas: 'stamp';
   width: 112px;
   aspect-ratio: 1;
   margin: 2px -4px 6px 12px;
-  border-radius: 50%;
   shape-outside: circle(52%);
 }
 
-/* A credential is always paper, whatever the colour of the room */
-:global([data-theme='dark']) .box {
-  background: #fbf7ec;
+.box > * {
+  grid-area: stamp;
 }
 
 @media (width <= 760px) {

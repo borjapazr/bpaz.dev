@@ -1,28 +1,35 @@
 .word {
-  /* The yellow of the site cannot be read on white paper */
-  --fresh: color-mix(in srgb, #a87400 75%, var(--ink));
-
-  white-space: pre-wrap;
-  animation:
-    appear 0.16s ease-out backwards,
-    dry 1.1s ease-out backwards;
+  animation: dries 0.85s ease-out backwards;
 }
 
-:global(html[data-theme='dark']) .word {
-  --fresh: color-mix(in srgb, #ffd95e 75%, var(--ink));
-}
-
-@keyframes appear {
+/* Fresh ink is lighter, and it takes a moment to be as dark as the rest: the last words are a gradient that goes with her */
+@keyframes dries {
   from {
+    color: var(--wet);
     opacity: 0;
   }
+
+  16% {
+    color: var(--wet);
+    opacity: 1;
+  }
 }
 
-/* The last words are still in the light, and the ones before are already ink: a gradient that goes with her */
-@keyframes dry {
-  from {
-    color: var(--fresh);
-  }
+.telling {
+  --wet: color-mix(in srgb, var(--ink) 55%, var(--paper-raised));
+
+  white-space: pre-wrap;
+}
+
+.tip {
+  position: relative;
+  display: inline-block;
+  width: 0;
+}
+
+.tip i {
+  position: absolute;
+  inset: auto auto 0.02em 0.4em;
 }
 
 @media (prefers-reduced-motion: reduce) {

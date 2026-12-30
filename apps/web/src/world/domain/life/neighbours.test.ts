@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { pitch, playerOnPitch, silAt, surferAt, surferCount, teamSize } from './neighbours.ts';
+import { silAt, surferAt, surferCount } from './neighbours.ts';
 
 const minutes = Array.from({ length: 1500 }, (_, index) => index / 10);
 const shortest = (one: number, other: number) =>
@@ -30,21 +30,10 @@ describe('the surfers', () => {
       const all = Array.from({ length: surferCount }, (_, index) => surferAt(index, seconds));
       for (const [index, one] of all.entries()) {
         expect(one.x).toBeLessThan(31.6);
+        expect(Math.abs(one.y)).toBeLessThan(0.08);
         for (const other of all.slice(index + 1)) {
           expect(Math.hypot(one.x - other.x, one.z - other.z)).toBeGreaterThan(1.2);
         }
-      }
-    }
-  });
-});
-
-describe('the match', () => {
-  it('has everybody on the pitch', () => {
-    for (const seconds of minutes) {
-      for (let index = 0; index < teamSize * 2; index++) {
-        const { x, z } = playerOnPitch(index, seconds);
-        expect(Math.abs(x)).toBeLessThanOrEqual(pitch.long);
-        expect(Math.abs(z)).toBeLessThanOrEqual(pitch.wide);
       }
     }
   });

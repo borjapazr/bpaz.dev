@@ -1,5 +1,5 @@
 import type { SecretId } from '@bpaz/contracts';
-import type { Group, Vector3 } from 'three';
+import type { Group, Object3D, Vector3 } from 'three';
 
 import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
@@ -47,6 +47,8 @@ interface Options {
   readonly filming: () => ScoreId | null;
   /** Something has begun that the camera should follow. */
   readonly onFilm: (film: Film) => void;
+  /** The card learns how to draw something before it is seen. */
+  readonly prepare: (objects: readonly Object3D[]) => Promise<unknown>;
 }
 
 export interface Secrets extends Pick<Toys, 'find'> {
@@ -104,6 +106,7 @@ export function createSecrets({
   onSecret,
   filming,
   onFilm,
+  prepare,
 }: Options): Secrets {
   const toys = createToys(tops);
   let letters: Letters | null = null;
@@ -196,6 +199,7 @@ export function createSecrets({
       magpies = createTwoMagpies(file, {
         isStill,
         borja,
+        prepare,
         heightAt: (x, z) => ground.smoothAt(x, z),
         onSay(saying) {
           onSecret('two-magpies', saying);

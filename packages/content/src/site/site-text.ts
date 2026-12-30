@@ -183,7 +183,11 @@ export interface SiteText {
     readonly sky: {
       readonly label: (hour: string, weather: string) => string;
       readonly title: string;
+      /** The hour is the one of Galicia. The weather too, or made up when nobody knows it. */
       readonly real: string;
+      readonly invented: string;
+      /** Who says what the weather is like. Its licence asks for it, wherever it is shown. */
+      readonly source: string;
       readonly chosen: string;
       readonly hour: string;
       readonly weather: string;
@@ -271,6 +275,8 @@ export interface SiteText {
     readonly tap: string;
     /** What to ask her from each page. She can answer every one with no model. */
     readonly suggestions: Readonly<Record<Page, readonly string[]>>;
+    /** What can be asked of the sky of the map. Only what it is not already. */
+    readonly skySuggestions: Readonly<Record<'night' | 'day' | 'rain' | 'clear', string>>;
     readonly going: (where: string) => string;
     /** The same, when it is somewhere else: she says it and a button takes them. */
     readonly offered: (where: string) => string;
@@ -284,9 +290,9 @@ export interface SiteText {
     readonly startOver: string;
     readonly close: string;
     /** Before anything is written: what happens with it. */
-    readonly keepsNothing: string;
+    readonly keepsNothing: { readonly title: string; readonly text: string };
     /** The way to the page that says how to connect. */
-    readonly bringYours: string;
+    readonly bringYours: { readonly title: string; readonly text: string };
   };
   readonly notFound: { readonly title: string; readonly text: string; readonly back: string };
   /** Something has failed, and it is ours. */

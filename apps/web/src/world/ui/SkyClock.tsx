@@ -5,6 +5,7 @@ import { useId, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
+import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { galicianTime } from '../domain/hours.ts';
 import { festivalOn } from '../domain/year.ts';
@@ -35,8 +36,9 @@ export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
   const { sky } = useSiteText().world;
   const [today] = useState(() => festivalOn(galicianTime(new Date()).day));
   const panel = useId();
+  const weatherTitle = useId();
   const sheet = useRef<HTMLDialogElement>(null);
-  const { hour, weather, isReal, daylight } = now;
+  const { hour, weather, isReal, isForetold, daylight } = now;
   const isNight = hour < daylight.rises || hour > daylight.sets;
   const icons: Record<typeof weather, LineIconName> = {
     clear: isNight ? 'moon' : 'sun',
@@ -47,6 +49,7 @@ export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
     storm: 'storm',
   };
   const clock = asClock(hour);
+  const ofNow = isForetold ? sky.real : sky.invented;
   return (
     <>
       <button
@@ -69,7 +72,7 @@ export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
       >
         <div className={styles['inside']}>
           <h2>{sky.title}</h2>
-          <p className="note">{isReal ? sky.real : sky.chosen}</p>
+          <p className="note">{isReal ? ofNow : sky.chosen}</p>
           <label className={styles['hour']}>
             <span>
               {sky.hour} <strong>{clock}</strong>
@@ -83,8 +86,15 @@ export function SkyClock({ now, festival, onChoose, onNow }: SkyClockProps) {
               }}
             />
           </label>
-          <fieldset>
-            <legend>{sky.weather}</legend>
+          <div className={styles['weather']}>
+            <h3 id={weatherTitle}>{sky.weather}</h3>
+            {isForetold ? (
+              <p className="note">
+                <ExternalLink href="https://open-meteo.com/">{sky.source}</ExternalLink>
+              </p>
+            ) : null}
+          </div>
+          <fieldset aria-labelledby={weatherTitle}>
             {weatherIds.map((id) => (
               <button
                 key={id}

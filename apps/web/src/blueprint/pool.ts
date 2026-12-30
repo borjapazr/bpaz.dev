@@ -1,4 +1,4 @@
-import { insideRoom, type LightRoom } from './domain/light-room.ts';
+import { insideRoom, type LightRoom, stopsIn } from './domain/light-room.ts';
 import type { Light } from './domain/light.ts';
 import { lantern, type Point } from './domain/sheet.ts';
 import type { Placement } from './domain/view.ts';
@@ -10,6 +10,8 @@ export const roundTheCountry: readonly Point[] = [
   { x: 1310, y: 570 },
   { x: 1240, y: 170 },
   { x: 1420, y: 270 },
+  // The Tower: on a phone it is the last thing that leaves with the page
+  { x: 1146, y: 104 },
   // At sea it stops on something: a circle of water alone says nothing
   { x: 740, y: 560 },
   { x: 615, y: 475 },
@@ -76,20 +78,11 @@ export function createPool(calm: boolean): Pool {
   };
 }
 
-/** The light only visits what fits whole in its room. */
 function nextStop(now: number, { placement, walk, room }: Where, radius: number): Point {
-  const visible = walk
-    .map((point) => toScreen(point, placement))
-    .filter(
-      ({ x, y }) =>
-        room &&
-        x > room.left + radius * 0.8 &&
-        x < room.right - radius * 0.5 &&
-        y > room.top + radius * 0.5 &&
-        y < room.bottom - radius * 0.5,
-    );
-  const stop = visible[Math.floor(now / 1000 / secondsPerPlace) % Math.max(1, visible.length)];
-  return stop ?? toScreen(lantern, placement);
+  const onScreen = walk.map((point) => toScreen(point, placement));
+  const stops = room ? stopsIn(room, onScreen, radius) : [];
+  const turn = Math.floor(now / 1000 / secondsPerPlace) % Math.max(1, stops.length);
+  return stops[turn] ?? toScreen(lantern, placement);
 }
 
 function toScreen(point: Point, { scale, x, y }: Placement): Point {

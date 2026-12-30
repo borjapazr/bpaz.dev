@@ -32,14 +32,23 @@
   pointer-events: stroke;
 }
 
+/* As wide as the compass asks, and with the same border as everything that floats: two points of the page, and not of
+   the drawing. On a phone the compass is smaller, and its border was thinner than the rest */
+.edge,
+.band {
+  --wide: calc(var(--dial) * 26 / 120);
+
+  vector-effect: non-scaling-stroke;
+}
+
 .edge {
   stroke: var(--ink);
-  stroke-width: 30;
+  stroke-width: calc(var(--wide) + 4px);
 }
 
 .band {
   stroke: var(--paper-raised);
-  stroke-width: 26;
+  stroke-width: var(--wide);
 }
 
 .track {
@@ -55,7 +64,8 @@
 .knob {
   fill: var(--sun);
   stroke: var(--ink);
-  stroke-width: 2;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
 }
 
 .zoom input:focus-visible + svg .knob {

@@ -3,8 +3,8 @@ import { Link, useRouter } from '@tanstack/react-router';
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { LineIcon } from '../../shared/ui/LineIcon.tsx';
-import { onPhone } from '../../shared/ui/on-phone.ts';
+import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
+import { useOnPhone } from '../../shared/ui/use-on-phone.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { JenDrawing } from './JenDrawing.tsx';
@@ -41,7 +41,7 @@ export function ConversationPanel({
   onClose,
 }: ConversationPanelProps) {
   const locale = useLocale();
-  const { jen, privacy } = useSiteText();
+  const { jen } = useSiteText();
   const latest = messages.at(-1);
   /** The last answer that has been told to the end: what follows from it waits for that. */
   const [toldId, setToldId] = useState(0);
@@ -50,11 +50,12 @@ export function ConversationPanel({
   const title = useRef<HTMLHeadingElement>(null);
   const talk = useRef<HTMLDivElement>(null);
   const written = useRef<HTMLDivElement>(null);
+  const isSheet = useOnPhone();
 
   useEffect(() => {
     const dialog = panel.current;
     if (!open || !dialog) return;
-    if (!onPhone()) {
+    if (!isSheet) {
       // `show()` would take the focus away from the field of the bar
       dialog.open = true;
       return () => {
@@ -75,13 +76,17 @@ export function ConversationPanel({
       dialog.removeEventListener('click', closeIfOutside);
       dialog.close();
     };
-  }, [open]);
+  }, [open, isSheet]);
+  /** When a phone is turned it closes in one way and opens in the other, and that is not leaving. */
+  const onClosed = () => {
+    if (!panel.current?.open) onClose();
+  };
 
   const asked = messages.reduce((last, { id, from }) => (from === 'visitor' ? id : last), 0);
   useFollowing(talk, written, asked);
 
   return (
-    <dialog ref={panel} className={styles['panel']} aria-label={jen.name} onClose={onClose}>
+    <dialog ref={panel} className={styles['panel']} aria-label={jen.name} onClose={onClosed}>
       <div className={styles['perch']}>
         <Magpie mood={mood} />
       </div>
@@ -104,7 +109,7 @@ export function ConversationPanel({
         </button>
       </header>
       <div ref={talk} className={styles['talk']}>
-        <div ref={written}>
+        <div ref={written} className={styles['written']}>
           <div role="log" aria-busy={isAnswering} className={styles['messages']}>
             {messages.map((message) => (
               <Said
@@ -150,17 +155,14 @@ export function ConversationPanel({
                   </li>
                 ))}
               </ul>
-              <p className={styles['keeps']}>
-                {jen.keepsNothing}{' '}
+              <footer className={styles['doors']}>
                 <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
-                  {privacy}
+                  <Door icon="nest" {...jen.keepsNothing} />
                 </Link>
-              </p>
-              <p className={styles['keeps']}>
                 <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
-                  {jen.bringYours}
+                  <Door icon="plug" {...jen.bringYours} />
                 </Link>
-              </p>
+              </footer>
             </>
           ) : null}
         </div>
@@ -169,6 +171,23 @@ export function ConversationPanel({
         <AskField isBusy={isAnswering} onAsk={onAsk} />
       </div>
     </dialog>
+  );
+}
+
+interface DoorProps {
+  readonly icon: LineIconName;
+  readonly title: string;
+  readonly text: string;
+}
+
+/** Something about her that has a page of its own: what it is about, drawn, and what it says in four words. */
+function Door({ icon, title, text }: DoorProps) {
+  return (
+    <>
+      <LineIcon name={icon} />
+      <strong>{title}</strong>
+      <small>{text}</small>
+    </>
   );
 }
 

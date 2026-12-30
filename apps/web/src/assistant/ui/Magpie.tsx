@@ -6,7 +6,8 @@ export type Mood = 'calm' | 'thinking' | 'talking';
 export function Magpie({ mood = 'calm' }: Readonly<{ mood?: Mood }>) {
   return (
     <svg className={styles['jen']} data-mood={mood} viewBox="0 0 168 128" aria-hidden="true">
-      <g>
+      <g className={styles['body']}>
+        <OpenWing name="far" />
         <g className={styles['tail']}>
           <path d="M66 78C44 84 22 95 1 110c-2 3 1 6 5 5 24-4 47-13 67-26Z" fill="#12161d" />
           <path d="M64 80C44 87 24 97 7 110c22-5 43-13 61-24Z" fill="#1c6f62" />
@@ -40,6 +41,7 @@ export function Magpie({ mood = 'calm' }: Readonly<{ mood?: Mood }>) {
             strokeLinecap="round"
           />
         </g>
+        <OpenWing name="near" />
         <g className={styles['head']}>
           <path
             d="M103 50c-6-20 6-38 26-38 18 0 28 13 26 28-2 14-14 24-28 24-12 0-21-5-24-14Z"
@@ -62,5 +64,35 @@ export function Magpie({ mood = 'calm' }: Readonly<{ mood?: Mood }>) {
         </g>
       </g>
     </svg>
+  );
+}
+
+/**
+ * A wing as it is when it is open: black fingers with white inside, and the blue of what is next to the body. It is drawn
+ * up from her shoulder, and only seen while she flies: who carries her moves it.
+ */
+function OpenWing({ name }: Readonly<{ name: 'near' | 'far' }>) {
+  const isFar = name === 'far';
+  return (
+    <g className={styles['open']} data-wing={name}>
+      <g transform={isFar ? 'translate(119 57) scale(1.14)' : 'translate(108 61) scale(1.24)'}>
+        <path
+          d="M12 5C16-15 11-36-2-53c-7-9-17-17-30-21 1 6 2 11 4 16-6-4-13-6-20-6 2 6 5 11 9 16-7-2-13-2-19 0 4 6 8 11 14 15-6 0-11 2-16 6C-50-13-36-1-18 6Z"
+          fill={isFar ? '#1c2430' : '#12161d'}
+        />
+        <path
+          d="M-3-45c-6-9-14-17-24-22 2 9 8 18 17 26ZM-11-37c-9-10-19-17-30-20 4 9 13 18 25 25ZM-17-29c-11-8-23-12-34-12 6 8 17 14 30 17Z"
+          fill={isFar ? '#c9ccd2' : '#fbfaf5'}
+        />
+        <path d="M-21-21c-13-6-25-6-33 0C-45-11-33-4-19 1c6-6 5-15-2-22Z" fill="#17407e" />
+        <path
+          d="M-48-20c8 1 18 5 26 11M-41-12c7 1 14 4 21 8"
+          stroke="#4f9be0"
+          strokeWidth="2.4"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </g>
+    </g>
   );
 }

@@ -6,16 +6,19 @@ import {
   type Matrix4,
   MeshLambertMaterial,
   Object3D,
+  Vector3,
 } from 'three';
 import { z } from 'zod';
 
 import { type Season, seasonOn } from '../domain/season.ts';
+import { worldFile } from '../world-file.ts';
 import { extendMaterial } from './extend-material.ts';
 import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
+import { roams } from './lookout.ts';
+import type { Many } from './many.ts';
 import { streetLight } from './street-light.ts';
 import { autumnNow } from './woods.ts';
-import { worldFile } from './world-file.ts';
 
 /** Six numbers for each plant: where it is, in centimetres, its width, its height and its turn. */
 const plantsSchema = z.array(z.number());
@@ -67,27 +70,34 @@ export interface Fields extends Moving {
 }
 
 /** The leaves of the vines, which are part of a layer: in winter only the wood is left. */
-function createVines(nature: Group | null): (leaves: number) => void {
-  const found = nature?.getObjectByName('season_vines');
-  const vines =
-    found instanceof InstancedMesh
-      ? found
-      : found?.children.find((one) => one instanceof InstancedMesh);
-  if (!(vines instanceof InstancedMesh)) return () => {};
-  const { instanceMatrix } = vines;
-  const inSummer = Float32Array.from(instanceMatrix.array);
+function createVines(nature: Group | null, change: Many['change']): (leaves: number) => void {
+  const vines = nature?.getObjectByName('season_vines');
+  if (!vines) return () => {};
+  let inSummer: Float32Array | null = null;
   return (leaves) => {
     const size = 0.06 + 0.94 * leaves;
-    for (let index = 0; index < inSummer.length; index++) {
-      // Each bunch of leaves gets smaller round its own middle: that is all but its last column
-      instanceMatrix.array[index] = (inSummer[index] ?? 0) * (index % 16 < 12 ? size : 1);
-    }
-    instanceMatrix.needsUpdate = true;
+    change(vines, (homes) => {
+      inSummer ??= Float32Array.from(homes);
+      for (let index = 0; index < homes.length; index++) {
+        // Each bunch of leaves gets smaller round its own middle: that is all but its last column
+        homes[index] = (inSummer[index] ?? 0) * (index % 16 < 12 ? size : 1);
+      }
+    });
   };
 }
 
+/** From farther than this, in metres, a plant of corn is less than a dot wide. */
+const seenFrom = 95;
+
+interface Options {
+  readonly nature: Group | null;
+  readonly calm: boolean;
+  readonly eye: () => Vector3;
+  readonly change: Many['change'];
+}
+
 /** The cornfield of Frades and the vines, as they are on that day of the year. */
-export async function createFields(nature: Group | null, calm: boolean): Promise<Fields> {
+export async function createFields({ nature, calm, eye, change }: Options): Promise<Fields> {
   const [file, answer] = await Promise.all([
     loadModel('cornfield'),
     fetch(worldFile('cornfield.json')),
@@ -111,8 +121,8 @@ export async function createFields(nature: Group | null, calm: boolean): Promise
     const mesh = new InstancedMesh(shapeOf(file, `move_${name}`), material, plants.length);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    return { mesh, plants, sizeOf };
+    mesh.name = name;
+    return { mesh: roams(mesh), plants, sizeOf };
   };
   const crops = [
     crop('plant', stalks, green, ({ corn: tall }, isPicked) =>
@@ -134,7 +144,9 @@ export async function createFields(nature: Group | null, calm: boolean): Promise
 
   const one = new Object3D();
   const matrix: Matrix4 = one.matrix;
-  const dressVines = createVines(nature);
+  const dressVines = createVines(nature, change);
+  const middle = new Vector3((west + east) / 2, stalks[0]?.y ?? 0, stalks[0]?.z ?? 0);
+  let isNear = true;
   let now: Season = { ...seasonOn(1), turnips: 0, vines: 0, woods: 0 };
   let goal: Season | null = null;
 
@@ -153,7 +165,7 @@ export async function createFields(nature: Group | null, calm: boolean): Promise
         mesh.setMatrixAt(seen++, matrix);
       }
       mesh.count = seen;
-      mesh.visible = seen > 0;
+      mesh.visible = isNear && seen > 0;
       mesh.instanceMatrix.needsUpdate = true;
     }
     green.color.lerpColors(white, straw, now.dry * 0.85);
@@ -177,6 +189,10 @@ export async function createFields(nature: Group | null, calm: boolean): Promise
       // They take the light of the map, as everything that is on the ground
     },
     move(elapsed) {
+      if (eye().distanceTo(middle) < seenFrom !== isNear) {
+        isNear = !isNear;
+        for (const { mesh } of crops) mesh.visible = isNear && mesh.count > 0;
+      }
       if (!goal) return;
       const amount = 1 - Math.exp(-elapsed * pace);
       const to = goal;

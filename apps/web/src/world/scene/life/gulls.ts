@@ -8,15 +8,17 @@ import {
   ShaderMaterial,
 } from 'three';
 
+import { staysWithin } from '../lookout.ts';
 import type { Mood } from '../moods.ts';
 import type { Moving } from './moving.ts';
 
-/** Where they fly round, how high and how many. */
+/** Where they fly round, how high and how many. No two of them fly the same way: `first` goes on counting. */
 const flocks = [
-  { x: -44, y: 15, z: 13, reach: 11, many: 7 },
-  { x: -21, y: 14, z: 56, reach: 10, many: 6 },
-  { x: 48, y: 21, z: -90, reach: 9, many: 5 },
+  { x: -44, y: 15, z: 13, reach: 11, many: 7, first: 0 },
+  { x: -21, y: 14, z: 56, reach: 10, many: 6, first: 7 },
+  { x: 48, y: 21, z: -90, reach: 9, many: 5, first: 13 },
 ] as const;
+type Flock = (typeof flocks)[number];
 
 /**
  * A body with its tail, and two wings that bend at the elbow and end in a point. The mark says how
@@ -62,42 +64,46 @@ function createGull(): BufferGeometry {
   return gull;
 }
 
+/** The ones of a harbour: where the circle of each one is, how wide, and how it flies. */
+function createFlock(gull: BufferGeometry, material: ShaderMaterial, flock: Flock): Mesh {
+  const { x, y, z, reach, many, first } = flock;
+  const [homes, ways] = [new Float32Array(many * 4), new Float32Array(many * 4)];
+  for (let index = 0; index < many; index++) {
+    const own = ((first + index) * 0.618) % 1;
+    homes.set(
+      [
+        x + (own - 0.5) * reach,
+        y + own * 5,
+        z + (((own * 7) % 1) - 0.5) * reach,
+        reach * (0.45 + own * 0.6),
+      ],
+      index * 4,
+    );
+    // Speed and direction, where it starts and how it beats
+    ways.set(
+      [(index % 3 === 0 ? -1 : 1) * (0.2 + own * 0.12), own * 40, 5 + own * 3, own],
+      index * 4,
+    );
+  }
+  const shape = new InstancedBufferGeometry();
+  shape.setAttribute('position', gull.getAttribute('position'));
+  shape.setAttribute('wing', gull.getAttribute('wing'));
+  shape.setAttribute('home', new InstancedBufferAttribute(homes, 4));
+  shape.setAttribute('way', new InstancedBufferAttribute(ways, 4));
+  shape.instanceCount = many;
+  const mesh = new Mesh(shape, material);
+  mesh.name = 'gulls';
+  staysWithin(mesh, { x, y: y + 2.5, z }, reach * 1.8 + 4);
+  return mesh;
+}
+
 /** Seagulls over the harbours. They go round, glide and beat their wings now and then. */
 export function createGulls(): Moving {
-  const many = flocks.reduce((sum, flock) => sum + flock.many, 0);
-  const homes = new Float32Array(many * 4);
-  const ways = new Float32Array(many * 4);
-  let gull = 0;
-  for (const { x, y, z, reach, many: here } of flocks) {
-    for (let index = 0; index < here; index++) {
-      const own = (gull * 0.618) % 1;
-      homes.set(
-        [x + (own - 0.5) * reach, y + own * 5, z + (((own * 7) % 1) - 0.5) * reach],
-        gull * 4,
-      );
-      homes[gull * 4 + 3] = reach * (0.45 + own * 0.6);
-      // Speed and direction, where it starts and how it beats
-      ways.set(
-        [(index % 3 === 0 ? -1 : 1) * (0.2 + own * 0.12), own * 40, 5 + own * 3, own],
-        gull * 4,
-      );
-      gull++;
-    }
-  }
-  const shape = createGull();
-  const flock = new InstancedBufferGeometry();
-  flock.setAttribute('position', shape.getAttribute('position'));
-  flock.setAttribute('wing', shape.getAttribute('wing'));
-  flock.setAttribute('home', new InstancedBufferAttribute(homes, 4));
-  flock.setAttribute('way', new InstancedBufferAttribute(ways, 4));
-  flock.instanceCount = many;
   const uniforms = { seconds: { value: 0 }, light: { value: 1 } };
-  const mesh = new Mesh(
-    flock,
-    new ShaderMaterial({
-      uniforms,
-      side: DoubleSide,
-      vertexShader: `attribute float wing; attribute vec4 home; attribute vec4 way;
+  const material = new ShaderMaterial({
+    uniforms,
+    side: DoubleSide,
+    vertexShader: `attribute float wing; attribute vec4 home; attribute vec4 way;
       uniform float seconds; varying float tip;
       void main() {
         tip = wing;
@@ -114,17 +120,17 @@ export function createGulls(): Moving {
         vec3 place = home.xyz + vec3(cos(turn) * home.w, sin(seconds * 0.3 + way.y) * 0.8, sin(turn) * home.w);
         gl_Position = projectionMatrix * viewMatrix * vec4(place + p, 1.0);
       }`,
-      fragmentShader: `uniform float light; varying float tip; void main() {
+    fragmentShader: `uniform float light; varying float tip; void main() {
         gl_FragColor = vec4(mix(vec3(0.96, 0.97, 0.98), vec3(0.32, 0.35, 0.4), smoothstep(0.62, 1.0, tip)) * light, 1.0);
       }`,
-    }),
-  );
-  mesh.frustumCulled = false;
+  });
+  const gull = createGull();
+  const everybody = flocks.map((flock) => createFlock(gull, material, flock));
   return {
-    objects: [mesh],
+    objects: everybody,
     paint({ night, rain }: Mood) {
       // At night they sleep, and in a storm too
-      mesh.visible = night < 0.6 && rain < 0.95;
+      for (const one of everybody) one.visible = night < 0.6 && rain < 0.95;
       uniforms.light.value = 1 - night * 0.5;
     },
     move(_, seconds) {

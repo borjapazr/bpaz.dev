@@ -26,6 +26,7 @@ import { useBrowserTools } from './use-browser-tools.ts';
 import { useConversation } from './use-conversation.ts';
 import { useFlight } from './use-flight.ts';
 import { useLeaving } from './use-leaving.ts';
+import { useSuggestions } from './use-suggestions.ts';
 
 import styles from './AssistantBar.module.css';
 
@@ -46,25 +47,26 @@ export function AssistantBar() {
   const [open, setOpen] = useState(false);
   const [aside, setAside] = useState<string | null>(null);
   const takesOff = useFlight(bird, `${isWorld ? 'world' : 'website'} ${open ? 'window' : 'bar'}`);
-  const turn = useCallback(
-    (next: boolean) => {
-      takesOff();
-      setOpen(next);
-      // What she says there is also in the conversation, and the note would be over it
-      if (next) setAside(null);
-    },
-    [takesOff],
-  );
   const close = useCallback(() => {
-    turn(false);
-  }, [turn]);
+    takesOff();
+    setOpen(false);
+  }, [takesOff]);
   const stepAside = (action: Action, said: string | null) => {
     // On a phone the sheet covers what she has just done, and on the map she covers the place
     if (!onPhone() && !isOnTheMap(action)) return;
     close();
     setAside(said);
   };
-  const { messages, mood, isAnswering, ask, act, startOver } = useConversation(stepAside);
+  const { messages, asked, mood, isAnswering, ask, act, startOver } = useConversation(stepAside);
+  const { suggestions, renew } = useSuggestions(here.page, asked);
+  function comeOut() {
+    if (open) return;
+    takesOff();
+    renew();
+    setOpen(true);
+    // What she says there is also in the conversation, and the note would be over it
+    setAside(null);
+  }
   useLeaving(bar, open, close);
 
   useEffect(() => {
@@ -102,7 +104,7 @@ export function AssistantBar() {
   );
 
   async function askAndShow(question: string) {
-    turn(true);
+    comeOut();
     return ask(question);
   }
 
@@ -122,23 +124,20 @@ export function AssistantBar() {
     // In the world the card is on the right, so Jen moves to the other end of the bar
     <div ref={bar} className={styles['bar']} data-jen={isWorld ? 'start' : 'end'} data-open={open}>
       <div className={styles['field']}>
-        <AskField
-          isBusy={isAnswering}
-          onAsk={onAsk}
-          onFocus={() => {
-            turn(true);
-          }}
-        />
+        <AskField isBusy={isAnswering} onAsk={onAsk} onFocus={comeOut} />
       </div>
       <ConversationPanel
         open={open}
         messages={messages}
         mood={mood}
         isAnswering={isAnswering}
-        suggestions={jen.suggestions[here.page]}
+        suggestions={suggestions}
         onAsk={onAsk}
         onAct={(action) => void act(action)}
-        onStartOver={startOver}
+        onStartOver={() => {
+          startOver();
+          renew();
+        }}
         onClose={close}
       />
       <nav className={styles['pages']} aria-label={navigation.label}>
@@ -154,9 +153,7 @@ export function AssistantBar() {
           className={styles['jen']}
           aria-label={jen.name}
           aria-expanded={open}
-          onClick={() => {
-            turn(!open);
-          }}
+          onClick={open ? close : comeOut}
         >
           <Magpie mood={mood} />
           <span>Jen</span>

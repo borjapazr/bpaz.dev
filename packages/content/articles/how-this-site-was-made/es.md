@@ -16,7 +16,7 @@ Esta es la historia de cómo se hizo, con las herramientas, las cuentas y los fa
 
 ## Dos webs en una
 
-La decisión que lo ordenó todo llegó en el sexto boceto: aquí hay dos webs. Una es normal, se abre al momento y se lee hasta sin JavaScript. La otra es el mapa, y solo se descarga si entras. Mientras lees esto no ha llegado a tu aparato ni un triángulo de Galicia, y hay una prueba automática que lo vigila.
+La decisión que lo ordenó todo llegó en el sexto boceto: aquí hay dos webs. Una es normal, se abre al momento y se lee hasta sin JavaScript. La otra es el mapa, y no se pone en marcha hasta que entras. Mientras lees esto, si tu red va sobrada, sus primeras piezas van llegando por detrás y sin hacer ruido. Hay una prueba automática que vigila que no molesten.
 
 Dentro del mapa manda otra norma, más antigua todavía: la tierra cuenta quién soy y el mar, lo que escribo. Cada baliza que flota junto al faro es un artículo. Este también tiene la suya.
 
@@ -41,9 +41,9 @@ Trabajar así cambia de sitio el esfuerzo. Escribir código sale casi gratis. Lo
 Por eso el repositorio está lleno de cosas que no son código:
 
 - **Un [`AGENTS.md`](https://agents.md)** de una página, con las órdenes, dónde va cada cosa y lo que no se hace nunca.
-- **Veinticinco decisiones de arquitectura**, con sus motivos y con lo que se descartó.
-- **Un cuaderno de lecciones.** Cada error que enseña algo se apunta en el mismo cambio que lo arregla. Pasa de las doscientas, y es de lo primero que lee el agente al llegar.
-- **Cambios pequeños.** Casi cien, uno detrás de otro, cada uno con su explicación.
+- **Casi treinta decisiones de arquitectura**, con sus motivos y con lo que se descartó.
+- **Un cuaderno de lecciones.** Cada error que enseña algo se apunta en el mismo cambio que lo arregla. Pasa de las trescientas, y es de lo primero que lee el agente al llegar.
+- **Cambios pequeños.** Más de cien, uno detrás de otro, cada uno con su explicación.
 
 Y como quien escribe es una máquina, la vigilan otras. Hay más de mil pruebas. Hay reglas de formato, de tipos y de fronteras entre módulos. Hay un guardia que busca datos privados antes de cada cambio, porque el repositorio es público. Al final, un navegador de verdad recorre la web como si fuera una visita: en siete navegadores y aparatos distintos, y también con mala cobertura.
 
@@ -101,6 +101,8 @@ Hay una idea que sostiene el resto: cada acción se define :light[una sola vez].
 
 La costa, los ríos, el relieve y las carreteras salen de [OpenStreetMap](https://www.openstreetmap.org/about) y [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Las distancias hacen trampa para que quepa todo. Los rumbos, no.
 
+El cielo tampoco es de mentira. La hora es la de Galicia y el tiempo, el que hace en Santiago, hora a hora, según [Open-Meteo](https://open-meteo.com/). Si allí llueve, aquí se mojan las vacas.
+
 Nadie ha modelado nada con el ratón. Cada pieza es un programa: el muelle, la cueva, la catedral o Copita, que es una perra. Se escriben en [Python](https://docs.python.org/es/3/) y [Blender](https://docs.blender.org/api/current/) los construye, así que [Git](https://git-scm.com/doc) enseña qué ha cambiado en una piedra igual que lo enseña en una función.
 
 Blender también hace una cuenta larguísima: cuánto cielo ve cada rincón del mapa. Ese dato viaja guardado en cada punto, y tu ordenador solo tiene que multiplicar. Es el truco de casi todo lo demás: **hacer antes, y una sola vez, lo que no depende de quien mira**. En los bocetos, un fotograma de noche pasó de 27 milisegundos a :circle[4,2] al rehacerlo con esa idea.
@@ -135,7 +137,7 @@ Con el mapa casi terminado, tocaba enseñarlo. Como los videojuegos grandes: un 
 
 Está rodado en la propia web. Un programa hace de plató: para el reloj de la página, coloca una cámara con su lente y su pulso, y saca los fotogramas de uno en uno. Cada uno mezcla doce instantes, para que el movimiento se vea como en el cine. El guion es un archivo de [TypeScript](https://www.typescriptlang.org/docs/) con treinta planos, y lo monta **[Bloodshot](https://github.com/anomalyco/bloodshot)**, un estudio de vídeo que se maneja con código.
 
-La música la compuso un modelo de [ElevenLabs](https://elevenlabs.io/docs) a partir de una partitura escrita con palabras: aquí suena a lo lejos, aquí entran todos, aquí que respire. Tocaba bien, pero en un minuto se perdía y entraba cuando quería. Así que toca veintidós segundos, estrofa y estribillo. Un programa le toca debajo el bajo que le faltaba, siguiendo sus acordes, y otro lo corta todo por compases y lo coloca para que cada golpe caiga en su plano.
+La música la compuso un modelo de [ElevenLabs](https://elevenlabs.io/docs) a partir de una partitura escrita con palabras: aquí suena a lo lejos, aquí entran todos, aquí que respire. La primera vez tocó veintidós segundos, y un programa los repetía hasta llegar al minuto. Iba a tiempo, y sonaba a máquina. Así que la segunda vez escuchó esos veintidós segundos y tocó la pieza entera, parte por parte y con toda la banda. Ahora el programa solo la coloca, por compases enteros, para que cada golpe caiga en su plano.
 
 Los sonidos del mapa vienen de la misma casa: el mar, las gaviotas, la gaita y la soldadura. Están pedidos uno a uno, con su duración y su volumen. Cada escena escondida tiene además su propia melodía, pedida por compases para que sus golpes caigan en lo que se ve: el hórreo pone una pata en cada pulso.
 
@@ -152,6 +154,7 @@ Una selección. El cuaderno entero está en el repositorio.
 - **Una prueba no probaba nada.** Vigilaba las fronteras entre módulos y salía siempre en verde, porque lo que buscaba no existía. Desde entonces, cada vigilante nuevo tiene que morder una vez antes de que alguien se fíe de él.
 - **Un coche aparcó debajo de una vaca.** Los coches frenaban ante el rebaño, pero solo conocían a la del medio. Se vio en el tráiler, y ahora conocen a las tres.
 - **Con el navegador más nuevo, la web salía en blanco.** Le pedíamos algo que los papeles decían que tenía, y no lo tenía. Las pruebas usaban otra versión. Ahora también pasan por el navegador que tiene todo el mundo.
+- **Los pájaros no se iban nunca.** Cada sonido del mapa, una vez abierto, ocupa once megas, y nadie los cerraba. Quien lo paseaba entero acababa con cuatrocientos megas de gaviotas, campanas y coches que ya no oía.
 
 <figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="Un pulpo gigante rojo sale del mar delante del faro" width="1400" height="788" loading="lazy" decoding="async"><figcaption>Uno de los secretos del mapa. Si el mar hierve delante del faro, no es el agua.</figcaption></figure>
 

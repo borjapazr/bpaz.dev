@@ -93,15 +93,18 @@
   }
 }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
+/* Paper is always white, whatever the screen was like */
+@media not print {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
 
-  --paper: #0e2b7c;
-  --paper-raised: #143591;
-  --ink: #f3f7ff;
-  --text: #f3f7ff;
-  --text-soft: #c3d2fb;
-  --line: #ffffff3a;
+    --paper: #0e2b7c;
+    --paper-raised: #143591;
+    --ink: #f3f7ff;
+    --text: #f3f7ff;
+    --text-soft: #c3d2fb;
+    --line: #ffffff3a;
+  }
 }
 
 *,
@@ -316,6 +319,8 @@ a:is(:hover, :focus-visible) > .pointed {
 @media (width <= 760px) {
   :root {
     --bar-room: calc(68px + max(10px, env(safe-area-inset-bottom, 0px)));
+    /* Jen stands on the bar with her head out of it: what goes right over the bar begins over her */
+    --over-jen: 24px;
     --gutter: var(--s3);
   }
 }
@@ -351,4 +356,37 @@ a:is(:hover, :focus-visible) > .pointed {
   mask: var(--round) 0 0 / 100% 100% no-repeat;
   content: '';
   pointer-events: none;
+}
+
+/* On paper there is nothing to press nor to light up: only what is read. Each piece says what it does there */
+@page {
+  margin: 16mm 18mm;
+}
+
+@media print {
+  html {
+    font-size: 0.875em;
+  }
+
+  main {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .skip-link,
+  .circle::before {
+    display: none;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  figure,
+  pre,
+  tr,
+  blockquote {
+    break-inside: avoid;
+  }
 }
