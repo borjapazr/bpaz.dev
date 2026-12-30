@@ -364,7 +364,8 @@ export const site: SiteText = {
     overview: 'Vista general',
     close: 'Cerrar',
     hint: 'Arrastra para moverte, y con Mayús para girar. Acércate con la rueda o con dos dedos y pulsa cualquier sitio.',
-    hintTouch: 'Arrastra con un dedo para moverte, acércate o gira con dos y toca cualquier sitio.',
+    hintTouch:
+      'Arrastra con un dedo para moverte, acércate o gira con dos y toca cualquier sitio. En un ordenador se ve con más detalle.',
     credential: {
       title: 'La credencial',
       lead: 'Cada lugar que visitas deja su sello, como en el Camino. No hay orden ni prisa. Tres no te los voy a decir.',

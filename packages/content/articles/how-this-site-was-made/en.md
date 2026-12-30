@@ -16,7 +16,7 @@ This is how it was made, with the tools, the sums and the failures. :light[The f
 
 ## Two websites in one
 
-The decision that put everything in order came with the sixth sketch: there are two websites here. One is ordinary, opens at once and can be read even without JavaScript. The other is the map, and it is only downloaded if you go in. While you read this, not one triangle of Galicia has reached your device, and an automatic test makes sure of it.
+The decision that put everything in order came with the sixth sketch: there are two websites here. One is ordinary, opens at once and can be read even without JavaScript. The other is the map, and it does not start until you go in. While you read this, if your network has room to spare, its first pieces are arriving behind it all, without a sound. An automatic test makes sure that they bother nobody.
 
 Inside the map there is an older rule: the land says who I am, and the sea is what I write. Each buoy that floats by the lighthouse is an article. This one has its own.
 
@@ -41,9 +41,9 @@ Working like this moves the effort somewhere else. Writing code is almost free. 
 That is why the repository is full of things that are not code:
 
 - **An [`AGENTS.md`](https://agents.md)** of one page, with the commands, where everything goes and what is never done.
-- **Twenty-five architecture decisions**, with their reasons and what was turned down.
-- **A notebook of lessons.** Each mistake that teaches something is written down in the same change that fixes it. There are more than two hundred, and it is one of the first things the agent reads when it arrives.
-- **Small changes.** Almost a hundred, one after another, each with its explanation.
+- **Almost thirty architecture decisions**, with their reasons and what was turned down.
+- **A notebook of lessons.** Each mistake that teaches something is written down in the same change that fixes it. There are more than three hundred, and it is one of the first things the agent reads when it arrives.
+- **Small changes.** More than a hundred, one after another, each with its explanation.
 
 And since a machine does the writing, other machines keep watch. There are more than a thousand tests. There are rules for format, for types and for the borders between modules. A guard looks for private data before every change, because the repository is public. At the end, a real browser goes round the site as a visitor would: in seven different browsers and devices, and also with a bad signal.
 
@@ -101,6 +101,8 @@ One idea holds up the rest: each action is defined :light[only once]. Going to a
 
 The coast, the rivers, the hills and the roads come from [OpenStreetMap](https://www.openstreetmap.org/about) and [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Distances cheat so that everything fits. Bearings do not.
 
+The sky is not made up either. The time is the one in Galicia, and the weather is what Santiago has, hour by hour, according to [Open-Meteo](https://open-meteo.com/). If it rains there, the cows get wet here.
+
 Nobody has modelled anything with a mouse. Each piece is a program: the pier, the cave, the cathedral, or Copita, who is a dog. They are written in [Python](https://docs.python.org/3/) and [Blender](https://docs.blender.org/api/current/) builds them, so [Git](https://git-scm.com/doc) shows what has changed in a stone just as it does in a function.
 
 Blender also does one very long sum: how much sky each corner of the map can see. The result travels inside every point, and your computer only has to multiply. That is the trick behind almost everything else: **do beforehand, and only once, whatever does not depend on who is looking**. In the sketches, a frame at night went from 27 milliseconds to :circle[4.2] when it was made again with that idea.
@@ -152,6 +154,7 @@ A selection. The whole notebook is in the repository.
 - **One test was testing nothing.** It watched the borders between modules and was always green, because what it looked for did not exist. Since then, every new guard has to bite once before anybody trusts it.
 - **A car parked under a cow.** Cars did stop for the herd, but they only knew about the one in the middle. It showed in the trailer, and now they know all three.
 - **With the newest browser, the site came out blank.** We asked it for something that the papers said it had, and it did not. The tests used another version. Now they also go through the browser that everybody has.
+- **The birds never left.** Each sound of the map takes eleven megabytes once it is open, and nobody was closing them. Whoever walked all over it ended up with four hundred megabytes of gulls, bells and cars that they could no longer hear.
 
 <figure><img src="/articles/how-this-site-was-made/octopus.avif" alt="A giant red octopus comes out of the sea in front of the lighthouse" width="1400" height="788" loading="lazy" decoding="async"><figcaption>One of the secrets of the map. If the sea boils in front of the lighthouse, it is not the water.</figcaption></figure>
 

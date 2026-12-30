@@ -362,7 +362,7 @@ export const site: SiteText = {
     close: 'Pechar',
     hint: 'Arrastra para moverte, e con Maiús para xirar. Achégate coa roda ou con dous dedos e preme en calquera sitio.',
     hintTouch:
-      'Arrastra cun dedo para moverte, achégate ou xira con dous e toca en calquera sitio.',
+      'Arrastra cun dedo para moverte, achégate ou xira con dous e toca en calquera sitio. Nun ordenador vese con máis detalle.',
     credential: {
       title: 'A credencial',
       lead: 'Cada lugar que visitas deixa o seu selo, coma no Camiño. Non hai orde nin présa. Tres non chos vou dicir.',

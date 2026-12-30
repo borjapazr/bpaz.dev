@@ -363,7 +363,8 @@ export const site: SiteText = {
     overview: 'Overview',
     close: 'Close',
     hint: 'Drag to move, and with Shift to turn. Zoom with the wheel or two fingers, and press any place.',
-    hintTouch: 'Drag with one finger to move, zoom or turn with two, and tap any place.',
+    hintTouch:
+      'Drag with one finger to move, zoom or turn with two, and tap any place. On a computer it has more detail.',
     credential: {
       title: 'The credential',
       lead: 'Every place you visit leaves its stamp, as on the Camino. There is no order and no hurry. Three of them I will not tell you.',
