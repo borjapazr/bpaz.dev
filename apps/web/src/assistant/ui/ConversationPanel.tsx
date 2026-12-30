@@ -4,7 +4,7 @@ import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
-import { onPhone } from '../../shared/ui/on-phone.ts';
+import { useOnPhone } from '../../shared/ui/use-on-phone.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { JenDrawing } from './JenDrawing.tsx';
@@ -50,11 +50,12 @@ export function ConversationPanel({
   const title = useRef<HTMLHeadingElement>(null);
   const talk = useRef<HTMLDivElement>(null);
   const written = useRef<HTMLDivElement>(null);
+  const isSheet = useOnPhone();
 
   useEffect(() => {
     const dialog = panel.current;
     if (!open || !dialog) return;
-    if (!onPhone()) {
+    if (!isSheet) {
       // `show()` would take the focus away from the field of the bar
       dialog.open = true;
       return () => {
@@ -75,13 +76,17 @@ export function ConversationPanel({
       dialog.removeEventListener('click', closeIfOutside);
       dialog.close();
     };
-  }, [open]);
+  }, [open, isSheet]);
+  /** When a phone is turned it closes in one way and opens in the other, and that is not leaving. */
+  const onClosed = () => {
+    if (!panel.current?.open) onClose();
+  };
 
   const asked = messages.reduce((last, { id, from }) => (from === 'visitor' ? id : last), 0);
   useFollowing(talk, written, asked);
 
   return (
-    <dialog ref={panel} className={styles['panel']} aria-label={jen.name} onClose={onClose}>
+    <dialog ref={panel} className={styles['panel']} aria-label={jen.name} onClose={onClosed}>
       <div className={styles['perch']}>
         <Magpie mood={mood} />
       </div>

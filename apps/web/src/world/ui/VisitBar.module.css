@@ -90,3 +90,13 @@
 .next:hover svg {
   transform: translateX(3px);
 }
+
+/* On a phone lying down each line of the bar is one less of what it says. Where one is, is also in the line */
+@media (height <= 520px) and (orientation: landscape) {
+  .visit p {
+    position: absolute;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

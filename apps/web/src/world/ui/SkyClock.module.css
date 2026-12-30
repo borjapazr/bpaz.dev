@@ -223,3 +223,16 @@
     max-height: calc(100svh - 158px - var(--bar-room) - 10px);
   }
 }
+
+/*
+ * A phone lying down has no height left under the clock. It goes to the other side of the screen, where it does not cover
+ * who has opened it, and takes all of it
+ */
+@media (height <= 520px) and (orientation: landscape) {
+  .panel {
+    inset: 10px calc(10px + var(--notch-end)) auto auto;
+    width: min(400px, 100vw - 20px);
+    max-height: calc(100svh - var(--bar-room) - 18px);
+    margin: 0;
+  }
+}

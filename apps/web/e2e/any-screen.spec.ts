@@ -100,6 +100,29 @@ test('what Jen offers is read from its beginning on every phone, also lying down
   }
 });
 
+test('a phone that is turned while Jen talks finds her window in its place (AST-22)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'computer', 'Every size is tried here');
+  await page.setViewportSize({ width: 390, height: 745 });
+  await page.goto('/es/about');
+  const conversation = await openJen(page);
+  const hello = conversation.getByText('Hola, soy Jen.');
+  await expect(hello).toBeInViewport({ ratio: 1 });
+  for (const [width, height] of [
+    [844, 340],
+    [390, 745],
+    [844, 340],
+  ] as const) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.setViewportSize({ width, height });
+    await expect(hello, `at ${width} × ${height}`).toBeInViewport({ ratio: 1 });
+    /* oxlint-enable no-await-in-loop */
+  }
+  await conversation.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(conversation).toBeHidden();
+});
+
 /** Where a link is, and each thing in it. */
 const places = (link: Element) =>
   [link, ...link.children].map((part) => {

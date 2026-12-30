@@ -15,7 +15,9 @@ const [site = 'http://localhost:3100'] = process.argv.slice(2);
 const screens = [
   { size: [320, 568], isTouched: true },
   { size: [390, 745], isTouched: true },
-  { size: [844, 390], isTouched: true },
+  // Lying down, and with the bars of its browser
+  { size: [844, 340], isTouched: true },
+  { size: [667, 330], isTouched: true },
   { size: [820, 1180], isTouched: true },
   { size: [1280, 720], isTouched: false },
   { size: [2560, 1440], isTouched: false },

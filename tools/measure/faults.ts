@@ -56,6 +56,19 @@ export function faultsOfThePage(): string[] {
       found.add(`too small: ${name(one)}, ${Math.round(box.width)} × ${Math.round(box.height)}`);
   }
 
+  // Something that opens and has no room to open. With a scroll nothing is cut, and nobody can use it either
+  const slit = 110;
+  for (const box of document.querySelectorAll('body *')) {
+    if (
+      box.scrollHeight < box.clientHeight * 2 ||
+      box.clientHeight > slit ||
+      box.clientHeight === 0
+    )
+      continue;
+    if (!/auto|scroll/.test(getComputedStyle(box).overflowY) || !isSeen(box)) continue;
+    found.add(`no room: ${name(box)}, ${box.clientHeight} of ${box.scrollHeight}`);
+  }
+
   for (const button of document.querySelectorAll('a[href], button')) {
     const pictures = [...button.querySelectorAll('img')].map(({ alt }) => alt);
     const says = [button.textContent, button.getAttribute('aria-label'), ...pictures]

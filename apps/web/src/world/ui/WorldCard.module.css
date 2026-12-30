@@ -221,4 +221,8 @@
     width: min(340px, 44vw);
     max-height: calc(100svh - var(--bar-room) - 12px);
   }
+
+  .card header {
+    padding-block: 8px 0;
+  }
 }

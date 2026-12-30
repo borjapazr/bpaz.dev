@@ -163,6 +163,15 @@
     transform: scaleX(-1) translateY(-6px);
   }
 
+  /* With little height she is as small as on any phone. If not, over the map she stands on the clock, and nobody can press it */
+  @media (height <= 520px) {
+    .jen {
+      inset-block-end: calc(100% - 5px);
+      width: 72px;
+      height: 55px;
+    }
+  }
+
   .bar[data-jen='start'] .jen {
     inset-inline: 8px auto;
   }

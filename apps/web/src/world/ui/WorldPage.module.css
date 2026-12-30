@@ -127,15 +127,16 @@
   font-size: 13px;
 }
 
-@media (height <= 520px) {
-  .instrument {
-    inset: 84px auto auto calc(34px + var(--notch-start));
-  }
-}
-
 @media (width <= 760px) {
   .instrument {
     inset: 21px calc(34px + var(--notch-end)) auto auto;
+  }
+}
+
+/* A phone lying down has its card on this side, however small it is, and the compass goes to the other one */
+@media (height <= 520px) and (orientation: landscape) {
+  .instrument {
+    inset: 84px auto auto calc(34px + var(--notch-start));
   }
 }
 
