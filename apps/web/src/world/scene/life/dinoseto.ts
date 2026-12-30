@@ -13,6 +13,7 @@ import {
   dinosetoAt,
   dinosetoPlace as place,
   dinosetoTakes,
+  growlsAt,
   roarsAt,
   thumps,
 } from '../../domain/life/dinoseto.ts';
@@ -167,7 +168,9 @@ export function createDinoseto(
         onSound('step', place, 0.5 + thump * 0.3);
         onDust({ x: place.x, y: place.y, z: place.z }, 0.2 + thump * 0.15);
       }
-      if (before <= roarsAt && since > roarsAt) onSound('roar', { ...place, y: place.y + 2 }, 1);
+      if (before <= growlsAt && since > growlsAt) {
+        onSound('roar', { ...place, y: place.y + 2 }, 1);
+      }
       show();
       fall();
     },

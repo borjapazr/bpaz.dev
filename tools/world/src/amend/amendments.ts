@@ -11,6 +11,8 @@ export interface TakenAway {
   readonly within?: Shape;
   /** And between these heights. */
   readonly between?: readonly [low: number, high: number];
+  /** It is many times the same thing, and what goes is some of its copies. */
+  readonly isOfMany?: true;
 }
 
 /** Something of a piece that is right, but in the wrong place. */
@@ -71,6 +73,9 @@ export const takenAway: readonly TakenAway[] = [
   { file: 'coruna', name: /^coruña$/, within: box(42.3, -71.8, 1.2, 0.9), between: [0.6, 2.2] },
   { file: 'coruna', name: /^coruña$/, within: box(42.1, -66.19, 0.5, 1.3), between: [2.45, 3] },
   { file: 'coruna', name: /^coruña$/, within: box(42.15, -71.57, 0.5, 1.1), between: [2.45, 3] },
+  // Eighteen footballers of wood, one inside of the other, and their ball: `scene/life/football.ts`
+  { file: 'coruna', name: /^coruña$/, within: disc(25, -60.6, 1.6), between: [2.37, 3] },
+  { file: 'coruna', name: /^coruña$/, within: disc(25, -60.6, 1.6), isOfMany: true },
   // And the castle was an island with nobody on it
   { file: 'coruna', name: /^coruña$/, within: disc(48.31, -57.69, 0.5), between: [2.45, 3] },
   // The Tower of Hercules, a column with no detail, and the rose of the winds, that was under the place
@@ -137,6 +142,8 @@ export const levelled: readonly Levelled[] = [
   { where: box(-8.6, 31.4, 3.6, 1.3), height: 1.87, bank: 0.3 },
   // The rose of the winds, on the top of the hill, next to the tower
   { where: disc(43.2, -88.7, 1.75), height: 6.36, bank: 1.1 },
+  // Where cars turn round under the Tower, the hill came through the asphalt
+  { where: disc(47.3, -85, 1.6), height: 5.85, bank: 0.4 },
   // The hórreo of the meadow needs level ground, more than it seems
   { where: box(68.2, -27.1, 4.9, 6.2), height: 6, bank: 0.9 },
 ];
@@ -144,6 +151,8 @@ export const levelled: readonly Levelled[] = [
 export const trenches: readonly Trench[] = [
   // From the bus stop of the campus to the square: the hill had swallowed half of the stairs
   { from: [12.26, 8.36, 72.8], to: [16, 10.86, 67.1], width: 2 },
+  // Where the street of the Tower opens into its circle
+  { from: [45.4, 5.49, -83.89], to: [46.7, 5.83, -84.66], width: 2.7 },
 ];
 
 /** Houses and the road that each one has in front. Somebody has to be able to get home. */

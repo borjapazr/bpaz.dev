@@ -23,6 +23,7 @@ import { parkCars } from './amend/park.ts';
 import { sendHome } from './amend/people.ts';
 import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
 import { movePlants, moveThings, takeAway } from './amend/take-away.ts';
+import { endStreets } from './amend/turning-circle.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: amend <folder of raw pieces> <output folder>');
@@ -84,6 +85,10 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   if (gone > 0) await document.transform(prune());
   const laid = name === 'roads' ? shapesOf(document) : [];
   const points = laid.reduce((sum, primitive) => sum + layOnGround(primitive, before), 0);
+  if (name === 'roads') {
+    const { came, went } = endStreets(document);
+    console.log(`${name.padEnd(14)} ${came} faces of the circles where streets end, for ${went}`);
+  }
   await io.write(path.join(output, file), document);
   if (gone + plants + points > 0) {
     console.log(

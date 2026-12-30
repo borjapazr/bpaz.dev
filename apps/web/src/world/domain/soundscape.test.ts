@@ -3,11 +3,13 @@ import { type CameraView, placesOnMap, secretViews } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
 import { cameraPosition } from './camera.ts';
+import { stadiums } from './life/stadiums.ts';
 import {
   earOf,
   hearOnce,
   type Listener,
   listenFrom,
+  throughTheDoor,
   type SoundId,
   soundIds,
   type SoundOfNow,
@@ -22,6 +24,8 @@ const calmDay: SoundOfNow = {
   band: false,
   arc: 0,
   duel: false,
+  // As loud as a match with nothing to shout about
+  cheers: 0.35,
 };
 const facingNorth = { right: { x: 1, z: 0 } };
 const lighthouse: Listener = { x: -50, y: 9, z: 20, ...facingNorth };
@@ -115,6 +119,7 @@ describe('what is heard on the map (SND-01)', () => {
       festival: 'san-juan',
       arc: 1,
       duel: true,
+      cheers: 0,
     };
     const volumes = [lighthouse, square].flatMap((who) =>
       Object.values(listenFrom(who, wild)).map(({ volume }) => volume),
@@ -161,6 +166,29 @@ describe('what is heard on the map (SND-01)', () => {
       ['farm', 'welding'],
     ])('%s has its %s in front of the rest', (place, sound) => {
       expect(heardFrom(place, works)[0]).toBe(sound);
+    });
+
+    it('and both stadiums are heard by their people, louder when there is a goal (LIF-18)', () => {
+      for (const { at: grass } of stadiums) {
+        const over = { ...grass, y: grass.y + 9, ...facingNorth };
+        const [quiet, goal] = [0.2, 1].map((cheers) => listenFrom(over, { ...works, cheers }));
+        const { stadium, ...others } = quiet ?? listenFrom(over, works);
+        const second = Math.max(...Object.values(others).map(({ volume }) => volume));
+        expect(stadium.volume).toBeGreaterThan(second);
+        expect(goal?.stadium.volume).toBeGreaterThan(stadium.volume * 1.05);
+      }
+    });
+
+    it('and LP45 is muffled from the street, and whole for who is at its door (SND-06)', () => {
+      for (const isPhone of [false, true]) {
+        const { wide, tall } = placesOnMap.lp45;
+        const view = isPhone ? tall : wide;
+        const atTheDoor = Object.assign(earOf(cameraPosition(view), view, isPhone), facingNorth);
+        const { volume } = listenFrom(atTheDoor, night).club;
+        expect(throughTheDoor(volume)).toBeGreaterThan(9000);
+      }
+      expect(throughTheDoor(0.1)).toBeLessThan(800);
+      expect(throughTheDoor(0)).toBeGreaterThan(300);
     });
 
     it('and never more than two things at once, besides the air', () => {

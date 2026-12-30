@@ -26,7 +26,7 @@ export const scoreOf: Partial<Readonly<Record<SecretId, ScoreId>>> = {
 /** How many seconds of music each one has. After that, whoever presses again hears it again. */
 export const scoreLasts: Readonly<Record<ScoreId, number>> = {
   ride: 40.6,
-  road: 44,
+  road: 43.3,
   galleon: 29.2,
   eightyeight: 16.9,
   chase: 21,

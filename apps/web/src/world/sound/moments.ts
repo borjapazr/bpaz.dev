@@ -468,6 +468,55 @@ function openSails(studio: Studio, loud: number): void {
   }
 }
 
+/** Two short blows of a pea that jumps inside of its whistle. */
+function whistle(studio: Studio, loud: number): void {
+  const at = studio.context.currentTime + 0.01;
+  for (const [begins, lasts] of [
+    [0, 0.16],
+    [0.24, 0.42],
+  ] as const) {
+    const air = new OscillatorNode(studio.context, { frequency: 2850 });
+    const pea = new OscillatorNode(studio.context, { frequency: 34 });
+    const jumps = gainOf(studio, 210);
+    pea.connect(jumps).connect(air.frequency);
+    const volume = gainOf(studio, 0);
+    shape(volume.gain, at + begins, [
+      [0.012, loud * 0.16],
+      [lasts - 0.03, loud * 0.14],
+      [lasts, 0.0001],
+    ]);
+    for (const one of [air, pea]) {
+      one.start(at + begins);
+      one.stop(at + begins + lasts + 0.03);
+    }
+    chain(air, volume, studio.out);
+  }
+}
+
+/** Hundreds of people at once: with a goal they go up and stay up, and with a miss they fall. */
+function crowdSays(
+  studio: Studio,
+  loud: number,
+  { rises, lasts, from, to }: { rises: number; lasts: number; from: number; to: number },
+): void {
+  const at = studio.context.currentTime + 0.01;
+  for (const [times, share] of [
+    [1, 1],
+    [2.3, 0.45],
+  ] as const) {
+    const mouths = filterOf(studio, 'bandpass', from * times, 1.4);
+    mouths.frequency.setValueAtTime(from * times, at);
+    mouths.frequency.exponentialRampToValueAtTime(to * times, at + lasts);
+    const volume = gainOf(studio, 0);
+    shape(volume.gain, at, [
+      [rises, loud * share * 1.5],
+      [lasts * 0.55, loud * share],
+      [lasts, 0.0001],
+    ]);
+    chain(burst(studio, 'pink', { at, lasts: lasts + 0.1 }), mouths, volume, studio.out);
+  }
+}
+
 /** What is heard once, when it happens. */
 export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) => void>> = {
   stone: dropStone,
@@ -481,6 +530,13 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
   step: stepOn,
   shoot,
   kick,
+  whistle,
+  goal: (studio, loud) => {
+    crowdSays(studio, loud, { rises: 0.25, lasts: 4.2, from: 620, to: 780 });
+  },
+  miss: (studio, loud) => {
+    crowdSays(studio, loud * 0.8, { rises: 0.3, lasts: 1.9, from: 640, to: 380 });
+  },
   outboards,
   dryer: dry,
   saucer: (studio, loud) => {

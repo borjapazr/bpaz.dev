@@ -84,6 +84,12 @@ const round = (first: number, many: number, tempo: number) =>
 const field =
   'Clean field recording, natural, no music, no voice over, steady level from beginning to end.';
 const outdoors = 'outdoor field recording';
+const inTheStands = 'Clean field recording, natural, no music, no commentator.';
+const ofACreature =
+  'Isolated creature sound effect with cinematic sound design, very loud and close, full frequency range, no music, no words, no crowd.';
+const good = 'great production quality';
+/** What a piece that goes round cannot have. */
+const ofALoop = ['fade in', 'fade out', 'long silence'];
 
 const merengue = [
   'fast Dominican merengue',
@@ -161,11 +167,34 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     { cut: round(9.6, 28, 150) },
   ),
   // The model plays house very well and has never been behind a wall, so the wall is put here
-  club: place(
-    'Muffled house music through the thick wall of a nightclub, deep thumping kick drum and bass line at 124 BPM, heard from the street outside',
-    -22,
+  // Recorded whole, as it sounds inside. Its door, that lets only the bass out to the street, is `throughTheDoor`: a phone and a laptop
+  // cannot play what is left of a song without its middle, and through a wall it was not heard at all
+  club: piece(
+    'The disco of the map, as it sounds inside',
+    -18,
+    [
+      {
+        text: '[Groove] {the whole groove from the very first beat, piano and bass riff that goes round}',
+        seconds: bars(20, 124),
+        styles: [
+          'uplifting classic house',
+          '124 BPM',
+          'punchy four on the floor kick',
+          'crisp open hi-hats on the off beat',
+          'claps on two and four',
+          'round funky bass line',
+          'bright piano chords',
+          'warm organ stabs',
+          'A minor',
+          'instrumental',
+          'full and present mix',
+          good,
+        ],
+        avoid: ['vocals', 'lyrics', 'lo-fi', 'muffled', 'dubstep', 'breakdown', ...ofALoop],
+      },
+    ],
     {
-      cut: `${round(0.22, 12, 124)},asplit[l][h];[l]lowpass=f=210:p=2[w];[h]lowpass=f=1400,volume=-21dB[c];[w][c]amix=normalize=0`,
+      cut: `${round(0.02, 16, 124)},bass=g=-6:f=105:w=0.7,equalizer=f=1800:t=q:w=0.9:g=4,treble=g=4:f=6500`,
     },
   ),
   fire: place(
@@ -220,53 +249,53 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     -26,
   ),
   // A piper alone holds one note after another. Asked for a jig, which is a cousin of the muiñeira, his fingers run
+  // Slow, for each note to be heard, and with a drone that says which note it is: the first one was a jig, a fifth of a
+  // semitone too high, and it sounded out of tune
   bagpipe: piece(
-    'A piper in a square of granite',
+    'A piper under an arch of granite',
     -24,
     [
-      '[Dance] {the tune runs in quick eighth notes from the very first beat}',
-      '[Second part] {the tune goes higher, still in quick eighth notes, and never stops}',
-    ].map((text) => ({
-      text,
-      seconds: bars(8, 120),
-      styles: [
-        'fast Celtic jig in 6/8 played by one solo bagpipe',
-        'continuous running eighth notes',
-        'nimble fingers, crisp ornaments',
-        'sweet bright Galician gaita',
-        'traditional dance tune',
-        'perfectly in tune, A440',
-        'G major',
-        '120 BPM',
-        'outdoors in a granite square with natural echo',
-        'festive',
-        'high quality recording',
-        'instrumental',
-      ],
-      avoid: [
-        'orchestra',
-        'guitar',
-        'bass',
-        'synthesizer',
-        'vocals',
-        'slow',
-        'long held notes',
-        'sad',
-        'ambient',
-        'fade in',
-        'fade out',
-        'silence',
-        'drums',
-        'percussion',
-        'band',
-      ],
-    })),
-    { cut: round(1.03, 12, 120) },
+      {
+        text: '[Slow air] {one Galician gaita sings a simple noble melody over its own low drone, from the very first instant}',
+        seconds: 32,
+        styles: [
+          'slow Galician folk air',
+          'solo Galician gaita bagpipe',
+          'steady low drone in C',
+          'C major',
+          'long clear notes',
+          '72 BPM',
+          'solemn and warm',
+          'perfectly in tune, A440, twelve-tone equal temperament',
+          'sweet and mellow',
+          'natural echo of a granite square',
+          'instrumental',
+          good,
+        ],
+        avoid: [
+          'vocals',
+          'drum kit',
+          'electric guitar',
+          'synth',
+          'out of tune',
+          'shrill',
+          ...ofALoop,
+        ],
+      },
+    ],
+    {
+      cut: 'atrim=0.1:28.6,asetpts=PTS-STARTPTS,equalizer=f=2700:t=q:w=0.8:g=-5,bass=g=3:f=240,highpass=f=90,aecho=0.9:0.75:57|113:0.22|0.13',
+    },
   ),
   stadium: place(
-    'Crowd cheering and applauding at a football match, referee whistle, excited shouts of thousands of fans',
-    -25,
-    { seconds: 24, close: 0.5 },
+    `Inside a small football stadium during a match: thousands of fans singing a chant together and clapping in rhythm, a drum among them, cheers and whistles now and then, lively and warm, steady level from beginning to end. ${inTheStands}`,
+    -23,
+    {
+      seconds: 24,
+      close: 0.55,
+      // What they shout when something happens is apart, and it has to stand out
+      cut: 'acompressor=threshold=-26dB:ratio=5:attack=90:release=1200:makeup=2',
+    },
   ),
   mill: place(
     `An old wooden waterwheel turning in a stream, paddles that slap the water one after another in a slow steady rhythm, the wooden axle creaking, ${outdoors}`,
@@ -340,11 +369,36 @@ export const effects: Readonly<Record<MomentId, Order>> = {
     -20,
     { close: 0.5, takes: 3 },
   ),
+  // It growls while it breathes in, and opens its mouth at three quarters of a second: `domain/life/dinoseto.ts`
   roar: once(
-    'A giant dinosaur roars, one long deep powerful roar that shakes the ground, leaves rustling',
+    `A giant tyrannosaurus roars: a low guttural growl that rattles in its throat for a moment, then it opens its jaws and explodes in one huge raw roar, layered with a tiger snarl, an elephant trumpet and a deep rumble that shakes the ground, and dies away in a long hoarse breath with a natural outdoor echo. ${ofACreature}`,
+    5,
+    -12,
+    {
+      mix: {
+        with: ['roarDepth'],
+        filter:
+          '[0:a]silenceremove=start_periods=1:start_threshold=-50dB,equalizer=f=2600:t=q:w=1:g=5[throat];[1:a]silenceremove=start_periods=1:start_threshold=-50dB,adelay=690:all=1[late];[late]asplit[one][other];[one]lowpass=f=190,volume=1dB[chest];[other]highpass=f=900,volume=-7dB[teeth];[throat][chest][teeth]amix=inputs=3:normalize=0:duration=first,afade=t=out:st=4.4:d=0.5[out]',
+      },
+    },
+  ),
+  goal: once(
+    `A football crowd explodes: one instant of held breath and then a huge joyful roar of thousands of fans when a goal is scored, cheering that slowly settles. ${inTheStands}`,
+    6,
+    -16,
+    { takes: 2, cut: 'atrim=0.3,asetpts=PTS-STARTPTS,afade=t=in:d=0.08' },
+  ),
+  miss: once(
+    `A football crowd groans together, a long disappointed "ooooh" of thousands of fans as a shot is saved, and then some applause. ${inTheStands}`,
     3.5,
-    -14,
-    { takes: 2 },
+    -19,
+    { takes: 2, cut: 'atrim=0.12,asetpts=PTS-STARTPTS' },
+  ),
+  whistle: once(
+    'A football referee blows a pea whistle outdoors: one short blast and one long blast, dry and clear. No crowd, no music.',
+    1.6,
+    -24,
+    { close: 0.7, cut: 'atrim=0:1.05,asetpts=PTS-STARTPTS,lowpass=f=6500' },
   ),
   step: once(
     'One heavy footstep of a giant, a deep thud on soft ground and creaking wooden beams',
@@ -428,6 +482,11 @@ export const effects: Readonly<Record<MomentId, Order>> = {
 
 /** What takes part in something else and is never heard alone, so the website does not have it. */
 export const ingredients: Readonly<Record<string, Order>> = {
+  roarDepth: once(
+    `One terrifying dinosaur roar: a sudden powerful screeching bellow from an enormous chest, gritty and hoarse in the middle, with a deep sub growl under it, that slowly falls in pitch and ends in a wet rattling growl. ${ofACreature}`,
+    4.5,
+    -14,
+  ),
   tractor: once(
     'An old tractor that accelerates impossibly fast, electricity that charges, and then a flash and a sonic boom as it disappears.',
     5,
@@ -459,7 +518,6 @@ export const ingredients: Readonly<Record<string, Order>> = {
   ),
 };
 
-const good = 'great production quality';
 const adventure = [
   'original orchestral film score',
   '1980s family adventure',
@@ -551,18 +609,19 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
     },
   ),
   // Two of them on a motorbike, at sunset: they set off with the drums, and the drums stop at the sea
+  // Without a single bagpipe: at the beginning of the flight it was the first thing that was heard, and the worst
   road: piece(
     'Two of them on a motorbike',
     -17,
     [
       {
-        text: '[Intro] {only a warm synth pad and a sweet far Galician bagpipe melody, five bars, no drums and no bass} {tom fill at the very end}',
+        text: '[Intro] {a clean electric guitar plays a tender arpeggio from the very first instant, warm synth pads under it, five bars, no drums and no bass} {tom fill at the very end}',
         seconds: bars(5, 115),
         styles: [
           'romantic 1980s synth rock ballad intro',
+          'sparkling clean chorus guitar arpeggio',
           'warm analog synth pads',
-          'distant sweet Galician gaita bagpipe, perfectly in tune, A440',
-          'sparkling chorus guitar',
+          'soft glockenspiel',
           'golden hour, in love',
           'D major',
           '115 BPM',
@@ -570,42 +629,42 @@ export const scores: Readonly<Record<ScoreId, Order>> = {
           good,
           'instrumental',
         ],
-        avoid: [...ofABand, 'drums', 'bass guitar'],
+        avoid: [...ofABand, 'drums', 'bass guitar', 'bagpipes'],
       },
       {
-        text: '[Ride] {on the first beat drums and bass come in with everything and the road opens} {a guitar and gaita riff that anybody can hum}',
+        text: '[Ride] {on the first beat drums and bass come in with everything and the road opens} {a bright guitar riff that anybody can hum}',
         seconds: bars(12, 115),
         styles: [
           'driving 1980s heartland synth rock',
           'big gated snare on two and four',
           'pulsing eighth note synth bass',
           'bright chorus electric guitar riff',
-          'gaita answers the riff',
+          'soaring synth lead answers the riff',
           'open road, euphoric and carefree',
           'D major',
           '115 BPM',
           good,
         ],
-        avoid: ofABand,
+        avoid: [...ofABand, 'bagpipes'],
       },
       {
-        text: '[The sea] {the drums stop: the gaita sings the riff once more, slow and tender over warm pads, and one last long chord}',
+        text: '[The sea] {the drums stop: the guitar plays the riff once more, slow and tender over warm pads, and one last long chord}',
         seconds: bars(5, 115),
         styles: [
           'tender ending',
           'warm analog synth pads',
-          'sweet gaita melody in tune',
-          'soft guitar',
+          'soft clean guitar',
           'sunset over the sea',
           'final chord',
           'D major',
           good,
         ],
-        avoid: [...ofABand, 'drums'],
+        avoid: [...ofABand, 'drums', 'bagpipes'],
         follows: 'medium',
       },
     ],
-    { cut: from(1.37) },
+    // The drums have to come in with the engine, eleven seconds after she takes off
+    { cut: `${from(2.2)},afade=t=in:d=0.12` },
   ),
   // A galleon that has waited for three hundred years: `domain/life/galleon.ts` says when each thing happens
   galleon: piece(

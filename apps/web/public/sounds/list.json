@@ -32,7 +32,7 @@
     "gain": 1
   },
   "club": {
-    "files": ["club-2.2aecb796.mp3"],
+    "files": ["club-3.b2df9b89.mp3"],
     "gain": 1
   },
   "fire": {
@@ -80,11 +80,11 @@
     "gain": 1
   },
   "bagpipe": {
-    "files": ["bagpipe-2.cdbfb398.mp3"],
+    "files": ["bagpipe-3.dba0b504.mp3"],
     "gain": 1
   },
   "stadium": {
-    "files": ["stadium-2.25a72100.mp3"],
+    "files": ["stadium-3.9fe2d992.mp3"],
     "gain": 1
   },
   "mill": {
@@ -132,7 +132,19 @@
     "gain": 1
   },
   "roar": {
-    "files": ["roar-3.d52aab58.mp3", "roar-4.745b68a2.mp3"],
+    "files": ["roar-5.9a2a1719.mp3"],
+    "gain": 1
+  },
+  "goal": {
+    "files": ["goal-1.94c119e0.mp3", "goal-2.6f237a0a.mp3"],
+    "gain": 1
+  },
+  "miss": {
+    "files": ["miss-1.61c540d1.mp3", "miss-2.6baef5e3.mp3"],
+    "gain": 1
+  },
+  "whistle": {
+    "files": ["whistle-1.20ecf01a.mp3"],
     "gain": 1
   },
   "step": {
@@ -184,7 +196,7 @@
     "gain": 1
   },
   "road": {
-    "files": ["road-2.3f3c4f14.mp3"],
+    "files": ["road-3.f90aec1b.mp3"],
     "gain": 1
   },
   "galleon": {

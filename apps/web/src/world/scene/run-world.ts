@@ -1082,6 +1082,7 @@ export function runWorld({
         arc:
           calm || workAt(hours.hour, mood.rain) !== 'welds' ? 0 : arcIn(performance.now() / 1000),
         duel: secrets.areFencing,
+        cheers: inhabitants?.cheers ?? 0,
       },
       score: cinema.score ?? secrets.score,
     };

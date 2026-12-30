@@ -8,6 +8,7 @@ import {
   type SoundId,
   soundIds,
   type SoundOfNow,
+  throughTheDoor,
 } from '../domain/soundscape.ts';
 import { createBirds, createCows, createCrickets, createGulls } from './animals.ts';
 import { moments } from './moments.ts';
@@ -80,6 +81,8 @@ const usualHand = 0.35;
 const nowAndThen = { salon: { moment: 'dryer', least: 14, most: 30 } } as const satisfies Partial<
   Record<SoundId, { moment: MomentId; least: number; most: number }>
 >;
+/** Places with a wall and a door: from afar only what goes through it is heard. */
+const closed: ReadonlySet<SoundId> = new Set(['club']);
 /** Below this nobody hears it: it is not worth working for. */
 const silence = 0.004;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
@@ -93,6 +96,7 @@ interface Speaking {
   loud: number;
   readonly gain: GainNode;
   readonly side: StereoPannerNode;
+  readonly door: BiquadFilterNode | null;
 }
 
 export interface Sound {
@@ -138,14 +142,17 @@ export function createSound(context: AudioContext): Sound {
     if (known) return known;
     const gain = new GainNode(context, { gain: 0 });
     const side = new StereoPannerNode(context);
-    gain.connect(side).connect(map);
+    const door = closed.has(id)
+      ? new BiquadFilterNode(context, { type: 'lowpass', frequency: throughTheDoor(0), Q: 0.4 })
+      : null;
+    (door ? gain.connect(door) : gain).connect(side).connect(map);
     const [create, loud] = voices[id];
     const make = () => create({ context, noises, out: gain });
     const isRecorded = recordings?.has(id) ?? false;
     // Recordings come as loud as they have to be
     const one: Speaking = isRecorded
-      ? { voice: {}, loud: 1, gain, side }
-      : { voice: make(), loud, gain, side };
+      ? { voice: {}, loud: 1, gain, side, door }
+      : { voice: make(), loud, gain, side, door };
     speaking.set(id, one);
     if (isRecorded) {
       void (async () => {
@@ -229,6 +236,7 @@ export function createSound(context: AudioContext): Sound {
           hands[id] ?? usualHand,
         );
         one.side.pan.setTargetAtTime(side, currentTime, 0.35);
+        one.door?.frequency.setTargetAtTime(throughTheDoor(volume), currentTime, usualHand);
         if (volume >= silence) one.voice.turn?.(currentTime, volume);
       }
       turnOnAndOff(heard.salon);

@@ -164,7 +164,15 @@ export function takeAway(document: Document, file: string): number {
         own++;
         continue;
       }
-      if (node.getExtension('EXT_mesh_gpu_instancing')) continue;
+      const copies = node.getExtension<InstancedMesh>('EXT_mesh_gpu_instancing');
+      if (copies || rule.isOfMany) {
+        if (copies && rule.isOfMany) {
+          const matrix = node.getWorldMatrix();
+          own += keepCopies(copies, (place) => !isThere(rule, toMap(matrix, place)));
+          if (copies.getAttribute('TRANSLATION')?.getCount() === 0) node.dispose();
+        }
+        continue;
+      }
       for (const primitive of mesh.listPrimitives()) {
         own += cut(primitive, node.getWorldMatrix(), ({ middle }) => isThere(rule, middle));
       }
@@ -175,6 +183,32 @@ export function takeAway(document: Document, file: string): number {
     count += own;
   }
   return count;
+}
+
+/** Of something that is many times the same, the copies that stay. Says how many have gone. */
+function keepCopies(
+  copies: InstancedMesh,
+  stays: (place: Point, index: number) => boolean,
+): number {
+  const places = copies.getAttribute('TRANSLATION');
+  if (!places) return 0;
+  const all = Array.from({ length: places.getCount() }, (_, index) => index);
+  const kept = all.filter((index) => {
+    const [x = 0, y = 0, z = 0] = places.getElement(index, []);
+    return stays([x, y, z], index);
+  });
+  if (kept.length === all.length) return 0;
+  for (const semantic of copies.listSemantics()) {
+    const attribute = copies.getAttribute(semantic);
+    const array = attribute?.getArray();
+    if (!attribute || !array) continue;
+    const size = attribute.getElementSize();
+    const values = kept.flatMap((index) =>
+      Array.from(array.slice(index * size, (index + 1) * size)),
+    );
+    attribute.setArray(new Float32Array(values));
+  }
+  return all.length - kept.length;
 }
 
 /** What was well made and badly placed goes to its place. Its light is baked later, where it is now. */
@@ -249,26 +283,11 @@ export function movePlants(node: Node, { raised, isWet }: Works): number {
     isWet(x, z) ||
     isLevelled(x, z) ||
     painted.some(({ where, with: paint }) => paint !== 'grass' && distanceTo(where, x, z) < 0.25);
-  const kept: number[] = [];
-  for (let index = 0; index < places.getCount(); index++) {
-    const [x = 0, y = 0, z = 0] = places.getElement(index, []);
+  return keepCopies(instances, ([x, y, z], index) => {
     const [east, , south] = toMap(matrix, [x, y, z]);
-    if (isPlant && isInTheWay(east, south)) continue;
-    if (isFarAway && isLevelled(east, south)) continue;
-    kept.push(index);
+    if (isPlant && isInTheWay(east, south)) return false;
+    if (isFarAway && isLevelled(east, south)) return false;
     places.setElement(index, [x, y + raised(east, south), z]);
-  }
-  const gone = places.getCount() - kept.length;
-  if (gone === 0) return 0;
-  for (const semantic of instances.listSemantics()) {
-    const attribute = instances.getAttribute(semantic);
-    const array = attribute?.getArray();
-    if (!attribute || !array) continue;
-    const size = attribute.getElementSize();
-    const values = kept.flatMap((index) =>
-      Array.from(array.slice(index * size, (index + 1) * size)),
-    );
-    attribute.setArray(new Float32Array(values));
-  }
-  return gone;
+    return true;
+  });
 }

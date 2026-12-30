@@ -17,6 +17,7 @@ import { createAtTheDoor, type Neighbour } from './life/at-the-door.ts';
 import { createLife, type Life } from './life/create-life.ts';
 import { createCrowd } from './life/crowd.ts';
 import { whoWelds } from './life/father.ts';
+import { createFootball, type Football } from './life/football.ts';
 import { createHerd } from './life/herd.ts';
 import { cowAtTheDoor } from './life/milker.ts';
 import { whoCutsHair } from './life/mother.ts';
@@ -110,6 +111,8 @@ export interface Inhabitants {
   look(): void;
   /** The corn is on its way from one season to another. */
   readonly isGrowing: boolean;
+  /** How loud the people of the nearest stadium are, from 0 to 1. */
+  readonly cheers: number;
   leave(): void;
 }
 
@@ -160,6 +163,7 @@ export function createInhabitants({
   let winks: Moving | null = null;
   let night: Moving | null = null;
   let rack: Moving | null = null;
+  let football: Football | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
   /** The one that somebody wants to see, whatever day it is. */
@@ -211,6 +215,7 @@ export function createInhabitants({
     winks,
     night,
     rack,
+    football,
     celebrated,
   ];
   // If it rains, it is called off, whoever has come
@@ -255,6 +260,9 @@ export function createInhabitants({
     },
     get isGrowing() {
       return fields?.isGrowing ?? false;
+    },
+    get cheers() {
+      return football?.noise ?? 0;
     },
     come({ vines, turbines }) {
       isTime = true;
@@ -332,6 +340,21 @@ export function createInhabitants({
           loadModel('neighbours').then((file) => createNeighbours(file, isStill)),
         );
         settle(neighbours);
+      });
+      void bring('its two matches', async () => {
+        football = await ready(
+          Promise.resolve(
+            createFootball({
+              eye,
+              isStill,
+              isInPicture,
+              onSound: (what, at, strength) => {
+                onSound(what === 'kick' ? 'ball' : what, at, strength);
+              },
+            }),
+          ),
+        );
+        settle(football);
       });
       void bring('its people', async () => {
         crowd = await ready(

@@ -3,6 +3,7 @@ import { fires } from '@bpaz/map-data';
 import type { Point3 } from './camera.ts';
 import { meadow } from './life/game.ts';
 import { joint } from './life/shed.ts';
+import { stadiums } from './life/stadiums.ts';
 
 /** Everything that can be heard on the map. The ones of each place come after the ones of the weather. */
 export const soundIds = [
@@ -59,6 +60,8 @@ export interface SoundOfNow {
   readonly arc: number;
   /** The brothers have their swords out. */
   readonly duel: boolean;
+  /** How loud the people of the nearest stadium are, from 0 to 1. */
+  readonly cheers: number;
 }
 
 export interface Heard {
@@ -122,7 +125,7 @@ const sources: Readonly<Partial<Record<SoundId, readonly Source[]>>> = {
   ],
   furancho: [at(-9.4, 2.6, 29.4, 28)],
   bagpipe: [at(4.6, 6.6, 15.2, 34)],
-  stadium: [at(24.9, 3, -60.5, 48)],
+  stadium: stadiums.map(({ at: { x, y, z }, size }) => at(x, y + 1, z, 30 + size * 26)),
   mill: [at(52.2, 4.6, 9.3, 16)],
   antenna: [at(77, 16, 42.6, 40)],
   salon: [at(38.8, 5.6, -24.8, 30)],
@@ -177,6 +180,9 @@ const moments = {
   step: 90,
   shoot: 80,
   kick: 60,
+  whistle: 55,
+  goal: 120,
+  miss: 85,
   outboards: 120,
   dryer: 30,
   saucer: 90,
@@ -232,6 +238,15 @@ function shareOut(duel: number, rest: number): { readonly swords: number; readon
   if (duel === 0) return { swords: 0, rest: 1 };
   const nearer = duel / Math.max(rest, 0.001);
   return { swords: soft((nearer - 0.95) / 0.25), rest: 1 - soft((nearer - 0.7) / 0.25) };
+}
+
+/**
+ * What gets through the wall of a place that is closed, in hertz, for whoever hears it with this volume. From the street
+ * there is only its bass, and at the door all of it.
+ */
+export function throughTheDoor(volume: number): number {
+  const [closed, open] = [420, 16_000];
+  return closed * (open / closed) ** soft(volume / 0.62);
 }
 
 export function hearOnce(listener: Listener, moment: MomentId, { x, y, z }: Point3): Heard {
@@ -296,7 +311,7 @@ const high = { from: 45, to: 110 } as const;
 
 /** What is heard from a place, at this hour and with this weather. */
 export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
-  const { night, rain, wind, mist, festival, band, arc, duel } = now;
+  const { night, rain, wind, mist, festival, band, arc, duel, cheers } = now;
   const day = 1 - night;
   const quiet = 1 - Math.min(1, rain + Math.max(0, wind - 0.4));
   const of = (id: SoundId, amount = 1): Heard => {
@@ -335,7 +350,8 @@ export function listenFrom(listener: Listener, now: SoundOfNow): Heards {
         : of('people', day * (1 - rain)),
     furancho: of('furancho', 0.55 + day * 0.45),
     bagpipe: of('bagpipe', day * (1 - Math.min(1, rain * 2))),
-    stadium: of('stadium', rain < 0.8 ? 0.4 + day * 0.6 : 0),
+    // They go up with the ball. What they shout at a goal is apart
+    stadium: of('stadium', rain < 0.8 ? 0.88 + cheers * 0.12 : 0),
     mill: of('mill'),
     antenna: of('antenna', 0.6 + night * 0.4),
     salon: of('salon', day),
