@@ -39,7 +39,7 @@ interface Point {
 interface Options {
   readonly canvas: HTMLCanvasElement;
   /** How big it is on the page, always the one of now. */
-  readonly size: { readonly width: number; readonly height: number };
+  readonly size: { readonly width: number; readonly height: number; readonly screen: number };
   readonly start: CameraView;
   readonly calm: boolean;
   /** Where on the canvas is what the camera looks at. It is not the middle: the card covers a part. */
@@ -137,7 +137,7 @@ export function createHelm({
 
   const onScreen = ({ x, y }: Point): OnScreen => {
     const { x: middleX, y: middleY } = middle();
-    const unit = (2 * halfHeight) / size.height;
+    const unit = (2 * halfHeight) / size.screen;
     return { right: (x - middleX) * unit, up: (middleY - y) * unit };
   };
   /** From where the camera is, and not from where it was being taken. */
@@ -148,7 +148,7 @@ export function createHelm({
   };
   const pan = (dx: number, dy: number): void => {
     takeOver();
-    const step = 1.08 / size.height;
+    const step = 1.08 / size.screen;
     grip.slide(-dx * step, (dy * step) / Math.max(0.35, Math.sin(grip.goal.elevation)));
   };
   const turn = (azimuth: number, elevation: number): void => {

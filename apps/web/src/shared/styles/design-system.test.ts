@@ -62,7 +62,7 @@ describe('the design system is followed (WEB-24). See docs/design/system.md', ()
   });
 
   it('keeps nothing that nobody wears', () => {
-    const code = globSync('**/*.tsx', { cwd: source })
+    const code = globSync('**/*.{ts,tsx}', { cwd: source })
       .map((file) => readFileSync(join(source, file), 'utf8'))
       .filter((text) => text.includes('.module.css'));
     const unworn = globSync('**/*.module.css', { cwd: source }).flatMap((file) => {

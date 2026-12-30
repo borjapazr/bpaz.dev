@@ -34,6 +34,9 @@
   --text-soft: #46578c;
   --line: #15389b2e;
   --sun: #ffcd2e;
+  /* What darkens the page behind a window */
+  --veil: color-mix(in srgb, #0b1f63 42%, transparent);
+  --veiled: color-mix(in srgb, #0b1f63 42%, var(--paper));
   /* The one of the map, from far */
   --sea: #3b6d95;
   /* What is written over it, by day and by night */
@@ -85,9 +88,6 @@
   --notch-start: max(0px, env(safe-area-inset-left, 0px) - 8px);
   --notch-end: max(0px, env(safe-area-inset-right, 0px) - 8px);
   --notch: max(var(--notch-start), var(--notch-end));
-  /* How far the map goes out of the page, to get to the edge of the screen. Only where a browser moves the page away */
-  --beyond-start: 0px;
-  --beyond-end: 0px;
   --side: max(clamp(20px, 5vw, 76px), 16px + var(--notch), (100% - var(--page)) / 2);
   /* What the bar takes from the bottom of the screen */
   --bar-room: calc(64px + max(18px, env(safe-area-inset-bottom, 0px)));
@@ -97,12 +97,11 @@
   --card-height: 48svh;
 }
 
-/* The page is already beside the notch: nothing has to keep out of it, and the map goes to look for it */
-:root[data-beside-the-notch] {
+/* The page is already beside the notch, and nothing has to keep out of it. With the map it gets under it: see
+   `use-whole-screen.ts` */
+:root[data-beside-the-notch]:not([data-map-in-page]) {
   --notch-start: 0px;
   --notch-end: 0px;
-  --beyond-start: env(safe-area-inset-left, 0px);
-  --beyond-end: env(safe-area-inset-right, 0px);
 }
 
 @media (width <= 760px) {
@@ -150,6 +149,15 @@ html {
   -webkit-tap-highlight-color: color-mix(in srgb, var(--sun) 35%, transparent);
   scrollbar-color: var(--ink) transparent;
   scrollbar-width: thin;
+}
+
+/* Over the beginning of a page there is only its background, and with a window open it is as dark as the rest */
+html:has(dialog:modal) {
+  background: var(--veiled);
+
+  & body {
+    background: var(--paper);
+  }
 }
 
 body {
@@ -332,10 +340,13 @@ button {
   color: var(--paper);
   background: var(--ink);
   border-radius: var(--r1);
+  /* Out of the screen a phone still shows what there is */
+  opacity: 0;
   transform: translateY(-200%);
 }
 
 .skip-link:focus {
+  opacity: 1;
   transform: none;
 }
 

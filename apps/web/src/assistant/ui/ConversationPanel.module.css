@@ -34,29 +34,10 @@
   transform: none;
 }
 
-/* Behind the sheet of a phone, and of the page. See `above-the-keyboard.ts` */
-.veil,
+/* The sheet of a phone goes on under where it ends. See `above-the-keyboard.ts` */
 .ground {
   position: absolute;
   z-index: 20;
-}
-
-/* A screen more over it and another one under it: a phone lets the page be pulled */
-.veil {
-  inset-inline: 0;
-  height: 300lvh;
-  margin-block-start: -100lvh;
-  background: #0b1f6366;
-  animation: darkens 0.28s ease-out;
-}
-
-@keyframes darkens {
-  from {
-    opacity: 0;
-  }
-}
-
-.ground {
   height: 100lvh;
   background: var(--paper-raised);
 }
@@ -69,6 +50,7 @@
 }
 
 .perch,
+.line,
 .field {
   display: none;
 }
@@ -427,16 +409,16 @@
   }
 
   /* Its line goes round the corners and is lost on the way down: under the bar of a phone nobody can draw it */
-  .panel::before {
+  .line {
     position: absolute;
     inset: 0 0 auto;
     z-index: 1;
+    display: block;
     height: 150px;
     border: 2px solid var(--ink);
     border-block-end: 0;
     border-radius: 18px 18px 0 0;
     mask: linear-gradient(#000 30px, transparent);
-    content: '';
     pointer-events: none;
   }
 
@@ -452,8 +434,8 @@
   }
 
   /*
-   * Only for the finger that closes it. Safari looks at both ends of the screen, and there it cannot find it. Nor through
-   * the sheet: its pieces touch each other, and what is under the keyboard is of the last one
+   * Only for the finger that closes it. Safari looks at both ends of the screen, and there it cannot find it: `veil.ts`.
+   * Nor through the sheet: its pieces touch each other, and none of them is drawn by the style of the window itself
    */
   .panel::backdrop {
     inset: 12px 0;
@@ -572,7 +554,7 @@
 /* Lying down there is width: the sheet is as wide as a text is read, and what she offers goes two by two */
 @media (height <= 520px) and (orientation: landscape) {
   /* It has an edge at each side here, and its line goes on */
-  .panel::before {
+  .line {
     height: 100%;
     mask: none;
   }

@@ -1,0 +1,16 @@
+/* A screen more over it and another one under it: a phone lets the page be pulled, and its keyboard pushes it */
+.veil {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 20;
+  height: 300lvh;
+  margin-block-start: -100lvh;
+  background: var(--veil);
+  animation: darkens 0.28s ease-out;
+}
+
+@keyframes darkens {
+  from {
+    opacity: 0;
+  }
+}

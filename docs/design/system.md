@@ -120,6 +120,7 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 - **The name of the home page grows with the height**, little by little, and leaves over it as much air as there is under the button. With a jump at 860 pixels, on a laptop of 14 inches it was stuck to the top.
 - **On paper** there is only what is read, in ink and on white, whatever the theme was. Each piece says in its own styles what it does there: the bar, the languages, the drawing and the lists of parts go away.
 - **With very little height**, which is a phone lying down, one with its keyboard out or a page four times bigger, what stands on top of something goes inside of it.
+- **What gets to the edges of a phone is of the page**, and not fixed: the map, the veil behind a window, [`veil.ts`](../../apps/web/src/shared/ui/veil.ts), and what a sheet has under it. An iPhone cuts the rest, or paints it with one colour.
 - **What a phone is** has one definition, for the styles and for the code: `(width <= 760px), (height <= 520px)`, in [`on-phone.ts`](../../apps/web/src/shared/ui/on-phone.ts). Lying down it was a computer in Safari and a stretched phone in Chrome.
 - **Jumps**: 760 and 1080 for the page. Before adding another one, let things wrap, or use `clamp()`.
 - **What has the focus is never under the bar**: `scroll-padding` on the page.
