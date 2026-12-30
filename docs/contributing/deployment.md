@@ -109,7 +109,7 @@ cp .env.example .env && chmod 600 .env     # the version, the key and the limits
 docker compose up --detach --wait
 ```
 
-For another version, change `VERSION` in `.env` and say `docker compose up --detach --wait` again. Written there, the server comes back with the same one after a restart. Whoever has the whole repository can also build it, without the registry: `docker compose up --build`.
+For another version, change `VERSION` in `.env` and say `docker compose up --detach --wait` again. **Nobody notices**: whoever is inside is answered before the old one goes, and whoever comes meanwhile waits less than a second. It has been tried with somebody asking for a page ten times a second. Written there, the server comes back with the same one after a restart. Whoever has the whole repository can also build it, without the registry: `docker compose up --build`.
 
 **If the server already has a Caddy**, or anything else in front, only the image is needed:
 
@@ -119,7 +119,7 @@ docker run --detach --name bpaz --restart unless-stopped --init --read-only --tm
   --publish 127.0.0.1:3000:3000 ghcr.io/borjapazr/bpaz.dev:latest
 ```
 
-And in its `Caddyfile`, what [ours](../../infra/Caddyfile) has: the options of the top, with [what it does not write](#what-has-happened), and the block of `bpaz.dev`, with `localhost:3000` where it says `app:3000`. The port is only for that computer. **Whoever is in front has to write `X-Visitor-Address`**: the limits of Jen believe it.
+And in its `Caddyfile`, what [ours](../../infra/Caddyfile) has: the options of the top, with [what it does not write](#what-has-happened), and the block of `bpaz.dev`, with `localhost:3000` where it says `app:3000`. The two lines that begin with `lb_try` are the ones that make people wait while a version changes. The port is only for that computer. **Whoever is in front has to write `X-Visitor-Address`**: the limits of Jen believe it.
 
 ## Cloudflare
 

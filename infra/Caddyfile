@@ -39,6 +39,10 @@ bpaz.dev {
 	reverse_proxy app:3000 {
 		# Always written here, so nobody can send their own and skip the limits of Jen
 		header_up X-Visitor-Address {client_ip}
+
+		# While a new version starts there is nobody behind for a moment: whoever comes waits for it, and finds no error
+		lb_try_duration 15s
+		lb_try_interval 200ms
 	}
 }
 
