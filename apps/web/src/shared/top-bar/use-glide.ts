@@ -1,14 +1,14 @@
 import { useRouter } from '@tanstack/react-router';
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
+import { isCalm } from '../ui/is-calm.ts';
+
 /** From one side of the screen to the other: long enough to be followed, and the map is still on its way. */
 const glide = { duration: 640, easing: 'cubic-bezier(0.32, 0.85, 0.22, 1)' } as const;
 /** Its paper is whole a bit before. */
 const unfolds = { ...glide, duration: 430 } as const;
 /** From where it comes in when it was out of the screen, in pixels: the page had gone down. */
 const above = -72;
-
-const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Pieces {
   /** What is on both sides, and has to be seen going from one to the other. */
@@ -40,7 +40,7 @@ export function useGlide({ tools, paper }: Pieces, isWorld: boolean): void {
     side.current = isWorld;
     const [from, inside, moved] = [before.current, tools.current, isWorld ? paper : tools];
     const sheet = moved.current;
-    if (!from || !inside || !sheet || isStill()) return;
+    if (!from || !inside || !sheet || isCalm()) return;
     const [to, whole] = [inside.getBoundingClientRect(), sheet.getBoundingClientRect()];
     const down = Math.max(above, from.top - to.top);
     const goes = sheet.animate({ translate: [`${from.left - to.left}px ${down}px`, '0 0'] }, glide);

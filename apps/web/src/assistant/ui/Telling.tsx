@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 
 import { secondsBetween } from '../../shared/stage/clock.ts';
+import { isCalm } from '../../shared/ui/is-calm.ts';
 import { Lamp } from './Lamp.tsx';
 import { toldAfter, wordsOf } from './telling.ts';
 
@@ -12,11 +13,9 @@ interface TellingProps {
   readonly onTold: () => void;
 }
 
-const isStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** What Jen says, word by word and at an even pace: the lamp of the lighthouse goes at the tip, and the ink dries behind it. */
 export function Telling({ text, onTold }: TellingProps) {
-  const [told, setTold] = useState(() => (isStill() ? Infinity : 0));
+  const [told, setTold] = useState(() => (isCalm() ? Infinity : 0));
   const progress = useRef(told);
   const isTold = told >= text.length;
 

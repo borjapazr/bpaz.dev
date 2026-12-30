@@ -45,7 +45,7 @@ async function readList(): Promise<List> {
 
 export interface Recordings {
   has(id: SoundId | MomentId): boolean;
-  /** Once it has been heard and is not going to be for a while: what is open takes ten times what it weighs. */
+  /** Once it has been heard and is not going to be for a while: what is open takes thirty times what it weighs. */
   forget(id: SoundId | ScoreId): void;
   /** A place that sounds without an end, or null if its file does not arrive. */
   loop(id: SoundId, out: AudioNode): Promise<Voice | null>;
@@ -78,10 +78,13 @@ export async function openRecordings(context: AudioContext): Promise<Recordings>
   async function read(file: string): Promise<AudioBuffer | null> {
     try {
       const response = await fetch(`${shelf}/${file}`);
-      return response.ok ? await context.decodeAudioData(await response.arrayBuffer()) : null;
+      if (response.ok) return await context.decodeAudioData(await response.arrayBuffer());
     } catch {
-      return null;
+      // The same as a file that is not there: something else sounds in its place
     }
+    // It may have been a bad moment of the network. The next one who needs it asks for it again
+    open.delete(file);
+    return null;
   }
   function bring(file: string): Promise<AudioBuffer | null> {
     const next = open.get(file) ?? read(file);

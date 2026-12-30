@@ -1,5 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
+import { isCalm } from '../../shared/ui/is-calm.ts';
+
 /** This close to the end, in pixels, somebody is reading the last thing. */
 const near = 36;
 /** How much of the way that is left is done in each frame. */
@@ -28,7 +30,7 @@ export function useFollowing(
   useEffect(() => {
     const [seen, written] = [box.current, text.current];
     if (!seen || !written) return;
-    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isStill = isCalm();
     let frame = 0;
     const left = () => seen.scrollHeight - seen.clientHeight - seen.scrollTop;
     const go = () => {
@@ -36,7 +38,7 @@ export function useFollowing(
       const rest = left();
       if (!isFollowing.current || rest < 1) return;
       // Browsers keep whole pixels, and less than one would never arrive
-      seen.scrollTop += isCalm ? rest : Math.max(1, rest * haste);
+      seen.scrollTop += isStill ? rest : Math.max(1, rest * haste);
       frame = requestAnimationFrame(go);
     };
     const follow = () => {

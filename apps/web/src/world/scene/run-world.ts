@@ -3,6 +3,7 @@ import { type CameraView, type NetworkId, welcome } from '@bpaz/map-data';
 import { type Group, type Object3D, Vector3 } from 'three';
 
 import { proportion } from '../../shared/stage/proportion.ts';
+import { isCalm } from '../../shared/ui/is-calm.ts';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { cameraPosition, isSameView, limits } from '../domain/camera.ts';
 import { festivalOf, type Goal, isBorja, viewFor, whoComes } from '../domain/goal.ts';
@@ -105,7 +106,7 @@ export function runWorld({
   onSky,
   building,
 }: Options): World {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = isCalm();
   const isBuilding = building !== null;
   const isPhone = onPhone();
   const open = openScene(canvas, { isPhone, isOverThePage: isBuilding });

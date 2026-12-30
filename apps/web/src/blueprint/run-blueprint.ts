@@ -4,6 +4,7 @@ import { secondsBetween } from '../shared/stage/clock.ts';
 import { stageCover } from '../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../shared/stage/stage-drawing.ts';
 import { whenIdle } from '../shared/stage/when-idle.ts';
+import { isCalm } from '../shared/ui/is-calm.ts';
 import { type Attention, followAttention } from './attention.ts';
 import { createCamera } from './camera.ts';
 import { createCountry } from './country.ts';
@@ -41,7 +42,7 @@ interface Canvases {
 export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => void {
   const abort = new AbortController();
   const { signal } = abort;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = isCalm();
   const linePaper = lines.getContext('2d');
   if (!linePaper) return () => {};
   const lightPainter = createLightPainter(lightCanvas);

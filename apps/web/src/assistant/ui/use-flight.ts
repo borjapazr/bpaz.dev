@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
+import { isCalm } from '../../shared/ui/is-calm.ts';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { type Flight, flightFrom, touches } from './flight.ts';
 
@@ -81,7 +82,7 @@ export function useFlight(jen: RefObject<HTMLElement | null>, perch: string): ()
     const { left, top } = rests.current;
     // While the map is built there is no bar, and nobody would see where she comes from
     const isHidden = document.documentElement.dataset['entrance'] !== undefined;
-    if (isHidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isHidden || isCalm()) return;
     const flight = flightFrom({ x: was.left - left, y: was.top - top });
     if (!flight) return;
     bird.dataset['flies'] = was.left > left ? 'left' : 'right';

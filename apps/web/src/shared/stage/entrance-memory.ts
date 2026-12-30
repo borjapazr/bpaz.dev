@@ -1,3 +1,5 @@
+import { isCalm } from '../ui/is-calm.ts';
+
 const key = 'entrance';
 const seen = 'seen';
 
@@ -5,7 +7,7 @@ const seen = 'seen';
 export const entranceMemory = {
   /** Whether it has to be shown: the first time, and never to who asks for less movement. */
   isDue(): boolean {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (isCalm()) return false;
     try {
       return localStorage.getItem(key) !== seen;
     } catch {
