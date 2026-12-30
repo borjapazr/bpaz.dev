@@ -70,17 +70,19 @@ A sound weighs on the way and thirty times more once it is open. All of them tog
 
 ## What Lighthouse says
 
-On the built site, on this computer, 29 December 2026. A phone is the slow one that Lighthouse pretends to have.
+On the built site, on this computer, 30 December 2026, more than once each. A phone is the slow one that Lighthouse pretends to have.
 
 | Page                                         | On a phone              | On a computer |
 | -------------------------------------------- | ----------------------- | ------------- |
-| Home                                         | 100                     | 100           |
-| Writing, about, connect, privacy, an article | 100                     |               |
+| Home, in the three languages                 | 100                     | 100           |
+| Writing, about, connect, privacy, an article | 100                     | 100           |
 | How it is made                               | 99                      | 100           |
-| **A place of the map**                       | **98 to 99. It was 42** |               |
-| **The map**                                  | **99. It was 79**       | 99            |
+| **A place of the map**                       | **98 to 99. It was 42** | 100           |
+| **The map**                                  | **99. It was 79**       | 100           |
 
-Everything else, accessibility, good practices, search and agents, is 100 on all of them.
+Everything else, accessibility, good practices, search and agents, is 100 on all of them. The first text is there at 1.2 seconds on that phone, nothing moves afterwards, and the page is stopped for a tenth of a second at most.
+
+**What Lighthouse does not press.** On a phone four times slower than this computer, each press is answered in 56 to 88 milliseconds: the theme, Jen, a question to her, the card, the clock, a place, the map. Up to 200 is taken as good.
 
 **The text of a place is there from the first moment.** The card came in with a fade, and a browser does not count as painted what begins transparent: on a slow phone the first paragraph was taken as read at 25.8 seconds, and it is at 1.2. It was the page that people share. Now it only fades when it goes from one place to another.
 
