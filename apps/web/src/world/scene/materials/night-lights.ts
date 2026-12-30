@@ -7,7 +7,7 @@ import {
   SRGBColorSpace,
   type WebGLRenderer,
 } from 'three';
-import type { GLTFLoaderPlugin, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
+import type { GLTF, GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 
 import { handOver, openPicture } from '../land/picture.ts';
 import type { Mood } from '../sky/moods.ts';
@@ -37,7 +37,6 @@ interface Model {
   readonly materials?: {
     emissiveTexture?: { readonly index: number };
     readonly pbrMetallicRoughness?: { readonly baseColorTexture?: { readonly index: number } };
-    extras?: Readonly<Record<string, unknown>>;
   }[];
   readonly textures?: readonly {
     readonly source?: number;
@@ -47,36 +46,60 @@ interface Model {
   readonly bufferViews?: readonly { readonly byteLength: number }[];
 }
 
+/** What is asked here of who reads a model. */
+type Reader = Pick<GLTFParser, 'associations' | 'getDependency'> & { readonly json: Model };
+interface NightApart {
+  readonly name: string;
+  beforeRoot(): Promise<void>;
+  afterRoot(read: Pick<GLTF, 'scene'>): null;
+}
+
 /**
  * Takes the pictures of the night out of a model before it opens them. They are half of all that the map wears, the same
  * signs again and a town of windows, and by day nobody sees any of them.
  */
-export const nightApart = (parser: GLTFParser): GLTFLoaderPlugin => ({
-  name: 'night-apart',
-  async beforeRoot() {
-    const model: Model = parser.json;
-    const { materials = [], textures = [], images = [], bufferViews = [] } = model;
-    const imageOf = (texture: number): number => {
-      const { source, extensions } = textures[texture] ?? {};
-      return extensions?.EXT_texture_webp?.source ?? source ?? -1;
-    };
-    await Promise.all(
-      materials.map(async (material) => {
-        const { emissiveTexture: lights, pbrMetallicRoughness: painted } = material;
-        if (!lights) return;
-        const image = imageOf(lights.index);
-        const { bufferView = -1, mimeType = 'image/webp' } = images[image] ?? {};
-        // A sign that shines as it is has only one picture, and it is also the one of the day
-        const { baseColorTexture: byDay } = painted ?? {};
-        if (byDay && imageOf(byDay.index) === image) return;
-        if ((bufferViews[bufferView]?.byteLength ?? 0) < worthClosing) return;
-        delete material.emissiveTexture;
-        const bytes: ArrayBuffer = await parser.getDependency('bufferView', bufferView);
-        material.extras = { ...material.extras, night: new Blob([bytes], { type: mimeType }) };
-      }),
-    );
-  },
-});
+export function nightApart(parser: Reader): NightApart {
+  /** By the number that each material has in its model. */
+  const closed = new Map<number, Blob>();
+  return {
+    name: 'night-apart',
+    async beforeRoot() {
+      const { materials = [], textures = [], images = [], bufferViews = [] } = parser.json;
+      const imageOf = (texture: number): number => {
+        const { source, extensions } = textures[texture] ?? {};
+        return extensions?.EXT_texture_webp?.source ?? source ?? -1;
+      };
+      await Promise.all(
+        materials.map(async (material, index) => {
+          const { emissiveTexture: lights, pbrMetallicRoughness: painted } = material;
+          if (!lights) return;
+          const image = imageOf(lights.index);
+          const { bufferView = -1, mimeType = 'image/webp' } = images[image] ?? {};
+          // A sign that shines as it is has only one picture, and it is also the one of the day
+          const { baseColorTexture: byDay } = painted ?? {};
+          if (byDay && imageOf(byDay.index) === image) return;
+          if ((bufferViews[bufferView]?.byteLength ?? 0) < worthClosing) return;
+          delete material.emissiveTexture;
+          const bytes: ArrayBuffer = await parser.getDependency('bufferView', bufferView);
+          closed.set(index, new Blob([bytes], { type: mimeType }));
+        }),
+      );
+    },
+    // And not before. What is painted on its points wears a copy of its material, and three.js makes it through text: a file
+    // does not get to the other side, and a town with no windows and all of its light is a white town
+    afterRoot({ scene }) {
+      scene.traverse((one) => {
+        if (!(one instanceof Mesh)) return;
+        const { material }: Mesh = one;
+        for (const each of [material].flat()) {
+          const file = closed.get(parser.associations.get(each)?.materials ?? -1);
+          if (file) each.userData['night'] = file;
+        }
+      });
+      return null;
+    },
+  };
+}
 
 /** The picture of the night that `nightApart` has left closed. */
 export const closedNightOf = ({ night }: Readonly<Record<string, unknown>>): Blob | null =>

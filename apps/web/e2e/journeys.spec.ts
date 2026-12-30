@@ -29,6 +29,45 @@ test('reading never runs the 3D, that travels when the page is quiet (PRF-03, PR
   expect(await page.evaluate(() => '__THREE__' in window)).toBe(false);
 });
 
+/** How much of the picture of the map is of the yellow of a window that is lit, and how much is white. From 0 to 1. */
+async function lightsOf(page: Page): Promise<{ readonly lit: number; readonly white: number }> {
+  // Only the map: the cards of the page are white
+  const picture = await page.screenshot({
+    style: `body > :not(main), main > :not([data-state]), [data-state] > :not(:has(> canvas)) {
+      display: none !important;
+    }`,
+  });
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const { width, height } = image;
+    const pen = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
+    pen?.drawImage(image, 0, 0);
+    const dots = pen?.getImageData(0, 0, width, height).data ?? new Uint8ClampedArray();
+    let [lit, white] = [0, 0];
+    for (let at = 0; at < dots.length; at += 4) {
+      const [red = 0, green = 0, blue = 0] = [dots[at], dots[at + 1], dots[at + 2]];
+      if (Math.min(red, green, blue) > 235) white += 1;
+      else if (red > 200 && green > 170 && red - blue > 40) lit += 1;
+    }
+    return { lit: lit / (width * height), white: white / (width * height) };
+  }, picture.toString('base64'));
+}
+
+test('at night the windows are lit and the walls are dark (WLD-23)', async ({ page }) => {
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/world/vigo?moment=night&weather=clear');
+  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
+  // They come one after another, once it is dark
+  await expect
+    .poll(async () => (await lightsOf(page)).lit, { timeout: 30_000 })
+    .toBeGreaterThan(0.01);
+  // The lights of Christmas and no more. A town that had lost the picture of its windows was a quarter of it
+  expect((await lightsOf(page)).white).toBeLessThan(0.01);
+});
+
 test('whoever has the page open when a new version goes out still gets into the map (OPS-06)', async ({
   page,
 }) => {
