@@ -77,7 +77,7 @@ A sound weighs on the way and thirty times more once it is open. All of them tog
 | Network                                   | The first page | The map is seen           | What travels until then | Sounds, after six places |
 | ----------------------------------------- | -------------- | ------------------------- | ----------------------- | ------------------------ |
 | Fibre and 5G                              | 1.2 s          | 2.9 s                     | 4.4 MB                  | 6.3 MB                   |
-| 4G, good                                  | 1.4 s          | 3.3 s                     | 4.4 MB                  | 6.3 MB                   |
+| 4G, good                                  | 1.4 s          | 3.3 to 4.1 s              | 4.4 MB                  | 6.3 MB                   |
 | 4G, bad                                   | 1.7 s          | 8.4 s                     | 3.9 MB                  | 4.4 MB                   |
 | 3G                                        | 2.1 s          | 15.4 s                    | 3.8 MB                  | None in time             |
 | **A train that loses it for six seconds** | 1.8 s          | **10.2 s. It never came** | 3.8 MB                  | 5.1 MB                   |

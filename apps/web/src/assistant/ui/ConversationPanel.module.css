@@ -1,11 +1,4 @@
 .panel {
-  /* What a magpie has on her wing when the sun gives on it. Dark enough to be read on this paper */
-  --plume-violet: #6b57d6;
-  --plume-blue: #1f6fe0;
-  --plume-teal: #0a8f96;
-  --plume-green: #1c9a63;
-  --resting: color-mix(in srgb, var(--text) 62%, var(--paper-raised));
-
   position: absolute;
   inset: auto auto calc(100% + 8px) -2px;
   width: min(500px, 100vw - 36px);
@@ -42,13 +35,6 @@
     opacity: 0;
     transform: translateY(10px);
   }
-}
-
-:global(html[data-theme='dark']) .panel {
-  --plume-violet: #c3b8ff;
-  --plume-blue: #8fc4ff;
-  --plume-teal: #6fe6e0;
-  --plume-green: #96ecb4;
 }
 
 .perch,
@@ -171,7 +157,7 @@
   grid-template-columns: 1fr 1fr;
   background: var(--paper);
   border-block-start: 2px solid var(--line);
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 var(--r4) var(--r4);
 }
 
 .doors a {
@@ -249,7 +235,7 @@
   list-style: none;
 }
 
-/* What takes them somewhere is the yellow of the light, and the only thing here that is */
+/* What takes them somewhere is the yellow of the light, and the only thing that is while they talk */
 .ways button {
   display: flex;
   gap: 2px 10px;
@@ -493,7 +479,7 @@
   }
 }
 
-/* Lying down there is width: the sheet is as wide as a text is read, and what she offers goes in one row */
+/* Lying down there is width: the sheet is as wide as a text is read, and what she offers goes two by two */
 @media (height <= 520px) and (orientation: landscape) {
   .panel {
     width: min(680px, 100% - 2 * max(10px, var(--notch)));

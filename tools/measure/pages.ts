@@ -11,6 +11,7 @@ import { giveItANotch } from '../../apps/web/e2e/notch.ts';
 import { outOfPlace } from '../../apps/web/e2e/out-of-place.ts';
 import { prerenderedPages } from '../../apps/web/src/shared/i18n/prerendered-pages.ts';
 import { faultsOfThePage } from './faults.ts';
+import { sweep, type Sweep } from './sweep.ts';
 
 const [site = 'http://localhost:3100'] = process.argv.slice(2);
 const screens = [
@@ -35,14 +36,9 @@ const jobs = [...addresses, '/es/nothing-here'].flatMap((address) =>
   (['light', 'dark'] as const).map((theme) => ({ address, theme })),
 );
 
-/** Each fault, and where it has been seen. */
-const seen = new Map<string, string[]>();
-const say = (fault: string, where: string) => {
-  seen.set(fault, [...(seen.get(fault) ?? []), where]);
-};
 const browser = await chromium.launch();
 
-async function look({ address, theme }: (typeof jobs)[number]): Promise<void> {
+async function look({ address, theme }: (typeof jobs)[number], { say }: Sweep): Promise<void> {
   const page = await browser.newPage({ colorScheme: theme, reducedMotion: 'reduce' });
   page.on('console', (message) => {
     const isExpected = address.endsWith('nothing-here') && message.text().includes('404');
@@ -71,22 +67,5 @@ async function look({ address, theme }: (typeof jobs)[number]): Promise<void> {
   await page.close();
 }
 
-/** Some at a time, so that the computer can still be used. */
-async function work(): Promise<void> {
-  for (let job = jobs.shift(); job; job = jobs.shift()) {
-    // oxlint-disable-next-line no-await-in-loop -- one after another
-    await look(job);
-  }
-}
-const [many, began] = [jobs.length, performance.now()];
-await Promise.all(Array.from({ length: 8 }, work));
+await sweep(`pages on ${screens.length} screens`, jobs, 8, look);
 await browser.close();
-
-for (const [fault, where] of [...seen].toSorted(([, one], [, other]) => other.length - one.length))
-  console.log(
-    `${String(where.length).padStart(4)} ×  ${fault}\n        ${where.slice(0, 3).join(' · ')}`,
-  );
-console.log(
-  `${seen.size} faults in ${many} pages on ${screens.length} screens, ${Math.round((performance.now() - began) / 1000)} s`,
-);
-process.exitCode = seen.size > 0 ? 1 : 0;

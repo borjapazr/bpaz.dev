@@ -8,6 +8,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 
+import { insist } from '../insist.ts';
 import { nextTurn } from './turns.ts';
 
 /** Neither the colour nor the alpha is touched: three.js does that, as with any other picture. */
@@ -30,7 +31,7 @@ const laid = new WeakMap<WebGLRenderer, WeakSet<Texture['source']>>();
  */
 export async function loadPicture(address: string): Promise<Texture> {
   if (typeof createImageBitmap === 'undefined') return new TextureLoader().loadAsync(address);
-  const answer = await fetch(address);
+  const answer = await insist(() => fetch(address));
   if (!answer.ok) throw new Error(`${address} answered ${answer.status}`);
   const file = await answer.blob();
   try {

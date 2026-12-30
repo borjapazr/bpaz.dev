@@ -59,6 +59,12 @@ export interface Project extends Titled {
   readonly shows: SpotId;
 }
 
+/** Something that Jen offers to be asked, and what it is about: whoever shows it gives it a drawing. */
+export interface Suggestion {
+  readonly about: 'him' | 'place' | 'lesson' | 'site' | 'jen' | 'yours';
+  readonly question: string;
+}
+
 /** Every text of the site that is neither an article nor a place. */
 export interface SiteText {
   /** What search engines and whoever shares a link see: who the page is about goes in its title. */
@@ -278,7 +284,7 @@ export interface SiteText {
     readonly sources: string;
     readonly tap: string;
     /** What to ask her from each page. She can answer every one with no model. */
-    readonly suggestions: Readonly<Record<Page, readonly string[]>>;
+    readonly suggestions: Readonly<Record<Page, readonly Suggestion[]>>;
     /** What can be asked of the sky of the map. Only what it is not already. */
     readonly skySuggestions: Readonly<Record<'night' | 'day' | 'rain' | 'clear', string>>;
     readonly going: (where: string) => string;

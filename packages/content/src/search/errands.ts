@@ -95,7 +95,7 @@ export function turnedDown(question: string, locale: Locale): Answer {
   return {
     text: notMine[question.length % notMine.length] ?? '',
     citations: [],
-    next: suggestions.home.slice(0, 2),
+    next: suggestions.home.slice(0, 2).map((one) => one.question),
     source: 'search',
   };
 }

@@ -39,21 +39,19 @@ export function useGlide({ bar, tools }: Pieces, isWorld: boolean): void {
     side.current = isWorld;
     const [from, inside, paper] = [before.current, tools.current, bar.current];
     if (!from || !inside || !paper || onPhone() || isCalm()) return;
+    const company = isWorld ? [...paper.querySelectorAll('[data-comes-out]')] : [];
+    const comeOut = company.map((part) =>
+      part.animate({ width: ['0', `${part.clientWidth}px`], opacity: [0, 1] }, glide),
+    );
+    // Asked now, when their company has not come out yet: this is where the way begins
     const to = inside.getBoundingClientRect();
-    const down = Math.max(above, from.top - to.top);
-    const name = isWorld ? paper.querySelector<HTMLElement>('[data-brand]') : null;
-    const sound = isWorld ? inside.lastElementChild : null;
-    // The name is before them, so while it is not there they begin that much before
-    const across = from.left - to.left + (name?.offsetWidth ?? 0);
+    const [across, down] = [from.left - to.left, Math.max(above, from.top - to.top)];
     const moves = (isWorld ? paper : inside).animate(
       { translate: [`${across}px ${down}px`, '0 0'] },
       glide,
     );
-    const comeOut = [name, sound].map((part) =>
-      part?.animate({ width: ['0', `${part.clientWidth}px`], opacity: [0, 1] }, glide),
-    );
     return () => {
-      for (const animation of [moves, ...comeOut]) animation?.cancel();
+      for (const animation of [moves, ...comeOut]) animation.cancel();
     };
   }, [isWorld, bar, tools]);
 }

@@ -167,12 +167,11 @@ async function withItsKnock(
   hear: (made: string) => Promise<Heard>,
 ): Promise<string> {
   if (onAPhone.blow >= loud.blow - mostLost) return made;
-  const inTwo = made.replace(/\[made\]$/, '[both];[both]asplit[blow][low]');
   const over = 'highpass=f=320,highpass=f=320,lowpass=f=2600';
-  const knock = `[low]lowpass=f=300,volume=${(-loud.blow).toFixed(2)}dB,asoftclip=type=tanh:oversample=4,${over}`;
-  const alone = await hear(`${inTwo};[blow]anullsink;${knock}[made]`);
+  const knock = `lowpass=f=300,volume=${(-loud.blow).toFixed(2)}dB,asoftclip=type=tanh:oversample=4,${over}`;
+  const alone = await hear(`${made},${knock}`);
   const level = loud.blow - mostLost - alone.loud.blow;
-  return `${inTwo};${knock},volume=${level.toFixed(2)}dB[knock];[blow][knock]amix=inputs=2:normalize=0[made]`;
+  return `${made},asplit[blow][low];[low]${knock},volume=${level.toFixed(2)}dB[knock];[blow][knock]amix=inputs=2:normalize=0`;
 }
 
 /** Nobody hears less than this, in decibels. */
@@ -193,23 +192,31 @@ async function prepare(file: string, job: Job): Promise<string> {
   const hear = async (what: string) => listen(inputs, what, takes);
   const trimmed = job.isLoop ? [] : ['silenceremove=start_periods=1:start_threshold=-50dB'];
   const alone = `[0:a]${[...trimmed, cut ?? 'anull', 'anull'].join(',')}[out]`;
-  const plain = `${mix?.filter ?? alone};[out]${touch ?? 'anull'},aformat=channel_layouts=${ears}[made]`;
+  const plain = `${mix?.filter ?? alone};[out]${touch ?? 'anull'},aformat=channel_layouts=${ears}`;
   const made = isDeep ? await withItsKnock(plain, await hear(plain), hear) : plain;
   const loud = loudnessOf(await hear(made));
   // A blow of half a second can still be measured, and a silence cannot
   if (!(loud > -60)) throw new Error(`${file}: there is nothing to be heard in it`);
-  const louder = (by: number) =>
-    `${made.replace(/\[made\]$/, '[all]')};[all]volume=${by.toFixed(2)}dB,alimiter=limit=0.9:level=false[made]`;
+  const louder = (by: number) => `${made},volume=${by.toFixed(2)}dB,alimiter=limit=0.9:level=false`;
   // The limiter keeps something for itself, and then it is asked for a bit more
   let knob = loudness - loud;
   const short = loudness - loudnessOf(await hear(louder(knob)));
   if (short > same) knob += short;
   const take = file.replace('.mp3', '');
   const draft = path.join(workshop, `${take}.draft.mp3`);
-  const written = `-map [made] -ar 44100 -b:a ${weight} -map_metadata -1`.split(' ');
+  const written = `-map [end] -ar 44100 -b:a ${weight} -map_metadata -1`.split(' ');
   await run(
     'ffmpeg',
-    ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', louder(knob), ...written, draft],
+    [
+      '-y',
+      '-loglevel',
+      'error',
+      ...inputs,
+      '-filter_complex',
+      `${louder(knob)}[end]`,
+      ...written,
+      draft,
+    ],
     { cwd: takes },
   );
   return publish(draft, take);

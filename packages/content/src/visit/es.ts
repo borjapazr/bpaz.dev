@@ -5,7 +5,7 @@ export const visit: VisitTexts['es'] = {
   invitation:
     '¿Es tu primera vez aquí? Te lo enseño: diecisiete paradas, unos cuatro minutos, y te puedes bajar en cualquiera.',
   start: 'Empezar la visita',
-  alone: 'Prefiero ir a mi aire',
+  alone: 'A mi aire',
   again: (stops) => `Visita guiada, en ${stops} paradas`,
   chapters: {
     land: 'De aquí soy',

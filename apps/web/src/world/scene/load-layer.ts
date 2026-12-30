@@ -89,9 +89,11 @@ function forgetSeeThrough({ geometry }: Mesh): void {
 
 /** A file of the world, with everything that it brings. */
 async function open(file: string, onPart?: (loaded: number) => void): Promise<Group> {
-  const { scene } = await loader.loadAsync(worldFile(file), ({ loaded }) => {
-    onPart?.(loaded);
-  });
+  const { scene } = await insist(() =>
+    loader.loadAsync(worldFile(file), ({ loaded }) => {
+      onPart?.(loaded);
+    }),
+  );
   scene.traverse((one) => {
     if (one instanceof Mesh) forgetSeeThrough(one);
   });
@@ -124,16 +126,10 @@ function groundPicture(file: string): Promise<Texture> {
   const known = pictures.get(file);
   if (known) return known;
   const coming = (async () => {
-    try {
-      const picture = await loadPicture(worldFile(file));
-      picture.colorSpace = SRGBColorSpace;
-      picture.anisotropy = sharpness;
-      return picture;
-    } catch (error) {
-      // Who insists asks for it again, and does not get the same no
-      pictures.delete(file);
-      throw error;
-    }
+    const picture = await loadPicture(worldFile(file));
+    picture.colorSpace = SRGBColorSpace;
+    picture.anisotropy = sharpness;
+    return picture;
   })();
   pictures.set(file, coming);
   return coming;
@@ -221,10 +217,10 @@ export async function loadOwnLayer(loading: Loading): Promise<Group | null> {
 /** A model with its own materials, for what does not belong to any layer. */
 export const loadModel = (file: string): Promise<Group> => open(`${file}.glb`);
 
-/** Networks fail, and one insists. If it does not come even so, the world goes on without it. */
+/** If a piece does not come, the world goes on without it. */
 export async function loadOrSkip(layer: Layer, loading: Loading): Promise<Group | null> {
   try {
-    return await insist(() => loadLayer(layer, loading));
+    return await loadLayer(layer, loading);
   } catch (error) {
     console.warn(`The world goes on without ${layer.file}`, error);
     return null;

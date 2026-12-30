@@ -5,7 +5,7 @@ import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { useOnPhone } from '../../shared/ui/use-on-phone.ts';
-import type { Suggestion } from '../suggestions.ts';
+import type { Starter } from '../suggestions.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { JenDrawing } from './JenDrawing.tsx';
@@ -17,12 +17,26 @@ import { useFollowing } from './use-following.ts';
 
 import styles from './ConversationPanel.module.css';
 
+/** What each thing that she offers is about, drawn. */
+const drawingOf: Readonly<Record<Starter['about'], LineIconName>> = {
+  him: 'person',
+  place: 'pin',
+  lesson: 'scroll',
+  site: 'web',
+  jen: 'nest',
+  yours: 'plug',
+  night: 'moon',
+  day: 'sun',
+  rain: 'rain',
+  clear: 'sun',
+};
+
 interface ConversationPanelProps {
   readonly open: boolean;
   readonly messages: readonly Message[];
   readonly mood: Mood;
   readonly isAnswering: boolean;
-  readonly suggestions: readonly Suggestion[];
+  readonly suggestions: readonly Starter[];
   readonly onAsk: (question: string) => void;
   readonly onAct: (action: Action) => void;
   readonly onStartOver: () => void;
@@ -153,7 +167,7 @@ export function ConversationPanel({
                         onAsk(question);
                       }}
                     >
-                      <LineIcon name={about} />
+                      <LineIcon name={drawingOf[about]} />
                       <span>{question}</span>
                       <LineIcon name="arrow" />
                     </button>
