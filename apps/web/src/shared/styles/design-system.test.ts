@@ -3,7 +3,7 @@ import { basename, join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { papers } from '../theme/theme.ts';
+import { papers, veiledPapers } from '../theme/theme.ts';
 
 /** Everything that a visitor reads. The instruments of the map have their own sizes. */
 const slices = ['home', 'writing', 'about', 'making', 'connect', 'privacy', 'shared', 'assistant'];
@@ -35,6 +35,9 @@ const pages = new Set(['home', 'writing', 'about', 'making', 'connect', 'privacy
 const isColour = (value: string, file: string): boolean =>
   value === '#000' || !pages.has(file.split('/')[0] ?? '');
 
+/** How much red, green or blue there is in `#rrggbb`. */
+const part = (colour: string, at: number): number => Number.parseInt(colour.slice(at, at + 2), 16);
+
 describe('the design system is followed (WEB-24). See docs/design/system.md', () => {
   it('finds the styles', () => {
     expect(styles.length).toBeGreaterThan(20);
@@ -55,6 +58,18 @@ describe('the design system is followed (WEB-24). See docs/design/system.md', ()
     const { text } = styles.find(({ file }) => file.endsWith('global.css')) ?? { text: '' };
     const [light, dark] = [...text.matchAll(/--paper: (#[\da-f]+)/g)].map(([, colour]) => colour);
     expect(papers).toEqual({ light, dark });
+
+    // And what it paints with a window open is that paper, as dark as the rest of the page
+    const [, ink = '', share = ''] =
+      /--veiled: color-mix\(in srgb, (#\w{6}) (\d+)%, var\(--paper\)\)/.exec(text) ?? [];
+    const behind = (paper: string) =>
+      `#${[1, 3, 5]
+        .map(
+          (at) => (part(ink, at) * Number(share) + part(paper, at) * (100 - Number(share))) / 100,
+        )
+        .map((value) => Math.round(value).toString(16).padStart(2, '0'))
+        .join('')}`;
+    expect(veiledPapers).toEqual({ light: behind(papers.light), dark: behind(papers.dark) });
   });
 
   it('jumps at the same widths', () => {

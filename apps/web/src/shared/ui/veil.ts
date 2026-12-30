@@ -1,3 +1,5 @@
+import { veilAround } from '../theme/theme.ts';
+
 import styles from './Veil.module.css';
 
 /**
@@ -10,7 +12,9 @@ export function veilThePage(): () => void {
   veil.className = styles['veil'] ?? '';
   veil.style.top = `${Math.round(scrollY)}px`;
   document.body.append(veil);
+  veilAround(true);
   return () => {
     veil.remove();
+    veilAround(false);
   };
 }
