@@ -261,7 +261,10 @@ test.describe('on a slow network and a weak computer', () => {
     });
     await page.goto('/es/world/horreo', { waitUntil: 'commit' });
     await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible({ timeout: 15_000 });
-    await expect(map(page)).toHaveAttribute('data-state', 'ready', { timeout: 100_000 });
+    // There is something to look at, whole or not: since it weighs less, some days it is all here at once
+    await expect(map(page)).toHaveAttribute('data-state', /^(?:ready|complete)$/, {
+      timeout: 100_000,
+    });
   });
 
   test('a computer six times slower answers all the same (PRF-01)', async ({ page }) => {

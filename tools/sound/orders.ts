@@ -1,5 +1,6 @@
 import { eightyEight, scoreTakes } from '../../apps/web/src/world/domain/life/tractor.ts';
 import {
+  howLoud,
   type MomentId,
   overlap,
   type ScoreId,
@@ -121,40 +122,40 @@ const together = (...parts: readonly string[]) =>
 export const ambiences: Readonly<Record<SoundId, Order>> = {
   sea: place(
     `Atlantic ocean waves breaking on a rocky shore, a slow swell that crashes and withdraws over pebbles, deep and wide, ${outdoors}`,
-    -23.5,
+    howLoud.sea,
   ),
   wind: place(
     `Strong wind gusts over an open grassy headland, whistling through dry grass and gorse bushes, ${outdoors}`,
-    -26,
+    howLoud.wind,
   ),
   rain: place(
     `Steady rain on leaves and slate roofs in a small village, no thunder. ${field}`,
-    -24,
+    howLoud.rain,
     { close: 0.5 },
   ),
   gulls: place(
     `A few seagulls over a small fishing harbour, calls spaced out and at different distances. ${field}`,
-    -27,
+    howLoud.gulls,
     { close: 0.5 },
   ),
   birds: place(
     `Morning birds in an oak and eucalyptus wood in northern Spain: blackbird, robin and chaffinch, far apart. ${field}`,
-    -28,
+    howLoud.birds,
     { close: 0.5 },
   ),
   crickets: place(
     `Field crickets chirping in a meadow on a warm summer night, one cricket close by with a clear steady chirp and many more far away, ${outdoors}`,
-    -30,
+    howLoud.crickets,
   ),
   fountain: place(
     `An old stone village fountain with four thin spouts falling into an octagonal granite basin. ${field}`,
-    -25,
+    howLoud.fountain,
     { seconds: 22 },
   ),
   // It came with nine seconds of silence, and it said goodbye
   party: piece(
     'An original merengue for a summer night',
-    -19.5,
+    howLoud.party,
     [
       {
         text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
@@ -176,7 +177,7 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   // cannot play what is left of a song without its middle, and through a wall it was not heard at all
   club: piece(
     'The disco of the map, as it sounds inside',
-    -18,
+    howLoud.club,
     [
       {
         text: '[Groove] {the whole groove from the very first beat, piano and bass riff that goes round}',
@@ -204,62 +205,62 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
   fire: place(
     'A big bonfire burning outdoors at night, deep roaring flames, dry wood cracking and popping loudly, close recording',
-    -25,
+    howLoud.fire,
     // Each crack jumped fifteen decibels over the flames, which is a fright and not a fire
     { seconds: 22, cut: 'acompressor=threshold=-26dB:ratio=5:attack=1:release=90' },
   ),
   christmas: place(
     'Christmas carol played on a barrel organ in a crowded street at night, sleigh bells, people chatting happily',
-    -24,
+    howLoud.christmas,
     { seconds: 24, close: 0.5 },
   ),
   cowbells: place(
     'Many big heavy copper cowbells clanging together, worn by running carnival dancers, a dry rhythmic metallic clatter, outdoors in a village square',
-    -24,
+    howLoud.cowbells,
     { seconds: 22 },
   ),
   foghorn: place(
     `A deep lighthouse foghorn blowing one long low blast over the sea, its echo, then gentle waves, ${outdoors}`,
-    -23.5,
+    howLoud.foghorn,
   ),
   // Nobody has taught a model how an arc sounds. It is something that is fried, and under it a transformer
   welding: place(
     'Arc welding, loud sizzling and crackling like bacon frying in a pan, with a strong electric 100 hertz buzz',
-    -22,
+    howLoud.welding,
     { seconds: 22, mix: { with: ['arc'], filter: together('anull', 'volume=-3dB') } },
   ),
   cows: place(
     `A few dairy cows grazing in a small meadow: tearing grass, breathing, a bell now and then and a calm moo every ten seconds. ${field}`,
-    -27,
+    howLoud.cows,
     { close: 0.5 },
   ),
   harbour: place(
     `Small waves lapping and slapping against a stone quay, a mooring rope that creaks under tension, metal halyards that clink against sailboat masts, close ${outdoors}`,
-    -26,
+    howLoud.harbour,
   ),
   shipyard: place(
     `Heavy hammer blows on big steel plates that ring and echo inside a ship hull, an angle grinder far away, a busy shipyard, ${outdoors}`,
-    -25,
+    howLoud.shipyard,
   ),
   traffic: place(
     `A street of a small city by day from a balcony: a few cars that pass, tyres on asphalt, far hum, no horns, no sirens. ${field}`,
-    -25.5,
+    howLoud.traffic,
     { close: 0.5 },
   ),
   people: place(
     `A large stone square full of walkers, crowd murmur in the open air, many footsteps on granite paving, distant laughter, ${outdoors}`,
-    -26,
+    howLoud.people,
   ),
   furancho: place(
     'A group of friends at an outdoor tavern table, cheerful overlapping chatter and laughter, glasses and plates that clink, warm summer evening',
-    -26,
+    howLoud.furancho,
   ),
   // A piper alone holds one note after another. Asked for a jig, which is a cousin of the muiñeira, his fingers run
   // Slow, for each note to be heard, and with a drone that says which note it is: the first one was a jig, a fifth of a
   // semitone too high, and it sounded out of tune
   bagpipe: piece(
     'A piper under an arch of granite',
-    -24,
+    howLoud.bagpipe,
     [
       {
         text: '[Slow air] {one Galician gaita sings a simple noble melody over its own low drone, from the very first instant}',
@@ -295,7 +296,7 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
   stadium: place(
     `Inside a small football stadium during a match: thousands of fans singing a chant together and clapping in rhythm, a drum among them, cheers and whistles now and then, lively and warm, steady level from beginning to end. ${inTheStands}`,
-    -23,
+    howLoud.stadium,
     {
       seconds: 24,
       close: 0.55,
@@ -305,19 +306,19 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
   mill: place(
     `An old wooden waterwheel turning in a stream, paddles that slap the water one after another in a slow steady rhythm, the wooden axle creaking, ${outdoors}`,
-    -25,
+    howLoud.mill,
     { seconds: 22 },
   ),
   antenna: place(
     'Mysterious deep space radio signal, soft glassy tones that slowly appear and fade over a warm low drone, calm and full of wonder',
-    -27,
+    howLoud.antenna,
     // Its drone took all the room, and on a phone the tones over it were lost
     { touch: 'bass=g=-6:f=220:w=0.7' },
   ),
   // The dryer is apart: it is turned on and off, and she decides when
   salon: place(
     `A small village hairdresser's, close: quick scissors that snip hair in short bursts, with pauses between them, a comb, and a spray bottle now and then. No hair dryer, no motor, no voices, no radio. ${field}`,
-    -31,
+    howLoud.salon,
     {
       seconds: 22,
       close: 0.7,
@@ -327,7 +328,7 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   // It talks to itself while somebody types and its motors move
   workshop: place(
     'A cute little robot chirping, whistling and beeping happily while its small servo motors move',
-    -26.5,
+    howLoud.workshop,
     {
       seconds: 24,
       mix: {
@@ -338,35 +339,39 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
 };
 
-/** What is heard once, when it happens. The bip of the hórreo is two notes: the browser plays them better. */
+/**
+ * What is heard once, when it happens. The bip of the hórreo is two notes: the browser plays them better. Between the
+ * softest and the loudest there are seven decibels: a roar is a roar next to a place, and not next to a whistle. There were
+ * thirteen, and whoever had turned the map up to hear the street jumped with the goal.
+ */
 export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   stone: once(
     'A huge heavy granite slab falls flat on the ground, one deep earth-shaking thud and a few small stones',
     2.5,
-    -15,
+    -16.5,
     { isDeep: true, takes: 3 },
   ),
   breath: once(
     'A humpback whale exhales, a huge burst of air and mist like a pressure valve, then falling water drops',
     3,
-    -11,
+    -14.5,
     { close: 0.5, isDeep: true, takes: 2 },
   ),
-  splash: once('A dolphin dives into the sea, one quick clean water splash with foam', 1.6, -13.5, {
+  splash: once('A dolphin dives into the sea, one quick clean water splash with foam', 1.6, -16, {
     takes: 3,
   }),
   firework: once(
     'One firework rocket explodes high in the distance, a deep boom, a sparkling crackle and an echo over the valley',
     3,
-    -17,
+    -18,
     { takes: 3 },
   ),
   takeOff: once(
     'A magical whoosh that rises into the air with bright shimmering chimes, bicycle chains ticking faster',
     4,
-    -13,
+    -15.5,
   ),
-  ball: once('One kick of a leather football on grass, a single dry punchy thump', 0.6, -22, {
+  ball: once('One kick of a leather football on grass, a single dry punchy thump', 0.6, -20.5, {
     close: 0.7,
     isDeep: true,
     takes: 3,
@@ -375,14 +380,14 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
     'Electric zap and crackling spark burst, then a deep vibrating energy hum fading out, science fiction energy sword impact',
     1.4,
     // They clash every second, and nobody wants to be shouted at every second
-    -19.5,
+    -19,
     { close: 0.5, takes: 3 },
   ),
   // It growls while it breathes in, and opens its mouth at three quarters of a second: `domain/life/dinoseto.ts`
   roar: once(
     `A giant tyrannosaurus roars: a low guttural growl that rattles in its throat for a moment, then it opens its jaws and explodes in one huge raw roar, layered with a tiger snarl, an elephant trumpet and a deep rumble that shakes the ground, and dies away in a long hoarse breath with a natural outdoor echo. ${ofACreature}`,
     5,
-    -11,
+    -14,
     {
       mix: {
         with: ['roarDepth'],
@@ -394,19 +399,19 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   goal: once(
     `A football crowd explodes: one instant of held breath and then a huge joyful roar of thousands of fans when a goal is scored, cheering that slowly settles. ${inTheStands}`,
     6,
-    -10,
+    -14,
     { takes: 2, cut: 'atrim=0.3,asetpts=PTS-STARTPTS,afade=t=in:d=0.08' },
   ),
   miss: once(
     `A football crowd groans together, a long disappointed "ooooh" of thousands of fans as a shot is saved, and then some applause. ${inTheStands}`,
     3.5,
-    -16,
+    -17.5,
     { takes: 2, cut: 'atrim=0.12,asetpts=PTS-STARTPTS' },
   ),
   whistle: once(
     'A football referee blows a pea whistle outdoors: one short blast and one long blast, dry and clear. No crowd, no music.',
     1.6,
-    -22.5,
+    -21,
     { close: 0.7, cut: 'atrim=0:1.05,asetpts=PTS-STARTPTS,lowpass=f=6500' },
   ),
   step: once(
@@ -419,7 +424,7 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   shoot: once(
     'A cork pops out of a bottle with a big round pop, then a handful of popcorn popping in a pan',
     1.8,
-    -14,
+    -16,
     {
       close: 0.5,
       isDeep: true,
@@ -438,55 +443,55 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   kick: once(
     'One fast martial arts kick, a sharp swoosh through the air and the snap of a cotton uniform',
     0.8,
-    -20.5,
+    -19.5,
     { takes: 2 },
   ),
   outboards: once(
     'Speedboat with powerful outboard engines at full throttle passing close over the waves, loud roaring engines',
     1.5,
-    -16.5,
+    -17.5,
     { takes: 3 },
   ),
   dryer: once(
     'A hand hair dryer in a small room: it is switched on with a click, blows for three seconds and is switched off, with its motor that winds down. Nothing else.',
     5,
-    -23.5,
+    -21.5,
     { close: 0.75, takes: 2 },
   ),
   saucer: once(
     'A flying saucer descends and hovers, a wobbling retro science fiction hum that slows down in pitch',
     4,
-    -11.5,
+    -15,
   ),
   beam: once(
     'Retro science fiction teleporter: a smooth synthesizer tone that glides slowly upwards over a pulsing hum, with twinkling sparkles',
     5,
-    -13,
+    -15.5,
     { close: 0.5, takes: 2 },
   ),
   rumble: once(
     'A deep underground rumble that grows inside a sea cave, rocks breaking loose and falling into water',
     5,
-    -15,
+    -16.5,
     { isDeep: true },
   ),
   sails: once(
     'A big canvas sail flapping and snapping hard in strong wind, wooden ship timbers groaning',
     6,
-    -13.5,
+    -16,
     { close: 0.5, mix: { with: ['timber'], filter: together('anull', 'volume=9dB') } },
   ),
   thunder: once(
     'One tremendous thunderclap close by and its long deep rumble rolling away over the hills',
     7,
-    -11.5,
+    -14.5,
     { takes: 3 },
   ),
   found: once(
     'Somebody finds a hidden treasure in a video game: one short, warm and gentle flourish of harp and celesta that climbs four notes and rings in a wooden hall. Soft, elegant, not shrill, no drums, no voices.',
     2.2,
     // It says that it has been seen, and asks for nothing
-    -22.5,
+    -21,
     { close: 0.7 },
   ),
 };

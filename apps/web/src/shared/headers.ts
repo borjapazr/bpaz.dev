@@ -34,9 +34,9 @@ export const cacheAndSecurity = {
       'referrer-policy': 'strict-origin-when-cross-origin',
       'permissions-policy': 'camera=(), geolocation=(), microphone=(), payment=()',
       // Both together, and nobody else shares the memory of this page. With only the first one Safari complains in the
-      // console. What comes from outside, the one that counts visits, comes with nothing that says who asks for it
+      // console. The only thing that comes from outside, the one that counts visits, says that anybody may have it
       'cross-origin-opener-policy': 'same-origin',
-      'cross-origin-embedder-policy': 'credentialless',
+      'cross-origin-embedder-policy': 'require-corp',
     },
   },
   // Their names carry a hash of what is inside

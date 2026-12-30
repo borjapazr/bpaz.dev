@@ -40,6 +40,7 @@
     "measure": "node tools/measure/world.ts",
     "measure:memory": "node tools/measure/memory.ts",
     "measure:networks": "node tools/measure/networks.ts",
+    "measure:sound": "node tools/measure/sound.ts",
     "banner": "node tools/pictures/make-banner.ts",
     "pictures": "node tools/pictures/take-pictures.ts",
     "skills": "pnpm dlx skills install",

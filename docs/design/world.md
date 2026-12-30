@@ -170,7 +170,7 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 
 ## What is heard
 
-Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer.
+Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer. And it gets used to each place, as anybody does: a harbour at night and a disco are heard in almost the same tone, with the music of a scene some nine decibels over them.
 
 | Where                       | What                                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------------------- |

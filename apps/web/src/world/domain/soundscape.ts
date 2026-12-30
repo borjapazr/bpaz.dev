@@ -37,6 +37,39 @@ export const soundIds = [
 export type SoundId = (typeof soundIds)[number];
 
 /**
+ * How loud each recording is by itself, in LUFS, which is how an ear measures. They are asked for and made like this:
+ * `tools/sound/orders.ts`.
+ */
+export const howLoud: Readonly<Record<SoundId, number>> = {
+  sea: -23.5,
+  wind: -26,
+  rain: -24,
+  gulls: -27,
+  birds: -28,
+  crickets: -30,
+  fountain: -25,
+  party: -19.5,
+  club: -18,
+  fire: -25,
+  cowbells: -24,
+  foghorn: -23.5,
+  welding: -22,
+  cows: -27,
+  harbour: -26,
+  shipyard: -25,
+  traffic: -25.5,
+  people: -26,
+  furancho: -26,
+  bagpipe: -24,
+  stadium: -23,
+  mill: -25,
+  antenna: -27,
+  salon: -31,
+  workshop: -26.5,
+  christmas: -24,
+};
+
+/**
  * How long the end of a place and its next beginning sound at the same time, in seconds. What has a beat is cut for the
  * beat to go on: `tools/sound/orders.ts`.
  */
@@ -305,6 +338,28 @@ export function mix(heard: Heards, could: Heards = heard, duel = 0): Heards {
     mixed[id] = { ...heard[id], volume: heard[id].volume * shareOf(id) };
   }
   return mixed;
+}
+
+/** How loud the map is wherever one is, in LUFS: under somebody who talks, and over the silence of a room. */
+const normal = -28.5;
+/** An ear gets used to a place, and not all the way: a street is still louder than a hill. */
+const getsUsed = 0.85;
+/** As much as it can do, in decibels. A place with nothing in it goes on being quiet. */
+const turned = { down: -8, up: 11 } as const;
+
+/**
+ * How much all of it has to be turned up or down for a place to be heard as any other. From the disco to the harbour of A
+ * Coruña at night there were twenty decibels: whoever turned it up for one jumped from the chair with the other. It turns
+ * everything alike, so what is heard, and from how far, does not change.
+ */
+export function normalTone(heard: Heards): number {
+  const power = soundIds.reduce(
+    (sum, id) => sum + heard[id].volume ** 2 * 10 ** (howLoud[id] / 10),
+    0,
+  );
+  if (power === 0) return 1;
+  const missing = (normal - 10 * Math.log10(power)) * getsUsed;
+  return 10 ** (Math.min(turned.up, Math.max(turned.down, missing)) / 20);
 }
 
 /** From this height the whole country is seen, and what is heard is the sea round it. */

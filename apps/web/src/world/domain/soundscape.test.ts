@@ -7,8 +7,10 @@ import { stadiums } from './life/stadiums.ts';
 import {
   earOf,
   hearOnce,
+  howLoud,
   type Listener,
   listenFrom,
+  normalTone,
   throughTheDoor,
   type SoundId,
   soundIds,
@@ -258,5 +260,51 @@ describe('what is heard on the map (SND-01)', () => {
     const roof: Listener = { x: 39, y: 7, z: -10, ...facingNorth };
     expect(listenFrom(roof, calmDay).welding.volume).toBe(0);
     expect(listenFrom(roof, { ...calmDay, arc: 1 }).welding.volume).toBeGreaterThan(0.5);
+  });
+});
+
+/** What comes out in a place, in LUFS, before and after it is turned. */
+const outOf = (view: CameraView, now: SoundOfNow) => {
+  const heard = listenFrom({ ...earFrom(view), ...facingNorth }, now);
+  const power = soundIds.reduce(
+    (sum, id) => sum + (heard[id].volume * 10 ** (howLoud[id] / 20)) ** 2,
+    0,
+  );
+  const before = 10 * Math.log10(power);
+  return { before, after: before + 20 * Math.log10(normalTone(heard)) };
+};
+const between = (all: readonly number[]) => Math.max(...all) - Math.min(...all);
+
+describe('how loud the map is wherever one is (SND-13)', () => {
+  const skies: readonly SoundOfNow[] = [
+    calmDay,
+    { ...calmDay, night: 1, band: true },
+    { ...calmDay, rain: 1, wind: 1 },
+  ];
+  const everywhere = placeIds.flatMap((id) =>
+    skies.flatMap((now) =>
+      [placesOnMap[id].wide, placesOnMap[id].tall].map((view) => outOf(view, now)),
+    ),
+  );
+
+  it('is the same tone in every place, by day, at night and in a storm', () => {
+    expect(between(everywhere.map(({ before }) => before))).toBeGreaterThan(14);
+    expect(between(everywhere.map(({ after }) => after))).toBeLessThan(6);
+    for (const { after } of everywhere) {
+      expect(after).toBeGreaterThan(-33);
+      expect(after).toBeLessThan(-25);
+    }
+  });
+
+  it('leaves a street louder than a hill: an ear does not get used all the way', () => {
+    const [street, hill] = [placesOnMap.murals.wide, placesOnMap.terraces.wide].map((view) =>
+      outOf(view, calmDay),
+    );
+    expect(street?.after).toBeGreaterThan(hill?.after ?? 0);
+  });
+
+  it('does not look for something to be heard where there is nothing', () => {
+    const nothing = Object.fromEntries(soundIds.map((id) => [id, { volume: 0, side: 0 }]));
+    expect(normalTone({ ...listenFrom(square, calmDay), ...nothing })).toBe(1);
   });
 });

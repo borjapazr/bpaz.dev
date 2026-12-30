@@ -157,80 +157,80 @@
   },
   "stone": {
     "files": [
-      "stone-4.d7e33e9b.mp3",
-      "stone-5.cc2cb6ae.mp3",
-      "stone-6.09ca0d55.mp3"
+      "stone-4.948d9960.mp3",
+      "stone-5.cc2062d3.mp3",
+      "stone-6.86589f62.mp3"
     ],
     "gain": 1
   },
   "breath": {
     "files": [
-      "breath-2.0b11b55b.mp3",
-      "breath-3.56cf943d.mp3"
+      "breath-2.634c91a1.mp3",
+      "breath-3.57d64146.mp3"
     ],
     "gain": 1
   },
   "splash": {
     "files": [
-      "splash-1.d6ef3e67.mp3",
-      "splash-2.42fa1b7c.mp3",
-      "splash-4.d6c8f285.mp3"
+      "splash-1.4a91f7c9.mp3",
+      "splash-2.e55f5c1e.mp3",
+      "splash-4.23661903.mp3"
     ],
     "gain": 1
   },
   "firework": {
     "files": [
-      "firework-1.f1a0cfbe.mp3",
-      "firework-4.127bca23.mp3",
-      "firework-5.4d044ad7.mp3"
+      "firework-1.cd33c134.mp3",
+      "firework-4.3e21a71c.mp3",
+      "firework-5.586cd1b2.mp3"
     ],
     "gain": 1
   },
   "takeOff": {
     "files": [
-      "takeoff-2.e698cbbc.mp3"
+      "takeoff-2.a2da0d35.mp3"
     ],
     "gain": 1
   },
   "ball": {
     "files": [
-      "ball-3.7cee5850.mp3",
-      "ball-4.7ab61f65.mp3",
-      "ball-5.c7eb77a4.mp3"
+      "ball-3.10f6e17d.mp3",
+      "ball-4.65f8b32e.mp3",
+      "ball-5.baa6ace6.mp3"
     ],
     "gain": 1
   },
   "clash": {
     "files": [
-      "clash-4.ccb1cd6f.mp3",
-      "clash-5.73177e6c.mp3",
-      "clash-6.b0c2a850.mp3"
+      "clash-4.b378e4bd.mp3",
+      "clash-5.26096d13.mp3",
+      "clash-6.aa8b8318.mp3"
     ],
     "gain": 1
   },
   "roar": {
     "files": [
-      "roar-5.36011217.mp3"
+      "roar-5.1f476836.mp3"
     ],
     "gain": 1
   },
   "goal": {
     "files": [
-      "goal-1.de966e03.mp3",
-      "goal-2.43c8c279.mp3"
+      "goal-1.77f5cba7.mp3",
+      "goal-2.651fd30c.mp3"
     ],
     "gain": 1
   },
   "miss": {
     "files": [
-      "miss-1.6af6a764.mp3",
-      "miss-2.e38e2397.mp3"
+      "miss-1.b9a8e59a.mp3",
+      "miss-2.172b543b.mp3"
     ],
     "gain": 1
   },
   "whistle": {
     "files": [
-      "whistle-1.d3f535ec.mp3"
+      "whistle-1.10fed9be.mp3"
     ],
     "gain": 1
   },
@@ -244,69 +244,69 @@
   },
   "shoot": {
     "files": [
-      "shoot-3.084e14ec.mp3",
-      "shoot-4.bdfbf105.mp3"
+      "shoot-3.70898c82.mp3",
+      "shoot-4.8dfa3a51.mp3"
     ],
     "gain": 1
   },
   "kick": {
     "files": [
-      "kick-3.67bd7d83.mp3",
-      "kick-4.3fbe6ade.mp3"
+      "kick-3.c732cbed.mp3",
+      "kick-4.0db4c9f1.mp3"
     ],
     "gain": 1
   },
   "outboards": {
     "files": [
-      "outboards-4.7471b651.mp3",
-      "outboards-5.d819ec34.mp3",
-      "outboards-6.afff7fd4.mp3"
+      "outboards-4.c2cfea25.mp3",
+      "outboards-5.a8d06962.mp3",
+      "outboards-6.8347c62c.mp3"
     ],
     "gain": 1
   },
   "dryer": {
     "files": [
-      "dryer-1.3662fefc.mp3",
-      "dryer-2.07d25304.mp3"
+      "dryer-1.30ac3cda.mp3",
+      "dryer-2.636f8bec.mp3"
     ],
     "gain": 1
   },
   "saucer": {
     "files": [
-      "saucer-2.584fae08.mp3"
+      "saucer-2.0f76d574.mp3"
     ],
     "gain": 1
   },
   "beam": {
     "files": [
-      "beam-3.71625319.mp3",
-      "beam-4.6300b162.mp3"
+      "beam-3.edc5f79f.mp3",
+      "beam-4.74cfc92a.mp3"
     ],
     "gain": 1
   },
   "rumble": {
     "files": [
-      "rumble-2.770b5afe.mp3"
+      "rumble-2.f34019b3.mp3"
     ],
     "gain": 1
   },
   "sails": {
     "files": [
-      "sails-2.e169ce19.mp3"
+      "sails-2.2eafaccf.mp3"
     ],
     "gain": 1
   },
   "thunder": {
     "files": [
-      "thunder-3.bc574689.mp3",
-      "thunder-4.bd51a981.mp3",
-      "thunder-5.f11a7c82.mp3"
+      "thunder-3.c89e2dd5.mp3",
+      "thunder-4.cd6033d7.mp3",
+      "thunder-5.c2e0eead.mp3"
     ],
     "gain": 1
   },
   "found": {
     "files": [
-      "found-1.4e9666ca.mp3"
+      "found-1.9618f86f.mp3"
     ],
     "gain": 1
   },

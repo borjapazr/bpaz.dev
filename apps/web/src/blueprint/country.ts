@@ -73,14 +73,14 @@ export function createCountry(
   const inDetail = new Map<string, Picture>();
   const asked = new Set<string>();
 
-  /** Decoration that does not arrive is not missed, and nobody has to know. */
+  /** Decoration that does not arrive is not missed, and only who works on it has to know. */
   const once = async (key: string, load: () => Promise<void>): Promise<void> => {
     if (asked.has(key)) return;
     asked.add(key);
     try {
       await load();
     } catch (error) {
-      if (!signal.aborted) console.warn(error);
+      if (import.meta.env.DEV && !signal.aborted) console.warn(error);
     }
   };
 

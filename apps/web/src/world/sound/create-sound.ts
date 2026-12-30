@@ -4,6 +4,7 @@ import {
   type Listener,
   listenFrom,
   type MomentId,
+  normalTone,
   type Score,
   type ScoreId,
   type SoundId,
@@ -90,8 +91,10 @@ const closed: ReadonlySet<SoundId> = new Set(['club']);
 const silence = 0.004;
 /** And to ask for a file it has to be heard for real, and not guessed behind the rest: it is a third of a megabyte. */
 const worthBringing = 0.025;
-/** Who is watching a scene hears its music over everything else, and all of them the same. */
-const music = 1.2;
+/** Who is watching a scene hears its music over everything else, and all of them the same: some nine decibels over a place. */
+const music = 0.85;
+/** How long an ear takes to get used to another place, in seconds. Quicker than this, one would hear it being turned. */
+const getsUsedIn = 1.1;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
 const underMusic = 0.3;
 const givesWay = 0.4;
@@ -136,7 +139,9 @@ export function createSound(context: AudioContext): Sound {
   out.connect(roof).connect(context.destination);
   out.gain.setTargetAtTime(master, context.currentTime, 0.7);
   const map = new GainNode(context);
-  map.connect(out);
+  /** All the places as loud as each other: `normalTone`. */
+  const tone = new GainNode(context);
+  map.connect(tone).connect(out);
   const noises = createNoises(context);
   const speaking = new Map<SoundId, Speaking>();
   const earshot = createEarshot<SoundId>();
@@ -255,6 +260,7 @@ export function createSound(context: AudioContext): Sound {
       if (!recordings) return;
       const heard = listenFrom(listener, now);
       const { currentTime } = context;
+      tone.gain.setTargetAtTime(normalTone(heard), currentTime, getsUsedIn);
       for (const id of soundIds) {
         const { volume, side } = heard[id];
         const least = speaking.has(id) ? silence : worthBringing;
