@@ -31,17 +31,17 @@ import { handOf, mixPoses, type Pose, type Stance } from '../../domain/life/pose
 import { jumperAt, puddle, splashAge } from '../../domain/life/puddles.ts';
 import { nightTakes, stargazerAt } from '../../domain/life/stars.ts';
 import { add } from '../../domain/vector.ts';
-import type { Borja } from '../borja.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { createFigure } from '../figure.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy, toyWhile } from '../toys.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
+import type { Borja } from './borja.ts';
+import { createFigure } from './figure.ts';
 import { createHose, createWater } from './hose.ts';
 import { createKite } from './kite.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createPuddle } from './puddle.ts';
 import { createShade } from './shade.ts';
 import { createSpot, createSword } from './swords.ts';
+import { roundToy, type Toy, toyWhile } from './toys.ts';
 
 /** Seconds of a plan before he thinks of something else. */
 const patience = { least: 90, most: 210 } as const;

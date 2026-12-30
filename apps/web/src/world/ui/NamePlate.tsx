@@ -2,7 +2,7 @@ import { type ArticleSummary, placeTexts } from '@bpaz/content';
 import { type Ref, useImperativeHandle, useRef } from 'react';
 
 import { useLocale } from '../../shared/i18n/use-locale.ts';
-import type { PlateOnScreen, Target } from '../scene/pointing.ts';
+import type { PlateOnScreen, Target } from '../scene/camera/pointing.ts';
 
 import styles from './NamePlate.module.css';
 

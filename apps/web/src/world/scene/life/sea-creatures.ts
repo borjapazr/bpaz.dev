@@ -29,11 +29,11 @@ import {
   whaleAt,
   whenCalled,
 } from '../../domain/life/sea-creatures.ts';
-import { type Extension, extendMaterial } from '../extend-material.ts';
-import { roams } from '../lookout.ts';
-import type { Mood } from '../moods.ts';
-import { roundToy, type Toy, toyWhile } from '../toys.ts';
+import { roams } from '../camera/lookout.ts';
+import { type Extension, extendMaterial } from '../materials/extend-material.ts';
+import type { Mood } from '../sky/moods.ts';
 import { type Moving, shapeOf } from './moving.ts';
+import { roundToy, type Toy, toyWhile } from './toys.ts';
 import { createFoam, createSpout, createWake } from './water.ts';
 
 /** In front of the beach of the lighthouse. */

@@ -15,6 +15,10 @@ How the 3D map is made, how each kind of thing is added to it and what each one 
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `domain/`                                                           | The rules, as pure functions. It does not know the canvas, React or the network |
 | [`scene/run-world.ts`](../../apps/web/src/world/scene/run-world.ts) | Joins everything and has the only loop                                          |
+| `scene/land/`                                                       | The land: how it arrives, its pictures, its height, and what repeats on it      |
+| `scene/materials/`                                                  | How each thing is painted: granite, tiles, moss, the lights of the night        |
+| `scene/sky/`                                                        | The sky, the sea, the hour, the weather and what falls from above               |
+| `scene/camera/`                                                     | Where it is looked at from: the hand, the films, what is pressed, what is seen  |
 | `scene/life/`, `scene/festivals/`                                   | Who lives on the map, and who comes some days                                   |
 | [`layers.ts`](../../apps/web/src/world/layers.ts)                   | Every file of the land, in its order and with its weight                        |
 | `sound/`                                                            | What is heard and from where                                                    |
@@ -22,14 +26,14 @@ How the 3D map is made, how each kind of thing is added to it and what each one 
 
 A visit goes through these moments, and each thing has its own:
 
-| Moment       | What happens                                                                                                                            | Where                                   |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| 1. Opens     | A canvas, its card and an empty scene. The accounts of the card begin                                                                   | `open-scene.ts`, `card-accounts.ts`     |
-| 2. Gathers   | The land comes by layers, each one with its shaders made and its pictures on the card before it is seen. On a phone, behind the drawing | `bring-layers.ts`, `picture.ts`         |
-| 3. Rehearses | It is drawn for nobody, to know what it costs here                                                                                      | `domain/rehearsal.ts`, `domain/pace.ts` |
-| 4. Complete  | Somebody is looking. Who lives there arrives, one after another                                                                         | `inhabitants.ts`                        |
-| 5. Goes on   | Towns come whole when somebody gets near, and on a phone they go when they are left behind                                              | `two-versions.ts`, `nearest-first.ts`   |
-| 6. Leaves    | Everything is given back                                                                                                                | `let-go.ts`                             |
+| Moment       | What happens                                                                                                                           | Where                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 1. Opens     | The canvas of always, its card and an empty scene. The accounts of the card begin                                                      | `open-scene.ts`, `card-accounts.ts`  |
+| 2. Gathers   | The land comes by layers, each one with its shaders made and its pictures on the card before it is seen. In a hand, behind the drawing | `land/arrival.ts`, `land/picture.ts` |
+| 3. Rehearses | It is drawn for nobody, to know what it costs here                                                                                     | `opening.ts`, `domain/rehearsal.ts`  |
+| 4. Complete  | Somebody is looking. Who lives there arrives, one after another                                                                        | `life/inhabitants.ts`                |
+| 5. Goes on   | Towns come whole when somebody gets near, and in a hand they go when they are left behind                                              | `land/two-versions.ts`               |
+| 6. Leaves    | Everything is given back                                                                                                               | `let-go.ts`                          |
 
 Each turn of the loop does the same, in this order: the sky, the view, what is big and, if it is worth drawing, who lives there, the camera, what is chosen to be drawn, and the drawing.
 
@@ -71,11 +75,11 @@ pnpm dev                                                  # http://localhost:300
 
 1. **Where they are, as a function of time**, in `world/domain/life`, with its test: nobody goes through anybody, nobody leaves the road, nobody turns in one frame.
 2. Who puts them there, in `world/scene/life`. It gives back a [`Moving`](../../apps/web/src/world/scene/life/moving.ts): its objects, how it moves and how the hour changes it.
-3. One line in [`inhabitants.ts`](../../apps/web/src/world/scene/inhabitants.ts), that brings them when the map is complete.
+3. One line in [`inhabitants.ts`](../../apps/web/src/world/scene/life/inhabitants.ts), that brings them when the map is complete.
 
 - **With reduced motion they have a place to be**, still, and it is looked at too.
-- **Whoever is not in the picture does not move**: `isInPicture`. What moves tells three.js where it is with `roams` or `staysWithin`, in [`lookout.ts`](../../apps/web/src/world/scene/lookout.ts), or it vanishes at the edge of the screen.
-- **Whoever has joints goes in [`company.ts`](../../apps/web/src/world/scene/company.ts)**: all of them are one drawing.
+- **Whoever is not in the picture does not move**: `isInPicture`. What moves tells three.js where it is with `roams` or `staysWithin`, in [`lookout.ts`](../../apps/web/src/world/scene/camera/lookout.ts), or it vanishes at the edge of the screen.
+- **Whoever has joints goes in [`company.ts`](../../apps/web/src/world/scene/life/company.ts)**: all of them are one drawing.
 - **What follows another one is drawn after them**, or it trembles.
 - Whoever comes when somebody is near, and not before, is a [`wink`](../../apps/web/src/world/scene/life/winks.ts), or somebody [`at-the-door`](../../apps/web/src/world/scene/life/at-the-door.ts).
 
@@ -102,7 +106,7 @@ One file of what comes that day, in `scene/festivals`, its date in [`season.ts`]
 
 ### A way of being painted
 
-Moss, wet stone, the light of a lamp: a small piece of shader that is added to the material, an [`Extension`](../../apps/web/src/world/scene/extend-material.ts).
+Moss, wet stone, the light of a lamp: a small piece of shader that is added to the material, an [`Extension`](../../apps/web/src/world/scene/materials/extend-material.ts).
 
 - **Do not carry the place of each point.** It is already there: `mapPlace`, where it is on the map, and `mapFace`, where it looks. Each number that a corner carries is paid for hundreds of thousands of times in each picture. That is what `shared` is for, and almost nothing needs it.
 - It asks nothing of the card if it is not seen: what is only for near stops at some distance, and what is only at night, by day.
@@ -120,8 +124,8 @@ Moss, wet stone, the light of a lamp: a small piece of shader that is added to t
 | With one's nose on it: the menu of the bar, the sign of a shop | 200, and no more                      |
 
 - The signs of a town go together on one sheet: [`one-sheet.ts`](../../tools/world/src/one-sheet.ts). On a phone it is opened at half of its size.
-- **What only shines at night is another picture**, and stays closed until it gets dark: [`night-lights.ts`](../../apps/web/src/world/scene/night-lights.ts). It does it by itself, if in Blender it is the emission of its material.
-- **It goes to the card through [`picture.ts`](../../apps/web/src/world/scene/picture.ts)**, that hands it over little by little and lets go of what was open here.
+- **What only shines at night is another picture**, and stays closed until it gets dark: [`night-lights.ts`](../../apps/web/src/world/scene/materials/night-lights.ts). It does it by itself, if in Blender it is the emission of its material.
+- **It goes to the card through [`picture.ts`](../../apps/web/src/world/scene/land/picture.ts)**, that hands it over little by little and lets go of what was open here.
 
 ## What it may take
 
@@ -158,7 +162,7 @@ What each thing takes there, measured in the engine of Safari:
 
 **How much there is to spend is asked with `inHand`, and never with the width of the screen.** An iPad is as wide as a laptop and has the memory of a phone. `onPhone` is for how things are laid out, and both are in [`on-phone.ts`](../../apps/web/src/shared/ui/on-phone.ts).
 
-**What is asked for may be refused.** A phone that is full cannot open a picture, or cut it. Whatever asks for room has another way for when there is none: [`picture.ts`](../../apps/web/src/world/scene/picture.ts) takes it whole, and the map never waits for something that is not going to come.
+**What is asked for may be refused.** A phone that is full cannot open a picture, or cut it. Whatever asks for room has another way for when there is none: [`picture.ts`](../../apps/web/src/world/scene/land/picture.ts) takes it whole, and the map never waits for something that is not going to come.
 
 ## When the phone takes the card away
 

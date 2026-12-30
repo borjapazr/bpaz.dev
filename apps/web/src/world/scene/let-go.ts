@@ -12,9 +12,9 @@ import {
 } from 'three';
 
 import { shrink } from '../../shared/stage/card-accounts.ts';
-import { unlit } from './night-lights.ts';
+import { picturesOf as picturesWornBy } from './land/picture.ts';
+import { unlit } from './materials/night-lights.ts';
 import type { OpenScene } from './open-scene.ts';
-import { picturesOf as picturesWornBy } from './picture.ts';
 
 const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
 

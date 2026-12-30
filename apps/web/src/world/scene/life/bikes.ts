@@ -36,15 +36,15 @@ import {
   riderAt,
   rideTakesAll,
 } from '../../domain/life/ride.ts';
-import { type Extension, extendMaterial } from '../extend-material.ts';
-import type { Film } from '../film.ts';
-import { roams } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy } from '../toys.ts';
+import type { Film } from '../camera/film.ts';
+import { roams } from '../camera/lookout.ts';
+import { type Extension, extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { createMagpie } from './magpie.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { loadRiders, type Rider } from './riders.ts';
 import { createSaucer, glowMaterial } from './saucer.ts';
+import { roundToy, type Toy } from './toys.ts';
 
 const frames = ['#c4392c', '#d8b23a', '#2f6fa8', '#3f7f5a'];
 /** Lying on the grass, a bit more than flat: the handlebar holds it. */

@@ -1,7 +1,7 @@
 import type { Group } from 'three';
 
-import { loadModel } from '../load-layer.ts';
-import type { Lookout } from '../lookout.ts';
+import type { Lookout } from '../camera/lookout.ts';
+import { loadModel } from '../land/load-layer.ts';
 import { type Boats, createBoats } from './boats.ts';
 import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';

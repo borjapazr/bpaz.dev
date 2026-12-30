@@ -4,7 +4,7 @@ export interface Layer {
   readonly weight: number;
   /**
    * The ones of its version from afar, in `public/world/far`, for the pieces that have one. It is the one that arrives
-   * first. The whole one comes later, when somebody is near: see `scene/two-versions.ts`.
+   * first. The whole one comes later, when somebody is near: see `scene/land/two-versions.ts`.
    */
   readonly far?: number;
   /** Pieces that come down from the sky when they arrive. The ground never moves. */

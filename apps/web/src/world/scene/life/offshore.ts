@@ -13,8 +13,8 @@ import {
 
 import { fleet } from '../../domain/life/fleet.ts';
 import { type ShipName, shipAt } from '../../domain/life/offshore.ts';
-import type { Lookout } from '../lookout.ts';
-import type { Mood } from '../moods.ts';
+import type { Lookout } from '../camera/lookout.ts';
+import type { Mood } from '../sky/moods.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createWake } from './water.ts';
 

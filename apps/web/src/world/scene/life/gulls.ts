@@ -8,8 +8,8 @@ import {
   ShaderMaterial,
 } from 'three';
 
-import { staysWithin } from '../lookout.ts';
-import type { Mood } from '../moods.ts';
+import { staysWithin } from '../camera/lookout.ts';
+import type { Mood } from '../sky/moods.ts';
 import type { Moving } from './moving.ts';
 
 /** Where they fly round, how high and how many. No two of them fly the same way: `first` goes on counting. */

@@ -1,7 +1,7 @@
 import type { DirectionalLight, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
-import type { Company } from './company.ts';
-import type { Many } from './many.ts';
+import type { Many } from './land/many.ts';
+import type { Company } from './life/company.ts';
 import { shadowPaper } from './open-scene.ts';
 
 interface Options {

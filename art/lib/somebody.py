@@ -1,8 +1,8 @@
 """People with joints, as Borja has them: what every one of them shares.
 
-The website moves all of them with the same code, `apps/web/src/world/scene/figure.ts`, so their
-shoulders, elbows, hips and knees are always in the same places. They are modelled standing, with
-their arms down, and they look at -Y.
+The website moves all of them with the same code, `apps/web/src/world/scene/life/figure.ts`, so
+their shoulders, elbows, hips and knees are always in the same places. They are modelled standing,
+with their arms down, and they look at -Y.
 """
 
 import math

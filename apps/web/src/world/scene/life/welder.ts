@@ -10,7 +10,7 @@ import {
 import { smoothstep } from '../../domain/entrance/timeline.ts';
 import { drop, joint, workAt } from '../../domain/life/shed.ts';
 import { arcIn } from '../../domain/life/welder.ts';
-import { staysWithin } from '../lookout.ts';
+import { staysWithin } from '../camera/lookout.ts';
 import type { Moving } from './moving.ts';
 import { createSpot } from './swords.ts';
 

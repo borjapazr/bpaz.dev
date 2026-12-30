@@ -1,7 +1,7 @@
 """Who works in the shed of the farm: his polo, his leather apron, and what he has in his hands.
 
-He has the joints of everybody, see `apps/web/src/world/scene/figure.ts`. What he puts on and takes
-off is on its own: the mask, the torch, the bucket and the broom.
+He has the joints of everybody, see `apps/web/src/world/scene/life/figure.ts`. What he puts on and
+takes off is on its own: the mask, the torch, the bucket and the broom.
 
 Usage: blender --background --python art/pieces/father.py
 """

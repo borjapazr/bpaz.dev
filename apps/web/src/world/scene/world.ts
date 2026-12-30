@@ -2,7 +2,7 @@ import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
 import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
 import type { Goal } from '../domain/goal.ts';
 import type { Drawing } from './entrance.ts';
-import type { SkyChoice, SkyNow } from './hours.ts';
+import type { SkyChoice, SkyNow } from './sky/hours.ts';
 
 /** `lost` is when the device has needed the memory of the map twice in a row: it comes back if somebody asks for it. */
 export type WorldState = 'loading' | 'ready' | 'complete' | 'failed' | 'lost';

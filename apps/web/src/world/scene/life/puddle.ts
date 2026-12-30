@@ -10,7 +10,7 @@ import {
 } from 'three';
 
 import { dropAt, drops, puddle, splashAge } from '../../domain/life/puddles.ts';
-import { roams } from '../lookout.ts';
+import { roams } from '../camera/lookout.ts';
 
 /** Some water on the paving, and what comes out of it when somebody falls with both feet. */
 export function createPuddle() {

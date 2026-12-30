@@ -1,8 +1,8 @@
 import type { Point3 } from '../../domain/camera.ts';
 import type { OnTheWater } from '../../domain/life/sea-creatures.ts';
-import type { Film } from '../film.ts';
-import type { Toy } from '../toys.ts';
+import type { Film } from '../camera/film.ts';
 import type { Moving } from './moving.ts';
+import type { Toy } from './toys.ts';
 
 /** Something that some film left on the map. It waits for a press, and then it goes back to its place. */
 export interface Wink extends Moving {

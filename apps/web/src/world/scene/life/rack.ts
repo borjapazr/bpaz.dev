@@ -20,7 +20,7 @@ import {
   rackPlace,
   rows,
 } from '../../domain/life/rack.ts';
-import { staysWithin } from '../lookout.ts';
+import { staysWithin } from '../camera/lookout.ts';
 import type { Moving } from './moving.ts';
 
 /** From farther than this a lamp is less than a dot. */

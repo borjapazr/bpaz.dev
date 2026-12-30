@@ -22,12 +22,12 @@ import {
   tractorAt,
   tractorTakes,
 } from '../../domain/life/tractor.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { roams } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy } from '../toys.ts';
+import { roams } from '../camera/lookout.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createShade } from './shade.ts';
+import { roundToy, type Toy } from './toys.ts';
 
 const size = 0.92;
 /** For so long after its trip, it has something else to say. */

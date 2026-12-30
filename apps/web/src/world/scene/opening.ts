@@ -2,10 +2,10 @@ import type { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
 import type { Pace } from '../domain/pace.ts';
 import { createRehearsal } from '../domain/rehearsal.ts';
+import type { Frame } from './camera/frame.ts';
 import type { Due } from './due.ts';
-import type { Frame } from './frame.ts';
-import type { Hours } from './hours.ts';
 import type { Painter } from './painter.ts';
+import type { Hours } from './sky/hours.ts';
 
 /** Seconds that a visitor waits for everything to be here. After that, the map opens with what there is. */
 const patience = 10;

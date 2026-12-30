@@ -8,8 +8,7 @@ import { dinosetoPlace } from '../../domain/life/dinoseto.ts';
 import { doubloon } from '../../domain/life/galleon.ts';
 import { clearing } from '../../domain/life/granary.ts';
 import { mooring } from '../../domain/life/speedboat.ts';
-import { loadModel } from '../load-layer.ts';
-import type { Toys } from '../toys.ts';
+import { loadModel } from '../land/load-layer.ts';
 import { createDinoseto } from './dinoseto.ts';
 import { createExplorer } from './explorer.ts';
 import { createFighter } from './fighter.ts';
@@ -17,6 +16,7 @@ import { createGalleon } from './galleon.ts';
 import { createGranary } from './granary.ts';
 import type { Moving } from './moving.ts';
 import { createSpeedboat } from './speedboat.ts';
+import type { Toys } from './toys.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 
 const winkIds = [

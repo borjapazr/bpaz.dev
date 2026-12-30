@@ -107,7 +107,7 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 **Nothing stops the page for more than a few milliseconds while the map arrives.** On a slow phone it was stopped for 0.8 seconds in all, and now it is 0.1: the map went from 79 to 99, and a place from 81 to 98. There were four causes, and none was the one that one would have said:
 
 - **The first drawing waited for the card to learn how to draw.** Asking for a program that is still being compiled stops everything until it is done. Now all of them are asked for at once, they are made aside, and nobody draws before that: `isWarm` in [`run-world.ts`](../../apps/web/src/world/scene/run-world.ts).
-- **Pictures went to the card whole.** The one of the ground stopped the page for a quarter of a second, and the signs of each town, that come when the map is already open, for forty milliseconds in the middle of a drawing: that was the stumble of getting near a town. All of them go before they are seen, the large ones in strips, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
+- **Pictures went to the card whole.** The one of the ground stopped the page for a quarter of a second, and the signs of each town, that come when the map is already open, for forty milliseconds in the middle of a drawing: that was the stumble of getting near a town. All of them go before they are seen, the large ones in strips, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/land/picture.ts).
 - **Long sums in one go**: when each corner gets its colour, and when each wall lands. They stop every seven milliseconds to let the page breathe: [`turns.ts`](../../apps/web/src/world/scene/turns.ts).
 - **Several heavy things in the same frame.** One in each.
 
@@ -153,12 +153,12 @@ iOS draws the whole page in one process and closes it when it takes too much: pe
 What was taking it, from more to less:
 
 - **Each visit left 320 MB in Safari**, which gives nothing back by itself: [`card-accounts.ts`](../../apps/web/src/shared/stage/card-accounts.ts) writes down everything that is asked of the card and deletes it in the end.
-- **189 MB of pictures that were on the card already**, open in JavaScript. They are closed when they are handed over: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
-- **The lights of the night, at noon**: half of all the pictures. They stay closed until it gets dark: [`night-lights.ts`](../../apps/web/src/world/scene/night-lights.ts).
+- **189 MB of pictures that were on the card already**, open in JavaScript. They are closed when they are handed over: [`picture.ts`](../../apps/web/src/world/scene/land/picture.ts).
+- **The lights of the night, at noon**: half of all the pictures. They stay closed until it gets dark: [`night-lights.ts`](../../apps/web/src/world/scene/materials/night-lights.ts).
 - **The signs of a town, with four times more points than a phone can show.** There they are opened at half of their size.
 - **The drawing of the pages, under the map**: 80 MB. It rests while nobody sees it.
 - **Jen, who was drawn again sixty times a second**: 50 MB on every page, and the battery. Now each part of her is a sheet that moves.
-- **Corners that carried twenty-five numbers**, when twelve say the same: [`extend-material.ts`](../../apps/web/src/world/scene/extend-material.ts).
+- **Corners that carried twenty-five numbers**, when twelve say the same: [`extend-material.ts`](../../apps/web/src/world/scene/materials/extend-material.ts).
 - **A paper for the shadows with eight bytes for each dot.** With three it is the same shadow: [`open-scene.ts`](../../apps/web/src/world/scene/open-scene.ts).
 
 If in spite of all that the phone takes the card away, the map begins again where it was, asking for less: [0029](decisions/0029-a-map-that-begins-again.md). How to add something without spending all this again is in [Working on the map](../contributing/map.md#memory-which-is-what-a-phone-does-not-have).
@@ -167,8 +167,8 @@ If in spite of all that the phone takes the card away, the map begins again wher
 
 The map had two million triangles in every picture, and a phone stumbled. Drawing it with a tenth of the dots took exactly the same time, so the dots were not the reason. All of it was geometry, and most of it was smaller than one dot.
 
-- **A town has two versions.** The one from afar has about an eighth of the triangles, and it is the one that opens the map. The one with every window comes when somebody gets near, one town at a time. On a computer all of them come, once the map is open and nobody is waiting. It is seen from nearer than 70 metres on a phone and 140 on a computer, where two metres are still a good handful of dots: [`two-versions.ts`](../../apps/web/src/world/scene/two-versions.ts).
-- **A tree, a lamp or a bush has two shapes.** The round one is for when it is under thirty dots tall. What is out of the screen is not drawn, and what is thinner than half a dot either. Each one chooses for itself, and the sums are only done when the camera moves: [`levels.ts`](../../apps/web/src/world/domain/levels.ts) has the rule and [`many.ts`](../../apps/web/src/world/scene/many.ts) the drawing.
+- **A town has two versions.** The one from afar has about an eighth of the triangles, and it is the one that opens the map. The one with every window comes when somebody gets near, one town at a time. On a computer all of them come, once the map is open and nobody is waiting. It is seen from nearer than 70 metres on a phone and 140 on a computer, where two metres are still a good handful of dots: [`two-versions.ts`](../../apps/web/src/world/scene/land/two-versions.ts).
+- **A tree, a lamp or a bush has two shapes.** The round one is for when it is under thirty dots tall. What is out of the screen is not drawn, and what is thinner than half a dot either. Each one chooses for itself, and the sums are only done when the camera moves: [`levels.ts`](../../apps/web/src/world/domain/levels.ts) has the rule and [`many.ts`](../../apps/web/src/world/scene/land/many.ts) the drawing.
 - **Its shadow does not change with it.** The one of the ground is drawn once, with everybody inside.
 - **A phone keeps the small picture of the ground**, that has more dots than its screen anyway.
 
@@ -182,7 +182,7 @@ The map had two million triangles in every picture, and a phone stumbled. Drawin
 **What a phone pays for is each thing that is asked for, and not each face.** On an iPhone 14 Pro the card had time to spare and its processor did not: some 0.065 milliseconds for each drawing. So what goes together is drawn together:
 
 - **The signs, the posters and the fronts of a town are on one sheet**, and all that is painted with the palette is one mesh: [`one-sheet.ts`](../../tools/world/src/one-sheet.ts). Vigo went from 36 drawings to 15, and to 8 from afar.
-- **Everybody with joints is one drawing.** Each part goes on moving as before, and only says where it is: [`company.ts`](../../apps/web/src/world/scene/company.ts).
+- **Everybody with joints is one drawing.** Each part goes on moving as before, and only says where it is: [`company.ts`](../../apps/web/src/world/scene/life/company.ts).
 - **What has the same program goes together**: [`drawing-order.ts`](../../apps/web/src/world/scene/drawing-order.ts). And nothing is asked for what has no copies on the screen, or for who is too far to be a dot.
 
 | From the square, on a phone | Before | Now |
@@ -206,7 +206,7 @@ The map had two million triangles in every picture, and a phone stumbled. Drawin
 
 ## Light that costs nothing
 
-Blender works out, once, how much sky each point of the map sees. The website only multiplies by that number: `scene/baked-light.ts`. It is what makes houses touch the ground, and a frame costs the same as before. See [0019](decisions/0019-models-as-code-and-baked-light.md).
+Blender works out, once, how much sky each point of the map sees. The website only multiplies by that number: `scene/materials/baked-light.ts`. It is what makes houses touch the ground, and a frame costs the same as before. See [0019](decisions/0019-models-as-code-and-baked-light.md).
 
 **The lamps work in the same way.** `tools/world/src/light-streets.ts` looks for everything that shines in the pieces, some fifteen thousand lights, and draws once what each one gives to the ground: a lantern all around, and a window or a sign only to what it has in front. The website reads that picture, 15 KB, wherever something is: streets, walls, cars and people. At night a frame of the general view goes from 4.0 to 4.5 ms at Retina resolution, and by day nothing is read. A new street lamp in a piece lights its street by itself.
 

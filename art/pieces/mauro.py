@@ -1,7 +1,7 @@
 """Mauro, the brother, in a cardigan and jeans. And what they need to play: a ball and two posts.
 
 He has the joints of Borja, in the same places: the website moves both with the same code, see
-`apps/web/src/world/scene/figure.ts`. He is modelled standing, with his arms down.
+`apps/web/src/world/scene/life/figure.ts`. He is modelled standing, with his arms down.
 
 Usage: blender --background --python art/pieces/mauro.py
 """

@@ -13,7 +13,7 @@ import { fleet } from '../../domain/life/fleet.ts';
 import { createRoute } from '../../domain/life/route.ts';
 import type { OnTheWater } from '../../domain/life/sea-creatures.ts';
 import { sail } from '../../domain/life/voyage.ts';
-import type { Mood } from '../moods.ts';
+import type { Mood } from '../sky/moods.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import type { Routes } from './routes.ts';
 import { createWake } from './water.ts';

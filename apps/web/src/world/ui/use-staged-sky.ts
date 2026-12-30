@@ -2,7 +2,7 @@ import type { MomentOfDay, SecretId, WeatherId } from '@bpaz/contracts';
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
 import { skyFor } from '../domain/needed-sky.ts';
-import type { SkyChoice, SkyNow } from '../scene/hours.ts';
+import type { SkyChoice, SkyNow } from '../scene/sky/hours.ts';
 import type { World } from '../scene/world.ts';
 
 interface Stage {

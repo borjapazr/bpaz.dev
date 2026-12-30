@@ -1,6 +1,6 @@
 import { InstancedMesh, PlaneGeometry, ShaderMaterial } from 'three';
 
-import { roams } from '../lookout.ts';
+import { roams } from '../camera/lookout.ts';
 
 /** A dark spot under each thing that moves. The shadows of the map are not drawn again for them. */
 export function createShade(count: number, length: number, width: number): InstancedMesh {

@@ -15,8 +15,8 @@ import {
 } from 'three';
 
 import { createRace, landsBetween, type Race, raceAmong } from '../../domain/life/speedboat.ts';
-import { roundToy } from '../toys.ts';
 import { shapeOf } from './moving.ts';
+import { roundToy } from './toys.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 
 const drops = 520;

@@ -3,8 +3,8 @@ import { DoubleSide, Group, Mesh, MeshLambertMaterial, Vector3 } from 'three';
 import { idleAt, readyFrom, wingsAt } from '../../domain/life/magpie.ts';
 import type { BikePose } from '../../domain/life/ride.ts';
 import type { OnRoute } from '../../domain/life/route.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { streetLight } from '../street-light.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { shapeOf } from './moving.ts';
 
 /** From where she comes, and to where she goes when she has seen enough. */

@@ -2,8 +2,8 @@ import { carnivalWay } from '@bpaz/map-data';
 import { DoubleSide, Mesh, MeshLambertMaterial } from 'three';
 
 import { createRoute } from '../../domain/life/route.ts';
+import { loadModel } from '../land/load-layer.ts';
 import { type Moving, shapeOf } from '../life/moving.ts';
-import { loadModel } from '../load-layer.ts';
 
 const masks = 4;
 const speed = 1.7;

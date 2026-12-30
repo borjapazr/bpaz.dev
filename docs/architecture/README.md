@@ -93,7 +93,7 @@ It is the biggest slice, and it is split by what each thing knows:
 | `ahead/`    | What is brought while somebody reads                                                                                                            | What is inside of it               |
 | `layers.ts` | Every file of the map, its order and its weight                                                                                                 |                                    |
 
-Each turn of the loop does the same, and in this order: the sky, the view, what is big, and then, if it is worth drawing, who lives there, the camera, what is chosen to be drawn, and the drawing. A thing that moves is a function in `domain`, somebody who puts it in its place in `scene/life`, and one line in [`inhabitants.ts`](../../apps/web/src/world/scene/inhabitants.ts).
+Each turn of the loop does the same, and in this order: the sky, the view, what is big, and then, if it is worth drawing, who lives there, the camera, what is chosen to be drawn, and the drawing. A thing that moves is a function in `domain`, somebody who puts it in its place in `scene/life`, and one line in [`inhabitants.ts`](../../apps/web/src/world/scene/life/inhabitants.ts).
 
 ## Pages are files
 

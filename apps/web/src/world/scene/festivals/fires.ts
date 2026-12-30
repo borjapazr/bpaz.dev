@@ -10,9 +10,9 @@ import {
   ShaderMaterial,
 } from 'three';
 
+import { loadModel } from '../land/load-layer.ts';
 import { type Moving, shapeOf } from '../life/moving.ts';
-import { loadModel } from '../load-layer.ts';
-import { noise, readNoise } from '../noise.ts';
+import { noise, readNoise } from '../materials/noise.ts';
 
 const uniforms = { noise, seconds: { value: 0 }, power: { value: 1 } };
 

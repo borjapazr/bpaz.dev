@@ -1,8 +1,8 @@
 import { Color, DoubleSide, type Group, Mesh, MeshLambertMaterial, Object3D } from 'three';
 
 import { silAt, wheel } from '../../domain/life/neighbours.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { streetLight } from '../street-light.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createWake } from './water.ts';
 
