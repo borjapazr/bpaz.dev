@@ -69,3 +69,9 @@
     mask-composite: add;
   }
 }
+
+@media print {
+  .stage {
+    display: none;
+  }
+}

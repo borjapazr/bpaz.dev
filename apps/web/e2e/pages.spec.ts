@@ -80,6 +80,20 @@ test('the text of a place is there from the first moment, and fades from one to 
   await expect(text).not.toHaveCSS('animation-name', 'none');
 });
 
+test('on paper there is only what is read, on white (WEB-27)', async ({ page }) => {
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await page.goto('/es/about');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('heading', { name: 'Hola, soy Borja' })).toBeVisible();
+  await expect(
+    page.locator('[data-jen], [data-settings], canvas').filter({ visible: true }),
+  ).toHaveCount(0);
+  const paper = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--paper-raised').trim(),
+  );
+  expect(paper).toMatch(/^#f/);
+});
+
 test('every page says where it is in the other languages', async ({ page }) => {
   await page.goto('/gl/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'gl');

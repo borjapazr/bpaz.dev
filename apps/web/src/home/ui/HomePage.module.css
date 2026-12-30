@@ -305,7 +305,7 @@
 }
 
 /* A phone lying down: who he is, what he does and the way in, over the bar and with nothing cut */
-@media (height <= 520px) and (orientation: landscape) {
+@media (width > 420px) and (height <= 520px) and (orientation: landscape) {
   .hero {
     justify-content: flex-start;
     min-height: 100svh;

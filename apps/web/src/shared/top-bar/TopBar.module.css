@@ -102,3 +102,15 @@
     width: 34px;
   }
 }
+
+@media print {
+  .bar {
+    position: static;
+    height: auto;
+    padding: 0 0 var(--s4);
+  }
+
+  .tools {
+    display: none;
+  }
+}

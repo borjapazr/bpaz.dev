@@ -118,6 +118,8 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 - **Inside a drawing a pixel is of the drawing.** It already grows whole. Its strokes and hinges are known by their name, and any other measure needs a comment: `/* In the units of the drawing */`. When this was not so, the head of Jen came off.
 - **What is measured in code** and compared with something written there multiplies it by [`proportion()`](../../apps/web/src/shared/stage/proportion.ts).
 - **The name of the home page grows with the height**, little by little, and leaves over it as much air as there is under the button. With a jump at 860 pixels, on a laptop of 14 inches it was stuck to the top.
+- **On paper** there is only what is read, in ink and on white, whatever the theme was. Each piece says in its own styles what it does there: the bar, the languages, the drawing and the lists of parts go away.
+- **With very little height**, which is a phone lying down, one with its keyboard out or a page four times bigger, what stands on top of something goes inside of it.
 - **Jumps**: 760 and 1080 for the page. Before adding another one, let things wrap, or use `clamp()`.
 - **What has the focus is never under the bar**: `scroll-padding` on the page.
 - **A name is not translated**: `translate="no"` on _Borja Paz_ and on every program, or a browser reads _Borja Peace_.

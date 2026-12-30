@@ -295,3 +295,9 @@
     filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 -1.2px 0 #fff);
   }
 }
+
+@media print {
+  .bar {
+    display: none;
+  }
+}

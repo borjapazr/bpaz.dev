@@ -131,3 +131,9 @@
     margin-inline: -9px 0;
   }
 }
+
+@media print {
+  .footer {
+    display: none;
+  }
+}

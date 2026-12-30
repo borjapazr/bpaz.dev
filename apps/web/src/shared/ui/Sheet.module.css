@@ -34,3 +34,17 @@
   padding-block-end: 0.34em;
   background: var(--pen) 0 100% / 100% 12px no-repeat;
 }
+
+@media print {
+  .sheet {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+  }
+
+  .border {
+    display: none;
+  }
+}

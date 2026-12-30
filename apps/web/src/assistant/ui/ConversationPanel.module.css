@@ -407,6 +407,20 @@
     transform: scaleX(-1);
   }
 
+  /* Little room: all of it is for what is said, and she goes next to her name */
+  .panel[data-low] {
+    height: calc(var(--room, 100svh) - 10px + var(--covered, 0px));
+  }
+
+  .panel[data-low] .perch {
+    inset: 8px auto auto 78px;
+    width: 56px;
+  }
+
+  .panel[data-low] .field {
+    padding-block-end: max(10px, env(safe-area-inset-bottom));
+  }
+
   .suggestions button {
     min-height: 54px;
   }

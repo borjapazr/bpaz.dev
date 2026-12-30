@@ -205,6 +205,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **An edge that looks like the one of a sheet may be the one of a picture.** The light of the lighthouse ended in a straight line, and it seemed to be under the text. It was the top of the drawing: over it there was nothing to light. The first fix was for a cause that was not the one: reproduce the picture first, and then look for who paints that line.
 - **`1fr` is never narrower than its longest word.** Three stamps in a row were three columns of `1fr`, and on a narrow card one of the names pushed the last of them out of it. `repeat(auto-fill, minmax(92px, 1fr))` puts as many as there is room for.
 - **A sweep has to open what can be opened.** Every page had been looked at on every screen, and on a phone lying down the conversation with Jen was a slit of a hundred pixels: nobody had opened it there. The room that was kept so that she could stand on top was more than what was left. `tools/measure/map.ts` opens everything that opens over the map, and it found that in its first run.
+- **A page is also seen in ways that nobody tries.** On paper the bar was at the foot of every sheet, over the last line, and a word with a circle round it was not there. With the letters four times bigger, the languages were over the name. High contrast was right from the first day, because the borders are borders and not shadows. Print it, make it four times bigger and take its colours away, once for each new page.
 
 ## Movement
 

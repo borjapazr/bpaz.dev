@@ -538,3 +538,15 @@
     display: none;
   }
 }
+
+@media print {
+  .reading {
+    display: block;
+  }
+
+  .beside,
+  .ways,
+  .text figure:global(.code) button {
+    display: none;
+  }
+}
