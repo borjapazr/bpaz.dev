@@ -7,6 +7,9 @@ interface Screen {
   readonly page: number;
 }
 
+/** What every page asks of the browser. */
+export const wholeScreen = 'width=device-width, initial-scale=1, viewport-fit=cover';
+
 /** The versions with the fault. It is mended in the next one: https://chromium-review.googlesource.com/9011028 */
 const [first, last] = [153, 161];
 /** What Chrome keeps for its own buttons when the phone lies down takes less than this. With the notch too, more. */
@@ -21,22 +24,29 @@ export function isBesideTheNotch({ agent, long, page }: Screen): boolean {
   return version >= first && version <= last && long - page > itsOwnButtons;
 }
 
-/** Tells it to the styles, for as long as the phone is like this. See `--beyond-start` in `global.css`. */
-export function tellWhereTheNotchIs(): () => void {
+/** Tells it to the styles. See `--beyond-start` in `global.css`. */
+export function lookForTheNotch(): void {
   const root = document.documentElement;
-  const look = () => {
-    const isLying = matchMedia('(orientation: landscape)').matches;
-    const { width, height } = screen;
-    const is = {
+  const { width, height } = screen;
+  const isBeside =
+    matchMedia('(orientation: landscape)').matches &&
+    isBesideTheNotch({
       agent: navigator.userAgent,
       long: Math.max(width, height),
       page: root.clientWidth,
-    };
-    root.toggleAttribute('data-beside-the-notch', isLying && isBesideTheNotch(is));
-  };
-  look();
-  addEventListener('resize', look);
+    });
+  root.toggleAttribute('data-beside-the-notch', isBeside);
+  // The map is wider than the page there, and a phone would make everything smaller for it to fit
+  const meta = document.querySelector<HTMLMetaElement>('meta[name=viewport]');
+  const wanted = isBeside ? `${wholeScreen}, minimum-scale=1` : wholeScreen;
+  if (meta && meta.content !== wanted) meta.content = wanted;
+}
+
+/** For as long as the phone is turned one way and the other. */
+export function followTheNotch(): () => void {
+  lookForTheNotch();
+  addEventListener('resize', lookForTheNotch);
   return () => {
-    removeEventListener('resize', look);
+    removeEventListener('resize', lookForTheNotch);
   };
 }

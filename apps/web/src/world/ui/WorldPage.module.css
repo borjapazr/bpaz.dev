@@ -1,6 +1,8 @@
 /* Taller than the screen, and seen by its middle: see `use-whole-screen.ts`. The first number is twice the one there */
 @supports (-webkit-touch-callout: none) {
   .world {
+    --whole-from: 140px;
+
     min-height: calc(280px + 100lvh);
   }
 }
@@ -17,6 +19,27 @@
   cursor: grab;
   visibility: hidden;
   touch-action: none;
+}
+
+/*
+ * Beside the notch what is fixed is cut, and what is of the page is not. There the map is of the page, that is that much
+ * wider and is seen moved that much: `use-whole-screen.ts`
+ */
+:global(html[data-beside-the-notch]) .canvas {
+  position: absolute;
+  inset: var(--whole-from, 0) auto auto 0;
+  height: 100lvh;
+}
+
+:global(html[data-beside-the-notch] main):has(.canvas) {
+  overflow: visible;
+}
+
+/* What is left to see round the map, under the glass of a phone, is sea and not paper. Once the map has opened:
+   while they build it, paper is what is behind */
+:global(html):has(.world[data-state='complete'][data-building='false']) {
+  background: var(--sea);
+  transition: background-color 0.3s 1.3s;
 }
 
 .canvas:active {

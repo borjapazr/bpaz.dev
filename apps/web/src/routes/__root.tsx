@@ -4,6 +4,7 @@ import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from '@tans
 import type { ReactNode } from 'react';
 
 import { useLocale } from '../shared/i18n/use-locale.ts';
+import { wholeScreen } from '../shared/stage/beside-the-notch.ts';
 import { papers, themeScript } from '../shared/theme/theme.ts';
 
 import globalStyles from '../shared/styles/global.css?url';
@@ -16,7 +17,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+      { name: 'viewport', content: wholeScreen },
       { name: 'theme-color', content: papers.light, media: '(prefers-color-scheme: light)' },
       { name: 'theme-color', content: papers.dark, media: '(prefers-color-scheme: dark)' },
       { property: 'og:type', content: 'website' },

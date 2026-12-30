@@ -31,7 +31,10 @@ const [part = 1, parts = 1] = (process.argv[process.argv.indexOf('--part') + 1] 
 /** A picture may be of something that was filmed and is not in the film. */
 const all = isStill ? takes : shots;
 const known = new Set(all.map(({ name }) => name));
-const names = process.argv.slice(2).filter((word) => known.has(word));
+const names = process.argv.slice(2).filter((word) => /^[a-z]/.test(word));
+const unknown = names.filter((name) => !known.has(name));
+// Without a name it films everything, and that is an hour
+if (unknown.length > 0) throw new Error(`Not in this film: ${unknown.join(', ')}`);
 const site = process.env['SITE'] ?? 'http://localhost:3000';
 const folder = `art/build/film${isTall ? '/tall' : ''}${isDraft ? '/draft' : ''}`;
 const framesPerSecond = 30;
