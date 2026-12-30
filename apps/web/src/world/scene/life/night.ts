@@ -293,12 +293,20 @@ export function createNight(
     );
   /** On its way back with the cow it has something else to say. */
   const isBack = () => (since > nightTakes.saucer / 2 ? 1 : 0);
+  /** From the ship to the grass there is only light. It is the biggest thing that is seen, and where a finger goes. */
+  const isLit = () => (saucerAt(since)?.beam ?? 0) > 0.3;
+  const middleOfTheLight = () => ({
+    x: saucer.position.x,
+    y: (saucer.position.y + meadow.y) / 2,
+    z: saucer.position.z,
+  });
 
   return {
     objects: [...everybody, cow, trasno],
     toys: [
       toyOf('saucer', () => saucer.position, 2, isBack),
       toyOf('saucer', () => cow.position, 1, isBack),
+      toyWhile(isLit, toyOf('saucer', middleOfTheLight, 3, isBack)),
       toyOf('moon', () => rider.position, moonRadius * 0.8),
       toyOf(
         'lights',

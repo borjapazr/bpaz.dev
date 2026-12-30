@@ -4,18 +4,18 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 
 ## Budgets
 
-| What                           | Limit                  | Today                                                                       | Checked by                                      |
-| ------------------------------ | ---------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- |
-| What it takes to read any page | 300 KB                 | 285 KB the longest article: HTML, styles, code and letters                  | `apps/web/build/check-pages.ts`, in every build |
-| World, to start moving         | 0.8 MB                 | 0.66 MB. It was 1.4                                                         | `world/layers.test.ts`                          |
-| World, open and complete       | 2.5 MB                 | 2.5 MB. It was 5.6                                                          | `world/layers.test.ts`                          |
-| World, all of it from near     | 5.75 MB                | 5.7 MB, for who goes everywhere                                             | `world/layers.test.ts`                          |
-| Reading runs any 3D            | Never                  | Never. Its files come [ahead](#before-anybody-asks), behind everything else | `e2e/journeys.spec.ts`                          |
-| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                                   | By hand: CI has no graphics card                |
-| Frame in the world             | 33 ms, phone           | **Not measured on a real one**                                              | By hand                                         |
-| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                                 | By hand                                         |
+| What                           | Limit                  | Today                                                                                                                                                          | Checked by                                      |
+| ------------------------------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| What it takes to read any page | 300 KB                 | 285 KB the longest article: HTML, styles, code and letters                                                                                                     | `apps/web/build/check-pages.ts`, in every build |
+| World, to start moving         | 0.8 MB                 | 0.66 MB. It was 1.4                                                                                                                                            | `world/layers.test.ts`                          |
+| World, open and complete       | 2.5 MB                 | 2.5 MB. It was 5.6                                                                                                                                             | `world/layers.test.ts`                          |
+| World, all of it from near     | 5.75 MB                | 5.7 MB, for who goes everywhere                                                                                                                                | `world/layers.test.ts`                          |
+| Reading runs any 3D            | Never                  | Never. Its files come [ahead](#before-anybody-asks), behind everything else                                                                                    | `e2e/journeys.spec.ts`                          |
+| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                                                                                                                      | By hand: CI has no graphics card                |
+| Frame in the world             | 33 ms, phone           | Fluid on an iPhone 14 Pro, in Safari and in Chrome [B]. It draws sixty times a second when somebody moves it, thirty when nobody does and twenty after a while | By hand, on a real one                          |
+| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                                                                                                                    | By hand                                         |
 
-Measured on 29 December 2026. **Still to be tried:** a laptop with integrated graphics, a real phone and a real Safari.
+Measured on 30 December 2026. **Still to be tried:** a laptop with integrated graphics and a real Android.
 
 ## Loading by layers
 
@@ -143,6 +143,17 @@ The map had two million triangles in every picture, and a phone stumbled. Drawin
 | Drawings in each picture    | 169    | 131 |
 | Orders to the card          | 1,430  | 847 |
 | Changes of program          | 147    | 67  |
+
+`pnpm measure`, on 30 December 2026. All of them at sixty drawings a second on an M5, turning round the place:
+
+| One picture       | Orders, on a phone | Triangles | Orders, on a computer | Triangles |
+| ----------------- | ------------------ | --------- | --------------------- | --------- |
+| The whole country | 101                | 639k      | 229                   | 1,094k    |
+| Frades            | 112                | 713k      | 179                   | 1,205k    |
+| Santiago          | 122                | 647k      | 156                   | 785k      |
+| Vigo              | 101                | 575k      | 141                   | 776k      |
+| Arteixo           | 79                 | 530k      | 89                    | 520k      |
+| The fiesta        | 106                | 631k      | 174                   | 1,133k    |
 
 **It was looked at twice from each place, before and after, one picture over the other.** If somebody can tell them apart, the rule is wrong, and not their eyes. While `pnpm dev` is running, `filmSet.drawn()` in the console says who is on the screen and with how many triangles.
 
