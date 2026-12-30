@@ -147,6 +147,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A sound takes thirty times what it weighs.** Half a minute in stereo is 350 KB on the way and eleven megabytes once it is open. Nobody closed them: walking over the whole map left up to 450 MB of birds, bells and cars that nobody was hearing. It was not in the memory of the page nor in the one of the card, which are the two places where one looks. _For each thing that is brought, write down who lets it go._
 - **What is only passed by is not asked for.** On the way down to the square the phone downloaded Vigo and the traffic of the road, to play them half a second. Half a second of waiting before asking takes two of the seven away, and nobody hears the difference.
 - **Bringing files ahead is not running them.** `fetch` leaves them in the cache and costs nothing to the page. In Safari it has to be tried with a disk: the browser of the tests has none, downloads all of it twice and says that it is no use.
+- **Whoever measures can be what leaks.** The new tool said that each visit to the map left behind a whole graphics card. It was its own hand: `waitForSelector` keeps what it finds, with everything that hangs from it, and `locator().waitFor()` does not. A picture of the memory said who was holding it, by name, in half a minute. _Ask who holds it before asking who made it._
 
 ## Looks
 

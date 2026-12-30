@@ -39,7 +39,6 @@ declare global {
 function count(): void {
   localStorage.setItem('entrance', 'seen');
   localStorage.setItem('visit', '["offered"]');
-  localStorage.setItem('sound', 'off');
   const counted: Counted = { drawings: 0, orders: 0, triangles: 0 };
   globalThis.counted = counted;
   let [turn, last] = [0, -1];
@@ -78,10 +77,11 @@ function count(): void {
   };
 }
 
+/** A locator lets go of what it finds. `waitForSelector` keeps it, and with it a whole map that has already gone. */
 const isIn = async (page: Page, state: 'ready' | 'complete') => {
   const wanted =
     state === 'ready' ? '[data-state="ready"], [data-state="complete"]' : '[data-state="complete"]';
-  await page.waitForSelector(wanted, { state: 'attached', timeout: 60_000 });
+  await page.locator(wanted).waitFor({ state: 'attached', timeout: 60_000 });
 };
 
 const seconds = (time: number) => (time / 1000).toFixed(2);
@@ -191,6 +191,8 @@ async function visit(context: BrowserContext): Promise<readonly Left[]> {
     /* oxlint-disable no-await-in-loop -- one after another */
     await page.locator('a[href="/es/world"]:visible').first().click();
     await isIn(page, 'complete');
+    // With its sound: a press on the map is what begins it, and each one that opens takes megabytes
+    await page.locator('canvas[aria-label]').click({ position: { x: 180, y: 320 } });
     await page.waitForTimeout(3000);
     await page
       .locator('nav a[href="/es"]:visible, [data-jen] a[href="/es"]:visible')
@@ -229,19 +231,21 @@ for (const { name, options } of screens) {
     const kinds = Object.entries(one).map(([kind, many]) => `${Number(many).toFixed(0)} ${kind}`);
     console.log(`  ${`after visit ${index + 1}`.padEnd(16)}${kinds.join(', ')}`);
   }
-  // The first one brings what stays: letters, texts, code. From the second on, nothing should
-  const [, second, , last] = left;
-  if (!second || !last) continue;
+  // The first one brings what stays: letters, texts, code. From then on nothing should, and something that grows once may
+  // be the last card that was open. What grows with every visit is what nobody has let go of
+  const [, second, third, fourth] = left;
+  if (!second || !third || !fourth) continue;
   for (const [kind, slack] of [
-    ['nodes', 60],
-    ['listeners', 12],
-    ['megabytes', 4],
+    ['nodes', 30],
+    ['listeners', 6],
+    ['megabytes', 2],
     ['cards', 0],
     ['programs', 0],
     ['sounds', 0],
   ] as const) {
-    const more = last[kind] - second[kind];
-    if (more > slack) leaks.push(`${name}: ${more.toFixed(1)} more ${kind} after two visits more`);
+    const more = [third[kind] - second[kind], fourth[kind] - third[kind]];
+    if (Math.min(...more) > slack)
+      leaks.push(`${name}: ${more.map((many) => many.toFixed(0)).join(' and ')} more ${kind}`);
   }
   /* oxlint-enable no-await-in-loop */
 }
