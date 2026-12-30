@@ -221,20 +221,21 @@ A simulator of a phone has the screen of a phone and the card of this computer. 
 
 ## When something goes wrong
 
-| What is seen                                  | What it almost always is                                                                                                                                  |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Things are black, and others are right        | A picture that is not on the card. It was closed before it was handed over, or it did not fit                                                             |
-| Black only on some Android phones             | `pow` of a negative number, or a `smoothstep` that goes from more to less                                                                                 |
-| The map stays still and the page does not     | `shouldDraw` says no: [`pace.ts`](../../apps/web/src/world/domain/pace.ts), and who tells it that the card is behind                                      |
-| It disappears when the phone turns            | The canvas has another size and nobody has drawn after it                                                                                                 |
-| It stumbles when a town arrives               | A shader or a picture that goes to the card in the middle of a drawing: it has to pass through `getReady`                                                 |
-| Something vanishes at the edge of the screen  | It moves, and three.js believes that it is where it was the first time: `roams`, `staysWithin`                                                            |
-| There are no shadows, or only near the middle | The camera of the sun: whoever makes the paper of its shadows calls `updateProjectionMatrix()` too: [`sun.ts`](../../apps/web/src/world/scene/sky/sun.ts) |
-| Something shines at night all over, in white  | Its picture of the lights has not got to the card: [`night-lights.ts`](../../apps/web/src/world/scene/materials/night-lights.ts)                          |
-| Two surfaces that tremble                     | They are in the same plane                                                                                                                                |
-| The phone gets hot                            | Too many triangles, too many orders, or something of the page that is drawn again without anybody seeing it change                                        |
-| It works the first time and not the eighth    | Something is not given back. `pnpm measure` says what in Chrome, and `pnpm measure:memory` in Safari. **Both are needed**                                 |
-| It only happens in Safari                     | It is tried with its engine: `--project=safari` or `iphone` in the journeys. It has another idea of memory, of bars and of touch                          |
+| What is seen                                                 | What it almost always is                                                                                                                                  |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Things are black, and others are right                       | A picture that is not on the card. It was closed before it was handed over, or it did not fit                                                             |
+| Black only on some Android phones                            | `pow` of a negative number, or a `smoothstep` that goes from more to less                                                                                 |
+| The map stays still and the page does not                    | `shouldDraw` says no: [`pace.ts`](../../apps/web/src/world/domain/pace.ts), and who tells it that the card is behind                                      |
+| It disappears when the phone turns                           | The canvas has another size and nobody has drawn after it                                                                                                 |
+| It stumbles when a town arrives                              | A shader or a picture that goes to the card in the middle of a drawing: it has to pass through `getReady`                                                 |
+| Something vanishes at the edge of the screen                 | It moves, and three.js believes that it is where it was the first time: `roams`, `staysWithin`                                                            |
+| There are no shadows, or only near the middle                | The camera of the sun: whoever makes the paper of its shadows calls `updateProjectionMatrix()` too: [`sun.ts`](../../apps/web/src/world/scene/sky/sun.ts) |
+| Something shines at night all over, in white                 | Its picture of the lights has not got to the card: [`night-lights.ts`](../../apps/web/src/world/scene/materials/night-lights.ts)                          |
+| Two surfaces that tremble                                    | They are in the same plane                                                                                                                                |
+| The phone gets hot                                           | Too many triangles, too many orders, or something of the page that is drawn again without anybody seeing it change                                        |
+| It works the first time and not the eighth                   | Something is not given back. `pnpm measure` says what in Chrome, and `pnpm measure:memory` in Safari. **Both are needed**                                 |
+| In one browser something wears a picture that is not its own | How it gets to the card. Firefox forgets from where a part of a picture was cut: [`picture.ts`](../../apps/web/src/world/scene/land/picture.ts)           |
+| It only happens in Safari                                    | It is tried with its engine: `--project=safari` or `iphone` in the journeys. It has another idea of memory, of bars and of touch                          |
 
 ## Before saying that it is finished
 

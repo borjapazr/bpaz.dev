@@ -82,9 +82,9 @@ async function halve(whole: ImageBitmap): Promise<ImageBitmap> {
   }
 }
 
-/** One that came closed inside of a model. */
+/** One that came closed inside of a model. A phone with no room says no, and a moment later it may say yes. */
 export async function openPicture(file: Blob, isHalved: boolean): Promise<Texture> {
-  const whole = await createImageBitmap(file, asItIs);
+  const whole = await insist(() => createImageBitmap(file, asItIs));
   return textureOf(isHalved ? await halve(whole) : whole);
 }
 
@@ -121,7 +121,12 @@ async function inStrips(
     const rows = Math.min(high, height - row);
     // eslint-disable-next-line no-await-in-loop -- a few in each frame, each one in its turn: that is the point
     const [part] = await Promise.all([
-      createImageBitmap(bitmap, 0, row, width, rows, asItIs),
+      // Firefox takes to the card the first strip again and again, unless each one is told its own size
+      createImageBitmap(bitmap, 0, row, width, rows, {
+        ...asItIs,
+        resizeWidth: width,
+        resizeHeight: rows,
+      }),
       (row / high) % stripsInAFrame === 0 ? nextFrame() : undefined,
     ]);
     // What waits for a frame wakes up inside of it, with everybody else
