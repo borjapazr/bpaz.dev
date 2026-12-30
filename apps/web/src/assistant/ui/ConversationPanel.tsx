@@ -3,7 +3,7 @@ import { Link, useRouter } from '@tanstack/react-router';
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
-import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { onPhone } from '../../shared/ui/on-phone.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
@@ -41,7 +41,7 @@ export function ConversationPanel({
   onClose,
 }: ConversationPanelProps) {
   const locale = useLocale();
-  const { jen, privacy } = useSiteText();
+  const { jen } = useSiteText();
   const latest = messages.at(-1);
   /** The last answer that has been told to the end: what follows from it waits for that. */
   const [toldId, setToldId] = useState(0);
@@ -150,18 +150,13 @@ export function ConversationPanel({
                   </li>
                 ))}
               </ul>
-              <footer className={styles['keeps']}>
-                <p>
-                  {jen.keepsNothing}{' '}
-                  <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
-                    {privacy}
-                  </Link>
-                </p>
-                <p>
-                  <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
-                    {jen.bringYours}
-                  </Link>
-                </p>
+              <footer className={styles['doors']}>
+                <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
+                  <Door icon="nest" {...jen.keepsNothing} />
+                </Link>
+                <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
+                  <Door icon="plug" {...jen.bringYours} />
+                </Link>
               </footer>
             </>
           ) : null}
@@ -171,6 +166,23 @@ export function ConversationPanel({
         <AskField isBusy={isAnswering} onAsk={onAsk} />
       </div>
     </dialog>
+  );
+}
+
+interface DoorProps {
+  readonly icon: LineIconName;
+  readonly title: string;
+  readonly text: string;
+}
+
+/** Something about her that has a page of its own: what it is about, drawn, and what it says in four words. */
+function Door({ icon, title, text }: DoorProps) {
+  return (
+    <>
+      <LineIcon name={icon} />
+      <strong>{title}</strong>
+      <small>{text}</small>
+    </>
   );
 }
 

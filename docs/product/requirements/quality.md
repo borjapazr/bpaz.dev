@@ -24,7 +24,7 @@ Budgets in [Performance and loading](../../architecture/performance.md).
 | PRF-12 | A bad moment never leaves the map still                                                                                             | A phone that stumbles while everybody arrives goes on moving, and forgets it in a second. Only a machine with no graphics card stays still | Must     | N220 | ✓                                  |
 | PRF-13 | The map is always as sharp as it can be when it is still, and gives dots away in motion only while that helps                       | A phone that stumbled while the map arrived is sharp again two seconds after                                                               | Must     | N227 | ✓                                  |
 | PRF-14 | Little is asked of the card: what goes together is drawn together, and nothing is asked for what is not there                       | Under 140 drawings from any place on a phone, and some 200 from the general view                                                           | Must     | N228 | ✓                                  |
-| PRF-15 | Whoever lives on the map is only drawn while they are in the picture: people one by one, and what is repeated by where all of it is | In the square, in A Coruña and in Santiago, nothing that is out of the picture is drawn                                                    |
+| PRF-15 | Whoever lives on the map is only drawn while they are in the picture: people one by one, and what is repeated by where all of it is | In the square, in A Coruña and in Santiago, nothing that is out of the picture is drawn                                                    | Must     | N235 | ✓                                  |
 
 ## Devices and accessibility
 

@@ -125,19 +125,58 @@
   transform: translateX(4px);
 }
 
-.keeps {
+/* Two quiet doors, next to where one writes: they are there from the first moment, and they do not ask for anything */
+.doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin-block-start: auto;
   padding-block-start: 18px;
+}
+
+.doors a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  align-items: center;
+  padding: 10px 12px 11px;
+  color: var(--text);
+  line-height: 1.25;
+  text-decoration: none;
+  border: 2px solid var(--line);
+  border-radius: var(--r3);
+  transition: border-color 0.15s;
+}
+
+.doors a:hover {
+  border-color: var(--ink);
+}
+
+.doors svg {
+  grid-row: span 2;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  color: var(--on-sun);
+  background: var(--sun);
+  border-radius: 50%;
+  transition: rotate 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.doors a:hover svg {
+  rotate: -9deg;
+}
+
+.doors strong {
+  align-self: end;
+  color: var(--ink);
+  font-size: var(--t2);
+}
+
+.doors small {
+  align-self: start;
   color: var(--text-soft);
   font-size: var(--t1);
-}
-
-.keeps p {
-  margin: 0;
-}
-
-.keeps p + p {
-  margin-block-start: 10px;
 }
 
 .messages {
@@ -318,6 +357,19 @@
     transform: translateY(100%);
   }
 
+  /* Safari draws the page under its own bar too, lower than where anything that is fixed gets, and through that bar it
+     was seen: the sheet goes on below the end of the screen */
+  .panel::after {
+    position: absolute;
+    inset: 100% -2px auto;
+    height: 60vh;
+    background: inherit;
+    border: solid var(--ink);
+    border-width: 0 2px;
+    content: '';
+    pointer-events: none;
+  }
+
   .panel:not([open]) {
     transform: translateY(100%);
   }
@@ -350,6 +402,15 @@
 
   .suggestions button {
     min-height: 54px;
+  }
+
+  .doors {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .doors a {
+    padding: 7px 12px 8px 10px;
   }
 
   .field {

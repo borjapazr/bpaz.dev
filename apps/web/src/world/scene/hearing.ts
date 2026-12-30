@@ -15,6 +15,8 @@ import { createKeeper, type Keeper } from './keep-sounding.ts';
 const every = 100;
 /** And how many of those times it looks if it is still heard. */
 const looksEvery = 4;
+/** What the last sound needs to go, in milliseconds, before the ear is closed. */
+const fades = 45;
 
 export interface Hearing {
   /** Something has happened at a place, and how big it was: 1 is as big as it gets. */
@@ -78,17 +80,34 @@ export function startHearing(
   let turns = 0;
   const timer = setInterval(() => {
     turns += 1;
-    if (turns % looksEvery === 0) keeper?.look(document.hidden);
+    if (turns % looksEvery === 0 && !document.hidden) look();
     const { listener, now, score } = where();
     sound?.listen(listener, now);
     sound?.accompany(score);
   }, every);
-  // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser
+  /** It is not turned up until it is really heard: what comes back is what was left, and not a shout. */
+  function look() {
+    if (keeper?.look(false)) sound?.rest(false);
+  }
+  // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser. First it
+  // goes quiet: closed while it sounds, a phone goes on saying the last thing that it had in its mouth
   const leave = () => {
+    if (!sound) return;
+    sound.rest(true);
+    // A page that goes away is not given any other turn, so it is this one that waits for the last sound to go
+    const gone = performance.now() + fades;
+    while (performance.now() < gone) continue;
     keeper?.look(true);
   };
   const rest = () => {
-    keeper?.look(document.hidden);
+    if (!document.hidden) {
+      look();
+      return;
+    }
+    sound?.rest(true);
+    setTimeout(() => {
+      if (document.hidden) keeper?.look(true);
+    }, fades);
   };
   document.addEventListener('visibilitychange', rest);
   window.addEventListener('pagehide', leave);

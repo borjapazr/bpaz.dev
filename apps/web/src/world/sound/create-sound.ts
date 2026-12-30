@@ -74,6 +74,8 @@ const voices: Readonly<Record<SoundId, readonly [create: CreateVoice, loud: numb
   christmas: [createChristmas, 1.6],
 };
 const master = 0.7;
+/** A sound that is cut in the middle leaves a beep behind. In this time nobody hears that it goes, in seconds. */
+const goesAway = 0.02;
 /** What goes on and off at once needs a hand as fast as itself, in seconds. */
 const hands: Partial<Readonly<Record<SoundId, number>>> = { welding: 0.03 };
 const usualHand = 0.35;
@@ -110,6 +112,8 @@ export interface Sound {
   accompany(score: Score | null): void;
   /** Somebody has found something: a few notes, the first time and never again. */
   chime(): void;
+  /** Who leaves the page takes the sound with them, and finds it again when they come back. */
+  rest(isResting: boolean): void;
   /** Goes quiet little by little, and leaves nothing working. */
   stop(): void;
 }
@@ -130,6 +134,7 @@ export function createSound(context: AudioContext): Sound {
   const speaking = new Map<SoundId, Speaking>();
   let recordings: Recordings | null = null;
   let playing: { readonly id: ScoreId; stop(): void } | null = null;
+  let isAway = false;
   /** When she will turn it on. Whoever has just come hears the scissors first. */
   let turnsOn = Infinity;
   void (async () => {
@@ -253,6 +258,16 @@ export function createSound(context: AudioContext): Sound {
     chime() {
       // Whoever is watching a scene already has its music
       if (!playing) once('found', { volume: 1, side: 0 }, 0.7);
+    },
+    rest(isResting) {
+      if (isResting === isAway) return;
+      isAway = isResting;
+      const { currentTime } = context;
+      out.gain.cancelScheduledValues(currentTime);
+      if (isResting) {
+        out.gain.setValueAtTime(out.gain.value, currentTime);
+        out.gain.linearRampToValueAtTime(0, currentTime + goesAway);
+      } else out.gain.setTargetAtTime(master, currentTime, 0.3);
     },
     stop() {
       out.gain.setTargetAtTime(0, context.currentTime, 0.18);

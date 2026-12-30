@@ -1,4 +1,5 @@
 import { Link, useMatch } from '@tanstack/react-router';
+import { useRef } from 'react';
 
 import { LanguageMenu } from '../i18n/LanguageMenu.tsx';
 import { useLocale } from '../i18n/use-locale.ts';
@@ -6,6 +7,7 @@ import { sectionFrom } from '../stage/two-sides.ts';
 import { useHere, wayTo } from '../stage/use-here.ts';
 import { ThemeButton } from '../theme/ThemeButton.tsx';
 import { SoundButton } from './SoundButton.tsx';
+import { useGlide } from './use-glide.ts';
 
 import styles from './TopBar.module.css';
 
@@ -15,8 +17,10 @@ export function TopBar() {
   const here = useHere();
   const isHome = useMatch({ from: '/$locale/', shouldThrow: false }) !== undefined;
   const isWorld = useMatch({ from: '/$locale/world/{-$place}', shouldThrow: false }) !== undefined;
+  const [bar, tools] = [useRef<HTMLElement>(null), useRef<HTMLDivElement>(null)];
+  useGlide({ tools, paper: bar }, isWorld);
   return (
-    <header className={styles['bar']} data-over={isWorld ? 'world' : 'paper'}>
+    <header ref={bar} className={styles['bar']} data-over={isWorld ? 'world' : 'paper'}>
       {/* The front page already says it, and very big */}
       {isHome ? null : (
         <Link
@@ -28,7 +32,7 @@ export function TopBar() {
           Borja Paz
         </Link>
       )}
-      <div className={styles['tools']} data-settings>
+      <div ref={tools} className={styles['tools']} data-settings>
         <LanguageMenu />
         <ThemeButton />
         {isWorld ? <SoundButton /> : null}

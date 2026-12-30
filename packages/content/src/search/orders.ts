@@ -50,6 +50,10 @@ const skies: readonly (readonly [Partial<Pick<Sky, 'moment' | 'weather'>>, RegEx
 const wantsSky =
   /^(?:(?:pon|ponme|haz|que|quiero|quiero ver|quero|quero ver|fai|ensename|ensiname|muestrame|mostrame|show me|make it|i want|give me|let it) )(?:que )?(?:haya |haxa |un |una |unha |el |la |o |a |the |some )*(?:[a-z]+ ?){1,3}$/;
 
+/** "Stop the rain" asks for the sky without anything on it. */
+const wantsItToStop =
+  /^(?:quita|quitale|quitame|para|que pare|saca|sacalle|fuera|fora|stop|remove|no more) (?:de |la |el |a |o |the )*(?:lluvia|chuvia|nubes|nubens|niebla|neboa|tormenta|treboada|temporal|rain|clouds|fog|storm)$/;
+
 const festivals: readonly (readonly [FestivalId, RegExp])[] = [
   ['christmas', /\b(?:navidad|nadal|christmas)\b/],
   ['carnival', /\b(?:carnaval|entroido|carnival)\b/],
@@ -130,6 +134,7 @@ function languageIn(text: string): Locale | null {
 }
 
 function skyIn(text: string): Action | null {
+  if (wantsItToStop.test(text)) return { type: 'set-sky', moment: null, weather: 'clear' };
   if (!wantsSky.test(text)) return null;
   const found = skies.find(([, name]) => name.test(text))?.[0];
   return found ? { type: 'set-sky', moment: null, weather: null, ...found } : null;
