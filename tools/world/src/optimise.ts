@@ -25,6 +25,7 @@ import {
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 
+import { wearFurs } from './furs.ts';
 import { roundInstances } from './instances.ts';
 import { beOne, gatherPalette, hangOnOneSheet, notASheet, type SizeOnSheet } from './one-sheet.ts';
 import { gatherCopies, keepStoneApart, layBoulders, plantFoliage } from './stand-ins.ts';
@@ -176,6 +177,7 @@ async function optimiseModel(name: string): Promise<void> {
   await plantFoliage(document, io);
   await layBoulders(document, io);
   gatherCopies(document);
+  wearFurs(document);
   // The palette has 8 bits: a colour brighter than white would wrap around and come out blue
   for (const material of document.getRoot().listMaterials()) {
     const [red, green, blue, alpha] = material.getBaseColorFactor();

@@ -35,6 +35,7 @@ import { streetLight } from '../street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import type { Routes } from './routes.ts';
 import { createShade } from './shade.ts';
+import { createWake } from './water.ts';
 
 /** From farther than this a person is one point, and nobody is drawn. */
 const tooFar = 120;
@@ -312,9 +313,17 @@ export function createCrowd(
   ];
   const shade = createShade(people.length, 0.5, 0.5);
   const stand = new Object3D();
-  /** The first one on a board, by a name: it is who a film follows. */
-  const surfer = new Object3D();
-  surfer.name = 'surfers';
+  const [foam, clock] = [{ value: new Color('#e9f6f4') }, { value: 0 }];
+  /** What each board opens in the water. The first one has a name: it is who a film follows. */
+  const boards = Array.from({ length: surferCount }, () => {
+    const board = new Object3D();
+    const wake = createWake(2.8, foam, clock);
+    // It opens at the nose of the board, and not before it
+    wake.position.x -= 0.35;
+    board.add(wake);
+    return board;
+  });
+  if (boards[0]) boards[0].name = 'surfers';
   const ways = routes.map(({ speed, points }, index) => {
     const way = createRoute(points, true);
     return { way, speed, metres: way.length * ((index * 0.618 + 0.1) % 1) };
@@ -368,6 +377,7 @@ export function createCrowd(
   }
 
   function show(seconds: number): void {
+    clock.value = seconds;
     const from = eye();
     const playing = isPlaying();
     let spots = 0;
@@ -375,15 +385,17 @@ export function createCrowd(
       const at = whereIs(one, seconds);
       const [x, y, z, turn] = at;
       const away = Math.hypot(from.x - x, from.y - y, from.z - z);
-      if (one.company === 'wave' && one.index === 0) {
-        surfer.position.set(x, y, z);
-        surfer.rotation.y = turn;
-      }
       one.isHere =
         isOut(one, playing) &&
         away < tooFar &&
         away > tooNear &&
         isInPicture(x, y + one.size / 2, z, one.size);
+      const board = one.company === 'wave' ? boards[one.index] : undefined;
+      if (board) {
+        board.position.set(x, 0, z);
+        board.rotation.y = turn;
+        board.visible = one.isHere;
+      }
       if (!one.isHere) continue;
       const isWalking = one.company === 'way';
       const time = isWalking ? ((ways[one.index]?.metres ?? 0) / twoSteps) * Math.PI * 2 : seconds;
@@ -413,9 +425,10 @@ export function createCrowd(
   show(0);
 
   return {
-    objects: [...drawn.map(({ mesh }) => mesh), shade, surfer],
+    objects: [...drawn.map(({ mesh }) => mesh), shade, ...boards],
     paint(mood) {
       ({ night, rain } = mood);
+      foam.value.copy(mood.seaFoam);
       if (isStill) show(0);
     },
     move(elapsed, seconds) {

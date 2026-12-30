@@ -50,9 +50,12 @@ function placeLabel(
   const wanted = y - pose.y;
   const down = before === undefined ? wanted : before + (wanted - before) * haste;
   label.style.transform = `translate(${px(x - pose.x)}, ${px(down)})`;
-  label.style.opacity = pose.labelOpacity.toFixed(3);
   return down;
 }
+
+/** On a phone half of the country is out of the screen, and so is whoever builds it. */
+const isOnScreen = ({ x, y }: BuilderPose) =>
+  x > 0 && x < innerWidth - 8 && y > 0 && y < innerHeight;
 
 /**
  * The five agents and the box of what each one is bringing. They move sixty times a second, so they are moved by hand and not by React.
@@ -68,6 +71,8 @@ export function Builders({ ref, onSkip }: BuildersProps) {
     const arrows = find('arrow');
     const frames = find('frame');
     const downs: number[] = [];
+    /** From 0 to 1, how much each one has to say. Who works where nobody looks says nothing, and is in nobody's way. */
+    const speaks: number[] = [];
     return {
       show(poses) {
         const labels: Label[] = [];
@@ -90,7 +95,12 @@ export function Builders({ ref, onSkip }: BuildersProps) {
           arrow.style.transform = `translate(${px(pose.x)}, ${px(pose.y)})`;
           const name = entrance.built[pose.builds];
           if (what.textContent !== name) what.textContent = name;
-          downs[index] = placeLabel(label, pose, labels, downs[index]);
+          const isHere = isOnScreen(pose);
+          const before = speaks[index] ?? 0;
+          const speaking = before + (Number(isHere) - before) * haste;
+          speaks[index] = speaking;
+          label.style.opacity = (pose.labelOpacity * speaking).toFixed(3);
+          if (isHere) downs[index] = placeLabel(label, pose, labels, downs[index]);
         }
       },
     };

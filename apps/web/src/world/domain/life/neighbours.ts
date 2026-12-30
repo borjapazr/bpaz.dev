@@ -73,7 +73,8 @@ export function surferAt(index: number, seconds: number): Riding {
   const ride = Math.sin(time);
   return {
     x: x + ride * 2.6,
-    y: 0.05 + Math.sin(seconds * 1.4 + moment) * 0.07 + Math.max(0, ride) * 0.05,
+    // The board is in the water up to its half, and the wave lifts it
+    y: -0.02 + Math.sin(seconds * 1.4 + moment) * 0.035 + Math.max(0, ride) * 0.05,
     z: z + Math.cos(time) * 1.1,
     // Towards where it goes: the nose first
     turn: Math.atan2(Math.sin(time) * 1.1, Math.cos(time) * 2.6),

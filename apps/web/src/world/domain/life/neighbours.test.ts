@@ -30,6 +30,7 @@ describe('the surfers', () => {
       const all = Array.from({ length: surferCount }, (_, index) => surferAt(index, seconds));
       for (const [index, one] of all.entries()) {
         expect(one.x).toBeLessThan(31.6);
+        expect(Math.abs(one.y)).toBeLessThan(0.08);
         for (const other of all.slice(index + 1)) {
           expect(Math.hypot(one.x - other.x, one.z - other.z)).toBeGreaterThan(1.2);
         }
