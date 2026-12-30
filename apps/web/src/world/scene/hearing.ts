@@ -1,5 +1,5 @@
 import { ear } from '../../shared/stage/ear.ts';
-import { onPhone } from '../../shared/ui/on-phone.ts';
+import { inHand } from '../../shared/ui/on-phone.ts';
 import { asAFavour } from '../ahead/as-a-favour.ts';
 import type { Point3 } from '../domain/camera.ts';
 import {
@@ -76,7 +76,7 @@ export function startHearing(
    * is missed. The music of the scenes is eight megabytes: in a hand each piece comes when its scene begins.
    */
   const bringTheRest = (ready: Sound) =>
-    asAFavour(async ({ bringAhead }) => bringAhead(await ready.later(!onPhone()), () => stopped));
+    asAFavour(async ({ bringAhead }) => bringAhead(await ready.later(!inHand()), () => stopped));
   function begin() {
     if (context?.state !== 'running') return;
     context.removeEventListener('statechange', begin);

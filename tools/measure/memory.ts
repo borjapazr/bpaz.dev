@@ -1,12 +1,12 @@
 /**
  * Says how much memory the map takes where a phone looks at it: in the process that draws, which is one for all of the
  * page. iOS closes it when it takes too much, and the map goes with it. So here it is closed too, to see that the map comes
- * back, and how much it weighs then. It fails when something is over its limit.
+ * back, and how much it weighs then. It fails when something is over its limit, or when each visit leaves something.
  *
  * It weighs the engine of Safari, which is the one that keeps everything that nobody deletes, with a tool of macOS. On
  * another system it only counts what the map has on the card, which is the same everywhere.
  *
- * Usage: `pnpm preview:phone` in another terminal, and `pnpm measure:memory [http://localhost:3100]`
+ * Usage: `pnpm preview:phone` in another terminal, and `pnpm measure:memory [http://localhost:3100] [phone|tablet|computer]`
  */
 import { execFile, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -15,16 +15,18 @@ import { promisify } from 'node:util';
 import { type BrowserContextOptions, devices, type Page, webkit } from '@playwright/test';
 
 const run = promisify(execFile);
-const [site = 'http://localhost:3100'] = process.argv.slice(2);
+const [site = 'http://localhost:3100', only] = process.argv.slice(2);
 const isMac = process.platform === 'darwin';
 
 /** Megabytes that nobody should be over. They are what it takes today, and some room for what is never the same twice. */
 interface Limits {
+  /** The home page, for who goes down it while it is still being drawn. */
+  readonly home: number;
   /** The map, once it is open and still. */
   readonly map: number;
   /** At any moment. */
   readonly ever: number;
-  /** On the home page, after going in and out three times. */
+  /** On the home page, after going in and out. */
   readonly after: number;
   /** The map of a device where it did not fit. In a phone nothing under three hundred is closed. */
   readonly light: number;
@@ -39,12 +41,17 @@ const screens: readonly {
   {
     name: 'phone',
     options: { ...devices['iPhone 14 Pro'] },
-    limits: { map: 480, ever: 650, after: 480, light: 330, textures: 120 },
+    limits: { home: 380, map: 480, ever: 650, after: 400, light: 330, textures: 120 },
+  },
+  {
+    name: 'tablet',
+    options: { ...devices['iPad Pro 11 landscape'] },
+    limits: { home: 540, map: 680, ever: 1150, after: 560, light: 420, textures: 130 },
   },
   {
     name: 'computer',
     options: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
-    limits: { map: 1350, ever: 1950, after: 1050, light: 500, textures: 350 },
+    limits: { home: 760, map: 1350, ever: 1950, after: 900, light: 500, textures: 350 },
   },
 ];
 
@@ -94,7 +101,20 @@ function createScale(others: ReadonlySet<number>) {
   })();
   return {
     pid: mine,
-    now: async () => weigh(mine() ?? -1),
+    /** Once it is still. What somebody leaves takes some seconds to be given back, and a single look finds it or not. */
+    async still() {
+      let least = Number.NaN;
+      for (let look = 0; look < 8; look++) {
+        /* oxlint-disable no-await-in-loop -- one look after another */
+        const now = await weigh(mine() ?? -1);
+        if (!(now >= least)) least = now;
+        await new Promise((resolve) => {
+          setTimeout(resolve, 400);
+        });
+        /* oxlint-enable no-await-in-loop */
+      }
+      return least;
+    },
     get most() {
       return most;
     },
@@ -104,6 +124,20 @@ function createScale(others: ReadonlySet<number>) {
     },
   };
 }
+
+/** As somebody does who does not wait for the drawing to be finished. It runs inside of the page. */
+const goUpAndDown = async (): Promise<void> => {
+  const began = performance.now();
+  await new Promise<void>((resolve) => {
+    const step = (now: number) => {
+      const turns = (now - began) / 2000;
+      scrollTo(0, 450 * (1 - Math.cos(turns * Math.PI * 2)));
+      if (turns < 2) requestAnimationFrame(step);
+      else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+};
 
 const isComplete = async (page: Page) => {
   await page.locator('[data-state="complete"]').waitFor({ state: 'attached', timeout: 90_000 });
@@ -117,10 +151,14 @@ const goOut = async (page: Page) => {
   await page.waitForURL('**/es');
 };
 
+/** Megabytes from one measure to another of the same thing. More than this after some visits is something that stays. */
+const wobble = 40;
+const visits = 6;
+
 const complaints: string[] = [];
 const megabytes = (many: number) => (Number.isNaN(many) ? '    ' : `${Math.round(many)} MB`);
 
-for (const { name, options, limits } of screens) {
+for (const { name, options, limits } of screens.filter((screen) => !only || screen.name === only)) {
   /* oxlint-disable no-await-in-loop -- one after another: together nobody would know who weighs what */
   const others = new Set(isMac ? drawing() : []);
   const browser = await webkit.launch();
@@ -132,11 +170,9 @@ for (const { name, options, limits } of screens) {
     localStorage.setItem('sound', 'off');
   });
   const page = await context.newPage();
-  await page.goto(`${site}/es`);
-  await page.waitForTimeout(2500);
   const scale = isMac ? createScale(others) : null;
   const say = async (what: string, limit = Infinity, now?: number): Promise<void> => {
-    const weighs = now ?? (await scale?.now()) ?? Number.NaN;
+    const weighs = now ?? (await scale?.still()) ?? Number.NaN;
     const isOver = weighs > limit;
     if (isOver) complaints.push(`${name}: ${what} takes ${megabytes(weighs)}, over ${limit}`);
     console.log(
@@ -144,6 +180,9 @@ for (const { name, options, limits } of screens) {
     );
   };
   console.log(`\n${name}`);
+  await page.goto(`${site}/es`);
+  await page.evaluate(goUpAndDown);
+  await say('going down the home page', limits.home, scale?.most);
   await say('the home page');
   await goIn(page);
   await page.waitForTimeout(5000);
@@ -175,13 +214,18 @@ for (const { name, options, limits } of screens) {
   }
   await say('turned four times', limits.map);
 
-  for (let visit = 0; visit < 3; visit++) {
+  await goOut(page);
+  await page.waitForTimeout(4000);
+  const once = (await scale?.still()) ?? Number.NaN;
+  await say('at home after a visit', limits.after, once);
+  for (let visit = 1; visit < visits; visit++) {
+    await goIn(page);
+    await page.waitForTimeout(500);
     await goOut(page);
-    await page.waitForTimeout(2000);
-    if (visit < 2) await goIn(page);
+    // As a person does. In more of a hurry, what is given back is still on its way for ten seconds
+    await page.waitForTimeout(4000);
   }
-  await page.waitForTimeout(3000);
-  await say('at home after three visits', limits.after);
+  await say(`at home after ${visits} visits`, once + wobble);
 
   const pid = scale?.pid();
   if (pid !== undefined) {

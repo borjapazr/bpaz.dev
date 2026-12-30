@@ -6,14 +6,14 @@ import {
   MeshLambertMaterial,
   type Object3D,
   Points,
-  type Scene,
   Sprite,
   Texture,
   type WebGLRenderer,
 } from 'three';
 
-import { type CardAccounts, shrink } from '../../shared/stage/card-accounts.ts';
+import { shrink } from '../../shared/stage/card-accounts.ts';
 import { unlit } from './night-lights.ts';
+import type { OpenScene } from './open-scene.ts';
 import { picturesOf as picturesWornBy } from './picture.ts';
 
 const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
@@ -53,7 +53,8 @@ export function letGoOfPiece(piece: Object3D, stays: Object3D): void {
  *
  * What is shared is not lost: the next visit takes it to its own card.
  */
-export function letGo(renderer: WebGLRenderer, scene: Scene, accounts: CardAccounts): void {
+export function letGo({ renderer, scene, accounts, stopWaiting }: OpenScene): void {
+  stopWaiting();
   scene.traverse((one) => {
     // Shadows and instances have something of their own in the card
     if ('dispose' in one && typeof one.dispose === 'function') one.dispose();
@@ -64,15 +65,14 @@ export function letGo(renderer: WebGLRenderer, scene: Scene, accounts: CardAccou
       material.dispose();
     }
   });
+  // The next map is drawn on the same canvas, and has to find it as if nobody had been there
+  renderer.resetState();
   renderer.dispose();
   // What was taken to the card and never drawn, that nobody else knows of
   accounts.close();
-  // The card is given back now, and not when somebody tidies up. While working, React mounts everything twice on
-  // the same canvas, and the second time it is still needed
   const { domElement } = renderer;
   setTimeout(() => {
-    if (domElement.isConnected) return;
-    shrink(domElement);
-    if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
+    // It may be on the page again already, with another map
+    if (!domElement.isConnected) shrink(domElement);
   });
 }

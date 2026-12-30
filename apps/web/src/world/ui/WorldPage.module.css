@@ -12,7 +12,7 @@
   }
 }
 
-.canvas {
+.frame > canvas {
   position: fixed;
   inset: 0 auto auto 0;
   z-index: 0;
@@ -27,7 +27,7 @@
 }
 
 /* Where what is fixed is cut before the edge of the glass, it is of the page: `use-whole-screen.ts` */
-:global(html[data-map-in-page]) .canvas {
+:global(html[data-map-in-page]) .frame > canvas {
   position: absolute;
   inset-block-start: calc(var(--whole-from, 0px) - var(--map-above));
   height: calc(100lvh + var(--map-above) + var(--map-below));
@@ -38,11 +38,11 @@
   --beyond-start: env(safe-area-inset-left, 0px);
   --beyond-end: env(safe-area-inset-right, 0px);
 
-  & .canvas {
+  & .frame > canvas {
     width: calc(100% + var(--beyond-start) + var(--beyond-end));
   }
 
-  & main:has(.canvas) {
+  & main:has(.frame) {
     overflow: visible;
   }
 }
@@ -54,11 +54,11 @@
   transition: background-color 0.3s 1.3s;
 }
 
-.canvas:active {
+.frame > canvas:active {
   cursor: grabbing;
 }
 
-.world:is([data-state='ready'], [data-state='complete'], [data-building='true']) .canvas {
+.world:is([data-state='ready'], [data-state='complete'], [data-building='true']) .frame > canvas {
   visibility: visible;
 }
 
@@ -94,7 +94,7 @@
 }
 
 /* The world opens like a wave, from what was pressed to get here */
-.world[data-opens='true']:is([data-state='ready'], [data-state='complete']) .canvas {
+.world[data-opens='true']:is([data-state='ready'], [data-state='complete']) .frame > canvas {
   animation: open 1.15s cubic-bezier(0.5, 0, 0.2, 1);
 }
 

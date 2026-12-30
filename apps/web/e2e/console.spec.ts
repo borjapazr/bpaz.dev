@@ -68,4 +68,29 @@ test.describe('the console', () => {
     await page.waitForTimeout(1500);
     expect(said).toEqual([]);
   });
+
+  test('nor somebody in a hurry, who goes in and out while everything is still arriving (DEV-09)', async ({
+    page,
+    browserName,
+  }) => {
+    test.slow();
+    const said = listen(page, browserName);
+    await page.goto('/es');
+    const goIn = page.locator('a[href="/es/world"]:visible').first();
+    const goOut = page
+      .locator('nav a[href="/es"]:visible, [data-jen] a[href="/es"]:visible')
+      .last();
+    for (const wait of [0, 150, 500, 1200]) {
+      /* eslint-disable no-await-in-loop -- one after another, as whoever does it */
+      await goIn.click();
+      await expect(page).toHaveURL(/\/es\/world$/);
+      await page.waitForTimeout(wait);
+      await goOut.click();
+      await expect(page).toHaveURL(/\/es$/);
+      /* eslint-enable no-await-in-loop */
+    }
+    await goIn.click();
+    await isComplete(page);
+    expect(said).toEqual([]);
+  });
 });

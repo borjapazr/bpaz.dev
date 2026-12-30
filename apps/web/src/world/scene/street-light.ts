@@ -45,7 +45,9 @@ export const streetLight: Extension = {
   }`,
 };
 
+/** It is the same one in every visit. Opened again in each of them, all of the ones before stayed open too. */
 export async function loadStreetLight(): Promise<void> {
+  if (uniforms.lamps.value !== nothing) return;
   const picture = await loadPicture(worldFile('lamps.avif'));
   picture.magFilter = LinearFilter;
   picture.minFilter = LinearFilter;

@@ -1,7 +1,7 @@
 import type { SecretId } from '@bpaz/contracts';
 import type { Group, Object3D, Vector3 } from 'three';
 
-import { onPhone } from '../../shared/ui/on-phone.ts';
+import { inHand } from '../../shared/ui/on-phone.ts';
 import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import type { Plan } from '../domain/life/brothers.ts';
@@ -126,7 +126,7 @@ export function createSecrets({
    */
   const getReady = (secret: SecretId) => {
     const score = scoreOf[secret];
-    if (score && !onPhone()) void hearing()?.prepare(score);
+    if (score && !inHand()) void hearing()?.prepare(score);
   };
   /** What they say of these ones is also the beginning of their scene. */
   const tellAndPlay = (secret: SecretId, saying: number) => {

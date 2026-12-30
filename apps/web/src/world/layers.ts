@@ -79,29 +79,29 @@ export const layers: readonly Layer[] = [
 /** Who is looking, and from how far. */
 interface Seen {
   readonly isAfar: boolean;
-  readonly isPhone: boolean;
+  readonly isInHand: boolean;
 }
 
 /**
  * The picture of the ground has twenty-two million dots, and once it is open it takes more than a hundred megabytes. From
- * afar a quarter of them is enough, and a phone has no more than seven hundred dots of width: it never needs the big one.
- * Neither does it need the big one of the land around, that is only seen from very high.
+ * afar a quarter of them is enough, and in a hand there is no room for the big one. Neither for the one of the land around,
+ * that is only seen from very high.
  */
-function pictureOf(file: LayerFile, { isAfar, isPhone }: Seen): string | null {
-  if (file === 'ground') return isAfar || isPhone ? 'far/ground.avif' : 'ground.avif';
-  if (file === 'beyond') return isPhone ? 'far/beyond.avif' : 'beyond.avif';
+function pictureOf(file: LayerFile, { isAfar, isInHand }: Seen): string | null {
+  if (file === 'ground') return isAfar || isInHand ? 'far/ground.avif' : 'ground.avif';
+  if (file === 'beyond') return isInHand ? 'far/beyond.avif' : 'beyond.avif';
   return null;
 }
 
 /** The files of a layer in `public/world`: what it is, and what it wears if it has a picture. */
 export function filesOf(
   { file, far }: Layer,
-  { isAfar, isPhone }: Seen,
+  { isAfar, isInHand }: Seen,
 ): { readonly model: string; readonly picture: string | null } {
   const isFar = isAfar && far !== undefined;
   return {
     model: `${isFar ? 'far/' : ''}${file}.glb`,
-    picture: pictureOf(file, { isAfar: isFar, isPhone }),
+    picture: pictureOf(file, { isAfar: isFar, isInHand }),
   };
 }
 

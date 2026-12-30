@@ -154,6 +154,12 @@ What each thing takes there, measured in the engine of Safari:
 
 **And it is given back by hand.** In Safari, letting go of a canvas gives nothing back, and `loseContext` neither. Everything that is asked of the card is written down in [`card-accounts.ts`](../../apps/web/src/shared/stage/card-accounts.ts) and deleted in the end. If something new asks the card for anything by itself, without three.js, it is written down there too: it is done on the card, and nobody has to remember.
 
+**There is only one canvas, for every visit.** A card goes with its canvas, and Safari does not tidy up while something moves on the page: with a new canvas each time, fifty megabytes stayed behind in each visit. When somebody leaves, [`canvases.ts`](../../apps/web/src/world/ui/canvases.ts) keeps it, empty and of one dot, for the next map. So nothing may be left on it: neither a listener nor a way of drawing that the next one does not expect.
+
+**How much there is to spend is asked with `inHand`, and never with the width of the screen.** An iPad is as wide as a laptop and has the memory of a phone. `onPhone` is for how things are laid out, and both are in [`on-phone.ts`](../../apps/web/src/shared/ui/on-phone.ts).
+
+**What is asked for may be refused.** A phone that is full cannot open a picture, or cut it. Whatever asks for room has another way for when there is none: [`picture.ts`](../../apps/web/src/world/scene/picture.ts) takes it whole, and the map never waits for something that is not going to come.
+
 ## When the phone takes the card away
 
 It will happen some day, on some phone. Then [`losses.ts`](../../apps/web/src/world/domain/losses.ts) decides:
@@ -200,7 +206,7 @@ All but the first need the built site in another terminal: `pnpm build && pnpm p
 
 `pnpm preview:phone` says an address for a phone on the same wifi.
 
-**What to do with it, always the same:** go in and out of the map three times, turn it lying down and back, go to another app and come back, go to three places that are far from each other, and leave it still for a minute with a finger on its back.
+**What to do with it, always the same:** go in and out of the map eight times, the last ones without waiting for it, turn it lying down and back, go to another app and come back, go to three places that are far from each other, and leave it still for a minute with a finger on its back.
 
 - **An iPhone with a cable to a Mac** shows its console and its memory: Safari on the Mac, Develop menu, the name of the phone. It has to be allowed in the phone: Settings, Apps, Safari, Advanced, Web Inspector.
 - **An Android with a cable** is in `chrome://inspect` of Chrome.
@@ -220,7 +226,7 @@ A simulator of a phone has the screen of a phone and the card of this computer. 
 | Something vanishes at the edge of the screen | It moves, and three.js believes that it is where it was the first time: `roams`, `staysWithin`                                   |
 | Two surfaces that tremble                    | They are in the same plane                                                                                                       |
 | The phone gets hot                           | Too many triangles, too many orders, or something of the page that is drawn again without anybody seeing it change               |
-| It works the first time and not the fourth   | Something is not given back. `pnpm measure` says what in Chrome, and `pnpm measure:memory` in Safari. **Both are needed**        |
+| It works the first time and not the eighth   | Something is not given back. `pnpm measure` says what in Chrome, and `pnpm measure:memory` in Safari. **Both are needed**        |
 | It only happens in Safari                    | It is tried with its engine: `--project=safari` or `iphone` in the journeys. It has another idea of memory, of bars and of touch |
 
 ## Before saying that it is finished

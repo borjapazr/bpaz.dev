@@ -148,7 +148,7 @@ export interface Loading {
   readonly onPart?: (part: number) => void;
   /** As it is seen from a hundred metres, for the pieces that have that version. */
   readonly fromAfar?: boolean;
-  readonly isPhone?: boolean;
+  readonly isInHand?: boolean;
   /** Here there is no room for the whole map: its pictures come smaller. */
   readonly isLight?: boolean;
 }
@@ -158,11 +158,11 @@ const unpacked = 1.4;
 
 async function loadLayer(
   layer: Layer,
-  { water, isBuilding, onPart, fromAfar = false, isPhone = false, isLight = false }: Loading,
+  { water, isBuilding, onPart, fromAfar = false, isInHand = false, isLight = false }: Loading,
 ): Promise<Group> {
   const { file, weight, far = weight, castsShadow } = layer;
-  const isSmall = isPhone || isLight;
-  const wears = filesOf(layer, { isAfar: fromAfar, isPhone: isSmall });
+  const isSmall = isInHand || isLight;
+  const wears = filesOf(layer, { isAfar: fromAfar, isInHand: isSmall });
   const [scene, picture] = await Promise.all([
     open(wears.model, (loaded) => {
       // What travels is smaller than what arrives, and nobody says how big it will be

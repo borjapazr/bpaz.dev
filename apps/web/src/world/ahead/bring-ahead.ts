@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { whenIdle } from '../../shared/stage/when-idle.ts';
-import { onPhone } from '../../shared/ui/on-phone.ts';
+import { inHand } from '../../shared/ui/on-phone.ts';
 import { isSlow, maySpend, neededToOpen, type Network } from '../domain/ahead.ts';
 import { worldFile } from '../world-file.ts';
 
@@ -53,5 +53,5 @@ export async function bringMapAhead(isOver: () => boolean): Promise<void> {
   const answer = await fetch('/ahead.json', { priority: 'low' });
   if (!answer.ok) return;
   const { code } = codeSchema.parse(await answer.json());
-  await bringAhead([code, ...neededToOpen(onPhone()).map(worldFile)], isOver);
+  await bringAhead([code, ...neededToOpen(inHand()).map(worldFile)], isOver);
 }

@@ -31,7 +31,7 @@ setConsoleFunction((how: 'log' | 'warn' | 'error', message: string, ...more: unk
 });
 
 interface Options {
-  readonly isPhone: boolean;
+  readonly isInHand: boolean;
   /** Here it did not fit once: it asks for as little as it can. */
   readonly isLight: boolean;
   /** While it is built the page is behind, and has to be seen. */
@@ -44,6 +44,8 @@ export interface OpenScene {
   readonly renderer: WebGLRenderer;
   /** What this visit has asked of the card. */
   readonly accounts: CardAccounts;
+  /** Whoever comes after, on the same canvas, wants to be the one who is told that the card has gone. */
+  readonly stopWaiting: () => void;
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
   readonly sun: DirectionalLight;
@@ -68,15 +70,16 @@ export function shadowPaper({ mapSize: { x: side } }: DirectionalLightShadow): W
 /** An empty scene with its light and its camera, on a canvas. Null when this browser cannot draw it. */
 export function openScene(
   canvas: HTMLCanvasElement,
-  { isPhone, isLight, isOverThePage, onLost }: Options,
+  { isInHand, isLight, isOverThePage, onLost }: Options,
 ): OpenScene | null {
   const wanted = { antialias: !isLight, powerPreference: 'high-performance' } as const;
   // Before three.js, that would ask for it back: what comes back is empty, and all that was open on the phone has gone
   // with it. It is better to begin again, on another canvas
-  canvas.addEventListener('webglcontextlost', (event) => {
+  const tell = (event: Event): void => {
     event.stopImmediatePropagation();
     onLost();
-  });
+  };
+  canvas.addEventListener('webglcontextlost', tell);
   // three.js gets this same one when it asks for it, and by then everything that it makes is written down
   const card = canvas.getContext('webgl2', { ...wanted, alpha: true, stencil: false });
   if (!card) return null;
@@ -101,8 +104,8 @@ export function openScene(
   const ambient = new HemisphereLight();
   const sun = new DirectionalLight();
   sun.castShadow = true;
-  // On a phone the whole map is as wide as a hand, and four times fewer dots are all that it can show
-  sun.shadow.mapSize.setScalar(isLight ? 1024 : isPhone ? 2048 : 4096);
+  // In a hand the whole map is as wide as the hand, and four times fewer dots are all that it can show
+  sun.shadow.mapSize.setScalar(isLight ? 1024 : isInHand ? 2048 : 4096);
   Object.assign(sun.shadow.camera, {
     left: -112,
     right: 112,
@@ -115,5 +118,15 @@ export function openScene(
   sun.shadow.normalBias = 0.12;
   sun.target.position.set(18, 0, -4);
   scene.add(sun, sun.target, ambient);
-  return { renderer, accounts, scene, camera, sun, ambient };
+  return {
+    renderer,
+    accounts,
+    stopWaiting() {
+      canvas.removeEventListener('webglcontextlost', tell);
+    },
+    scene,
+    camera,
+    sun,
+    ambient,
+  };
 }

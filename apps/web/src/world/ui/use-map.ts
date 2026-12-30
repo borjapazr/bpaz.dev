@@ -17,6 +17,7 @@ import type { SkyNow } from '../scene/hours.ts';
 import type { Whereabouts } from '../scene/run-world.ts';
 import type { World, WorldState } from '../scene/world.ts';
 import type { BuildersHandle } from './Builders.tsx';
+import { canvases } from './canvases.ts';
 import { coverOf } from './cover-of.ts';
 import { hourOf } from './hour-of.ts';
 import { mapHealth } from './map-health.ts';
@@ -54,9 +55,8 @@ const whenSeen = async (): Promise<void> =>
     document.addEventListener('visibilitychange', look);
   });
 
-/** One of the times that the map is made. Each one needs a new canvas. */
+/** One of the times that the map is made. */
 interface Build {
-  readonly number: number;
   /** Somebody wants to see it being built once more. */
   readonly isAgain: boolean;
   /** Where they were when the card was taken away. */
@@ -64,7 +64,7 @@ interface Build {
   /** Null for the first one: nobody has asked yet how it went the last time. */
   readonly isLight: boolean | null;
 }
-const first: Build = { number: 0, isAgain: false, were: null, isLight: null };
+const first: Build = { isAgain: false, were: null, isLight: null };
 
 interface MapCalls {
   /** They have pressed a place. */
@@ -83,8 +83,12 @@ interface MapCalls {
 export function useMap(
   sight: Sight | null,
   articles: readonly ArticleSummary[],
+  /** What it is and how it is moved, for who cannot see it. */
+  hint: string,
   { onPlace, onArticle, onSecret, onExplore }: MapCalls,
 ) {
+  /** Where the canvas goes. */
+  const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const card = useRef<HTMLElement>(null);
   const instrument = useRef<InstrumentHandle>(null);
@@ -104,6 +108,9 @@ export function useMap(
   const pressArticle = useEffectEvent(onArticle);
   const findSecret = useEffectEvent(onSecret);
   const explore = useEffectEvent(onExplore);
+  const label = useEffectEvent((paper: HTMLCanvasElement) => {
+    paper.setAttribute('aria-label', hint);
+  });
 
   useLayoutEffect(() => {
     let left = false;
@@ -112,6 +119,10 @@ export function useMap(
     const { isAgain, were } = build;
     const wayBack = build.isLight === null ? mapHealth.begin() : 'as-it-was';
     const isLight = build.isLight ?? wayBack === 'lighter';
+    const paper = canvases.take(isLight);
+    canvas.current = paper;
+    label(paper);
+    frame.current?.append(paper);
     const isBuilt =
       were !== null ||
       wayBack === 'when-asked' ||
@@ -144,12 +155,7 @@ export function useMap(
       setState('loading');
       await whenSeen();
       if (left) return;
-      setBuild(({ number }) => ({
-        number: number + 1,
-        isAgain: false,
-        were: whereabouts,
-        isLight: isLight || how === 'lighter',
-      }));
+      setBuild({ isAgain: false, were: whereabouts, isLight: isLight || how === 'lighter' });
     }
     async function enter(): Promise<void> {
       if (wayBack === 'when-asked') {
@@ -160,7 +166,7 @@ export function useMap(
       // changed meanwhile, so it cannot be asked before
       // oxlint-disable-next-line react-doctor/async-defer-await
       const code = await bringTheCode();
-      if (!code || left || !canvas.current) return;
+      if (!code || left) return;
       const goal = isAgain ? undefined : goalOf(wanted.current, afloat);
       const isThere = isBuilt || goal !== undefined;
       if (isThere && !isBuilt) {
@@ -171,7 +177,7 @@ export function useMap(
         setWasBuilt(false);
       }
       world.current = code.runWorld({
-        canvas: canvas.current,
+        canvas: paper,
         goal,
         were,
         isLight,
@@ -253,12 +259,21 @@ export function useMap(
       left = true;
       stopWatching();
       farewell.leave(letters);
-      world.current?.stop();
-      world.current = null;
+      if (world.current) {
+        world.current.stop();
+        canvases.keep(paper, isLight);
+        world.current = null;
+      }
+      paper.remove();
       delete dataset['entrance'];
       stageCover.set(false);
     };
   }, [afloat, build]);
+
+  /** The canvas is not of React, and nobody else tells it that the language has changed. */
+  useLayoutEffect(() => {
+    canvas.current?.setAttribute('aria-label', hint);
+  }, [hint]);
 
   /** Where the camera was last sent. */
   const sentTo = useRef<string | null>(null);
@@ -311,16 +326,16 @@ export function useMap(
   }, []);
   const buildAgain = useCallback(() => {
     setState('loading');
-    setBuild(({ number, isLight }) => ({ number: number + 1, isAgain: true, were: null, isLight }));
+    setBuild(({ isLight }) => ({ isAgain: true, were: null, isLight }));
   }, []);
   /** Somebody asks for the map that did not fit. */
   const openAgain = useCallback(() => {
     setState('loading');
-    setBuild(({ number }) => ({ number: number + 1, isAgain: false, were: null, isLight: true }));
+    setBuild({ isAgain: false, were: null, isLight: true });
   }, []);
 
   return {
-    refs: { canvas, card, instrument, builders, plate },
+    refs: { frame, card, instrument, builders, plate },
     world,
     state,
     /** There is something to look at. */
@@ -329,7 +344,6 @@ export function useMap(
     isAway,
     isBuilding,
     wasBuilt,
-    builds: build.number,
     skip,
     buildAgain,
     openAgain,

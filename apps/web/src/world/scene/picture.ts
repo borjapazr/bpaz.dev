@@ -23,8 +23,10 @@ const stripsInAFrame = 3;
 const large = 2_000_000;
 /** And from this many on it is the sheet with all the signs of a town, and not the bark of a tree. */
 const sheet = 700_000;
+/** What of three.js knows how to take a picture to the card. */
+type Carrier = Pick<WebGLRenderer, 'initTexture' | 'copyTextureToTexture'>;
 /** What each card already has. By day and by night a sign is the same picture. */
-const laid = new WeakMap<WebGLRenderer, WeakSet<Texture['source']>>();
+const laid = new WeakMap<Carrier, WeakSet<Texture['source']>>();
 
 /** The same picture, for one material or for more. */
 type Alike = readonly [Texture, ...Texture[]];
@@ -63,14 +65,19 @@ export async function loadPicture(address: string, isHalved = false): Promise<Te
 
 /** The same picture with half of its points on each side, that takes a quarter of the room. The other one goes. */
 async function halve(whole: ImageBitmap): Promise<ImageBitmap> {
-  const half = await createImageBitmap(whole, {
-    ...asItIs,
-    resizeWidth: Math.max(1, Math.round(whole.width / 2)),
-    resizeHeight: Math.max(1, Math.round(whole.height / 2)),
-    resizeQuality: 'high',
-  });
-  whole.close();
-  return half;
+  try {
+    const half = await createImageBitmap(whole, {
+      ...asItIs,
+      resizeWidth: Math.max(1, Math.round(whole.width / 2)),
+      resizeHeight: Math.max(1, Math.round(whole.height / 2)),
+      resizeQuality: 'high',
+    });
+    whole.close();
+    return half;
+  } catch {
+    // Without room to make a small one, the big one is what there is
+    return whole;
+  }
 }
 
 /** One that came closed inside of a model. */
@@ -96,7 +103,7 @@ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
 /** One of them, strip by strip. */
 async function inStrips(
-  renderer: WebGLRenderer,
+  renderer: Carrier,
   picture: Texture,
   bitmap: ImageBitmap,
   isOver: () => boolean,
@@ -134,20 +141,33 @@ async function inStrips(
   picture.source.dataReady = true;
 }
 
+/** All of it at once. The page stops for a moment, and it is better than a wall that stays black. */
+function inOnePiece(renderer: Carrier, picture: Texture): void {
+  picture.source.dataReady = true;
+  picture.mipmapsAutoUpdate = true;
+  picture.needsUpdate = true;
+  renderer.initTexture(picture);
+}
+
 /**
  * Takes a picture to the card, and lets go of it here. Nobody asks for it again, and a phone keeps each open picture in
  * the same room as its card, which is not big: the ones of the map took as much as the card, until the phone took all of
  * it away.
  */
 export async function handOver(
-  renderer: WebGLRenderer,
+  renderer: Carrier,
   [first, ...others]: Alike,
   isOver: () => boolean,
 ): Promise<void> {
   const image: unknown = first.image;
-  if (isOpen(image) && image.width * image.height > strip)
-    await inStrips(renderer, first, image, isOver);
-  else {
+  if (isOpen(image) && image.width * image.height > strip) {
+    try {
+      await inStrips(renderer, first, image, isOver);
+    } catch {
+      // A phone may not have room left to cut it
+      if (!isOver()) inOnePiece(renderer, first);
+    }
+  } else {
     await nextTurn();
     if (!isOver()) renderer.initTexture(first);
   }
@@ -172,13 +192,21 @@ export function picturesOf(whole: Object3D): readonly Alike[] {
   return [...pictures.values()];
 }
 
+/** Lets go of the pictures of something that nobody is going to see. Until somebody closes them they take as much as on a card. */
+export function closePictures(whole: Object3D): void {
+  for (const [{ source }] of picturesOf(whole)) {
+    const image: unknown = source.data;
+    if (isOpen(image)) image.close();
+  }
+}
+
 /**
  * Takes to the card the pictures of something that is about to be seen, the large ones a few strips in each frame. The
  * ones that nobody takes go up in the middle of a drawing, and the page stops: the signs of a town are three million
  * points, and they come when somebody is already moving the map towards it.
  */
 export async function layDown(
-  renderer: WebGLRenderer,
+  renderer: Carrier,
   whole: Object3D,
   isOver: () => boolean,
 ): Promise<void> {
@@ -189,7 +217,12 @@ export async function layDown(
     if (isOver()) return;
     if (here.has(source)) continue;
     here.add(source);
-    // eslint-disable-next-line no-await-in-loop -- both at once would be too much for a frame
-    await handOver(renderer, alike, isOver);
+    try {
+      // eslint-disable-next-line no-await-in-loop -- both at once would be too much for a frame
+      await handOver(renderer, alike, isOver);
+    } catch (error) {
+      // One that cannot be taken there does not stop the others, nor the map
+      if (!isOver()) console.warn('A picture is missing', error);
+    }
   }
 }

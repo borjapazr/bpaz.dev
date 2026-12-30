@@ -13,8 +13,8 @@ const inAHand = (file: string) => (file === 'beyond.avif' ? 'far/beyond.avif' : 
 
 describe('what is brought ahead (PRF-16)', () => {
   it('are files that exist, and each one once', () => {
-    for (const isPhone of [true, false]) {
-      const files = neededToOpen(isPhone);
+    for (const isInHand of [true, false]) {
+      const files = neededToOpen(isInHand);
       expect(new Set(files).size).toBe(files.length);
       expect(files.filter((file) => !existsSync(path.join(folder, file)))).toEqual([]);
     }

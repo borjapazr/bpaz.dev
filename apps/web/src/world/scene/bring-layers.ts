@@ -1,6 +1,7 @@
 import type { Group } from 'three';
 
 import { type Layer, layers } from '../layers.ts';
+import { closePictures } from './picture.ts';
 import { nextTurn } from './turns.ts';
 
 interface Options {
@@ -48,6 +49,11 @@ function createCount({ isGathering, onProgress }: Options) {
   };
 }
 
+/** The visit has ended, and what was on its way has nowhere to go. */
+async function sendBack(pieces: readonly Promise<Group | null>[]): Promise<void> {
+  for (const piece of await Promise.all(pieces)) if (piece) closePictures(piece);
+}
+
 /**
  * Brings the pieces of the map in their order: what is seen first arrives first, also on a slow network, and the next
  * ones travel meanwhile. False when there is no ground: without it there is no world. Without a town there is a gap.
@@ -68,11 +74,15 @@ export async function bringLayers(options: Options): Promise<boolean> {
     // One after another: that is their order
     /* eslint-disable no-await-in-loop */
     const piece = await onTheWay[index];
-    if (isOver()) return true;
-    if (piece) {
+    if (piece && !isOver()) {
       await prepare(piece, layer);
       await nextTurn();
-      if (isOver()) return true;
+    }
+    if (isOver()) {
+      await sendBack(onTheWay.slice(index));
+      return true;
+    }
+    if (piece) {
       settle(piece, layer);
     } else if (index === 0) return false;
     /* eslint-enable no-await-in-loop */

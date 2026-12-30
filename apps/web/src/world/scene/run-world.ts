@@ -4,7 +4,7 @@ import { type Group, type Object3D, Vector3 } from 'three';
 
 import { proportion } from '../../shared/stage/proportion.ts';
 import { isCalm } from '../../shared/ui/is-calm.ts';
-import { onPhone } from '../../shared/ui/on-phone.ts';
+import { inHand, onPhone } from '../../shared/ui/on-phone.ts';
 import { cameraPosition, isSameView, limits } from '../domain/camera.ts';
 import { festivalOf, type Goal, isBorja, viewFor, whoComes } from '../domain/goal.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
@@ -42,7 +42,7 @@ import { createLp45, type Lp45 } from './lp45.ts';
 import { createMany } from './many.ts';
 import { createNightLights, nightMaterials } from './night-lights.ts';
 import { nearest, openScene, shadowPaper } from './open-scene.ts';
-import { layDown } from './picture.ts';
+import { closePictures, layDown } from './picture.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
 import { createRelief } from './relief.ts';
@@ -127,14 +127,13 @@ export function runWorld({
 }: Options): World {
   const calm = isCalm();
   const isBuilding = building !== null;
-  const isPhone = onPhone();
+  const isInHand = inHand();
   let stopped = false;
   const open = openScene(canvas, {
-    isPhone,
+    isInHand,
     isLight,
     isOverThePage: isBuilding,
     onLost() {
-      if (stopped) return;
       const { view } = helm;
       stop();
       onLost({ view, sky: hours.choice });
@@ -144,11 +143,11 @@ export function runWorld({
     onState('failed');
     return noWorld;
   }
-  const { renderer, accounts, scene, camera, sun, ambient } = open;
+  const { renderer, scene, camera, sun, ambient } = open;
   const sky = createSky(isBuilding);
   const sea = createSea(isBuilding);
   const beam = createBeam();
-  const rain = createRain(isPhone);
+  const rain = createRain(onPhone());
   const lightning = createLightning({
     calm,
     onThunder(at, loud) {
@@ -202,7 +201,7 @@ export function runWorld({
   let isAllHere = false;
   let isAllDrawn = false;
   /** On a computer, who comes to see a place can start looking round before. */
-  const rehearsal = createRehearsal(isBuilding || isPhone);
+  const rehearsal = createRehearsal(isBuilding || isInHand);
   /** Something has arrived that the card has not seen yet. */
   let hasNews = false;
   const oneDot = new Uint8Array(4);
@@ -231,7 +230,7 @@ export function runWorld({
   void lightStreets();
 
   /** Trees, stones and blades of grass: the ones that are seen from here, and with the detail that is seen. */
-  const many = createMany(isPhone);
+  const many = createMany(isInHand);
   const relief = createRelief(many);
   const { ground, tops } = relief;
   /** Somebody has moved the map with their hands: from then on it goes where they say. */
@@ -279,7 +278,7 @@ export function runWorld({
   const lookout = createLookout();
   /** Towns, from afar and as they are. */
   const versions = createTwoVersions({
-    room: isLight ? 'least' : isPhone ? 'little' : 'plenty',
+    room: isLight ? 'least' : isInHand ? 'little' : 'plenty',
     letGo(whole, afar) {
       many.forget(whole);
       nightLights.forget(whole);
@@ -290,7 +289,7 @@ export function runWorld({
   const { prepare } = createWorkshop(renderer, scene, camera, isOver);
   const nightLights = createNightLights({
     renderer,
-    isInHand: isPhone || isLight,
+    isInHand: isInHand || isLight,
     isOver,
     onLit() {
       changed = true;
@@ -377,9 +376,7 @@ export function runWorld({
   let vines: Group | null = null;
   let turbines: Group | null = null;
 
-  // What is held in a hand has a battery, and gets hot
-  const isInHand = isPhone || matchMedia('(pointer: coarse)').matches;
-  const sharpest = isLight ? 1.25 : isPhone ? 1.75 : 2;
+  const sharpest = isLight ? 1.25 : isInHand ? 1.75 : 2;
   const pace = createPace(Math.min(sharpest, devicePixelRatio || 1), isInHand);
   /** When something big moved for the last time: the camera, a scene, a piece that lands. In milliseconds. */
   let lastMove = 0;
@@ -792,17 +789,20 @@ export function runWorld({
     const group = await loadOrSkip(layer, {
       water: sea.rivers,
       isBuilding: false,
-      isPhone,
+      isInHand,
       isLight,
     });
-    if (!group || stopped) return null;
+    if (!group) return null;
     group.visible = false;
     group.name = `${layer.file}-whole`;
     group.traverse((object) => {
       object.matrixAutoUpdate = false;
     });
-    await getReady(group);
-    if (stopped) return null;
+    if (!stopped) await getReady(group);
+    if (stopped) {
+      closePictures(group);
+      return null;
+    }
     many.add(group);
     // Its windows have just arrived, and they do not know what time it is
     paint();
@@ -871,7 +871,7 @@ export function runWorld({
           water: sea.rivers,
           isBuilding,
           fromAfar: true,
-          isPhone,
+          isInHand,
           isLight,
           onPart,
         }),
@@ -911,7 +911,16 @@ export function runWorld({
   }
   // What arrives has to know from the beginning if it is dark
   hours.arrive();
-  void bringTheMap();
+  void (async () => {
+    try {
+      await bringTheMap();
+    } catch (error) {
+      // When the visit has ended, what was on its way has nowhere to go
+      if (stopped) return;
+      console.warn('The map cannot be finished', error);
+      onState('failed');
+    }
+  })();
 
   /** Where the visitor is and what is happening there, for the ear. */
   function here() {
@@ -988,7 +997,7 @@ export function runWorld({
     pointing.stop();
     nightMaterials.clear();
     forgetPictures();
-    letGo(renderer, scene, accounts);
+    if (open) letGo(open);
   }
 
   return {

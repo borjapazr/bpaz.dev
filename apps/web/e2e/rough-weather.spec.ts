@@ -42,6 +42,7 @@ const withoutCard = `
 /** Counts what is drawn on the map, and what of all that is asked of its card is still there. */
 const watchCard = `
   window.drawn = 0;
+  window.cards = new Set();
   const alive = new Map();
   window.onTheCard = () => Object.fromEntries([...alive].map(([kind, all]) => [kind, all.size]));
   const card = WebGL2RenderingContext.prototype;
@@ -71,8 +72,23 @@ const watchCard = `
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (...asked) {
     const context = getContext.apply(this, asked);
-    if (context instanceof WebGL2RenderingContext && isOfTheMap(context)) window.card = context;
+    if (context instanceof WebGL2RenderingContext && isOfTheMap(context)) {
+      window.card = context;
+      window.cards.add(context);
+    }
     return context;
+  };`;
+/** A phone with no room left: now and then it cannot cut a picture in strips, nor make it smaller. */
+const withoutRoom = `
+  const make = window.createImageBitmap.bind(window);
+  let asked = 0;
+  window.refused = 0;
+  window.createImageBitmap = (...order) => {
+    const isCutOrMadeSmaller = typeof order[1] === 'number' || order[1]?.resizeWidth;
+    if (isCutOrMadeSmaller) asked += 1;
+    if (!isCutOrMadeSmaller || asked % 3 !== 2) return make(...order);
+    window.refused += 1;
+    return Promise.reject(new DOMException('There is no room', 'InvalidStateError'));
   };`;
 /** The system takes the card away, as a phone does when it needs the room. False if this browser cannot pretend it. */
 const takeTheCard = `(() => {
@@ -156,7 +172,9 @@ test.describe('the map', () => {
     await expectToMove(page);
   });
 
-  test('going out of the map leaves nothing on the card (PRF-06)', async ({ page }) => {
+  test('going out of the map leaves nothing on the card, and the next one is on the same (PRF-06)', async ({
+    page,
+  }) => {
     await page.addInitScript(watchCard);
     await page.goto('/es/world');
     await isComplete(page);
@@ -171,6 +189,27 @@ test.describe('the map', () => {
     await expect
       .poll(() => page.evaluate<Record<string, number>>('window.onTheCard()'))
       .toEqual(Object.fromEntries(Object.keys(asked).map((kind) => [kind, 0])));
+    // And a new card each time stays with its canvas until it tidies up: fifty megabytes for each visit
+    await page.locator('a[href="/es/world"]:visible').first().click();
+    await isComplete(page);
+    await expectToMove(page);
+    expect(await page.evaluate<number>('window.cards.size')).toBe(1);
+  });
+
+  test('a phone with no room to open a picture as it should sees the map all the same (DEV-08)', async ({
+    page,
+  }) => {
+    await page.addInitScript(withoutRoom);
+    const said: string[] = [];
+    page.on('pageerror', ({ message }) => said.push(message));
+    page.on('console', (message) => {
+      // A town that is missing, or a wall that stays black
+      if (/goes on without|is missing/.test(message.text())) said.push(message.text());
+    });
+    await page.goto('/es/world/santiago');
+    await isComplete(page);
+    expect(await page.evaluate<number>('window.refused')).toBeGreaterThan(0);
+    expect(said).toEqual([]);
   });
 
   test('a town that never arrives is a gap, and not a broken map', async ({ page }) => {
