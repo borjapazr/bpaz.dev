@@ -202,6 +202,44 @@ test.describe('a phone with a notch, lying down (DEV-06)', () => {
   });
 });
 
+test('at both ends of a phone there is never a veil that is fixed, and outside of the sheet closes it (AST-22)', async ({
+  page,
+}, { project }) => {
+  test.skip(!['phone', 'iphone'].includes(project.name), 'It is a sheet on a phone');
+  await page.goto('/es/about');
+  // As Safari looks: at the middle of each end, while it comes up too. A veil answers with the name of its window
+  const ends = await page.evaluate(async () => {
+    const seen = new Set<string>();
+    document.querySelector<HTMLElement>('[data-jen] button[aria-expanded]')?.click();
+    const began = performance.now();
+    while (performance.now() - began < 900) {
+      for (const y of [4, innerHeight - 4])
+        seen.add(document.elementFromPoint(innerWidth / 2, y)?.tagName ?? 'nothing');
+      // oxlint-disable-next-line no-await-in-loop -- one after another
+      await new Promise(requestAnimationFrame);
+    }
+    return [...seen];
+  });
+  expect(ends).not.toContain('DIALOG');
+  const conversation = page.getByRole('dialog', { name: 'Jen, la urraca' });
+  await expect(conversation).toBeVisible();
+  // Nor through the sheet, from its line to its foot, and with the keyboard out
+  const holes = await conversation.evaluate((sheet: HTMLElement) =>
+    [0, 300].flatMap((covered) => {
+      sheet.style.setProperty('--covered', `${covered}px`);
+      const { top } = sheet.getBoundingClientRect();
+      const found = [];
+      for (let y = Math.ceil(top) + 3; y < innerHeight; y++)
+        if (document.elementFromPoint(innerWidth / 2, y) === sheet) found.push(y);
+      sheet.style.setProperty('--covered', '0px');
+      return found;
+    }),
+  );
+  expect(holes).toEqual([]);
+  await page.touchscreen.tap(60, 40);
+  await expect(conversation).toBeHidden();
+});
+
 /** Where a link is, and each thing in it. */
 const places = (link: Element) =>
   [link, ...link.children].map((part) => {

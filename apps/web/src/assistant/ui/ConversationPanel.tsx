@@ -86,7 +86,10 @@ export function ConversationPanel({
     dialog.addEventListener('click', closeIfOutside);
     // Not the field: the keyboard would cover what can be asked
     title.current?.focus();
-    const letGo = keepAboveTheKeyboard(dialog, styles['ground'] ?? '');
+    const letGo = keepAboveTheKeyboard(dialog, {
+      veil: styles['veil'] ?? '',
+      ground: styles['ground'] ?? '',
+    });
     return () => {
       letGo();
       dialog.removeEventListener('click', closeIfOutside);

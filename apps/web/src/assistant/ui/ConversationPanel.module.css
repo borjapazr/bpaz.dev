@@ -34,14 +34,31 @@
   transform: none;
 }
 
-/* Where a phone lets see the page under its own bar or its keyboard, the sheet goes on. See `above-the-keyboard.ts` */
+/* Behind the sheet of a phone, and of the page. See `above-the-keyboard.ts` */
+.veil,
 .ground {
   position: absolute;
   z-index: 20;
+}
+
+/* A screen more over it and another one under it: a phone lets the page be pulled */
+.veil {
+  inset-inline: 0;
+  height: 300lvh;
+  margin-block-start: -100lvh;
+  background: #0b1f6366;
+  animation: darkens 0.28s ease-out;
+}
+
+@keyframes darkens {
+  from {
+    opacity: 0;
+  }
+}
+
+.ground {
   height: 100lvh;
   background: var(--paper-raised);
-  border: solid var(--ink);
-  border-width: 0 2px;
 }
 
 @starting-style {
@@ -395,7 +412,7 @@
 
 @media (width <= 760px), (height <= 520px) {
   /* It goes down to the end of the screen, also behind the keyboard: a phone draws its buttons over it, and between them
-     there would be a piece of the page. Its line goes round it whole, or it would get thin in the corners */
+     there would be a piece of the page */
   .panel {
     --edge: 20px;
 
@@ -404,10 +421,23 @@
     box-sizing: border-box;
     width: 100%;
     height: calc(min(var(--room, 100svh) - 76px, 680px) + var(--covered, 0px));
-    padding-block-end: var(--covered, 0);
-    border-block-end: 0;
+    border: 0;
     border-radius: 18px 18px 0 0;
     transform: translateY(100%);
+  }
+
+  /* Its line goes round the corners and is lost on the way down: under the bar of a phone nobody can draw it */
+  .panel::before {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 150px;
+    border: 2px solid var(--ink);
+    border-block-end: 0;
+    border-radius: 18px 18px 0 0;
+    mask: linear-gradient(#000 30px, transparent);
+    content: '';
+    pointer-events: none;
   }
 
   .panel:not([open]) {
@@ -421,8 +451,13 @@
     }
   }
 
+  /*
+   * Only for the finger that closes it. Safari looks at both ends of the screen, and there it cannot find it. Nor through
+   * the sheet: its pieces touch each other, and what is under the keyboard is of the last one
+   */
   .panel::backdrop {
-    background: #0b1f6366;
+    inset: 12px 0;
+    background: none;
   }
 
   :global(html:has(dialog:modal)) {
@@ -451,18 +486,17 @@
   }
 
   .panel[data-low] .field {
-    padding-block-end: max(10px, env(safe-area-inset-bottom));
+    padding-block-end: calc(max(10px, env(safe-area-inset-bottom)) + var(--covered, 0px));
   }
 
   .pottery {
-    border-radius: 16px 16px 0 0;
+    border-radius: 18px 18px 0 0;
   }
 
   /* Their drawing and four words. What they lead to says the rest */
   .doors {
     gap: 10px;
     padding-block: 11px;
-    margin-block-end: 12px;
     border-block-end: 2px solid var(--line);
     border-radius: 0;
   }
@@ -493,7 +527,7 @@
 
   .field {
     display: flex;
-    padding: 0 var(--edge) max(14px, env(safe-area-inset-bottom));
+    padding: 12px var(--edge) calc(max(14px, env(safe-area-inset-bottom)) + var(--covered, 0px));
   }
 }
 
@@ -537,6 +571,17 @@
 
 /* Lying down there is width: the sheet is as wide as a text is read, and what she offers goes two by two */
 @media (height <= 520px) and (orientation: landscape) {
+  /* It has an edge at each side here, and its line goes on */
+  .panel::before {
+    height: 100%;
+    mask: none;
+  }
+
+  .ground {
+    border: solid var(--ink);
+    border-width: 0 2px;
+  }
+
   .pottery {
     display: none;
   }
