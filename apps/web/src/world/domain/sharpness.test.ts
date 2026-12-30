@@ -51,6 +51,18 @@ describe('how sharp the map is (PRF-13)', () => {
     expect(seen.at(-1)).toBe(1.75);
   });
 
+  it('does not take the end of a bad moment for a remedy', () => {
+    const sharpness = createSharpness(1.75);
+    // Half a second of stumbles, as when a town arrives, and then all goes well
+    for (let again = 0; again < 8; again++) {
+      for (let drawing = 0; drawing < 30; drawing++) sharpness.move(0.034);
+      for (let drawing = 0; drawing < 200; drawing++) {
+        sharpness.move(0.0167);
+        expect(sharpness.now).toBe(1.75);
+      }
+    }
+  });
+
   it('does not even try when it is the page that is slow, as on a phone with a good card', () => {
     const sharpness = createSharpness(1.75);
     for (let drawing = 0; drawing < 2000; drawing++) {

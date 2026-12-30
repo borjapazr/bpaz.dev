@@ -1,8 +1,10 @@
 import {
+  DoubleSide,
   DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
+  MeshBasicMaterial,
   type Object3D,
   Vector3,
 } from 'three';
@@ -50,6 +52,9 @@ export interface Many {
   look(sight: Sight, hasChanged: boolean): void;
 }
 
+/** What only casts a shadow wears: the sun just wants to know which sides of it there are. */
+const [oneSide, bothSides] = [new MeshBasicMaterial(), new MeshBasicMaterial({ side: DoubleSide })];
+
 const matrix = new Matrix4();
 const middle = new Vector3();
 const size = new Vector3();
@@ -91,9 +96,13 @@ function makeRoom(mesh: InstancedMesh, count: number): void {
   mesh.visible = false;
 }
 
-/** Only for the sun: for who looks it has no copies. */
+/**
+ * Only for the sun: for who looks it has no copies. It wears nothing of what it is a shade of, or each kind of tree would
+ * ask for one more shader, to draw nothing.
+ */
 function castOnly(mesh: InstancedMesh, homes: Float32Array, count: number): InstancedMesh {
-  const shade = new InstancedMesh(mesh.geometry, mesh.material, 0);
+  const { side } = [mesh.material].flat()[0] ?? {};
+  const shade = new InstancedMesh(mesh.geometry, side === DoubleSide ? bothSides : oneSide, 0);
   shade.instanceMatrix = new InstancedBufferAttribute(homes, 16);
   shade.matrixAutoUpdate = false;
   shade.matrix.copy(mesh.matrix);

@@ -17,12 +17,24 @@ const alreadyKnown = 8;
 const enoughInMotion = 240;
 const enoughAtRest = 45;
 /**
- * How many tell if giving dots away has served for something, and what it has to win. A screen waits for its turn, so
- * a small gain is not seen: more than half of them go at once, and then they come back little by little.
+ * How many tell how fast it goes, and what giving dots away has to win. A screen waits for its turn, so a small gain is
+ * not seen: more than half of them go at once, and then they come back little by little.
  */
-const trialLasts = 40;
-const worthIt = 0.92;
+const watched = 40;
+const worthIt = 0.85;
 const givenAway = 0.64;
+
+/**
+ * A map that stumbles is watched twice: as it is, and then with fewer dots. The moment when it is slowest is almost
+ * always followed by a better one, whatever is done: compared with that moment, any remedy works.
+ */
+interface Watch {
+  readonly is: 'as-it-is' | 'with-less';
+  left: number;
+  /** How sharp it was, and how fast it went. */
+  readonly from: number;
+  readonly mean: number;
+}
 
 export interface Sharpness {
   /** Dots of the picture for each one of the page. */
@@ -56,21 +68,27 @@ export function createSharpness(sharpest: number): Sharpness {
   let onTime = 0;
   let patience = tooSlow;
   let proof = enoughInMotion;
-  let trial: { readonly from: number; readonly mean: number; left: number } | null = null;
+  let watch: Watch | null = null;
+
+  const watchIt = (is: Watch['is']): Watch => ({ is, left: watched, from: level, mean });
 
   function giveWay(): void {
-    trial = { from: level, mean, left: trialLasts };
+    watch = watchIt('with-less');
     level = Math.max(lowest, level * givenAway);
     good = level;
-    slow = 0;
     quick = 0;
   }
 
-  /** Whether the dots that were given away have made it faster. If not, they come back. */
-  function judge({ from, mean: before }: { readonly from: number; readonly mean: number }): void {
-    trial = null;
-    if (mean < before * worthIt) return;
-    level = from;
+  function decide(seen: Watch): void {
+    watch = null;
+    if (seen.is === 'as-it-is') {
+      // The bad moment may have gone away by itself
+      if (mean > slowFrame * worthIt) giveWay();
+      return;
+    }
+    if (mean < seen.mean * worthIt) return;
+    // It was not for the dots: they come back, and it is not asked again so soon
+    level = seen.from;
     good = level;
     patience = Math.min(patience * 2, tooSlow * 32);
   }
@@ -91,17 +109,16 @@ export function createSharpness(sharpest: number): Sharpness {
       // A very late frame counts as several, or the slowest machines would wait the longest
       slow = isLate ? slow + Math.min(5, cost / slowFrame) : Math.max(0, slow - 2);
       quick = cost < quickFrame ? quick + 1 : 0;
-      // Nothing else is decided until that one is
-      if (trial) {
-        trial.left -= 1;
-        if (trial.left <= 0) judge(trial);
+      if (watch) {
+        watch.left -= 1;
+        if (watch.left <= 0) decide(watch);
         slow = 0;
       } else if (level > good && slow > alreadyKnown) {
         level = good;
         slow = 0;
         proof = Math.min(proof * 2, enoughInMotion * 16);
       } else if (slow > patience) {
-        if (level > lowest) giveWay();
+        if (level > lowest) watch = watchIt('as-it-is');
         slow = 0;
       } else if (quick > proof) {
         quick = 0;

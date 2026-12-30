@@ -81,6 +81,7 @@ import { createHelm } from './steer.ts';
 import { loadStreetLight, paintStreetLight } from './street-light.ts';
 import { nextTurn } from './turns.ts';
 import { createTwoVersions } from './two-versions.ts';
+import { createWorkshop } from './workshop.ts';
 
 export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
 
@@ -475,6 +476,7 @@ export function runWorld({
   const many = createMany(isPhone);
   /** Towns, from afar and as they are. */
   const versions = createTwoVersions(isPhone);
+  const { prepare } = createWorkshop(renderer, scene, camera);
   /** Whoever has joints. Nobody is seen until the card knows how to draw them all at once. */
   const company = createCompany();
   company.mesh.visible = false;
@@ -483,14 +485,12 @@ export function runWorld({
     company.join(somebody);
     if (company.mesh.visible) return;
     void (async () => {
-      await renderer.compileAsync(company.mesh, camera, scene);
+      await prepare([company.mesh]);
       company.mesh.visible = true;
       changed = true;
       shadowsAreOld = true;
     })();
   }
-  const prepare = (objects: readonly Object3D[]) =>
-    Promise.all(objects.map((one) => renderer.compileAsync(one, camera, scene)));
   const secrets = createSecrets({
     ground,
     tops,

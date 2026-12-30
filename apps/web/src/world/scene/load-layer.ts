@@ -2,6 +2,8 @@ import { beyondArea, groundArea } from '@bpaz/map-data';
 import {
   Float32BufferAttribute,
   type Group,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
   type Material,
   Mesh,
   MeshLambertMaterial,
@@ -52,6 +54,8 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     transparent: source.transparent,
     opacity: source.opacity,
     alphaTest: source.alphaTest,
+    // A pane of glass is seen the same from both sides. Drawn once for each of them, it is two shaders and two drawings
+    forceSinglePass: true,
   });
   if (source.emissiveMap || source.emissive.getHex() !== 0) {
     material.emissive = source.emissive;
@@ -65,6 +69,32 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     if (picture) picture.anisotropy = sharpness;
   }
   return material;
+}
+
+/**
+ * Some pieces bring a fourth number with their paint, how much of it can be seen through, and it always says the same.
+ * With it three.js makes another shader for whoever has it: a dozen of them, to read a one.
+ */
+function forgetSeeThrough({ geometry }: Mesh): void {
+  const paint = geometry.getAttribute('color');
+  if (paint?.itemSize !== 4) return;
+  const { array, normalized } = paint;
+  const [all, first] =
+    paint instanceof InterleavedBufferAttribute
+      ? [paint.data, paint.offset]
+      : [new InterleavedBuffer(array, 4), 0];
+  geometry.setAttribute('color', new InterleavedBufferAttribute(all, 3, first, normalized));
+}
+
+/** A file of the world, with everything that it brings. */
+async function open(file: string, onPart?: (loaded: number) => void): Promise<Group> {
+  const { scene } = await loader.loadAsync(worldFile(`${file}.glb`), ({ loaded }) => {
+    onPart?.(loaded);
+  });
+  scene.traverse((one) => {
+    if (one instanceof Mesh) forgetSeeThrough(one);
+  });
+  return scene;
 }
 
 /**
@@ -137,8 +167,8 @@ async function loadLayer(
 ): Promise<Group> {
   const isAfar = fromAfar && far !== undefined;
   const dressed = pictureFor(file, isAfar, isPhone);
-  const [{ scene }, picture] = await Promise.all([
-    loader.loadAsync(worldFile(`${isAfar ? 'far/' : ''}${file}.glb`), ({ loaded }) => {
+  const [scene, picture] = await Promise.all([
+    open(`${isAfar ? 'far/' : ''}${file}`, (loaded) => {
       // What travels is smaller than what arrives, and nobody says how big it will be
       onPart?.(Math.min(0.9, loaded / ((isAfar ? far : weight) * 1024 * unpacked)));
     }),
@@ -191,9 +221,7 @@ export async function loadOwnLayer(loading: Loading): Promise<Group | null> {
 }
 
 /** A model with its own materials, for what does not belong to any layer. */
-export async function loadModel(file: string): Promise<Group> {
-  return (await loader.loadAsync(worldFile(`${file}.glb`))).scene;
-}
+export const loadModel = (file: string): Promise<Group> => open(file);
 
 /** Networks fail: each layer gets a second chance, and then the world goes on without it. */
 export async function loadOrSkip(layer: Layer, loading: Loading): Promise<Group | null> {
