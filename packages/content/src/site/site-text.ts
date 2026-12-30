@@ -73,10 +73,11 @@ export interface SiteText {
     readonly description: string;
     readonly pages: Readonly<
       Record<
-        'about' | 'writing' | 'world' | 'making',
+        'about' | 'writing' | 'world' | 'making' | 'connect' | 'privacy',
         { readonly title: string; readonly description: string }
       >
     >;
+    /** The title of a place of the map. */
     readonly onTheMap: (place: string) => string;
     /** What is in the picture of a shared link, for who cannot see it. */
     readonly share: string;

@@ -13,7 +13,7 @@ export const site: SiteText = {
           'El camino de Borja Paz: Teleco en Vigo, casi diez años en Plexus Tech y ahora arquitectura de software, agentes y productos con IA en Inditex.',
       },
       writing: {
-        title: 'Artículos sobre IA, agentes y arquitectura de software',
+        title: 'Blog de IA, agentes y arquitectura de software',
         description:
           'Lo que escribe Borja Paz sobre inteligencia artificial, agentes, seguridad y cómo se construye software que aguanta.',
       },
@@ -23,12 +23,22 @@ export const site: SiteText = {
           'El mundo de Borja Paz: una maqueta 3D de Galicia con decenas de sitios, secretos escondidos y una urraca que contesta preguntas. En el navegador y sin instalar nada.',
       },
       making: {
-        title: 'Cómo está hecha bpaz.dev: 3D, agentes y código abierto',
+        title: 'Cómo está hecha bpaz.dev: 3D y agentes de IA',
         description:
           'Cómo se hizo esta web con agentes de IA: Three.js, Blender, TanStack Start, Mastra, WebMCP, las decisiones que se tomaron y el repositorio entero.',
       },
+      connect: {
+        title: 'Conecta tu asistente a bpaz.dev: MCP y API',
+        description:
+          'Cómo entrar en bpaz.dev desde Claude, ChatGPT, Cursor o tu propio programa: MCP, WebMCP, API, A2A, RSS y Markdown. Sin clave y sin registro.',
+      },
+      privacy: {
+        title: 'Privacidad: esta web no te sigue',
+        description:
+          'Ni cookies ni publicidad. Qué se cuenta en bpaz.dev, qué se queda en tu navegador, qué pasa con lo que le escribes a Jen y cuándo se borra.',
+      },
     },
-    onTheMap: (place) => `${place}, en el mapa de Borja Paz`,
+    onTheMap: (place) => `${place}, en una Galicia en 3D`,
     share:
       'Un dibujo a línea de la costa gallega y, donde ha pasado un pincel, la maqueta a todo color',
   },

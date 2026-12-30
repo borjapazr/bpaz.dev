@@ -21,7 +21,7 @@ export const privacy: PrivacyText = {
     device: {
       title: 'O que queda no teu aparello',
       text: [
-        'Cinco notas, para non preguntarche o mesmo dúas veces: se prefires a web en claro ou en escuro, se o mapa soa ou está en silencio, se xa viches como se monta o mapa, se xa che ofrecín a visita guiada e o que vas descubrindo.',
+        'Seis notas, para non preguntarche o mesmo dúas veces: se prefires a web en claro ou en escuro, se o mapa soa ou está en silencio, se xa viches como se monta, se xa che ofrecín a visita guiada, o que vas descubrindo e se o mapa puido co teu aparello, para abrircho máis lixeiro. E dúas máis que duran o que a lapela: por onde ías en cada páxina e se o mapa estaba aberto.',
         'Gárdaas o teu navegador e a min non me chegan. Desaparecen cando borras os datos do sitio, e se non che deixa gardalas, non pasa nada: a web esquécese de ti e xa está.',
       ],
     },

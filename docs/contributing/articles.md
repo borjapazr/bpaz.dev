@@ -34,7 +34,7 @@ draft: true
 
 | Field       | What it is                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`     | From 3 to 90 letters. With quotes if it has a colon                                                                                                                             |
+| `title`     | From 3 to 90 letters. Google shows sixty, with his name after it if both fit. With quotes if it has a colon                                                                     |
 | `summary`   | One sentence, from 20 to 180 letters. It is what Google, LinkedIn and the list of articles show, so it has to say something by itself                                           |
 | `published` | The day it goes out. It decides the order, and how worn the paint of its buoy is. A date that has not come does not hide anything: that is what `draft` is for                  |
 | `topic`     | `ai`, `architecture`, `systems` or `web`. A new one goes in [`article.ts`](../../packages/content/src/articles/article.ts), and the compiler asks for its name in each language |

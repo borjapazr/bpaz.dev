@@ -13,7 +13,7 @@ export const site: SiteText = {
           'The path of Borja Paz: telecommunications in Vigo, almost ten years at Plexus Tech and now software architecture, agents and AI products at Inditex.',
       },
       writing: {
-        title: 'Articles on AI, agents and software architecture',
+        title: 'Blog on AI, agents and software architecture',
         description:
           'What Borja Paz writes about artificial intelligence, agents, security and how to build software that holds.',
       },
@@ -23,12 +23,22 @@ export const site: SiteText = {
           'The world of Borja Paz: a 3D model of Galicia with dozens of places, hidden secrets and a magpie who answers questions. In the browser, with nothing to install.',
       },
       making: {
-        title: 'How bpaz.dev is made: 3D, agents and open source',
+        title: 'How bpaz.dev is made: 3D and AI agents',
         description:
           'How this site was made with AI agents: Three.js, Blender, TanStack Start, Mastra, WebMCP, the decisions behind it and the whole repository.',
       },
+      connect: {
+        title: 'Connect your assistant to bpaz.dev: MCP and API',
+        description:
+          'How to get into bpaz.dev from Claude, ChatGPT, Cursor or your own program: MCP, WebMCP, API, A2A, RSS and Markdown. With no key and no account.',
+      },
+      privacy: {
+        title: 'Privacy: this site does not follow you',
+        description:
+          'No cookies and no adverts. What bpaz.dev counts, what stays in your browser, what happens with what you write to Jen and when it is deleted.',
+      },
     },
-    onTheMap: (place) => `${place}, on the map of Borja Paz`,
+    onTheMap: (place) => `${place}, in a 3D Galicia`,
     share:
       'A line drawing of the Galician coast and, where a brush has gone over it, the model in full colour',
   },

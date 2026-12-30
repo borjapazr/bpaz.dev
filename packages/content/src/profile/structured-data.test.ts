@@ -36,10 +36,8 @@ it('says the way to each page, from the first one', () => {
   expect(JSON.stringify(blogData('es', []))).toContain('"@type":"Blog"');
 });
 
-it.each(locales)('fits in what a search engine shows of a title: %s', (locale) => {
-  const { title, description, pages } = siteTexts[locale].meta;
-  const all = [{ title, description }, ...Object.values(pages)];
-  const tooLong = all.filter((page) => page.title.length > 65 || page.description.length > 175);
-  expect(tooLong).toEqual([]);
-  expect(all.filter((page) => page.description.length < 70)).toEqual([]);
+it.each(locales)('fits in what a search engine shows of a page: %s', (locale) => {
+  const { description, pages } = siteTexts[locale].meta;
+  const all = [description, ...Object.values(pages).map((page) => page.description)];
+  expect(all.filter(({ length }) => length < 70 || length > 175)).toEqual([]);
 });

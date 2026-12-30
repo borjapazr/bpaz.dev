@@ -24,12 +24,19 @@ function addressOf(locale: Locale, path: string): string {
   return `${origin}/${locale}${path}`;
 }
 
+/** How many letters of a title a search engine shows. It cuts what goes after them. */
+const shown = 60;
+
+/** A title with his name at the end: once, and only where both are seen whole. */
+export function signed(title: string): string {
+  const both = `${title} · Borja Paz`;
+  return title.includes('Borja Paz') || both.length > shown ? title : both;
+}
+
 /** Title, description, picture and the address of the same page in the other languages. */
 export function pageHead({ locale, path, title, description, picture, published, data }: PageHead) {
   const { meta, writing } = siteTexts[locale];
-  // His name goes once: some titles have it already
-  const isSigned = title === undefined || title.includes('Borja Paz');
-  const fullTitle = isSigned ? (title ?? meta.title) : `${title} · Borja Paz`;
+  const fullTitle = signed(title ?? meta.title);
   const summary = description ?? meta.description;
   const image = `${origin}/${picture ? `share/${picture}-${locale}.jpg` : 'share.jpg'}`;
   return {

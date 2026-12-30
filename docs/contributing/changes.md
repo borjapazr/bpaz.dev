@@ -21,11 +21,14 @@ What to touch, what to look at and what has already gone wrong, for each kind of
 | `packages/content/src/site/{es,gl,en}.ts`                                 | Buttons, titles and what Jen says by herself |
 | `packages/content/src/places`, `secrets`, `festivals`, `visit`            | The cards of the map                         |
 | `packages/content/pages`, `packages/content/src/{making,privacy,profile}` | The pages                                    |
+| `meta`, at the top of `packages/content/src/site/{es,gl,en}.ts`           | What a search engine shows of each page      |
 
 - **The three languages at once.** The compiler does not let one be missing, and [`one-language.test.ts`](../../packages/content/src/one-language.test.ts) looks for words of another.
 - After it, `pnpm --filter @bpaz/content build`: the articles are read from what it leaves.
 - **Jen knows it on the spot**, because she reads the same texts. If somebody would ask for it with other words, they go in `search/other-words.ts`.
 - What a page says about the site changes when the site does: weights, number of tests, how something works.
+- **The title of a page is not its heading.** It is read far from here, next to nine others: it says what the page is about, in sixty letters with his name, that is put by itself where both fit ([`page-head.ts`](../../apps/web/src/shared/i18n/page-head.ts)). A test says which one is too long, or the same as another.
+- **What is kept in the browser is told in the page of privacy**, one by one. A test knows who writes there.
 
 ## A page, or a piece of one
 
