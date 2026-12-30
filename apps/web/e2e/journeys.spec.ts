@@ -522,6 +522,8 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const title = page.getByRole('heading', { level: 1 });
   await page.goto('/es/world');
+  // The card comes with the map, and without a graphics card that takes a while
+  await expect(page.locator('[data-folded]')).toBeVisible({ timeout: 60_000 });
   // Both ways are in sight, and on a phone nothing has to be moved to choose
   await expect(page.getByRole('link', { name: 'Empezar la visita' })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'A mi aire' })).toBeInViewport({
