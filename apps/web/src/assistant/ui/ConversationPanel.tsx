@@ -210,7 +210,7 @@ function Door({ icon, title, text }: DoorProps) {
   return (
     <>
       <LineIcon name={icon} />
-      <strong>{title}</strong>
+      <strong className="pointed">{title}</strong>
       <small>{text}</small>
     </>
   );

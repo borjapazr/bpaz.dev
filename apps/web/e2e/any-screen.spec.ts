@@ -87,7 +87,10 @@ test('what Jen offers is read from its beginning on every phone, also lying down
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [width, height] of [
     [320, 568],
+    [375, 553],
+    [375, 667],
     [393, 740],
+    [412, 700],
     [568, 320],
     // With the bars of the browser
     [667, 330],
