@@ -1,6 +1,6 @@
 # The website
 
-Everything a visitor sees. Pages are written once, when building, and served as they are; the 3D map only arrives when somebody asks for it.
+Everything a visitor sees. Pages are written once, when building, and served as they are; the 3D map only runs when somebody asks for it.
 
 ```
 src/
@@ -9,6 +9,7 @@ src/
 ├── writing/     list and read articles
 ├── about/       career and way of working
 ├── making/      how the site is made
+├── connect/     how to come in with an assistant, a reader or a program
 ├── privacy/     what happens with the data of a visitor
 ├── blueprint/   the drawing that draws itself, and the light that goes to what is read
 ├── world/       the 3D map
