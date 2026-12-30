@@ -22,7 +22,7 @@ a[aria-current='page'] .stroke path {
   stroke-dashoffset: 0;
 }
 
-@media (width <= 760px) {
+@media (width <= 760px), (height <= 520px) {
   .stroke {
     inset-block-end: -5px;
     height: 5px;

@@ -6,22 +6,33 @@
  */
 import { chromium, type Page } from '@playwright/test';
 
+import { giveItANotch, lyingDown, type Notch } from '../../apps/web/e2e/notch.ts';
 import { outOfPlace } from '../../apps/web/e2e/out-of-place.ts';
 import { siteTexts } from '../../packages/content/src/index.ts';
 import { type Locale, locales } from '../../packages/contracts/src/index.ts';
 import { faultsOfThePage } from './faults.ts';
 
 const [site = 'http://localhost:3100'] = process.argv.slice(2);
-const screens = [
+interface Screen {
+  readonly size: readonly [width: number, height: number];
+  readonly isTouched: boolean;
+  readonly notch?: Notch;
+  /** What it says that it is, and how big its glass is, if it matters. */
+  readonly agent?: string;
+  readonly screen?: { readonly width: number; readonly height: number };
+}
+const screens: readonly Screen[] = [
   { size: [320, 568], isTouched: true },
   { size: [390, 745], isTouched: true },
   // Lying down, and with the bars of its browser
   { size: [844, 340], isTouched: true },
   { size: [667, 330], isTouched: true },
+  { ...lyingDown.safari, isTouched: true },
+  { ...lyingDown.chrome, isTouched: true },
   { size: [820, 1180], isTouched: true },
   { size: [1280, 720], isTouched: false },
   { size: [2560, 1440], isTouched: false },
-] as const;
+];
 
 /** Each fault, and where it has been seen. */
 const seen = new Map<string, string[]>();
@@ -118,12 +129,15 @@ async function look({ screen, locale, theme }: (typeof jobs)[number]): Promise<v
     hasTouch: screen.isTouched,
     colorScheme: theme,
     reducedMotion: 'reduce',
+    ...(screen.agent ? { userAgent: screen.agent } : {}),
+    ...(screen.screen ? { screen: screen.screen } : {}),
   });
   await context.addInitScript((key) => {
     localStorage.setItem('entrance', 'seen');
     if (!sessionStorage.getItem(key)) localStorage.setItem('visit', '["offered"]');
   }, isNew);
   const page = await context.newPage();
+  if (screen.notch) await giveItANotch(page, screen.notch);
   let state = 'opening';
   const where = () => `${locale} ${theme} ${width}×${height}: ${state}`;
   page.on('console', (message) => {
@@ -165,7 +179,7 @@ async function work(): Promise<void> {
     await look(job);
   }
 }
-await Promise.all(Array.from({ length: 4 }, work));
+await Promise.all(Array.from({ length: 6 }, work));
 await browser.close();
 
 for (const [fault, where] of [...seen].toSorted(([, one], [, other]) => other.length - one.length))

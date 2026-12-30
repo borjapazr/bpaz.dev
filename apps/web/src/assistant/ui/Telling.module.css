@@ -1,35 +1,26 @@
+/* What she has just said still has the shine of her feathers, and in a second it is ink like the rest */
 .word {
-  animation: dries 0.85s ease-out backwards;
+  animation: dries 1s ease-out backwards;
 }
 
-/* Fresh ink is lighter, and it takes a moment to be as dark as the rest: the last words are a gradient that goes with her */
 @keyframes dries {
   from {
-    color: var(--wet);
+    color: var(--plume-green);
     opacity: 0;
   }
 
-  16% {
-    color: var(--wet);
+  18% {
+    color: var(--plume-teal);
     opacity: 1;
+  }
+
+  55% {
+    color: var(--plume-blue);
   }
 }
 
 .telling {
-  --wet: color-mix(in srgb, var(--ink) 55%, var(--paper-raised));
-
   white-space: pre-wrap;
-}
-
-.tip {
-  position: relative;
-  display: inline-block;
-  width: 0;
-}
-
-.tip i {
-  position: absolute;
-  inset: auto auto 0.02em 0.4em;
 }
 
 @media (prefers-reduced-motion: reduce) {

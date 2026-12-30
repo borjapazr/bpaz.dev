@@ -130,7 +130,7 @@
   animation: hop 0.35s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
 }
 
-@media (width > 760px) {
+@media (width > 760px) and (height > 520px) {
   /* Next to her, who is at this end of the bar when there is a map */
   .aside:not([hidden]) {
     inset-inline: 146px auto;
@@ -163,15 +163,6 @@
     transform: scaleX(-1) translateY(-6px);
   }
 
-  /* With little height she is as small as on any phone. If not, over the map she stands on the clock, and nobody can press it */
-  @media (height <= 520px) {
-    .jen {
-      inset-block-end: calc(100% - 5px);
-      width: 72px;
-      height: 55px;
-    }
-  }
-
   .bar[data-jen='start'] .jen {
     inset-inline: 8px auto;
   }
@@ -192,17 +183,6 @@
 
     .bar[data-open='true'] .jen svg {
       transform: scaleX(-1);
-    }
-  }
-
-  /* On a phone lying down there is nothing over the panel: she stands inside, after her name */
-  @media (height <= 560px) {
-    @supports (bottom: anchor(top)) {
-      .bar[data-open='true'] .jen {
-        inset: auto auto calc(anchor(top) - 51px) calc(anchor(left) + 74px);
-        width: 56px;
-        height: 43px;
-      }
     }
   }
 
@@ -227,11 +207,19 @@
   }
 }
 
-@media (width <= 760px) {
+@media (width <= 760px), (height <= 520px) {
+  /* As wide as what it has, and never as the screen: the drawings are read together, and the thumb finds them together */
   .bar {
-    inset-block-end: max(10px, env(safe-area-inset-bottom));
-    width: calc(100% - 20px);
-    height: 68px;
+    --high: 68px;
+    /* Each one is a drawing with its word under it. The way to the other side is of another piece, and measures the same */
+    --drawing: 26px;
+    --word: clamp(11px, 3.1vw, 13px);
+    --between: 3px;
+    --under: 11px;
+
+    inset-block-end: calc(var(--bar-room) - var(--high));
+    width: min(440px, 100% - 20px);
+    height: var(--high);
     padding-inline: 4px;
     border-radius: var(--r4);
   }
@@ -257,20 +245,20 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--between);
     align-items: center;
     justify-content: flex-end;
     height: 100%;
-    padding: 0 0 11px;
-    font-size: clamp(11px, 3.1vw, 13px);
+    padding: 0 0 var(--under);
+    font-size: var(--word);
     font-weight: 600;
     line-height: 1.2;
     outline-offset: -5px;
   }
 
   .page > svg {
-    width: 26px;
-    height: 26px;
+    width: var(--drawing);
+    height: var(--drawing);
   }
 
   /* Over the map there is a card. What she says goes just over it, and leaves the clock alone */
@@ -302,6 +290,22 @@
     height: 55px;
     margin-block-end: 1px;
     filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 -1.2px 0 #fff);
+  }
+}
+
+/* Lying down it is the height that is missing, and she sits lower on it */
+@media (height <= 520px) and (orientation: landscape) {
+  .bar {
+    --high: 54px;
+    --drawing: 23px;
+    --word: 12px;
+    --between: 1px;
+    --under: 7px;
+  }
+
+  .jen svg {
+    width: 60px;
+    height: 46px;
   }
 }
 

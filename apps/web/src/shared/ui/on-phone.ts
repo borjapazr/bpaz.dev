@@ -1,5 +1,5 @@
-/** The same width as the style sheets. Under it, panels are sheets that come from below. */
-export const phone = '(width <= 760px)';
+/** The same as in the style sheets: a phone standing up, and one lying down. There the panels come from below. */
+export const phone = '(width <= 760px), (height <= 520px)';
 
 export function onPhone(): boolean {
   return matchMedia(phone).matches;

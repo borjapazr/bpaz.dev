@@ -1,5 +1,6 @@
 import { DataTexture, type Texture, TextureLoader } from 'three';
 
+import { insist } from '../insist.ts';
 import { worldFile } from '../world-file.ts';
 
 interface ArrivingPicture {
@@ -24,7 +25,7 @@ export function arrivingPicture(
   const uniform: { value: Texture } = { value: plain };
   async function arrive(): Promise<void> {
     try {
-      const picture = await new TextureLoader().loadAsync(worldFile(file));
+      const picture = await insist(() => new TextureLoader().loadAsync(worldFile(file)));
       prepare(picture);
       uniform.value = picture;
     } catch {

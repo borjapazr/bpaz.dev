@@ -78,6 +78,9 @@
   --notch-start: max(0px, env(safe-area-inset-left, 0px) - 8px);
   --notch-end: max(0px, env(safe-area-inset-right, 0px) - 8px);
   --notch: max(var(--notch-start), var(--notch-end));
+  /* How far the map goes out of the page, to get to the edge of the screen. Only where a browser moves the page away */
+  --beyond-start: 0px;
+  --beyond-end: 0px;
   --side: max(clamp(20px, 5vw, 76px), 16px + var(--notch), (100% - var(--page)) / 2);
   /* What the bar takes from the bottom of the screen */
   --bar-room: calc(64px + max(18px, env(safe-area-inset-bottom, 0px)));
@@ -85,6 +88,14 @@
   --gutter: var(--s5);
   --top-space: calc(44px + 2 * var(--gutter));
   --card-height: 48svh;
+}
+
+/* The page is already beside the notch: nothing has to keep out of it, and the map goes to look for it */
+:root[data-beside-the-notch] {
+  --notch-start: 0px;
+  --notch-end: 0px;
+  --beyond-start: env(safe-area-inset-left, 0px);
+  --beyond-end: env(safe-area-inset-right, 0px);
 }
 
 @media (width <= 760px) {
@@ -316,12 +327,19 @@ a:is(:hover, :focus-visible) > .pointed {
   transform: none;
 }
 
-@media (width <= 760px) {
+@media (width <= 760px), (height <= 520px) {
   :root {
     --bar-room: calc(68px + max(10px, env(safe-area-inset-bottom, 0px)));
     /* Jen stands on the bar with her head out of it: what goes right over the bar begins over her */
     --over-jen: 24px;
     --gutter: var(--s3);
+  }
+}
+
+/* The line of an iPhone goes under the bar, where there is nothing to press */
+@media (height <= 520px) and (orientation: landscape) {
+  :root {
+    --bar-room: calc(54px + max(8px, env(safe-area-inset-bottom, 0px) - 9px));
   }
 }
 

@@ -1,10 +1,11 @@
 import { isLocale } from '@bpaz/contracts';
 import { createFileRoute, notFound, Outlet, useMatch } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 
 import { AssistantBar } from '../assistant/ui/AssistantBar.tsx';
 import { BlueprintStage } from '../blueprint/ui/BlueprintStage.tsx';
 import { useSiteText } from '../shared/i18n/use-locale.ts';
+import { tellWhereTheNotchIs } from '../shared/stage/beside-the-notch.ts';
 import { listenOnTheWayIn } from '../shared/stage/ear.ts';
 import { rememberPresses } from '../shared/stage/last-press.ts';
 import { TopBar } from '../shared/top-bar/TopBar.tsx';
@@ -29,6 +30,7 @@ function Stage() {
   const text = useSiteText();
   // What is on the screen, and not what the address says: it changes before the next page has arrived
   const isWorld = useMatch({ from: '/$locale/world/{-$place}', shouldThrow: false }) !== undefined;
+  useLayoutEffect(tellWhereTheNotchIs, []);
   useEffect(rememberPresses, []);
   useEffect(listenOnTheWayIn, []);
   useMapAhead(!isWorld);

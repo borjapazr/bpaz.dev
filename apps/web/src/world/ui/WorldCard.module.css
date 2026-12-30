@@ -217,12 +217,34 @@
 
 @media (height <= 520px) and (orientation: landscape) {
   .card {
+    --side: 18px;
+
     inset: 8px calc(8px + var(--notch-end)) auto auto;
     width: min(340px, 44vw);
-    max-height: calc(100svh - var(--bar-room) - 12px);
+    max-height: calc(100svh - var(--bar-room) - 14px);
+    font-size: var(--t3);
+    line-height: 1.45;
   }
 
   .card header {
-    padding-block: 8px 0;
+    padding-block: 6px 0;
+  }
+
+  .card h1 {
+    font-size: var(--t6);
+  }
+
+  .body {
+    padding: 8px var(--side) 16px;
+    mask-image: linear-gradient(transparent, #000 8px calc(100% - 16px), transparent);
+  }
+
+  /* It hangs from the top, as on a computer, and folds upwards */
+  .card header button svg {
+    rotate: 180deg;
+  }
+
+  .card[data-folded='true'] header button svg {
+    rotate: 0deg;
   }
 }

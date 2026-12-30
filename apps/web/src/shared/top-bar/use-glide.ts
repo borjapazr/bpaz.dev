@@ -2,27 +2,26 @@ import { useRouter } from '@tanstack/react-router';
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { isCalm } from '../ui/is-calm.ts';
+import { onPhone } from '../ui/on-phone.ts';
 
 /** From one side of the screen to the other: long enough to be followed, and the map is still on its way. */
 const glide = { duration: 640, easing: 'cubic-bezier(0.32, 0.85, 0.22, 1)' } as const;
-/** Its paper is whole a bit before. */
-const unfolds = { ...glide, duration: 430 } as const;
 /** From where it comes in when it was out of the screen, in pixels: the page had gone down. */
 const above = -72;
 
 interface Pieces {
+  /** The paper of everything over the map. On a page each thing has its own. */
+  readonly bar: RefObject<HTMLElement | null>;
   /** What is on both sides, and has to be seen going from one to the other. */
   readonly tools: RefObject<HTMLElement | null>;
-  /** The paper that goes with it: over the map it is wider, and it opens as it arrives. */
-  readonly paper: RefObject<HTMLElement | null>;
 }
 
 /**
  * The language and the light are on the right of a page and on the left of the map. When the screen changes from one to
- * the other they go to their new place, instead of being in another one. Only their paper is moved, which costs nothing
- * while the map arrives.
+ * the other they go to their new place, instead of being in another one. On the map they have company, and it comes out
+ * on the way: the paper grows with what is written on it, and is always whole. A phone has its own way, in the styles.
  */
-export function useGlide({ tools, paper }: Pieces, isWorld: boolean): void {
+export function useGlide({ bar, tools }: Pieces, isWorld: boolean): void {
   const router = useRouter();
   const before = useRef<DOMRect | null>(null);
   const side = useRef(isWorld);
@@ -38,26 +37,23 @@ export function useGlide({ tools, paper }: Pieces, isWorld: boolean): void {
   useLayoutEffect(() => {
     if (side.current === isWorld) return;
     side.current = isWorld;
-    const [from, inside, moved] = [before.current, tools.current, isWorld ? paper : tools];
-    const sheet = moved.current;
-    if (!from || !inside || !sheet || isCalm()) return;
-    const [to, whole] = [inside.getBoundingClientRect(), sheet.getBoundingClientRect()];
+    const [from, inside, paper] = [before.current, tools.current, bar.current];
+    if (!from || !inside || !paper || onPhone() || isCalm()) return;
+    const to = inside.getBoundingClientRect();
     const down = Math.max(above, from.top - to.top);
-    const goes = sheet.animate({ translate: [`${from.left - to.left}px ${down}px`, '0 0'] }, glide);
-    // It leaves being as wide as it was, and opens on the way
-    const [start, end] = [to.left - whole.left, whole.right - to.left - from.width];
-    const opens = sheet.animate(
-      {
-        clipPath: [
-          `inset(-4px ${Math.max(-4, end)}px -4px ${Math.max(-4, start)}px round 12px)`,
-          'inset(-4px round 12px)',
-        ],
-      },
-      unfolds,
+    const name = isWorld ? paper.querySelector<HTMLElement>('[data-brand]') : null;
+    const sound = isWorld ? inside.lastElementChild : null;
+    // The name is before them, so while it is not there they begin that much before
+    const across = from.left - to.left + (name?.offsetWidth ?? 0);
+    const moves = (isWorld ? paper : inside).animate(
+      { translate: [`${across}px ${down}px`, '0 0'] },
+      glide,
+    );
+    const comeOut = [name, sound].map((part) =>
+      part?.animate({ width: ['0', `${part.clientWidth}px`], opacity: [0, 1] }, glide),
     );
     return () => {
-      goes.cancel();
-      opens.cancel();
+      for (const animation of [moves, ...comeOut]) animation?.cancel();
     };
-  }, [isWorld, paper, tools]);
+  }, [isWorld, bar, tools]);
 }

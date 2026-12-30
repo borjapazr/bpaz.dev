@@ -80,7 +80,7 @@
 /* Lying down there is width and no height: one line too, on the side of the text */
 @media (height <= 520px) and (orientation: landscape) {
   .name {
-    --line: min(76px, 8.6vw);
+    --line: min(76px, 8.6vw, 19svh);
 
     flex-direction: row;
     gap: calc(var(--line) * 0.21);

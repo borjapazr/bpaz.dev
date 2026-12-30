@@ -22,8 +22,10 @@ const against = (what: RegExp, isAllowed: (value: string, file: string) => boole
       .map((value) => `${file}: ${value}`),
   );
 
+/** `--word` is the one under each drawing of the bar, that two pieces share. */
 const isLetter = (value: string): boolean =>
-  /var\(--t\d\)|clamp\(|^inherit$|max\(16px/.test(value) || /^[\d.]+em$/.test(value);
+  /var\(--t\d\)|^var\(--word\)$|clamp\(|^inherit$|max\(16px/.test(value) ||
+  /^[\d.]+em$/.test(value);
 const isCorner = (value: string): boolean =>
   /^(?:(?:var\(--r\d\)|0)\s*)+$|^50%$|em$|^2px$/.test(value) || value.split(' ').length === 4;
 /** The instruments of the map are also in here, and one of them has a jump of its own. */

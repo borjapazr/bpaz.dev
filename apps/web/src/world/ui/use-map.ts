@@ -12,6 +12,7 @@ import { stageDrawing } from '../../shared/stage/stage-drawing.ts';
 import { currentTheme } from '../../shared/theme/theme.ts';
 import { launch } from '../domain/life/buoys.ts';
 import { scoreOf } from '../domain/stage.ts';
+import { insist } from '../insist.ts';
 import type { SkyNow } from '../scene/hours.ts';
 import type { World, WorldState } from '../scene/world.ts';
 import type { BuildersHandle } from './Builders.tsx';
@@ -90,7 +91,7 @@ export function useMap(
       // Three.js and the scene are downloaded only by who enters the world. What is asked after it is what may have
       // changed meanwhile, so it cannot be asked before
       // oxlint-disable-next-line react-doctor/async-defer-await
-      const { runWorld } = await import('../scene/run-world.ts');
+      const { runWorld } = await insist(() => import('../scene/run-world.ts'));
       if (left || !canvas.current) return;
       const goal = isAgain ? undefined : goalOf(wanted.current, afloat);
       const isThere = isBuilt || goal !== undefined;

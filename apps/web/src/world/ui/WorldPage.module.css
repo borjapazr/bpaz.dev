@@ -7,9 +7,9 @@
 
 .canvas {
   position: fixed;
-  inset: 0 0 auto;
+  inset: 0 auto auto calc(-1 * var(--beyond-start));
   z-index: 0;
-  width: 100%;
+  width: calc(100% + var(--beyond-start) + var(--beyond-end));
   /* As high as the screen gets. The bar of the browser comes and goes over it, and nothing is drawn again. Chrome on
      an iPhone says that the highest screen is the one with its bars: there it is as high as it is now */
   height: max(100lvh, 100%);
@@ -134,7 +134,7 @@
 }
 
 /* With little height, what is asked goes before what this is */
-@media (width <= 760px) and (height <= 700px) {
+@media (width <= 760px) and (height <= 700px), (height <= 520px) {
   .lead {
     display: none;
   }

@@ -357,7 +357,8 @@ export const site: SiteText = {
     near: 'Preto de aquí',
     loading: (percent) => `Montando Galicia: ${percent} %`,
     almost: 'Acendendo o faro',
-    failed: 'O teu navegador non pode amosar o mapa en 3D. Aquí tes todos os sitios, por escrito.',
+    waiting: 'Sen conexión. Sigo en canto volva',
+    failed: 'O mapa en 3D non se puido abrir. Aquí tes todos os sitios, por escrito.',
     overview: 'Vista xeral',
     close: 'Pechar',
     hint: 'Arrastra para moverte, e con Maiús para xirar. Achégate coa roda ou con dous dedos e preme en calquera sitio.',
@@ -475,7 +476,8 @@ export const site: SiteText = {
   },
   jen: {
     name: 'Jen, a pega',
-    hello: 'Ola, son Jen. Que che traio?',
+    hello: 'Ola, son Jen',
+    offers: 'Que che traio?',
     placeholder: 'Pregúntalle a Jen',
     send: 'Preguntar',
     thinking: [

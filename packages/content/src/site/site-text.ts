@@ -167,6 +167,8 @@ export interface SiteText {
     readonly loading: (percent: number) => string;
     /** Everything is here, and it is about to be seen. */
     readonly almost: string;
+    /** The network has gone in the middle, and it goes on as soon as it is back. */
+    readonly waiting: string;
     readonly failed: string;
     readonly overview: string;
     readonly close: string;
@@ -261,6 +263,8 @@ export interface SiteText {
   readonly jen: {
     readonly name: string;
     readonly hello: string;
+    /** Over what can be asked. */
+    readonly offers: string;
     readonly placeholder: string;
     readonly send: string;
     /** What she does while the answer comes, one thing after another. The last one is for when it takes long. */

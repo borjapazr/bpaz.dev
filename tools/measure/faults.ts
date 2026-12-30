@@ -31,6 +31,26 @@ export function faultsOfThePage(): string[] {
     }
   }
 
+  // What is read or pressed and the camera of the phone is on it
+  const probe = document.createElement('i');
+  probe.style.cssText =
+    'position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)';
+  document.body.append(probe);
+  const { paddingLeft, paddingRight } = getComputedStyle(probe);
+  const [start, end] = [Number.parseFloat(paddingLeft), Number.parseFloat(paddingRight)];
+  probe.remove();
+  if (start + end > 0 && !document.documentElement.hasAttribute('data-beside-the-notch')) {
+    for (const one of document.querySelectorAll(
+      'a[href], button, input, h1, h2, h3, p, li, dt, dd',
+    )) {
+      const { left, right, width, height, top, bottom } = one.getBoundingClientRect();
+      if (width < 2 || height < 2 || bottom < 0 || top > innerHeight || !isSeen(one)) continue;
+      if (one.closest('.visually-hidden, .skip-link')) continue;
+      if (left < start - 9 || right > innerWidth - end + 9)
+        found.add(`under the notch: ${name(one)}`);
+    }
+  }
+
   // What is too small for a finger and has something else next to it. A word inside a text is as big as its text
   const targets = [...document.querySelectorAll('a[href], button, summary, input, select')]
     .filter((one) => isSeen(one) && !one.closest('p, li p, figcaption, td, .visually-hidden'))

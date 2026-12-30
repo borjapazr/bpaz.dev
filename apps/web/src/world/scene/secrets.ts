@@ -1,6 +1,7 @@
 import type { SecretId } from '@bpaz/contracts';
 import type { Group, Object3D, Vector3 } from 'three';
 
+import { onPhone } from '../../shared/ui/on-phone.ts';
 import type { Point3 } from '../domain/camera.ts';
 import type { HeightMap } from '../domain/height-map.ts';
 import type { Plan } from '../domain/life/brothers.ts';
@@ -119,10 +120,13 @@ export function createSecrets({
   let winks: ReturnType<typeof createWinks> | null = null;
   let called: SecretId | null = null;
   const stage = createStage();
-  /** Its music comes with it, so that it is here when somebody presses it. */
+  /**
+   * Its music comes with it, so that it is here when somebody presses it. In a hand it comes when it is pressed, while the
+   * camera goes there: whoever only looked at the map from above paid for four pieces that nobody heard.
+   */
   const getReady = (secret: SecretId) => {
     const score = scoreOf[secret];
-    if (score) void hearing()?.prepare(score);
+    if (score && !onPhone()) void hearing()?.prepare(score);
   };
   /** What they say of these ones is also the beginning of their scene. */
   const tellAndPlay = (secret: SecretId, saying: number) => {

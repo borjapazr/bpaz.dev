@@ -5,6 +5,7 @@ import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { useOnPhone } from '../../shared/ui/use-on-phone.ts';
+import type { Suggestion } from '../suggestions.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { JenDrawing } from './JenDrawing.tsx';
@@ -21,7 +22,7 @@ interface ConversationPanelProps {
   readonly messages: readonly Message[];
   readonly mood: Mood;
   readonly isAnswering: boolean;
-  readonly suggestions: readonly string[];
+  readonly suggestions: readonly Suggestion[];
   readonly onAsk: (question: string) => void;
   readonly onAct: (action: Action) => void;
   readonly onStartOver: () => void;
@@ -85,16 +86,19 @@ export function ConversationPanel({
   const asked = messages.reduce((last, { id, from }) => (from === 'visitor' ? id : last), 0);
   useFollowing(talk, written, asked);
 
+  /** Nobody has said anything yet. */
+  const isNew = messages.length === 0;
   return (
     <dialog ref={panel} className={styles['panel']} aria-label={jen.name} onClose={onClosed}>
       <div className={styles['perch']}>
         <Magpie mood={mood} />
       </div>
-      <header className={styles['header']}>
+      <header className={styles['header']} data-new={isNew}>
+        {/* Her name is said once: when she says hello, and after that over what is being talked about */}
         <h2 ref={title} tabIndex={-1}>
-          Jen
+          {isNew ? jen.hello : 'Jen'}
         </h2>
-        {messages.length > 0 ? (
+        {isNew ? null : (
           <button
             type="button"
             aria-label={jen.startOver}
@@ -103,7 +107,7 @@ export function ConversationPanel({
           >
             <LineIcon name="again" />
           </button>
-        ) : null}
+        )}
         <button type="button" aria-label={jen.close} title={jen.close} onClick={onClose}>
           <LineIcon name="close" />
         </button>
@@ -137,11 +141,11 @@ export function ConversationPanel({
               ))}
             </ul>
           ) : null}
-          {messages.length === 0 ? (
-            <>
-              <p className={styles['hello']}>{jen.hello}</p>
+          {isNew ? (
+            <div className={styles['welcome']}>
+              <p className={styles['offers']}>{jen.offers}</p>
               <ul className={styles['suggestions']}>
-                {suggestions.map((question) => (
+                {suggestions.map(({ question, about }) => (
                   <li key={question}>
                     <button
                       type="button"
@@ -149,24 +153,27 @@ export function ConversationPanel({
                         onAsk(question);
                       }}
                     >
-                      {question}
+                      <LineIcon name={about} />
+                      <span>{question}</span>
                       <LineIcon name="arrow" />
                     </button>
                   </li>
                 ))}
               </ul>
-              <footer className={styles['doors']}>
-                <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
-                  <Door icon="nest" {...jen.keepsNothing} />
-                </Link>
-                <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
-                  <Door icon="plug" {...jen.bringYours} />
-                </Link>
-              </footer>
-            </>
+            </div>
           ) : null}
         </div>
       </div>
+      {isNew ? (
+        <footer className={styles['doors']}>
+          <Link to="/$locale/privacy" params={{ locale }} onClick={onClose}>
+            <Door icon="nest" {...jen.keepsNothing} />
+          </Link>
+          <Link to="/$locale/connect" params={{ locale }} onClick={onClose}>
+            <Door icon="plug" {...jen.bringYours} />
+          </Link>
+        </footer>
+      ) : null}
       <div className={styles['field']}>
         <AskField isBusy={isAnswering} onAsk={onAsk} />
       </div>
@@ -223,7 +230,7 @@ function Said({ message, onLeave, onAct, onTold }: SaidProps) {
       )}
       {surface && isTold ? <JenDrawing surface={surface} onAct={onAct} /> : null}
       {offers.length > 0 && isTold ? (
-        <ul className={styles['offers']}>
+        <ul className={styles['ways']}>
           {offers.map(({ action, where }) => (
             <li key={JSON.stringify(action)}>
               <Offer action={action} where={where} onAct={onAct} />
