@@ -9,7 +9,7 @@ export const forecastOfNow: () => Promise<Forecast> = isWanted
   ? keepForecast({
       ask: askOpenMeteo,
       onFailure(reason) {
-        console.warn('There is no forecast, and the map makes its weather up.', reason);
+        console.warn('There is no forecast, and the map makes its own up:', reason);
       },
     })
   : async () => noForecast;

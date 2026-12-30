@@ -52,6 +52,7 @@ Budgets in [Performance and loading](../../architecture/performance.md).
 | OPS-01 | Hetzner VPS, Caddy and Cloudflare                                                        | Deploys from GitHub Actions, rollback in one command                                                                                                          | Must     | [B]  | –      |
 | OPS-02 | Daily backup of the database, restore tested                                             |                                                                                                                                                               | Must     | [P]  | –      |
 | OPS-03 | Nobody writes a version by hand                                                          | One command chooses the number, tells what is new and publishes the image                                                                                     | Must     | [B]  | –      |
+| OPS-05 | What fails on the server is kept and easy to find, and it never says to whom             | In the journal of the server, that outlives each version. Tried by breaking it: no address, no browser and no question                                        | Must     | N225 | –      |
 | OPS-04 | What gets to `main` is delivered in the registry, and what is released is what was tried | The image of a version is the one of its commit                                                                                                               | Must     | [B]  | –      |
 
 ## Project
