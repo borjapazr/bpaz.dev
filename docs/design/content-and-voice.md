@@ -15,7 +15,7 @@ Spanish, Galician and English. **One at a time, never mixed.** [B]
 
 - Signs we made up change with the language or use words that work in all three: `TABERNA`, `CAFÉ`, `L1`.
 - Galician and English are written from scratch by meaning, not word by word. Borja reviews both.
-- The sketch had a check with the words that give away a mixture. Porting it is in the [roadmap](../contributing/roadmap.md#1-publish-the-website). Until then, read the three languages.
+- [`one-language.test.ts`](../../packages/content/src/one-language.test.ts) looks for the words that give away a mixture. It does not know how to write: the three languages are read by somebody too.
 
 ## How we write
 

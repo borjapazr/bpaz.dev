@@ -54,10 +54,10 @@ Press one button and you are inside. **The land is who I am**: the village I com
 
 |     |                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ⚡  | **The website never waits for the world.** Reading does not download a single triangle. A test makes sure.                                                                                                                                                                                                                                                                                                                                             |
+| ⚡  | **The website never waits for the world.** Reading does not draw a single triangle, and a test makes sure. When you already have everything and nothing moves, what the map needs comes ahead, so that it opens at once. Not if you save data, nor on a slow network.                                                                                                                                                                                  |
 | 🧩  | **The world arrives by layers.** With 1 MB you can already move around the map, and the towns keep landing while you look. A phone gathers them behind the drawing, never for more than ten seconds, and rests when nobody moves.                                                                                                                                                                                                                      |
 | 🖥️  | **The same on any screen.** A small phone, one lying down with its notch, a laptop or a 4K: the page keeps its proportions and stays together. The picture under the light has the detail that each screen can show, and a phone never pays for it. There is a [design system](docs/design/system.md), and a test that watches it.                                                                                                                     |
-| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not.                                                                                                                                                                                                                                                                                                                                  |
+| 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not. And the hour, the season and the weather are the ones that there are in Galicia right now.                                                                                                                                                                                                                                       |
 | 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.                                                                                                                                                                                                                                                              |
 | 🧾  | **Jen cannot make things up.** An answer without a source that was really given to her is thrown away by code, not by a polite request to the model. And she does not do the homework of anybody.                                                                                                                                                                                                                                                      |
 | 🧭  | **Somebody shows you around.** Seventeen stops round the map, in four minutes: it begins at noon, the evening falls on the way and it has an end.                                                                                                                                                                                                                                                                                                      |
@@ -130,12 +130,12 @@ mise trust && mise run setup
 mise exec -- pnpm dev     # website on :3000, assistant on :3001
 ```
 
-| Command         | Does                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds                               |
-| `pnpm test:e2e` | Journeys in seven browsers and devices, also with a bad network. CI does it in about four minutes |
-| `pnpm build`    | Every page, the feeds and the server                                                              |
-| `pnpm release`  | A new version, with its number, its news and its image                                            |
+| Command         | Does                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm check`    | Format, lint, types, borders, tests and private data. A few seconds                              |
+| `pnpm test:e2e` | Journeys in seven browsers and devices, also with a bad network. CI does it in about six minutes |
+| `pnpm build`    | Every page, the feeds and the server                                                             |
+| `pnpm release`  | A new version, with its number, its news and its image                                           |
 
 `pnpm studio` opens Mastra Studio, to talk to Jen and see how she thinks. She needs no key to work: without one she uses her own search, and `pnpm dev:claude` lends her the Claude Code of your computer. More in [Getting started](docs/contributing/getting-started.md).
 
@@ -159,8 +159,8 @@ A monorepo that says what it is about before what it is made with:
 apps/web/src/        home · writing · about · making · connect · privacy · blueprint · world · assistant · agents · terminal
 apps/assistant/src/   answer-question · limit-usage         (domain · application · adapters)
 packages/            contracts · content · map-data
-tools/               world · film · pictures · agents · guard
-art/                 pieces · textures · world · lib             (Blender, in Python)
+tools/               world · film · sound · pictures · measure · agents · guard
+art/                 pieces · textures · world · lib · music     (Blender, in Python)
 ```
 
 - **Vertical slices.** Each folder is something a visitor can do. They do not import each other, and the build breaks if they try.
@@ -230,7 +230,15 @@ The detail is in the [roadmap](docs/contributing/roadmap.md).
 
 ## 📄 Licence and credits
 
-The code is [MIT](LICENSE): take what helps you. **My texts, my image, the trailer, its music, the recordings of the map and the models of the world are not included in it**; ask me first. The recordings and the music were made with [ElevenLabs](https://elevenlabs.io) for this site, and they are here so that it works: please do not take them to another place. Names and logos of companies belong to their owners and are here only because I have worked there.
+**Everything that the site needs to work is in this repository**, also the recordings, the music, the films and the models. That it can be seen here does not mean that all of it can be taken:
+
+|                                                                                                          |                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **The code**                                                                                             | [MIT](LICENSE). Take what helps you                                                                                   |
+| **My texts, my image, the trailer and its music, the recordings of the map and the models of the world** | All rights reserved. They are here so that the site works: ask me first, and please do not take them to another place |
+| **Names and logos of companies**                                                                         | They belong to their owners, and are here only because I have worked there                                            |
+
+The recordings and the music were made with [ElevenLabs](https://elevenlabs.io) for this site.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under ODbL, and [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). [Weather data by Open-Meteo.com](https://open-meteo.com), under CC BY 4.0. Typefaces: [Piazzolla](https://github.com/huertatipografica/piazzolla) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), under OFL.
 

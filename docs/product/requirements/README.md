@@ -11,15 +11,15 @@ Four documents, one for each part of the product:
 
 ## How to read the tables
 
-| Column            | Means                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Id**            | It never changes and is never reused. Use it in branches, tests and commits                                 |
-| **Accepted when** | The check that ends the discussion                                                                          |
-| **Priority**      | _Must_: it does not go out without it. _Should_: it hurts to leave it out. _Could_: if there is time        |
-| **From**          | `N…` is a comment by Borja, `[B]` something he asked for or approved, `[P]` a proposal waiting for his OK   |
-| **Sketch**        | Whether the last sketch proved it: `✓` yes, `~` in part, `–` no. **It says nothing about the real website** |
+| Column            | Means                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| **Id**            | It never changes and is never reused. Use it in branches, tests and commits                               |
+| **Accepted when** | The check that ends the discussion                                                                        |
+| **Priority**      | _Must_: it does not go out without it. _Should_: it hurts to leave it out. _Could_: if there is time      |
+| **From**          | `N…` is a comment by Borja, `[B]` something he asked for or approved, `[P]` a proposal waiting for his OK |
+| **Today**         | `✓` the site does it, `~` in part, `–` not yet                                                            |
 
-What the real website already does is in the [roadmap](../../contributing/roadmap.md#what-works-today).
+What is left to publish is in the [roadmap](../../contributing/roadmap.md#to-publish-it).
 
 ## Changing a requirement
 

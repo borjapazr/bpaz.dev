@@ -1,6 +1,6 @@
 # Experience
 
-How each page, transition and gesture behaves. The last sketch, v19, is the reference for look and rhythm; what the real site already does is in the [roadmap](../contributing/roadmap.md#what-works-today). Requirement ids are in [Requirements](../product/requirements/README.md).
+How each page, transition and gesture behaves. What works is in the [roadmap](../contributing/roadmap.md#what-works-today). Requirement ids are in [Requirements](../product/requirements/README.md).
 
 - [The website](#the-website) · [Transitions](#transitions) · [The entrance](#the-entrance) · [The world](#the-world) · [Time and seasons](#time-and-seasons) · [The sea](#the-sea) · [Secrets](#secrets) · [Visual identity](#visual-identity) · [Phones](#phones)
 
@@ -11,7 +11,7 @@ How each page, transition and gesture behaves. The last sketch, v19, is the refe
 0. **Who he is, in one look.** Under the name: what he does, **where he works** and where he comes from. Language and theme are always up on the right, on every page. [B]
    On a phone the name takes one line and the drawing goes on behind the whole page: a hint under the texts, and whole in the gap that each section leaves, where the light shows the piece of the country that it talks about. The page has no other gaps. Touching it moves the light.
 
-1. **A drawing that draws itself.** Thin blue lines on white paper, stroke by stroke, starting at the lighthouse. About three seconds. While it draws, the 3D gets ready behind it. When it is ready it takes over in the same place, so nobody notices.
+1. **A drawing that draws itself.** Thin blue lines on white paper, stroke by stroke, starting at the lighthouse. About three seconds. There is no 3D here: it is a canvas, and a picture under it.
 2. **The light of the lighthouse.** The beam follows the cursor. **The circle where it lands becomes the real world**: coloured, with cars and wind. It behaves like light: the lantern burns, the sides of the beam blur as they go away, there are rays inside it, and what is near the lighthouse is warmer. The world takes shape along the way, and the edge of the circle is a stain of watercolour that moves as slowly as wet paint. It began as the light of sketch v18, and it is a small shader of our own. It only visits what no text covers, and it goes out while two sections change places. Beam and circle are one single shape. With no mouse, or when idle, it wanders from place to place.
 3. **The title is traced and then filled**, like someone marking stone. Then the text comes in.
 4. **One main button**, "Enter my world": an irregular brush stroke with a window onto the coloured map. The button in the bar is the same thing, smaller.
@@ -36,7 +36,7 @@ List with emblem, title, summary and date. **At rest the whole sea is seen**, wi
 
 ### Article
 
-A sheet, its list next to it and, below it, **the buoy of that article, real and in colour, inside the light**. Over the title, the sign of the buoy, the date and the minutes, in one line. The list stays in sight; a line goes down next to it as one reads, and the part where one is, is in bold. The bottom bar moves out of the way while reading down.
+A sheet, its list next to it and, below it, **the buoy of that article, real and in colour, inside the light**. Over the title, the sign of the buoy, the date and the minutes, in one line. The list stays in sight; a line goes down next to it as one reads, and the part where one is, is in bold.
 
 ### About
 
@@ -89,7 +89,6 @@ Before anything is asked, the conversation offers three questions that make sens
 
 | From                | To                    | What happens                                                  | Time                  |
 | ------------------- | --------------------- | ------------------------------------------------------------- | --------------------- |
-| First paint         | 3D drawing            | Same lines, same place, cross fade                            | 0.6 s                 |
 | Home section        | Next section          | The camera follows the scroll                                 | –                     |
 | List                | Article               | Lines fade, come back with the buoy in place, the light opens | 0.5 s                 |
 | Article             | Its buoy in the world | Same buoy, same point on screen; the world opens around it    | 1.2 s                 |
@@ -189,7 +188,7 @@ The route is in [`visit/route.ts`](../../packages/content/src/visit/route.ts), w
 
 ### The credential
 
-Each place leaves its stamp, like on the Camino: 24 of them, one for each place and three for secrets that nobody tells. No order, no hurry and no score.
+Each place leaves its stamp, like on the Camino: one for each of the 39 places, and three for secrets that nobody tells. No order, no hurry and no score.
 
 - **It lands on the card of the place**, at the right of the text, when somebody has been there for a moment. Who only passes by takes no stamp. Its box is there from the start, so nothing moves when it arrives.
 - **The credential is in the card of the whole map**: the ones that are there, and an empty circle with the name of each one that is not. Pressing it goes there.
@@ -203,13 +202,12 @@ The browser remembers them, and nobody else.
 - **Real time in Galicia by default**, with the sunrise and the sunset of that day. The clock is under the compass: pressing it opens the sky, where the visitor moves the hour and chooses the weather. A yellow dot says that somebody has moved the hands, and one button goes back to now.
 - **The theme of the page asks for its hour.** Changing to dark on the map is asking for the night, and the other way round. It is what Jen does too, and she also knows about sunsets and storms.
 - **Rain is not a storm.** [B] Rain is thin and grey. A storm is a black sky, water that comes from the side in gusts, a sea with foam on its waves, boats that pitch, and **lightning** over the horizon, mostly where one is looking. Its thunder comes later the farther it falls. No strike flashes more than twice, because three in a second can hurt somebody, and who asks for less movement has the storm without it: [`lightning.ts`](../../apps/web/src/world/domain/lightning.ts).
-- **One weather for the whole map.** Eight periods of three hours a day, the same for every visitor. It is made up, and the panel says so.
+- **The weather is the one that there is in Galicia**, the same for every visitor: the server asks for it and keeps it for half an hour, so nobody outside finds out who is looking. The panel says where it comes from. If it does not answer, the map makes one up as it did before, eight periods of three hours a day, and the panel says that too. See [0027](../architecture/decisions/0027-real-weather-asked-once-for-everybody.md).
 - **The moon** has the phase it really has that night, and hangs over the sea, where the general view can see it.
 - **The year is under the weather.** Six festivals, each on its own days. What is on now is on the map without asking, and any of them can be seen whenever one wants: the map goes to that day, at its best hour. "Back to now" undoes it.
 - **The fields go with the calendar.** The corn of Frades is sown in May, is over your head in August and is picked in September, from one side of the field to the other. In winter the land has turnips, and in March their greens are in flower. The vines lose their leaves in November. The card of the cornfield says what is going on today.
 - **To go to another day is to go to all of it:** its festival, its fields and its sun, which in August goes down four hours later than at Christmas.
 - **The year begins with fireworks.** The first quarter of an hour of 1 January, on the clocks of Galicia, over whatever the visitor is looking at.
-- Still to come: the colours of the woods, and watching a day in two minutes.
 
 ### How the light is made
 
@@ -301,6 +299,7 @@ Both typefaces are open (SIL OFL) and embedded as subsets.
 ## Phones
 
 - The website is complete. The world opens on demand, in a lighter version.
+- **It begins in the square, with somebody who says hello.** From afar the whole country is a stain of colours on a phone, and nobody knows what to do with it. From that near, one wants to touch it.
 - In portrait the general view looks more from above, so the whole country fits.
 - Each place has its own framing and is centred in the space left by the card.
 - Labels shrink so the six buoys fit at once.

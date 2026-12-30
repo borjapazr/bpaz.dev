@@ -20,7 +20,7 @@ Five sections, one for each kind of question. If you are an agent, start with [A
 | [Experience](design/experience.md)               | Each page, transition and gesture                                     |
 | [World](design/world.md)                         | What is on the map, where, and how true it is                         |
 | [Content and voice](design/content-and-voice.md) | How we write, in which language, and which facts are checked          |
-| [Blender](design/blender.md)                     | What gets modelled, in which order and with which rules               |
+| [Blender](design/blender.md)                     | What is modelled, and with which rules                                |
 | [Trailer](design/trailer.md)                     | How it was made and how to make the next one                          |
 | [References](design/references.md)               | Where every place and idea comes from                                 |
 
@@ -38,13 +38,15 @@ Five sections, one for each kind of question. If you are an agent, start with [A
 
 ## 🛠️ [`contributing/`](contributing/) · How to work here
 
-| Read                                               | To know                                                |
-| -------------------------------------------------- | ------------------------------------------------------ |
-| [Getting started](contributing/getting-started.md) | From a clean computer to the site running              |
-| [Lessons](contributing/lessons.md)                 | **Mistakes already paid for. Read it before starting** |
-| [Agent tooling](contributing/agent-tooling.md)     | Skills, MCP servers, rules and hooks                   |
-| [Roadmap](contributing/roadmap.md)                 | What works today and what comes next                   |
-| [Deployment](contributing/deployment.md)           | The server, step by step                               |
+| Read                                                     | To know                                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Getting started](contributing/getting-started.md)       | From a clean computer to the site running                                     |
+| [**How each thing is changed**](contributing/changes.md) | A text, a page, a place, a secret, a sound: what to touch and what to look at |
+| [Add an article](contributing/articles.md)               | From its first line to its buoy in the sea                                    |
+| [Lessons](contributing/lessons.md)                       | **Mistakes already paid for. Read it before starting**                        |
+| [Agent tooling](contributing/agent-tooling.md)           | Skills, MCP servers, rules and hooks                                          |
+| [Roadmap](contributing/roadmap.md)                       | What works today and what comes next                                          |
+| [Deployment](contributing/deployment.md)                 | The server, step by step                                                      |
 
 ## 📖 [`story/`](story/) · How it was made
 

@@ -15,33 +15,20 @@ Everything is done by script and can be repeated: [`art/README.md`](../../art/RE
 | Quays, bridges, squares, stairs  | Stone by stone and plank by plank, over the real ground: [`works.py`](../../art/lib/works.py). See [What is at the end](world.md#what-is-at-the-end) |
 | Light                            | How much sky each point sees. Houses, walls and trees touch the ground                                                                               |
 
-## What to model, in order
+## What is modelled and what is not
 
-| Batch                    | Pieces                                                                                                                                          | Why now                                                                                   |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| **1. Style test**        | Lighthouse and islet, hórreo, Borja, Jen                                                                                                        | They set the style of everything else. Nothing more is modelled until Borja approves them |
-| **2. Landmarks**         | Cathedral and Obradoiro, Tower of Hercules, Riazor and promenade, Inditex campus, Plexus, Teleco school, Miralles square, CITEXVI, Rande bridge | People compare them with the real ones. Borja wants much more detail here [B]             |
-| **3. Village and Ordes** | Chapel, hórreo, fountain, mill, bridges, silage clamp, town hall, bandstand, fountain, workshop, furancho, LP45                                 | Seen up close                                                                             |
-| **4. Land**              | Rocks, cave, hillfort, terraces                                                                                                                 | The shape already comes from data. Here it is refined, and the height exported with it    |
-| **5. Life**              | **Copita**, neighbours, grelos sellers, Mr. Mars, the trasno, cows, bus, tractor, boats                                                         | They need a skeleton and animation                                                        |
-| **6. Night and seasons** | Antenna, stage, saucer, Christmas lights, carnival masks                                                                                        | Loaded separately                                                                         |
-| **7. Secrets and buoys** | Bikes and riders, octopus, Nautilus, whale, one emblem per article                                                                              | Can arrive after publishing                                                               |
+Everything that the first sketch had in simple volumes has been modelled, in this order: what sets the style (lighthouse, hórreo, Borja and Jen), what people compare with the real one (cathedral, tower, Riazor, Inditex, the bridge), the village and Ordes, the land, who lives on it, the night and its festivals, and at the end what nobody announces. [`art/README.md`](../../art/README.md) says what there is in each folder.
 
-**Stays in code:** sea, sky, moon, stars, clouds, rain, fog, the lighthouse beam, grass, corn growth, outlines, the falling letters and random events.
+**Stays in code:** sea, sky, moon, stars, clouds, rain, fog, the lighthouse beam, grass, corn growth, the falling letters and chance.
+
+**Pieces are replaced one by one and nothing moves.** Place, size, height and orientation come from the map, and the plan of each building from OpenStreetMap or the cadastre. See [References](references.md).
 
 ## Noted by Borja
 
-- **Copita has her model.** [B] White, medium size, and always running: [`copita.py`](../../art/pieces/copita.py) sculpts her, tuft by tuft, and [`dog.ts`](../../apps/web/src/world/domain/life/dog.ts) says how she gallops and how she sits. There are no photos of her: ears, tail and coat are a guess, and he will say.
-- The trasno does not convince him. Redo it. [B]
-- Buildings that can be compared with a real one: as much detail as the budget allows. [B]
+- **Buildings that can be compared with a real one**: as much detail as the budget allows. [B]
+- **He has to be recognised**: short hair upwards and a short beard. [B] His face comes from portraits that he chose.
+- **Copita** is white, of medium size, and always running. [B] [`copita.py`](../../art/pieces/copita.py) sculpts her, tuft by tuft, and [`dog.ts`](../../apps/web/src/world/domain/life/dog.ts) says how she gallops and how she sits.
 - The women who sell grelos are nobody in particular: [`seller.py`](../../art/pieces/seller.py). Headscarf, cardigan, apron and wheelbarrow.
-- His own avatar must be recognisable: short hair upwards, short beard, dark T-shirt with Mars on it. [B]
-
-## What the sketch already gives
-
-Place, size, height and orientation of every piece. **In Blender, pieces are replaced one by one and nothing moves.** The plan of each building comes from OpenStreetMap or the cadastre. See [References](references.md).
-
-`tools/map/export-blockout` will write one GLB with the simple volumes in their exact place, to be used as a template. [P]
 
 ## Rules for export
 
@@ -72,14 +59,4 @@ Place, size, height and orientation of every piece. **In Blender, pieces are rep
 
 ## Working with the MCP server
 
-It is good for blockouts, regular buildings, repeating changes, checking and exporting. Faces, animals and the cathedral will need hand work or a licensed base model. **This is the biggest risk of the project**, and the reason why the style test comes first.
-
-It runs code on the computer with Blender's permissions: local only, with a copy of the file, and reading what it is going to do before approving.
-
-## The style test passes when
-
-- [ ] The four pieces look like they belong to the same world, next to the sketch
-- [ ] They look right by day, at sunset and at night, from near and from the general view
-- [ ] Within the triangle and weight limits
-- [ ] The drawing made from their edges is clean
-- [ ] Borja likes them
+It is good for looking at a scene, trying a shape and checking what is exported. **What stays is a script**: what is only in an open window of Blender cannot be read, changed by anybody else, nor made again.

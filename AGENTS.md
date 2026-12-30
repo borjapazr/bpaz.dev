@@ -8,7 +8,9 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 1. Read [docs/README.md](docs/README.md): it says which document answers each question.
 2. Read [docs/contributing/lessons.md](docs/contributing/lessons.md): mistakes already paid for.
 3. If it is seen, read [docs/design/system.md](docs/design/system.md): the design system, which is always followed.
-4. Find the requirement you are working on in [docs/product/requirements](docs/product/requirements/README.md)
+4. Read [docs/contributing/changes.md](docs/contributing/changes.md): how a text, a page, a place, a secret or a sound
+   is changed, step by step. An article has [its own guide](docs/contributing/articles.md).
+5. Find the requirement you are working on in [docs/product/requirements](docs/product/requirements/README.md)
    and use its id in the branch, the tests and the commit.
 
 ## Commands
@@ -24,6 +26,8 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 | `pnpm check`                                          | Everything CI checks, except the browser. Run it before saying something is done      |
 | `pnpm test:e2e`                                       | Journeys in a real browser                                                            |
 | `pnpm release:next`                                   | Which version would be the next one. `pnpm release` makes it: only if Borja asks      |
+| `pnpm sweep:pages`, `pnpm sweep:map`                  | Every page, and everything that opens over the map, on every screen: what looks wrong |
+| `pnpm measure`                                        | What the map costs, place by place, and if a visit leaves something in memory         |
 | `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                                |
 
 **Every tool comes from [mise.toml](mise.toml).** If mise is not active in your shell, write `mise exec -- pnpm …`.
@@ -50,6 +54,41 @@ Slices do not import each other. `domain` imports nothing but `zod` and packages
 Skills are in `.agents/skills`: use the one about what you touch. TanStack ships its own inside its
 packages: `pnpm dlx @tanstack/intent list`. MCP servers, rules and hooks are explained in
 [docs/contributing/agent-tooling.md](docs/contributing/agent-tooling.md).
+
+## What we have learnt
+
+The short version of [the lessons](docs/contributing/lessons.md). Each of these has already cost a day.
+
+**Speed**
+
+- Measure first, on what is built, and say the number. The guess was wrong almost every time: dots or faces, card or
+  processor, network or work.
+- A phone pays for each thing that is drawn, and not for each face. Join, share the material, and hide what has no copies.
+- One heavy thing in each frame, and never wait for the card: programs are asked for before they are needed.
+- What is brought is let go: maps, sounds, listeners, notes that three.js leaves in what is shared. Four visits have to
+  weigh the same as two.
+- A decision about a machine has to have a way back. One bad second is not a slow phone.
+
+**What is seen**
+
+- The design system decides. If something does not fit, the answer is almost never another size, colour or jump.
+- Nothing changes its size when it is pointed at, read or loaded. The page never jumps.
+- Look at 320 pixels, at a phone lying down and at the three languages: that is where things are cut.
+- A picture says how it is, and twelve in a row say how it moves. With reduced motion it is looked at too.
+- Safari on a phone is another screen: it draws under its own bar, and a finger is not a mouse.
+
+**How it is made**
+
+- The rule is a pure function in `domain`, with its test. The scene only puts things where it says.
+- One thing in one place. Look for it before writing it.
+- No patches: find the cause, reproduce it, and then change one thing. What stays as an exception says why, in one line.
+- A test waits for what is seen, and never for seconds. What only fails in CI is run in its image, and not guessed.
+- What comes from outside may not come: a file, a voice, the weather, the assistant. Everything still works.
+
+**Words**
+
+- Three languages at once, short, with no exclamation marks. If it can be said with half of the words, it is.
+- Nothing about Borja without a source, and nothing that the site does not do.
 
 ## Never
 

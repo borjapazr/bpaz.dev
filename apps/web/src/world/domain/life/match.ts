@@ -100,6 +100,7 @@ type Phase =
       since: number;
     }
   | { readonly is: 'celebrates'; readonly who: number; left: number };
+type In<Name extends Phase['is']> = Extract<Phase, { readonly is: Name }>;
 
 const distance = (one: OnThePitch, other: OnThePitch) =>
   Math.hypot(one.x - other.x, one.z - other.z);
@@ -330,94 +331,99 @@ export function createMatch({ long, wide }: Pitch, seed: number): Match {
     ball.up *= Math.exp(-elapsed * 14);
   }
 
-  function advance(elapsed: number): void {
+  /** What a body does by itself, whatever it is busy with: arms up for a goal, and the goalkeeper through the air. */
+  function moveBodies(elapsed: number): void {
+    const thrown =
+      phase.is === 'flies' && phase.ends !== 'control' && phase.since > phase.lasts * 0.35
+        ? phase
+        : null;
     for (const [index, one] of runners.entries()) {
       const isHappy =
         phase.is === 'celebrates' && teamOf(index) === teamOf(phase.who) && !isKeeper(index);
       one.cheers += ((isHappy ? 1 : 0) - one.cheers) * (1 - Math.exp(-elapsed * 5));
-      const isThrown =
-        phase.is === 'flies' &&
-        phase.ends !== 'control' &&
-        phase.who === index &&
-        phase.since > phase.lasts * 0.35;
-      const side =
-        phase.is === 'flies' ? Math.sign(phase.to.z - one.z || 1) : Math.sign(one.dives || 1);
-      one.dives +=
-        ((isThrown ? side : 0) - one.dives) * (1 - Math.exp(-elapsed * (isThrown ? 11 : 3.5)));
+      const wanted = thrown?.who === index ? Math.sign(thrown.to.z - one.z || 1) : 0;
+      one.dives += (wanted - one.dives) * (1 - Math.exp(-elapsed * (wanted === 0 ? 3.5 : 11)));
     }
-    switch (phase.is) {
-      case 'waits': {
-        phase.left -= elapsed;
-        const { for: who } = phase;
-        const isFromGoal = isKeeper(who);
-        const spot = isFromGoal ? { x: -wayOf(who) * long * 0.9, z: ball.z * 0.9 } : { x: 0, z: 0 };
-        roll(spot, elapsed);
-        ball.up *= Math.exp(-elapsed * 8);
-        follow(elapsed, who);
-        go(who, { x: spot.x - wayOf(who) * ahead, z: spot.z }, runs, elapsed);
-        if (phase.left > 0) break;
-        if (!isFromGoal) heard.push('whistle');
-        pass(who);
-        break;
-      }
-      case 'runs': {
-        phase.left -= elapsed;
-        const { who } = phase;
-        dribble(who, elapsed);
-        follow(elapsed, who);
-        const one = at(who);
-        const toGoal = Math.hypot(wayOf(who) * long - one.x, one.z);
-        if (toGoal < 1.5 && phase.left < 0.55) shoot(who);
-        else if (phase.left <= 0) pass(who);
-        break;
-      }
-      case 'flies': {
-        phase.since += elapsed;
-        const { from, to, lasts, high, ends, who, since } = phase;
-        const part = Math.min(1, since / lasts);
-        ball.x = from.x + (to.x - from.x) * part;
-        ball.z = from.z + (to.z - from.z) * part;
-        ball.up = Math.sin(Math.PI * part) * high;
-        follow(elapsed, ends === 'control' ? who : -1);
-        if (ends === 'control') go(who, to, runs, elapsed);
-        // The keeper gets to where he is going to fall
-        else {
-          const keeper = at(who);
-          const jump = (to.z * 0.72 - keeper.z) * (1 - Math.exp(-elapsed * 7));
-          keeper.z += clamp(jump, throwsHimself * elapsed);
-        }
-        if (ends !== 'control') noise += (0.9 - noise) * (1 - Math.exp(-elapsed * 3));
-        const isThere = ends === 'control' && part > 0.6 && distance(at(who), ball) < controls;
-        if (part >= 1 || isThere) arrive(ends, who);
-        break;
-      }
-      case 'celebrates': {
-        phase.left -= elapsed;
-        const { who, left } = phase;
-        const corner = { x: wayOf(who) * long * 0.86, z: wide * 0.86 * Math.sign(at(who).z || 1) };
-        ball.up *= Math.exp(-elapsed * 6);
-        for (let index = 0; index < everybody; index++) {
-          if (left < 1.1) go(index, homeOf(index), runs, elapsed);
-          else if (teamOf(index) !== teamOf(who) || isKeeper(index))
-            go(index, homeOf(index), strolls, elapsed);
-          else {
-            const around = index * 1.7;
-            const spread = index === who ? 0 : 0.24;
-            go(
-              index,
-              { x: corner.x + Math.cos(around) * spread, z: corner.z + Math.sin(around) * spread },
-              runs,
-              elapsed,
-            );
-          }
-        }
-        noise = Math.max(noise, 0.95);
-        if (left > 0) break;
-        phase = { is: 'waits', for: starter(1 - teamOf(who)), left: waits };
-        break;
-      }
-      default:
+  }
+
+  /** The ball goes to the middle, or to the feet of the goalkeeper, and somebody comes to begin. */
+  function wait(now: In<'waits'>, elapsed: number): void {
+    now.left -= elapsed;
+    const { for: who } = now;
+    const isFromGoal = isKeeper(who);
+    const spot = isFromGoal ? { x: -wayOf(who) * long * 0.9, z: ball.z * 0.9 } : { x: 0, z: 0 };
+    roll(spot, elapsed);
+    ball.up *= Math.exp(-elapsed * 8);
+    follow(elapsed, who);
+    go(who, { x: spot.x - wayOf(who) * ahead, z: spot.z }, runs, elapsed);
+    if (now.left > 0) return;
+    if (!isFromGoal) heard.push('whistle');
+    pass(who);
+  }
+
+  /** Somebody has the ball, until they let it go. */
+  function run(now: In<'runs'>, elapsed: number): void {
+    now.left -= elapsed;
+    const { who } = now;
+    dribble(who, elapsed);
+    follow(elapsed, who);
+    const one = at(who);
+    const toGoal = Math.hypot(wayOf(who) * long - one.x, one.z);
+    if (toGoal < 1.5 && now.left < 0.55) shoot(who);
+    else if (now.left <= 0) pass(who);
+  }
+
+  /** The ball is in the air, and who waits for it goes to where it falls. */
+  function travel(now: In<'flies'>, elapsed: number): void {
+    now.since += elapsed;
+    const { from, to, lasts, high, ends, who, since } = now;
+    const part = Math.min(1, since / lasts);
+    ball.x = from.x + (to.x - from.x) * part;
+    ball.z = from.z + (to.z - from.z) * part;
+    ball.up = Math.sin(Math.PI * part) * high;
+    const isPass = ends === 'control';
+    follow(elapsed, isPass ? who : -1);
+    if (isPass) go(who, to, runs, elapsed);
+    else {
+      const keeper = at(who);
+      const jump = (to.z * 0.72 - keeper.z) * (1 - Math.exp(-elapsed * 7));
+      keeper.z += clamp(jump, throwsHimself * elapsed);
+      noise += (0.9 - noise) * (1 - Math.exp(-elapsed * 3));
     }
+    const isThere = isPass && part > 0.6 && distance(at(who), ball) < controls;
+    if (part >= 1 || isThere) arrive(ends, who);
+  }
+
+  /** Those who have scored run to the corner, and the others walk back. */
+  function celebrate(now: In<'celebrates'>, elapsed: number): void {
+    now.left -= elapsed;
+    const { who, left } = now;
+    const corner = { x: wayOf(who) * long * 0.86, z: wide * 0.86 * Math.sign(at(who).z || 1) };
+    ball.up *= Math.exp(-elapsed * 6);
+    for (let index = 0; index < everybody; index++) {
+      const isTheirs = teamOf(index) === teamOf(who) && !isKeeper(index);
+      if (left < 1.1 || !isTheirs) {
+        go(index, homeOf(index), left < 1.1 ? runs : strolls, elapsed);
+        continue;
+      }
+      const around = index * 1.7;
+      const spread = index === who ? 0 : 0.24;
+      const spot = {
+        x: corner.x + Math.cos(around) * spread,
+        z: corner.z + Math.sin(around) * spread,
+      };
+      go(index, spot, runs, elapsed);
+    }
+    noise = Math.max(noise, 0.95);
+    if (left <= 0) phase = { is: 'waits', for: starter(1 - teamOf(who)), left: waits };
+  }
+
+  function advance(elapsed: number): void {
+    moveBodies(elapsed);
+    if (phase.is === 'waits') wait(phase, elapsed);
+    else if (phase.is === 'runs') run(phase, elapsed);
+    else if (phase.is === 'flies') travel(phase, elapsed);
+    else celebrate(phase, elapsed);
     const near = Math.abs(ball.x) / long;
     // The nearer to a goal, the louder they are
     noise += (0.3 + near ** 2 * 0.35 - noise) * (1 - Math.exp(-elapsed * 0.7));

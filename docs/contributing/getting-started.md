@@ -28,18 +28,21 @@ If you work with private material, create `.private-patterns` with one expressio
 
 ## Every day
 
-| Command           | Does                                                                            |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `pnpm dev`        | Everything running, with changes at once                                        |
-| `pnpm dev:claude` | The same, and Jen talks with the Claude Code of your computer                   |
-| `pnpm check`      | What CI checks, except the browser. Two seconds, and nothing if nothing changed |
-| `pnpm build`      | The site as it will be published                                                |
-| `pnpm start`      | Serves what was built                                                           |
-| `pnpm test:e2e`   | Builds and runs the journeys. A bit over a minute                               |
-| `pnpm test:watch` | Rules, while you write them                                                     |
-| `pnpm lint:fix`   | Fixes what can be fixed alone                                                   |
-| `pnpm pictures`   | Takes the pictures of the README again                                          |
-| `pnpm banner`     | Makes its banner again, and the picture of shared links                         |
+| Command            | Does                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`         | Everything running, with changes at once                                                                                  |
+| `pnpm dev:claude`  | The same, and Jen talks with the Claude Code of your computer                                                             |
+| `pnpm check`       | What CI checks, except the browser. Two seconds, and nothing if nothing changed                                           |
+| `pnpm build`       | The site as it will be published                                                                                          |
+| `pnpm start`       | Serves what was built                                                                                                     |
+| `pnpm test:e2e`    | Builds and runs the journeys. A bit over a minute                                                                         |
+| `pnpm test:watch`  | Rules, while you write them                                                                                               |
+| `pnpm lint:fix`    | Fixes what can be fixed alone                                                                                             |
+| `pnpm sweep:pages` | Every page on every screen, looking for what is cut or over something else. With `pnpm preview:phone` in another terminal |
+| `pnpm sweep:map`   | The same, with everything that opens over the map                                                                         |
+| `pnpm measure`     | What the map costs, place by place, and if a visit leaves something in memory                                             |
+| `pnpm pictures`    | Takes the pictures of the README again                                                                                    |
+| `pnpm banner`      | Makes its banner again, and the picture of shared links                                                                   |
 
 ### Jen, from the inside
 
@@ -59,10 +62,4 @@ If you work with private material, create `.private-patterns` with one expressio
 
 ## Recipes
 
-**A new article.** One Markdown file for each language, and everything else comes by itself: [Add an article](articles.md).
-
-**A new place on the map.** Add its id in `contracts/place-id.ts`. From there, the compiler asks for everything else: its text in three languages and its position and views in `map-data`.
-
-**A new piece of the world.** Export it as GLB, pass it through `pnpm --filter @bpaz/world-tools optimise <in> <out>`, put it in `apps/web/public/world` and add its line in `apps/web/src/world/layers.ts`. The test says its weight.
-
-**A new thing that Jen can do.** Add the action in `contracts/action.ts` with a description. The compiler points at the places that have to handle it.
+[How each thing is changed](changes.md) says what to touch, what to look at and what has already gone wrong, for a text, a page, a place, a piece of the world, something that moves, a secret, a sound or something that Jen can do. A new article has [its own guide](articles.md).

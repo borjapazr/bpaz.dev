@@ -535,47 +535,43 @@ export function runWorld({
   let stopped = false;
   let last = performance.now();
   const began = last;
-  renderer.setAnimationLoop((now) => {
-    const turnBegan = performance.now();
-    const passed = (now - last) / 1000;
-    last = now;
-    unseen += passed;
-    const { isGathering } = rehearsal;
-    // One heavy thing in each frame: this one, or a look at what has just arrived
-    const looks = isGathering && hasNews && isWarm;
-    if (!looks) relief.work(isGathering ? 7 : 4);
-    if (rehearsal.isOn) {
-      if (!isAllHere || !relief.isDone) {
-        if (looks) sketch();
-        // On a slow network, a map with four towns is better than a drawing with a percentage
-        const isTired = now - began > patience * 1000 && arrived.size >= layersToStart;
-        if (isTired && !isAllHere) openAsItIs();
-        return;
-      }
+
+  /** Something big has moved: it is drawn, and it is not yet time to rest. */
+  function stir(now: number): void {
+    changed = true;
+    lastMove = now;
+  }
+
+  /** What happens before the map is seen: it is looked at as it arrives, and rehearsed once it is all here. */
+  function getReadyToOpen(now: number, isWithNews: boolean): void {
+    if (isAllHere && relief.isDone) {
       rehearse();
       return;
     }
-    if (!isWarm) return;
-    if (isAllDrawn && !complete && relief.isDone) finish();
-    const elapsed = pace.step(passed);
-    if (pace.hopeless && !isSimple) {
-      isSimple = true;
-      sky.simplify();
-    }
+    if (isWithNews) sketch();
+    // On a slow network, a map with four towns is better than a drawing with a percentage
+    const isTired = now - began > patience * 1000 && arrived.size >= layersToStart;
+    if (isTired && !isAllHere) openAsItIs();
+  }
+
+  /** The hour, the weather and the lightning. */
+  function moveTheSky(now: number, passed: number, elapsed: number): void {
     const light = hours.update(elapsed);
     if (light.changed) {
       changed = true;
       for (const { group, only } of timed) group.visible = (only === 'night') === isNight();
     }
     if (light.shadows) shadowsAreOld = true;
-    if (lightning.move(passed, camera)) {
-      const { at, power } = lightning.flash;
-      hours.flare(power);
-      sky.flare(at, power);
-      sea.flare(power);
-      changed = true;
-      lastMove = now;
-    }
+    if (!lightning.move(passed, camera)) return;
+    const { at, power } = lightning.flash;
+    hours.flare(power);
+    sky.flare(at, power);
+    sea.flare(power);
+    stir(now);
+  }
+
+  /** From where it is looked at: by who builds it, or by who has it in their hands. */
+  function moveTheView(now: number, passed: number, elapsed: number): void {
     if (entrance) {
       // A stall must not be a jump. And whoever cannot see it step by step is taken to the end
       if (pace.overwhelmed && complete) finishEntrance();
@@ -584,40 +580,31 @@ export function runWorld({
         if (entrance.isLit) hours.choose({ hour: null, weather: null });
         if (entrance.isOver) finishEntrance();
       }
-      changed = true;
-      lastMove = now;
+      stir(now);
     } else if (helm.update(elapsed)) {
-      changed = true;
-      lastMove = now;
+      stir(now);
       pointing.disturb();
       tell();
     }
-    if (cinema.isOn || cinema.zoom !== 1) {
-      changed = true;
-      lastMove = now;
-    }
+    if (cinema.isOn || cinema.zoom !== 1) stir(now);
+  }
+
+  /** What lands, what falls and what is being built: big enough to be drawn on its own account. */
+  function moveWhatIsBig(now: number, elapsed: number): void {
     if (landing.isOn) {
       if (landing.move(elapsed)) shadowsAreOld = true;
-      changed = true;
-      lastMove = now;
+      stir(now);
     }
     const stones = secrets.move(elapsed);
-    if (stones.picture) {
-      changed = true;
-      lastMove = now;
-    }
+    if (stones.picture) stir(now);
     if (stones.shadows) shadowsAreOld = true;
     const works = lp45?.build(calm ? 99 : elapsed, isNight());
     if (works?.moved) changed = true;
     if (works?.shadow) shadowsAreOld = true;
-    const quiet = complete && now - lastMove > restsAfter;
-    const isBehind = backlog?.isBehind(now) ?? false;
-    if (!pace.shouldDraw(passed, { loading: !isAllHere, changed, quiet, isBehind })) return;
-    changed = false;
-    const step = Math.min(0.1, unseen);
-    unseen = 0;
-    if (renderer.getPixelRatio() !== pace.sharpness) resize();
-    const seconds = now / 1000;
+  }
+
+  /** Who lives here, and the camera after them: before, it would always be a drawing late, and they would tremble. */
+  function moveWhoLivesHere(step: number, seconds: number): void {
     if (!calm) {
       const wasGrowing = inhabitants?.isGrowing ?? false;
       inhabitants?.move(step, seconds);
@@ -626,15 +613,14 @@ export function runWorld({
         shadowsAreOld ||= !inhabitants?.isGrowing;
       }
     }
-    // After who it follows has moved. Before, the camera would always be a drawing late, and they would tremble
     if (cinema.update(step)) tell();
+  }
+
+  function placeTheCamera(step: number): void {
+    lookFromHere();
     if (!entrance) {
-      const { view } = helm;
-      const { x, y, z } = cameraPosition(view);
-      camera.position.set(x, y, z);
-      camera.lookAt(view.x, view.y, view.z);
       // A film goes nearer than anybody can: what passes before the lens would be seen cut open
-      const near = Math.max(0.15, Math.min(nearest, view.distance / limits.distance[0]));
+      const near = Math.max(0.15, Math.min(nearest, helm.view.distance / limits.distance[0]));
       if (camera.zoom !== cinema.zoom || camera.near !== near) {
         camera.zoom = cinema.zoom;
         camera.near = near;
@@ -645,33 +631,73 @@ export function runWorld({
       operator.hold(camera);
       halo.group.visible = false;
     }
+    camera.updateMatrixWorld();
     if (!entrance) {
-      camera.updateMatrixWorld();
       pointing.update(step);
       halo.update(step, helm.view.distance);
     }
     sky.mesh.position.copy(camera.position);
-    camera.updateMatrixWorld();
+  }
+
+  /** Only what is in the picture is drawn, and with the detail that is seen from here. */
+  function chooseWhatIsDrawn(): void {
     const isAnother = lookout.look(camera, canvas.height);
     many.look(lookout.sight, versions.look(lookout.sight) || isAnother);
     if (calm && isAnother) inhabitants?.look();
     if (complete && !entrance) versions.bring(bringWhole);
+  }
+
+  /** The light of the lighthouse, the sky, the water and the two who are always here. */
+  function moveTheRest(now: number, step: number, seconds: number): void {
     // Whoever asks for less movement has it still
-    beam.move(calm ? 0 : now / 1000, entrance?.lamp ?? 1);
-    if (!calm) {
-      sky.move(seconds);
-      rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
-      sea.move(seconds);
-      if (dust.move(seconds)) changed = true;
-      if (fireworks.move(step, seconds)) {
-        changed = true;
-        lastMove = now;
-      }
-      // When he goes for a walk she goes with him
-      if (borja?.live(step, seconds, camera.position, copita?.isResting ?? true))
-        shadowsAreOld = true;
-      copita?.run(step, seconds, borja?.beside ?? null);
+    beam.move(calm ? 0 : seconds, entrance?.lamp ?? 1);
+    if (calm) return;
+    sky.move(seconds);
+    rain.move(seconds, camera.position, lookedAt.set(helm.view.x, helm.view.y, helm.view.z));
+    sea.move(seconds);
+    if (dust.move(seconds)) changed = true;
+    if (fireworks.move(step, seconds)) stir(now);
+    // When he goes for a walk she goes with him
+    if (borja?.live(step, seconds, camera.position, copita?.isResting ?? true))
+      shadowsAreOld = true;
+    copita?.run(step, seconds, borja?.beside ?? null);
+  }
+
+  renderer.setAnimationLoop((now) => {
+    const turnBegan = performance.now();
+    const passed = (now - last) / 1000;
+    last = now;
+    unseen += passed;
+    const { isGathering } = rehearsal;
+    // One heavy thing in each frame: this one, or a look at what has just arrived
+    const isWithNews = isGathering && hasNews && isWarm;
+    if (!isWithNews) relief.work(isGathering ? 7 : 4);
+    if (rehearsal.isOn) {
+      getReadyToOpen(now, isWithNews);
+      return;
     }
+    if (!isWarm) return;
+    if (isAllDrawn && !complete && relief.isDone) finish();
+    const elapsed = pace.step(passed);
+    if (pace.hopeless && !isSimple) {
+      isSimple = true;
+      sky.simplify();
+    }
+    moveTheSky(now, passed, elapsed);
+    moveTheView(now, passed, elapsed);
+    moveWhatIsBig(now, elapsed);
+    const quiet = complete && now - lastMove > restsAfter;
+    const isBehind = backlog?.isBehind(now) ?? false;
+    if (!pace.shouldDraw(passed, { loading: !isAllHere, changed, quiet, isBehind })) return;
+    changed = false;
+    const step = Math.min(0.1, unseen);
+    unseen = 0;
+    if (renderer.getPixelRatio() !== pace.sharpness) resize();
+    const seconds = now / 1000;
+    moveWhoLivesHere(step, seconds);
+    placeTheCamera(step);
+    chooseWhatIsDrawn();
+    moveTheRest(now, step, seconds);
     // Shadows draw the whole map again. A machine that cannot keep up waits for the last piece
     if (shadowsAreOld && (isAllHere || !pace.overwhelmed)) {
       renderer.shadowMap.needsUpdate = true;

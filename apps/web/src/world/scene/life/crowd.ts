@@ -1,5 +1,5 @@
 import {
-  type BufferGeometry,
+  BufferAttribute,
   Color,
   DoubleSide,
   DynamicDrawUsage,
@@ -150,44 +150,46 @@ interface Drawn {
   readonly thing?: Thing;
 }
 
+/** The three numbers of a point, or what is taken for granted when the file does not say it. */
+const threeOf = (
+  of: BufferAttribute | InterleavedBufferAttribute | undefined,
+  index: number,
+  otherwise: readonly [number, number, number],
+) => (of ? ([of.getX(index), of.getY(index), of.getZ(index)] as const) : otherwise);
+
 /** All the parts of something in one shape, each point with the number of the part that it goes with. */
 function gather(
   file: Group,
   named: readonly (readonly [name: string, part: number | 'both'])[],
   isDyed: boolean,
 ): InstancedBufferGeometry {
-  const all = new InstancedBufferGeometry();
-  const [position, normal, color, part, order]: number[][] = [[], [], [], [], []];
+  const position: number[] = [];
+  const normal: number[] = [];
+  const color: number[] = [];
+  const part: number[] = [];
+  const order: number[] = [];
   for (const [name, number] of named) {
-    const shape: BufferGeometry = shapeOf(file, name);
-    const first = (position?.length ?? 0) / 3;
-    const [points, looks, paint] = ['position', 'normal', 'color'].map((one) =>
-      shape.getAttribute(one),
-    );
-    const count = points?.count ?? 0;
+    const { attributes, index: corners } = shapeOf(file, name);
+    const first = part.length;
+    const count = attributes['position']?.count ?? 0;
     for (let index = 0; index < count; index++) {
-      const x = points?.getX(index) ?? 0;
-      position?.push(x, points?.getY(index) ?? 0, points?.getZ(index) ?? 0);
-      normal?.push(looks?.getX(index) ?? 0, looks?.getY(index) ?? 1, looks?.getZ(index) ?? 0);
-      color?.push(paint?.getX(index) ?? 1, paint?.getY(index) ?? 1, paint?.getZ(index) ?? 1);
-      part?.push(number === 'both' ? (x > 0 ? 3 : 5) : number);
+      const place = threeOf(attributes['position'], index, [0, 0, 0]);
+      position.push(...place);
+      normal.push(...threeOf(attributes['normal'], index, [0, 1, 0]));
+      color.push(...threeOf(attributes['color'], index, [1, 1, 1]));
+      part.push(number === 'both' ? (place[0] > 0 ? 3 : 5) : number);
     }
-    for (let index = 0; index < (shape.index?.count ?? count); index++) {
-      order?.push(first + (shape.index?.getX(index) ?? index));
-    }
+    for (let index = 0; index < (corners?.count ?? count); index++)
+      order.push(first + (corners?.getX(index) ?? index));
   }
-  all.setAttribute('position', new Float32BufferAttribute(position ?? [], 3));
-  all.setAttribute('normal', new Float32BufferAttribute(normal ?? [], 3));
-  all.setAttribute('color', new Float32BufferAttribute(color ?? [], 3));
-  all.setAttribute('part', new Float32BufferAttribute(part ?? [], 1));
-  all.setAttribute(
-    'dyed',
-    new Float32BufferAttribute(
-      (part ?? []).map(() => (isDyed ? 1 : 0)),
-      1,
-    ),
-  );
-  all.setIndex(order ?? []);
+  const all = new InstancedBufferGeometry();
+  all.setAttribute('position', new Float32BufferAttribute(position, 3));
+  all.setAttribute('normal', new Float32BufferAttribute(normal, 3));
+  all.setAttribute('color', new Float32BufferAttribute(color, 3));
+  all.setAttribute('part', new Float32BufferAttribute(part, 1));
+  const dyed = new Float32Array(part.length).fill(isDyed ? 1 : 0);
+  all.setAttribute('dyed', new BufferAttribute(dyed, 1));
+  all.setIndex(order);
   return all;
 }
 

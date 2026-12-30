@@ -4,16 +4,16 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 
 ## Budgets
 
-| What                           | Limit                  | Today                                                      | Checked by                                      |
-| ------------------------------ | ---------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
-| What it takes to read any page | 300 KB                 | 277 KB the longest article: HTML, styles, code and letters | `apps/web/build/check-pages.ts`, in every build |
-| World, to start moving         | 0.8 MB                 | 0.66 MB. It was 1.4                                        | `world/layers.test.ts`                          |
-| World, open and complete       | 2.5 MB                 | 2.5 MB. It was 5.6                                         | `world/layers.test.ts`                          |
-| World, all of it from near     | 5.75 MB                | 5.7 MB, for who goes everywhere                            | `world/layers.test.ts`                          |
-| Reading downloads any 3D       | Never                  | Never                                                      | `e2e/journeys.spec.ts`                          |
-| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                  | By hand: CI has no graphics card                |
-| Frame in the world             | 33 ms, phone           | **Not measured on a real one**                             | By hand                                         |
-| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                | By hand                                         |
+| What                           | Limit                  | Today                                                                       | Checked by                                      |
+| ------------------------------ | ---------------------- | --------------------------------------------------------------------------- | ----------------------------------------------- |
+| What it takes to read any page | 300 KB                 | 285 KB the longest article: HTML, styles, code and letters                  | `apps/web/build/check-pages.ts`, in every build |
+| World, to start moving         | 0.8 MB                 | 0.66 MB. It was 1.4                                                         | `world/layers.test.ts`                          |
+| World, open and complete       | 2.5 MB                 | 2.5 MB. It was 5.6                                                          | `world/layers.test.ts`                          |
+| World, all of it from near     | 5.75 MB                | 5.7 MB, for who goes everywhere                                             | `world/layers.test.ts`                          |
+| Reading runs any 3D            | Never                  | Never. Its files come [ahead](#before-anybody-asks), behind everything else | `e2e/journeys.spec.ts`                          |
+| Frame in the world             | 16 ms, laptop          | 60 fps, worst frame 17 ms, on an Apple M5                                   | By hand: CI has no graphics card                |
+| Frame in the world             | 33 ms, phone           | **Not measured on a real one**                                              | By hand                                         |
+| First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                                 | By hand                                         |
 
 Measured on 29 December 2026. **Still to be tried:** a laptop with integrated graphics, a real phone and a real Safari.
 
@@ -49,6 +49,24 @@ The last three stages only exist on the page of the world. Order, weight and the
 - **The sound weighs nothing until it can be heard.** Its code travels with the first press on the map. Each recording comes when its place is near enough, some 300 KB; if one does not arrive, the browser makes it with no file.
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.
 - **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
+
+### Before anybody asks
+
+While somebody reads, the files that the map needs to open come to the cache of the browser: its code and the first layers. They are only brought, and nothing of them runs. See [0028](decisions/0028-the-map-brought-ahead.md).
+
+- **After everything else**: when the page is complete, its pictures are here and nothing has moved for a moment. One after another, and the browser is told that they do not matter.
+- **As much as it takes to open**: a phone brings less than a computer.
+- **Never from who saves data**, nor on a slow network: if the first file takes too long, there is no second one.
+
+| On 4G, from the page to the map | Before | Now    |
+| ------------------------------- | ------ | ------ |
+| A phone, until it can be moved  | 3.34 s | 2.24 s |
+| A computer, the same            | 1.95 s | 0.80 s |
+| A computer, complete            | 4.83 s | 2.07 s |
+
+### What is brought is let go
+
+A sound weighs on the way and thirty times more once it is open. All of them together would be 453 MB. The ones that nobody has heard for twelve seconds are let go, and what is only passed by is not asked for: [`earshot.ts`](../../apps/web/src/world/domain/earshot.ts). Walking over twenty places left 205 MB for ever, and now it is 96 and goes down.
 
 ## What Lighthouse says
 
@@ -89,6 +107,8 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 
 10. **A phone rests.** With nobody moving the map it draws thirty times a second and not sixty, twenty after a while, and the first touch wakes it up. The sea, the cars and the birds look the same, and the processor goes from 13 to 7 % on an M5. Neither does it follow the screens that ask for a hundred and twenty.
 11. **What is shared remembers.** The grain of the stone or the lights of the cars are the same in every visit, and Three.js leaves in each of them a note of every renderer that has used it. Each visit left its whole map behind, with its canvas and its page. [`let-go.ts`](../../apps/web/src/world/scene/let-go.ts) takes the notes away and gives the graphics card back.
+
+12. **A card is not asked for more than it can do.** It takes each drawing at once and does it later, so a slow one seems quick until its queue is full, and then the page waits for all of it. With a mark after each drawing it is known when it has been done, without making anybody wait: with three of them waiting, nothing new is asked for. Without a graphics card, opening the map on a secret took more than a minute, and now it is fourteen seconds: [`backlog.ts`](../../apps/web/src/world/scene/backlog.ts).
 
 | In memory after going in and out | First time | Third time, before | Third time, now |
 | -------------------------------- | ---------- | ------------------ | --------------- |
@@ -148,6 +168,12 @@ The same goes for the shore: a small picture says how far each spot of the sea i
 | AVIF for the ground                | 392 KB instead of 815 in WebP, with the same look                                    |
 | Brotli, when building              | Almost half of what is left. `apps/web/build/compress-world.ts`                      |
 
+## How it is measured
+
+`pnpm build && pnpm preview:phone`, and in another terminal `pnpm measure`: what it takes to open the map, what each place draws, how many times in a second, and what is left in memory after four visits. **It fails if each visit leaves something.** Orders to the card, triangles and kilobytes are the same on any computer. Milliseconds are not, so they are compared with the version before, one after the other and with nothing else running.
+
+What a phone does can only be said by a phone. The simulated ones are of the size of a phone and as quick as this computer: before a version that touches the map goes out, it is tried on a real one, with `pnpm preview:phone`.
+
 ## Checklist for any change to the world
 
 - [ ] `pnpm test` agrees with the new weights
@@ -155,7 +181,3 @@ The same goes for the shore: a small picture says how far each spot of the sea i
 - [ ] No new light, pass or effect over the whole screen
 - [ ] Measured at Retina resolution against the previous version, one after the other
 - [ ] By day and by night, on a computer and on a phone
-
-## What the sketch reached
-
-With people, traffic, weather and secrets, at 1080p on the same M5: 2 to 7 ms of graphics card per frame and 485 draw calls by day. It is the reference for when life arrives to the real map.

@@ -19,7 +19,7 @@ Everything but the last two is `pnpm check`. Turborepo runs it in parallel and r
 
 ## Journeys
 
-In seven browsers and devices, each one on two machines of GitHub at once. **From a push to the last one, about four minutes:**
+In seven browsers and devices, each one on two machines of GitHub at once. **From a push to the last one, about six minutes:**
 
 | Project    | What it is                     | Why                                                                           |
 | ---------- | ------------------------------ | ----------------------------------------------------------------------------- |
@@ -78,19 +78,19 @@ The slow network and the slow processor are only for Chrome, which is the one th
 
 [`watch.yml`](../../.github/workflows/watch.yml) looks at what changes although nobody touches anything here: the Chrome that people will have in a month, the iPhone on a Mac with a graphics card, the links of the articles and, from the day when the variable `SITE` of the repository says `https://bpaz.dev`, the site on the air.
 
-## World sweeps
+## Sweeps
 
-The sketch had its own checks for the map, and they found real errors: surfaces that flicker, trees inside walls, roads that end nowhere, landmarks hidden behind others, boats that cross. **They have not been ported yet.** They come back with the pieces from Blender, because they are the way to know that a new piece breaks nothing:
+A journey looks at what somebody thought of. A sweep looks at everything, and it is how most of what was wrong has been found: [`tools/measure`](../../tools/measure). They are run by hand, on the built site, before a version goes out and after any change in a shared piece. **They have to say zero.**
 
-| Sweep          | How                                                                                | Fails when                                            |
-| -------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| **Flicker**    | The camera moves a hair over the whole map, at two distances                       | A patch of 4 pixels changes colour                    |
-| **Overlaps**   | Plan of every building against buildings, roads, rivers and trees                  | Anything touches                                      |
-| **Roads**      | Every road and every route                                                         | Loose ends, too steep, under the ground               |
-| **Visibility** | A ray from the general view to 31 landmarks, in two screen sizes                   | One is hidden behind another                          |
-| **Cards**      | A picture of each card and of each place it leads to, on a computer and on a phone | Something in front of the subject, or the subject cut |
-| **Sea**        | Everything in the water, and the space each route needs                            | A route closer than its own width to anything         |
-| **Flashes**    | Mean brightness during the entrance                                                | It changes more than 5 % between frames               |
+| Sweep              | Goes over                                                                                                                             | Says                                                                                                             | Takes |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----- |
+| `pnpm sweep:pages` | Every page, by day and by night, on ten screens from 320 to 3840 pixels                                                               | What is cut, out of the screen or over something else, what is too small for a finger, complaints of the browser | 25 s  |
+| `pnpm sweep:map`   | All that opens over the map: cards, credential, sky, a secret, a festival, the parchment, Jen. In the three languages, on six screens | The same                                                                                                         | 2 min |
+| `pnpm measure`     | The map on a computer and on a phone: opening it, six places, and going in and out four times                                         | Seconds, drawings in a second, orders and triangles. **It fails if a visit leaves something in memory**          | 2 min |
+
+What each piece of the map promises is a rule with its test, next to it: nobody goes through anybody, no boat comes closer to another than its own width, no road ends nowhere, a landmark is not hidden behind another. They are in [`world/domain`](../../apps/web/src/world/domain) and [`tools/world`](../../tools/world).
+
+What only an eye can say is looked at with pictures of every place, the version of before next to the new one. A picture that is the same is thrown away, and the others are looked at one by one.
 
 ## By hand, before publishing
 
