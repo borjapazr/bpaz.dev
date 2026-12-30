@@ -20,18 +20,11 @@ const quiet = -70;
 const nowhere = '-map [end] -f null -'.split(' ');
 const number = (text: string | undefined) => Math.max(quiet, Number(text ?? quiet) || quiet);
 
-/** Asks FFmpeg how loud something is. `made` is a filter that ends in `[made]`. */
+/** Asks FFmpeg how loud something is. `made` is what is done to it, and whatever comes after is written at its end. */
 async function measure(inputs: readonly string[], made: string, cwd?: string): Promise<Loudness> {
   const { stderr } = await run(
     'ffmpeg',
-    [
-      '-hide_banner',
-      '-nostats',
-      ...inputs,
-      '-filter_complex',
-      `${made};[made]ebur128[end]`,
-      ...nowhere,
-    ],
+    ['-hide_banner', '-nostats', ...inputs, '-filter_complex', `${made},ebur128[end]`, ...nowhere],
     { cwd, maxBuffer: 32 * 1024 * 1024 },
   );
   const moments = [...stderr.matchAll(/ M:\s*(-?[\d.]+|-inf|nan)/g)].map(([, one]) => number(one));
@@ -46,12 +39,12 @@ const small = 'highpass=f=300,highpass=f=300';
 
 export async function listen(
   inputs: readonly string[],
-  made = '[0:a]anull[made]',
+  made = '[0:a]anull',
   cwd?: string,
 ): Promise<Heard> {
   const [loud, onAPhone] = await Promise.all([
     measure(inputs, made, cwd),
-    measure(inputs, `${made.replace(/\[made\]$/, '[all]')};[all]${small}[made]`, cwd),
+    measure(inputs, `${made},${small}`, cwd),
   ]);
   return { loud, onAPhone };
 }

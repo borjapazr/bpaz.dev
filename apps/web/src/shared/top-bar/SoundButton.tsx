@@ -19,6 +19,7 @@ export function SoundButton() {
     <button
       type="button"
       className={styles['button']}
+      data-comes-out
       aria-label={label}
       title={label}
       onClick={() => {

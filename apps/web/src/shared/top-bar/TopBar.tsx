@@ -28,6 +28,7 @@ export function TopBar() {
           className={styles['name']}
           translate="no"
           data-brand
+          data-comes-out
         >
           Borja Paz
         </Link>

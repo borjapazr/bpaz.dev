@@ -323,7 +323,7 @@
   }
 
   .hero .lead {
-    max-width: 56ch;
+    max-width: 62ch;
     margin-block-end: 8px;
     font-size: var(--t3);
     line-height: 1.35;
@@ -353,12 +353,5 @@
 @media (height <= 320px) and (orientation: landscape) {
   .hero .trade small {
     display: none;
-  }
-}
-
-/* And on the narrow ones there is nothing at its side, so what it says takes the whole line */
-@media (width <= 760px) and (height <= 520px) and (orientation: landscape) {
-  .hero .lead {
-    max-width: none;
   }
 }

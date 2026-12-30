@@ -7,10 +7,11 @@
 
 /*
  * A magpie is black until the sun gives on her, and then she is violet, blue and green. It is that what goes over the
- * words: her colours, `--plume-…` in
- * `ConversationPanel.module.css`, on an ink that has almost dried
+ * words, on an ink that has almost dried
  */
 .thinking {
+  --resting: color-mix(in srgb, var(--text) 62%, var(--paper-raised));
+
   width: fit-content;
   margin: 0;
   color: transparent;

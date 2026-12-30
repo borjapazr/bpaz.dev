@@ -19,7 +19,7 @@ import {
 } from 'three';
 import { z } from 'zod';
 
-import { worldFile } from '../../world-file.ts';
+import { readWorldList } from '../../world-file.ts';
 import { type Moving, shapeOf } from '../life/moving.ts';
 import { loadModel } from '../load-layer.ts';
 
@@ -116,11 +116,8 @@ const spin = 0.12;
 
 /** The lights of the streets, the tree and the big wheel. In Vigo they start in November. */
 export async function createChristmas(): Promise<Moving> {
-  const [file, answer] = await Promise.all([
-    loadModel('christmas'),
-    fetch(worldFile('christmas.json')),
-  ]);
-  const { colours, lights, wheel } = christmasSchema.parse(await answer.json());
+  const [file, list] = await Promise.all([loadModel('christmas'), readWorldList('christmas.json')]);
+  const { colours, lights, wheel } = christmasSchema.parse(list);
   const material = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   const stands = new Mesh(shapeOf(file, 'move_stands'), material);
   stands.castShadow = true;

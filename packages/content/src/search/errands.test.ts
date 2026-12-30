@@ -74,7 +74,9 @@ describe('errands that Jen turns down by herself (AST-17)', () => {
 
   it('answers everything that she suggests', () => {
     const suggested = locales.flatMap((locale) =>
-      pageSchema.options.flatMap((page) => siteTexts[locale].jen.suggestions[page]),
+      pageSchema.options.flatMap((page) =>
+        siteTexts[locale].jen.suggestions[page].map(({ question }) => question),
+      ),
     );
     expect(suggested.filter((question) => isErrand(question))).toEqual([]);
   });

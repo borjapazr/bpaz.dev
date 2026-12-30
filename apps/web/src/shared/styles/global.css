@@ -36,6 +36,11 @@
   --sun: #ffcd2e;
   /* What is written over it, by day and by night */
   --on-sun: #0e2256;
+  /* What a magpie has on her wing when the sun gives on it. Only for what Jen is saying */
+  --plume-violet: #6b57d6;
+  --plume-blue: #1f6fe0;
+  --plume-teal: #0a8f96;
+  --plume-green: #1c9a63;
   /* A line in ink leads somewhere. A line in yellow says which one is chosen */
   --link-line: 2px;
   --link-gap: 4px;
@@ -115,6 +120,10 @@
     --text: #f3f7ff;
     --text-soft: #c3d2fb;
     --line: #ffffff3a;
+    --plume-violet: #c3b8ff;
+    --plume-blue: #8fc4ff;
+    --plume-teal: #6fe6e0;
+    --plume-green: #96ecb4;
   }
 }
 

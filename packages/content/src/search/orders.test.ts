@@ -65,9 +65,18 @@ describe('orders Jen understands without a model (AST-04)', () => {
 describe('what Jen suggests', () => {
   const suggested = locales.flatMap((locale) =>
     pageSchema.options.flatMap((page) =>
-      siteTexts[locale].jen.suggestions[page].map((question) => ({ locale, question })),
+      siteTexts[locale].jen.suggestions[page].map(({ question }) => ({ locale, question })),
     ),
   );
+
+  it('is about the same in the three languages', () => {
+    for (const page of pageSchema.options) {
+      const about = locales.map((locale) =>
+        siteTexts[locale].jen.suggestions[page].map((one) => one.about),
+      );
+      expect(new Set(about.map(String)).size).toBe(1);
+    }
+  });
 
   it.each(suggested)('has an answer without a model: $question', ({ locale, question }) => {
     const found = search(question, libraryFor(locale, { drafts: false }));

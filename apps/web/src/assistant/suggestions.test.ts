@@ -2,7 +2,7 @@ import { siteTexts } from '@bpaz/content';
 import { locales, pageSchema } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { aboutOf, offered, suggest as suggestAll } from './suggestions.ts';
+import { offered, suggest as suggestAll } from './suggestions.ts';
 
 const { jen } = siteTexts.es;
 const suggest = (...all: Parameters<typeof suggestAll>) =>
@@ -11,12 +11,6 @@ const day = { isNight: false, isWet: false };
 const nothing = { asked: [], sky: null };
 
 describe('what Jen offers (AST-23)', () => {
-  it('has a drawing for each question, in every language', () => {
-    for (const locale of locales)
-      for (const page of pageSchema.options)
-        expect(aboutOf[page]).toHaveLength(siteTexts[locale].jen.suggestions[page].length);
-  });
-
   it('is always four different things, in every page and language', () => {
     for (const locale of locales) {
       for (const page of pageSchema.options) {
@@ -35,14 +29,17 @@ describe('what Jen offers (AST-23)', () => {
   });
 
   it('is not what has already been asked, while there is something else', () => {
-    const [first = '', second = ''] = jen.suggestions.world;
-    const asked = [first, second];
+    const asked = jen.suggestions.world.slice(0, 2).map(({ question }) => question);
     for (let turn = 0; turn < 20; turn++) {
       const all = suggest(jen, 'world', { turn, asked, sky: day });
       expect(all.some((question) => asked.includes(question))).toBe(false);
     }
     // With everything asked there is still something to press
-    const again = suggest(jen, 'home', { turn: 0, asked: jen.suggestions.home, sky: null });
+    const again = suggest(jen, 'home', {
+      turn: 0,
+      asked: jen.suggestions.home.map(({ question }) => question),
+      sky: null,
+    });
     expect(again).toHaveLength(offered);
   });
 

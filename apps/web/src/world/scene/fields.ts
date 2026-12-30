@@ -11,8 +11,7 @@ import {
 import { z } from 'zod';
 
 import { type Season, seasonOn } from '../domain/season.ts';
-import { insist } from '../insist.ts';
-import { worldFile } from '../world-file.ts';
+import { readWorldList } from '../world-file.ts';
 import { extendMaterial } from './extend-material.ts';
 import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
@@ -99,11 +98,8 @@ interface Options {
 
 /** The cornfield of Frades and the vines, as they are on that day of the year. */
 export async function createFields({ nature, calm, eye, change }: Options): Promise<Fields> {
-  const [file, answer] = await Promise.all([
-    insist(() => loadModel('cornfield')),
-    insist(() => fetch(worldFile('cornfield.json'))),
-  ]);
-  const { corn, turnips } = cornfieldSchema.parse(await answer.json());
+  const [file, list] = await Promise.all([loadModel('cornfield'), readWorldList('cornfield.json')]);
+  const { corn, turnips } = cornfieldSchema.parse(list);
   const [stalks, heads] = [read(corn), read(turnips)];
   const west = Math.min(...stalks.map(({ x }) => x)) - 0.3;
   const east = Math.max(...stalks.map(({ x }) => x)) + 0.3;

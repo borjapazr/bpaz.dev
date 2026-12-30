@@ -10,6 +10,7 @@
     "**/routeTree.gen.ts",
     "**/generated/**",
     "apps/web/public/world/*.json",
+    "apps/web/public/sounds/list.json",
     "pnpm-lock.yaml",
     "skills-lock.json",
     "docs/sketch/**",
