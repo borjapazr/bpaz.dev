@@ -81,9 +81,10 @@ test('the text of a place is there from the first moment, and fades from one to 
 });
 
 test('on paper there is only what is read, on white (WEB-27)', async ({ page }) => {
-  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/es/about');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
   await expect(page.getByRole('heading', { name: 'Hola, soy Borja' })).toBeVisible();
   await expect(
     page.locator('[data-jen], [data-settings], canvas').filter({ visible: true }),

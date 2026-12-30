@@ -104,6 +104,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A promise about data is tried by breaking things.** The page of privacy says that the server writes what has failed and never to whom. Reading the code it was true. Stopping the site and reading what Caddy had written, there was the address, the browser and the country of the visitor: it adds them to each error, also with the log of visits off. The same test was right for Jen, with her model failing in four ways and a word in the question easy to look for.
 - **The logs of Docker go with the container.** Each new version throws away the ones of the version before, which are the ones that somebody wants to read. They are in the journal of the server.
 - **What is released has to be what was tried.** The image of a version was built again from its tag: the same code, another day, with nobody looking. It is the one of its commit now, with one more name.
+- **«If it is there, press it» is a question asked too soon.** A helper of the journeys looked for a button, did not find it because its card was still coming in, and went on as if it were already open. It failed one time in six, only on a slow machine. First wait for what always comes, then ask how it is, and at the end say how it has to be.
 
 ## Performance
 
@@ -316,6 +317,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A still is the hardest critic of a film.** At thirty frames a second the tail of the whale was a tail; stopped, it was a stick, because its fan lay flat and was always seen from its edge. It was wrong on the map too, and nobody had said it. Now it opens for who stays behind.
 - **What is added to a piece also says what it is.** The music of the trailer had no bass, a program played one under it, and it measured well: in tune, on the beat, as loud as it had to be. Named by a model, it went from punk and grunge to music of a video game. The studio can go on from a piece that is already there, and then its own band plays the bass: nobody had looked. _Read what a tool can do today before building what it lacks._
 - **Let him hear twenty seconds before anybody edits a minute.** Six pieces of music were edited into the film, measured and published before he said no. A short test costs a third, is heard at once, and the one that he liked became the whole film without asking for another note.
+- **Who measures time has to know whose clock it is.** The map stopped asking the card for drawings when it was late, and in the film set, where a second goes by in an instant, it was always late: nobody moved, and seven shots waited for a motorbike that never came. Before looking at the shots, ask what has changed in the world.
+- **A stripe that crosses the sky again and again is a flash.** Between the cables of the bridge the camera was too near, and each one of them was a blow of light. A longer lens and the middle of the road, and the bridge is more of a bridge.
 
 ## Fingers
 

@@ -88,7 +88,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="The name in stone on a hill. The O lies on the ground, the R is falling and the others wait for their turn" src="docs/media/letters.jpg"><br/><sub><b>Do not touch.</b> They weigh twelve tons and fall with one finger</sub></td>
-    <td width="50%" valign="top"><img alt="Four people on bikes fly across the full moon, behind a magpie. One of them has somebody in the basket" src="docs/media/bikes.jpg"><br/><sub><b>One of the secrets.</b> Nobody on the map will tell you</sub></td>
+    <td width="50%" valign="top"><img alt="Friends on their bikes fly across the full moon, behind a magpie. One of them has somebody in the basket" src="docs/media/bikes.jpg"><br/><sub><b>One of the secrets.</b> Nobody on the map will tell you</sub></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img alt="A black speedboat with four engines flies over a wave, with three people in orange and an empanada at its bow" src="docs/media/speedboat.jpg"><br/><sub><b>In a hurry.</b> The empanada must not get cold</sub></td>
