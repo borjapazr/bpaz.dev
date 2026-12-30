@@ -1,6 +1,6 @@
 import { proportion } from '../../shared/stage/proportion.ts';
 import { onPhone } from '../../shared/ui/on-phone.ts';
-import type { Cover } from '../scene/run-world.ts';
+import type { Cover } from '../scene/world.ts';
 
 /** What the bar of the top takes on a phone, with its margin. */
 const topOnPhone = 54;

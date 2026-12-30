@@ -330,8 +330,8 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
 };
 
-/** What is heard once, when it happens. */
-export const effects: Readonly<Record<MomentId, Order>> = {
+/** What is heard once, when it happens. The bip of the hórreo is two notes: the browser plays them better. */
+export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   stone: once(
     'A huge heavy granite slab falls flat on the ground, one deep earth-shaking thud and a few small stones',
     2.5,

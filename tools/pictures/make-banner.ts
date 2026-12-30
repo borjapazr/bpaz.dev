@@ -182,7 +182,9 @@ async function make(banner: Banner): Promise<void> {
         pen.stroke();
       }
       await document.fonts.ready;
-      await document.querySelector('image')?.decode();
+      const picture = document.querySelector('image');
+      if (picture && 'decode' in picture && typeof picture.decode === 'function')
+        await picture.decode();
     },
     { html: pageOf(banner), lines: drawing, corner: shown, scale: (width * 2) / shown.width },
   );

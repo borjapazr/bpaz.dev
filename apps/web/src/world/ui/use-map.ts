@@ -13,7 +13,7 @@ import { currentTheme } from '../../shared/theme/theme.ts';
 import { launch } from '../domain/life/buoys.ts';
 import { scoreOf } from '../domain/stage.ts';
 import type { SkyNow } from '../scene/hours.ts';
-import type { World, WorldState } from '../scene/run-world.ts';
+import type { World, WorldState } from '../scene/world.ts';
 import type { BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { hourOf } from './hour-of.ts';

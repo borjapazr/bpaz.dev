@@ -15,7 +15,7 @@ const [effectModel, musicModel] = ['eleven_text_to_sound_v3', 'music_v2_5'];
 export const prices = { effect: 11, music: 13.75 } as const;
 
 function keyOf(): string {
-  const key = process.env.ELEVENLABS_API_KEY;
+  const key = process.env['ELEVENLABS_API_KEY'];
   if (key) return key;
   throw new Error('There is no ELEVENLABS_API_KEY. Put it in `.env`, that Git does not see');
 }

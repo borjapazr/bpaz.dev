@@ -1,71 +1,36 @@
-import type { FestivalId, PlaceId, SecretId } from '@bpaz/contracts';
-import {
-  type NetworkId,
-  festivalsOnMap,
-  fieldOfView,
-  groundArea,
-  overview,
-  placesOnMap,
-  buoysFromLand,
-  secretViews,
-  sheetView,
-  type CameraView,
-  type Views,
-  visitViews,
-  welcome,
-} from '@bpaz/map-data';
-import {
-  DirectionalLight,
-  type Group,
-  HemisphereLight,
-  type Object3D,
-  PCFShadowMap,
-  PerspectiveCamera,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
+import type { PlaceId, SecretId } from '@bpaz/contracts';
+import { type CameraView, type NetworkId, welcome } from '@bpaz/map-data';
+import { type Group, type Object3D, Vector3 } from 'three';
 
 import { proportion } from '../../shared/stage/proportion.ts';
 import { onPhone } from '../../shared/ui/on-phone.ts';
-import {
-  cameraPosition,
-  fitPlace,
-  fitTo,
-  flipView,
-  isAbove,
-  isSameView,
-  limits,
-  lookAt,
-} from '../domain/camera.ts';
-import { distanceOf } from '../domain/dial.ts';
-import type { BuilderPose } from '../domain/entrance/builder-paths.ts';
-import type { FlyingLetter, LetterRoom } from '../domain/entrance/flying-letters.ts';
-import { createHeightMap, type HeightMap } from '../domain/height-map.ts';
+import { cameraPosition, isSameView, limits } from '../domain/camera.ts';
+import { festivalOf, type Goal, isBorja, viewFor, whoComes } from '../domain/goal.ts';
 import type { Buoy } from '../domain/life/buoys.ts';
 import { workAt } from '../domain/life/shed.ts';
 import { arcIn } from '../domain/life/welder.ts';
 import { createPace } from '../domain/pace.ts';
+import { createRehearsal } from '../domain/rehearsal.ts';
 import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
 import { loadForecast } from '../forecast/load-forecast.ts';
-import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
+import { type Layer, type LayerFile, layersToStart, ownLayer } from '../layers.ts';
 import { createBacklog } from './backlog.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
+import { bringLayers } from './bring-layers.ts';
 import { createCompany } from './company.ts';
 import { createCopita } from './copita.ts';
-import { drawByProgram } from './drawing-order.ts';
 import { createDust } from './dust.ts';
-import { createEntrance, type Drawing, type Entrance } from './entrance.ts';
+import { createEntrance, type Entrance } from './entrance.ts';
 import { isSetOpen, openFilmSet, type Operator } from './film-set.ts';
 import { createCinema } from './film.ts';
 import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
-import { createSurveyor } from './heights.ts';
-import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
+import { createHours, type SkyNow } from './hours.ts';
 import { createInhabitants, type Inhabitants } from './inhabitants.ts';
+import { createLanding } from './landing.ts';
 import { letGo } from './let-go.ts';
 import { lightLetters } from './letters.ts';
 import { createLightning } from './lightning.ts';
@@ -73,29 +38,21 @@ import { forgetPictures, loadOrSkip, loadOwnLayer, nightMaterials } from './load
 import { createLookout } from './lookout.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
 import { createMany } from './many.ts';
+import { nearest, openScene } from './open-scene.ts';
 import { layDown } from './picture.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
+import { createRelief } from './relief.ts';
 import { createSea } from './sea.ts';
 import { createSecrets } from './secrets.ts';
 import { createSky } from './sky.ts';
 import { createHelm } from './steer.ts';
+import { createSteering } from './steering.ts';
 import { loadStreetLight, paintStreetLight } from './street-light.ts';
 import { nextTurn } from './turns.ts';
 import { createTwoVersions } from './two-versions.ts';
 import { createWorkshop } from './workshop.ts';
-
-export type WorldState = 'loading' | 'ready' | 'complete' | 'failed';
-
-/** What somebody comes to see. Without one, it is the whole map. */
-export type Goal =
-  | { readonly place: PlaceId; readonly isGuided?: boolean }
-  | { readonly buoy: Buoy }
-  | { readonly buoys: 'all' }
-  /** On its own day and at its best hour, whatever day it is today. */
-  | { readonly festival: FestivalId }
-  /** Something that hides. It comes out for who comes to see it. */
-  | { readonly secret: SecretId };
+import { type Building, type Cover, noWorld, type World, type WorldState } from './world.ts';
 
 interface Options {
   readonly canvas: HTMLCanvasElement;
@@ -125,111 +82,10 @@ interface Options {
   readonly building: Building | null;
 }
 
-/** What the entrance needs from the page. */
-export interface Building {
-  readonly hour: number;
-  readonly drawing: Drawing;
-  readonly letters: readonly LetterRoom[];
-  readonly onBuilders: (poses: readonly BuilderPose[], letters: readonly FlyingLetter[]) => void;
-  readonly onBuilt: () => void;
-}
-
-/** Pixels of the canvas that something else covers, on each side. */
-export interface Cover {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-}
-
-/** What the compass can ask for. */
-export interface Steering {
-  turn(azimuth: number, elevation: number): void;
-  faceNorth(): void;
-  /** From 0, the whole map, to 1, at the door of a house. */
-  zoomTo(zoom: number): void;
-  lookAt(x: number, z: number): void;
-  /** From the side to straight from above, and back. */
-  flip(): void;
-  /** So many times farther. Less than one is nearer. */
-  zoomBy(times: number): void;
-  readonly isFromAbove: boolean;
-}
-
-export interface World {
-  readonly steering: Steering;
-  /** Another hour or another weather. With null, the ones of Galicia now. */
-  chooseSky(choice: Partial<SkyChoice>): void;
-  /** What sky it is. Null while there is no map. */
-  readonly sky: SkyNow | null;
-  /** Gets to the end of the entrance at once. */
-  skip(): void;
-  /** Without a goal, to the whole map: it is what every button that leads there says. */
-  goTo(goal: Goal | undefined): void;
-  goToOverview(): void;
-  cover(cover: Cover): void;
-  /** Turns the sound on or off. If nobody has pressed anything yet, it begins with the first press. */
-  listen(isOn: boolean): void;
-  /** Fireworks for a few seconds, over whatever the visitor is looking at. */
-  celebrate(): void;
-  /** Somebody has found something for the first time, and it has no music of its own. */
-  chime(): void;
-  stop(): void;
-}
-
-/** Somebody comes to see him: he does not make them wait. */
-const isHim = (what: Goal | undefined) =>
-  what !== undefined && 'place' in what && what.place === 'borja';
-/** Who has to come out for who comes to see them. His brother too, and not always is he there. */
-const whoComes = (what: Goal | undefined): SecretId | null => {
-  if (what && 'secret' in what) return what.secret;
-  return what && 'place' in what && what.place === 'brother' ? 'mauro' : null;
-};
-const dayOf = (what: Goal | undefined) => (what && 'festival' in what ? what.festival : null);
-
-const nothing = () => {};
-const noWorld: World = {
-  steering: {
-    turn: nothing,
-    faceNorth: nothing,
-    zoomTo: nothing,
-    lookAt: nothing,
-    flip: nothing,
-    zoomBy: nothing,
-    isFromAbove: false,
-  },
-  chooseSky: nothing,
-  sky: null,
-  skip: nothing,
-  goTo: nothing,
-  goToOverview: nothing,
-  cover: nothing,
-  listen: nothing,
-  celebrate: nothing,
-  chime: nothing,
-  stop: nothing,
-};
-
-/** With this much room, the general view goes from the last buoy to the campus of Vigo. */
-const roomForTheCountry = 1.34;
-/** And this is what was left next to the card when the views of the places were chosen. */
-const roomForAPlace = 1.15;
-/** One for the shadows, which are the dearest, and one as it is going to be, to know what it costs. */
-const rehearsalsNeeded = 2;
-/** If the last one was slow it may have been learning still. Before thinking badly of a card, it is asked again. */
-const secondChances = 2;
-const isDoubtful = 0.12;
-/** Seconds. Not even a small one with no shadows should take this. */
-const hopeless = 0.4;
 /** Seconds that a visitor waits for everything to be here. After that, the map opens with what there is. */
 const patience = 10;
 /** Milliseconds with nothing big moving, and then a phone may rest. */
 const restsAfter = 1500;
-const secondsToLand = 1.3;
-/** What travels first of a piece: how it is seen from afar, if it has that version. */
-const weightOf = ({ weight, far }: Layer): number => far ?? weight;
-/** Metres from the lens to the first thing that is drawn. The nearer it is, the worse the card tells what is behind what. */
-const nearest = 1;
-const heightOfArrival = 16;
 
 /** Runs the world on a canvas. React only says where to go; everything else happens here. */
 export function runWorld({
@@ -250,60 +106,25 @@ export function runWorld({
   building,
 }: Options): World {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({
-      canvas,
-      antialias: true,
-      // While it is built the page is behind, and has to be seen
-      alpha: building !== null,
-      powerPreference: 'high-performance',
-    });
-    // Asking the card if each shader is right stops everything until it answers. While working, it is worth it
-    renderer.debug.checkShaderErrors = import.meta.env.DEV;
-  } catch {
+  const isBuilding = building !== null;
+  const isPhone = onPhone();
+  const open = openScene(canvas, { isPhone, isOverThePage: isBuilding });
+  if (!open) {
     onState('failed');
     return noWorld;
   }
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  drawByProgram(renderer);
-
-  const scene = new Scene();
-  // Who is hidden does not need to know where it is: see `placeEverybody`
-  scene.matrixWorldAutoUpdate = false;
-  const camera = new PerspectiveCamera(fieldOfView, 1, nearest, 3000);
-  const sun = new DirectionalLight();
-  const ambient = new HemisphereLight();
-  const isBuilding = building !== null;
+  const { renderer, scene, camera, sun, ambient } = open;
   const sky = createSky(isBuilding);
   const sea = createSea(isBuilding);
   const beam = createBeam();
-  const rain = createRain(onPhone());
+  const rain = createRain(isPhone);
   const lightning = createLightning({
     calm,
     onThunder(at, loud) {
       hearing?.once('thunder', at, loud);
     },
   });
-  sun.castShadow = true;
-  // On a phone the whole map is as wide as a hand, and four times fewer dots are all that it can show
-  const isPhone = onPhone();
-  const finestShadows = isPhone ? 2048 : 4096;
-  sun.shadow.mapSize.setScalar(finestShadows);
-  Object.assign(sun.shadow.camera, {
-    left: -112,
-    right: 112,
-    top: 118,
-    bottom: -118,
-    near: 10,
-    far: 420,
-  });
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.12;
-  sun.target.position.set(18, 0, -4);
-  scene.add(sky.mesh, sea.mesh, beam.mesh, rain.lines, lightning.bolt, sun, sun.target, ambient);
+  scene.add(sky.mesh, sea.mesh, beam.mesh, rain.lines, lightning.bolt);
   const dust = createDust();
   const fireworks = createFireworks({
     view: () => helm.view,
@@ -343,62 +164,20 @@ export function runWorld({
    */
   const size = { width: canvas.clientWidth, height: canvas.clientHeight };
   const isTall = () => size.height > size.width && size.width <= 760;
-  const viewOf = (views: Views) => (isTall() ? views.tall : views.wide);
   /** Every layer is here, and then it has been drawn with all of them. */
   let isAllHere = false;
   let isAllDrawn = false;
-  /**
-   * Building it while it arrives makes a phone stumble, and then nobody sees it. So first everything is
-   * gathered, with nothing moving, and then it is shown. On a computer who comes to see a place can start
-   * looking round before.
-   */
-  let gathers = isBuilding || isPhone;
-  /** How many times it has been drawn for nobody, so that the card has everything before it begins. */
-  let rehearsals = 0;
-  let isRehearsed = false;
+  /** On a computer, who comes to see a place can start looking round before. */
+  const rehearsal = createRehearsal(isBuilding || isPhone);
   /** Something has arrived that the card has not seen yet. */
   let hasNews = false;
-  /** How many of those drawings in a row have been hopelessly slow. */
-  let slowOnes = 0;
   const oneDot = new Uint8Array(4);
   /** The visitor knows it. */
   let complete = false;
   let covered: Cover = { top: 0, right: 0, bottom: 0 };
-  const freeAspect = () => (size.width - covered.right) / size.height;
-  /** The general view, from as far as it takes to fit in what the card leaves free. */
-  function wholeCountry(): CameraView {
-    const view = viewOf(overview);
-    return isTall() ? view : fitTo(view, freeAspect(), roomForTheCountry);
-  }
-  /** From the side where the drawing sees it, so that both are the same buoy. */
-  const viewOfBuoy = ({ x, z }: Buoy): CameraView => ({
-    x,
-    y: 2.3,
-    z,
-    distance: isTall() ? 40 : 25,
-    azimuth: sheetView.azimuth,
-    elevation: 0.2,
-  });
-  function chosenView(what: Goal): CameraView {
-    if ('place' in what) {
-      const own = what.isGuided ? visitViews[what.place] : undefined;
-      return viewOf(own ?? placesOnMap[what.place]);
-    }
-    if ('secret' in what) {
-      // The old code is typed anywhere
-      return viewOf(what.secret === 'konami' ? overview : secretViews[what.secret]);
-    }
-    if ('buoys' in what) return viewOf(buoysFromLand);
-    return 'buoy' in what ? viewOfBuoy(what.buoy) : viewOf(festivalsOnMap[what.festival]);
-  }
-  function viewFor(what: Goal | undefined): CameraView {
-    if (!what || ('secret' in what && what.secret === 'konami')) return wholeCountry();
-    const view = chosenView(what);
-    if (isTall()) return view;
-    const { distance, ...rest } = fitPlace(view, freeAspect(), roomForAPlace);
-    const { farthest = Infinity } = 'place' in what ? placesOnMap[what.place] : {};
-    return { ...rest, distance: Math.min(distance, farthest) };
-  }
+  /** Where that is looked at from, on this screen and with this card. */
+  const sightOf = (what: Goal | undefined): CameraView =>
+    viewFor(what, { isTall: isTall(), aspect: (size.width - covered.right) / size.height });
 
   /** The streets light up when their picture arrives. Without it they are dark, and that is all. */
   async function lightStreets(): Promise<void> {
@@ -411,12 +190,16 @@ export function runWorld({
   }
   void lightStreets();
 
+  /** Trees, stones and blades of grass: the ones that are seen from here, and with the detail that is seen. */
+  const many = createMany(isPhone);
+  const relief = createRelief(many);
+  const { ground, tops } = relief;
   /** Somebody has moved the map with their hands: from then on it goes where they say. */
   let isTaken = false;
   const helm = createHelm({
     canvas,
     size,
-    start: viewFor(goal),
+    start: sightOf(goal),
     calm,
     middle: () => ({
       x: (size.width - covered.right) / 2,
@@ -432,50 +215,28 @@ export function runWorld({
     },
     onLeave() {
       isTaken = true;
-      isBorjaWanted = isHim(place);
+      isBorjaWanted = isBorja(place);
       cinema.leave();
       onExplore();
     },
     relief: {
       floorAt: (x, z) => ground.smoothAt(x, z),
-      roofAt: (x, z) => {
-        // Only once everything is here: until then it would be old each time
-        if (!surveyor.isDone) return 0;
-        roofs ??= allThatIsTall();
-        return roofs(x, z);
-      },
+      roofAt: relief.roofAt,
       finds: (from, way) => tops.hit(from, way),
     },
   });
   const cinema = createCinema({ helm, hours, isTall });
   const tell = () => {
-    onView(helm.view, !isSameView(helm.view, viewFor(undefined)));
+    onView(helm.view, !isSameView(helm.view, sightOf(undefined)));
   };
-  let roofs: ReturnType<HeightMap['bulk']> | null = null;
-  /** Houses and trees: what somebody would not want to be inside of. */
-  function allThatIsTall(): ReturnType<HeightMap['bulk']> {
-    const houses = tops.bulk();
-    const trees = createHeightMap(groundArea);
-    many.visit((x, y, z, radius) => {
-      // A bush is not in the way. And the ball of a tree is wider than its leaves
-      if (radius > 0.65) trees.stand({ x, y: y + radius * 0.85, z }, radius * 0.7);
-    });
-    return (x, z) => Math.max(houses(x, z), trees.at(x, z));
-  }
-  /** Only the ground, and the top of everything. */
-  const ground = createHeightMap(groundArea);
-  const tops = createHeightMap(groundArea);
-  const surveyor = createSurveyor();
   const halo = createHalo(ground);
   /** What somebody has come to see. Without one, it is the whole country. */
   let place = goal;
-  let isBorjaWanted = isHim(goal);
+  let isBorjaWanted = isBorja(goal);
   let hearing: Hearing | null = null;
   let borja: Borja | null = null;
   const onScreen = new Vector3();
   const lookout = createLookout();
-  /** Trees, stones and blades of grass: the ones that are seen from here, and with the detail that is seen. */
-  const many = createMany(isPhone);
   /** Towns, from afar and as they are. */
   const versions = createTwoVersions(isPhone);
   const { prepare } = createWorkshop(renderer, scene, camera);
@@ -605,7 +366,7 @@ export function runWorld({
     join,
     onArrival: paint,
   });
-  inhabitants.goToDay(dayOf(goal));
+  inhabitants.goToDay(festivalOf(goal));
 
   /** What matters goes in the middle of what nothing covers. */
   function centre(): void {
@@ -644,7 +405,7 @@ export function runWorld({
         drawing: building.drawing,
         screen: () => ({ width: size.width, height: size.height }),
         isTall,
-        goal: () => viewFor(undefined),
+        goal: () => sightOf(undefined),
         offset: () => ({ x: covered.right / 2, y: (covered.bottom - covered.top) / 2 }),
         isHere: (layer) => arrived.has(layer),
         letters: building.letters,
@@ -657,7 +418,7 @@ export function runWorld({
     hours.choose({ hour: null, weather: null });
     entrance?.finish();
     entrance = null;
-    helm.flyTo(viewFor(undefined), true);
+    helm.flyTo(sightOf(undefined), true);
     for (const one of [copita, borja]) if (one) one.group.visible = true;
     changed = true;
     tell();
@@ -679,20 +440,7 @@ export function runWorld({
     if (isWelcome) helm.flyTo(welcome);
   }
 
-  const landing: { group: Group; seconds: number }[] = [];
-  function land(elapsed: number): void {
-    for (const piece of landing) {
-      piece.seconds += elapsed;
-      const left = 1 - Math.min(1, piece.seconds / secondsToLand);
-      piece.group.position.y = heightOfArrival * left ** 3;
-      piece.group.updateMatrixWorld(true);
-    }
-    const pieces = landing.length;
-    for (let index = landing.length - 1; index >= 0; index--) {
-      if ((landing[index]?.seconds ?? 0) >= secondsToLand) landing.splice(index, 1);
-    }
-    if (landing.length !== pieces) shadowsAreOld = true;
-  }
+  const landing = createLanding();
 
   /** It is complete when it has been drawn, and not before: with no graphics card that takes seconds. */
   function finish(): void {
@@ -707,8 +455,7 @@ export function runWorld({
     renderer.setPixelRatio(0.25);
     lookFromHere();
     const cost = costOfDrawing();
-    slowOnes = cost > hopeless ? slowOnes + 1 : 0;
-    if (slowOnes < 2) return;
+    if (!rehearsal.looked(cost)) return;
     // There is no card here, or as if there were none. Then it is better to see the map as it arrives, with no scene
     pace.expect(cost);
     openAsItIs();
@@ -716,7 +463,7 @@ export function runWorld({
 
   /** The rest lands while they look. */
   function openAsItIs(): void {
-    gathers = false;
+    rehearsal.leave();
     resize();
     if (arrived.size >= layersToStart) onState('ready');
   }
@@ -756,8 +503,7 @@ export function runWorld({
 
   /** The first drawing of all is the dearest: the textures travel to the card, and the shadows with them. */
   function rehearse(): void {
-    rehearsals += 1;
-    const isFirst = rehearsals === 1;
+    const { isFirst } = rehearsal;
     hours.update(0);
     resize();
     // Its shadows are as fine as they will be, and the picture is small: nobody is looking
@@ -766,9 +512,7 @@ export function runWorld({
     renderer.shadowMap.needsUpdate = shadowsAreOld;
     shadowsAreOld = false;
     const cost = costOfDrawing();
-    if (rehearsals < rehearsalsNeeded) return;
-    if (cost > isDoubtful && rehearsals < rehearsalsNeeded + secondChances) return;
-    isRehearsed = true;
+    if (!rehearsal.played(cost)) return;
     pace.expect(cost);
     onState('ready');
   }
@@ -795,12 +539,12 @@ export function runWorld({
     const passed = (now - last) / 1000;
     last = now;
     unseen += passed;
-    const isGathering = gathers && rehearsals === 0;
+    const { isGathering } = rehearsal;
     // One heavy thing in each frame: this one, or a look at what has just arrived
     const looks = isGathering && hasNews && isWarm;
-    if (!looks) surveyor.work(isGathering ? 7 : 4);
-    if (gathers && !isRehearsed) {
-      if (!isAllHere || !surveyor.isDone) {
+    if (!looks) relief.work(isGathering ? 7 : 4);
+    if (rehearsal.isOn) {
+      if (!isAllHere || !relief.isDone) {
         if (looks) sketch();
         // On a slow network, a map with four towns is better than a drawing with a percentage
         const isTired = now - began > patience * 1000 && arrived.size >= layersToStart;
@@ -811,7 +555,7 @@ export function runWorld({
       return;
     }
     if (!isWarm) return;
-    if (isAllDrawn && !complete && surveyor.isDone) finish();
+    if (isAllDrawn && !complete && relief.isDone) finish();
     const elapsed = pace.step(passed);
     if (pace.hopeless && !isSimple) {
       isSimple = true;
@@ -851,8 +595,8 @@ export function runWorld({
       changed = true;
       lastMove = now;
     }
-    if (landing.length > 0) {
-      land(elapsed);
+    if (landing.isOn) {
+      if (landing.move(elapsed)) shadowsAreOld = true;
       changed = true;
       lastMove = now;
     }
@@ -947,7 +691,7 @@ export function runWorld({
     group.traverse((object) => {
       object.matrixAutoUpdate = false;
     });
-    await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
+    await getReady(group);
     if (stopped) return null;
     many.add(group);
     // Its windows have just arrived, and they do not know what time it is
@@ -956,7 +700,6 @@ export function runWorld({
   }
 
   function settle(piece: Group, layer: Layer): void {
-    roofs = null;
     const { file, arrives, only, far } = layer;
     const group = far === undefined ? piece : versions.put(layer, piece);
     group.name = file;
@@ -973,7 +716,7 @@ export function runWorld({
       borja.group.visible = !entrance;
       borja.paint(hours.mood);
       borja.group.updateMatrixWorld(true);
-      surveyor.measure(borja.group, tops);
+      relief.measure(borja.group, tops);
       scene.add(borja.group);
       join(borja.group);
       paint();
@@ -985,18 +728,14 @@ export function runWorld({
     group.traverse((object) => {
       object.matrixAutoUpdate = false;
     });
-    if (arrives === 'from-above' && !calm && !entrance) {
-      group.matrixAutoUpdate = true;
-      group.position.y = heightOfArrival;
-      landing.push({ group, seconds: 0 });
-    }
+    if (arrives === 'from-above' && !calm && !entrance) landing.add(group);
     scene.add(group);
     many.add(group);
-    if (file === 'ground') surveyor.measure(group, ground);
+    if (file === 'ground') relief.measure(group, ground);
     if (file === 'letters') secrets.bringLetters(group);
     if (file === 'antenna') turbines = group;
     if (file === 'nature') vines = group;
-    if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') surveyor.measure(group, tops);
+    if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') relief.measure(group, tops);
     paint();
   }
 
@@ -1006,60 +745,34 @@ export function runWorld({
     if (!stopped) hours.learn(forecast);
   })();
 
-  void (async () => {
-    const total = layers.reduce((sum, layer) => sum + weightOf(layer), 0);
-    const onTheWay: Promise<Group | null>[] = [];
-    /** How much of each layer is here, from 0 to 1. */
-    const parts = layers.map(() => 0);
-    const count = (index: number, part: number) => {
-      parts[index] = Math.max(parts[index] ?? 0, part);
-      const arrivedNow = layers.reduce((sum, one, at) => sum + weightOf(one) * (parts[at] ?? 0), 0);
-      const share = arrivedNow / total;
-      // Not everything is travelling: what has arrived has to be put in its place, and that counts too
-      const placed = arrived.size / layers.length;
-      onProgress(Math.floor((gathers ? share * 0.85 + placed * 0.14 : share) * 100));
-    };
-    for (const [index, layer] of layers.entries()) {
-      // What is seen first arrives first, also on a slow network. The next ones travel meanwhile
-      onTheWay.push(
-        ...layers.slice(onTheWay.length, index + (gathers ? 7 : 3)).map(async (next) =>
-          loadOrSkip(next, {
-            water: sea.rivers,
-            isBuilding,
-            fromAfar: true,
-            isPhone,
-            onPart: (part) => {
-              count(layers.indexOf(next), part);
-            },
-          }),
-        ),
-      );
-      // eslint-disable-next-line no-await-in-loop
-      const group = await onTheWay[index];
-      if (stopped) return;
-      if (group) {
-        // eslint-disable-next-line no-await-in-loop
-        await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
-        if (stopped) return;
+  /** Its shaders are made and its pictures go to the card before anybody sees it. */
+  async function getReady(group: Group): Promise<void> {
+    await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
+  }
+  async function bringTheMap(): Promise<void> {
+    const isWorld = await bringLayers({
+      isGathering: () => rehearsal.isOn,
+      load: (layer, onPart) =>
+        loadOrSkip(layer, { water: sea.rivers, isBuilding, fromAfar: true, isPhone, onPart }),
+      async prepare(group, { file }) {
+        await getReady(group);
         // It comes from the turn of a drawing, which has already had enough
-        // eslint-disable-next-line no-await-in-loop
         await nextTurn();
         // These ones are not of the map: they walk on it
-        const isLoose = layer.file === 'copita' || layer.file === 'borja';
-        // eslint-disable-next-line no-await-in-loop
-        if (entrance && !isLoose) await entrance.prepare(group);
-        // eslint-disable-next-line no-await-in-loop
-        await nextTurn();
-        if (stopped) return;
-        settle(group, layer);
-      } else if (index === 0) {
-        // Without ground there is no world. Without a town there is a gap, and that is all
-        onState('failed');
-        return;
-      }
-      arrived.add(layer.file);
-      count(index, 1);
-      if (index + 1 === layersToStart && !gathers) onState('ready');
+        if (!stopped && file !== 'copita' && file !== 'borja') await entrance?.prepare(group);
+      },
+      settle,
+      onArrival({ file }, index) {
+        arrived.add(file);
+        if (index + 1 === layersToStart && !rehearsal.isOn) onState('ready');
+      },
+      onProgress,
+      isOver: () => stopped,
+    });
+    if (stopped) return;
+    if (!isWorld) {
+      onState('failed');
+      return;
     }
     if (import.meta.env.DEV) {
       const own = await loadOwnLayer({ water: sea.rivers, isBuilding });
@@ -1074,7 +787,8 @@ export function runWorld({
     onProgress(100);
     // The shadows that were waiting for the last piece
     changed = true;
-  })();
+  }
+  void bringTheMap();
 
   /** Where the visitor is and what is happening there, for the ear. */
   function here() {
@@ -1136,27 +850,7 @@ export function runWorld({
   }
 
   return {
-    steering: {
-      turn: helm.turn,
-      faceNorth() {
-        helm.flyTo({ ...helm.view, azimuth: 0 });
-      },
-      zoomTo(zoom) {
-        helm.comeTo(distanceOf(zoom));
-      },
-      lookAt(x, z) {
-        helm.flyTo(lookAt(helm.view, { x, y: ground.at(x, z) + 2, z }));
-      },
-      flip() {
-        helm.flyTo(flipView(helm.view));
-      },
-      zoomBy(times) {
-        helm.comeTo(helm.view.distance * times);
-      },
-      get isFromAbove() {
-        return isAbove(helm.view);
-      },
-    },
+    steering: createSteering(helm, (x, z) => ground.at(x, z)),
     chooseSky(choice) {
       hours.choose(choice);
       changed = true;
@@ -1171,10 +865,10 @@ export function runWorld({
       cinema.leave();
       if (entrance) finishEntrance();
       place = next;
-      isBorjaWanted = isHim(next);
-      inhabitants?.goToDay(dayOf(next));
+      isBorjaWanted = isBorja(next);
+      inhabitants?.goToDay(festivalOf(next));
       secrets.summon(whoComes(next));
-      helm.flyTo(viewFor(next));
+      helm.flyTo(sightOf(next));
     },
     goToOverview() {
       cinema.leave();
@@ -1182,7 +876,7 @@ export function runWorld({
       isBorjaWanted = false;
       inhabitants?.goToDay(null);
       secrets.summon(null);
-      helm.flyTo(viewFor(undefined));
+      helm.flyTo(sightOf(undefined));
     },
     cover(next) {
       if (helm.isInHand && !entrance) {
@@ -1194,10 +888,10 @@ export function runWorld({
         return;
       }
       // Whoever has not moved keeps seeing the same, with more room or with less
-      const isWatching = helm.isStill && isSameView(helm.view, viewFor(place));
+      const isWatching = helm.isStill && isSameView(helm.view, sightOf(place));
       covered = next;
       centre();
-      if (isWatching && !entrance) helm.flyTo(viewFor(place), true);
+      if (isWatching && !entrance) helm.flyTo(sightOf(place), true);
     },
     celebrate() {
       fireworks.begin();

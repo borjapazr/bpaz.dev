@@ -48,6 +48,9 @@ const key = (at: number, eye: Place, look: Place, fov?: number, roll?: number): 
   ...(roll === undefined ? {} : { roll }),
 });
 
+/** The ones of `traffic.ts`, by their number. */
+const cars = Array.from({ length: 43 }, (_, index) => `cars:${String(index)}`);
+
 /** Next to the two of them, who on the road are as small as the cars. */
 const sized = ([x, y, z]: Place): Place => [x * onTheRoad, y * onTheRoad, z * onTheRoad];
 

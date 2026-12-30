@@ -1,7 +1,7 @@
 import type { ArticleSummary, VisitStep, VisitStop } from '@bpaz/content';
 import type { SecretId } from '@bpaz/contracts';
 
-import type { WorldState } from '../scene/run-world.ts';
+import type { WorldState } from '../scene/world.ts';
 import { AboutSight } from './AboutSight.tsx';
 import { AllThereIs } from './AllThereIs.tsx';
 import type { Sight } from './sight.ts';

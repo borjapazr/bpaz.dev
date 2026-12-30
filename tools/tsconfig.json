@@ -1,0 +1,8 @@
+{
+  "extends": "../packages/config/typescript/node.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "ESNext.Array", "ESNext.Promise", "DOM", "DOM.Iterable"],
+    "types": ["node", "../apps/web/node_modules/vite/client"]
+  },
+  "include": ["agents", "film", "guard", "pictures", "preview", "search", "sound", "*.ts"]
+}

@@ -2,7 +2,7 @@ import type { FestivalId, PlaceId } from '@bpaz/contracts';
 import type { Ref, RefObject } from 'react';
 
 import type { SkyNow } from '../scene/hours.ts';
-import type { World } from '../scene/run-world.ts';
+import type { World } from '../scene/world.ts';
 import { type InstrumentHandle, MapInstrument } from './MapInstrument.tsx';
 import { SkyClock } from './SkyClock.tsx';
 import type { ChooseSky } from './use-staged-sky.ts';

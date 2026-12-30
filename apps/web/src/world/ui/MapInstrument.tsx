@@ -16,7 +16,7 @@ import {
   zoomOf,
 } from '../domain/dial.ts';
 import { nearestPlace } from '../domain/nearest-place.ts';
-import type { Steering } from '../scene/run-world.ts';
+import type { Steering } from '../scene/world.ts';
 import { ZoomRing } from './ZoomRing.tsx';
 
 import styles from './MapInstrument.module.css';

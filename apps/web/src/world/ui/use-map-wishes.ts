@@ -3,7 +3,7 @@ import { type RefObject, useEffect, useEffectEvent } from 'react';
 import { mapRemote, type MapState, type MapWish } from '../../shared/stage/map-remote.ts';
 import { currentTheme } from '../../shared/theme/theme.ts';
 import type { SkyNow } from '../scene/hours.ts';
-import type { World } from '../scene/run-world.ts';
+import type { World } from '../scene/world.ts';
 import { hourOf } from './hour-of.ts';
 import { moveMap } from './move-map.ts';
 import type { ChooseSky } from './use-staged-sky.ts';

@@ -186,7 +186,10 @@ function takeTheClock({ day, isHeld: held }: { day: number; isHeld: boolean }): 
           const sheet = document.createElement('canvas');
           [sheet.width, sheet.height] = [map.width, map.height];
           // With eight bits, sixteen thin layers of paint would leave bands in the sky
-          const settings: object = { alpha: false, colorType: 'float16' };
+          const settings: CanvasRenderingContext2DSettings & { readonly colorType: 'float16' } = {
+            alpha: false,
+            colorType: 'float16',
+          };
           paper = sheet.getContext('2d', settings);
           if (!paper) throw new Error('There is no paper');
         }

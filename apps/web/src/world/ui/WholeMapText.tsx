@@ -5,7 +5,7 @@ import { Link } from '@tanstack/react-router';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
-import type { WorldState } from '../scene/run-world.ts';
+import type { WorldState } from '../scene/world.ts';
 import { visitMemory } from './memories.ts';
 import { useProgress } from './progress.ts';
 import { Invitation } from './VisitText.tsx';
