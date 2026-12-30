@@ -105,6 +105,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The logs of Docker go with the container.** Each new version throws away the ones of the version before, which are the ones that somebody wants to read. They are in the journal of the server.
 - **What is released has to be what was tried.** The image of a version was built again from its tag: the same code, another day, with nobody looking. It is the one of its commit now, with one more name.
 - **«If it is there, press it» is a question asked too soon.** A helper of the journeys looked for a button, did not find it because its card was still coming in, and went on as if it were already open. It failed one time in six, only on a slow machine. First wait for what always comes, then ask how it is, and at the end say how it has to be.
+- **Rehearse the server before there is one.** The same `compose.yaml` on this computer, with a name of its own and the image of the registry, and somebody asking for a page ten times a second while the version changed. There was a second of errors each time, from three places: the door was open before there was anybody behind it, it closed the last one, and nobody in front waited. Each of them was two lines, and none is seen by asking once.
 
 ## Performance
 
