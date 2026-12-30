@@ -6,8 +6,8 @@ const low = 400;
  * covers it without changing its height. With little room left there is none for who stands on top of the sheet, and it
  * is told that it is `low`. Returns how to stop.
  *
- * Safari lets see what is behind its bar and its keyboard, and there it only draws what is of the page: whatever is fixed
- * is cut before, also when it goes on. So the sheet goes on in the page, as `ground`, from where it ends.
+ * Under where it ends it goes on, as `ground`, and that is of the page: Safari lets see what is under its bar and its
+ * keyboard, and there it does not draw what is fixed. See `veil.ts`.
  */
 export function keepAboveTheKeyboard(sheet: HTMLElement, groundStyle: string): () => void {
   const visible = globalThis.visualViewport;

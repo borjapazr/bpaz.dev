@@ -6,6 +6,7 @@ import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import { useLocale } from '../../shared/i18n/use-locale.ts';
 import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
+import { veilThePage } from '../../shared/ui/veil.ts';
 import { tornEdge } from '../domain/torn-edge.ts';
 import { ScrollRod } from './ScrollRod.tsx';
 import { SecretDrawing } from './SecretDrawing.tsx';
@@ -201,8 +202,10 @@ export function Parchment({ found, onClose, onOldCode }: ParchmentProps) {
       if (target === dialog) dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
     };
     dialog.showModal();
+    const unveil = veilThePage();
     dialog.addEventListener('click', closeIfOutside);
     return () => {
+      unveil();
       dialog.removeEventListener('click', closeIfOutside);
       dialog.close();
     };

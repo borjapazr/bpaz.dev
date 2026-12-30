@@ -16,6 +16,7 @@ import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
 import { loadForecast } from '../forecast/load-forecast.ts';
 import { type Layer, type LayerFile, layersToStart, ownLayer } from '../layers.ts';
+import { overTheScreen } from '../over-the-screen.ts';
 import { createBacklog } from './backlog.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
@@ -163,8 +164,11 @@ export function runWorld({
    * How big the canvas is on the page. It is asked several times in each drawing, and each time that somebody asks a
    * page for a size it has to work out first where everything is.
    */
-  const size = { width: canvas.clientWidth, height: canvas.clientHeight };
-  const isTall = () => size.height > size.width && size.width <= 760;
+  const size = { width: canvas.clientWidth, height: canvas.clientHeight, screen: 1 };
+  /** What of it is over and under the screen of the browser. What is framed is framed in the screen. */
+  let over = overTheScreen();
+  size.screen = size.height - over.above - over.below;
+  const isTall = () => size.screen > size.width && size.width <= 760;
   /** Every layer is here, and then it has been drawn with all of them. */
   let isAllHere = false;
   let isAllDrawn = false;
@@ -175,10 +179,16 @@ export function runWorld({
   const oneDot = new Uint8Array(4);
   /** The visitor knows it. */
   let complete = false;
-  let covered: Cover = { top: 0, right: 0, bottom: 0, beside: 0 };
+  let covered: Cover = { top: over.above, right: 0, bottom: over.below, beside: 0 };
+  /** The page tells it of its screen, and here it is of all the map. */
+  const ofTheMap = (cover: Cover): Cover => ({
+    ...cover,
+    top: cover.top + over.above,
+    bottom: cover.bottom + over.below,
+  });
   /** Where that is looked at from, on this screen and with this card. */
   const sightOf = (what: Goal | undefined): CameraView =>
-    viewFor(what, { isTall: isTall(), aspect: (size.width - covered.right) / size.height });
+    viewFor(what, { isTall: isTall(), aspect: (size.width - covered.right) / size.screen });
 
   /** The streets light up when their picture arrives. Without it they are dark, and that is all. */
   async function lightStreets(): Promise<void> {
@@ -298,11 +308,12 @@ export function runWorld({
       !document.hidden &&
       !operator?.isFilming,
     free: () => ({
+      top: over.above,
       right: size.width - covered.beside,
       bottom: size.height - covered.bottom,
       controls: isTall()
-        ? { left: size.width - 160, right: size.width, bottom: 150 }
-        : { left: 0, right: 230 * bigger, bottom: 280 * bigger },
+        ? { left: size.width - 160, right: size.width, bottom: over.above + 150 }
+        : { left: 0, right: 230 * bigger, bottom: over.above + 280 * bigger },
     }),
     onPlate,
   });
@@ -369,17 +380,17 @@ export function runWorld({
   });
   inhabitants.goToDay(festivalOf(goal));
 
+  /** How far the middle of what nothing covers is from the one of the screen. */
+  const offset = () => ({
+    x: covered.right / 2,
+    y: (covered.bottom - over.below - (covered.top - over.above)) / 2,
+  });
   /** What matters goes in the middle of what nothing covers. */
   function centre(): void {
-    const { width: clientWidth, height: clientHeight } = size;
-    camera.setViewOffset(
-      clientWidth,
-      clientHeight,
-      covered.right / 2,
-      (covered.bottom - covered.top) / 2,
-      clientWidth,
-      clientHeight,
-    );
+    const { width, height, screen } = size;
+    const { x, y } = offset();
+    // The picture is the one of the screen, and it goes on over it and under it
+    camera.setViewOffset(width, screen, x, y - over.above, width, height);
     // The entrance looks through a window of its own, and the line above has just taken it away
     entrance?.advance(0);
     changed = true;
@@ -392,9 +403,17 @@ export function runWorld({
     size.width = canvas.clientWidth;
     size.height = canvas.clientHeight;
     if (size.width === 0 || size.height === 0) return;
+    const before = over;
+    over = overTheScreen();
+    size.screen = size.height - over.above - over.below;
+    covered = {
+      ...covered,
+      top: covered.top - before.above + over.above,
+      bottom: covered.bottom - before.below + over.below,
+    };
     renderer.setPixelRatio(pace.sharpness);
     renderer.setSize(size.width, size.height, false);
-    camera.aspect = size.width / size.height;
+    camera.aspect = size.width / size.screen;
     centre();
   }
 
@@ -404,10 +423,11 @@ export function runWorld({
         scene,
         camera,
         drawing: building.drawing,
-        screen: () => ({ width: size.width, height: size.height }),
+        screen: () => ({ width: size.width, height: size.screen }),
+        over: () => over,
         isTall,
         goal: () => sightOf(undefined),
-        offset: () => ({ x: covered.right / 2, y: (covered.bottom - covered.top) / 2 }),
+        offset,
         isHere: (layer) => arrived.has(layer),
         letters: building.letters,
         onBuilders: building.onBuilders,
@@ -431,7 +451,7 @@ export function runWorld({
    * On a phone, or on a tablet that stands up, the whole country is a stain of colours and nobody knows what to do with
    * it. It begins there and comes down to a square with somebody who says hello: from that near, one wants to touch it.
    */
-  const comesDown = () => isInHand && size.height > size.width && !place && !isTaken;
+  const comesDown = () => isInHand && size.screen > size.width && !place && !isTaken;
   /** Everything is here and nobody is building it: who lives on the map comes, and the visit begins. */
   function begin(): void {
     const isWelcome = comesDown();
@@ -910,14 +930,14 @@ export function runWorld({
       if (helm.isInHand && !entrance) {
         // The card folds because somebody is dragging the map: it must not slip from their finger
         helm.steady(() => {
-          covered = next;
+          covered = ofTheMap(next);
           centre();
         });
         return;
       }
       // Whoever has not moved keeps seeing the same, with more room or with less
       const isWatching = helm.isStill && isSameView(helm.view, sightOf(place));
-      covered = next;
+      covered = ofTheMap(next);
       centre();
       if (isWatching && !entrance) helm.flyTo(sightOf(place), true);
     },

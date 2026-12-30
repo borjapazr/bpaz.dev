@@ -68,6 +68,11 @@
   mask: linear-gradient(transparent, #000 12px calc(100% - 26px), transparent);
 }
 
+/* It darkens nothing, and Safari would find it: see `veil.ts` */
+.panel::backdrop {
+  display: none;
+}
+
 .panel:popover-open {
   display: flex;
   opacity: 1;

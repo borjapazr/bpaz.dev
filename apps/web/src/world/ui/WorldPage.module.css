@@ -5,13 +5,18 @@
 
     min-height: calc(280px + 100lvh);
   }
+
+  /* Nobody goes anywhere with it: it is there for the map to get to the edges */
+  :global(html):has(.world) {
+    scrollbar-width: none;
+  }
 }
 
 .canvas {
   position: fixed;
-  inset: 0 auto auto calc(-1 * var(--beyond-start));
+  inset: 0 auto auto 0;
   z-index: 0;
-  width: calc(100% + var(--beyond-start) + var(--beyond-end));
+  width: 100%;
   /* As high as the screen gets. The bar of the browser comes and goes over it, and nothing is drawn again. Chrome on
      an iPhone says that the highest screen is the one with its bars: there it is as high as it is now */
   height: max(100lvh, 100%);
@@ -21,18 +26,25 @@
   touch-action: none;
 }
 
-/*
- * Beside the notch what is fixed is cut, and what is of the page is not. There the map is of the page, that is that much
- * wider and is seen moved that much: `use-whole-screen.ts`
- */
-:global(html[data-beside-the-notch]) .canvas {
+/* Where what is fixed is cut before the edge of the glass, it is of the page: `use-whole-screen.ts` */
+:global(html[data-map-in-page]) .canvas {
   position: absolute;
-  inset: var(--whole-from, 0) auto auto 0;
-  height: 100lvh;
+  inset-block-start: calc(var(--whole-from, 0px) - var(--map-above));
+  height: calc(100lvh + var(--map-above) + var(--map-below));
 }
 
-:global(html[data-beside-the-notch] main):has(.canvas) {
-  overflow: visible;
+/* Beside the notch, the page is that much wider and is seen moved that much */
+:global(html[data-map-in-page][data-beside-the-notch]) {
+  --beyond-start: env(safe-area-inset-left, 0px);
+  --beyond-end: env(safe-area-inset-right, 0px);
+
+  & .canvas {
+    width: calc(100% + var(--beyond-start) + var(--beyond-end));
+  }
+
+  & main:has(.canvas) {
+    overflow: visible;
+  }
 }
 
 /* What is left to see round the map, under the glass of a phone, is sea and not paper. Once the map has opened:
@@ -88,11 +100,13 @@
 
 @keyframes open {
   from {
-    clip-path: circle(0 at var(--press-x, 50%) var(--press-y, 100%));
+    clip-path: circle(0 at var(--press-x, 50%) calc(var(--press-y, 100%) + var(--map-above, 0px)));
   }
 
   to {
-    clip-path: circle(150% at var(--press-x, 50%) var(--press-y, 100%));
+    clip-path: circle(
+      150% at var(--press-x, 50%) calc(var(--press-y, 100%) + var(--map-above, 0px))
+    );
   }
 }
 

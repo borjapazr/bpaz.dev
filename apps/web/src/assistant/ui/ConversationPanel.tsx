@@ -6,6 +6,7 @@ import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { PotteryBorder } from '../../shared/ui/PotteryBorder.tsx';
 import { useOnPhone } from '../../shared/ui/use-on-phone.ts';
+import { veilThePage } from '../../shared/ui/veil.ts';
 import { isOfTheSky, type Starter } from '../suggestions.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
@@ -86,9 +87,11 @@ export function ConversationPanel({
     dialog.addEventListener('click', closeIfOutside);
     // Not the field: the keyboard would cover what can be asked
     title.current?.focus();
+    const unveil = veilThePage();
     const letGo = keepAboveTheKeyboard(dialog, styles['ground'] ?? '');
     return () => {
       letGo();
+      unveil();
       dialog.removeEventListener('click', closeIfOutside);
       dialog.close();
     };
@@ -108,6 +111,7 @@ export function ConversationPanel({
       <div className={styles['perch']}>
         <Magpie mood={mood} />
       </div>
+      <div className={styles['line']} aria-hidden="true" />
       <div className={styles['pottery']}>
         <PotteryBorder size="small" />
       </div>

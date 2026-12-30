@@ -31,6 +31,7 @@ import {
 import { drawTimeMap } from '../domain/entrance/time-map.ts';
 import { createClock, lightReach, moments, smoothstep } from '../domain/entrance/timeline.ts';
 import type { LayerFile } from '../layers.ts';
+import type { Over } from '../over-the-screen.ts';
 import { forgetTimes, timeLayer } from './land-pieces.ts';
 import { lightOverPage } from './light-over-page.ts';
 import { finished, reveal } from './reveal.ts';
@@ -53,6 +54,8 @@ interface Options {
   readonly camera: PerspectiveCamera;
   readonly drawing: Drawing;
   readonly screen: () => ScreenSize;
+  /** What is seen of the map over the screen and under it. */
+  readonly over: () => Over;
   readonly isTall: () => boolean;
   /** Where the camera has to end, and what will cover the map by then. */
   readonly goal: () => CameraView;
@@ -113,6 +116,7 @@ export function createEntrance({
   camera,
   drawing,
   screen,
+  over,
   isTall,
   goal,
   offset,
@@ -176,12 +180,14 @@ export function createEntrance({
     camera.position.set(x, y, z);
     camera.lookAt(view.x, view.y, view.z);
     const { left, right, top, bottom } = windowNow(now);
+    const { above, below } = over();
+    const pixel = (top - bottom) / screen().height;
     const { near, far } = camera;
     camera.projectionMatrix.makePerspective(
       left * near,
       right * near,
-      top * near,
-      bottom * near,
+      (top + above * pixel) * near,
+      (bottom - below * pixel) * near,
       near,
       far,
     );
@@ -191,8 +197,12 @@ export function createEntrance({
 
   function project(x: number, y: number, z: number) {
     const { width, height } = screen();
+    const { above, below } = over();
     point.set(x, y, z).project(camera);
-    return { x: (point.x * 0.5 + 0.5) * width, y: (-point.y * 0.5 + 0.5) * height };
+    return {
+      x: (point.x * 0.5 + 0.5) * width,
+      y: (-point.y * 0.5 + 0.5) * (above + height + below) - above,
+    };
   }
 
   function show(now: number): void {

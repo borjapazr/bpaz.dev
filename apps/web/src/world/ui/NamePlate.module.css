@@ -1,8 +1,7 @@
 /* A sign of the ones that say where a village starts: paper, ink and a leg that touches the place */
 .plate {
   position: fixed;
-  /* Where the map begins */
-  inset: 0 auto auto calc(-1 * var(--beyond-start));
+  inset: 0 auto auto 0;
   z-index: 1;
   width: max-content;
   margin: -58px 0 0;

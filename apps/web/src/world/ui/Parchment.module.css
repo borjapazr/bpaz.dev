@@ -13,8 +13,10 @@
   border: 0;
 }
 
+/* Only for the press that closes it, and not at the ends of the screen: see `veil.ts` */
 .scroll::backdrop {
-  background: rgb(12 25 74 / 52%);
+  inset: 12px 0;
+  background: none;
 }
 
 /* As old as the map: two papers with torn edges, the burnt one under the pale one, and over them what is
