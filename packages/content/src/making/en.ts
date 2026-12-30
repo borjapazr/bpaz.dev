@@ -20,6 +20,10 @@ export const making: MakingText = {
       title: 'The pieces',
       text: 'The cave, the cliffs, the trees, Copita and the grelos seller are Python programs that Blender runs. It works out the light too: how much sky each corner sees, for the whole of Galicia, in a minute.',
     },
+    fits: {
+      title: 'Fitting in a phone',
+      text: 'A phone gets warm, and closes what weighs too much. So the map reaches it with a third of the triangles, the lights of the night stay shut until it gets dark and, on the way out, everything is given back. Each page and the map itself have a top weight, and what goes over it does not go out. And if one day it does not fit, it comes back by itself, and lighter.',
+    },
     jen: {
       title: 'Jen',
       text: 'She is an agent made with Mastra. Before answering she searches everything written here, and if she does not name a source that was really given to her, her answer does not go out: the code checks it, not a polite request to the model. She works without a model too, with her search.',

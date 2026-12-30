@@ -20,6 +20,10 @@ export const making: MakingText = {
       title: 'Las piezas',
       text: 'La cueva, los acantilados, los árboles, Copita y la señora de los grelos son programas en Python que Blender ejecuta. También calcula la luz: cuánto cielo ve cada rincón, para toda Galicia, en un minuto.',
     },
+    fits: {
+      title: 'Que quepa en un móvil',
+      text: 'Un móvil se calienta, y cierra lo que pesa demasiado. Por eso el mapa le llega con la tercera parte de los triángulos, las luces de la noche no se abren hasta que anochece y, al salir, lo devuelve todo. Cada página y el propio mapa tienen un peso máximo, y si se pasan no salen. Y si un día no cabe, vuelve solo y más ligero.',
+    },
     jen: {
       title: 'Jen',
       text: 'Es una agente hecha con Mastra. Antes de contestar busca en todo lo que hay escrito aquí, y si no nombra una fuente que de verdad le hayan dado, su respuesta no sale: lo comprueba el código, no una petición educada al modelo. Sin modelo también trabaja, con su buscador.',

@@ -143,6 +143,31 @@ The sounds of the map come from the same house: the sea, the gulls, the bagpipe 
 
 And looking at the website frame by frame was good for more than showing off. Filming the home page turned up a flicker of a single frame that had been there for days: the drawing was wiped and painted again each time the page changed its height. To the eye it was a discomfort without a name. In the film it was a blank frame.
 
+## Fitting in a phone
+
+A laptop can take almost anything. A phone has a battery, gets warm and, if a page asks for too much, closes it with no explanation. There is a whole country in here, and at first it did not fit.
+
+**The first thing was to stop guessing.** The map stuttered, and we blamed the pixels. Drawn with a tenth of them, it took exactly as long. It was the triangles: two million in each picture, almost all of them smaller than a dot. There were trees with all their leaves that, from where anybody was looking, were ten pixels tall. Now each town has two versions, one from afar and one from near, and each tree picks its own. Some :circle[six hundred thousand] are left, and the picture is the same.
+
+**The second, memory.** On my iPhone the map went black, then it stood still, and then it was gone. An iPhone draws each page in a process of its own, and closes it when it takes too much. Weighed with the engine of Safari, ours went over two gigabytes by the fourth visit. There was a bit of everything inside:
+
+- **The same picture in three places.** On the graphics card, open in memory, and again in the lights of the night, which were loaded at noon.
+- **A new canvas for each visit.** Everything was given back on the way out, and fifty megabytes still stayed: Safari does not tidy up while something moves on the page, and here something always does. Now one canvas serves every visit, and the sixth weighs the same as the first.
+- **A drawing that photocopied itself.** If you scrolled down the home page while it was being drawn, it made 165 copies of itself in three seconds.
+- **A very expensive magpie.** Jen's eye changed colour little by little, and for that detail the phone drew all of her sixty times a second, on every page. Now she is made of paper cut-outs, and what moves is the paper.
+
+:::figures
+
+- **2.2 GB** the most it ever took
+- **0.5 GB** the most it takes now
+- **−68%** triangles in each picture
+
+:::
+
+And since a phone promises nothing, there is a plan for the day it fails. If the system takes the graphics card away from the map, the map comes back by itself in a couple of seconds, to the same place and with less luggage.
+
+Why so much work for something that nobody will see? Precisely for that. :light[When a website runs well, nobody remembers the website.] They remember the hórreo.
+
 ## What went wrong
 
 A selection. The whole notebook is in the repository.

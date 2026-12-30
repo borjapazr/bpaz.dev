@@ -20,6 +20,10 @@ export const making: MakingText = {
       title: 'As pezas',
       text: 'A cova, os cantís, as árbores, Copita e a señora dos grelos son programas en Python que Blender executa. Tamén calcula a luz: canto ceo ve cada recuncho, para toda Galicia, nun minuto.',
     },
+    fits: {
+      title: 'Que caiba nun móbil',
+      text: 'Un móbil quéntase, e pecha o que pesa de máis. Por iso o mapa chégalle coa terceira parte dos triángulos, as luces da noite non se abren ata que anoitece e, ao saír, devólveo todo. Cada páxina e o propio mapa teñen un peso máximo, e se se pasan non saen. E se un día non cabe, volve só e máis lixeiro.',
+    },
     jen: {
       title: 'Jen',
       text: 'É unha axente feita con Mastra. Antes de contestar busca en todo o que hai escrito aquí, e se non nomea unha fonte que de verdade lle desen, a súa resposta non sae: compróbao o código, non unha petición educada ao modelo. Sen modelo tamén traballa, co seu buscador.',
