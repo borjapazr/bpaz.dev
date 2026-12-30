@@ -131,14 +131,15 @@ Moss, wet stone, the light of a lamp: a small piece of shader that is added to t
 
 `pnpm measure` and `pnpm measure:memory` say all of these. The full tables are in [Performance](../architecture/performance.md).
 
-|                                             | On a phone | On a computer | It is checked by                    |
-| ------------------------------------------- | ---------- | ------------- | ----------------------------------- |
-| Orders to the card in each picture          | 140        | 250           | `pnpm measure`, by looking          |
-| Triangles in each picture                   | 600k       | 1,200k        | `pnpm measure`, by looking          |
-| What travels until it opens                 | 2.5 MB     | 2.5 MB        | `layers.test.ts`                    |
-| **Memory of what draws, with the map open** | **480 MB** | 1,200 MB      | `pnpm measure:memory`. **It fails** |
-| **The same, where it did not fit once**     | **330 MB** | 500 MB        | `pnpm measure:memory`. **It fails** |
-| What is left on the card after leaving      | Nothing    | Nothing       | A journey, in the seven browsers    |
+|                                             | On a phone | On a tablet | On a computer | It is checked by                    |
+| ------------------------------------------- | ---------- | ----------- | ------------- | ----------------------------------- |
+| Orders to the card in each picture          | 140        | 140         | 250           | `pnpm measure`, by looking          |
+| Triangles in each picture                   | 750k       | 750k        | 1,250k        | `pnpm measure`, by looking          |
+| What travels until it opens                 | 2.5 MB     | 2.5 MB      | 2.5 MB        | `layers.test.ts`                    |
+| **Memory of what draws, with the map open** | **480 MB** | **680 MB**  | **1,350 MB**  | `pnpm measure:memory`. **It fails** |
+| **The same, where it did not fit once**     | **330 MB** | **360 MB**  | **420 MB**    | `pnpm measure:memory`. **It fails** |
+| **More after six visits than after one**    | **15 %**   | **15 %**    | **15 %**      | `pnpm measure:memory`. **It fails** |
+| What is left on the card after leaving      | Nothing    | Nothing     | Nothing       | A journey, in the seven browsers    |
 
 ## Memory, which is what a phone does not have
 

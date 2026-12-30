@@ -106,7 +106,7 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 
 **Nothing stops the page for more than a few milliseconds while the map arrives.** On a slow phone it was stopped for 0.8 seconds in all, and now it is 0.1: the map went from 79 to 99, and a place from 81 to 98. There were four causes, and none was the one that one would have said:
 
-- **The first drawing waited for the card to learn how to draw.** Asking for a program that is still being compiled stops everything until it is done. Now all of them are asked for at once, they are made aside, and nobody draws before that: `isWarm` in [`run-world.ts`](../../apps/web/src/world/scene/run-world.ts).
+- **The first drawing waited for the card to learn how to draw.** Asking for a program that is still being compiled stops everything until it is done. Now all of them are asked for at once, they are made aside, and nobody draws before that: `isWarm` in [`opening.ts`](../../apps/web/src/world/scene/opening.ts).
 - **Pictures went to the card whole.** The one of the ground stopped the page for a quarter of a second, and the signs of each town, that come when the map is already open, for forty milliseconds in the middle of a drawing: that was the stumble of getting near a town. All of them go before they are seen, the large ones in strips, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/land/picture.ts).
 - **Long sums in one go**: when each corner gets its colour, and when each wall lands. They stop every seven milliseconds to let the page breathe: [`turns.ts`](../../apps/web/src/world/scene/turns.ts).
 - **Several heavy things in the same frame.** One in each.
@@ -132,34 +132,48 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 
 | In memory after going in and out | First time | Third time, before | Third time, now |
 | -------------------------------- | ---------- | ------------------ | --------------- |
-| Graphics contexts                | 1          | 4                  | 1               |
-| Shader programs                  | 1          | 389                | 1               |
-| Nodes of the page                | 530        | 2,299              | 530             |
+| Graphics contexts                | 2          | 4                  | 2               |
+| Shader programs                  | 129        | 389                | 129             |
+| Nodes of the page                | 652        | 2,299              | 652             |
+
+The second card is the one of the map, that waits for the next visit. And Chrome remembers the last 128 programs of each card, though they have been deleted.
 
 ## What it takes of a phone
 
 iOS draws the whole page in one process and closes it when it takes too much: people have measured it at [some 300 MB](https://andersonmancini.dev/blog/endurance-racing-iphone-gpu-memory) when somebody else needs the room. On the iPhone of Borja half of the map went black, then it stopped, and then it was gone. `pnpm measure:memory` weighs that process in the engine of Safari, and closes it to see if the map comes back.
 
-| On a phone, 30 December 2026         | Before     | Now                      |
-| ------------------------------------ | ---------- | ------------------------ |
-| The map, open and still              | 906 MB     | 404 MB                   |
-| In Santiago, Vigo and Arteixo        | 930 MB     | 388 to 419 MB            |
-| On the home page, after three visits | 894 MB     | 407 MB, and it goes down |
-| The most, going in and out           | 2,202 MB   | 618 MB                   |
-| Reading, with no map                 | 163 MB     | 103 MB                   |
-| When the process is closed           | Never back | Back in a second or two  |
-| And then it takes                    | –          | 256 to 282 MB            |
+| 30 December 2026                           | A phone, before | A phone, now            | A tablet, before | A tablet, now | A computer, now |
+| ------------------------------------------ | --------------- | ----------------------- | ---------------- | ------------- | --------------- |
+| Going down the home page while it is drawn | 426 MB          | 340 MB                  | 602 MB           | 468 MB        | 529 MB          |
+| The home page, still                       | –               | 206 MB                  | –                | 305 MB        | 372 MB          |
+| The map, open and still                    | 906 MB          | 402 MB                  | 897 MB           | 427 MB        | 1,114 MB        |
+| In Santiago, Vigo and Arteixo              | 930 MB          | 386 to 418 MB           | 942 to 990 MB    | 531 to 583 MB | 1,095 MB        |
+| On the home page, after one visit          | –               | 270 MB                  | –                | 377 MB        | 553 MB          |
+| **And after six**                          | 894, with three | **245 MB**              | –                | **420 MB**    | **548 MB**      |
+| The most, going in and out                 | 2,202 MB        | 524 MB                  | –                | 995 MB        | 1,556 MB        |
+| Reading, with no map                       | 163 MB          | 103 MB                  | –                | –             | –               |
+| When the process is closed                 | Never back      | Back in a second or two | Never back       | The same      | The same        |
+| And then it takes                          | –               | 252 MB                  | –                | 270 MB        | 322 MB          |
 
 What was taking it, from more to less:
 
 - **Each visit left 320 MB in Safari**, which gives nothing back by itself: [`card-accounts.ts`](../../apps/web/src/shared/stage/card-accounts.ts) writes down everything that is asked of the card and deletes it in the end.
+- **And then fifty more, with nothing on them.** A card goes with its canvas, and Safari does not tidy up while something moves on the page. There was a new canvas in each visit, and with eight of them the map took 808 MB. Now it is always the same one, that waits empty and of one dot: [`canvases.ts`](../../apps/web/src/world/ui/canvases.ts).
+- **A tablet with the map of a computer.** It was asked how wide it is, and not how much there is to spend. In a hand, towns come when they are near and go when they are left behind, with the pictures and the shadows of a phone. Side by side on an iPad, nobody tells one from the other.
 - **189 MB of pictures that were on the card already**, open in JavaScript. They are closed when they are handed over: [`picture.ts`](../../apps/web/src/world/scene/land/picture.ts).
 - **The lights of the night, at noon**: half of all the pictures. They stay closed until it gets dark: [`night-lights.ts`](../../apps/web/src/world/scene/materials/night-lights.ts).
 - **The signs of a town, with four times more points than a phone can show.** There they are opened at half of their size.
 - **The drawing of the pages, under the map**: 80 MB. It rests while nobody sees it.
+- **The same drawing, copied in each frame**: whoever went down the home page in its first three seconds had 165 copies of it. Two hidden papers, that are always the same, do what they did: [`draw-lines.ts`](../../apps/web/src/blueprint/draw-lines.ts).
 - **Jen, who was drawn again sixty times a second**: 50 MB on every page, and the battery. Now each part of her is a sheet that moves.
 - **Corners that carried twenty-five numbers**, when twelve say the same: [`extend-material.ts`](../../apps/web/src/world/scene/materials/extend-material.ts).
 - **A paper for the shadows with eight bytes for each dot.** With three it is the same shadow: [`open-scene.ts`](../../apps/web/src/world/scene/open-scene.ts).
+
+**What stays for some seconds is not a leak.** Safari keeps what has just been closed, up to a hundred megabytes on a tablet, in case somebody asks for the same. In ten or fifteen seconds it is gone, so that is what `pnpm measure:memory` waits before it says anything of the home page.
+
+**Why the pictures are not [KTX2](https://www.khronos.org/ktx/)**, which the card reads without opening: they would take a quarter of the room there. The ones of the towns are 32 million points that travel in 1.2 MB, 0.3 bits each. KTX2 needs from one to eight, and a program of its own to be read. The map would travel several times more to save a part of the 112 MB that they take of a phone.
+
+**What cannot be asked for has another way.** With no room to cut a picture in strips it goes whole, and with none to make it smaller it stays as it is. Before, the map waited for ever, or a town was missing.
 
 If in spite of all that the phone takes the card away, the map begins again where it was, asking for less: [0029](decisions/0029-a-map-that-begins-again.md). How to add something without spending all this again is in [Working on the map](../contributing/map.md#memory-which-is-what-a-phone-does-not-have).
 
@@ -167,10 +181,10 @@ If in spite of all that the phone takes the card away, the map begins again wher
 
 The map had two million triangles in every picture, and a phone stumbled. Drawing it with a tenth of the dots took exactly the same time, so the dots were not the reason. All of it was geometry, and most of it was smaller than one dot.
 
-- **A town has two versions.** The one from afar has about an eighth of the triangles, and it is the one that opens the map. The one with every window comes when somebody gets near, one town at a time. On a computer all of them come, once the map is open and nobody is waiting. It is seen from nearer than 70 metres on a phone and 140 on a computer, where two metres are still a good handful of dots: [`two-versions.ts`](../../apps/web/src/world/scene/land/two-versions.ts).
+- **A town has two versions.** The one from afar has about an eighth of the triangles, and it is the one that opens the map. The one with every window comes when somebody gets near, one town at a time. On a computer all of them come, once the map is open and nobody is waiting. It is seen from nearer than 70 metres in a hand and 140 on a computer, where two metres are still a good handful of dots: [`two-versions.ts`](../../apps/web/src/world/scene/land/two-versions.ts).
 - **A tree, a lamp or a bush has two shapes.** The round one is for when it is under thirty dots tall. What is out of the screen is not drawn, and what is thinner than half a dot either. Each one chooses for itself, and the sums are only done when the camera moves: [`levels.ts`](../../apps/web/src/world/domain/levels.ts) has the rule and [`many.ts`](../../apps/web/src/world/scene/land/many.ts) the drawing.
 - **Its shadow does not change with it.** The one of the ground is drawn once, with everybody inside.
-- **A phone keeps the small picture of the ground**, that has more dots than its screen anyway.
+- **In a hand the ground keeps its small picture**, that has more dots than the screen of a phone anyway.
 
 `tools/world/src/from-afar.ts` makes the versions from afar out of the finished pieces, so nobody has to model anything twice. It never moves a point of a town more than seven centimetres, which are two dots from where the change happens.
 
@@ -195,12 +209,12 @@ The map had two million triangles in every picture, and a phone stumbled. Drawin
 
 | One picture       | Orders, on a phone | Triangles | Orders, on a computer | Triangles |
 | ----------------- | ------------------ | --------- | --------------------- | --------- |
-| The whole country | 101                | 639k      | 229                   | 1,094k    |
-| Frades            | 112                | 713k      | 179                   | 1,205k    |
-| Santiago          | 122                | 647k      | 156                   | 785k      |
-| Vigo              | 101                | 575k      | 141                   | 776k      |
-| Arteixo           | 79                 | 530k      | 89                    | 520k      |
-| The fiesta        | 106                | 631k      | 174                   | 1,133k    |
+| The whole country | 101                | 639k      | 229                   | 1,091k    |
+| Frades            | 112                | 702k      | 181                   | 1,200k    |
+| Santiago          | 117                | 626k      | 156                   | 786k      |
+| Vigo              | 91                 | 541k      | 134                   | 751k      |
+| Arteixo           | 72                 | 497k      | 88                    | 515k      |
+| The fiesta        | 108                | 631k      | 173                   | 1,132k    |
 
 **It was looked at twice from each place, before and after, one picture over the other.** If somebody can tell them apart, the rule is wrong, and not their eyes. While `pnpm dev` is running, `filmSet.drawn()` in the console says who is on the screen and with how many triangles.
 

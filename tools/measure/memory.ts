@@ -41,17 +41,17 @@ const screens: readonly {
   {
     name: 'phone',
     options: { ...devices['iPhone 14 Pro'] },
-    limits: { home: 380, map: 480, ever: 650, after: 400, light: 330, textures: 120 },
+    limits: { home: 380, map: 480, ever: 650, after: 360, light: 330, textures: 120 },
   },
   {
     name: 'tablet',
     options: { ...devices['iPad Pro 11 landscape'] },
-    limits: { home: 540, map: 680, ever: 1150, after: 560, light: 420, textures: 130 },
+    limits: { home: 540, map: 680, ever: 1150, after: 460, light: 360, textures: 130 },
   },
   {
     name: 'computer',
     options: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
-    limits: { home: 760, map: 1350, ever: 1950, after: 900, light: 500, textures: 350 },
+    limits: { home: 640, map: 1350, ever: 1850, after: 660, light: 420, textures: 350 },
   },
 ];
 
@@ -151,8 +151,8 @@ const goOut = async (page: Page) => {
   await page.waitForURL('**/es');
 };
 
-/** Megabytes from one measure to another of the same thing. More than this after some visits is something that stays. */
-const wobble = 40;
+/** How much more the same thing may weigh from one look to another. More than this after some visits is something that stays. */
+const wobble = 1.15;
 /** Milliseconds that Safari keeps what has just been closed, in case somebody asks for the same. It is not a leak. */
 const untilItIsGivenBack = 14_000;
 const visits = 6;
@@ -176,9 +176,10 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
   const say = async (what: string, limit = Infinity, now?: number): Promise<void> => {
     const weighs = now ?? (await scale?.still()) ?? Number.NaN;
     const isOver = weighs > limit;
-    if (isOver) complaints.push(`${name}: ${what} takes ${megabytes(weighs)}, over ${limit}`);
+    if (isOver)
+      complaints.push(`${name}: ${what} takes ${megabytes(weighs)}, over ${megabytes(limit)}`);
     console.log(
-      `  ${what.padEnd(28)}${megabytes(weighs).padStart(8)}${isOver ? `   OVER ${limit}` : ''}`,
+      `  ${what.padEnd(28)}${megabytes(weighs).padStart(8)}${isOver ? `   OVER ${megabytes(limit)}` : ''}`,
     );
   };
   console.log(`\n${name}`);
@@ -227,7 +228,7 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
     await page.waitForTimeout(1500);
   }
   await page.waitForTimeout(untilItIsGivenBack);
-  await say(`at home after ${visits} visits`, once + wobble);
+  await say(`at home after ${visits} visits`, once * wobble);
 
   const pid = scale?.pid();
   if (pid !== undefined) {
