@@ -1,8 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { secondsBetween } from '../../shared/stage/clock.ts';
 import { isCalm } from '../../shared/ui/is-calm.ts';
-import { Lamp } from './Lamp.tsx';
 import { toldAfter, wordsOf } from './telling.ts';
 
 import styles from './Telling.module.css';
@@ -13,7 +12,7 @@ interface TellingProps {
   readonly onTold: () => void;
 }
 
-/** What Jen says, word by word and at an even pace: the lamp of the lighthouse goes at the tip, and the ink dries behind it. */
+/** What Jen says, word by word and at an even pace. Nothing goes with it: each word comes out light, and its ink dries. */
 export function Telling({ text, onTold }: TellingProps) {
   const [told, setTold] = useState(() => (isCalm() ? Infinity : 0));
   const progress = useRef(told);
@@ -40,17 +39,10 @@ export function Telling({ text, onTold }: TellingProps) {
   const words = wordsOf(text).filter(({ from }) => from < told);
   return (
     <p className={styles['telling']}>
-      {words.map(({ word, from }, index) => (
-        <Fragment key={from}>
-          <span className={styles['word']}>{word.trimEnd()}</span>
-          {/* Right after the last word, and with no width: it never begins a line on its own */}
-          {index === words.length - 1 && !isTold ? (
-            <span className={styles['tip']}>
-              <Lamp />
-            </span>
-          ) : null}
-          {word.slice(word.trimEnd().length)}
-        </Fragment>
+      {words.map(({ word, from }) => (
+        <span key={from} className={styles['word']}>
+          {word}
+        </span>
       ))}
     </p>
   );

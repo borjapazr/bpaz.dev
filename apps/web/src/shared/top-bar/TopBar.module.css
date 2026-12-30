@@ -61,6 +61,7 @@
 
 .bar[data-over='world'] .name {
   margin-inline-end: 6px;
+  overflow-x: clip;
   font-size: var(--t5);
 }
 
@@ -72,8 +73,8 @@
   }
 }
 
-/* The compass needs its corner, and who this is stays one press away */
-@media (width <= 420px) {
+/* The compass needs its corner, or the card its side, and who this is stays one press away */
+@media (width <= 420px), (height <= 320px) {
   .bar[data-over='world'] .name {
     display: none;
   }
@@ -100,6 +101,37 @@
 
   .bar[data-over='world'] button {
     width: 34px;
+  }
+}
+
+/*
+ * A phone is putting the whole map together while the screen changes, and what travels then goes in jumps. Here each side
+ * has its own, and one goes while the other comes: the browser does it on its own, with two pictures. On a computer they
+ * travel, `use-glide.ts`
+ */
+@media (width <= 760px), (height <= 520px) {
+  .bar[data-over='paper'] {
+    view-transition-name: top-of-the-page;
+  }
+
+  .bar[data-over='world'] {
+    view-transition-name: top-of-the-map;
+  }
+}
+
+:global(::view-transition-old(top-of-the-page)),
+:global(::view-transition-old(top-of-the-map)) {
+  animation: goes 0.25s ease-out both;
+}
+
+:global(::view-transition-new(top-of-the-page)),
+:global(::view-transition-new(top-of-the-map)) {
+  animation: goes 0.35s 0.2s ease-in reverse both;
+}
+
+@keyframes goes {
+  to {
+    opacity: 0;
   }
 }
 

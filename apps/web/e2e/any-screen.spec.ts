@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 import { openJen } from './ask-jen.ts';
+import { comesBack } from './known-visitor.ts';
+import { giveItANotch, lyingDown } from './notch.ts';
 import { outOfPlace } from './out-of-place.ts';
 
 /** From the smallest phone to a screen that takes the whole desk, lying down too, and each side of every jump of the design. */
@@ -56,8 +58,9 @@ test('the way into the world is over the bar on every phone, also lying down (DE
     [375, 667],
     [390, 844],
     [568, 320],
-    [667, 375],
-    [844, 390],
+    [667, 330],
+    [725, 331],
+    [844, 340],
     [932, 430],
   ] as const) {
     for (const locale of ['es', 'gl', 'en']) {
@@ -82,19 +85,22 @@ test('what Jen offers is read from its beginning on every phone, also lying down
 }, { project }) => {
   test.skip(project.name !== 'computer', 'Every size is tried here');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height, offered] of [
-    [320, 568, 3],
-    [568, 320, 1],
-    [667, 375, 2],
-    [844, 390, 3],
-    [932, 430, 3],
+  for (const [width, height] of [
+    [320, 568],
+    [393, 740],
+    [568, 320],
+    // With the bars of the browser
+    [667, 330],
+    [852, 331],
+    [932, 430],
   ] as const) {
     /* oxlint-disable no-await-in-loop -- one after another */
     await page.setViewportSize({ width, height });
     await page.goto('/es/about');
     const conversation = await openJen(page);
-    await expect(conversation.getByText('Hola, soy Jen.')).toBeInViewport({ ratio: 1 });
-    for (const question of (await conversation.locator('li button').all()).slice(0, offered))
+    await expect(conversation.getByText('Hola, soy Jen')).toBeInViewport({ ratio: 1 });
+    await expect(conversation.locator('li button')).toHaveCount(4);
+    for (const question of await conversation.locator('li button').all())
       await expect(question, `at ${width} × ${height}`).toBeInViewport({ ratio: 0.9 });
     /* oxlint-enable no-await-in-loop */
   }
@@ -107,7 +113,7 @@ test('a phone that is turned while Jen talks finds her window in its place (AST-
   await page.setViewportSize({ width: 390, height: 745 });
   await page.goto('/es/about');
   const conversation = await openJen(page);
-  const hello = conversation.getByText('Hola, soy Jen.');
+  const hello = conversation.getByText('Hola, soy Jen');
   await expect(hello).toBeInViewport({ ratio: 1 });
   for (const [width, height] of [
     [844, 340],
@@ -121,6 +127,73 @@ test('a phone that is turned while Jen talks finds her window in its place (AST-
   }
   await conversation.getByRole('button', { name: 'Cerrar' }).click();
   await expect(conversation).toBeHidden();
+});
+
+test('the drawings of the bar are together on every phone, standing up and lying down (WEB-20)', async ({
+  page,
+}, { project }) => {
+  test.skip(project.name !== 'computer', 'Every size is tried here');
+  await page.goto('/es/about');
+  for (const [width, height] of [
+    [320, 568],
+    [393, 740],
+    [700, 800],
+    [725, 331],
+    [932, 430],
+  ] as const) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.setViewportSize({ width, height });
+    const bar = await page.locator('[data-jen]').boundingBox();
+    expect(bar?.width, `at ${width} × ${height}`).toBeLessThanOrEqual(440);
+    // And in the middle
+    expect(Math.abs((bar?.x ?? 0) * 2 + (bar?.width ?? 0) - width)).toBeLessThanOrEqual(1);
+    /* oxlint-enable no-await-in-loop */
+  }
+});
+
+test.describe('a phone with a notch, lying down (DEV-06)', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium can pretend it');
+  const canvas = 'main canvas';
+
+  test('nothing to press is under it, and the map is', async ({ page }) => {
+    test.slow();
+    const { size, notch } = lyingDown.safari;
+    const [width, height] = size;
+    await page.setViewportSize({ width, height });
+    await giveItANotch(page, notch);
+    await comesBack(page);
+    // What comes in with the map is already in its place
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/es/world');
+    await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+    expect((await page.locator(canvas).boundingBox())?.x).toBe(0);
+    for (const part of await page.locator('header, [data-jen], aside').all()) {
+      // oxlint-disable-next-line no-await-in-loop -- one after another
+      const box = await part.boundingBox();
+      if (!box) continue;
+      expect(box.x).toBeGreaterThanOrEqual(notch.left - 9);
+      expect(box.x + box.width).toBeLessThanOrEqual(width - notch.right + 9);
+    }
+  });
+
+  test('where a browser puts the page beside it, the map goes to look for the edge', async ({
+    browser,
+  }) => {
+    const { size, notch, agent, screen } = lyingDown.chrome;
+    const [width, height] = size;
+    const viewport = { width, height };
+    const context = await browser.newContext({ viewport, screen, userAgent: agent });
+    const page = await context.newPage();
+    await giveItANotch(page, notch);
+    await comesBack(page);
+    await page.goto('/es/world');
+    await expect(page.locator('html')).toHaveAttribute('data-beside-the-notch');
+    const map = await page.locator(canvas).boundingBox();
+    expect(map).toMatchObject({ x: -notch.left, width: width + notch.left });
+    // What is read is not moved away twice
+    expect((await page.locator('header').first().boundingBox())?.x).toBeLessThan(24);
+    await context.close();
+  });
 });
 
 /** Where a link is, and each thing in it. */

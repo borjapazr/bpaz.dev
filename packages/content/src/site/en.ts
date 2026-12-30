@@ -359,7 +359,8 @@ export const site: SiteText = {
     near: 'Near here',
     loading: (percent) => `Building Galicia: ${percent}%`,
     almost: 'Lighting the lighthouse',
-    failed: 'Your browser cannot show the 3D map. Here are all the places, in writing.',
+    waiting: 'No connection. I go on as soon as it is back',
+    failed: 'The 3D map could not be opened. Here are all the places, in writing.',
     overview: 'Overview',
     close: 'Close',
     hint: 'Drag to move, and with Shift to turn. Zoom with the wheel or two fingers, and press any place.',
@@ -478,7 +479,8 @@ export const site: SiteText = {
   },
   jen: {
     name: 'Jen, the magpie',
-    hello: 'Hi, I am Jen. What can I bring you?',
+    hello: 'Hi, I am Jen',
+    offers: 'What can I bring you?',
     placeholder: 'Ask Jen',
     send: 'Ask',
     thinking: [

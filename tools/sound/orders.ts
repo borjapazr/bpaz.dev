@@ -13,7 +13,10 @@ export interface Order {
   readonly seconds: number;
   /** From 0 to 1: how much it has to keep to the words. */
   readonly close: number;
-  /** How loud it has to be, in LUFS. The loud ones of the map are made louder there, not here. */
+  /**
+   * How loud it has to be, in LUFS: a place and a piece of music, all of it; what is heard once, its blow, for who has a
+   * computer and for who has a phone. See `loudness.ts`.
+   */
   readonly loudness: number;
   /** Several ways of saying the same, for what is heard often. */
   readonly takes?: number;
@@ -23,6 +26,8 @@ export interface Order {
   readonly cut?: string;
   /** What is done to it at the end, in the words of FFmpeg: a part that has to be heard more. */
   readonly touch?: string;
+  /** It is all bass: a phone needs something else to know that it has been there. */
+  readonly isDeep?: boolean;
   /** It is put together with others, instead of being heard alone. */
   readonly mix?: Mix;
 }
@@ -116,7 +121,7 @@ const together = (...parts: readonly string[]) =>
 export const ambiences: Readonly<Record<SoundId, Order>> = {
   sea: place(
     `Atlantic ocean waves breaking on a rocky shore, a slow swell that crashes and withdraws over pebbles, deep and wide, ${outdoors}`,
-    -24,
+    -23.5,
   ),
   wind: place(
     `Strong wind gusts over an open grassy headland, whistling through dry grass and gorse bushes, ${outdoors}`,
@@ -149,7 +154,7 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   // It came with nine seconds of silence, and it said goodbye
   party: piece(
     'An original merengue for a summer night',
-    -22,
+    -19.5,
     [
       {
         text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
@@ -164,7 +169,7 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
         avoid: notAtTheFair,
       },
     ],
-    { cut: round(9.6, 28, 150) },
+    { cut: `${round(9.6, 28, 150)},bass=g=-4:f=110:w=0.7,treble=g=2:f=4500` },
   ),
   // The model plays house very well and has never been behind a wall, so the wall is put here
   // Recorded whole, as it sounds inside. Its door, that lets only the bass out to the street, is `throughTheDoor`: a phone and a laptop
@@ -199,8 +204,9 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
   fire: place(
     'A big bonfire burning outdoors at night, deep roaring flames, dry wood cracking and popping loudly, close recording',
-    -24,
-    { seconds: 22 },
+    -25,
+    // Each crack jumped fifteen decibels over the flames, which is a fright and not a fire
+    { seconds: 22, cut: 'acompressor=threshold=-26dB:ratio=5:attack=1:release=90' },
   ),
   christmas: place(
     'Christmas carol played on a barrel organ in a crowded street at night, sleigh bells, people chatting happily',
@@ -214,7 +220,7 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
   foghorn: place(
     `A deep lighthouse foghorn blowing one long low blast over the sea, its echo, then gentle waves, ${outdoors}`,
-    -24,
+    -23.5,
   ),
   // Nobody has taught a model how an arc sounds. It is something that is fried, and under it a transformer
   welding: place(
@@ -233,11 +239,11 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
   shipyard: place(
     `Heavy hammer blows on big steel plates that ring and echo inside a ship hull, an angle grinder far away, a busy shipyard, ${outdoors}`,
-    -26,
+    -25,
   ),
   traffic: place(
     `A street of a small city by day from a balcony: a few cars that pass, tyres on asphalt, far hum, no horns, no sirens. ${field}`,
-    -27,
+    -25.5,
     { close: 0.5 },
   ),
   people: place(
@@ -304,7 +310,9 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   ),
   antenna: place(
     'Mysterious deep space radio signal, soft glassy tones that slowly appear and fade over a warm low drone, calm and full of wonder',
-    -28,
+    -27,
+    // Its drone took all the room, and on a phone the tones over it were lost
+    { touch: 'bass=g=-6:f=220:w=0.7' },
   ),
   // The dryer is apart: it is turned on and off, and she decides when
   salon: place(
@@ -319,7 +327,7 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   // It talks to itself while somebody types and its motors move
   workshop: place(
     'A cute little robot chirping, whistling and beeping happily while its small servo motors move',
-    -27,
+    -26.5,
     {
       seconds: 24,
       mix: {
@@ -335,45 +343,46 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   stone: once(
     'A huge heavy granite slab falls flat on the ground, one deep earth-shaking thud and a few small stones',
     2.5,
-    -20,
-    { takes: 3 },
+    -15,
+    { isDeep: true, takes: 3 },
   ),
   breath: once(
     'A humpback whale exhales, a huge burst of air and mist like a pressure valve, then falling water drops',
     3,
-    -16,
-    { close: 0.5, takes: 2 },
+    -11,
+    { close: 0.5, isDeep: true, takes: 2 },
   ),
-  splash: once('A dolphin dives into the sea, one quick clean water splash with foam', 1.6, -18, {
+  splash: once('A dolphin dives into the sea, one quick clean water splash with foam', 1.6, -13.5, {
     takes: 3,
   }),
   firework: once(
     'One firework rocket explodes high in the distance, a deep boom, a sparkling crackle and an echo over the valley',
     3,
-    -22,
+    -17,
     { takes: 3 },
   ),
   takeOff: once(
     'A magical whoosh that rises into the air with bright shimmering chimes, bicycle chains ticking faster',
     4,
-    -18,
+    -13,
   ),
-  ball: once('One kick of a leather football on grass, a single dry punchy thump', 0.6, -21, {
+  ball: once('One kick of a leather football on grass, a single dry punchy thump', 0.6, -22, {
     close: 0.7,
+    isDeep: true,
     takes: 3,
   }),
   clash: once(
     'Electric zap and crackling spark burst, then a deep vibrating energy hum fading out, science fiction energy sword impact',
     1.4,
     // They clash every second, and nobody wants to be shouted at every second
-    -20,
+    -19.5,
     { close: 0.5, takes: 3 },
   ),
   // It growls while it breathes in, and opens its mouth at three quarters of a second: `domain/life/dinoseto.ts`
   roar: once(
     `A giant tyrannosaurus roars: a low guttural growl that rattles in its throat for a moment, then it opens its jaws and explodes in one huge raw roar, layered with a tiger snarl, an elephant trumpet and a deep rumble that shakes the ground, and dies away in a long hoarse breath with a natural outdoor echo. ${ofACreature}`,
     5,
-    -12,
+    -11,
     {
       mix: {
         with: ['roarDepth'],
@@ -385,34 +394,35 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   goal: once(
     `A football crowd explodes: one instant of held breath and then a huge joyful roar of thousands of fans when a goal is scored, cheering that slowly settles. ${inTheStands}`,
     6,
-    -16,
+    -10,
     { takes: 2, cut: 'atrim=0.3,asetpts=PTS-STARTPTS,afade=t=in:d=0.08' },
   ),
   miss: once(
     `A football crowd groans together, a long disappointed "ooooh" of thousands of fans as a shot is saved, and then some applause. ${inTheStands}`,
     3.5,
-    -19,
+    -16,
     { takes: 2, cut: 'atrim=0.12,asetpts=PTS-STARTPTS' },
   ),
   whistle: once(
     'A football referee blows a pea whistle outdoors: one short blast and one long blast, dry and clear. No crowd, no music.',
     1.6,
-    -24,
+    -22.5,
     { close: 0.7, cut: 'atrim=0:1.05,asetpts=PTS-STARTPTS,lowpass=f=6500' },
   ),
   step: once(
     'One heavy footstep of a giant, a deep thud on soft ground and creaking wooden beams',
     1.2,
-    -22,
-    { takes: 3 },
+    -18.5,
+    { isDeep: true, takes: 3 },
   ),
   // First the cannon, and then what falls from the sky
   shoot: once(
     'A cork pops out of a bottle with a big round pop, then a handful of popcorn popping in a pan',
     1.8,
-    -17,
+    -14,
     {
       close: 0.5,
+      isDeep: true,
       takes: 2,
       mix: {
         with: ['popcorn'],
@@ -428,54 +438,55 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   kick: once(
     'One fast martial arts kick, a sharp swoosh through the air and the snap of a cotton uniform',
     0.8,
-    -18,
+    -20.5,
     { takes: 2 },
   ),
   outboards: once(
     'Speedboat with powerful outboard engines at full throttle passing close over the waves, loud roaring engines',
     1.5,
-    -17,
+    -16.5,
     { takes: 3 },
   ),
   dryer: once(
     'A hand hair dryer in a small room: it is switched on with a click, blows for three seconds and is switched off, with its motor that winds down. Nothing else.',
     5,
-    -25,
+    -23.5,
     { close: 0.75, takes: 2 },
   ),
   saucer: once(
     'A flying saucer descends and hovers, a wobbling retro science fiction hum that slows down in pitch',
     4,
-    -17,
+    -11.5,
   ),
   beam: once(
     'Retro science fiction teleporter: a smooth synthesizer tone that glides slowly upwards over a pulsing hum, with twinkling sparkles',
     5,
-    -18,
+    -13,
     { close: 0.5, takes: 2 },
   ),
   rumble: once(
     'A deep underground rumble that grows inside a sea cave, rocks breaking loose and falling into water',
     5,
-    -17,
+    -15,
+    { isDeep: true },
   ),
   sails: once(
     'A big canvas sail flapping and snapping hard in strong wind, wooden ship timbers groaning',
     6,
-    -18,
+    -13.5,
     { close: 0.5, mix: { with: ['timber'], filter: together('anull', 'volume=9dB') } },
   ),
   thunder: once(
     'One tremendous thunderclap close by and its long deep rumble rolling away over the hills',
     7,
-    -16,
+    -11.5,
     { takes: 3 },
   ),
   found: once(
     'Somebody finds a hidden treasure in a video game: one short, warm and gentle flourish of harp and celesta that climbs four notes and rings in a wooden hall. Soft, elegant, not shrill, no drums, no voices.',
     2.2,
     // It says that it has been seen, and asks for nothing
-    -24,
+    -22.5,
     { close: 0.7 },
   ),
 };

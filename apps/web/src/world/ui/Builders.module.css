@@ -1,6 +1,7 @@
 .layer {
   position: fixed;
-  inset: 0;
+  /* The same as the map */
+  inset: 0 calc(-1 * var(--beyond-end)) 0 calc(-1 * var(--beyond-start));
   z-index: 4;
   overflow: hidden;
   pointer-events: none;

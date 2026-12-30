@@ -81,7 +81,7 @@ test.describe('the map', () => {
     await page.addInitScript(withoutCard);
     await page.goto('/es/world');
     await expect(map(page)).toHaveAttribute('data-state', 'failed');
-    await expect(page.getByText('Tu navegador no puede mostrar el mapa en 3D')).toBeVisible();
+    await expect(page.getByText('El mapa en 3D no se ha podido abrir')).toBeVisible();
     await page.goto('/es/world/horreo');
     await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
   });
@@ -122,6 +122,30 @@ test.describe('the map', () => {
     await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
     await context.setOffline(false);
   });
+});
+
+test('who loses the network while the map comes finds it when it is back (PRF-18)', async ({
+  page,
+  context,
+}) => {
+  test.slow();
+  await comesBack(page);
+  // The ground is what there is no map without
+  let isLost = false;
+  await page.route(/\/world\/far\/ground\.glb/, async (route) => {
+    if (isLost) await route.continue();
+    else {
+      isLost = true;
+      // Once the page is alive: without its own code there is nobody to insist
+      await page.locator('[data-live="true"]').waitFor({ state: 'attached' });
+      await context.setOffline(true);
+      await route.abort('internetdisconnected');
+    }
+  });
+  await page.goto('/es/world');
+  await expect(page.getByText('Sin conexión')).toBeAttached();
+  await context.setOffline(false);
+  await isComplete(page);
 });
 
 test.describe('on a slow network and a weak computer', () => {

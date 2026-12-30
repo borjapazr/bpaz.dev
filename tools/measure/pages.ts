@@ -7,6 +7,7 @@
  */
 import { chromium } from '@playwright/test';
 
+import { giveItANotch } from '../../apps/web/e2e/notch.ts';
 import { outOfPlace } from '../../apps/web/e2e/out-of-place.ts';
 import { prerenderedPages } from '../../apps/web/src/shared/i18n/prerendered-pages.ts';
 import { faultsOfThePage } from './faults.ts';
@@ -20,6 +21,8 @@ const screens = [
   // Lying down, and with the bars of its browser
   [844, 340],
   [667, 330],
+  // The same with a notch at each side and a line at the foot
+  [852, 331, 59],
   [1080, 810],
   [1280, 720],
   [1920, 1080],
@@ -53,9 +56,10 @@ async function look({ address, theme }: (typeof jobs)[number]): Promise<void> {
   });
   await page.goto(site + address, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  for (const [width, height] of screens) {
+  for (const [width, height, side = 0] of screens) {
     /* oxlint-disable no-await-in-loop -- one after another */
     await page.setViewportSize({ width, height });
+    await giveItANotch(page, { left: side, right: side, bottom: side && 21 });
     await page.waitForTimeout(60);
     const faults = [
       ...(await page.evaluate(outOfPlace)),
@@ -75,7 +79,7 @@ async function work(): Promise<void> {
   }
 }
 const [many, began] = [jobs.length, performance.now()];
-await Promise.all(Array.from({ length: 5 }, work));
+await Promise.all(Array.from({ length: 8 }, work));
 await browser.close();
 
 for (const [fault, where] of [...seen].toSorted(([, one], [, other]) => other.length - one.length))

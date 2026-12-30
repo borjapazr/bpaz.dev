@@ -55,7 +55,7 @@
 }
 
 /* The first thing that somebody finds on the map. On a phone both are in sight, and nothing has to be moved to choose */
-@media (width <= 760px) {
+@media (width <= 760px), (height <= 520px) {
   .choice {
     grid-template-columns: 1fr 1fr;
     gap: 8px;

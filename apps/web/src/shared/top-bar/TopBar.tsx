@@ -18,7 +18,7 @@ export function TopBar() {
   const isHome = useMatch({ from: '/$locale/', shouldThrow: false }) !== undefined;
   const isWorld = useMatch({ from: '/$locale/world/{-$place}', shouldThrow: false }) !== undefined;
   const [bar, tools] = [useRef<HTMLElement>(null), useRef<HTMLDivElement>(null)];
-  useGlide({ tools, paper: bar }, isWorld);
+  useGlide({ bar, tools }, isWorld);
   return (
     <header ref={bar} className={styles['bar']} data-over={isWorld ? 'world' : 'paper'}>
       {/* The front page already says it, and very big */}

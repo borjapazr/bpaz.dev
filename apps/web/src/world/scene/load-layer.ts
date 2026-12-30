@@ -15,6 +15,7 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+import { insist } from '../insist.ts';
 import { filesOf, type Layer, ownLayer } from '../layers.ts';
 import { worldFile } from '../world-file.ts';
 import { bakedLight } from './baked-light.ts';
@@ -123,10 +124,16 @@ function groundPicture(file: string): Promise<Texture> {
   const known = pictures.get(file);
   if (known) return known;
   const coming = (async () => {
-    const picture = await loadPicture(worldFile(file));
-    picture.colorSpace = SRGBColorSpace;
-    picture.anisotropy = sharpness;
-    return picture;
+    try {
+      const picture = await loadPicture(worldFile(file));
+      picture.colorSpace = SRGBColorSpace;
+      picture.anisotropy = sharpness;
+      return picture;
+    } catch (error) {
+      // Who insists asks for it again, and does not get the same no
+      pictures.delete(file);
+      throw error;
+    }
   })();
   pictures.set(file, coming);
   return coming;
@@ -214,10 +221,10 @@ export async function loadOwnLayer(loading: Loading): Promise<Group | null> {
 /** A model with its own materials, for what does not belong to any layer. */
 export const loadModel = (file: string): Promise<Group> => open(`${file}.glb`);
 
-/** Networks fail: each layer gets a second chance, and then the world goes on without it. */
+/** Networks fail, and one insists. If it does not come even so, the world goes on without it. */
 export async function loadOrSkip(layer: Layer, loading: Loading): Promise<Group | null> {
   try {
-    return await loadLayer(layer, loading).catch(() => loadLayer(layer, loading));
+    return await insist(() => loadLayer(layer, loading));
   } catch (error) {
     console.warn(`The world goes on without ${layer.file}`, error);
     return null;

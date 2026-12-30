@@ -309,7 +309,7 @@
   .hero {
     justify-content: flex-start;
     min-height: 100svh;
-    padding-block: 12px calc(var(--bar-room) + 6px);
+    padding-block: 10px calc(var(--bar-room) + 6px);
   }
 
   .hero .trade {
@@ -323,7 +323,7 @@
   }
 
   .hero .lead {
-    max-width: 42ch;
+    max-width: 56ch;
     margin-block-end: 8px;
     font-size: var(--t3);
     line-height: 1.35;
@@ -338,13 +338,21 @@
     font-size: var(--t4);
   }
 
-  .hero .window {
+  /* His writing is in the bar, right under it, and Jen would be standing on this one */
+  .hero :is(.window, .read) {
     display: none;
   }
 
   .section {
     min-height: auto;
     padding: 34px 0 60px;
+  }
+}
+
+/* The smallest ones, with the bars of their browser. One thing has to go, and it is what his page says too */
+@media (height <= 320px) and (orientation: landscape) {
+  .hero .trade small {
+    display: none;
   }
 }
 

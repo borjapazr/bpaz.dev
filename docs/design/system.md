@@ -33,7 +33,7 @@ They are in [`global.css`](../../apps/web/src/shared/styles/global.css), and now
 | `--line`         | Ink, almost gone | The same  | What separates                                    |
 | `--sun`          | `#ffcd2e`        | The same  | The light. With `--on-sun` over it                |
 
-A new colour is not added: it is one of these, or a mix of two with `color-mix`. The ones of a drawing (Jen, the parchment, the map) belong to the drawing.
+A new colour is not added: it is one of these, or a mix of two with `color-mix`. The ones of a drawing (Jen, the parchment, the map) belong to the drawing. The four of her feathers, `--plume-…`, are only for what she says while she says it.
 
 ### Letters
 
@@ -92,15 +92,15 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 
 **The styles are written in the pixels of a laptop, and the build turns them into proportions** ([`in-proportion.ts`](../../apps/web/build/in-proportion.ts)). They are parts of one letter, the one of `html`, which is 16 pixels up to a screen of 1470 and grows with it from there on. So a 4K screen, or a laptop with the page made smaller, shows the same composition, and not a small page lost in the middle.
 
-| Screen                          | What happens                                                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Up to 760                       | A phone: one column, 20 at each side, the bar with five drawings, panels that come from below                    |
-| Up to 1080                      | A tablet: one column in the middle, without the list                                                             |
-| Up to 1470                      | A computer: the page is as wide as the screen, with its margins                                                  |
-| From there on                   | Everything grows together, more slowly than the screen: 78% of it at 1920, 71% at 2560, 66% at 3840              |
-| Wide and not high               | It grows with the height too, or there would be three lines on the screen                                        |
-| A phone lying down, or very low | The name in one line, and the way in always over the bar. The drawing gives way                                  |
-| A phone with a notch            | The map and the drawing go to the edges. What is read or pressed keeps out of it: `--notch-start`, `--notch-end` |
+| Screen                          | What happens                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Up to 760                       | A phone: one column, 20 at each side, the bar with five drawings, panels that come from below                             |
+| Up to 1080                      | A tablet: one column in the middle, without the list                                                                      |
+| Up to 1470                      | A computer: the page is as wide as the screen, with its margins                                                           |
+| From there on                   | Everything grows together, more slowly than the screen: 78% of it at 1920, 71% at 2560, 66% at 3840                       |
+| Wide and not high               | It grows with the height too, or there would be three lines on the screen                                                 |
+| A phone lying down, or very low | The bar and the panels of a phone, lower. The name in one line, and the way in always over the bar. The drawing gives way |
+| A phone with a notch            | The map and the drawing go to the edges. What is read or pressed keeps out of it: `--notch-start`, `--notch-end`          |
 
 ### The plan
 
@@ -120,6 +120,7 @@ It is one component, [`ReadingPage`](../../apps/web/src/shared/ui/ReadingPage.ts
 - **The name of the home page grows with the height**, little by little, and leaves over it as much air as there is under the button. With a jump at 860 pixels, on a laptop of 14 inches it was stuck to the top.
 - **On paper** there is only what is read, in ink and on white, whatever the theme was. Each piece says in its own styles what it does there: the bar, the languages, the drawing and the lists of parts go away.
 - **With very little height**, which is a phone lying down, one with its keyboard out or a page four times bigger, what stands on top of something goes inside of it.
+- **What a phone is** has one definition, for the styles and for the code: `(width <= 760px), (height <= 520px)`, in [`on-phone.ts`](../../apps/web/src/shared/ui/on-phone.ts). Lying down it was a computer in Safari and a stretched phone in Chrome.
 - **Jumps**: 760 and 1080 for the page. Before adding another one, let things wrap, or use `clamp()`.
 - **What has the focus is never under the bar**: `scroll-padding` on the page.
 - **A name is not translated**: `translate="no"` on _Borja Paz_ and on every program, or a browser reads _Borja Peace_.

@@ -1,6 +1,7 @@
 import { boatKinds } from '@bpaz/map-data';
 import { z } from 'zod';
 
+import { insist } from '../../insist.ts';
 import { worldFile } from '../../world-file.ts';
 
 const points = z.array(z.number());
@@ -18,7 +19,7 @@ const routesSchema = z.object({
 export type Routes = z.infer<typeof routesSchema>;
 
 export async function loadRoutes(): Promise<Routes> {
-  const response = await fetch(worldFile('routes.json'));
+  const response = await insist(() => fetch(worldFile('routes.json')));
   if (!response.ok) throw new Error(`No routes: ${response.status}`);
   return routesSchema.parse(await response.json());
 }

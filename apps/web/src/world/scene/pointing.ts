@@ -24,6 +24,8 @@ export interface PlateOnScreen {
   readonly target: Target;
   readonly x: number;
   readonly y: number;
+  /** Where the card begins, or the screen ends. */
+  readonly end: number;
 }
 
 interface Options {
@@ -224,7 +226,7 @@ export function createPointing({
         return;
       }
       const { x, y } = onScreen(shown);
-      onPlate({ target: shown, x, y });
+      onPlate({ target: shown, x, y, end: free().right });
     },
     stop() {
       abort.abort();

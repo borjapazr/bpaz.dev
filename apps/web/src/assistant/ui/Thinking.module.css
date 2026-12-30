@@ -5,53 +5,56 @@
   syntax: '<percentage>';
 }
 
+/*
+ * A magpie is black until the sun gives on her, and then she is violet, blue and green. It is that what goes over the
+ * words: her colours, `--plume-…` in
+ * `ConversationPanel.module.css`, on an ink that has almost dried
+ */
 .thinking {
-  display: flex;
-  gap: 1.05em;
-  align-items: baseline;
-  isolation: isolate;
+  width: fit-content;
   margin: 0;
-  padding-inline-start: 0.75em;
-}
-
-/* Each time that the beam looks this way, what it finds is a moment of darker ink */
-.phrase {
   color: transparent;
+  font-weight: 600;
   background:
     linear-gradient(
       100deg,
-      transparent calc(var(--light) - 26%),
-      var(--ink) var(--light),
-      transparent calc(var(--light) + 22%)
+      transparent calc(var(--light) - 34%),
+      var(--plume-violet) calc(var(--light) - 18%),
+      var(--plume-blue) calc(var(--light) - 6%),
+      var(--plume-teal) calc(var(--light) + 6%),
+      var(--plume-green) calc(var(--light) + 16%),
+      transparent calc(var(--light) + 32%)
     ),
-    linear-gradient(var(--text-soft), var(--text-soft));
+    linear-gradient(var(--resting), var(--resting));
   background-clip: text;
-  animation:
-    goes-by 2.6s cubic-bezier(0.35, 0.2, 0.65, 0.8) infinite,
-    appears 0.35s both;
+  animation: goes-by 2.6s cubic-bezier(0.4, 0.1, 0.6, 0.9) both;
 }
 
-/* It passes, and then it rests: the phrase changes while there is no light */
+/* It comes, the light goes by, and it goes: the next one takes its place while there is nothing to see */
 @keyframes goes-by {
-  0%,
-  4% {
-    --light: -30%;
+  0% {
+    --light: -35%;
+
+    opacity: 0;
   }
 
-  88%,
+  12% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
   100% {
-    --light: 130%;
-  }
-}
+    --light: 135%;
 
-@keyframes appears {
-  from {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .phrase {
+  .thinking {
     color: var(--text-soft);
     background: none;
     animation: none;

@@ -74,7 +74,7 @@ const { pieces, end } = arrange(isTall);
 const folder = 'art/build/film/music';
 await mkdir(folder, { recursive: true });
 const files = process.argv.slice(2).filter((word) => !word.startsWith('--'));
-for (const file of files.length > 0 ? files : ['art/music/fiesta.mp3']) {
+for (const file of files.length > 0 ? files : ['art/build/film/music/fiesta-bass.wav']) {
   const parts = pieces.map(({ from, seconds, way }, index) => {
     const isLast = index === pieces.length - 1;
     const long = seconds + (isLast ? 0 : seam);

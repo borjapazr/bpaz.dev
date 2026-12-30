@@ -60,7 +60,7 @@
   color: var(--text-soft);
 }
 
-@media (width <= 760px) {
+@media (width <= 760px), (height <= 520px) {
   .field {
     height: 52px;
     border-color: var(--line);

@@ -20,6 +20,8 @@ export interface Cover {
   readonly top: number;
   readonly right: number;
   readonly bottom: number;
+  /** All that the card takes of its side, also when it is short and the map is looked at as if it took less. */
+  readonly beside: number;
 }
 
 /** What the compass can ask for. */

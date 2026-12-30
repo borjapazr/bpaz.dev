@@ -2,14 +2,22 @@ import { siteTexts } from '@bpaz/content';
 import { locales, pageSchema } from '@bpaz/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { offered, suggest } from './suggestions.ts';
+import { aboutOf, offered, suggest as suggestAll } from './suggestions.ts';
 
 const { jen } = siteTexts.es;
+const suggest = (...all: Parameters<typeof suggestAll>) =>
+  suggestAll(...all).map(({ question }) => question);
 const day = { isNight: false, isWet: false };
 const nothing = { asked: [], sky: null };
 
 describe('what Jen offers (AST-23)', () => {
-  it('is always three different things, in every page and language', () => {
+  it('has a drawing for each question, in every language', () => {
+    for (const locale of locales)
+      for (const page of pageSchema.options)
+        expect(aboutOf[page]).toHaveLength(siteTexts[locale].jen.suggestions[page].length);
+  });
+
+  it('is always four different things, in every page and language', () => {
     for (const locale of locales) {
       for (const page of pageSchema.options) {
         for (let turn = 0; turn < 12; turn++) {

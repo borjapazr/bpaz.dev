@@ -68,6 +68,22 @@ While somebody reads, the files that the map needs to open come to the cache of 
 
 A sound weighs on the way and thirty times more once it is open. All of them together would be 453 MB. The ones that nobody has heard for twelve seconds are let go, and what is only passed by is not asked for: [`earshot.ts`](../../apps/web/src/world/domain/earshot.ts). Walking over twenty places left 205 MB for ever, and now it is 96 and goes down.
 
+**In a hand, the music of a secret travels when it is pressed**, while the camera flies there. Before, looking at the map from above brought four pieces that nobody had asked for. A sound is only asked for when it is really heard, and not guessed behind the rest.
+
+## With each network
+
+`pnpm measure:networks`, on a phone half as fast as this computer. From the home page, after reading it for four seconds. 30 December 2026.
+
+| Network                                   | The first page | The map is seen           | What travels until then | Sounds, after six places |
+| ----------------------------------------- | -------------- | ------------------------- | ----------------------- | ------------------------ |
+| Fibre and 5G                              | 1.2 s          | 2.9 s                     | 4.4 MB                  | 6.3 MB                   |
+| 4G, good                                  | 1.4 s          | 3.3 s                     | 4.4 MB                  | 6.3 MB                   |
+| 4G, bad                                   | 1.7 s          | 8.4 s                     | 3.9 MB                  | 4.4 MB                   |
+| 3G                                        | 2.1 s          | 15.4 s                    | 3.8 MB                  | None in time             |
+| **A train that loses it for six seconds** | 1.8 s          | **10.2 s. It never came** | 3.8 MB                  | 5.1 MB                   |
+
+No sound travels before the map is whole. Each place has between a third of a megabyte and one and a half, and the browser keeps them for the next time.
+
 ## What Lighthouse says
 
 On the built site, on this computer, 30 December 2026, more than once each. A phone is the slow one that Lighthouse pretends to have.
