@@ -24,6 +24,19 @@ import type { NamePlateHandle } from './NamePlate.tsx';
 import { setProgress } from './progress.ts';
 import { goalOf, nameOf, type Sight } from './sight.ts';
 
+const askForTheCode = () => import('../scene/run-world.ts');
+/**
+ * If it does not come, a new version may have gone out, and then the page comes back with it and here there is nothing
+ * else to do: null. If not it is the network, and one insists.
+ */
+async function bringTheCode() {
+  try {
+    return await askForTheCode();
+  } catch {
+    return (await lookForNewerVersion()) ? null : insist(askForTheCode);
+  }
+}
+
 interface MapCalls {
   /** They have pressed a place. */
   readonly onPlace: (id: PlaceId) => void;
@@ -91,8 +104,8 @@ export function useMap(
       // Three.js and the scene are downloaded only by who enters the world. What is asked after it is what may have
       // changed meanwhile, so it cannot be asked before
       // oxlint-disable-next-line react-doctor/async-defer-await
-      const { runWorld } = await insist(() => import('../scene/run-world.ts'));
-      if (left || !canvas.current) return;
+      const code = await bringTheCode();
+      if (!code || left || !canvas.current) return;
       const goal = isAgain ? undefined : goalOf(wanted.current, afloat);
       const isThere = isBuilt || goal !== undefined;
       if (isThere && !isBuilt) {
@@ -102,7 +115,7 @@ export function useMap(
         setIsBuilding(false);
         setWasBuilt(false);
       }
-      world.current = runWorld({
+      world.current = code.runWorld({
         canvas: canvas.current,
         goal,
         buoys: afloat,

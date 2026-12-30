@@ -85,7 +85,7 @@ pnpm measure                        # what opening it takes, what each place dra
 ## A sound
 
 1. What it is, how long and how loud, in [`orders.ts`](../../tools/sound/orders.ts), and `node tools/sound/record.ts <name>`. The key is in `.env`, and `--plan` says what it costs before it is spent.
-2. **It is listened to by a person**, on a laptop and on a phone. Numbers throw away what is bad: only an ear says what is good. A phone has no bass, so what is only bass is not heard.
+2. **It is listened to by a person**, on a laptop and on a phone. Numbers throw away what is bad: only an ear says what is good. A phone has no bass: what is all bass says `isDeep`, and something is drawn from it for that speaker. How loud each one comes out is measured with the ears that it is going to have, in [`loudness.ts`](../../tools/sound/loudness.ts).
 3. Where it is heard and from how far, in [`soundscape.ts`](../../apps/web/src/world/domain/soundscape.ts).
 4. **A sound takes thirty times what it weighs once it is open.** What nobody has heard for a while is let go: [`earshot.ts`](../../apps/web/src/world/domain/earshot.ts).
 5. If its file does not come, something still sounds: the browser makes it.
@@ -108,7 +108,7 @@ A service, a feed, a price. The weather of the map is [the example](../architect
 
 ## The trailer
 
-[Its own document](../design/trailer.md). Each version stays for ever in the history, so it is made once and at the end.
+[Its own document](../design/trailer.md). Each version stays for ever in the history, so it is made once and at the end. If only its music changes, nothing is filmed again.
 
 ## What everybody who deploys has to know
 

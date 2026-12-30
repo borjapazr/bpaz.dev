@@ -28,6 +28,7 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 | `pnpm release:next`                                   | Which version would be the next one. `pnpm release` makes it: only if Borja asks      |
 | `pnpm sweep:pages`, `pnpm sweep:map`                  | Every page, and everything that opens over the map, on every screen: what looks wrong |
 | `pnpm measure`                                        | What the map costs, place by place, and if a visit leaves something in memory         |
+| `pnpm measure:networks`                               | What is waited with six networks, one of them a train that loses it                   |
 | `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                                |
 
 **Every tool comes from [mise.toml](mise.toml).** If mise is not active in your shell, write `mise exec -- pnpm …`.
@@ -73,7 +74,7 @@ The short version of [the lessons](docs/contributing/lessons.md). Each of these 
 
 - The design system decides. If something does not fit, the answer is almost never another size, colour or jump.
 - Nothing changes its size when it is pointed at, read or loaded. The page never jumps.
-- Look at 320 pixels, at a phone lying down and at the three languages: that is where things are cut.
+- Look at 320 pixels, at a phone lying down with its notch and its bars, and at the three languages: that is where things are cut.
 - A picture says how it is, and twelve in a row say how it moves. With reduced motion it is looked at too.
 - Safari on a phone is another screen: it draws under its own bar, and a finger is not a mouse.
 
@@ -83,7 +84,7 @@ The short version of [the lessons](docs/contributing/lessons.md). Each of these 
 - One thing in one place. Look for it before writing it.
 - No patches: find the cause, reproduce it, and then change one thing. What stays as an exception says why, in one line.
 - A test waits for what is seen, and never for seconds. What only fails in CI is run in its image, and not guessed.
-- What comes from outside may not come: a file, a voice, the weather, the assistant. Everything still works.
+- What comes from outside may not come: a file, a voice, the weather, the assistant. Everything still works, and what the network lost is asked for again.
 
 **Words**
 

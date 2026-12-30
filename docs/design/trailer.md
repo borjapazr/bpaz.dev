@@ -52,14 +52,19 @@ The one that is heard is [`fiesta`](../../art/music/fiesta.mp3), Celtic punk wit
 
 **It is played whole by its band.** The first time a model played twenty-two seconds, a program put the bass that was missing, and another one cut it by bars and repeated it until it took a minute. It was in tune, on the beat and a bit of a machine. [`music.ts`](../../tools/film/music.ts) asks for sixty-six seconds that take after those twenty-two, part by part: an introduction far away in a village street, a verse where the whole band comes in, a quiet stretch with only bass and hand claps, a build, a chorus and a finale with one last blow. [`piece.ts`](../../tools/film/piece.ts) says where each one is.
 
+**The band plays its bass straight, and Borja missed the first one, that never stood still.** [B] [`add-bass.py`](../../tools/film/add-bass.py) plays another under the band: it gallops in the verse, jumps an octave in the chorus and climbs before it. It knows the chords, the beat and the tuning of the piece, all of it measured in the file. The band is real and this one has company, so it is not the music of a video game any more.
+
 **It goes on the film by whole bars, in five stretches.** [`arrange-music.ts`](../../tools/film/arrange-music.ts) puts it so that the chorus falls on the first cut: until then it comes nearer and nearer, as somebody who walks towards the fiesta. It goes under the words while somebody reads what Jen says, comes back with the night, and the finale is for what nobody announces and for the end. It never stops for anything else: a silence that is not for something looks like a mistake. The seams last 14 milliseconds.
 
 **What is out of tune cannot be fixed afterwards, but it can be measured.** The first bagpipe was twenty cents away in the chorus. Asked only to be in tune, another one held a single note for a minute, and that is in tune too. [`measure-music.py`](../../tools/film/measure-music.py) does it. Numbers throw away what is bad. What is good, only an ear can say.
 
 ```sh
+python3 tools/film/add-bass.py art/music/fiesta.mp3 art/build/film/music/fiesta-bass.wav
 node tools/film/arrange-music.ts          # and once more with --tall
-node tools/film/edit.ts --music art/build/film/music/fiesta-arranged.wav
+node tools/film/edit.ts --music art/build/film/music/fiesta-bass-arranged.wav
 ```
+
+When the film is right and only its music changes, [`change-music.ts`](../../tools/film/change-music.ts) puts it on the four that are published, and their picture stays as it is, bit by bit.
 
 To ask for another one, `node tools/film/music.ts --plan` says what it would ask for and what it costs. It needs the same key as [the sounds of the map](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md).
 

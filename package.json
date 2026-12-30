@@ -38,6 +38,7 @@
     "sweep:pages": "node tools/measure/pages.ts",
     "sweep:map": "node tools/measure/map.ts",
     "measure": "node tools/measure/world.ts",
+    "measure:networks": "node tools/measure/networks.ts",
     "banner": "node tools/pictures/make-banner.ts",
     "pictures": "node tools/pictures/take-pictures.ts",
     "skills": "pnpm dlx skills install",

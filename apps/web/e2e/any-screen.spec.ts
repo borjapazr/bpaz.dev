@@ -165,7 +165,7 @@ test.describe('a phone with a notch, lying down (DEV-06)', () => {
     // What comes in with the map is already in its place
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/es/world');
-    await expect(page.locator('aside')).toBeVisible({ timeout: 90_000 });
+    await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
     expect((await page.locator(canvas).boundingBox())?.x).toBe(0);
     for (const part of await page.locator('header, [data-jen], aside').all()) {
       // oxlint-disable-next-line no-await-in-loop -- one after another
