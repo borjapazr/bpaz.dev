@@ -2,6 +2,7 @@ import { drawingOf, type Findable, looksLikeCode } from '@bpaz/content';
 import { type Action, type Answer, type Locale, surfaceWith } from '@bpaz/contracts';
 
 import type { Draft, UnfinishedDraft } from './draft.ts';
+import { inHerVoice } from './voice.ts';
 
 /** What somebody asked, and what she was given to answer it. */
 export interface Given {
@@ -49,9 +50,10 @@ export function groundedAnswer(draft: Draft, given: Given): Answer | null {
   const also = draft.also.slice(0, mostActions);
   const next = draft.next
     .filter((question) => question.length <= longestSuggestion)
-    .slice(0, mostSuggestions);
+    .slice(0, mostSuggestions)
+    .map(inHerVoice);
   return {
-    text: draft.text.slice(0, longestText),
+    text: inHerVoice(draft.text).slice(0, longestText),
     citations: given.sources
       .filter(({ id }) => draft.sourceIds.includes(id))
       .map(({ id, title, href }) => ({ id, title, href })),

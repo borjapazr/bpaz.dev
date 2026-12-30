@@ -46,6 +46,8 @@ A [Mastra](https://mastra.ai) agent, in [`apps/assistant/src/mastra`](../../apps
 
 Rules 1 and 2 are not left to the model. `answer-question/domain/grounding.ts` throws away any answer without a source that was really given to it.
 
+Neither is her voice. She is told that here there are no exclamation marks and no emoji, and now and then a model says hello with both: `answer-question/domain/voice.ts` takes them away, letter by letter while she is still writing.
+
 ## What is none of her business
 
 A model behind a public field is a free model for everybody, unless something stops it. The instructions ask her to talk only about the site and what is around it, and she listens, but that is a favour and not a guarantee. So there are three doors, and none of them is an instruction:

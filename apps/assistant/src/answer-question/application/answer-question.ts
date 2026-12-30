@@ -7,6 +7,7 @@ import {
   leavesTheSite,
   standsOnSomething,
 } from '../domain/grounding.ts';
+import { inHerVoice } from '../domain/voice.ts';
 import type { Allowance, Library, Material, Place, Writer } from './ports.ts';
 
 interface Dependencies {
@@ -77,7 +78,7 @@ export function createAnswerQuestion({
       if (step.type === 'looking-for') yield step;
       else if (step.type === 'found') sources.push(...step.sources);
       else if (step.type === 'writing') {
-        const text = step.draft.text ?? '';
+        const text = inHerVoice(step.draft.text ?? '');
         if (text.length <= said.length || leavesTheSite(step.draft)) continue;
         // Nothing is said until it is known what it stands on
         if (!standsOnSomething(step.draft, given)) continue;
