@@ -175,7 +175,7 @@ export function runWorld({
   const oneDot = new Uint8Array(4);
   /** The visitor knows it. */
   let complete = false;
-  let covered: Cover = { top: 0, right: 0, bottom: 0 };
+  let covered: Cover = { top: 0, right: 0, bottom: 0, beside: 0 };
   /** Where that is looked at from, on this screen and with this card. */
   const sightOf = (what: Goal | undefined): CameraView =>
     viewFor(what, { isTall: isTall(), aspect: (size.width - covered.right) / size.height });
@@ -298,7 +298,7 @@ export function runWorld({
       !document.hidden &&
       !operator?.isFilming,
     free: () => ({
-      right: size.width - covered.right,
+      right: size.width - covered.beside,
       bottom: size.height - covered.bottom,
       controls: isTall()
         ? { left: size.width - 160, right: size.width, bottom: 150 }

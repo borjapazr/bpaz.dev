@@ -41,9 +41,9 @@ export function NamePlate({ ref, articles }: NamePlateProps) {
         if (!next) return;
         const name = nameOf(next.target);
         if (current.textContent !== name) current.textContent = name;
-        // At the edge of the screen the plate stays inside, and its leg still says where
+        // At the edge of the screen, or next to the card, the plate stays whole, and its leg still says where
         const half = current.offsetWidth / 2 + margin;
-        const x = Math.min(innerWidth - half, Math.max(half, next.x));
+        const x = Math.min(next.end - half, Math.max(half, next.x));
         current.style.translate = `${x.toFixed(1)}px ${next.y.toFixed(1)}px`;
         current.style.setProperty('--leg', `${(next.x - x).toFixed(1)}px`);
       },
