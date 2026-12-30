@@ -76,11 +76,11 @@ A sound weighs on the way and thirty times more once it is open. All of them tog
 
 | Network                                   | The first page | The map is seen           | What travels until then | Sounds, after six places |
 | ----------------------------------------- | -------------- | ------------------------- | ----------------------- | ------------------------ |
-| Fibre and 5G                              | 1.2 s          | 2.9 s                     | 4.4 MB                  | 6.3 MB                   |
-| 4G, good                                  | 1.4 s          | 3.3 to 4.1 s              | 4.4 MB                  | 6.3 MB                   |
-| 4G, bad                                   | 1.7 s          | 8.4 s                     | 3.9 MB                  | 4.4 MB                   |
-| 3G                                        | 2.1 s          | 15.4 s                    | 3.8 MB                  | None in time             |
-| **A train that loses it for six seconds** | 1.8 s          | **10.2 s. It never came** | 3.8 MB                  | 5.1 MB                   |
+| Fibre and 5G                              | 1.2 s          | 1.5 to 1.7 s              | 4.0 to 5.3 MB           | 4.9 MB                   |
+| 4G, good                                  | 1.3 s          | 3 s                       | 4.4 MB                  | 4.9 MB                   |
+| 4G, bad                                   | 1.6 s          | 7.9 s                     | 3.8 MB                  | 3.9 MB                   |
+| 3G                                        | 2.1 s          | 14.4 s                    | 3.8 MB                  | 0.3 MB                   |
+| **A train that loses it for six seconds** | 1.7 s          | **10.1 s. It never came** | 3.8 MB                  | 4.2 MB                   |
 
 No sound travels before the map is whole. Each place has between a third of a megabyte and one and a half, and the browser keeps them for the next time.
 
@@ -88,13 +88,13 @@ No sound travels before the map is whole. Each place has between a third of a me
 
 On the built site, on this computer, 30 December 2026, more than once each. A phone is the slow one that Lighthouse pretends to have.
 
-| Page                                         | On a phone              | On a computer |
-| -------------------------------------------- | ----------------------- | ------------- |
-| Home, in the three languages                 | 100                     | 100           |
-| Writing, about, connect, privacy, an article | 100                     | 100           |
-| How it is made                               | 99                      | 100           |
-| **A place of the map**                       | **98 to 99. It was 42** | 100           |
-| **The map**                                  | **99. It was 79**       | 100           |
+| Page                                            | On a phone        | On a computer |
+| ----------------------------------------------- | ----------------- | ------------- |
+| Home, in the three languages                    | 100               | 100           |
+| Writing, about, connect, privacy, both articles | 100               | 100           |
+| How it is made                                  | 99                | 100           |
+| **A place of the map**                          | **98. It was 42** | 100           |
+| **The map**                                     | **99. It was 79** | 100           |
 
 Everything else, accessibility, good practices, search and agents, is 100 on all of them. The first text is there at 1.2 seconds on that phone, nothing moves afterwards, and the page is stopped for a tenth of a second at most.
 
@@ -102,7 +102,7 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 
 **The text of a place is there from the first moment.** The card came in with a fade, and a browser does not count as painted what begins transparent: on a slow phone the first paragraph was taken as read at 25.8 seconds, and it is at 1.2. It was the page that people share. Now it only fades when it goes from one place to another.
 
-**React draws nothing while somebody moves.** Turning the map, pointing or reading are none of its business, and while the map is built only the number is drawn again: [0026](decisions/0026-react-doctor-inside-the-linter.md).
+**React draws nothing while somebody moves.** Pointing, reading or getting nearer are none of its business, and while the map is built only the number is drawn again: [0026](decisions/0026-react-doctor-inside-the-linter.md). `pnpm measure:renders` fails when it does.
 
 **Nothing stops the page for more than a few milliseconds while the map arrives.** On a slow phone it was stopped for 0.8 seconds in all, and now it is 0.1: the map went from 79 to 99, and a place from 81 to 98. There were four causes, and none was the one that one would have said:
 
@@ -120,7 +120,7 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 5. **Everything that does not move is merged** by layer and material. Trees and grass are instances, and each one is drawn with [the faces that it deserves](#each-thing-with-the-faces-that-it-deserves).
 6. **The page does not stop while a layer arrives.** Each one goes to the graphics card in its own turn, with its shaders already made. So do the buoys, the crops, the festival and the traffic that come after the last one.
 7. **Sharpness gives way, never the map, and only while it helps.** In motion it gives dots away if that makes it faster, and gives them back if it does not. Still, it is always as sharp as it can be: [`sharpness.ts`](../../apps/web/src/world/domain/sharpness.ts).
-8. **A machine with no graphics card draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card there went from 4.3 seconds to 0.1. **One that only had a bad moment goes on moving**, and forgets it after 24 frames on time. A phone that stumbled once, while everybody arrived, was taken for one of the others: nothing that lives on the map moved again. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts).
+8. **A machine with no graphics card draws only what changes.** Twice a second while layers arrive, and then only when something moves, with no flights. After each drawing the page has as much time for itself as the drawing took, so it always answers: folding the card there went from 4.3 seconds to 0.1. **One that only had a bad moment goes on moving**, and forgets it after 24 frames on time. A phone that stumbled once, while everybody arrived, was taken for one of the others: nothing that lives on the map moved again. The rules are in [`world/domain/pace.ts`](../../apps/web/src/world/domain/pace.ts). And a key counts though it goes down and up between two of those drawings: [`held-keys.ts`](../../apps/web/src/world/domain/held-keys.ts).
 9. **Complete means drawn.** The first picture with every piece and its shadows takes one frame with a graphics card and six seconds without it. The map says that it is complete after that picture, never before.
 
 10. **A phone rests.** With nobody moving the map it draws thirty times a second and not sixty, twenty after a while, and the first touch wakes it up. The sea, the cars and the birds look the same, and the processor goes from 13 to 7 % on an M5. Neither does it follow the screens that ask for a hundred and twenty.

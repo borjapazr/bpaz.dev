@@ -56,6 +56,7 @@ Press one button and you are inside. **The land is who I am**: the village I com
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ⚡  | **The website never waits for the world.** Reading does not draw a single triangle, and a test makes sure. When you already have everything and nothing moves, what the map needs comes ahead, so that it opens at once. Not if you save data, nor on a slow network.                                                                                                                                                                                  |
 | 🧩  | **The world arrives by layers.** With 1 MB you can already move around the map, and the towns keep landing while you look. A phone gathers them behind the drawing, never for more than ten seconds, and rests when nobody moves.                                                                                                                                                                                                                      |
+| 📱  | **It fits in a phone.** A phone closes what takes too much of it, so the map is weighed in the engine of Safari, on a phone and on a tablet, and it fails over its limit. The sixth visit weighs as the first. And if the phone takes the graphics card away all the same, the map comes back by itself, where you were. [What it took to get there](docs/architecture/performance.md#what-it-takes-of-a-phone).                                       |
 | 🖥️  | **The same on any screen.** A small phone, one lying down with its notch, a laptop or a 4K: the page keeps its proportions and stays together. The picture under the light has the detail that each screen can show, and a phone never pays for it. There is a [design system](docs/design/system.md), and a test that watches it.                                                                                                                     |
 | 🌍  | **It is a real map.** Coast, rivers, relief and roads come from open data. Distances cheat a little; bearings do not. And the hour, the season and the weather are the ones that there are in Galicia right now.                                                                                                                                                                                                                                       |
 | 🗿  | **The models are code.** Cliffs, trees, a dog and a grelos seller are Python scripts that Blender runs, and it bakes the light of the whole map in a minute. Git shows what is different.                                                                                                                                                                                                                                                              |
@@ -195,14 +196,14 @@ Step by step, and why: [Deployment](docs/contributing/deployment.md).
 
 ## 📚 Documentation
 
-|                                                                                                                               |                                                                                 |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 🎯 [Vision](docs/product/vision.md) and [requirements](docs/product/requirements/README.md)                                   | What it is, who it is for and what it must do                                   |
-| 🎨 [Design system](docs/design/system.md) and [the rest of the design](docs/README.md#-design--how-it-looks-moves-and-speaks) | Letters, spaces, lines and screens. Experience, map, voice, Blender and trailer |
-| 🏛️ [Architecture](docs/architecture/README.md) and [decisions](docs/architecture/decisions/README.md)                         | How it is built and why                                                         |
-| 🛠️ [Contributing](docs/contributing/getting-started.md)                                                                       | Start, deploy and the [lessons](docs/contributing/lessons.md) learnt            |
-| 📖 [How it was made](docs/story/how-it-was-made.md)                                                                           | From a lighthouse to a country in nineteen sketches                             |
-| 🤖 [AGENTS.md](AGENTS.md)                                                                                                     | The way in for coding agents: rules, skills and tools                           |
+|                                                                                                                               |                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 🎯 [Vision](docs/product/vision.md) and [requirements](docs/product/requirements/README.md)                                   | What it is, who it is for and what it must do                                                                     |
+| 🎨 [Design system](docs/design/system.md) and [the rest of the design](docs/README.md#-design--how-it-looks-moves-and-speaks) | Letters, spaces, lines and screens. Experience, map, voice, Blender and trailer                                   |
+| 🏛️ [Architecture](docs/architecture/README.md) and [decisions](docs/architecture/decisions/README.md)                         | How it is built and why                                                                                           |
+| 🛠️ [Contributing](docs/contributing/getting-started.md)                                                                       | Start, [work on the map](docs/contributing/map.md), deploy and the [lessons](docs/contributing/lessons.md) learnt |
+| 📖 [How it was made](docs/story/how-it-was-made.md)                                                                           | From a lighthouse to a country in nineteen sketches                                                               |
+| 🤖 [AGENTS.md](AGENTS.md)                                                                                                     | The way in for coding agents: rules, skills and tools                                                             |
 
 ## 🧭 Where it is going
 
@@ -224,6 +225,7 @@ Step by step, and why: [Deployment](docs/contributing/deployment.md).
 - [x] Versions that write themselves, and one image with everything inside
 - [x] A page that tells how to come in with an assistant, a reader or a program, with limits for everybody
 - [x] A design system, and the same page on any screen
+- [x] A map that fits in a phone, and comes back by itself if one day it does not
 - [ ] First version on the air
 
 The detail is in the [roadmap](docs/contributing/roadmap.md).
