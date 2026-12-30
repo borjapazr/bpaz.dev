@@ -324,6 +324,7 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
   await page.getByRole('link', { name: 'Vista general' }).click();
+  await openTheCard(page);
   await page.getByText('Cuaderno de secretos').click();
   await expect(page.getByRole('button', { name: 'Las letras' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Secreto 2, sin encontrar' })).toBeVisible();
@@ -358,7 +359,7 @@ test('each place leaves its stamp on the credential, and stays there', async ({ 
   await expect(page).toHaveURL(/\/es\/world\/santiago$/);
   await page.goto('/gl/world');
   // With no graphics card the page does not answer while the map gets ready
-  await expect(page.locator('summary', { hasText: /A credencial\s*1 de/ })).toBeVisible({
+  await expect(page.locator('summary', { hasText: 'A credencial' })).toContainText('1 de', {
     timeout: 60_000,
   });
 });
@@ -542,6 +543,7 @@ test('the guided visit is offered once, goes round the map and has an end (NAV-1
   await test.step('after it, the map is as always, with a button to start again', async () => {
     await page.getByRole('link', { name: 'Explorar el mapa' }).click();
     await expect(page).toHaveURL(/\/es\/world$/);
+    await openTheCard(page);
     await expect(page.getByRole('link', { name: 'Visita guiada, en 17 paradas' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Empezar la visita' })).toHaveCount(0);
   });
@@ -552,6 +554,8 @@ test('a parchment tells what the map hides, and takes there (LIF-07)', async ({ 
   await comesBack(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/es/world');
+  // The card folds when the page wakes up, and not before: without its code there is only a text
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 60_000 });
   await openTheCard(page);
   await page.getByRole('link', { name: 'Lo que esconde el mapa' }).click();
   const parchment = page.getByRole('dialog', { name: 'Lo que esconde el mapa' });
@@ -626,6 +630,16 @@ test('on a phone the map goes with the finger, and comes closer with two (NAV-14
   const heightOnDial = async () =>
     Number(/ (-?[\d.]+)\)/.exec((await sight.getAttribute('transform')) ?? '')?.[1]);
 
+  // The map begins in the village, where a finger moves a few metres. From above it is half of the country
+  await page.getByRole('button', { name: 'Vista general' }).click();
+  await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
+  let last = Number.NaN;
+  const isStill = async () => {
+    const [now, was] = [await heightOnDial(), last];
+    last = now;
+    return now === was;
+  };
+  await expect.poll(isStill, { intervals: [400] }).toBe(true);
   const before = await heightOnDial();
   await touch('touchStart', [[200, 260]]);
   await touch('touchMove', [[200, 220]]);

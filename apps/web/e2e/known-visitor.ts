@@ -8,8 +8,8 @@ export async function comesBack(page: Page): Promise<void> {
   });
 }
 
-/** On a phone, who has been here before finds the map with its card folded: it takes half of the screen. */
+/** On a phone, whoever comes for the map finds its card folded: it takes half of the screen. In any language. */
 export async function openTheCard(page: Page): Promise<void> {
-  const unfold = page.getByRole('button', { name: 'Abrir la ficha' });
+  const unfold = page.getByRole('button', { name: /^(?:Abrir l?a ficha|Open the card)$/ });
   if (await unfold.isVisible()) await unfold.click();
 }
