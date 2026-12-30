@@ -86,6 +86,7 @@
 }
 
 .talk {
+  container: talk / size;
   flex: 1;
   min-height: 0;
   padding: 12px var(--edge) 20px;
@@ -113,7 +114,7 @@
 }
 
 .lead {
-  margin: 0 0 16px;
+  margin: 4px 0 16px;
   font-weight: 500;
   line-height: 1.45;
   text-wrap: pretty;
@@ -173,11 +174,16 @@
   line-height: 1.3;
 }
 
-/* Two quiet doors, on a paper of their own: they are about her, and not something to ask her */
+/*
+ * Two quiet doors, on a paper of their own: they are about her, and not something to ask her. Their edges are the ones of
+ * the list, and the light comes only to who points at them
+ */
 .doors {
   display: grid;
   flex: none;
   grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 12px var(--edge) 13px;
   background: var(--paper);
   border-block-start: 2px solid var(--line);
   border-radius: 0 0 var(--r4) var(--r4);
@@ -185,42 +191,31 @@
 
 .doors a {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0 10px;
+  grid-template-columns: 30px 1fr;
+  gap: 0 14px;
   align-items: center;
-  padding: 13px 12px 14px var(--edge);
-  color: var(--text);
-  line-height: 1.25;
+  line-height: 1.3;
   text-decoration: none;
-}
-
-.doors a + a {
-  padding-inline-start: 12px;
 }
 
 .doors svg {
   grid-row: span 2;
-  width: 38px;
-  height: 38px;
-  padding: 7px;
-  color: var(--on-sun);
-  background: var(--sun);
-  border-radius: 50%;
-  transition: rotate 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+  justify-self: center;
+  width: 26px;
+  height: 26px;
+  transition: fill 0.25s;
 }
 
-.doors a:hover svg {
-  rotate: -9deg;
+.doors a:is(:hover, :focus-visible) svg {
+  fill: color-mix(in srgb, var(--sun) 62%, transparent);
 }
 
 .doors strong {
-  align-self: end;
-  color: var(--ink);
+  width: fit-content;
   font-size: var(--t2);
 }
 
 .doors small {
-  align-self: start;
   color: var(--text-soft);
   font-size: var(--t1);
 }
@@ -468,25 +463,26 @@
 
   /* Their drawing and four words. What they lead to says the rest */
   .doors {
+    gap: 10px;
+    padding-block: 11px;
     margin-block-end: 12px;
     border-block-end: 2px solid var(--line);
     border-radius: 0;
   }
 
   .doors a {
-    grid-template-columns: auto 1fr;
-    padding: 8px 8px 8px var(--edge);
+    gap: 0 10px;
+    grid-template-columns: 24px 1fr;
   }
 
   .doors svg {
     grid-row: auto;
-    width: 32px;
-    height: 32px;
-    padding: 6px;
+    width: 24px;
+    height: 24px;
   }
 
   .doors strong {
-    align-self: center;
+    font-size: var(--t1);
   }
 
   .doors small {
@@ -504,8 +500,8 @@
   }
 }
 
-/* With little height what she offers is seen whole, and what goes with it gives way */
-@media (height <= 640px) {
+/* What she offers is seen whole, and what goes with it gives way: by the room that there is, whatever the screen is */
+@container talk (height < 425px) {
   .lead {
     margin-block-end: 10px;
     font-size: var(--t3);
@@ -518,6 +514,27 @@
 
   .suggestions button {
     padding-block: 3px;
+  }
+
+  /* Each drawing is next to one line now */
+  .suggestions svg {
+    grid-row: auto;
+  }
+}
+
+@container talk (height < 265px) {
+  .lead {
+    display: none;
+  }
+}
+
+@media (height <= 680px) {
+  .header {
+    padding-block-start: 8px;
+  }
+
+  .doors {
+    padding-block: 7px;
   }
 }
 
@@ -540,10 +557,6 @@
     padding-block: 10px 14px;
   }
 
-  .lead {
-    display: none;
-  }
-
   .suggestions {
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
@@ -551,7 +564,7 @@
 }
 
 /* With the bars of the browser over it, what she offers goes before what is told about her */
-@media (height <= 320px) and (orientation: landscape) {
+@media (height <= 320px), (height <= 480px) and (orientation: portrait) {
   .doors {
     display: none;
   }

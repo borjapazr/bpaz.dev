@@ -480,7 +480,7 @@ export const site: SiteText = {
   jen: {
     name: 'Jen, the magpie',
     hello: 'Hi, I am Jen',
-    lead: 'I have read this whole site. What can I bring you: something about Borja, the map or Galicia?',
+    lead: 'I have read this whole site. What shall I bring you: Borja, the map or Galicia?',
     placeholder: 'Ask Jen',
     send: 'Ask',
     thinking: [
