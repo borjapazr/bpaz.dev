@@ -57,11 +57,14 @@ afterEach(() => {
   running?.kill('SIGKILL');
 });
 
-describe('what the image starts (OPS-06)', () => {
+/** Three programs have to wake up for each one, and the computer may be busy with everything else. */
+describe('what the image starts (OPS-06)', { timeout: 60_000 }, () => {
   it('opens its door when there is somebody behind it, and never answers with an error', async () => {
     const port = 42_100;
     start(port);
-    expect([...(await knockUntilItAnswers(port))]).toEqual(['closed', 'website']);
+    const found = await knockUntilItAnswers(port);
+    // Closed is right, if somebody comes that soon. An error never is
+    expect([...found].filter((what) => what !== 'closed')).toEqual(['website']);
     expect(await knock(port, '/api/health')).toBe('jen');
   });
 

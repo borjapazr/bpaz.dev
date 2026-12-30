@@ -56,7 +56,7 @@ export function WholeMapText({
   if (isInvited)
     return (
       <>
-        <p>{text.lead}</p>
+        <p className={styles['lead']}>{text.lead}</p>
         <Invitation
           onAnswer={() => {
             visitMemory.add('offered');

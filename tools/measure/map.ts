@@ -29,6 +29,12 @@ const say = (fault: string, where: string) => {
   seen.set(fault, [...(seen.get(fault) ?? []), where]);
 };
 
+/** Whoever has it has never been on the map: they are offered a visit. */
+const isNew = 'new';
+const isComplete = async (page: Page) => {
+  await page.locator('[data-state="complete"]').waitFor({ state: 'attached', timeout: 60_000 });
+};
+
 /** What can be open, and how one gets there. Each one begins from where the last one was. */
 function statesOf(page: Page, locale: Locale): readonly (readonly [string, () => Promise<void>])[] {
   const { world, jen } = siteTexts[locale];
@@ -79,6 +85,17 @@ function statesOf(page: Page, locale: Locale): readonly (readonly [string, () =>
         await press(new RegExp(jen.name));
       },
     ],
+    [
+      'the first time',
+      async () => {
+        await page.evaluate((key) => {
+          sessionStorage.setItem(key, 'yes');
+          localStorage.removeItem('visit');
+        }, isNew);
+        await page.goto(`${site}/${locale}/world`);
+        await isComplete(page);
+      },
+    ],
   ];
 }
 
@@ -102,10 +119,10 @@ async function look({ screen, locale, theme }: (typeof jobs)[number]): Promise<v
     colorScheme: theme,
     reducedMotion: 'reduce',
   });
-  await context.addInitScript(() => {
+  await context.addInitScript((key) => {
     localStorage.setItem('entrance', 'seen');
-    localStorage.setItem('visit', '["offered"]');
-  });
+    if (!sessionStorage.getItem(key)) localStorage.setItem('visit', '["offered"]');
+  }, isNew);
   const page = await context.newPage();
   let state = 'opening';
   const where = () => `${locale} ${theme} ${width}×${height}: ${state}`;
@@ -117,7 +134,7 @@ async function look({ screen, locale, theme }: (typeof jobs)[number]): Promise<v
     say(`it fails: ${error.message}`, where());
   });
   await page.goto(`${site}/${locale}/world`);
-  await page.waitForSelector('[data-state="complete"]', { state: 'attached', timeout: 60_000 });
+  await isComplete(page);
   await page.waitForTimeout(800);
   for (const [name, get] of statesOf(page, locale)) {
     state = name;
