@@ -50,6 +50,7 @@ import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
 import { loadForecast } from '../forecast/load-forecast.ts';
 import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
+import { createBacklog } from './backlog.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
 import { createCompany } from './company.ts';
@@ -782,6 +783,8 @@ export function runWorld({
     isWarm = true;
   })();
 
+  const card = renderer.getContext();
+  const backlog = card instanceof WebGL2RenderingContext ? createBacklog(card) : null;
   const lookedAt = new Vector3();
   let isSimple = false;
   let stopped = false;
@@ -863,7 +866,8 @@ export function runWorld({
     if (works?.moved) changed = true;
     if (works?.shadow) shadowsAreOld = true;
     const quiet = complete && now - lastMove > restsAfter;
-    if (!pace.shouldDraw(passed, { loading: !isAllHere, changed, quiet })) return;
+    const isBehind = backlog?.isBehind(now) ?? false;
+    if (!pace.shouldDraw(passed, { loading: !isAllHere, changed, quiet, isBehind })) return;
     changed = false;
     const step = Math.min(0.1, unseen);
     unseen = 0;
@@ -929,6 +933,7 @@ export function runWorld({
       shadowsAreOld = false;
     }
     draw();
+    backlog?.asked(now);
     pace.worked((performance.now() - turnBegan) / 1000);
     isAllDrawn = isAllHere;
   });

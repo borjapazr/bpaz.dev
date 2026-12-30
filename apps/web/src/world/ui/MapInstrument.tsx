@@ -154,7 +154,7 @@ export function MapInstrument({
       >
         <svg viewBox="-60 -60 120 120" aria-hidden="true">
           <circle className={styles['rim']} r="51.500" />
-          <g ref={land}>
+          <g ref={land} data-part="land">
             {marks.map((index) => (
               <path
                 key={index}

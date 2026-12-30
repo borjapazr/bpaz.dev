@@ -195,7 +195,7 @@ export function tripOn(road: Route): Trip {
  * How big they are. A car of the map is as long as a table, and so are its roads: with the size that they have in the
  * square they were giants on them. It changes where the film cuts, and nobody sees it.
  */
-const onTheRoad = 0.38;
+export const onTheRoad = 0.38;
 
 export interface MotoPose extends OnRoute {
   readonly lean: number;

@@ -1,72 +1,45 @@
 /**
- * Makes the music of the film out of a short piece. A model plays twenty seconds very well and a minute not so
- * well, and it comes in when it wants. So it is asked for a verse, a rise and a chorus, and they are put
- * here, by whole bars, where the picture needs them: far away until the country is there, a blow on the first
- * cut, a stop when somebody asks, and the chorus for what nobody announces.
+ * Puts the piece of music on the film, by whole bars. It is heard far away while the page is drawn and the country is
+ * built, and its chorus falls on the first cut. It goes under the words when somebody asks, and the finale is for what
+ * nobody announces and for the end.
  *
- * Usage: node tools/film/arrange-music.ts [--tall] <file>…     It leaves `<name>-arranged.wav` next to each one.
+ * Usage: node tools/film/arrange-music.ts [--tall] [<file>]…     It leaves `<name>-arranged.wav` in `art/build/film/music`.
  */
 import { execFile } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
 import { promisify } from 'node:util';
 
+import { partOf } from './piece.ts';
 import { shots } from './shots.ts';
 import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
-/** Where each part of the piece is, in seconds, as `music.ts` asks for them. The first beat comes a bit late. */
-const late = 0.02;
-const verse = { from: 0, to: 14 } as const;
-const rise = { from: 14, to: 16 } as const;
-const chorus = { from: 16, to: 21.9 } as const;
-const bar = 2;
-/** The whole chorus with its last blow, and what rings after it. */
-const ending = 6;
-/** Two bars of the chorus that can be said again. */
-const again = 4;
+/** The first beat comes a bit late in the file, in seconds. */
+const late = 0.012;
 /** Enough for nobody to hear a click, and too short to be heard itself. */
-const seam = 0.012;
+const seam = 0.014;
+/** What its last chord takes to go. */
+const rings = 1.2;
 
-type Way = 'as it is' | 'through a wall' | 'under the words';
+type Way = 'from far away' | 'under the words';
 interface Piece {
   readonly from: number;
   readonly seconds: number;
   readonly way?: Way;
 }
 
-const filters: Readonly<Record<Way, (seconds: number) => readonly string[]>> = {
-  'as it is': () => [],
-  'through a wall': (seconds) => [
-    'lowpass=f=420',
-    'volume=-2dB',
-    'afade=t=in:d=0.4',
-    `afade=t=out:st=${(seconds - 0.25).toFixed(2)}:d=0.2`,
-  ],
-  'under the words': () => ['lowpass=f=600', 'volume=-10dB'],
-};
-
-/** So many seconds of verse. Each stretch begins on the first beat of a bar: what is on a cut is a blow. */
-function versesFor(seconds: number): readonly Piece[] {
-  const most = verse.to - verse.from;
-  if (seconds <= 0) return [];
-  if (seconds > most) return [{ from: verse.from, seconds: most }, ...versesFor(seconds - most)];
-  return [{ from: verse.to - Math.ceil(seconds / bar) * bar, seconds }];
-}
-
-/** So many seconds of chorus, that says its first two bars again as often as it takes. */
-function chorusesFor(seconds: number): readonly Piece[] {
-  const most = chorus.to - chorus.from;
-  if (seconds <= most) return [{ from: chorus.from, seconds }];
-  return [{ from: chorus.from, seconds: again }, ...chorusesFor(seconds - again)];
-}
-
-/** Verse, rise and chorus, one after another. */
-const withRise = (seconds: number, sung: number): readonly Piece[] => {
-  const climbs = rise.to - rise.from;
-  return [
-    ...versesFor(seconds - sung - climbs),
-    { from: rise.from, seconds: climbs },
-    ...chorusesFor(sung),
-  ];
+/** Each one takes `[a]` and leaves `[b]`, that are the names of what comes in and what goes out. */
+const ways: Readonly<Record<Way, (a: string, b: string) => string>> = {
+  // Through a wall, and in five seconds there is no wall any more
+  'from far away': (a, b) =>
+    [
+      `${a}volume='0.42+0.58*pow(min(1,t/9),1.5)':eval=frame,asplit=2[near][wall]`,
+      `[wall]lowpass=f=1500:p=2,treble=g=7:f=700,volume='clip(1-(t-2)/5,0,1)':eval=frame[behind]`,
+      `[near]volume='clip((t-2)/5,0,1)':eval=frame[here]`,
+      `[behind][here]amix=inputs=2:normalize=0${b}`,
+    ].join(';'),
+  'under the words': (a, b) => `${a}volume=-4dB${b}`,
 };
 
 function arrange(isTall: boolean): { pieces: readonly Piece[]; end: number } {
@@ -77,44 +50,48 @@ function arrange(isTall: boolean): { pieces: readonly Piece[]; end: number } {
     return found;
   };
   const [blow, village, asks, dark] = [at('skim'), at('village'), at('jen'), at('nightfall')];
-  const [hidden, farewell] = [at('granary'), at('farewell')];
-  const pieces: readonly Piece[] = [
-    { from: verse.from, seconds: blow, way: 'through a wall' },
-    ...withRise(village - blow, 4),
-    ...versesFor(asks - village),
-    // The only moment when it goes down: somebody is reading
-    { from: verse.from, seconds: dark - asks, way: 'under the words' },
-    ...withRise(hidden - dark, 0),
-    ...chorusesFor(farewell - hidden),
-    // It ends when the piece ends, and nobody has to turn it down
-    { from: chorus.from, seconds: end - farewell - ending },
-    { from: chorus.from, seconds: ending },
+  const hidden = at('granary');
+  const [verse, quiet, chorus, finale] = [
+    partOf('verse'),
+    partOf('quiet'),
+    partOf('chorus'),
+    partOf('finale'),
   ];
-  return { pieces: pieces.filter(({ seconds }) => seconds > 0.05), end };
+  const pieces: readonly Piece[] = [
+    { from: chorus.from - blow, seconds: village, way: 'from far away' },
+    { from: verse.to - (asks - village), seconds: asks - village },
+    // The only moment when it goes down: somebody is reading
+    { from: quiet.from, seconds: dark - asks, way: 'under the words' },
+    { from: verse.from, seconds: hidden - dark },
+    // It ends when the piece ends, and nobody has to turn it down
+    { from: finale.to - (end - hidden), seconds: end - hidden },
+  ];
+  return { pieces, end };
 }
 
 const isTall = process.argv.includes('--tall');
 const { pieces, end } = arrange(isTall);
-for (const file of process.argv.slice(2).filter((word) => !word.startsWith('--'))) {
-  const parts = pieces.map(({ from, seconds, way = 'as it is' }, index) => {
+const folder = 'art/build/film/music';
+await mkdir(folder, { recursive: true });
+const files = process.argv.slice(2).filter((word) => !word.startsWith('--'));
+for (const file of files.length > 0 ? files : ['art/music/fiesta.mp3']) {
+  const parts = pieces.map(({ from, seconds, way }, index) => {
     const isLast = index === pieces.length - 1;
     const long = seconds + (isLast ? 0 : seam);
-    const cut = `atrim=${(late + from).toFixed(3)}:${(late + from + long).toFixed(3)}`;
-    const fade = isLast ? [`afade=t=out:st=${(seconds - 0.5).toFixed(2)}:d=0.5`] : [];
-    const whole = [cut, 'asetpts=PTS-STARTPTS', ...filters[way](seconds), ...fade];
-    return `[0:a]${whole.join(',')},apad=whole_dur=${long.toFixed(3)}[p${index}]`;
+    const cut = `[0:a]atrim=${(late + from).toFixed(3)}:${(late + from + long).toFixed(3)},asetpts=PTS-STARTPTS`;
+    const whole = `apad=whole_dur=${long.toFixed(3)}[p${index}]`;
+    if (!way) return `${cut},${whole}`;
+    return `${cut}[a${index}];${ways[way](`[a${index}]`, `[b${index}]`)};[b${index}]${whole}`;
   });
   const joined = pieces.slice(1).map((_, index) => {
     const before = index === 0 ? '[p0]' : `[j${index}]`;
     return `${before}[p${index + 1}]acrossfade=d=${seam}:c1=tri:c2=tri[j${index + 1}]`;
   });
-  const output = file.replace(/\.\w+$/, `${isTall ? '-tall' : ''}-arranged.wav`);
-  const graph = ['-filter_complex', [...parts, ...joined].join(';')];
-  const last = ['-map', `[j${pieces.length - 1}]`, '-ar', '48000', '-t', String(end)];
-  // eslint-disable-next-line no-await-in-loop -- they are written one after another
-  await run('ffmpeg', ['-y', '-v', 'error', '-i', file, ...graph, ...last, output]);
-  console.log(
-    output,
-    pieces.map(({ from, seconds, way }) => `${from}+${seconds}${way ? '*' : ''}`).join(' '),
-  );
+  const goes = `[j${pieces.length - 1}]afade=t=out:st=${(end - rings).toFixed(2)}:d=${rings},aresample=48000[out]`;
+  const to = path.join(folder, `${path.parse(file).name}${isTall ? '-tall' : ''}-arranged.wav`);
+  const filter = [...parts, ...joined, goes].join(';');
+  const options = ['-filter_complex', filter, '-map', '[out]', '-t', String(end)];
+  // eslint-disable-next-line no-await-in-loop
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, ...options, to]);
+  console.log(`${to}: ${String(end)} seconds, in ${String(pieces.length)} pieces`);
 }

@@ -7,6 +7,8 @@
  */
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { z } from 'zod';
+
 const server = 'https://api.elevenlabs.io/v1';
 const [effectModel, musicModel] = ['eleven_text_to_sound_v3', 'music_v2_5'];
 /** Credits for each second, measured on 29 December 2026: what the account had before and after three hundred takes. */
@@ -63,18 +65,42 @@ export interface Stretch {
   readonly avoid?: readonly string[];
   /** How much it takes after what is round it. All that it can, unless it is something else. */
   readonly follows?: 'low' | 'medium';
+  /** The part of another piece that it takes after, in seconds, and how much. See `bringMusic`. */
+  readonly like?: { readonly from: number; readonly to: number; readonly strength: 'low' | 'high' };
 }
 
-export const makeMusic = (stretches: readonly Stretch[]): Promise<Buffer> =>
+/** `song` is the one that its stretches take after, if they say that they do. */
+export const makeMusic = (stretches: readonly Stretch[], song?: string): Promise<Buffer> =>
   ask('music?output_format=mp3_48000_192', {
     model_id: musicModel,
     composition_plan: {
-      chunks: stretches.map(({ text, seconds, styles, avoid = [], follows = 'high' }) => ({
+      chunks: stretches.map(({ text, seconds, styles, avoid = [], follows = 'high', like }) => ({
         text,
         duration_ms: Math.round(seconds * 1000),
         positive_styles: styles,
         negative_styles: avoid,
-        context_adherence: follows,
+        ...(song && like
+          ? {
+              conditioning_ref: {
+                song_id: song,
+                range: { start_ms: like.from * 1000, end_ms: like.to * 1000 },
+              },
+              condition_strength: like.strength,
+            }
+          : { context_adherence: follows }),
       })),
     },
   });
+
+/** Leaves a piece of ours in the studio, to go on from it. Gives back its name there. */
+export async function bringMusic(piece: Uint8Array<ArrayBuffer>): Promise<string> {
+  const form = new FormData();
+  form.append('file', new Blob([piece], { type: 'audio/mpeg' }), 'piece.mp3');
+  const response = await fetch(`${server}/music/upload`, {
+    method: 'POST',
+    headers: { 'xi-api-key': keyOf() },
+    body: form,
+  });
+  if (!response.ok) throw new Error(`${response.status}: ${(await response.text()).slice(0, 400)}`);
+  return z.object({ song_id: z.string() }).parse(await response.json()).song_id;
+}

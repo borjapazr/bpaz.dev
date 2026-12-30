@@ -328,6 +328,10 @@ export async function openSet({ site, size, framesPerSecond, density }: FilmSetO
     });
     // A layer that is only on this computer is not for a film that everybody will see
     await context.route('**/world/own.glb', (route) => route.fulfill({ status: 204 }));
+    // And neither is the weather of whoever films, on the day when they film
+    await context.route('**/forecast.json', (route) =>
+      route.fulfill({ json: { from: 0, hours: [] } }),
+    );
     // Nobody hears a film while it is made. The entrance is a shot of its own. In the others the map is already built
     await context.addInitScript((remembered) => {
       for (const [name, value] of Object.entries({ sound: 'off', ...remembered }))

@@ -17,6 +17,7 @@ import {
   secondOf,
 } from '../../apps/web/src/world/domain/life/ride.ts';
 import { createRace, mooring } from '../../apps/web/src/world/domain/life/speedboat.ts';
+import { onTheRoad } from '../../apps/web/src/world/domain/life/two-magpies.ts';
 import { arcIn } from '../../apps/web/src/world/domain/life/welder.ts';
 import { type CameraView, festivalsOnMap } from '../../packages/map-data/src/index.ts';
 import { type Asking, askJen } from './jen.ts';
@@ -46,6 +47,9 @@ const key = (at: number, eye: Place, look: Place, fov?: number, roll?: number): 
   ...(fov === undefined ? {} : { fov }),
   ...(roll === undefined ? {} : { roll }),
 });
+
+/** Next to the two of them, who on the road are as small as the cars. */
+const sized = ([x, y, z]: Place): Place => [x * onTheRoad, y * onTheRoad, z * onTheRoad];
 
 /** From a view of the site to the same one with our camera. */
 function from(view: CameraView, at: number, fov = 30): Key {
@@ -528,8 +532,8 @@ const country: readonly Shot[] = [
         on: { who: 'moto', ahead: 'east', soft: 0.02 },
         shake: 0.6,
         keys: [
-          key(0, [3.2, 0.7, -0.7], [0, 1.02, 0], 40, 0.04),
-          key(2, [2.7, 0.85, -1.7], [0, 1.05, 0], 38, -0.02),
+          key(0, sized([3.2, 0.7, -0.7]), sized([0, 1.02, 0]), 40, 0.04),
+          key(2, sized([2.7, 0.85, -1.7]), sized([0, 1.05, 0]), 38, -0.02),
         ],
       };
     },

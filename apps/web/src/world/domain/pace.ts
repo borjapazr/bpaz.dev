@@ -23,6 +23,8 @@ export interface Situation {
   readonly changed: boolean;
   /** Nobody moves the map, and nothing big happens in it. */
   readonly quiet?: boolean;
+  /** The card has not finished what it was asked for. See `scene/backlog.ts`. */
+  readonly isBehind?: boolean;
 }
 
 export interface Pace {
@@ -55,6 +57,8 @@ export function createPace(sharpest: number, inHand = false): Pace {
   let drew = false;
   let rested = false;
   let sinceDrawn = 0;
+  /** What has gone by since the last drawing was asked for, until it is known what it has cost. */
+  let owed = 0;
   let quietFor = 0;
   let work = 0;
   let lastCost = 0;
@@ -101,13 +105,17 @@ export function createPace(sharpest: number, inHand = false): Pace {
       // The first frame may say that it was due before the loop began
       return Math.max(0, Math.min(elapsed, most, longestStep));
     },
-    shouldDraw(elapsed, { loading, changed, quiet = false }) {
+    shouldDraw(elapsed, { loading, changed, quiet = false, isBehind = false }) {
       sinceDrawn += elapsed;
-      // Between two drawings with time to spare, being on time only says that it can be sharper
-      if (drew && rested) sharpness.rest(elapsed);
-      if (drew && (!rested || elapsed > lateFrame)) learn(elapsed, loading);
-      rested = inHand && quiet;
+      owed += elapsed;
       quietFor = quiet ? quietFor + elapsed : 0;
+      // One more would only wait behind the others, and all of them would be paid for at once
+      if (isBehind) return false;
+      // Between two drawings with time to spare, being on time only says that it can be sharper
+      if (drew && rested) sharpness.rest(owed);
+      if (drew && (!rested || owed > lateFrame)) learn(owed, loading);
+      owed = 0;
+      rested = inHand && quiet;
       const resting = quietFor > isForgotten ? enoughIfForgotten : enoughToRest;
       if (inHand && !overwhelmed && sinceDrawn < (quiet ? resting : enough)) {
         drew = false;

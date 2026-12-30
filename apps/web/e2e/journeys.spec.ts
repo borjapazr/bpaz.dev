@@ -677,8 +677,8 @@ test('the map turns as in any other one: with a key, with the arrows and with tw
   await page.goto('/es/world?moment=midday&weather=clear');
   const map = page.locator('canvas[aria-label]');
   await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
-  const compass = page.getByRole('button', { name: /^Brújula/ });
-  const heading = async () => await compass.getAttribute('aria-label');
+  // In degrees. The name of the compass only changes from one of its eight points to the next
+  const heading = async () => await page.locator('[data-part="land"]').getAttribute('transform');
   /** Something is done, and it looks somewhere else. */
   const turnsWith = async (what: string, act: () => Promise<void>) => {
     await test.step(what, async () => {

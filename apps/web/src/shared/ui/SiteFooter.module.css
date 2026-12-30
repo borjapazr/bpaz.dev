@@ -116,14 +116,17 @@
   text-wrap: balance;
 }
 
-@media (width <= 760px) {
-  /* Two and two, each one under another. A name in two lines would leave the others at different heights */
+/* Two and two, each one under another. A name in two lines would leave the others at different heights. On the smallest
+   phones two names do not fit, and they go one after another as anywhere else */
+@media (360px <= width <= 760px) {
   .row nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(max-content, 1fr));
     gap: 6px 16px;
   }
+}
 
+@media (width <= 760px) {
   .networks {
     margin-inline: -9px 0;
   }
