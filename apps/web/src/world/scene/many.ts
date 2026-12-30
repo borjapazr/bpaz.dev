@@ -1,4 +1,5 @@
 import {
+  BufferAttribute,
   DoubleSide,
   DynamicDrawUsage,
   InstancedBufferAttribute,
@@ -6,6 +7,7 @@ import {
   Matrix4,
   MeshBasicMaterial,
   type Object3D,
+  type TypedArray,
   Vector3,
 } from 'three';
 
@@ -30,6 +32,8 @@ interface Kind {
   /** Where each one is, as its mesh says it: sixteen numbers. */
   readonly homes: Float32Array;
   readonly tints: Float32Array | null;
+  /** When each one lands, while the map is built in front of somebody. */
+  readonly landings: TypedArray | null;
   /** Where each one is on the map, and how big: four numbers. The same for each handful of them. */
   readonly balls: Float32Array;
   readonly handfuls: Float32Array;
@@ -40,8 +44,6 @@ interface Kind {
 export interface Many {
   /** Takes charge of what repeats in a layer. */
   add(layer: Object3D): void;
-  /** Until now each one has been landing in its own time, in the order of the file. From here on they are sorted. */
-  settle(): void;
   /** Changes where the copies of something are, such as the leaves of the vines: `homes` has sixteen numbers for each. */
   readonly change: (what: Object3D, how: (homes: Float32Array) => void) => void;
   /** Their shadows are only there while the ones of the map are drawn. The rest of the time they would cost for nothing. */
@@ -81,6 +83,11 @@ function pairsOf(layer: Object3D): readonly (readonly [InstancedMesh, InstancedM
   return pairs;
 }
 
+const landingsOf = ({ geometry }: InstancedMesh): BufferAttribute | null => {
+  const landings = geometry.getAttribute('landing');
+  return landings instanceof BufferAttribute ? landings : null;
+};
+
 /** Its own numbers for each one that is drawn: they change with who looks. */
 function makeRoom(mesh: InstancedMesh, count: number): void {
   mesh.instanceMatrix = new InstancedBufferAttribute(new Float32Array(count * 16), 16);
@@ -88,6 +95,10 @@ function makeRoom(mesh: InstancedMesh, count: number): void {
   if (mesh.instanceColor) {
     mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(count * 3), 3);
     mesh.instanceColor.setUsage(DynamicDrawUsage);
+  }
+  if (landingsOf(mesh)) {
+    const landings = new InstancedBufferAttribute(new Uint16Array(count * 2), 2, true);
+    mesh.geometry.setAttribute('landing', landings.setUsage(DynamicDrawUsage));
   }
   // It has been looked at one by one, and what the whole mesh takes says nothing
   mesh.frustumCulled = false;
@@ -168,7 +179,7 @@ function send(mesh: InstancedMesh, count: number): void {
   mesh.count = count;
   mesh.visible = count > 0;
   if (count === 0) return;
-  for (const attribute of [mesh.instanceMatrix, mesh.instanceColor]) {
+  for (const attribute of [mesh.instanceMatrix, mesh.instanceColor, landingsOf(mesh)]) {
     if (!attribute) continue;
     attribute.clearUpdateRanges();
     attribute.addUpdateRange(0, count * attribute.itemSize);
@@ -184,7 +195,6 @@ function send(mesh: InstancedMesh, count: number): void {
 export function createMany(isInHand: boolean): Many {
   const keen = isInHand ? inHand : 1;
   const kinds = new Map<InstancedMesh, Kind>();
-  let isSorted = false;
   let isNew = true;
 
   function add(layer: Object3D): void {
@@ -207,6 +217,7 @@ export function createMany(isInHand: boolean): Many {
         count,
         homes,
         tints: near.instanceColor ? Float32Array.from(near.instanceColor.array) : null,
+        landings: landingsOf(near)?.array.slice() ?? null,
         balls: new Float32Array(count * 4),
         handfuls: new Float32Array(handfuls * 4),
         thin:
@@ -215,17 +226,11 @@ export function createMany(isInHand: boolean): Many {
       };
       measure(kind);
       kinds.set(near, kind);
-      if (isSorted) release(kind);
-      // While they land everything is seen from afar, and the order of the file is the one of their landings
-      else if (far) near.visible = false;
+      makeRoom(near, count);
+      if (far) makeRoom(far, count);
+      if (kind.shade) near.parent?.add(kind.shade);
     }
     isNew = true;
-  }
-
-  function release({ near, far, shade, count }: Kind): void {
-    makeRoom(near, count);
-    if (far) makeRoom(far, count);
-    if (shade) near.parent?.add(shade);
   }
 
   /** Copies the ones that are together in the file to where they are drawn from, and says how many are there by now. */
@@ -233,6 +238,10 @@ export function createMany(isInHand: boolean): Many {
     to.instanceMatrix.array.set(kind.homes.subarray(start * 16, end * 16), at * 16);
     if (kind.tints && to.instanceColor) {
       to.instanceColor.array.set(kind.tints.subarray(start * 3, end * 3), at * 3);
+    }
+    // Once everything has landed they are gone from the shape, and there is nothing to copy
+    if (kind.landings) {
+      landingsOf(to)?.array.set(kind.landings.subarray(start * 2, end * 2), at * 2);
     }
     return at + end - start;
   }
@@ -274,24 +283,11 @@ export function createMany(isInHand: boolean): Many {
 
   return {
     add,
-    settle() {
-      if (isSorted) return;
-      isSorted = true;
-      isNew = true;
-      for (const kind of kinds.values()) release(kind);
-    },
     change(what, how) {
-      for (const [near, far] of pairsOf(what)) {
+      for (const [near] of pairsOf(what)) {
         const kind = kinds.get(near);
         if (!kind) continue;
         how(kind.homes);
-        if (!isSorted) {
-          for (const mesh of [near, far]) {
-            if (!mesh) continue;
-            mesh.instanceMatrix.array.set(kind.homes);
-            mesh.instanceMatrix.needsUpdate = true;
-          }
-        }
         if (kind.shade) kind.shade.instanceMatrix.needsUpdate = true;
         isNew = true;
       }
@@ -307,7 +303,7 @@ export function createMany(isInHand: boolean): Many {
       for (const { shade } of kinds.values()) if (shade) shade.visible = isDrawingThem;
     },
     look(sight, hasChanged) {
-      if (!isSorted || !(isNew || hasChanged)) return;
+      if (!isNew && !hasChanged) return;
       isNew = false;
       for (const kind of kinds.values()) if (kind.piece.visible) sort(kind, sight);
     },

@@ -649,14 +649,12 @@ export function runWorld({
         onBuilders: building.onBuilders,
       })
     : null;
-  if (!entrance) many.settle();
   // They build by day or by night, as the page is. The real hour comes with the light
   if (building) hours.choose({ hour: building.hour, weather: 'clear' });
   function finishEntrance(): void {
     hours.choose({ hour: null, weather: null });
     entrance?.finish();
     entrance = null;
-    many.settle();
     helm.flyTo(viewFor(undefined), true);
     for (const one of [copita, borja]) if (one) one.group.visible = true;
     changed = true;
