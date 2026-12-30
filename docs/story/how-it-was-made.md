@@ -72,13 +72,13 @@ Then the sounds were recorded, one by one, and the trailer was filmed again with
 
 ## Fitting in a pocket
 
-Three days before the end of the year, everything was ready for its server. Then Borja opened the map on his iPhone and sent three pictures: half of the trees were black, then it did not move, and when he turned the phone it was gone.
+On the next to last day of the year everything was ready for its server. Then Borja opened the map on his iPhone and sent three pictures: half of the trees were black, then it did not move, and when he turned the phone it was gone.
 
 Nothing here could show it. A phone was pretended on a computer, with the card and the memory of the computer. So the process that draws was killed on purpose, as the phone does when it needs the room, and his picture came out, black tree by black tree. From there it was a matter of weighing. There were the same pictures in three places, the lights of the night at noon, a bird that was drawn sixty times a second to change the colour of her eye, and a new canvas in every visit that nobody took away.
 
 Each time that it seemed finished, somebody weighed it in another way and there was something else: after eight visits and not three, on a tablet, going down the page before the drawing was done, in a hurry. The map went from two gigabytes to a half, and it stopped growing.
 
-The day after, nobody could tell the difference. That was the idea.
+Next to the one of that morning, picture over picture, nobody can tell the difference. That was the idea.
 
 ## What stays
 

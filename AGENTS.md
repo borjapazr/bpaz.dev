@@ -70,8 +70,11 @@ The short version of [the lessons](docs/contributing/lessons.md). Each of these 
   processor, network or work.
 - A phone pays for each thing that is drawn, and not for each face. Join, share the material, and hide what has no copies.
 - One heavy thing in each frame, and never wait for the card: programs are asked for before they are needed.
-- What is brought is let go: maps, sounds, listeners, notes that three.js leaves in what is shared. Four visits have to
-  weigh the same as two. **In Safari it is let go by hand, piece by piece**: it is measured there too.
+- What is brought is let go: maps, sounds, listeners, notes that three.js leaves in what is shared. Six visits have to
+  weigh the same as one. **In Safari it is let go by hand, piece by piece, and the canvas is always the same one**: it is
+  measured there too.
+- A tablet has the screen of a computer and the memory of a phone. `inHand` says how much there is to spend, and `onPhone`
+  how things are laid out. What asks for room has another way for when there is none.
 - What counts of a picture is its points once it is open, and not its kilobytes. A phone closes what takes too much.
 - What moves on the page is a sheet of its own. What is drawn again and again for ever is paid for ever.
 - A decision about a machine has to have a way back. One bad second is not a slow phone.
