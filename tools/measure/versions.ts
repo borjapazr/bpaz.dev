@@ -48,6 +48,7 @@ const patience = 60;
 /** Only the map. What is over it is still there: without the card, the map would go to the middle of the screen. */
 const onlyTheMap = `body > :not(main), main > :not([data-state]), [data-state] > :not(canvas, :has(> canvas)) {
   opacity: 0 !important;
+  transition: none !important;
 }`;
 
 async function open(browser: Browser, screen: string): Promise<Page> {

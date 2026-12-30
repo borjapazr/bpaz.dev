@@ -31,10 +31,11 @@ test('reading never runs the 3D, that travels when the page is quiet (PRF-03, PR
 
 /** How much of the picture of the map is of the yellow of a window that is lit, and how much is white. From 0 to 1. */
 async function lightsOf(page: Page): Promise<{ readonly lit: number; readonly white: number }> {
-  // Only the map: the cards of the page are white
+  // Only the map: the cards of the page are white, and one that fades out is still there
   const picture = await page.screenshot({
     style: `body > :not(main), main > :not([data-state]), [data-state] > :not(:has(> canvas)) {
       opacity: 0 !important;
+      transition: none !important;
     }`,
   });
   return page.evaluate(async (data) => {
