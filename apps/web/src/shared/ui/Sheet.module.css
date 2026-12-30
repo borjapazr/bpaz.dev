@@ -11,12 +11,7 @@
 }
 
 .border {
-  height: 26px;
   margin: 0 calc(-1 * var(--edge)) var(--s7);
-  color: var(--ink);
-  background: currentColor;
-  border-block-end: 2px solid var(--ink);
-  mask: url('./pottery-border.svg') left / 52px 26px repeat-x;
 }
 
 @media (width <= 760px) {

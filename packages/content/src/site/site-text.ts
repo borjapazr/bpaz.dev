@@ -269,8 +269,8 @@ export interface SiteText {
   readonly jen: {
     readonly name: string;
     readonly hello: string;
-    /** Over what can be asked. */
-    readonly offers: string;
+    /** Who she is and what she knows of, before anybody asks. */
+    readonly lead: string;
     readonly placeholder: string;
     readonly send: string;
     /** What she does while the answer comes, one thing after another. The last one is for when it takes long. */
@@ -285,6 +285,8 @@ export interface SiteText {
     readonly tap: string;
     /** What to ask her from each page. She can answer every one with no model. */
     readonly suggestions: Readonly<Record<Page, readonly Suggestion[]>>;
+    /** What each suggestion is about, in two words. */
+    readonly about: Readonly<Record<Suggestion['about'] | 'sky', string>>;
     /** What can be asked of the sky of the map. Only what it is not already. */
     readonly skySuggestions: Readonly<Record<'night' | 'day' | 'rain' | 'clear', string>>;
     readonly going: (where: string) => string;

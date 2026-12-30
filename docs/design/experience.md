@@ -83,7 +83,7 @@ A town, a festival or a secret have no page: from there one goes back to where t
 
 Her window closes when the screen changes from the website to the world, or back: nothing is in front of the change.
 
-Before anything is asked, she says hello where her name is going to be, and offers four things that make sense on that page, each with its drawing: him, a place, something to learn, this website. They fill the window. What is told about her, that she keeps nothing and that one can bring an assistant, is at its foot and on another paper: it is not something to ask. When Jen does something on a phone the sheet closes, or it would cover what she did, and she says it in a line that goes away.
+Before anything is asked, her window is one more sheet of the site: its pottery, a title where her name is going to be, a sentence that says what she knows of, and a list. **It is the same list as the one of the articles**, with a drawing, a title and what it is about, and it answers in the same way to who points at it. There are four things to ask, that make sense on that page and are not all of the same. What is told about her, that she keeps nothing and that one can bring an assistant, is at its foot and on another paper: it is not something to ask. When Jen does something on a phone the sheet closes, or it would cover what she did, and she says it in a line that goes away.
 
 ## Transitions
 

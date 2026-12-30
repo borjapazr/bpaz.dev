@@ -1,0 +1,14 @@
+/* As high as its tile, that is twice as wide */
+.pottery {
+  --tile: 26px;
+
+  height: var(--tile);
+  color: var(--ink);
+  background: currentColor;
+  border-block-end: 2px solid var(--ink);
+  mask: url('./pottery-border.svg') left / calc(2 * var(--tile)) var(--tile) repeat-x;
+}
+
+.pottery[data-size='small'] {
+  --tile: 18px;
+}

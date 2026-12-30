@@ -161,7 +161,7 @@ A line under some words says something, so the same one cannot say two things, n
 | **A source**                 | A card without decoration under its number, inside the screen, with no arrow. It opens by pointing, with the keyboard and with a finger, and a finger only closes what a finger opened. Escape sends it away (WCAG 1.4.13) |
 | **A box in a text**          | A stroke at its side, in ink for what is said by the way and in yellow for what can go wrong                                                                                                                               |
 | **Big numbers**              | Three or four, side by side, between two lines                                                                                                                                                                             |
-| **Jen**                      | On the bar, at the end that covers least. Her window closes when the screen is going to change side                                                                                                                        |
+| **Jen**                      | On the bar, at the end that covers least. Her window is a sheet too, with a smaller pottery and the list of the articles, and closes when the screen is going to change side                                               |
 | **An instrument of the map** | White, on the corner that it has. It folds                                                                                                                                                                                 |
 
 ## Movement

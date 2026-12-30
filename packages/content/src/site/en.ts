@@ -480,7 +480,7 @@ export const site: SiteText = {
   jen: {
     name: 'Jen, the magpie',
     hello: 'Hi, I am Jen',
-    offers: 'What can I bring you?',
+    lead: 'I have read this whole site. What can I bring you: something about Borja, the map or Galicia?',
     placeholder: 'Ask Jen',
     send: 'Ask',
     thinking: [
@@ -600,6 +600,15 @@ export const site: SiteText = {
         { about: 'site', question: 'What stays on my device?' },
         { about: 'him', question: 'Who answers for this site?' },
       ],
+    },
+    about: {
+      him: 'About Borja',
+      place: 'On the map',
+      lesson: 'For the curious',
+      site: 'About this site',
+      jen: 'About me',
+      yours: 'For your assistant',
+      sky: 'The sky of the map',
     },
     skySuggestions: {
       night: 'Make it night',

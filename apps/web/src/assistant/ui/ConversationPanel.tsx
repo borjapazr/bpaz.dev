@@ -4,8 +4,9 @@ import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
+import { PotteryBorder } from '../../shared/ui/PotteryBorder.tsx';
 import { useOnPhone } from '../../shared/ui/use-on-phone.ts';
-import type { Starter } from '../suggestions.ts';
+import { isOfTheSky, type Starter } from '../suggestions.ts';
 import { keepAboveTheKeyboard } from './above-the-keyboard.ts';
 import { AskField } from './AskField.tsx';
 import { JenDrawing } from './JenDrawing.tsx';
@@ -107,6 +108,9 @@ export function ConversationPanel({
       <div className={styles['perch']}>
         <Magpie mood={mood} />
       </div>
+      <div className={styles['pottery']}>
+        <PotteryBorder size="small" />
+      </div>
       <header className={styles['header']} data-new={isNew}>
         {/* Her name is said once: when she says hello, and after that over what is being talked about */}
         <h2 ref={title} tabIndex={-1}>
@@ -157,7 +161,7 @@ export function ConversationPanel({
           ) : null}
           {isNew ? (
             <div className={styles['welcome']}>
-              <p className={styles['offers']}>{jen.offers}</p>
+              <p className={styles['lead']}>{jen.lead}</p>
               <ul className={styles['suggestions']}>
                 {suggestions.map(({ question, about }) => (
                   <li key={question}>
@@ -168,8 +172,8 @@ export function ConversationPanel({
                       }}
                     >
                       <LineIcon name={drawingOf[about]} />
-                      <span>{question}</span>
-                      <LineIcon name="arrow" />
+                      <strong className="pointed">{question}</strong>
+                      <small>{jen.about[isOfTheSky(about) ? 'sky' : about]}</small>
                     </button>
                   </li>
                 ))}
