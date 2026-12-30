@@ -7,6 +7,7 @@ flowchart LR
   visitor([Visitor]) --> cloudflare[Cloudflare] --> caddy[Caddy]
   caddy -->|pages, drawing, world| web[apps/web<br/>TanStack Start]
   caddy -->|/api, /.well-known| assistant[apps/assistant<br/>Hono + Mastra]
+  web -->|four times a day| weather[(Open-Meteo)]
   assistant --> model[(Language model)]
   assistant --> sqlite[(SQLite<br/>limits only)]
   web --- content[packages/content]
@@ -74,7 +75,7 @@ The drawing and Jen live in `routes/$locale.tsx`, above the pages. When a visito
 
 ## Pages are files
 
-The 81 pages are written once, when building, as plain HTML with their full text. Only `/` needs a server: it reads the language of the browser and redirects, or answers with a profile if it is a terminal.
+The 81 pages are written once, when building, as plain HTML with their full text. Only `/` needs a server: it reads the language of the browser and redirects, or answers with a profile if it is a terminal. So does `/forecast.json`, which is the weather of Santiago for the map: [0027](decisions/0027-real-weather-asked-once-for-everybody.md).
 
 | Address                          | Shows                                             |
 | -------------------------------- | ------------------------------------------------- |

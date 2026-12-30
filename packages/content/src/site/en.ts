@@ -386,7 +386,10 @@ export const site: SiteText = {
     sky: {
       label: (hour, weather) => `It is ${hour} on the map. ${weather}`,
       title: 'The sky',
-      real: 'The time in Galicia, right now. The weather is made up, but the same for everybody.',
+      real: 'The time in Galicia, right now, and the weather in Santiago.',
+      invented:
+        'The time in Galicia, right now. The weather is made up, but the same for everybody.',
+      source: 'Data by Open-Meteo.com',
       chosen: 'You have changed it.',
       hour: 'Hour',
       weather: 'Weather',

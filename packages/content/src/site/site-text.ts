@@ -183,7 +183,11 @@ export interface SiteText {
     readonly sky: {
       readonly label: (hour: string, weather: string) => string;
       readonly title: string;
+      /** The hour is the one of Galicia. The weather too, or made up when nobody knows it. */
       readonly real: string;
+      readonly invented: string;
+      /** Who says what the weather is like. Its licence asks for it, wherever it is shown. */
+      readonly source: string;
       readonly chosen: string;
       readonly hour: string;
       readonly weather: string;

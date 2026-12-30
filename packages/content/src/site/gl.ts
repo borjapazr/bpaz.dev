@@ -385,7 +385,9 @@ export const site: SiteText = {
     sky: {
       label: (hour, weather) => `Son as ${hour} no mapa. ${weather}`,
       title: 'O ceo',
-      real: 'A hora de Galicia, agora mesmo. O tempo é inventado, pero igual para todos.',
+      real: 'A hora de Galicia, agora mesmo, e o tempo que vai en Santiago.',
+      invented: 'A hora de Galicia, agora mesmo. O tempo é inventado, pero igual para todos.',
+      source: 'Datos de Open-Meteo.com',
       chosen: 'Cambiáchelo ti.',
       hour: 'Hora',
       weather: 'Tempo',

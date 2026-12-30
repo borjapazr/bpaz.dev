@@ -232,7 +232,7 @@ The detail is in the [roadmap](docs/contributing/roadmap.md).
 
 The code is [MIT](LICENSE): take what helps you. **My texts, my image, the trailer, its music, the recordings of the map and the models of the world are not included in it**; ask me first. The recordings and the music were made with [ElevenLabs](https://elevenlabs.io) for this site, and they are here so that it works: please do not take them to another place. Names and logos of companies belong to their owners and are here only because I have worked there.
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under ODbL, and [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Typefaces: [Piazzolla](https://github.com/huertatipografica/piazzolla) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), under OFL.
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under ODbL, and [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). [Weather data by Open-Meteo.com](https://open-meteo.com), under CC BY 4.0. Typefaces: [Piazzolla](https://github.com/huertatipografica/piazzolla) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), under OFL.
 
 <div align="center">
 <br/>

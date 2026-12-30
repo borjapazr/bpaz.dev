@@ -8,6 +8,7 @@ Where every real place comes from. **Photos are never stored in this repository*
 | ------------------------------------------ | ------------------------------------------------------------- | --------------------- |
 | Coast, rivers, borders, streets, buildings | [OpenStreetMap](https://www.openstreetmap.org/copyright)      | ODbL, credit required |
 | Relief                                     | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Credit required       |
+| The weather that it is                     | [Open-Meteo](https://open-meteo.com)                          | CC BY 4.0             |
 | Aerial photos, as reference only           | [PNOA, IGN](https://pnoa.ign.es/)                             | Credit if published   |
 
 ## Places

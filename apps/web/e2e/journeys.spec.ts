@@ -190,8 +190,13 @@ test('the sections of the bar stay on the side where one is (NAV-17)', async ({ 
 test('the map is steered by hand, and so is its sky', async ({ page }) => {
   test.slow();
   await comesBack(page);
+  const from = Math.floor(Date.now() / 3_600_000) * 3600;
+  await page.route('**/forecast.json', (route) =>
+    route.fulfill({ json: { from, hours: ['storm', 'storm', 'storm'] } }),
+  );
   await page.goto('/es/world');
   await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
 
   await test.step('the card folds and leaves the map alone', async () => {
     await openTheCard(page);
@@ -212,14 +217,18 @@ test('the map is steered by hand, and so is its sky', async ({ page }) => {
     await page.getByRole('button', { name: 'Vista general' }).click();
     await expect(page.getByRole('button', { name: 'Vista general' })).toBeHidden();
   });
-  await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
-    const clock = page.getByRole('button', { name: /^Son las \d\d:\d\d en el mapa/ });
+  await test.step('its sky is the one of Santiago, and it says who tells it (LIF-19)', async () => {
+    await expect(clock).toHaveAccessibleName(/Temporal$/);
     await clock.click();
-    // Some days it is already raining, and the clock says it too
+    await expect(page.getByRole('link', { name: /Open-Meteo/ })).toBeVisible();
+  });
+  await test.step('the sky can be changed, and goes back to the one of now (LIF-01)', async () => {
     await page.getByRole('button', { name: 'Lluvia', exact: true }).click();
     await expect(clock).toHaveAccessibleName(/Lluvia$/);
+    await expect(page.getByRole('link', { name: /Open-Meteo/ })).toBeHidden();
     await page.getByRole('button', { name: 'Volver a ahora' }).click();
     await expect(page.getByRole('button', { name: 'Volver a ahora' })).toBeHidden();
+    await expect(clock).toHaveAccessibleName(/Temporal$/);
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/es\/world$/);
   });

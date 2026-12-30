@@ -48,6 +48,7 @@ import { arcIn } from '../domain/life/welder.ts';
 import { createPace } from '../domain/pace.ts';
 import { earOf } from '../domain/soundscape.ts';
 import { add, lengthOf, scale } from '../domain/vector.ts';
+import { loadForecast } from '../forecast/load-forecast.ts';
 import { type Layer, type LayerFile, layers, layersToStart, ownLayer } from '../layers.ts';
 import { createBeam } from './beam.ts';
 import { type Borja, createBorja } from './borja.ts';
@@ -993,6 +994,12 @@ export function runWorld({
     if (file !== 'beyond' && file !== 'grass' && file !== 'rivers') surveyor.measure(group, tops);
     paint();
   }
+
+  // Nobody waits for it: if it comes when the map is already seen, its sky changes little by little
+  void (async () => {
+    const forecast = await loadForecast();
+    if (!stopped) hours.learn(forecast);
+  })();
 
   void (async () => {
     const total = layers.reduce((sum, layer) => sum + weightOf(layer), 0);

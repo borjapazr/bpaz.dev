@@ -46,6 +46,7 @@ None is needed for the site to work. The first two are for Jen to talk, and with
 | `CALLS_PER_MINUTE`                    | Calls to any door of the assistant, for each visitor                 | 60                              |         |
 | `CALLS_PER_MINUTE_OF_EVERYBODY`       | The same, all together                                               | 1200                            |         |
 | `JEN_INPUT_PRICE`, `JEN_OUTPUT_PRICE` | Dollars for a million tokens of that model, to count what she spends | 0.10 and 0.50                   |         |
+| `FORECAST`                            | With `off`, nobody is asked what the weather is like in Santiago     | It is asked, four times a day   |         |
 | `PORT`                                | The door                                                             | 3000                            |         |
 
 The keys of the sounds and the music are only for the computer where they are made, and Cloudflare needs none.
