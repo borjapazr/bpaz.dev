@@ -1,3 +1,4 @@
+import { shrink } from '../shared/stage/card-accounts.ts';
 import { strokeProgress } from './domain/pen.ts';
 import type { Strokes } from './domain/strokes.ts';
 import type { Placement } from './domain/view.ts';
@@ -75,36 +76,54 @@ export function drawFinished(
 const aroundTheLine = 1.5;
 
 /**
- * The drawing as it will be, on a paper that nobody sees. The pen does not paint: it uncovers this one. Painting stretch
- * over stretch left the lines darker than the finished ones, and when the hand stopped all of them got lighter at once.
+ * Two papers that nobody sees: the drawing as it will be, and what the pen has been over. The pen does not paint, it
+ * uncovers the first one. Painting stretch over stretch left the lines darker than the finished ones, and when the hand
+ * stopped all of them got lighter at once.
+ *
+ * They are the same two until the hand stops. Before, the pen painted with the finished drawing as its ink, and that is a
+ * copy of all of it: whoever went down the page meanwhile made one in each frame, and Safari kept a hundred and sixty.
  */
-export interface Finished {
-  readonly paper: LinePaper;
-  readonly ink: CanvasPattern;
+export interface Underneath {
+  readonly finished: LinePaper;
+  readonly pen: LinePaper;
 }
 
-/** A paper as big as another one, that nobody sees. Null where there is no room for it. */
-export function openFinished({ context, ...paper }: LinePaper): LinePaper | null {
+/** A paper as big as another one. Null where there is no room for it. */
+function hiddenLike({ context, ...paper }: LinePaper): LinePaper | null {
   const { width, height } = context.canvas;
   const hidden = Object.assign(document.createElement('canvas'), { width, height });
   const own = hidden.getContext('2d');
   return own && { ...paper, context: own };
 }
 
-export function inkOf(paper: LinePaper): Finished | null {
-  const ink = paper.context.createPattern(paper.context.canvas, 'no-repeat');
-  return ink && { paper, ink };
+export function putUnderneath(paper: LinePaper): Underneath | null {
+  const [finished, pen] = [hiddenLike(paper), hiddenLike(paper)];
+  return finished && pen && { finished, pen };
 }
 
-/** Uncovers only what each stroke has grown since the last frame. */
+/** They are as big as the screen, and a browser takes its time to notice that nobody needs them. */
+export function throwAway({ finished, pen }: Underneath): void {
+  for (const { context } of [finished, pen]) shrink(context.canvas);
+}
+
+/** Only what the pen has been over is seen of the finished drawing. */
+export function uncover({ context }: LinePaper, { finished, pen }: Underneath): void {
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.globalCompositeOperation = 'copy';
+  context.drawImage(pen.context.canvas, 0, 0);
+  context.globalCompositeOperation = 'source-in';
+  context.drawImage(finished.context.canvas, 0, 0);
+  context.globalCompositeOperation = 'source-over';
+}
+
+/** The pen goes over what each stroke has grown since the last frame. False when nothing has. */
 export function drawGrowth(
-  paper: LinePaper,
-  { ink }: Finished,
+  pen: LinePaper,
   strokes: Strokes,
   placement: Placement,
   seconds: number,
   done: Float32Array,
-): void {
+): boolean {
   const path = new Path2D();
   let grows = false;
   for (let index = 0; index < strokes.count; index++) {
@@ -117,20 +136,12 @@ export function drawGrowth(
     done[index] = now;
     grows = true;
   }
-  if (!grows) return;
-  prepare(paper, placement);
-  const { context } = paper;
-  context.lineWidth =
-    widthOf(inks.length - 1, paper, placement) +
-    (aroundTheLine * 2) / paper.density / placement.scale;
-  // What is there goes first: the same line over itself would be a darker one
-  context.globalCompositeOperation = 'destination-out';
-  context.stroke(path);
-  context.globalCompositeOperation = 'source-over';
-  // The hidden paper is measured in its own pixels, and not in the ones of the sheet
-  ink.setTransform(context.getTransform().inverse());
-  context.strokeStyle = ink;
-  context.stroke(path);
+  if (!grows) return false;
+  prepare(pen, placement);
+  pen.context.lineWidth =
+    widthOf(inks.length - 1, pen, placement) + (aroundTheLine * 2) / pen.density / placement.scale;
+  pen.context.stroke(path);
+  return true;
 }
 
 function traceStretch(

@@ -12,10 +12,11 @@ import {
   clearPaper,
   drawFinished,
   drawGrowth,
-  type Finished,
-  inkOf,
   type LinePaper,
-  openFinished,
+  putUnderneath,
+  throwAway,
+  uncover,
+  type Underneath,
 } from './draw-lines.ts';
 import { loadCloseUp, loadStrokes, loadTile, loadWorldPicture } from './load-sheet.ts';
 
@@ -27,7 +28,6 @@ interface DrawnSheet {
   readonly paths: readonly Path2D[];
   readonly growth: Float32Array;
   readonly startedAt: number;
-  finished: boolean;
 }
 
 /** The second sheet arrives when somebody is already looking that way: more pencils at once. */
@@ -93,7 +93,6 @@ export function createCountry(
         paths: buildPaths(strokes),
         growth: new Float32Array(strokes.count),
         startedAt: performance.now(),
-        finished: false,
       });
     });
   const colour = (name: SheetName) =>
@@ -141,17 +140,29 @@ export function createCountry(
     });
   };
 
-  /** All that is in sight, as it will be when the hand stops. It is there only while something is being drawn. */
-  let finished: { readonly of: string; readonly ink: Finished } | null = null;
-  const finish = (paper: LinePaper, here: readonly DrawnSheet[], placement: Placement) => {
-    const isAsBig = finished?.ink.paper.context.canvas.width === paper.context.canvas.width;
-    const hidden =
-      finished && isAsBig ? { ...finished.ink.paper, ink: paper.ink } : openFinished(paper);
-    if (!hidden) return null;
-    clearPaper(hidden);
-    for (const { paths } of here) drawFinished(hidden, paths, placement);
-    const ink = inkOf(hidden);
-    return ink && { of: here.map(({ name }) => name).join(), ink };
+  /** What the pen uncovers, and of which sheets it is. It is there only while something is being drawn. */
+  let underneath: Underneath | null = null;
+  let isOf = '';
+  /** The hand has stopped, or it has to begin on papers of another size. */
+  const clearTheTable = (): void => {
+    if (underneath) throwAway(underneath);
+    underneath = null;
+  };
+  /** All that is in sight as it will be, and nothing of it uncovered. */
+  const layOut = (paper: LinePaper, here: readonly DrawnSheet[], placement: Placement): void => {
+    const { width, height } = paper.context.canvas;
+    const was = underneath?.pen.context.canvas;
+    if (was?.width !== width || was.height !== height) {
+      clearTheTable();
+      underneath = putUnderneath(paper);
+    }
+    if (!underneath) return;
+    const { finished, pen } = underneath;
+    for (const hidden of [finished, pen]) clearPaper(hidden);
+    for (const { paths, growth } of here) {
+      drawFinished({ ...finished, ink: paper.ink }, paths, placement);
+      growth.fill(0);
+    }
   };
 
   let inSight: readonly SheetName[] = ['home'];
@@ -187,22 +198,26 @@ export function createCountry(
       const isDone = (sheet: DrawnSheet) => calm || seconds(sheet) >= drawingSeconds;
       const shown: readonly DrawnName[] = isSeaInSight ? ['sea', ...inSight] : inSight;
       const here = shown.flatMap((name) => drawn.get(name) ?? []);
-      const isGrowing = here.some((sheet) => !isDone(sheet));
-      if (!isGrowing) finished = null;
-      else if (again || finished?.of !== here.map(({ name }) => name).join())
-        finished = finish(paper, here, placement);
-      // The last stroke of a sheet is a good moment to paint it again, clean
-      const from = again || here.some((sheet) => !sheet.finished && isDone(sheet));
-      if (from) clearPaper(paper);
-      for (const sheet of here) {
-        if (isDone(sheet) || !finished) {
-          if (from) drawFinished(paper, sheet.paths, placement);
-          sheet.finished = isDone(sheet);
-        } else {
-          if (from) sheet.growth.fill(0);
-          drawGrowth(paper, finished.ink, sheet.strokes, placement, seconds(sheet), sheet.growth);
+      const whose = here.map(({ name }) => name).join();
+      const isAnother = again || whose !== isOf;
+      isOf = whose;
+      const isGrowing = !here.every(isDone);
+      if (isGrowing && isAnother) layOut(paper, here, placement);
+      if (!isGrowing || !underneath) {
+        // The last stroke is a good moment to paint all of it again, clean. And with no room for what is underneath, it
+        // is there from the beginning
+        if (isAnother || underneath) {
+          clearPaper(paper);
+          for (const { paths } of here) drawFinished(paper, paths, placement);
         }
+        clearTheTable();
+        return;
       }
+      const { pen } = underneath;
+      const grown = here.map((sheet) =>
+        drawGrowth(pen, sheet.strokes, placement, seconds(sheet), sheet.growth),
+      );
+      if (isAnother || grown.includes(true)) uncover(paper, underneath);
     },
     picturesFor(look) {
       for (const name of inSight) void colour(name);
@@ -216,7 +231,7 @@ export function createCountry(
       for (const { image } of [...coloured.values(), ...inDetail.values()]) image.close();
       coloured.clear();
       inDetail.clear();
-      finished = null;
+      clearTheTable();
       // What is drawn with lines weighs nothing, and it stays
       for (const key of asked) if (key.includes(' ')) asked.delete(key);
     },
