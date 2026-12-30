@@ -57,14 +57,15 @@
 /* The first thing that somebody finds on the map. On a phone both are in sight, and nothing has to be moved to choose */
 @media (width <= 760px), (height <= 520px) {
   .choice {
-    grid-template-columns: 1fr 1fr;
+    /* The short one takes what it needs, and each of them fits in one line */
+    grid-template-columns: 1fr auto;
     gap: 8px;
     margin-block: 12px 8px;
   }
 
   .choice :is(a, button) {
     justify-content: center;
-    padding-inline: 10px;
+    padding-inline: 8px;
     font-size: 15px;
     line-height: 1.25;
     text-align: center;
