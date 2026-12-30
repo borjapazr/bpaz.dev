@@ -7,6 +7,7 @@ import { BlueprintStage } from '../blueprint/ui/BlueprintStage.tsx';
 import { useSiteText } from '../shared/i18n/use-locale.ts';
 import { followTheNotch } from '../shared/stage/beside-the-notch.ts';
 import { listenOnTheWayIn } from '../shared/stage/ear.ts';
+import { answerEarlyPresses } from '../shared/stage/early-press.ts';
 import { rememberPresses } from '../shared/stage/last-press.ts';
 import { TopBar } from '../shared/top-bar/TopBar.tsx';
 import { SiteFooter } from '../shared/ui/SiteFooter.tsx';
@@ -32,6 +33,7 @@ function Stage() {
   const isWorld = useMatch({ from: '/$locale/world/{-$place}', shouldThrow: false }) !== undefined;
   useLayoutEffect(followTheNotch, []);
   useEffect(rememberPresses, []);
+  useEffect(answerEarlyPresses, []);
   useEffect(listenOnTheWayIn, []);
   useMapAhead(!isWorld);
   return (

@@ -100,6 +100,8 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 
 **What Lighthouse does not press.** On a phone four times slower than this computer, each press is answered in 56 to 88 milliseconds: the theme, Jen, a question to her, the card, the clock, a place, the map. Up to 200 is taken as good.
 
+**What is pressed early is not lost.** A page can be read before its code arrives: a quarter of a second before on a good 4G, two seconds on a bad one, and four to six on 3G. A link always works, because the browser knows what to do with it. Jen, the theme and the field of the questions did not: whoever pressed them pressed for nothing, what was half written was wiped out, and a question that was sent made the page come again without it. A few lines that travel with the page keep the last thing that was done and do it again as soon as there is somebody to answer: [`early-press.ts`](../../apps/web/src/shared/stage/early-press.ts).
+
 **The text of a place is there from the first moment.** The card came in with a fade, and a browser does not count as painted what begins transparent: on a slow phone the first paragraph was taken as read at 25.8 seconds, and it is at 1.2. It was the page that people share. Now it only fades when it goes from one place to another.
 
 **React draws nothing while somebody moves.** Pointing, reading or getting nearer are none of its business, and while the map is built only the number is drawn again: [0026](decisions/0026-react-doctor-inside-the-linter.md). `pnpm measure:renders` fails when it does.

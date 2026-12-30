@@ -34,7 +34,7 @@ async function lightsOf(page: Page): Promise<{ readonly lit: number; readonly wh
   // Only the map: the cards of the page are white
   const picture = await page.screenshot({
     style: `body > :not(main), main > :not([data-state]), [data-state] > :not(:has(> canvas)) {
-      display: none !important;
+      opacity: 0 !important;
     }`,
   });
   return page.evaluate(async (data) => {
@@ -115,6 +115,35 @@ test('Jen finds things without any server behind (AST-08)', async ({ page }) => 
   await askJen(page, '¿qué es un hórreo?');
   await page.getByRole('dialog').getByRole('link', { name: 'El hórreo' }).click();
   await expect(page).toHaveURL(/\/es\/world\/horreo$/);
+});
+
+/** The page can be read, and its code is still travelling. Gives back how to let it come. */
+async function seeItBeforeItAnswers(page: Page, address: string): Promise<() => void> {
+  const { promise: comes, resolve: letItCome } = Promise.withResolvers<void>();
+  await page.unroute('**/assets/*.js');
+  await page.route('**/assets/*.js', async (route) => {
+    await comes;
+    await route.continue();
+  });
+  await page.goto(address, { waitUntil: 'commit' });
+  return letItCome;
+}
+
+test('what is done before the page answers is not lost (PRF-21)', async ({ page }, { project }) => {
+  await page.route('**/api/**', (route) => route.abort());
+  const conversation = page.getByRole('dialog', { name: 'Jen, la urraca' });
+  const letJenCome = await seeItBeforeItAnswers(page, '/es/about');
+  await page.getByRole('button', { name: 'Jen, la urraca' }).click();
+  letJenCome();
+  await expect(conversation).toBeVisible();
+  // On a phone the field is inside of her window
+  if (['phone', 'iphone'].includes(project.name)) return;
+  const letItCome = await seeItBeforeItAnswers(page, '/es/about');
+  await page.getByRole('textbox', { name: 'Pregúntale a Jen' }).fill('¿Dónde estudió Borja?');
+  await page.keyboard.press('Enter');
+  letItCome();
+  await expect(conversation.getByText('¿Dónde estudió Borja?')).toBeVisible();
+  await expect(page).toHaveURL(/\/es\/about$/);
 });
 
 test('Jen follows a plain order without asking any server (AST-04)', async ({ page }) => {

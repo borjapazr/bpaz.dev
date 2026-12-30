@@ -216,9 +216,12 @@ test('at both ends of a phone there is never a veil that is fixed, and outside o
   // As Safari looks: at the middle of each end, while it comes up too. A veil answers with the name of its window
   const ends = await page.evaluate(async () => {
     const seen = new Set<string>();
-    document.querySelector<HTMLElement>('[data-jen] button[aria-expanded]')?.click();
-    const began = performance.now();
+    const bird = document.querySelector<HTMLElement>('[data-jen] button[aria-expanded]');
+    bird?.click();
+    let began = performance.now();
     while (performance.now() - began < 900) {
+      // Pressed before the page answers, she comes when it does
+      if (bird?.getAttribute('aria-expanded') === 'false') began = performance.now();
       for (const y of [4, innerHeight - 4])
         seen.add(document.elementFromPoint(innerWidth / 2, y)?.tagName ?? 'nothing');
       // oxlint-disable-next-line no-await-in-loop -- one after another
