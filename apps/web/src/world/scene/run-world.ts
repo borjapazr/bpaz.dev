@@ -528,7 +528,8 @@ export function runWorld({
   })();
 
   const card = renderer.getContext();
-  const backlog = card instanceof WebGL2RenderingContext ? createBacklog(card) : null;
+  // A film set has a clock of its own, that goes on without the card: there it would always be behind
+  const backlog = !isSetOpen && card instanceof WebGL2RenderingContext ? createBacklog(card) : null;
   const lookedAt = new Vector3();
   let isSimple = false;
   let stopped = false;
