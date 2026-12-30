@@ -45,7 +45,7 @@ What makes it fast, all of it measured before it was kept:
 - No sideways scroll
 - The whole text without JavaScript
 - **The drawing is the same canvas** after changing page
-- **Reading never downloads the 3D**
+- **Reading never runs the 3D**, and nothing of it travels until the page is quiet
 - The world opens with no errors in the console, and each place has its address
 - Jen finds things with no server behind her, remembers the talk, draws a tour and steps aside to show it
 - The guided visit is offered once, goes from one chapter to another and has an end

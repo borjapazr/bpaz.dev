@@ -56,7 +56,7 @@ packages: `pnpm dlx @tanstack/intent list`. MCP servers, rules and hooks are exp
 - Publish a private address, or anything about people who are not public, without their written consent.
   This repository is public: that includes documents, commits and issues.
 - Invent a fact about Borja. Every one needs a source.
-- Load the world, or Three.js, from a page that is not the world.
+- Run the world, or Three.js, on a page that is not the world. Its files may come ahead, behind everything else: `world/ahead`.
 - Create objects, lights or passes inside the render loop.
 - Touch what is listed in [docs/product/vision.md](docs/product/vision.md#what-must-not-be-touched) without asking.
 - Push to `main`, deploy or publish without being asked.

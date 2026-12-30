@@ -7,7 +7,7 @@ import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
 import { createOffshore } from './offshore.ts';
 import { createPlane } from './plane.ts';
-import { loadRoutes } from './routes.ts';
+import type { Routes } from './routes.ts';
 import { createTraffic, type Traffic, type Walker } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
 import { createWelder } from './welder.ts';
@@ -20,6 +20,7 @@ export interface Life extends Moving {
 }
 
 interface Options {
+  readonly routes: Promise<Routes>;
   /** The piece of the map with the ones of the wind, once it is here. */
   readonly turbines: Group | null;
   /** Who is on the road without a car. */
@@ -32,9 +33,15 @@ interface Options {
  * Everything that moves on its own. It comes last, when the map is complete, and weighs as much as
  * a picture: without it the map is still, and that is all.
  */
-export async function createLife({ turbines, onFoot, hour, isInPicture }: Options): Promise<Life> {
+export async function createLife({
+  routes: coming,
+  turbines,
+  onFoot,
+  hour,
+  isInPicture,
+}: Options): Promise<Life> {
   const [routes, vehicles, boats, plane, offshore] = await Promise.all([
-    loadRoutes(),
+    coming,
     loadModel('vehicles'),
     loadModel('boats'),
     loadModel('plane'),

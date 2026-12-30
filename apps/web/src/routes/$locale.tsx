@@ -9,6 +9,7 @@ import { listenOnTheWayIn } from '../shared/stage/ear.ts';
 import { rememberPresses } from '../shared/stage/last-press.ts';
 import { TopBar } from '../shared/top-bar/TopBar.tsx';
 import { SiteFooter } from '../shared/ui/SiteFooter.tsx';
+import { useMapAhead } from '../world/ahead/use-map-ahead.ts';
 
 /**
  * The one stage of the site. The drawing and Jen live here, outside the pages, so they stay
@@ -30,6 +31,7 @@ function Stage() {
   const isWorld = useMatch({ from: '/$locale/world/{-$place}', shouldThrow: false }) !== undefined;
   useEffect(rememberPresses, []);
   useEffect(listenOnTheWayIn, []);
+  useMapAhead(!isWorld);
   return (
     <>
       <a className="skip-link" href="#content">

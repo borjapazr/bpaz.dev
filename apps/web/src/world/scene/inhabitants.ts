@@ -356,9 +356,11 @@ export function createInhabitants({
         );
         settle(football);
       });
+      // Who walks and who drives go by the same file
+      const routes = loadRoutes();
       void bring('its people', async () => {
         crowd = await ready(
-          Promise.all([loadModel('crowd'), loadRoutes()]).then(([file, { people }]) =>
+          Promise.all([loadModel('crowd'), routes]).then(([file, { people }]) =>
             createCrowd(file, people, { eye, isStill, isPlaying, isInPicture }),
           ),
         );
@@ -371,7 +373,9 @@ export function createInhabitants({
         settle(stageLights);
       });
       void bring('its traffic', async () => {
-        life = await ready(createLife({ turbines, onFoot, hour: () => hours.hour, isInPicture }));
+        life = await ready(
+          createLife({ routes, turbines, onFoot, hour: () => hours.hour, isInPicture }),
+        );
         settle(life);
       });
       void bring('what happens at night', async () => {

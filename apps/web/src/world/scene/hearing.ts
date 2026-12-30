@@ -1,4 +1,5 @@
 import { ear } from '../../shared/stage/ear.ts';
+import { onPhone } from '../../shared/ui/on-phone.ts';
 import type { Point3 } from '../domain/camera.ts';
 import {
   hearOnce,
@@ -45,12 +46,14 @@ export function startHearing(
     readonly now: SoundOfNow;
     readonly score: Score | null;
   },
+  isMapHere: () => boolean,
 ): Hearing {
   let context: AudioContext | null = null;
   let keeper: Keeper | null = null;
   let sound: Sound | null = null;
   let stopped = false;
   let isComing = false;
+  let isRestComing = false;
   function wake() {
     if (!context) {
       context = ear.open();
@@ -62,6 +65,14 @@ export function startHearing(
   async function load(ready: AudioContext) {
     const { createSound } = await import('../sound/create-sound.ts');
     if (!stopped) sound = createSound(ready);
+  }
+  /**
+   * What only sounds when something happens travels behind everything else, so that the first time is not the one that
+   * is missed. The music of the scenes is eight megabytes: in a hand each piece comes when its scene begins.
+   */
+  async function bringTheRest(ready: Sound) {
+    const { bringAhead } = await import('../ahead/bring-ahead.ts');
+    await bringAhead(await ready.later(!onPhone()), () => stopped);
   }
   function begin() {
     if (context?.state !== 'running') return;
@@ -84,6 +95,9 @@ export function startHearing(
     const { listener, now, score } = where();
     sound?.listen(listener, now);
     sound?.accompany(score);
+    if (!sound || isRestComing || !isMapHere()) return;
+    isRestComing = true;
+    void bringTheRest(sound);
   }, every);
   /** It is not turned up until it is really heard: what comes back is what was left, and not a shout. */
   function look() {

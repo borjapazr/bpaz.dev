@@ -3,6 +3,7 @@ import type { SpotId } from '@bpaz/contracts';
 import { secondsBetween } from '../shared/stage/clock.ts';
 import { stageCover } from '../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../shared/stage/stage-drawing.ts';
+import { whenIdle } from '../shared/stage/when-idle.ts';
 import { type Attention, followAttention } from './attention.ts';
 import { createCamera } from './camera.ts';
 import { createCountry } from './country.ts';
@@ -276,16 +277,4 @@ function veil(canvas: HTMLCanvasElement, view: View, openings: readonly Opening[
     style.setProperty(`--${name}-centre`, `${centre.toFixed(1)}px`);
     style.setProperty(`--${name}-half`, `${(height / 2).toFixed(1)}px`);
   }
-}
-
-function whenIdle(): Promise<void> {
-  return new Promise((resolve) => {
-    if ('requestIdleCallback' in globalThis) {
-      requestIdleCallback(() => {
-        resolve();
-      });
-    } else {
-      setTimeout(resolve, 200);
-    }
-  });
 }

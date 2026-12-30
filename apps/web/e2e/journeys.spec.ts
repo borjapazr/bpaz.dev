@@ -1,17 +1,45 @@
 import { surfaceWith } from '@bpaz/contracts';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { answerWith, askJen, openJen } from './ask-jen.ts';
 import { comesBack, openTheCard } from './known-visitor.ts';
 
-test('reading never downloads the 3D (PRF-03)', async ({ page }) => {
-  const heavy: string[] = [];
+/** What a page asks for that is only of the map. */
+function mapFilesOf(page: Page): readonly string[] {
+  const files: string[] = [];
   page.on('request', (request) => {
-    if (/\/world\/.*\.(glb|avif)|run-world/.test(request.url())) heavy.push(request.url());
+    const { pathname } = new URL(request.url());
+    if (/^\/world\/|\/run-world/.test(pathname)) files.push(pathname);
   });
+  return files;
+}
+
+test('reading never runs the 3D, that travels when the page is quiet (PRF-03, PRF-16)', async ({
+  page,
+}) => {
+  const files = mapFilesOf(page);
   await page.goto('/es/writing');
   await page.waitForLoadState('networkidle');
-  expect(heavy).toEqual([]);
+  expect(files).toEqual([]);
+  // The code first, and then the pieces in the order in which the map asks for them
+  await expect.poll(() => files.length, { timeout: 20_000 }).toBeGreaterThan(5);
+  expect(files[0]).toMatch(/\/run-world/);
+  expect(files).toContain('/world/far/ground.glb');
+  // Three.js leaves its mark as soon as it runs
+  expect(await page.evaluate(() => '__THREE__' in window)).toBe(false);
+});
+
+test('whoever saves their data is not brought anything that they have not asked for (PRF-16)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+  });
+  const files = mapFilesOf(page);
+  await page.goto('/es/writing');
+  await page.waitForResponse('**/ahead.json', { timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  expect(files).toEqual([]);
 });
 
 test('the drawing stays alive from one page to another', async ({ page }) => {

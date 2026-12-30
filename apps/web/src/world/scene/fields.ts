@@ -11,6 +11,7 @@ import {
 import { z } from 'zod';
 
 import { type Season, seasonOn } from '../domain/season.ts';
+import { worldFile } from '../world-file.ts';
 import { extendMaterial } from './extend-material.ts';
 import { type Moving, shapeOf } from './life/moving.ts';
 import { loadModel } from './load-layer.ts';
@@ -18,7 +19,6 @@ import { roams } from './lookout.ts';
 import type { Many } from './many.ts';
 import { streetLight } from './street-light.ts';
 import { autumnNow } from './woods.ts';
-import { worldFile } from './world-file.ts';
 
 /** Six numbers for each plant: where it is, in centimetres, its width, its height and its turn. */
 const plantsSchema = z.array(z.number());

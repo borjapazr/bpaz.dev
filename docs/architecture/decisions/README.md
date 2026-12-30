@@ -33,6 +33,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0025 | [Versions that write themselves](0025-versions-that-write-themselves.md)                           | Accepted [B]           |
 | 0026 | [React Doctor inside the linter, and no React Compiler](0026-react-doctor-inside-the-linter.md)    | Accepted [P]           |
 | 0027 | [The real weather, asked once for everybody](0027-real-weather-asked-once-for-everybody.md)        | Accepted [B]           |
+| 0028 | [The map is brought ahead while somebody reads](0028-the-map-brought-ahead.md)                     | Accepted [B]           |
 
 ## Template
 

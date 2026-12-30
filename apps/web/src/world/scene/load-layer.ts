@@ -15,7 +15,8 @@ import {
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import { type Layer, ownLayer } from '../layers.ts';
+import { filesOf, type Layer, ownLayer } from '../layers.ts';
+import { worldFile } from '../world-file.ts';
 import { bakedLight } from './baked-light.ts';
 import { extendMaterial } from './extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
@@ -29,7 +30,6 @@ import { createRoadMaterial } from './road-material.ts';
 import { soil } from './soil.ts';
 import { streetLight } from './street-light.ts';
 import { autumn, isWood } from './woods.ts';
-import { worldFile } from './world-file.ts';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -88,7 +88,7 @@ function forgetSeeThrough({ geometry }: Mesh): void {
 
 /** A file of the world, with everything that it brings. */
 async function open(file: string, onPart?: (loaded: number) => void): Promise<Group> {
-  const { scene } = await loader.loadAsync(worldFile(`${file}.glb`), ({ loaded }) => {
+  const { scene } = await loader.loadAsync(worldFile(file), ({ loaded }) => {
     onPart?.(loaded);
   });
   scene.traverse((one) => {
@@ -123,22 +123,13 @@ function groundPicture(file: string): Promise<Texture> {
   const known = pictures.get(file);
   if (known) return known;
   const coming = (async () => {
-    const picture = await loadPicture(worldFile(`${file}.avif`));
+    const picture = await loadPicture(worldFile(file));
     picture.colorSpace = SRGBColorSpace;
     picture.anisotropy = sharpness;
     return picture;
   })();
   pictures.set(file, coming);
   return coming;
-}
-
-/**
- * The picture of the ground has twenty-two million dots, and once it is open it takes more than a hundred megabytes. From
- * afar a quarter of them is enough, and a phone has no more than five hundred dots of width: it never needs the big one.
- */
-function pictureFor(file: Layer['file'], isAfar: boolean, isPhone: boolean): string | null {
-  if (file === 'ground') return isAfar || isPhone ? 'far/ground' : 'ground';
-  return file === 'beyond' ? 'beyond' : null;
 }
 
 /** Each visit has a card of its own, and a picture that has been given to one is not for the next. */
@@ -162,17 +153,17 @@ export interface Loading {
 const unpacked = 1.4;
 
 async function loadLayer(
-  { file, weight, far, castsShadow }: Layer,
+  layer: Layer,
   { water, isBuilding, onPart, fromAfar = false, isPhone = false }: Loading,
 ): Promise<Group> {
-  const isAfar = fromAfar && far !== undefined;
-  const dressed = pictureFor(file, isAfar, isPhone);
+  const { file, weight, far = weight, castsShadow } = layer;
+  const wears = filesOf(layer, { isAfar: fromAfar, isPhone });
   const [scene, picture] = await Promise.all([
-    open(`${isAfar ? 'far/' : ''}${file}`, (loaded) => {
+    open(wears.model, (loaded) => {
       // What travels is smaller than what arrives, and nobody says how big it will be
-      onPart?.(Math.min(0.9, loaded / ((isAfar ? far : weight) * 1024 * unpacked)));
+      onPart?.(Math.min(0.9, loaded / ((fromAfar ? far : weight) * 1024 * unpacked)));
     }),
-    dressed ? groundPicture(dressed) : null,
+    wears.picture ? groundPicture(wears.picture) : null,
     graniteIsHere,
   ]);
   scene.updateMatrixWorld(true);
@@ -221,7 +212,7 @@ export async function loadOwnLayer(loading: Loading): Promise<Group | null> {
 }
 
 /** A model with its own materials, for what does not belong to any layer. */
-export const loadModel = (file: string): Promise<Group> => open(file);
+export const loadModel = (file: string): Promise<Group> => open(`${file}.glb`);
 
 /** Networks fail: each layer gets a second chance, and then the world goes on without it. */
 export async function loadOrSkip(layer: Layer, loading: Loading): Promise<Group | null> {

@@ -1206,7 +1206,7 @@ export function runWorld({
       hearing?.chime();
     },
     listen(isOn) {
-      if (isOn) hearing ??= startHearing(here);
+      if (isOn) hearing ??= startHearing(here, () => complete);
       else {
         hearing?.stop();
         hearing = null;

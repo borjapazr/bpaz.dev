@@ -76,6 +76,33 @@ export const layers: readonly Layer[] = [
   { file: 'grass', weight: 109, arrives: 'at-once', castsShadow: false },
 ];
 
+/** Who is looking, and from how far. */
+interface Seen {
+  readonly isAfar: boolean;
+  readonly isPhone: boolean;
+}
+
+/**
+ * The picture of the ground has twenty-two million dots, and once it is open it takes more than a hundred megabytes. From
+ * afar a quarter of them is enough, and a phone has no more than five hundred dots of width: it never needs the big one.
+ */
+function pictureOf(file: LayerFile, { isAfar, isPhone }: Seen): string | null {
+  if (file === 'ground') return isAfar || isPhone ? 'far/ground.avif' : 'ground.avif';
+  return file === 'beyond' ? 'beyond.avif' : null;
+}
+
+/** The files of a layer in `public/world`: what it is, and what it wears if it has a picture. */
+export function filesOf(
+  { file, far }: Layer,
+  { isAfar, isPhone }: Seen,
+): { readonly model: string; readonly picture: string | null } {
+  const isFar = isAfar && far !== undefined;
+  return {
+    model: `${isFar ? 'far/' : ''}${file}.glb`,
+    picture: pictureOf(file, { isAfar: isFar, isPhone }),
+  };
+}
+
 /** One that is only on the computer of who works on the map. See `build/serve-own-layer.ts`. */
 export const ownLayer: Layer = {
   file: 'own',

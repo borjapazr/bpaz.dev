@@ -1,7 +1,7 @@
 import { boatKinds } from '@bpaz/map-data';
 import { z } from 'zod';
 
-import { worldFile } from '../world-file.ts';
+import { worldFile } from '../../world-file.ts';
 
 const points = z.array(z.number());
 
