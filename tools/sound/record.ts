@@ -22,6 +22,7 @@ import { parseArgs, promisify } from 'node:util';
 import { z } from 'zod';
 
 import { makeEffect, makeMusic, prices } from './elevenlabs.ts';
+import { forEverybody, type Heard, listen } from './loudness.ts';
 import { ambiences, effects, ingredients, type Order, scores } from './orders.ts';
 
 const run = promisify(execFile);
@@ -140,43 +141,77 @@ async function publish(draft: string, take: string): Promise<string> {
   return name;
 }
 
-/** Two ears for a place and for music, and one for what happens at a point of the map. */
-const shapeOf = ({ isLoop, order }: Job): readonly [ears: string, weight: string] => {
-  if (order.music) return ['2', '128k'];
-  return isLoop ? ['2', '96k'] : ['1', '80k'];
+interface Shape {
+  /** Two for a place and for music, and one for what happens at a point of the map. */
+  readonly ears: 'mono' | 'stereo';
+  readonly weight: string;
+  /** A place and a piece of music are as loud as all of them, and a blow as its blow. */
+  readonly loudnessOf: (heard: Heard) => number;
+}
+const wholeOf = ({ loud }: Heard) => loud.whole;
+const shapeOf = ({ isLoop, order }: Job): Shape => {
+  if (order.music) return { ears: 'stereo', weight: '128k', loudnessOf: wholeOf };
+  if (isLoop) return { ears: 'stereo', weight: '96k', loudnessOf: wholeOf };
+  return { ears: 'mono', weight: '80k', loudnessOf: forEverybody };
 };
+
+/** How much less a phone may give of a blow, in decibels, before nobody knows what it was. */
+const mostLost = 6;
+/**
+ * What is all bass is silence on a phone. What an ear needs to guess a low note is the ones that come over it, so they
+ * are drawn from the blow itself, as a small drum does, and put behind it.
+ */
+async function withItsKnock(
+  made: string,
+  { loud, onAPhone }: Heard,
+  hear: (made: string) => Promise<Heard>,
+): Promise<string> {
+  if (onAPhone.blow >= loud.blow - mostLost) return made;
+  const inTwo = made.replace(/\[made\]$/, '[both];[both]asplit[blow][low]');
+  const over = 'highpass=f=320,highpass=f=320,lowpass=f=2600';
+  const knock = `[low]lowpass=f=300,volume=${(-loud.blow).toFixed(2)}dB,asoftclip=type=tanh:oversample=4,${over}`;
+  const alone = await hear(`${inTwo};[blow]anullsink;${knock}[made]`);
+  const level = loud.blow - mostLost - alone.loud.blow;
+  return `${inTwo};${knock},volume=${level.toFixed(2)}dB[knock];[blow][knock]amix=inputs=2:normalize=0[made]`;
+}
+
+/** Nobody hears less than this, in decibels. */
+const same = 0.4;
 
 /**
  * As loud as it has to be, with nothing before it, and as light as a picture. The knob turns once for all of it: what
- * begins far away has to stay far away.
+ * begins far away has to stay far away. It is measured with the ears that it is going to have: joining two of them takes
+ * up to five decibels away, and for a time half of the blows were softer than what had been asked for.
  */
 async function prepare(file: string, job: Job): Promise<string> {
-  const { mix, cut, touch, loudness } = job.order;
+  const { mix, cut, touch, loudness, isDeep = false } = job.order;
+  const { ears, weight, loudnessOf } = shapeOf(job);
   const others = await Promise.all(
     (mix?.with ?? []).map(async (id) => (await recorded(id))[0] ?? id),
   );
   const inputs = [file, ...others].flatMap((name) => ['-i', name]);
+  const hear = async (what: string) => listen(inputs, what, takes);
   const trimmed = job.isLoop ? [] : ['silenceremove=start_periods=1:start_threshold=-50dB'];
   const alone = `[0:a]${[...trimmed, cut ?? 'anull', 'anull'].join(',')}[out]`;
-  const made = `${mix?.filter ?? alone};[out]${touch ?? 'anull'}[made]`;
-  const listen = ['-filter_complex', `${made};[made]ebur128=framelog=quiet[heard]`];
-  const { stderr } = await run(
-    'ffmpeg',
-    ['-hide_banner', ...inputs, ...listen, '-map', '[heard]', '-f', 'null', '-'],
-    { cwd: takes },
-  );
-  const loud = Number(/I:\s+(-?[\d.]+) LUFS/.exec(stderr)?.[1] ?? Number.NaN);
+  const plain = `${mix?.filter ?? alone};[out]${touch ?? 'anull'},aformat=channel_layouts=${ears}[made]`;
+  const made = isDeep ? await withItsKnock(plain, await hear(plain), hear) : plain;
+  const loud = loudnessOf(await hear(made));
   // A blow of half a second can still be measured, and a silence cannot
   if (!(loud > -60)) throw new Error(`${file}: there is nothing to be heard in it`);
-  const knob = `volume=${(loudness - loud).toFixed(2)}dB,alimiter=limit=0.7:level=false`;
-  const [ears, weight] = shapeOf(job);
+  const louder = (by: number) =>
+    `${made.replace(/\[made\]$/, '[all]')};[all]volume=${by.toFixed(2)}dB,alimiter=limit=0.9:level=false[made]`;
+  // The limiter keeps something for itself, and then it is asked for a bit more
+  let knob = loudness - loud;
+  const short = loudness - loudnessOf(await hear(louder(knob)));
+  if (short > same) knob += short;
   const take = file.replace('.mp3', '');
   const draft = path.join(workshop, `${take}.draft.mp3`);
-  const louder = ['-filter_complex', `${made};[made]${knob}[end]`];
-  const written = `-map [end] -ar 44100 -ac ${ears} -b:a ${weight} -map_metadata -1`.split(' ');
-  await run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, ...louder, ...written, draft], {
-    cwd: takes,
-  });
+  const written = `-map [made] -ar 44100 -b:a ${weight} -map_metadata -1`.split(' ');
+  await run(
+    'ffmpeg',
+    ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', louder(knob), ...written, draft],
+    { cwd: takes },
+  );
   return publish(draft, take);
 }
 

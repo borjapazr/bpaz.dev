@@ -88,6 +88,10 @@ const nowAndThen = { salon: { moment: 'dryer', least: 14, most: 30 } } as const 
 const closed: ReadonlySet<SoundId> = new Set(['club']);
 /** Below this nobody hears it: it is not worth working for. */
 const silence = 0.004;
+/** And to ask for a file it has to be heard for real, and not guessed behind the rest: it is a third of a megabyte. */
+const worthBringing = 0.025;
+/** Who is watching a scene hears its music over everything else, and all of them the same. */
+const music = 1.2;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
 const underMusic = 0.3;
 const givesWay = 0.4;
@@ -198,7 +202,7 @@ export function createSound(context: AudioContext): Sound {
       source = new AudioBufferSourceNode(context, { buffer });
       source.connect(gain);
       source.start(0, from);
-      gain.gain.setTargetAtTime(1, context.currentTime, 0.08);
+      gain.gain.setTargetAtTime(music, context.currentTime, 0.08);
       map.gain.setTargetAtTime(underMusic, context.currentTime, givesWay);
       const ends = context.currentTime + buffer.duration - from - lastChord;
       map.gain.setTargetAtTime(1, Math.max(context.currentTime, ends), givesWay * 3);
@@ -253,7 +257,8 @@ export function createSound(context: AudioContext): Sound {
       const { currentTime } = context;
       for (const id of soundIds) {
         const { volume, side } = heard[id];
-        const said = earshot.look(id, volume >= silence, currentTime);
+        const least = speaking.has(id) ? silence : worthBringing;
+        const said = earshot.look(id, volume >= least, currentTime);
         if (said === 'can-go') hush(id);
         if (said !== 'has-to-be-here') continue;
         const one = speak(id);

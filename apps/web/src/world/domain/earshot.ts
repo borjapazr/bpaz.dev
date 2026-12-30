@@ -1,5 +1,5 @@
 /** Who only passes by does not stop to listen: what is brought has been heard for a while, in seconds. */
-const stays = 0.5;
+const stays = 0.9;
 /** Each sound that is open takes eleven megabytes. When nobody has heard it for this long, it goes. */
 const forgets = 12;
 

@@ -10,8 +10,8 @@ describe('which sounds are open (SND-11)', () => {
     expect(earshot.look('traffic', false, 0.5)).toBe('nothing');
     // It begins to count again
     expect(earshot.look('traffic', true, 0.6)).toBe('nothing');
-    expect(earshot.look('traffic', true, 1)).toBe('nothing');
-    expect(earshot.look('traffic', true, 1.2)).toBe('has-to-be-here');
+    expect(earshot.look('traffic', true, 1.4)).toBe('nothing');
+    expect(earshot.look('traffic', true, 1.6)).toBe('has-to-be-here');
   });
 
   it('keeps for a while what has just been heard, and then lets it go once', () => {
