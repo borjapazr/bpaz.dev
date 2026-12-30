@@ -477,7 +477,7 @@ export const site: SiteText = {
   jen: {
     name: 'Jen, a pega',
     hello: 'Ola, son Jen',
-    offers: 'Que che traio?',
+    lead: 'Lin esta web enteira. Que che traio: algo de Borja, do mapa ou de Galicia?',
     placeholder: 'Pregúntalle a Jen',
     send: 'Preguntar',
     thinking: [
@@ -596,6 +596,15 @@ export const site: SiteText = {
         { about: 'site', question: 'Que queda no meu aparello?' },
         { about: 'him', question: 'Quen responde desta web?' },
       ],
+    },
+    about: {
+      him: 'Sobre Borja',
+      place: 'No mapa',
+      lesson: 'Para curiosos',
+      site: 'Sobre esta web',
+      jen: 'Sobre min',
+      yours: 'Para o teu asistente',
+      sky: 'O ceo do mapa',
     },
     skySuggestions: {
       night: 'Pono de noite',

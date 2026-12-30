@@ -308,7 +308,7 @@ button {
   transition: text-decoration-color 0.25s;
 }
 
-a:is(:hover, :focus-visible) > .pointed {
+:is(a, button):is(:hover, :focus-visible) > .pointed {
   text-decoration-color: currentColor;
 }
 

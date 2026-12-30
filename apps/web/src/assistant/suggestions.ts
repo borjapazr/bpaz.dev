@@ -4,7 +4,10 @@ import type { Page } from '@bpaz/contracts';
 /** How many things she offers to who does not know where to begin. */
 export const offered = 4;
 
-type Wish = 'night' | 'day' | 'rain' | 'clear';
+const wishes = ['night', 'day', 'rain', 'clear'] as const;
+type Wish = (typeof wishes)[number];
+export const isOfTheSky = (about: Starter['about']): about is Wish =>
+  wishes.some((wish) => wish === about);
 /** One of the ones of a page, or something to ask of the sky of the map. */
 export interface Starter {
   readonly about: Suggestion['about'] | Wish;

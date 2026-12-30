@@ -218,6 +218,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What no computer has, no sweep sees.** Zero faults on eleven screens, and in the hand of Borja a white strip next to the map and the bar from side to side: nobody had pretended a notch. `Emulation.setSafeAreaInsetsOverride` does it in Chromium, and with it came two more faults that nobody had told. _For each thing that a phone has and this computer does not, ask who is pretending it._
 - **When only one browser does it, read its code.** The strip was a fault of Chrome for iPhone, from version 153 to 161, mended the day before he saw it. Ten minutes in its repository said why, since when and until when, so what we do about it is for those versions and ends on its own: [`beside-the-notch.ts`](../../apps/web/src/shared/stage/beside-the-notch.ts).
 - **Two things that look the same say that they are the same.** What Jen offers and what is told about her were six equal boxes, and her name was said twice, one under the other. A list for what can be pressed to ask, another paper for the rest, and one hello.
+- **When something does not fit, put it next to a page that is right.** The first screen of Jen was done three times: with cards, with a list pulled until it filled, and with a foot that seemed tabs. Each one was right on its own. Next to the page of the articles it was seen in a second: it had no pottery, no title, no sentence and no second line. Now it is made with the pieces that were already there, and there was nothing to invent.
 
 ## Movement
 

@@ -1,10 +1,14 @@
 .panel {
+  /* From its line to the text, everywhere in it */
+  --edge: 28px;
+
   position: absolute;
   inset: auto auto calc(100% + 8px) -2px;
   width: min(500px, 100vw - 36px);
   max-width: none;
-  /* As high from the start as it is going to be: what somebody is about to press does not move while she talks */
-  height: min(600px, 100svh - var(--bar-room) - var(--top-space) - 110px);
+  /* As high from the start as it is going to be: what somebody is about to press does not move while she talks. Over it
+     there is room for her */
+  height: min(600px, 100svh - var(--bar-room) - 108px);
   max-height: none;
   margin: 0;
   padding: 0;
@@ -42,11 +46,17 @@
   display: none;
 }
 
+/* Inside of the line, whose corners are rounder than theirs */
+.pottery {
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+}
+
 .header {
   display: flex;
   gap: 4px;
   align-items: center;
-  padding: 10px 10px 0 20px;
+  padding: 14px 14px 0 var(--edge);
 }
 
 .header h2 {
@@ -56,7 +66,7 @@
 }
 
 .header[data-new='true'] h2 {
-  font-size: var(--t7);
+  font-size: clamp(28px, 2.3vw, 34px);
 }
 
 .header button {
@@ -78,7 +88,7 @@
 .talk {
   flex: 1;
   min-height: 0;
-  padding: 12px 20px 20px;
+  padding: 12px var(--edge) 20px;
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -93,6 +103,7 @@
 
 .talk:has(.welcome) {
   padding-block: 4px 0;
+  mask: none;
 }
 
 .welcome {
@@ -101,53 +112,65 @@
   min-height: 100%;
 }
 
-.offers {
-  margin: 0 0 8px;
-  color: var(--text-soft);
+.lead {
+  margin: 0 0 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
+/* As any other list of the site: its drawing, its title and what goes with it, between lines */
 .suggestions {
   display: grid;
   flex: 1;
   grid-auto-rows: 1fr;
   margin: 0;
   padding: 0;
+  border-block-start: 2px solid var(--ink);
   list-style: none;
+}
+
+.suggestions li + li {
+  border-block-start: 2px solid var(--line);
 }
 
 .suggestions button {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 14px;
-  align-items: center;
+  grid-template-columns: 30px 1fr;
+  gap: 2px 14px;
+  align-content: center;
   width: 100%;
   height: 100%;
-  min-height: 52px;
-  padding: 6px 2px;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: clamp(17px, 5vw, 20px);
-  line-height: 1.2;
+  padding: 8px 0;
   text-align: start;
-  text-wrap: balance;
   background: none;
   border: 0;
-  border-block-start: 2px solid var(--line);
 }
 
-.suggestions svg:first-child {
-  width: 27px;
-  height: 27px;
+.suggestions svg {
+  grid-row: span 2;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  transition: fill 0.25s;
 }
 
-.suggestions svg:last-child {
-  width: 20px;
-  height: 20px;
-  transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+.suggestions button:is(:hover, :focus-visible) svg {
+  fill: color-mix(in srgb, var(--sun) 62%, transparent);
 }
 
-.suggestions button:hover svg:last-child {
-  transform: translateX(4px);
+.suggestions strong {
+  color: var(--ink);
+  font-size: clamp(17px, 5vw, 20px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.suggestions small {
+  color: var(--text-soft);
+  font-size: var(--t2);
+  line-height: 1.3;
 }
 
 /* Two quiet doors, on a paper of their own: they are about her, and not something to ask her */
@@ -165,14 +188,14 @@
   grid-template-columns: auto 1fr;
   gap: 0 10px;
   align-items: center;
-  padding: 13px 12px 14px 20px;
+  padding: 13px 12px 14px var(--edge);
   color: var(--text);
   line-height: 1.25;
   text-decoration: none;
 }
 
 .doors a + a {
-  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 12px;
 }
 
 .doors svg {
@@ -369,6 +392,8 @@
   /* It goes down to the end of the screen, also behind the keyboard: a phone draws its buttons over it, and between them
      there would be a piece of the page. Its line goes round it whole, or it would get thin in the corners */
   .panel {
+    --edge: 20px;
+
     position: fixed;
     inset: auto 0 0;
     box-sizing: border-box;
@@ -437,6 +462,10 @@
     padding-block-end: max(10px, env(safe-area-inset-bottom));
   }
 
+  .pottery {
+    border-radius: 16px 16px 0 0;
+  }
+
   /* Their drawing and four words. What they lead to says the rest */
   .doors {
     margin-block-end: 12px;
@@ -446,11 +475,7 @@
 
   .doors a {
     grid-template-columns: auto 1fr;
-    padding: 8px 8px 8px 20px;
-  }
-
-  .doors a + a {
-    padding-inline-start: 14px;
+    padding: 8px 8px 8px var(--edge);
   }
 
   .doors svg {
@@ -475,12 +500,37 @@
 
   .field {
     display: flex;
-    padding: 0 20px max(14px, env(safe-area-inset-bottom));
+    padding: 0 var(--edge) max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+/* With little height what she offers is seen whole, and what goes with it gives way */
+@media (height <= 640px) {
+  .lead {
+    margin-block-end: 10px;
+    font-size: var(--t3);
+    line-height: 1.35;
+  }
+
+  .suggestions small {
+    display: none;
+  }
+
+  .suggestions button {
+    padding-block: 3px;
   }
 }
 
 /* Lying down there is width: the sheet is as wide as a text is read, and what she offers goes two by two */
 @media (height <= 520px) and (orientation: landscape) {
+  .pottery {
+    display: none;
+  }
+
+  .suggestions li:nth-child(2) {
+    border-block-start: 0;
+  }
+
   .panel {
     width: min(680px, 100% - 2 * max(10px, var(--notch)));
     margin-inline: auto;
@@ -490,17 +540,13 @@
     padding-block: 10px 14px;
   }
 
-  .offers {
+  .lead {
     display: none;
   }
 
   .suggestions {
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
-  }
-
-  .suggestions button {
-    font-size: var(--t4);
   }
 }
 
