@@ -148,6 +148,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What is only passed by is not asked for.** On the way down to the square the phone downloaded Vigo and the traffic of the road, to play them half a second. Half a second of waiting before asking takes two of the seven away, and nobody hears the difference.
 - **Bringing files ahead is not running them.** `fetch` leaves them in the cache and costs nothing to the page. In Safari it has to be tried with a disk: the browser of the tests has none, downloads all of it twice and says that it is no use.
 - **Whoever measures can be what leaks.** The new tool said that each visit to the map left behind a whole graphics card. It was its own hand: `waitForSelector` keeps what it finds, with everything that hangs from it, and `locator().waitFor()` does not. A picture of the memory said who was holding it, by name, in half a minute. _Ask who holds it before asking who made it._
+- **A rule for the beginning is a rule for later too.** The picture of the ground went to the card in strips since the first day, because it was the big one. The signs of the towns came afterwards, as large as it, by another door, and nobody remembered: each one was forty milliseconds in the middle of a drawing. Lighthouse went from 99 to 95 and could not say why. Wrapping `texSubImage2D` for a minute said which picture, when and from where. _When a rule is right, look for everything that it should be true of._
 
 ## Looks
 

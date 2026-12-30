@@ -89,7 +89,7 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 **Nothing stops the page for more than a few milliseconds while the map arrives.** On a slow phone it was stopped for 0.8 seconds in all, and now it is 0.1: the map went from 79 to 99, and a place from 81 to 98. There were four causes, and none was the one that one would have said:
 
 - **The first drawing waited for the card to learn how to draw.** Asking for a program that is still being compiled stops everything until it is done. Now all of them are asked for at once, they are made aside, and nobody draws before that: `isWarm` in [`run-world.ts`](../../apps/web/src/world/scene/run-world.ts).
-- **The picture of the ground travelled in strips of twenty milliseconds.** They are three times thinner, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
+- **Pictures went to the card whole.** The one of the ground stopped the page for a quarter of a second, and the signs of each town, that come when the map is already open, for forty milliseconds in the middle of a drawing: that was the stumble of getting near a town. All of them go before they are seen, the large ones in strips, three in each frame, each one in its turn: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
 - **Long sums in one go**: when each corner gets its colour, and when each wall lands. They stop every seven milliseconds to let the page breathe: [`turns.ts`](../../apps/web/src/world/scene/turns.ts).
 - **Several heavy things in the same frame.** One in each.
 

@@ -13,15 +13,15 @@ import { nextTurn } from './turns.ts';
 /** Neither the colour nor the alpha is touched: three.js does that, as with any other picture. */
 const asItIs = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
 /**
- * Rows that go to the graphics card at once, for a picture of four thousand points of width, and how many times in each
- * frame. All the rows of a frame together were twenty milliseconds with the page stuck, and eighty on a slow phone.
+ * Points that go to the graphics card at once, and how many times in each frame. All the ones of a frame together were
+ * twenty milliseconds with the page stuck, and eighty on a slow phone.
  */
-const strip = 80;
+const strip = 330_000;
 const stripsInAFrame = 3;
-/** From this many points on, one frame is not enough. */
+/** From this many points on, one frame is not enough for the ground and its like: they wait for `layDown`. */
 const large = 2_000_000;
-/** The ones that are decoded and still have to travel to the card. */
-const waiting = new WeakMap<Texture, ImageBitmap>();
+/** What each card already has. By day and by night a sign is the same picture. */
+const laid = new WeakMap<WebGLRenderer, WeakSet<Texture['source']>>();
 
 /**
  * A picture, already decoded. The usual loader leaves that for the moment when the card needs it, and the
@@ -39,10 +39,7 @@ export async function loadPicture(address: string): Promise<Texture> {
     const picture = new Texture(bitmap);
     picture.flipY = false;
     picture.needsUpdate = true;
-    if (bitmap.width * bitmap.height > large) {
-      picture.source.dataReady = false;
-      waiting.set(picture, bitmap);
-    }
+    if (bitmap.width * bitmap.height > large) picture.source.dataReady = false;
     return picture;
   } catch {
     // Some browsers do not know how to decode it aside
@@ -52,18 +49,21 @@ export async function loadPicture(address: string): Promise<Texture> {
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
+/** One of them, strip by strip. */
 async function handOver(renderer: WebGLRenderer, picture: Texture, bitmap: ImageBitmap) {
   const { width, height } = bitmap;
+  const high = Math.max(1, Math.floor(strip / width));
   const [wantsSmaller, place] = [picture.generateMipmaps, new Vector2()];
   // Room for all of it, and for its smaller copies
+  picture.source.dataReady = false;
   renderer.initTexture(picture);
   picture.generateMipmaps = false;
-  for (let row = 0; row < height; row += strip) {
-    const rows = Math.min(strip, height - row);
+  for (let row = 0; row < height; row += high) {
+    const rows = Math.min(high, height - row);
     // eslint-disable-next-line no-await-in-loop -- a few in each frame, each one in its turn: that is the point
     const [part] = await Promise.all([
       createImageBitmap(bitmap, 0, row, width, rows, asItIs),
-      (row / strip) % stripsInAFrame === 0 ? nextFrame() : undefined,
+      (row / high) % stripsInAFrame === 0 ? nextFrame() : undefined,
     ]);
     // What waits for a frame wakes up inside of it, with everybody else
     // eslint-disable-next-line no-await-in-loop
@@ -79,21 +79,42 @@ async function handOver(renderer: WebGLRenderer, picture: Texture, bitmap: Image
   }
   picture.generateMipmaps = wantsSmaller;
   picture.source.dataReady = true;
-  waiting.delete(picture);
 }
 
-/** Takes to the card the large pictures of something that is about to be seen, a strip in each frame. */
-export async function layDown(renderer: WebGLRenderer, whole: Object3D): Promise<void> {
+/** What something wears: its picture, and the one of its lights at night. */
+function picturesOf(whole: Object3D): ReadonlySet<Texture> {
   const pictures = new Set<Texture>();
   whole.traverse((one) => {
-    if (!(one instanceof Mesh)) return;
-    if (!(one.material instanceof MeshLambertMaterial)) return;
-    const { map } = one.material;
-    if (map && waiting.has(map)) pictures.add(map);
+    if (!(one instanceof Mesh) || !(one.material instanceof MeshLambertMaterial)) return;
+    const { map, emissiveMap } = one.material;
+    for (const picture of [map, emissiveMap]) if (picture) pictures.add(picture);
   });
-  for (const picture of pictures) {
-    const bitmap = waiting.get(picture);
-    // eslint-disable-next-line no-await-in-loop -- both at once would be too much for a frame
-    if (bitmap) await handOver(renderer, picture, bitmap);
+  return pictures;
+}
+
+/**
+ * Takes to the card the pictures of something that is about to be seen, the large ones a few strips in each frame. The
+ * ones that nobody takes go up in the middle of a drawing, and the page stops: the signs of a town are three million
+ * points, and they come when somebody is already moving the map towards it.
+ */
+export async function layDown(renderer: WebGLRenderer, whole: Object3D): Promise<void> {
+  const here = laid.get(renderer) ?? new WeakSet<Texture['source']>();
+  laid.set(renderer, here);
+  for (const picture of picturesOf(whole)) {
+    if (here.has(picture.source)) continue;
+    here.add(picture.source);
+    const image: unknown = picture.image;
+    /* eslint-disable no-await-in-loop -- both at once would be too much for a frame */
+    if (
+      typeof ImageBitmap !== 'undefined' &&
+      image instanceof ImageBitmap &&
+      image.width * image.height > strip
+    )
+      await handOver(renderer, picture, image);
+    else {
+      await nextTurn();
+      renderer.initTexture(picture);
+    }
+    /* eslint-enable no-await-in-loop */
   }
 }
