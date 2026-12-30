@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 
 import styles from './Magpie.module.css';
 
@@ -63,8 +63,8 @@ function Edge() {
   );
 }
 
-/** Jen. The parts with a class are the ones that move. */
-export function Magpie({
+/** Jen. The parts with a class are the ones that move. Whatever happens in her bar, she only changes with her mood. */
+export const Magpie = memo(function Magpie({
   mood = 'calm',
   hasEdge = false,
 }: Readonly<{ mood?: Mood; hasEdge?: boolean }>) {
@@ -122,7 +122,7 @@ export function Magpie({
       </i>
     </i>
   );
-}
+});
 
 /**
  * A wing as it is when it is open: black fingers with white inside, and the blue of what is next to the body. It is drawn

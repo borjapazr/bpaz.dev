@@ -20,6 +20,8 @@ export const canvases = {
   },
   /** The map that was on it has been taken away. */
   keep(canvas: HTMLCanvasElement, isLight: boolean): void {
+    // The hand that was over something that could be pressed
+    canvas.removeAttribute('style');
     spare = { canvas, isLight };
   },
 };

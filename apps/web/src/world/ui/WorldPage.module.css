@@ -12,7 +12,8 @@
   }
 }
 
-.frame > canvas {
+/* It takes its place before there is a canvas in it: by then the page may already have moved to put the map under a notch */
+.frame {
   position: fixed;
   inset: 0 auto auto 0;
   z-index: 0;
@@ -20,14 +21,20 @@
   /* As high as the screen gets. The bar of the browser comes and goes over it, and nothing is drawn again. Chrome on
      an iPhone says that the highest screen is the one with its bars: there it is as high as it is now */
   height: max(100lvh, 100%);
-  outline-offset: -4px;
   cursor: grab;
   visibility: hidden;
-  touch-action: none;
+
+  & > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline-offset: -4px;
+    touch-action: none;
+  }
 }
 
 /* Where what is fixed is cut before the edge of the glass, it is of the page: `use-whole-screen.ts` */
-:global(html[data-map-in-page]) .frame > canvas {
+:global(html[data-map-in-page]) .frame {
   position: absolute;
   inset-block-start: calc(var(--whole-from, 0px) - var(--map-above));
   height: calc(100lvh + var(--map-above) + var(--map-below));
@@ -38,7 +45,7 @@
   --beyond-start: env(safe-area-inset-left, 0px);
   --beyond-end: env(safe-area-inset-right, 0px);
 
-  & .frame > canvas {
+  & .frame {
     width: calc(100% + var(--beyond-start) + var(--beyond-end));
   }
 
@@ -54,11 +61,11 @@
   transition: background-color 0.3s 1.3s;
 }
 
-.frame > canvas:active {
+.frame:active {
   cursor: grabbing;
 }
 
-.world:is([data-state='ready'], [data-state='complete'], [data-building='true']) .frame > canvas {
+.world:is([data-state='ready'], [data-state='complete'], [data-building='true']) .frame {
   visibility: visible;
 }
 
@@ -94,7 +101,7 @@
 }
 
 /* The world opens like a wave, from what was pressed to get here */
-.world[data-opens='true']:is([data-state='ready'], [data-state='complete']) .frame > canvas {
+.world[data-opens='true']:is([data-state='ready'], [data-state='complete']) .frame {
   animation: open 1.15s cubic-bezier(0.5, 0, 0.2, 1);
 }
 

@@ -153,6 +153,8 @@ const goOut = async (page: Page) => {
 
 /** Megabytes from one measure to another of the same thing. More than this after some visits is something that stays. */
 const wobble = 40;
+/** Milliseconds that Safari keeps what has just been closed, in case somebody asks for the same. It is not a leak. */
+const untilItIsGivenBack = 14_000;
 const visits = 6;
 
 const complaints: string[] = [];
@@ -215,16 +217,16 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
   await say('turned four times', limits.map);
 
   await goOut(page);
-  await page.waitForTimeout(4000);
+  await page.waitForTimeout(untilItIsGivenBack);
   const once = (await scale?.still()) ?? Number.NaN;
   await say('at home after a visit', limits.after, once);
   for (let visit = 1; visit < visits; visit++) {
     await goIn(page);
     await page.waitForTimeout(500);
     await goOut(page);
-    // As a person does. In more of a hurry, what is given back is still on its way for ten seconds
-    await page.waitForTimeout(4000);
+    await page.waitForTimeout(1500);
   }
+  await page.waitForTimeout(untilItIsGivenBack);
   await say(`at home after ${visits} visits`, once + wobble);
 
   const pid = scale?.pid();

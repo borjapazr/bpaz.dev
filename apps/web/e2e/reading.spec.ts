@@ -100,6 +100,29 @@ test('every source is said next to its number, and whole (WEB-10)', async ({ pag
   await expect(card).toBeHidden();
 });
 
+test('a finger opens the source that the mouse of Safari had opened before (WEB-10)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'It is a mouse that nobody has');
+  await page.goto('/es/writing/abliterated-models');
+  const [first, second] = [0, 1].map((index) => page.locator('a[data-footnote-ref]').nth(index));
+  if (!first || !second) throw new Error('There are no sources');
+  await first.scrollIntoViewIfNeeded();
+  await first.tap();
+  await expect(first).toHaveAttribute('data-open');
+  // It stays where the last touch was, and when the page moves it is over what gets there
+  await second.scrollIntoViewIfNeeded();
+  await second.hover();
+  await expect(second).toHaveAttribute('data-open');
+  await second.tap();
+  await page.waitForTimeout(400);
+  await expect(second).toHaveAttribute('data-open');
+  // And the same finger closes what it has opened
+  await second.tap();
+  await expect(second).not.toHaveAttribute('data-open');
+});
+
 test('all the titles are underlined in the same way, from end to end (WEB-23)', async ({
   page,
 }) => {

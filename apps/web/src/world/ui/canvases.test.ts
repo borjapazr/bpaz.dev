@@ -7,6 +7,7 @@ function createCanvas() {
   let isLost = false;
   return {
     tabIndex: -1,
+    removeAttribute() {},
     getContext: () => ({ isContextLost: () => isLost }),
     lose() {
       isLost = true;

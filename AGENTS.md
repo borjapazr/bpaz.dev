@@ -32,6 +32,7 @@ an assistant called Jen. This file is the way in for any agent. The detail lives
 | `pnpm measure:memory`                                 | What it takes in Safari, and if it comes back when the phone takes its card away      |
 | `pnpm measure:sound`                                  | How loud everything is, at the speaker: every place, effect and piece of music        |
 | `pnpm measure:networks`                               | What is waited with six networks, one of them a train that loses it                   |
+| `pnpm measure:renders`                                | What React draws again with each thing that somebody does. With `pnpm dev`            |
 | `pnpm --filter @bpaz/world-tools optimise <in> <out>` | Pieces of the world, ready for the web                                                |
 
 **Every tool comes from [mise.toml](mise.toml).** If mise is not active in your shell, write `mise exec -- pnpm …`.

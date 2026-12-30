@@ -195,7 +195,7 @@ test.describe('a phone with a notch, lying down (DEV-06)', () => {
     expect(map).toMatchObject({ x: -notch.left, width: width + notch.left });
     // It is of the page, and it is the page that is moved: what is fixed is cut at that edge on a phone
     expect(await page.evaluate(() => scrollX)).toBe(notch.left);
-    await expect(page.locator(canvas)).toHaveCSS('position', 'absolute');
+    await expect(page.locator('main div:has(> canvas)')).toHaveCSS('position', 'absolute');
     // And what is pressed goes on keeping out of it
     expect((await page.locator('header').first().boundingBox())?.x).toBeGreaterThanOrEqual(
       notch.left - 9,

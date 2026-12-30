@@ -82,6 +82,8 @@ export function followSources(text: HTMLElement, card: HTMLElement): () => void 
     if (!said) return;
     current?.removeAttribute('data-open');
     current = number;
+    // Not yet: whoever opens it with a finger says so. What was left of the last one closed this one with its first touch
+    isTouched = false;
     number.dataset['open'] = '';
     card.replaceChildren(said);
     if (!card.matches(':popover-open')) card.showPopover();
