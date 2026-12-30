@@ -11,6 +11,7 @@ import { Builders } from './Builders.tsx';
 import { CardText } from './CardText.tsx';
 import { Instruments } from './Instruments.tsx';
 import { LoadingSign } from './LoadingSign.tsx';
+import { LostSign } from './LostSign.tsx';
 import { NamePlate } from './NamePlate.tsx';
 import { Parchment } from './Parchment.tsx';
 import type { Sight } from './sight.ts';
@@ -181,6 +182,7 @@ export function WorldPage({
         onSky={chooseSky}
       />
       {state === 'loading' ? <LoadingSign /> : null}
+      {state === 'lost' ? <LostSign onOpen={map.openAgain} /> : null}
       <WorldCard
         ref={refs.card}
         title={isVisitOver ? visitTexts[locale].end.title : titleOf(sight, locale)}

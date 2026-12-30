@@ -22,20 +22,11 @@ export const graniteIsHere = rock.settled;
 export const granite = (name: string, paint: string): Extension => ({
   name,
   uniforms: { rock: rock.uniform },
-  shared: 'varying vec3 rockPlace; varying vec3 rockFace;',
-  vertexBody: `{
-    mat4 toWorld = modelMatrix;
-    #ifdef USE_INSTANCING
-      toWorld = modelMatrix * instanceMatrix;
-    #endif
-    rockPlace = (toWorld * vec4(position, 1.0)).xyz;
-    rockFace = normalize(mat3(toWorld) * normal);
-  }`,
   fragmentHead: 'uniform sampler2D rock;',
   fragmentBody: `{
-    vec3 side = pow(abs(rockFace), vec3(4.0));
+    vec3 side = pow(abs(mapFace), vec3(4.0));
     side /= side.x + side.y + side.z;
-    vec3 place = rockPlace / ${size.toFixed(1)};
+    vec3 place = mapPlace / ${size.toFixed(1)};
     vec3 stone = 4.6 * (texture2D(rock, place.zy).rgb * side.x
       + texture2D(rock, place.xz).rgb * side.y + texture2D(rock, place.xy).rgb * side.z);
     ${paint}
@@ -49,5 +40,5 @@ export const stonePiece = granite('stone piece', 'diffuseColor.rgb *= stone;');
 export const stoneWalls = granite(
   'stone walls',
   `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.30, 0.26) * stone,
-    (1.0 - smoothstep(0.46, 0.66, rockFace.y)));`,
+    (1.0 - smoothstep(0.46, 0.66, mapFace.y)));`,
 );

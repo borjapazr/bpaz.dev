@@ -361,6 +361,7 @@ export const site: SiteText = {
     almost: 'Encendiendo el faro',
     waiting: 'Sin conexión. Sigo en cuanto vuelva',
     failed: 'El mapa en 3D no se ha podido abrir. Aquí tienes todos los sitios, por escrito.',
+    lost: { text: 'Este dispositivo necesitaba la memoria del mapa', open: 'Volver a abrirlo' },
     overview: 'Vista general',
     close: 'Cerrar',
     hint: 'Arrastra para moverte, y con Mayús para girar. Acércate con la rueda o con dos dedos y pulsa cualquier sitio.',

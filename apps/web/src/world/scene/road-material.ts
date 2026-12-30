@@ -45,9 +45,9 @@ export function createRoadMaterial(isBuilding: boolean): MeshLambertMaterial {
     {
       name: 'roads',
       uniforms: { grain: { value: grain } },
-      shared: 'varying vec4 road; varying vec3 marks; varying vec3 ground;',
+      shared: 'varying vec4 road; varying vec3 marks;',
       vertexHead: 'attribute vec4 _road; attribute vec3 _marks;',
-      vertexBody: 'road = _road; marks = _marks; ground = (modelMatrix * vec4(position, 1.0)).xyz;',
+      vertexBody: 'road = _road; marks = _marks;',
       fragmentHead: `uniform sampler2D grain;
       float line(float distance, float width) {
         float blur = fwidth(distance);
@@ -70,14 +70,14 @@ const drawnOnTheGround: Extension = {
   uniforms: reveal.uniforms,
   fragmentHead: spreadingColour,
   fragmentEnd: `if (revealClock < 90.0) {
-    gl_FragColor.a *= smoothstep(0.35, 1.0, spread(gl_FragColor.rgb, vec3(ground.x, 1.0, ground.z)).a);
+    gl_FragColor.a *= smoothstep(0.35, 1.0, spread(gl_FragColor.rgb, vec3(mapPlace.x, 1.0, mapPlace.z)).a);
   }`,
 };
 
 const paint = `{
   float across = road.x, along = road.y, kind = road.z, halfWidth = road.w, side = abs(across);
-  float fine = texture2D(grain, ground.xz * 0.9).r * 0.55 + texture2D(grain, ground.xz * 3.1).r * 0.45;
-  float broad = texture2D(grain, ground.xz * 0.11).r;
+  float fine = texture2D(grain, mapPlace.xz * 0.9).r * 0.55 + texture2D(grain, mapPlace.xz * 3.1).r * 0.45;
+  float broad = texture2D(grain, mapPlace.xz * 0.11).r;
   vec3 asphalt = mix(vec3(0.098, 0.101, 0.106), vec3(0.172, 0.173, 0.172), fine * 0.72 + broad * 0.38);
   vec3 white = vec3(0.76, 0.75, 0.71) * (0.8 + fine * 0.3);
   vec3 dirt = mix(vec3(0.36, 0.32, 0.235), vec3(0.46, 0.42, 0.32), fine);

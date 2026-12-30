@@ -1,6 +1,6 @@
 # How each thing is changed
 
-What to touch, what to look at and what has already gone wrong, for each kind of change. The long version of each mistake is in [Lessons](lessons.md). An article has [its own guide](articles.md).
+What to touch, what to look at and what has already gone wrong, for each kind of change. The long version of each mistake is in [Lessons](lessons.md). An article has [its own guide](articles.md), and so does [the map](map.md).
 
 ## The way of any change
 
@@ -44,51 +44,9 @@ pnpm sweep:map                      # everything that opens over the map, on 7 s
 
 Both say what is cut, what is over something else, what is too small for a finger and what the browser complains about. They have to say zero.
 
-## A place on the map
+## Anything on the map
 
-1. Its id, in [`place-id.ts`](../../packages/contracts/src/place-id.ts). **From there the compiler asks for everything else**: its text in three languages, its stamp, its position and how the camera looks at it.
-2. Its view, in [`map-data`](../../packages/map-data/src/index.ts). One for a wide screen and another one for a tall one. The camera never goes under the ground, and what has a card in front is moved aside by itself.
-3. Look at it from its address, `/es/world/<id>?moment=night&weather=rain`, on both screens.
-4. Its sound, if it has one, in [`places.ts`](../../apps/web/src/world/sound/places.ts), and its test says if it can be heard from there.
-
-## A piece of the world
-
-1. Made in Blender, by script: [`art/README.md`](../../art/README.md). Or put right in the sketch: [`tools/world/src/amend`](../../tools/world/src/amend).
-2. `mise run world:pack` and `mise run world:light`. The second one lights it and writes its weight in [`layers.ts`](../../apps/web/src/world/layers.ts).
-3. **It has to be measured, before and after**, one version after the other and with nothing else running:
-
-```sh
-pnpm measure                        # what opening it takes, what each place draws, and if a visit leaves something behind
-```
-
-- **What a phone pays for is each thing that is asked for**, and not each face: what goes together is one mesh and one sheet of pictures.
-- **Nothing in the same plane as something else.** Two centimetres apart, or it trembles from afar.
-- **Nothing that is only there sometimes comes at the beginning.** A festival travels in its week.
-
-## Something that moves
-
-- **Where it is, is a function of time**, in `world/domain/life`, with its test: nobody goes through anybody, nobody leaves the road, nobody turns in one frame. The scene only puts it there.
-- **Nothing is created inside the loop**: no objects, no lights, no materials. Everything is there from the beginning, hidden.
-- **With reduced motion it has a place to be**, still, and it is looked at too.
-- **Whoever is not in the picture does not move**: `isInPicture`.
-- **What follows another one is drawn after them**, or it trembles.
-- If it is born, it has to go: what it takes from the card is given back in `let-go.ts`, and `pnpm measure` says if it was not.
-
-## A secret
-
-1. Its id, in [`secret-id.ts`](../../packages/contracts/src/secret-id.ts), and what it says in three languages, in `packages/content/src/secrets`. **What it says never gives away another one.**
-2. Its story, in `world/domain/life`; who plays it, in `world/scene/life`.
-3. It is found with a press on something that can be seen. **On a phone the finger is ten times bigger**: it is tried there, and not only with a mouse.
-4. Its sound, and something to be heard when it begins, or nobody knows that they have found it.
-5. If it needs the night or a clear sky, [`needed-sky.ts`](../../apps/web/src/world/domain/needed-sky.ts) says so. Most of them do not.
-
-## A sound
-
-1. What it is, how long and how loud, in [`orders.ts`](../../tools/sound/orders.ts), and `node tools/sound/record.ts <name>`. The key is in `.env`, and `--plan` says what it costs before it is spent.
-2. **It is listened to by a person**, on a laptop and on a phone. Numbers throw away what is bad: only an ear says what is good. A phone has no bass: what is all bass says `isDeep`, and something is drawn from it for that speaker. How loud each one comes out is measured with the ears that it is going to have, in [`loudness.ts`](../../tools/sound/loudness.ts).
-3. Where it is heard and from how far, in [`soundscape.ts`](../../apps/web/src/world/domain/soundscape.ts).
-4. **A sound takes thirty times what it weighs once it is open.** What nobody has heard for a while is let go: [`earshot.ts`](../../apps/web/src/world/domain/earshot.ts).
-5. If its file does not come, something still sounds: the browser makes it.
+[**Working on the map**](map.md) is its guide: a place, a house, somebody who lives there, a secret, a sound, a festival, a picture or a way of being painted, with what each one costs, how it is tried on a phone and what to look at when something goes wrong.
 
 ## Something that Jen can do
 

@@ -128,11 +128,40 @@ Everything else, accessibility, good practices, search and agents, is 100 on all
 
 12. **A card is not asked for more than it can do.** It takes each drawing at once and does it later, so a slow one seems quick until its queue is full, and then the page waits for all of it. With a mark after each drawing it is known when it has been done, without making anybody wait: with three of them waiting, nothing new is asked for. Without a graphics card, opening the map on a secret took more than a minute, and now it is fourteen seconds: [`backlog.ts`](../../apps/web/src/world/scene/backlog.ts).
 
+13. **It fits in a phone.** What it takes, and what happens when it does not fit, is [below](#what-it-takes-of-a-phone).
+
 | In memory after going in and out | First time | Third time, before | Third time, now |
 | -------------------------------- | ---------- | ------------------ | --------------- |
 | Graphics contexts                | 1          | 4                  | 1               |
 | Shader programs                  | 1          | 389                | 1               |
 | Nodes of the page                | 530        | 2,299              | 530             |
+
+## What it takes of a phone
+
+iOS draws the whole page in one process and closes it when it takes too much: people have measured it at [some 300 MB](https://andersonmancini.dev/blog/endurance-racing-iphone-gpu-memory) when somebody else needs the room. On the iPhone of Borja half of the map went black, then it stopped, and then it was gone. `pnpm measure:memory` weighs that process in the engine of Safari, and closes it to see if the map comes back.
+
+| On a phone, 30 December 2026         | Before     | Now                      |
+| ------------------------------------ | ---------- | ------------------------ |
+| The map, open and still              | 906 MB     | 404 MB                   |
+| In Santiago, Vigo and Arteixo        | 930 MB     | 388 to 419 MB            |
+| On the home page, after three visits | 894 MB     | 407 MB, and it goes down |
+| The most, going in and out           | 2,202 MB   | 618 MB                   |
+| Reading, with no map                 | 163 MB     | 103 MB                   |
+| When the process is closed           | Never back | Back in a second or two  |
+| And then it takes                    | –          | 256 to 282 MB            |
+
+What was taking it, from more to less:
+
+- **Each visit left 320 MB in Safari**, which gives nothing back by itself: [`card-accounts.ts`](../../apps/web/src/shared/stage/card-accounts.ts) writes down everything that is asked of the card and deletes it in the end.
+- **189 MB of pictures that were on the card already**, open in JavaScript. They are closed when they are handed over: [`picture.ts`](../../apps/web/src/world/scene/picture.ts).
+- **The lights of the night, at noon**: half of all the pictures. They stay closed until it gets dark: [`night-lights.ts`](../../apps/web/src/world/scene/night-lights.ts).
+- **The signs of a town, with four times more points than a phone can show.** There they are opened at half of their size.
+- **The drawing of the pages, under the map**: 80 MB. It rests while nobody sees it.
+- **Jen, who was drawn again sixty times a second**: 50 MB on every page, and the battery. Now each part of her is a sheet that moves.
+- **Corners that carried twenty-five numbers**, when twelve say the same: [`extend-material.ts`](../../apps/web/src/world/scene/extend-material.ts).
+- **A paper for the shadows with eight bytes for each dot.** With three it is the same shadow: [`open-scene.ts`](../../apps/web/src/world/scene/open-scene.ts).
+
+If in spite of all that the phone takes the card away, the map begins again where it was, asking for less: [0029](decisions/0029-a-map-that-begins-again.md). How to add something without spending all this again is in [Working on the map](../contributing/map.md#memory-which-is-what-a-phone-does-not-have).
 
 ## Each thing with the faces that it deserves
 
@@ -200,6 +229,8 @@ The same goes for the shore: a small picture says how far each spot of the sea i
 ## How it is measured
 
 `pnpm build && pnpm preview:phone`, and in another terminal `pnpm measure`: what it takes to open the map, what each place draws, how many times in a second, and what is left in memory after four visits. **It fails if each visit leaves something.** Orders to the card, triangles and kilobytes are the same on any computer. Milliseconds are not, so they are compared with the version before, one after the other and with nothing else running.
+
+`pnpm measure:memory` says what it takes in Safari, and **fails over its limit**. Chrome and Safari do not let go of things in the same way, so both are looked at.
 
 What a phone does can only be said by a phone. The simulated ones are of the size of a phone and as quick as this computer: before a version that touches the map goes out, it is tried on a real one, with `pnpm preview:phone`.
 

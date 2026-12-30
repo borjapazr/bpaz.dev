@@ -24,18 +24,16 @@ import { graniteIsHere, stonePiece, stoneWalls } from './granite.ts';
 import { houses } from './houses.ts';
 import { floodlit, litFromBelow } from './letters.ts';
 import { buildsItself, goldenNeon } from './lp45.ts';
+import { closedNightOf, nightApart, nightMaterials, unlit } from './night-lights.ts';
 import { oldPaving, oldStone, pavedTown } from './old-stone.ts';
-import { loadPicture } from './picture.ts';
+import { halvePictures, loadPicture } from './picture.ts';
 import { comesDown, takesColour } from './reveal.ts';
 import { createRoadMaterial } from './road-material.ts';
 import { soil } from './soil.ts';
 import { streetLight } from './street-light.ts';
 import { autumn, isWood } from './woods.ts';
 
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-
-/** Windows and lamps, and how much each one shines. Only at night. */
-export const nightMaterials = new Map<MeshLambertMaterial, number>();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(nightApart);
 
 /** A sign that is lit has to be read. As bright as a window, it is a white rectangle. */
 const signGlow = 0.42;
@@ -59,15 +57,16 @@ function plainMaterial(source: MeshStandardMaterial): MeshLambertMaterial {
     forceSinglePass: true,
   });
   if (source.emissiveMap || source.emissive.getHex() !== 0) {
+    const file = closedNightOf(source.userData);
     material.emissive = source.emissive;
-    material.emissiveMap = source.emissiveMap;
+    material.emissiveMap = file ? unlit : source.emissiveMap;
     material.emissiveIntensity = 0;
     const isSign = source.map !== null && source.map.source === source.emissiveMap?.source;
     const isPainted = source.name.startsWith('Palette');
-    nightMaterials.set(material, isSign ? signGlow : isPainted ? lampGlow : 1);
+    nightMaterials.set(material, { glow: isSign ? signGlow : isPainted ? lampGlow : 1, file });
   }
   for (const picture of [material.map, material.emissiveMap]) {
-    if (picture) picture.anisotropy = sharpness;
+    if (picture && picture !== unlit) picture.anisotropy = sharpness;
   }
   return material;
 }
@@ -122,11 +121,11 @@ function layPicture(
 /** The ones that are here or on their way: two pieces may wear the same one. */
 const pictures = new Map<string, Promise<Texture>>();
 
-function groundPicture(file: string): Promise<Texture> {
+function groundPicture(file: string, isHalved: boolean): Promise<Texture> {
   const known = pictures.get(file);
   if (known) return known;
   const coming = (async () => {
-    const picture = await loadPicture(worldFile(file));
+    const picture = await loadPicture(worldFile(file), isHalved);
     picture.colorSpace = SRGBColorSpace;
     picture.anisotropy = sharpness;
     return picture;
@@ -150,6 +149,8 @@ export interface Loading {
   /** As it is seen from a hundred metres, for the pieces that have that version. */
   readonly fromAfar?: boolean;
   readonly isPhone?: boolean;
+  /** Here there is no room for the whole map: its pictures come smaller. */
+  readonly isLight?: boolean;
 }
 
 /** How many times bigger a layer is once it is out of its package, more or less. */
@@ -157,16 +158,17 @@ const unpacked = 1.4;
 
 async function loadLayer(
   layer: Layer,
-  { water, isBuilding, onPart, fromAfar = false, isPhone = false }: Loading,
+  { water, isBuilding, onPart, fromAfar = false, isPhone = false, isLight = false }: Loading,
 ): Promise<Group> {
   const { file, weight, far = weight, castsShadow } = layer;
-  const wears = filesOf(layer, { isAfar: fromAfar, isPhone });
+  const isSmall = isPhone || isLight;
+  const wears = filesOf(layer, { isAfar: fromAfar, isPhone: isSmall });
   const [scene, picture] = await Promise.all([
     open(wears.model, (loaded) => {
       // What travels is smaller than what arrives, and nobody says how big it will be
       onPart?.(Math.min(0.9, loaded / ((fromAfar ? far : weight) * 1024 * unpacked)));
     }),
-    wears.picture ? groundPicture(wears.picture) : null,
+    wears.picture ? groundPicture(wears.picture, isLight) : null,
     graniteIsHere,
   ]);
   scene.updateMatrixWorld(true);
@@ -205,6 +207,7 @@ async function loadLayer(
     object.castShadow = castsShadow;
     object.receiveShadow = true;
   });
+  if (isSmall && !picture) await halvePictures(scene);
   return scene;
 }
 

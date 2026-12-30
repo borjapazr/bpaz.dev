@@ -176,6 +176,8 @@ export interface SiteText {
     /** The network has gone in the middle, and it goes on as soon as it is back. */
     readonly waiting: string;
     readonly failed: string;
+    /** The device needed the memory of the map more than once, and nobody insists until they are asked. */
+    readonly lost: { readonly text: string; readonly open: string };
     readonly overview: string;
     readonly close: string;
     readonly hint: string;

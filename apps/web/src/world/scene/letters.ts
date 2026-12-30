@@ -49,7 +49,7 @@ const lampsAt = (
   uniforms: { footLight },
   fragmentHead: 'uniform float footLight;',
   fragmentGlow: `{
-    float low = clamp(1.0 - (lampPlace.y - ${ground.toFixed(1)}) / ${up.toFixed(1)}, 0.0, 1.0);
+    float low = clamp(1.0 - (mapPlace.y - ${ground.toFixed(1)}) / ${up.toFixed(1)}, 0.0, 1.0);
     totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.6, 0.24) * footLight
       * ${power.toFixed(2)} * pow(low, ${fades.toFixed(1)});
   }`,

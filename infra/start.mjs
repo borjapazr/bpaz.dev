@@ -57,9 +57,9 @@ for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => stop(0));
 const isForJen = (address) => /^\/(?:api|\.well-known)\//.test(address);
 
 /**
- * Browsers only listen to `Cross-Origin-Opener-Policy` over HTTPS or on this same computer. Anywhere else, such as
- * the phone of whoever is trying it on the wifi, they write an error in the console. Whoever is in front says how the
- * visitor came.
+ * Browsers only listen to `Cross-Origin-Opener-Policy`, and to the one that goes with it, over HTTPS or on this same
+ * computer. Anywhere else, such as the phone of whoever is trying it on the wifi, they write an error in the console.
+ * Whoever is in front says how the visitor came.
  */
 const isTrusted = ({ headers }) =>
   headers['x-forwarded-proto'] === 'https' ||
@@ -82,7 +82,10 @@ const door = createServer((asked, response) => {
     },
     (answered) => {
       const headers = { ...answered.headers };
-      if (!isTrusted(asked)) delete headers['cross-origin-opener-policy'];
+      if (!isTrusted(asked)) {
+        delete headers['cross-origin-opener-policy'];
+        delete headers['cross-origin-embedder-policy'];
+      }
       const status = answered.statusCode ?? 502;
       if (status >= 500) failed(status);
       response.writeHead(status, headers);

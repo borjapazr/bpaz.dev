@@ -33,7 +33,10 @@ export const cacheAndSecurity = {
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'strict-origin-when-cross-origin',
       'permissions-policy': 'camera=(), geolocation=(), microphone=(), payment=()',
+      // Both together, and nobody else shares the memory of this page. With only the first one Safari complains in the
+      // console. What comes from outside, the one that counts visits, comes with nothing that says who asks for it
       'cross-origin-opener-policy': 'same-origin',
+      'cross-origin-embedder-policy': 'credentialless',
     },
   },
   // Their names carry a hash of what is inside

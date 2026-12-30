@@ -229,12 +229,17 @@ for (const [name, own] of Object.entries(layers)) {
     `${name.padEnd(12)} ${Math.round(before).toLocaleString('en').padStart(8)} faces, from afar ${Math.round(after).toLocaleString('en').padStart(7)}, ${Math.round(size / 1024)} KB`,
   );
 }
-// Seen from afar, and on the screen of a phone, a quarter of the dots of the ground are all the ones that there are
-const picture = await sharp(path.join(input, 'ground.avif'), { limitInputPixels: false })
-  .resize({ width: 2048 })
-  .avif({ quality: 48, effort: 6 })
-  .toFile(path.join(output, 'ground.avif'));
-total += picture.size;
+// Seen from afar, and on the screen of a phone, a quarter of the dots of the ground are all the ones that there are. The
+// land around is only for a phone: on a computer it is always the same
+const pictures = await Promise.all(
+  Object.entries({ ground: 2048, beyond: 1024 }).map(async ([name, width]) =>
+    sharp(path.join(input, `${name}.avif`), { limitInputPixels: false })
+      .resize({ width })
+      .avif({ quality: 48, effort: 6 })
+      .toFile(path.join(output, `${name}.avif`)),
+  ),
+);
+total += pictures.reduce((sum, { size }) => sum + size, 0);
 console.log(
-  `All of them ${Math.round(total / 1024)} KB, with a ground of ${picture.width}×${picture.height}`,
+  `All of them ${Math.round(total / 1024)} KB, with pictures of ${pictures.map(({ width, height }) => `${width}×${height}`).join(' and ')}`,
 );

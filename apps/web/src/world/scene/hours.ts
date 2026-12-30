@@ -4,7 +4,6 @@ import {
   type DirectionalLight,
   Fog,
   type HemisphereLight,
-  type MeshLambertMaterial,
   type Scene,
   Vector3,
 } from 'three';
@@ -22,6 +21,7 @@ import {
 } from '../domain/hours.ts';
 import { weatherOf, weathers } from '../domain/weather.ts';
 import { createMood, type Moment, type Mood, paintMood } from './moods.ts';
+import { nightMaterials } from './night-lights.ts';
 
 /** What somebody has chosen. Without a choice, it is the hour and the weather of Galicia. */
 interface Chosen {
@@ -57,7 +57,6 @@ interface Options {
   readonly scene: Scene;
   readonly sun: DirectionalLight;
   readonly ambient: HemisphereLight;
-  readonly nightMaterials: ReadonlyMap<MeshLambertMaterial, number>;
   readonly painted: readonly { paint(mood: Mood): void }[];
   readonly calm: boolean;
   readonly onSky: (now: SkyNow) => void;
@@ -79,6 +78,8 @@ export interface Hours {
   choose(choice: Partial<SkyChoice>): void;
   /** Somebody knows what the weather is like there. The sky changes little by little, as when it is chosen. */
   learn(forecast: Forecast): void;
+  /** As it is going to be, at once: nobody is looking yet. */
+  arrive(): void;
   /** Moves the light on. Says if something has to be drawn, and if the shadows are old. */
   update(elapsed: number): { readonly changed: boolean; readonly shadows: boolean };
   /** Lightning, from 0 to 1: more light on everything for an instant, and nothing painted again. */
@@ -104,15 +105,7 @@ type Changing = Record<(typeof names)[number], number>;
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
 /** The light of the map: what hour it is, what the sky is like, and how both change. */
-export function createHours({
-  scene,
-  sun,
-  ambient,
-  nightMaterials,
-  painted,
-  calm,
-  onSky,
-}: Options): Hours {
+export function createHours({ scene, sun, ambient, painted, calm, onSky }: Options): Hours {
   const mood = createMood();
   const fog = new Fog(0, 320, 1150);
   scene.fog = fog;
@@ -184,7 +177,7 @@ export function createHours({
     fog.near = mood.fogNear;
     fog.far = mood.fogFar;
     for (const one of painted) one.paint(mood);
-    for (const [material, glow] of nightMaterials) {
+    for (const [material, { glow }] of nightMaterials) {
       material.emissiveIntensity = mood.nightLights * glow;
     }
   }
@@ -217,6 +210,10 @@ export function createHours({
     learn(news) {
       forecast = news;
       goal = read();
+    },
+    arrive() {
+      now = { ...goal };
+      apply();
     },
     update(elapsed) {
       sinceAsked += elapsed;

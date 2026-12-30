@@ -8,6 +8,9 @@ import { isSlow, maySpend, neededToOpen } from './ahead.ts';
 
 const folder = path.join(import.meta.dirname, '../../../public/world');
 
+/** The same ones, with the small picture of the land around. */
+const inAHand = (file: string) => (file === 'beyond.avif' ? 'far/beyond.avif' : file);
+
 describe('what is brought ahead (PRF-16)', () => {
   it('are files that exist, and each one once', () => {
     for (const isPhone of [true, false]) {
@@ -22,7 +25,7 @@ describe('what is brought ahead (PRF-16)', () => {
     expect(all.filter((file) => file.endsWith('.glb'))).toHaveLength(layers.length);
     expect(all).not.toContain('ground.avif');
     const some = neededToOpen(true);
-    expect(all.slice(0, some.length)).toEqual(some);
+    expect(all.slice(0, some.length).map(inAHand)).toEqual(some);
     expect(some.length).toBeLessThan(all.length / 2);
   });
 

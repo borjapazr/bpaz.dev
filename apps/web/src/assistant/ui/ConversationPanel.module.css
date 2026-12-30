@@ -453,7 +453,7 @@
     width: 96px;
   }
 
-  .perch svg {
+  .perch > i {
     transform: scaleX(-1);
   }
 

@@ -84,11 +84,13 @@ interface Seen {
 
 /**
  * The picture of the ground has twenty-two million dots, and once it is open it takes more than a hundred megabytes. From
- * afar a quarter of them is enough, and a phone has no more than five hundred dots of width: it never needs the big one.
+ * afar a quarter of them is enough, and a phone has no more than seven hundred dots of width: it never needs the big one.
+ * Neither does it need the big one of the land around, that is only seen from very high.
  */
 function pictureOf(file: LayerFile, { isAfar, isPhone }: Seen): string | null {
   if (file === 'ground') return isAfar || isPhone ? 'far/ground.avif' : 'ground.avif';
-  return file === 'beyond' ? 'beyond.avif' : null;
+  if (file === 'beyond') return isPhone ? 'far/beyond.avif' : 'beyond.avif';
+  return null;
 }
 
 /** The files of a layer in `public/world`: what it is, and what it wears if it has a picture. */

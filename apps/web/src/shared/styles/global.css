@@ -185,8 +185,20 @@ main {
 
 /* Into the world, the page steps aside and leaves the drawing, which is always the same one */
 @media (prefers-reduced-motion: no-preference) {
+  /*
+   * The browser takes a picture of what has a name, from its first dot to the last one. Of a page of six screens Safari
+   * asked for half a gigabyte, just when the map was coming. For that moment there is only what is on the screen
+   */
   html:active-view-transition-type(into-the-world) main:not(:has(canvas)) {
+    height: 100svh;
+    min-height: 0;
+    margin-block-start: var(--scrolled, 0px);
+    overflow: clip;
     view-transition-name: page;
+  }
+
+  html:active-view-transition-type(into-the-world) main:not(:has(canvas)) > * {
+    translate: 0 calc(-1 * var(--scrolled, 0px));
   }
 
   html:active-view-transition-type(into-the-world)::view-transition-old(root) {

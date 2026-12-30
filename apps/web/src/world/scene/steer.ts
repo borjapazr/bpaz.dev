@@ -16,6 +16,8 @@ import { isTurning, readWheel, wantedTurn } from '../domain/steering.ts';
 
 export interface Helm {
   readonly view: CameraView;
+  /** Where the camera is going. Once it stops, it is the same as `view`. */
+  readonly goal: CameraView;
   /** The camera is where it has to be. Until then, nobody else may correct it. */
   readonly isStill: boolean;
   /** Somebody is moving it, or has just let go. */
@@ -341,6 +343,9 @@ export function createHelm({
   return {
     get view() {
       return view;
+    },
+    get goal() {
+      return grip.goal;
     },
     get isStill() {
       return !flight && !grip.isSwinging && parts.every((part) => view[part] === grip.goal[part]);

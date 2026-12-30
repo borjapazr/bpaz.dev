@@ -361,6 +361,7 @@ export const site: SiteText = {
     almost: 'Lighting the lighthouse',
     waiting: 'No connection. I go on as soon as it is back',
     failed: 'The 3D map could not be opened. Here are all the places, in writing.',
+    lost: { text: 'This device needed the memory of the map', open: 'Open it again' },
     overview: 'Overview',
     close: 'Close',
     hint: 'Drag to move, and with Shift to turn. Zoom with the wheel or two fingers, and press any place.',

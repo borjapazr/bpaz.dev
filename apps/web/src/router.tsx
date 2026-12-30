@@ -17,6 +17,8 @@ export function getRouter() {
       types: ({ fromLocation, toLocation }) => {
         if (!fromLocation || isWorldAddress(fromLocation) === isWorldAddress(toLocation))
           return false;
+        // The page steps aside from where it is being read: `global.css`
+        document.documentElement.style.setProperty('--scrolled', `${scrollY}px`);
         return [isWorldAddress(toLocation) ? 'into-the-world' : 'out-of-the-world'];
       },
     },

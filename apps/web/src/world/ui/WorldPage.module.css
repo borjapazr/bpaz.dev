@@ -88,7 +88,7 @@
 
 /* The sign is never over what is being read: on a phone it goes over the card, where the drawing is */
 @media (width <= 760px) {
-  .world[data-state='loading'][data-waits='false'] {
+  .world:is([data-state='loading'][data-waits='false'], [data-state='lost']) {
     --sign-room: calc(var(--card-height) + 22px);
   }
 }

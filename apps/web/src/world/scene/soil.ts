@@ -21,9 +21,9 @@ export const soil: Extension = {
     }`,
   fragmentBody: /* glsl */ `{
     float near = 1.0 - smoothstep(12.0, 62.0, length(vViewPosition));
-    float isFlat = smoothstep(0.5, 0.72, rockFace.y);
+    float isFlat = smoothstep(0.5, 0.72, mapFace.y);
     vec3 own = diffuseColor.rgb;
-    vec2 at = rockPlace.xz;
+    vec2 at = mapPlace.xz;
     float isGrass = smoothstep(0.015, 0.075, own.g - max(own.r * 0.94, own.b * 1.5)) * isFlat;
     float isSand = (1.0 - isGrass) * isFlat * smoothstep(0.05, 0.12, own.r - own.b) * smoothstep(0.24, 0.4, own.r);
     // From the air: no meadow is of one green

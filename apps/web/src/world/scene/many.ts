@@ -44,6 +44,8 @@ interface Kind {
 export interface Many {
   /** Takes charge of what repeats in a layer. */
   add(layer: Object3D): void;
+  /** The layer is not on the map any more. */
+  forget(layer: Object3D): void;
   /** Changes where the copies of something are, such as the leaves of the vines: `homes` has sixteen numbers for each. */
   readonly change: (what: Object3D, how: (homes: Float32Array) => void) => void;
   /** Their shadows are only there while the ones of the map are drawn. The rest of the time they would cost for nothing. */
@@ -283,6 +285,9 @@ export function createMany(isInHand: boolean): Many {
 
   return {
     add,
+    forget(layer) {
+      for (const [near, { piece }] of kinds) if (piece === layer) kinds.delete(near);
+    },
     change(what, how) {
       for (const [near] of pairsOf(what)) {
         const kind = kinds.get(near);

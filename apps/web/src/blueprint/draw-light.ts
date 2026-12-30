@@ -1,3 +1,4 @@
+import { shrink } from '../shared/stage/card-accounts.ts';
 import type { Light } from './domain/light.ts';
 import type { Opening, Placement } from './domain/view.ts';
 import { fragmentShader, mostPictures, vertexShader } from './light-shader.ts';
@@ -39,6 +40,8 @@ export interface LightPainter {
   draw(scene: Scene): void;
   /** Gives back the room that a picture takes. */
   forget(image: ImageBitmap): void;
+  /** Nobody sees it: it gives back all the room, until it has a size again. */
+  rest(): void;
 }
 
 /** Null when there is no graphics card to ask: the drawing is complete without its light. */
@@ -172,6 +175,11 @@ export function createLightPainter(canvas: HTMLCanvasElement): LightPainter | nu
       gl.deleteTexture(textures.get(image) ?? null);
       textures.delete(image);
       image.close();
+    },
+    rest() {
+      for (const texture of textures.values()) gl.deleteTexture(texture);
+      textures.clear();
+      shrink(canvas);
     },
   };
   painter.dress();

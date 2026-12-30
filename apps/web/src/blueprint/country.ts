@@ -59,7 +59,8 @@ export interface Country {
   draw(paper: LinePaper, placement: Placement, now: number, again: boolean): void;
   /** What the light can show: the coloured sheets, the pieces in detail and, on top, the close-up of what it looks for. */
   picturesFor(look: Look): readonly Picture[];
-  drop(): void;
+  /** Lets go of its pictures. The ones that are looked at again come back from the cache of the browser. */
+  rest(): void;
 }
 
 export function createCountry(
@@ -211,8 +212,13 @@ export function createCountry(
       const closer = look.spot && coloured.get(look.spot.id);
       return [...sheetsHere, ...closeTo(look), ...(closer ? [closer] : [])];
     },
-    drop() {
+    rest() {
       for (const { image } of [...coloured.values(), ...inDetail.values()]) image.close();
+      coloured.clear();
+      inDetail.clear();
+      finished = null;
+      // What is drawn with lines weighs nothing, and it stays
+      for (const key of asked) if (key.includes(' ')) asked.delete(key);
     },
   };
 }

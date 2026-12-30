@@ -38,6 +38,7 @@
     "sweep:pages": "node tools/measure/pages.ts",
     "sweep:map": "node tools/measure/map.ts",
     "measure": "node tools/measure/world.ts",
+    "measure:memory": "node tools/measure/memory.ts",
     "measure:networks": "node tools/measure/networks.ts",
     "banner": "node tools/pictures/make-banner.ts",
     "pictures": "node tools/pictures/take-pictures.ts",
@@ -68,6 +69,7 @@
     "turbo": "2.11.17",
     "typescript": "7.1.2",
     "vitest": "5.1.2",
+    "webgl-memory": "1.1.3",
     "zod": "catalog:"
   },
   "packageManager": "pnpm@12.30.1",

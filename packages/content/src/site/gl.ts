@@ -359,6 +359,7 @@ export const site: SiteText = {
     almost: 'Acendendo o faro',
     waiting: 'Sen conexión. Sigo en canto volva',
     failed: 'O mapa en 3D non se puido abrir. Aquí tes todos os sitios, por escrito.',
+    lost: { text: 'Este dispositivo necesitaba a memoria do mapa', open: 'Volver abrilo' },
     overview: 'Vista xeral',
     close: 'Pechar',
     hint: 'Arrastra para moverte, e con Maiús para xirar. Achégate coa roda ou con dous dedos e preme en calquera sitio.',

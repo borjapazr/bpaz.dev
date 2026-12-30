@@ -30,13 +30,13 @@ export const oldStone: Extension = {
   fragmentBody: /* glsl */ `{
     // Windows and doors are dark, and they stay as they are
     float isStone = smoothstep(0.1, 0.2, diffuseColor.r);
-    vec3 side = pow(abs(rockFace), vec3(4.0));
+    vec3 side = pow(abs(mapFace), vec3(4.0));
     side /= side.x + side.y + side.z;
-    vec3 near = rockPlace / 2.3;
+    vec3 near = mapPlace / 2.3;
     vec3 stone = 4.6 * (texture2D(rock, near.zy).rgb * side.x
       + texture2D(rock, near.xz).rgb * side.y + texture2D(rock, near.xy).rgb * side.z);
-    float isWall = 1.0 - smoothstep(0.35, 0.7, abs(rockFace.y));
-    vec2 wall = side.x > side.z ? rockPlace.zy : rockPlace.xy;
+    float isWall = 1.0 - smoothstep(0.35, 0.7, abs(mapFace.y));
+    vec2 wall = side.x > side.z ? mapPlace.zy : mapPlace.xy;
 
     // Courses of blocks, each one half a block from the one under it
     vec2 size = vec2(0.52, 0.235);
@@ -55,14 +55,14 @@ export const oldStone: Extension = {
     aged *= mix(1.0, 0.6, rain * isWall);
 
     // A crust on what looks up, and at the foot of the walls, where it never dries
-    float patches = grain(rockPlace.xz * 0.16 + rockPlace.y * 0.07);
-    float crust = smoothstep(0.35, 0.95, rockFace.y) * smoothstep(0.7, 1.15, patches);
-    float damp = (1.0 - smoothstep(4.2, 5.3, rockPlace.y)) * smoothstep(0.75, 1.2, grain(wall * 0.21));
+    float patches = grain(mapPlace.xz * 0.16 + mapPlace.y * 0.07);
+    float crust = smoothstep(0.35, 0.95, mapFace.y) * smoothstep(0.7, 1.15, patches);
+    float damp = (1.0 - smoothstep(4.2, 5.3, mapPlace.y)) * smoothstep(0.75, 1.2, grain(wall * 0.21));
     aged = mix(aged, vec3(0.105, 0.11, 0.08) * stone, clamp(crust * 0.62 + damp * 0.34, 0.0, 0.75));
 
     // Lichen, the higher the more: it is what turns gold when the sun goes down
-    float gold = grain(rockPlace.xy * 0.13 + rockPlace.z * 0.09) * 0.6 + grain(rockPlace.zy * 0.47) * 0.4;
-    float grows = smoothstep(1.02, 1.32, gold + smoothstep(5.0, 13.0, rockPlace.y) * 0.16);
+    float gold = grain(mapPlace.xy * 0.13 + mapPlace.z * 0.09) * 0.6 + grain(mapPlace.zy * 0.47) * 0.4;
+    float grows = smoothstep(1.02, 1.32, gold + smoothstep(5.0, 13.0, mapPlace.y) * 0.16);
     aged = mix(aged, vec3(0.6, 0.4, 0.13) * mix(vec3(1.0), stone, 0.6), grows * 0.42);
 
     aged *= 1.0 - joint * 0.45;
@@ -91,7 +91,7 @@ export const oldPaving: Extension = {
   ...granite('old paving', ''),
   name: 'old paving',
   fragmentHead: `uniform sampler2D rock;${shared}${slabs}`,
-  fragmentBody: 'diffuseColor.rgb = wornBy(diffuseColor.rgb, rockPlace.xz);',
+  fragmentBody: 'diffuseColor.rgb = wornBy(diffuseColor.rgb, mapPlace.xz);',
 };
 
 /** The old town is paved from wall to wall, and not only where the picture of the square is. */
@@ -102,15 +102,15 @@ export const pavedTown: Extension = {
   name: 'paved town',
   fragmentHead: `${shared}${slabs}`,
   fragmentBody: /* glsl */ `{
-    vec2 fromTown = (rockPlace.xz - vec2(${oldTown.x.toFixed(1)}, ${oldTown.z.toFixed(1)}))
+    vec2 fromTown = (mapPlace.xz - vec2(${oldTown.x.toFixed(1)}, ${oldTown.z.toFixed(1)}))
       / vec2(${oldTown.wide.toFixed(1)}, ${oldTown.long.toFixed(1)});
     float isTown = 1.0 - smoothstep(0.86, 1.0, length(fromTown));
     if (isTown > 0.0) {
       vec3 own = diffuseColor.rgb;
       // Grass is green, and asphalt is dark
       float isGrey = 1.0 - smoothstep(0.06, 0.13, max(own.r, max(own.g, own.b)) - min(own.r, own.b) - 0.06);
-      float isPale = smoothstep(0.2, 0.3, own.r) * smoothstep(0.7, 0.85, rockFace.y);
-      diffuseColor.rgb = mix(own, wornBy(own, rockPlace.xz), isTown * isGrey * isPale);
+      float isPale = smoothstep(0.2, 0.3, own.r) * smoothstep(0.7, 0.85, mapFace.y);
+      diffuseColor.rgb = mix(own, wornBy(own, mapPlace.xz), isTown * isGrey * isPale);
     }
   }`,
 };

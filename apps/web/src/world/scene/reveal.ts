@@ -96,11 +96,9 @@ export const spreadingColour = `
 export const takesColour: Extension = {
   name: 'takes colour',
   uniforms,
-  shared: 'varying vec3 paintedPlace;',
-  vertexEnd: 'paintedPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;',
   fragmentHead: spreadingColour,
   fragmentEnd: `if (revealClock < 90.0) {
-    vec4 painted = spread(gl_FragColor.rgb, paintedPlace);
+    vec4 painted = spread(gl_FragColor.rgb, mapPlace);
     // The page is behind, with its drawing: what has no colour yet lets it through
     gl_FragColor = vec4(painted.rgb * painted.a, painted.a);
   }`,

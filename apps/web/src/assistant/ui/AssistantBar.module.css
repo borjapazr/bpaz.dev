@@ -150,16 +150,14 @@
     height: 98px;
   }
 
-  .jen svg {
+  .jen > i {
     width: 100%;
     height: 100%;
-    filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff)
-      drop-shadow(0 -1.6px 0 #fff);
     transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
     transform: scaleX(-1);
   }
 
-  .jen:hover svg {
+  .jen:hover > i {
     transform: scaleX(-1) translateY(-6px);
   }
 
@@ -167,11 +165,11 @@
     inset-inline: 8px auto;
   }
 
-  .bar[data-jen='start'] .jen svg {
+  .bar[data-jen='start'] .jen > i {
     transform: none;
   }
 
-  .bar[data-jen='start'] .jen:hover svg {
+  .bar[data-jen='start'] .jen:hover > i {
     transform: translateY(-6px);
   }
 
@@ -181,21 +179,21 @@
       position-anchor: --panel;
     }
 
-    .bar[data-open='true'] .jen svg {
+    .bar[data-open='true'] .jen > i {
       transform: scaleX(-1);
     }
   }
 
   /* A bird looks where she flies. She turns round once she has landed */
-  .bar .jen[data-flies] svg {
+  .bar .jen[data-flies] > i {
     transition-duration: 0.12s;
   }
 
-  .bar .jen[data-flies='left'] svg {
+  .bar .jen[data-flies='left'] > i {
     transform: scaleX(-1);
   }
 
-  .bar .jen[data-flies='right'] svg {
+  .bar .jen[data-flies='right'] > i {
     transform: none;
   }
 }
@@ -285,11 +283,12 @@
   }
 
   /* She stands over the word, and half of her is over the bar: a head that only just comes out seems a mistake */
-  .jen svg {
+  .jen > i {
+    --rim: 5.6;
+
     width: 72px;
     height: 55px;
     margin-block-end: 1px;
-    filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 -1.2px 0 #fff);
   }
 }
 
@@ -303,7 +302,9 @@
     --under: 7px;
   }
 
-  .jen svg {
+  .jen > i {
+    --rim: 6.7;
+
     width: 60px;
     height: 46px;
   }

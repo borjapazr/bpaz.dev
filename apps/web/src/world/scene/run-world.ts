@@ -30,17 +30,18 @@ import { createCinema } from './film.ts';
 import { createFireworks } from './fireworks.ts';
 import { createHalo } from './halo.ts';
 import { type Hearing, startHearing } from './hearing.ts';
-import { createHours, type SkyNow } from './hours.ts';
+import { createHours, type SkyChoice, type SkyNow } from './hours.ts';
 import { createInhabitants, type Inhabitants } from './inhabitants.ts';
 import { createLanding } from './landing.ts';
-import { letGo } from './let-go.ts';
+import { letGo, letGoOfPiece } from './let-go.ts';
 import { lightLetters } from './letters.ts';
 import { createLightning } from './lightning.ts';
-import { forgetPictures, loadOrSkip, loadOwnLayer, nightMaterials } from './load-layer.ts';
+import { forgetPictures, loadOrSkip, loadOwnLayer } from './load-layer.ts';
 import { createLookout } from './lookout.ts';
 import { createLp45, type Lp45 } from './lp45.ts';
 import { createMany } from './many.ts';
-import { nearest, openScene } from './open-scene.ts';
+import { createNightLights, nightMaterials } from './night-lights.ts';
+import { nearest, openScene, shadowPaper } from './open-scene.ts';
 import { layDown } from './picture.ts';
 import { createPointing, type PlateOnScreen } from './pointing.ts';
 import { createRain } from './rain.ts';
@@ -56,10 +57,22 @@ import { createTwoVersions } from './two-versions.ts';
 import { createWorkshop } from './workshop.ts';
 import { type Building, type Cover, noWorld, type World, type WorldState } from './world.ts';
 
+/** Where somebody was and what they saw, to take them back there. */
+export interface Whereabouts {
+  readonly view: CameraView;
+  readonly sky: Partial<SkyChoice>;
+}
+
 interface Options {
   readonly canvas: HTMLCanvasElement;
   /** Where to start. */
   readonly goal: Goal | undefined;
+  /** The card has been taken away before: here is where they were. */
+  readonly were: Whereabouts | null;
+  /** This device does not have room for the whole map. See `domain/losses.ts`. */
+  readonly isLight: boolean;
+  /** The card has gone, and nothing more can be drawn here. */
+  readonly onLost: (whereabouts: Whereabouts) => void;
   /** The articles, afloat. */
   readonly buoys: readonly Buoy[];
   readonly onState: (state: WorldState) => void;
@@ -86,6 +99,8 @@ interface Options {
 
 /** Seconds that a visitor waits for everything to be here. After that, the map opens with what there is. */
 const patience = 10;
+/** Dots of the picture for each one of the page, while nobody is looking. */
+const small = 0.25;
 /** Milliseconds with nothing big moving, and then a phone may rest. */
 const restsAfter = 1500;
 
@@ -93,7 +108,10 @@ const restsAfter = 1500;
 export function runWorld({
   canvas,
   goal,
+  were,
+  isLight,
   buoys,
+  onLost,
   onState,
   onProgress,
   onPlace,
@@ -110,12 +128,23 @@ export function runWorld({
   const calm = isCalm();
   const isBuilding = building !== null;
   const isPhone = onPhone();
-  const open = openScene(canvas, { isPhone, isOverThePage: isBuilding });
+  let stopped = false;
+  const open = openScene(canvas, {
+    isPhone,
+    isLight,
+    isOverThePage: isBuilding,
+    onLost() {
+      if (stopped) return;
+      const { view } = helm;
+      stop();
+      onLost({ view, sky: hours.choice });
+    },
+  });
   if (!open) {
     onState('failed');
     return noWorld;
   }
-  const { renderer, scene, camera, sun, ambient } = open;
+  const { renderer, accounts, scene, camera, sun, ambient } = open;
   const sky = createSky(isBuilding);
   const sea = createSea(isBuilding);
   const beam = createBeam();
@@ -138,7 +167,6 @@ export function runWorld({
     scene,
     sun,
     ambient,
-    nightMaterials,
     painted: [
       sky,
       sea,
@@ -147,6 +175,7 @@ export function runWorld({
       lightning,
       {
         paint(mood) {
+          nightLights.paint(mood);
           paintStreetLight(mood);
           lightLetters(mood);
           dust.paint(mood);
@@ -210,7 +239,7 @@ export function runWorld({
   const helm = createHelm({
     canvas,
     size,
-    start: sightOf(goal),
+    start: were?.view ?? sightOf(goal),
     calm,
     middle: () => ({
       x: (size.width - covered.right) / 2,
@@ -249,13 +278,31 @@ export function runWorld({
   const onScreen = new Vector3();
   const lookout = createLookout();
   /** Towns, from afar and as they are. */
-  const versions = createTwoVersions(isPhone);
-  const { prepare } = createWorkshop(renderer, scene, camera);
+  const versions = createTwoVersions({
+    room: isLight ? 'least' : isPhone ? 'little' : 'plenty',
+    letGo(whole, afar) {
+      many.forget(whole);
+      nightLights.forget(whole);
+      letGoOfPiece(whole, afar);
+    },
+  });
+  const isOver = () => stopped;
+  const { prepare } = createWorkshop(renderer, scene, camera, isOver);
+  const nightLights = createNightLights({
+    renderer,
+    isInHand: isPhone || isLight,
+    isOver,
+    onLit() {
+      changed = true;
+    },
+  });
   /** Whoever has joints. Nobody is seen until the card knows how to draw them all at once. */
   const company = createCompany();
   company.mesh.visible = false;
   scene.add(company.mesh);
   function join(somebody: Object3D): void {
+    // They were on their way when the visit ended
+    if (stopped) return;
     company.join(somebody);
     if (company.mesh.visible) return;
     void (async () => {
@@ -332,7 +379,8 @@ export function runWorld({
 
   // What is held in a hand has a battery, and gets hot
   const isInHand = isPhone || matchMedia('(pointer: coarse)').matches;
-  const pace = createPace(Math.min(isPhone ? 1.75 : 2, devicePixelRatio || 1), isInHand);
+  const sharpest = isLight ? 1.25 : isPhone ? 1.75 : 2;
+  const pace = createPace(Math.min(sharpest, devicePixelRatio || 1), isInHand);
   /** When something big moved for the last time: the camera, a scene, a piece that lands. In milliseconds. */
   let lastMove = 0;
   /** Seconds since the last drawing. What lives on the map has to live all of them. */
@@ -398,7 +446,11 @@ export function runWorld({
 
   /** How much bigger than on a laptop the instruments are: with the screen. */
   let bigger = 1;
-  function resize(): void {
+  /** The page has another size, and the canvas not yet. */
+  let isResized = false;
+  /** Once for each change: every time that a canvas gets a size, the card makes room for all of its picture again. */
+  function resize(sharpness = pace.sharpness): void {
+    isResized = false;
     bigger = proportion();
     size.width = canvas.clientWidth;
     size.height = canvas.clientHeight;
@@ -411,8 +463,9 @@ export function runWorld({
       top: covered.top - before.above + over.above,
       bottom: covered.bottom - before.below + over.below,
     };
-    renderer.setPixelRatio(pace.sharpness);
-    renderer.setSize(size.width, size.height, false);
+    // In whole dots. With a part of one, three.js would make a canvas of one size and draw on it as if it had another
+    const whole = (side: number) => (Math.floor(side * sharpness) + 0.01) / sharpness;
+    renderer.setDrawingBufferSize(whole(size.width), whole(size.height), sharpness);
     camera.aspect = size.width / size.screen;
     centre();
   }
@@ -435,6 +488,7 @@ export function runWorld({
     : null;
   // They build by day or by night, as the page is. The real hour comes with the light
   if (building) hours.choose({ hour: building.hour, weather: 'clear' });
+  if (were) hours.choose(were.sky);
   function finishEntrance(): void {
     hours.choose({ hour: null, weather: null });
     entrance?.finish();
@@ -451,7 +505,7 @@ export function runWorld({
    * On a phone, or on a tablet that stands up, the whole country is a stain of colours and nobody knows what to do with
    * it. It begins there and comes down to a square with somebody who says hello: from that near, one wants to touch it.
    */
-  const comesDown = () => isInHand && size.screen > size.width && !place && !isTaken;
+  const comesDown = () => isInHand && size.screen > size.width && !place && !isTaken && !were;
   /** Everything is here and nobody is building it: who lives on the map comes, and the visit begins. */
   function begin(): void {
     const isWelcome = comesDown();
@@ -473,7 +527,7 @@ export function runWorld({
   /** Small and with no shadows, for nobody: what has just arrived goes to the card now, and not all at the end. */
   function sketch(): void {
     hasNews = false;
-    renderer.setPixelRatio(0.25);
+    if (isResized || renderer.getPixelRatio() !== small) resize(small);
     lookFromHere();
     const cost = costOfDrawing();
     if (!rehearsal.looked(cost)) return;
@@ -498,7 +552,11 @@ export function runWorld({
   function draw(): void {
     placeEverybody();
     const isWithShadows = renderer.shadowMap.needsUpdate;
-    if (isWithShadows) many.castShadows(true);
+    if (isWithShadows) {
+      many.castShadows(true);
+      // Not before the first ones: a paper with nothing on it says that there is no sun
+      sun.shadow.map ??= shadowPaper(sun.shadow);
+    }
     renderer.render(scene, camera);
     if (isWithShadows) many.castShadows(false);
   }
@@ -525,10 +583,9 @@ export function runWorld({
   /** The first drawing of all is the dearest: the textures travel to the card, and the shadows with them. */
   function rehearse(): void {
     const { isFirst } = rehearsal;
-    hours.update(0);
-    resize();
+    hours.arrive();
     // Its shadows are as fine as they will be, and the picture is small: nobody is looking
-    if (isFirst) renderer.setPixelRatio(0.25);
+    resize(isFirst ? small : pace.sharpness);
     lookFromHere();
     renderer.shadowMap.needsUpdate = shadowsAreOld;
     shadowsAreOld = false;
@@ -553,7 +610,6 @@ export function runWorld({
   const backlog = !isSetOpen && card instanceof WebGL2RenderingContext ? createBacklog(card) : null;
   const lookedAt = new Vector3();
   let isSimple = false;
-  let stopped = false;
   let last = performance.now();
   const began = last;
 
@@ -663,7 +719,7 @@ export function runWorld({
   /** Only what is in the picture is drawn, and with the detail that is seen from here. */
   function chooseWhatIsDrawn(): void {
     const isAnother = lookout.look(camera, canvas.height);
-    many.look(lookout.sight, versions.look(lookout.sight) || isAnother);
+    many.look(lookout.sight, versions.look(lookout.sight, cameraPosition(helm.goal)) || isAnother);
     if (calm && isAnother) inhabitants?.look();
     if (complete && !entrance) versions.bring(bringWhole);
   }
@@ -713,7 +769,8 @@ export function runWorld({
     changed = false;
     const step = Math.min(0.1, unseen);
     unseen = 0;
-    if (renderer.getPixelRatio() !== pace.sharpness) resize();
+    // Turning a phone says it several times. It is done once, with its drawing, and nobody sees an empty canvas
+    if (isResized || renderer.getPixelRatio() !== pace.sharpness) resize();
     const seconds = now / 1000;
     moveWhoLivesHere(step, seconds);
     placeTheCamera(step);
@@ -732,7 +789,12 @@ export function runWorld({
 
   /** A piece with all its faces, for when somebody is near. It arrives with its shaders made, so that nobody notices. */
   async function bringWhole(layer: Layer): Promise<Group | null> {
-    const group = await loadOrSkip(layer, { water: sea.rivers, isBuilding: false, isPhone });
+    const group = await loadOrSkip(layer, {
+      water: sea.rivers,
+      isBuilding: false,
+      isPhone,
+      isLight,
+    });
     if (!group || stopped) return null;
     group.visible = false;
     group.name = `${layer.file}-whole`;
@@ -795,13 +857,24 @@ export function runWorld({
 
   /** Its shaders are made and its pictures go to the card before anybody sees it. */
   async function getReady(group: Group): Promise<void> {
-    await Promise.all([renderer.compileAsync(group, camera, scene), layDown(renderer, group)]);
+    await Promise.all([
+      renderer.compileAsync(group, camera, scene),
+      layDown(renderer, group, isOver),
+      nightLights.dress(group),
+    ]);
   }
   async function bringTheMap(): Promise<void> {
     const isWorld = await bringLayers({
       isGathering: () => rehearsal.isOn,
       load: (layer, onPart) =>
-        loadOrSkip(layer, { water: sea.rivers, isBuilding, fromAfar: true, isPhone, onPart }),
+        loadOrSkip(layer, {
+          water: sea.rivers,
+          isBuilding,
+          fromAfar: true,
+          isPhone,
+          isLight,
+          onPart,
+        }),
       async prepare(group, { file }) {
         await getReady(group);
         // It comes from the turn of a drawing, which has already had enough
@@ -815,7 +888,7 @@ export function runWorld({
         if (index + 1 === layersToStart && !rehearsal.isOn) onState('ready');
       },
       onProgress,
-      isOver: () => stopped,
+      isOver,
     });
     if (stopped) return;
     if (!isWorld) {
@@ -836,6 +909,8 @@ export function runWorld({
     // The shadows that were waiting for the last piece
     changed = true;
   }
+  // What arrives has to know from the beginning if it is dark
+  hours.arrive();
   void bringTheMap();
 
   /** Where the visitor is and what is happening there, for the ear. */
@@ -863,10 +938,13 @@ export function runWorld({
   }
 
   secrets.summon(whoComes(goal));
-  const watch = new ResizeObserver(resize);
+  const watch = new ResizeObserver(() => {
+    isResized = true;
+    changed = true;
+  });
   watch.observe(canvas);
   paint();
-  resize();
+  resize(small);
   tell();
 
   if (isSetOpen) {
@@ -895,6 +973,22 @@ export function runWorld({
       camera,
       renderer,
     );
+  }
+
+  function stop(): void {
+    if (stopped) return;
+    stopped = true;
+    inhabitants?.leave();
+    hearing?.stop();
+    entrance?.finish();
+    backlog?.forget();
+    renderer.setAnimationLoop(null);
+    watch.disconnect();
+    helm.stop();
+    pointing.stop();
+    nightMaterials.clear();
+    forgetPictures();
+    letGo(renderer, scene, accounts);
   }
 
   return {
@@ -959,18 +1053,6 @@ export function runWorld({
         hearing = null;
       }
     },
-    stop() {
-      stopped = true;
-      inhabitants?.leave();
-      hearing?.stop();
-      entrance?.finish();
-      renderer.setAnimationLoop(null);
-      watch.disconnect();
-      helm.stop();
-      pointing.stop();
-      nightMaterials.clear();
-      forgetPictures();
-      letGo(renderer, scene);
-    },
+    stop,
   };
 }

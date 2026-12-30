@@ -22,7 +22,10 @@ export function useSuggestions(page: Page, asked: readonly string[]) {
   });
   /** Each time that her window opens, or somebody begins again. The first ones are the first ones. */
   const renew = useCallback(() => {
-    setMoment((before) => ({ turn: before.turn + 1, sky: skyNow() }));
+    // It is asked now, and not inside of what follows. React may leave that for when it paints, and then the map does not
+    // answer: the whole page went, one time out of many
+    const overhead = skyNow();
+    setMoment((before) => ({ turn: before.turn + 1, sky: overhead }));
   }, []);
   const suggestions = suggest(jen, page, { turn: Math.max(0, turn), asked, sky });
   return { suggestions, renew };

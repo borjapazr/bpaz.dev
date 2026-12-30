@@ -14,10 +14,12 @@ import { launch } from '../domain/life/buoys.ts';
 import { scoreOf } from '../domain/stage.ts';
 import { insist } from '../insist.ts';
 import type { SkyNow } from '../scene/hours.ts';
+import type { Whereabouts } from '../scene/run-world.ts';
 import type { World, WorldState } from '../scene/world.ts';
 import type { BuildersHandle } from './Builders.tsx';
 import { coverOf } from './cover-of.ts';
 import { hourOf } from './hour-of.ts';
+import { mapHealth } from './map-health.ts';
 import type { InstrumentHandle } from './MapInstrument.tsx';
 import { visitMemory } from './memories.ts';
 import type { NamePlateHandle } from './NamePlate.tsx';
@@ -36,6 +38,33 @@ async function bringTheCode() {
     return (await lookForNewerVersion()) ? null : insist(askForTheCode);
   }
 }
+
+/** The page is on the screen. Behind another app there is no card for anybody. */
+const whenSeen = async (): Promise<void> =>
+  new Promise((resolve) => {
+    if (!document.hidden) {
+      resolve();
+      return;
+    }
+    const look = (): void => {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', look);
+      resolve();
+    };
+    document.addEventListener('visibilitychange', look);
+  });
+
+/** One of the times that the map is made. Each one needs a new canvas. */
+interface Build {
+  readonly number: number;
+  /** Somebody wants to see it being built once more. */
+  readonly isAgain: boolean;
+  /** Where they were when the card was taken away. */
+  readonly were: Whereabouts | null;
+  /** Null for the first one: nobody has asked yet how it went the last time. */
+  readonly isLight: boolean | null;
+}
+const first: Build = { number: 0, isAgain: false, were: null, isLight: null };
 
 interface MapCalls {
   /** They have pressed a place. */
@@ -70,8 +99,7 @@ export function useMap(
   const [isBuilding, setIsBuilding] = useState(false);
   const [wasBuilt, setWasBuilt] = useState(false);
   const [sky, setSky] = useState<SkyNow | null>(null);
-  /** How many times the map has been built. Each one needs a new canvas. */
-  const [builds, setBuilds] = useState(0);
+  const [build, setBuild] = useState(first);
   const pressPlace = useEffectEvent(onPlace);
   const pressArticle = useEffectEvent(onArticle);
   const findSecret = useEffectEvent(onSecret);
@@ -81,8 +109,13 @@ export function useMap(
     let left = false;
     const letters = farewell.take();
     const { dataset } = document.documentElement;
-    const isAgain = builds > 0;
-    const isBuilt = !isAgain && (wanted.current !== null || !entranceMemory.isDue());
+    const { isAgain, were } = build;
+    const wayBack = build.isLight === null ? mapHealth.begin() : 'as-it-was';
+    const isLight = build.isLight ?? wayBack === 'lighter';
+    const isBuilt =
+      were !== null ||
+      wayBack === 'when-asked' ||
+      (!isAgain && (wanted.current !== null || !entranceMemory.isDue()));
     if (isBuilt) delete dataset['entrance'];
     else {
       dataset['entrance'] = 'playing';
@@ -100,7 +133,29 @@ export function useMap(
       stageCover.set(true);
       entranceMemory.keep();
     }
+    /** The system has taken the card. It is where they were, asking for less, or it waits until somebody asks for it. */
+    async function comeBack(whereabouts: Whereabouts): Promise<void> {
+      const how = mapHealth.lost(!document.hidden);
+      stageCover.set(false);
+      if (how === 'when-asked') {
+        setState('lost');
+        return;
+      }
+      setState('loading');
+      await whenSeen();
+      if (left) return;
+      setBuild(({ number }) => ({
+        number: number + 1,
+        isAgain: false,
+        were: whereabouts,
+        isLight: isLight || how === 'lighter',
+      }));
+    }
     async function enter(): Promise<void> {
+      if (wayBack === 'when-asked') {
+        setState('lost');
+        return;
+      }
       // Three.js and the scene are downloaded only by who enters the world. What is asked after it is what may have
       // changed meanwhile, so it cannot be asked before
       // oxlint-disable-next-line react-doctor/async-defer-await
@@ -118,7 +173,13 @@ export function useMap(
       world.current = code.runWorld({
         canvas: canvas.current,
         goal,
+        were,
+        isLight,
         buoys: afloat,
+        onLost: (whereabouts) => {
+          onBuilt();
+          void comeBack(whereabouts);
+        },
         onProgress: setProgress,
         onPlace: (id) => {
           pressPlace(id);
@@ -176,6 +237,7 @@ export function useMap(
       });
       if (card.current) world.current.cover(coverOf(card.current));
     }
+    const stopWatching = mapHealth.watch();
     void (async () => {
       try {
         await enter();
@@ -189,13 +251,14 @@ export function useMap(
     })();
     return () => {
       left = true;
+      stopWatching();
       farewell.leave(letters);
       world.current?.stop();
       world.current = null;
       delete dataset['entrance'];
       stageCover.set(false);
     };
-  }, [afloat, builds]);
+  }, [afloat, build]);
 
   /** Where the camera was last sent. */
   const sentTo = useRef<string | null>(null);
@@ -248,7 +311,12 @@ export function useMap(
   }, []);
   const buildAgain = useCallback(() => {
     setState('loading');
-    setBuilds((before) => before + 1);
+    setBuild(({ number, isLight }) => ({ number: number + 1, isAgain: true, were: null, isLight }));
+  }, []);
+  /** Somebody asks for the map that did not fit. */
+  const openAgain = useCallback(() => {
+    setState('loading');
+    setBuild(({ number }) => ({ number: number + 1, isAgain: false, were: null, isLight: true }));
   }, []);
 
   return {
@@ -261,8 +329,9 @@ export function useMap(
     isAway,
     isBuilding,
     wasBuilt,
-    builds,
+    builds: build.number,
     skip,
     buildAgain,
+    openAgain,
   };
 }
