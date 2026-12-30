@@ -78,6 +78,22 @@
   color: var(--ink);
 }
 
+/* On a low screen a long list has less air, and it is still seen whole */
+@media (height <= 780px) {
+  .index {
+    padding-block: 14px;
+    font-size: var(--t2);
+  }
+
+  .index ol {
+    margin-block-start: 10px;
+  }
+
+  .index li {
+    padding-block: 3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .index a {
     transition: none;

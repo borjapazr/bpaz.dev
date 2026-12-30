@@ -59,7 +59,7 @@ If you work with private material, create `.private-patterns` with one expressio
 
 ## Recipes
 
-**A new article.** Create `packages/content/articles/<slug>/es.md` with `title`, `summary`, `published`, `topic`, `emblem` and `draft: true`. It appears in `pnpm dev` as it is written. Remove `draft` to publish it. `gl.md` and `en.md` can come later: until then, the page says that it is only in Spanish.
+**A new article.** One Markdown file for each language, and everything else comes by itself: [Add an article](articles.md).
 
 **A new place on the map.** Add its id in `contracts/place-id.ts`. From there, the compiler asks for everything else: its text in three languages and its position and views in `map-data`.
 

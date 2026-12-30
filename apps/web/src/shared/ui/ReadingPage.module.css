@@ -514,7 +514,10 @@
   top: var(--s5);
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   height: calc(100svh - var(--top-space) - var(--bar-room));
+  /* The magpie stands on the bar, and she would cover the last line of the list */
+  padding-block-end: 82px;
   /* It begins where the sheet does */
   margin-block-start: var(--top-space);
   pointer-events: none;

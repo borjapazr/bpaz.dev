@@ -3,7 +3,9 @@
   overflow: visible;
 }
 
+/* Open, also for whoever asks for less movement: closed, she would have no eye */
 .lid {
+  transform: scaleY(0);
   transform-origin: 50% 50%;
   animation: blink 5.2s infinite;
   transform-box: fill-box;
