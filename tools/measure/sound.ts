@@ -36,6 +36,8 @@ interface Tone {
 }
 const tones = {
   place: { softest: -39, loudest: -24, blow: -15 },
+  // It is a storm because it is heard
+  storm: { softest: -39, loudest: -22, blow: -14 },
   effect: { softest: -34, loudest: -16, blow: -14 },
   music: { softest: -27, loudest: -20, blow: -12.5 },
 } as const satisfies Record<string, Tone>;
@@ -112,10 +114,11 @@ interface Take {
   readonly play: (page: Page) => Promise<Taped>;
 }
 
-const seconds = { place: 8, effect: 3.2, music: 24 } as const;
+/** A bird stops to breathe, and a cow for longer: what is measured in a moment of theirs is silence. */
+const seconds = { place: 14, effect: 3.2, music: 24 } as const;
 const inThePlace = (id: string, moment: string, weather: string): Take => ({
   name: [id || 'the whole', moment, weather].join(' '),
-  kind: 'place',
+  kind: weather === 'storm' ? 'storm' : 'place',
   async play(page) {
     await page.goto(`${site}/es/world/${id}?moment=${moment}&weather=${weather}`);
     await page.locator('[data-state="complete"]').waitFor({ state: 'attached', timeout: 60_000 });
@@ -231,7 +234,7 @@ const browser = await chromium.launch({
   ],
 });
 const newPage = async () => {
-  const context = await browser.newContext({ viewport: { width: 900, height: 700 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await context.addInitScript(putAnEar);
   return context.newPage();
 };

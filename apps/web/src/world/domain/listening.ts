@@ -92,11 +92,13 @@ interface Reached extends Heard {
 const nothing: Reached = { volume: 0, side: 0, near: 0, claim: 0 };
 /** Nobody looks at anything with more care than this, in metres. */
 const care = 2;
+/** From how far somebody looks, as the ear counts it. */
+const lensOf = ({ x, y, z, looks }: Listener) => Math.hypot(looks.x - x, looks.y - y, looks.z - z);
 
 /** How something gets here that comes from several places at once: the one that asks the most is the one that is heard. */
 function reach(listener: Listener, from: readonly Source[]): Reached {
   const { looks, right } = listener;
-  const lens = Math.hypot(looks.x - listener.x, looks.y - listener.y, looks.z - listener.z);
+  const lens = lensOf(listener);
   let heard = nothing;
   for (const { x, y, z, whole } of from) {
     const aside = Math.hypot(x - looks.x, y - looks.y, z - looks.z);
@@ -120,8 +122,10 @@ const voices = soundIds.filter((id) => !air.has(id) && !weather.has(id));
 
 const everywhere = (volume: number): Reached => ({ ...nothing, volume: clamp(volume) });
 
-/** From this height the whole country is seen, and what is heard is the sea round it. */
-const high = { from: 45, to: 110 } as const;
+/** Looking from this far on, the whole country is seen, and what is heard is the sea round it. */
+const country = { from: 24, to: 60 } as const;
+const isAllOfIt = (listener: Listener) =>
+  soft((lensOf(listener) - country.from) / (country.to - country.from));
 
 /** All that gets to a place, before anything gives way to anything. */
 function gather(listener: Listener, now: SoundOfNow): Readonly<Record<SoundId, Reached>> {
@@ -141,8 +145,8 @@ function gather(listener: Listener, now: SoundOfNow): Readonly<Record<SoundId, R
   const amongVines = festival === 'grape-harvest' ? reach(listener, [harvesters]) : nothing;
   const sea = of('sea', 0.8 + wind * 0.5);
   return {
-    // There is sea on three sides, and it is heard on its coast and from very high
-    sea: { ...sea, volume: Math.max(sea.volume, 0.6 * soft((listener.y - high.from) / high.to)) },
+    // There is sea on three sides, and it is heard on its coast and from very far
+    sea: { ...sea, volume: Math.max(sea.volume, 0.42 * isAllOfIt(listener)) },
     // The higher, the more wind there is
     wind: everywhere(0.08 + wind * 0.8 + Math.min(0.3, listener.y / 420)),
     rain: everywhere(rain),

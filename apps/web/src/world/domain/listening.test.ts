@@ -1,5 +1,5 @@
 import { type PlaceId, placeIds, type SecretId, secretIds } from '@bpaz/contracts';
-import { type CameraView, placesOnMap, secretViews } from '@bpaz/map-data';
+import { type CameraView, overview, placesOnMap, secretViews } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
 import { cameraPosition, type Point3 } from './camera.ts';
@@ -81,6 +81,16 @@ describe('what is heard on the map (SND-01)', () => {
     const heard = listenFrom(lighthouse, calmDay);
     expect(heard.sea.volume).toBeGreaterThan(Math.max(...voices.map((id) => heard[id].volume)));
     expect(voicesFrom(square, calmDay)[0]?.id).toBe('fountain');
+  });
+
+  // It was asked how high the ear was, that is never so high, and the whole map was in silence
+  it('is the sea round the whole country, for who looks at all of it', () => {
+    for (const shape of shapes) {
+      const heard = listenFrom(earFrom(overview[shape], shape === 'tall'), calmDay);
+      const { sea, ...rest } = heard;
+      expect(decibels(sea.volume)).toBeGreaterThan(-8);
+      expect(Math.max(...Object.values(rest).map(({ volume }) => volume))).toBeLessThan(sea.volume);
+    }
   });
 
   it('comes from its side', () => {
