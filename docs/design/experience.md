@@ -93,7 +93,7 @@ Before anything is asked, her window is one more sheet of the site: its pottery,
 | List                | Article               | Lines fade, come back with the buoy in place, the light opens | 0.5 s                 |
 | Article             | Its buoy in the world | Same buoy, same point on screen; the world opens around it    | 1.2 s                 |
 | Buoy in the world   | Its article           | The world closes like an iris around the buoy                 | 1 s                   |
-| Website, first time | World                 | [The entrance](#the-entrance)                                 | 9.2 s, can be skipped |
+| Website, first time | World                 | [The entrance](#the-entrance), and in a hand a wave           | 9.2 s, can be skipped |
 | Website, later      | World                 | A wave from the button you pressed                            | 1.2 s                 |
 | World               | Website               | The wave goes back, to the page you were on                   | 1.2 s                 |
 | Place               | Place                 | The camera flies in an arc and never goes through a hill      | 1 to 3 s              |
@@ -112,12 +112,14 @@ Five AI agents, shown as cursors with a model name, build Galicia on top of the 
 
 Rules: the ground never moves, no screen shake, no flash, and it can be skipped at any time, with its button or with Escape. It is shown once, only to who goes to the general view, and never to who asks for less movement. On the card of the map there is a button to see it again.
 
+**Only on a computer.** On a phone and on a tablet the map is always built, also the first time, and it opens where he says hello. There the entrance was twelve seconds until anything could be moved, and up to a hundred and seventy megabytes more, in the visit when there is least room. The button is not there either.
+
 ### How it is made
 
 - **The map falls exactly on its drawing.** The drawing of the home page was made from a camera, and that camera is known. The 3D starts from it, with the part of the sheet that is on the screen, so each building comes down on its own lines and nothing jumps when the page goes away.
 - **Two canvases.** The one of the world is transparent until it has something to show. What has no colour yet lets the drawing through.
 - **One map of times.** Every two metres of Galicia have an hour: when the colour arrives, and who brings it. Every wall, roof and tree has its own: when it lands. The graphics card does the rest, and the whole entrance is one number that grows.
-- **First it gathers, and then it builds.** It used to load while it was seen, and on a phone that was a scene by jumps, or none: the map took it for a slow machine and skipped it. Now there is a sign with the percentage over the drawing, nothing in 3D moves until everything is here, and it is drawn three times for nobody. The third one is measured, and a weak card starts with fewer dots. On a phone it is always so; on a computer, whoever comes to see a place can still look round while the rest arrives.
+- **First it gathers, and then it builds.** It used to load while it was seen, and on a phone that was a scene by jumps, or none: the map took it for a slow machine and skipped it. Now there is a sign with the percentage over the drawing, nothing in 3D moves until everything is here, and it is drawn three times for nobody. The third one is measured, and a weak card starts with fewer dots. Whoever comes to see a place can still look round while the rest arrives.
 - **The names, the colours and the times** are in [`domain/entrance`](../../apps/web/src/world/domain/entrance): `builders.ts` for the five of them, and `pieces.ts` for the choreography.
 
 ## The world

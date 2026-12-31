@@ -195,6 +195,13 @@
   display: none;
 }
 
+/* What is held in a hand: the same as `inHand`. There the map is always built, and nobody offers to build it */
+@media (width <= 760px), (height <= 520px), (pointer: coarse) {
+  .tours .howItIsBuilt {
+    display: none;
+  }
+}
+
 @media (pointer: coarse) {
   .withMouse {
     display: none;

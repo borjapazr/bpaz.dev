@@ -241,7 +241,8 @@ const home = {
   isHeld: true,
   zoom: 4 / 3,
   sharper: 2,
-  storage: { visit: '["offered"]' },
+  // It is asked for: in the film for phones it would not be there
+  storage: { entrance: 'filmed', visit: '["offered"]' },
 } as const satisfies Opening;
 /** Nobody is going to skip the entrance. */
 const hideSkip = async ({ page }: FilmPage) => {
