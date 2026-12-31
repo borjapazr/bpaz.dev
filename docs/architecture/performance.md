@@ -86,14 +86,14 @@ No sound travels before the map is whole. Each place has between two hundred kil
 
 ## What Lighthouse says
 
-On the built site, on this computer, 30 December 2026, more than once each. A phone is the slow one that Lighthouse pretends to have.
+On the built site, on this computer, 31 December 2026, three times each and always the same. A phone is the slow one that Lighthouse pretends to have.
 
 | Page                                            | On a phone        | On a computer |
 | ----------------------------------------------- | ----------------- | ------------- |
 | Home, in the three languages                    | 100               | 100           |
 | Writing, about, connect, privacy, both articles | 100               | 100           |
 | How it is made                                  | 99                | 100           |
-| **A place of the map**                          | **98. It was 42** | 100           |
+| **A place of the map**                          | **99. It was 42** | 100           |
 | **The map**                                     | **99. It was 79** | 100           |
 
 Everything else, accessibility, good practices, search and agents, is 100 on all of them. The first text is there at 1.2 seconds on that phone, nothing moves afterwards, and the page is stopped for a tenth of a second at most.
