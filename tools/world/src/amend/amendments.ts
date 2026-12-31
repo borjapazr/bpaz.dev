@@ -24,6 +24,8 @@ export interface Moved extends TakenAway {
   readonly turn?: number;
   /** And how much higher the ground is there. */
   readonly up?: number;
+  /** They were a heap, and it is made again there: see `pile.ts`. The stones that are too many go away. */
+  readonly isPiled?: true;
 }
 
 /** Some faces of a wall that closed what had to be open. Everything else of it stays. */
@@ -197,6 +199,17 @@ export const moved: readonly Moved[] = [
     const stone = { file: 'stones', name: /^pedras$/, within: disc(...from, 2.2), from, to };
     return [stone, { ...stone, isOfMany: true }];
   }),
+  // What pilgrims leave next to the milestone of the lighthouse. Its path went up one day, and the heap stayed on the cliff
+  {
+    file: 'nature',
+    name: /^muros$/,
+    within: disc(-51.08, 10.36, 1.2),
+    between: [2.2, 3.4],
+    isOfMany: true,
+    from: [-51.08, 10.36],
+    to: [-51.35, 8.84],
+    isPiled: true,
+  },
   // The shelter of the campus was on the lane of the bus that it waits for
   {
     file: 'vigo',
@@ -299,6 +312,8 @@ export const trenches: readonly Trench[] = [
   // Its car park goes down with the road that it has next to it
   { from: [14.51, 8.57, 73.54], to: [17.52, 8.47, 75.33], width: 3.7, fills: true },
   { from: [17.52, 8.47, 75.33], to: [20.7, 7.97, 77.21], width: 3.7, fills: true },
+  // The footbridge at the back of Gradiant went under the grass in the middle
+  { from: [18.95, 9.48, 82.85], to: [20.2, 8.95, 83.62], width: 0.9 },
   // Where the street of the Tower opens into its circle
   { from: [45.4, 5.49, -83.89], to: [46.7, 5.83, -84.66], width: 2.7 },
 ];
@@ -455,6 +470,8 @@ export const painted: readonly Painted[] = [
     with: 'floor',
     from: [from[0] - to[0], from[1] - to[1]],
   })),
+  // A line of sand as thin as a dot went across the island of the windmills. What is next to it covers it
+  { where: box(73.9, -99.4, 18, 0.14), with: 'floor', from: [0, 0.25] },
   // The car park of the furancho
   { where: box(-9.9, 31.6, 4.6, 2.5, 0.06), with: 'gravel' },
   { where: disc(-6.6, 31.1, 2.1), with: 'gravel' },

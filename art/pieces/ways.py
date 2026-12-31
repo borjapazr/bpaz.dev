@@ -563,6 +563,17 @@ def rails_of_the_terrace() -> None:
             works.box((x, 10.45, z), (0.035, 0.44, 0.035), IRON, ends="last")
 
 
+def rails_of_the_stairs() -> None:
+    """Up to the school they were a wire in the air: seven metres and four posts like a hair."""
+    ends = (((12.91, 73.22), (16.65, 67.53)), ((11.61, 72.36), (15.35, 66.67)))
+    for (x1, z1), (x2, z2) in ends:
+        low, high = (x1, 8.9, z1), (x2, 11.42, z2)
+        works.beam(low, high, 0.032, 0.032, IRON)
+        for step in range(8):
+            x, y, z = (a + (b - a) * step / 7 for a, b in zip(low, high, strict=True))
+            works.box((x, y - 0.22, z), (0.035, 0.44, 0.035), IRON, ends="last")
+
+
 def observatory(ground: Ground) -> None:
     """A fence round the dish where the hill ends, and what it listens to, explained."""
     x0, z0, radius = 77.0, 42.4, 3.12
@@ -658,6 +669,7 @@ furancho_wall(land)
 footings()
 school_wall()
 rails_of_the_terrace()
+rails_of_the_stairs()
 observatory(land)
 letters_viewpoint(land)
 campus_landing(land)

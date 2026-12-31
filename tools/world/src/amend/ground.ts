@@ -34,6 +34,11 @@ export function worked(x: number, y: number, z: number): number {
 
 const cell = 1;
 
+interface Face {
+  readonly height: number;
+  readonly index: number;
+}
+
 /** The ground as a surface that can be asked for its height. */
 export class Ground {
   readonly #triangles: number[][] = [];
@@ -63,23 +68,48 @@ export class Ground {
 
   /** The highest there, or null outside the map. */
   at(x: number, z: number): number | null {
-    let highest: number | null = null;
-    for (const index of this.#cells.get(`${Math.floor(x)},${Math.floor(z)}`) ?? []) {
+    return this.#highest(x, z)?.height ?? null;
+  }
+
+  /** Where the corners of that face are. */
+  cornersAt(x: number, z: number): readonly (readonly [x: number, z: number])[] {
+    const [ax = 0, , az = 0, bx = 0, , bz = 0, cx = 0, , cz = 0] =
+      this.#triangles[this.#highest(x, z)?.index ?? -1] ?? [];
+    return [
+      [ax, az],
+      [bx, bz],
+      [cx, cz],
+    ];
+  }
+
+  /** Whether some of it is there at that height, whatever there is over it: a yard has roofs next to it. */
+  has(x: number, y: number, z: number, near: number): boolean {
+    return this.#facesAt(x, z).some(({ height }) => Math.abs(height - y) < near);
+  }
+
+  #highest(x: number, z: number): Face | undefined {
+    return this.#facesAt(x, z).reduce<Face | undefined>(
+      (highest, face) => (highest && highest.height >= face.height ? highest : face),
+      undefined,
+    );
+  }
+
+  #facesAt(x: number, z: number): readonly Face[] {
+    return (this.#cells.get(`${Math.floor(x)},${Math.floor(z)}`) ?? []).flatMap((index) => {
       const [ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0, cx = 0, cy = 0, cz = 0] =
         this.#triangles[index] ?? [];
       const area = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
-      if (Math.abs(area) < 1e-9) continue;
+      if (Math.abs(area) < 1e-9) return [];
       const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / area;
       const v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / area;
-      if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue;
-      highest = Math.max(highest ?? -Infinity, u * ay + v * by + (1 - u - v) * cy);
-    }
-    return highest;
+      if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) return [];
+      return [{ height: u * ay + v * by + (1 - u - v) * cy, index }];
+    });
   }
 }
 
 /** The same point in every triangle that touches it. */
-const keyOf = (x: number, z: number) => `${Math.round(x * 1000)},${Math.round(z * 1000)}`;
+export const keyOf = (x: number, z: number) => `${Math.round(x * 1000)},${Math.round(z * 1000)}`;
 
 /** Moves the points of the ground to their new height, and turns their normals to match. */
 export function digGround(

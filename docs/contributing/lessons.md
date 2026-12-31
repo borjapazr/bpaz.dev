@@ -363,6 +363,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A flat face pays three times.** With where it looks written on each point, no two faces can share a corner, and nothing can be made lighter. The boats weighed four times what they had to: 274 KB, and 74 without it.
 - **What a material does to its picture is a part of the picture.** Putting the signs of each town on one sheet, the front of Plexus came out with tiles: its material made its picture smaller, and that was written somewhere else. And the paint of a material is light, while a picture is what the eye sees: multiplying one by the other left the houses darker.
 - **Compare every place, before and after, by day and by night.** Thirty-nine places in two versions take a minute. That is how the signs of the buoys, the glass of a helmet and the light under the hórreo came back before anybody missed them.
+- **A road that is over the ground at its points can be under it between them.** The asphalt of the campus had patches of earth, a track had grass from side to side and a tile of the lighthouse had a green corner: a centimetre, and in the packing for the web another one. They had been there since the first day, in the thirty-nine places that had been looked at from four sides, because nobody looks at a road from above. Now what is laid on the ground is compared with it spot by spot, and the ground goes down (`amend/humps.ts`).
+- **When a hill moves, what was on it does not know.** The stones that pilgrims leave next to a milestone had stayed on the cliff where its path was once, half in the rock and half in the air. Putting earth under them was a patch: the question was what they were doing there.
 
 ## Film
 

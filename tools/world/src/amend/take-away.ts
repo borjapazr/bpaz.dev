@@ -12,6 +12,8 @@ import {
   type TakenAway,
   takenAway,
 } from './amendments.ts';
+import type { Ground } from './ground.ts';
+import { heap } from './pile.ts';
 import { distanceTo } from './shapes.ts';
 
 type Point = readonly [x: number, y: number, z: number];
@@ -283,8 +285,25 @@ function moveCopies(copies: InstancedMesh, matrix: Matrix, rule: Moved): number 
   return count;
 }
 
+/** And the ones of a heap, one over another again on the ground that there is where they go. */
+function pileCopies(copies: InstancedMesh, matrix: Matrix, rule: Moved, ground: Ground): number {
+  const places = copies.getAttribute('TRANSLATION');
+  const back = fromMap(matrix);
+  let count = 0;
+  keepCopies(copies, (place, index) => {
+    if (!isThere(rule, toMap(matrix, place))) return true;
+    const stone = heap[count];
+    if (!stone) return false;
+    const [x, z] = [rule.to[0] + stone.east, rule.to[1] + stone.south];
+    places?.setElement(index, [...back([x, (ground.at(x, z) ?? 0) + stone.high, z])]);
+    count++;
+    return true;
+  });
+  return count;
+}
+
 /** What was well made and badly placed goes to its place. Its light is baked later, where it is now. */
-export function moveThings(document: Document, file: string): number {
+export function moveThings(document: Document, file: string, ground: Ground): number {
   let count = 0;
   for (const rule of moved.filter((one) => one.file === file)) {
     const { from, to, turn = 0, up = 0 } = rule;
@@ -297,7 +316,9 @@ export function moveThings(document: Document, file: string): number {
         continue;
       const matrix = node.getWorldMatrix();
       if (copies) {
-        own += moveCopies(copies, matrix, rule);
+        own += rule.isPiled
+          ? pileCopies(copies, matrix, rule, ground)
+          : moveCopies(copies, matrix, rule);
         continue;
       }
       const back = fromMap(matrix);
