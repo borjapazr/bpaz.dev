@@ -387,6 +387,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 - **Folded is a state to design, not what is left.** The card of the map was a whole column, and folded it was the same column with its text taken away: a wide empty bar, which in the guided visit cut a button in half. Its height was a number that somebody had measured once. Now what it says decides how high it is.
 - **Taking something away leaves its room.** The line of the card went, and the eight pixels that were for it stayed over the title.
+- **A title that fits is not a card that fits.** Between 761 and 900 pixels the card of the map was a third of the window, and one long word pushed the arrow that folds it out of the card and of the screen: the longest title of the site could not be folded on a tablet. No sweep saw it, because they looked for letters that are cut and that button has none. Now they look at the drawings of what is pressed too, on the narrowest window that has the card at its side and with the longest title there is.
 
 ## Words
 

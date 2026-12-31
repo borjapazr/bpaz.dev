@@ -31,6 +31,8 @@ const screens: readonly Screen[] = [
   { ...lyingDown.safari, isTouched: true },
   { ...lyingDown.chrome, isTouched: true },
   { size: [820, 1180], isTouched: true },
+  // The narrowest window of a computer: the card is beside the map, and has the least room that it can have
+  { size: [780, 620], isTouched: false },
   { size: [1280, 720], isTouched: false },
   { size: [2560, 1440], isTouched: false },
 ];
@@ -79,6 +81,14 @@ function statesOf(page: Page, locale: Locale): readonly (readonly [string, () =>
         await unfold();
       },
     ],
+    [
+      'the longest title',
+      async () => {
+        await goTo('?article=abliterated-models');
+        await unfold();
+      },
+    ],
+    ['the longest title, folded', () => press(world.controls.fold)],
     ['the guided visit', () => goTo('/frades?tour=guided')],
     ['a secret', () => goTo('?secret=octopus')],
     ['a festival', () => goTo('?festival=samain')],
@@ -169,5 +179,5 @@ async function look(
   await context.close();
 }
 
-await sweep('visits', jobs, 6, look);
+await sweep('visits', jobs, 4, look);
 await browser.close();

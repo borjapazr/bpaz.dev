@@ -10,17 +10,10 @@ export function outOfPlace(): string[] {
   if (scrollWidth > innerWidth && dataset['besideTheNotch'] === undefined)
     found.add('the page is wider than the screen');
 
-  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  while (texts.nextNode()) {
-    const text = texts.currentNode;
-    const element = text.parentElement;
-    const isSeen = element?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    if (!text.textContent?.trim() || !element || !isSeen) continue;
-    if (element.closest('.visually-hidden, .skip-link')) continue;
-    if (getComputedStyle(element).clipPath !== 'none') continue;
-    // Whoever hides what does not fit cuts it. Whoever scrolls inside does not, and each side has its own way
-    const box = { left: 0, right: innerWidth, top: -Infinity, bottom: Infinity };
+  // Whoever hides what does not fit cuts it. Whoever scrolls inside does not, and each side has its own way
+  // oxlint-disable-next-line unicorn/consistent-function-scoping
+  const roomFor = (element: Element) => {
+    const room = { left: 0, right: innerWidth, top: -Infinity, bottom: Infinity };
     let [isAcross, isDown] = [false, false];
     for (let around: Element | null = element; around; around = around.parentElement) {
       if (around === document.body) break;
@@ -29,24 +22,52 @@ export function outOfPlace(): string[] {
       if (!isAcross && overflowX !== 'visible') {
         isAcross = true;
         const isCut = overflowX === 'hidden' || overflowX === 'clip';
-        [box.left, box.right] = isCut ? [edges.left, edges.right] : [-Infinity, Infinity];
+        [room.left, room.right] = isCut ? [edges.left, edges.right] : [-Infinity, Infinity];
       }
       if (!isDown && overflowY !== 'visible') {
         isDown = true;
         if (overflowY === 'hidden' || overflowY === 'clip')
-          [box.top, box.bottom] = [edges.top, edges.bottom];
+          [room.top, room.bottom] = [edges.top, edges.bottom];
       }
     }
+    return room;
+  };
+  // oxlint-disable-next-line unicorn/consistent-function-scoping
+  const isSeen = (element: Element) =>
+    element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+    !element.closest('.visually-hidden, .skip-link') &&
+    getComputedStyle(element).clipPath === 'none';
+
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (texts.nextNode()) {
+    const text = texts.currentNode;
+    const element = text.parentElement;
+    if (!text.textContent?.trim() || !element || !isSeen(element)) continue;
+    const room = roomFor(element);
+    // Three dots say that there is more, and they are there on purpose
+    const isShortened = getComputedStyle(element).textOverflow === 'ellipsis';
     range.selectNodeContents(text);
     // Over the letters and under them there is some air that belongs to the line, and nobody misses it
     const air = Number.parseFloat(getComputedStyle(element).fontSize) * 0.16;
     for (const { left, right, top, bottom, width } of range.getClientRects()) {
       if (width <= 1) continue;
-      if (right > box.right + 1 || left < box.left - 1) found.add(`cut: ${name(element)}`);
-      const isInside = bottom > box.top && top < box.bottom;
-      if (isInside && (top + air < box.top || bottom - air > box.bottom))
+      const isCut = right > room.right + 1 || left < room.left - 1;
+      if (isCut && !isShortened) found.add(`cut: ${name(element)}`);
+      const isInside = bottom > room.top && top < room.bottom;
+      if (isInside && (top + air < room.top || bottom - air > room.bottom))
         found.add(`cut from above or from below: ${name(element)}`);
     }
+  }
+
+  // A button that only has a drawing says nothing with letters, and a long title can push it out of its box
+  for (const drawing of document.querySelectorAll(':is(a[href], button) svg')) {
+    const pressed = drawing.closest('a[href], button');
+    if (!pressed || !isSeen(drawing)) continue;
+    const room = roomFor(pressed);
+    const { left, right, width } = drawing.getBoundingClientRect();
+    if (width > 1 && (right > room.right + 1 || left < room.left - 1))
+      found.add(`cut: button «${pressed.getAttribute('aria-label') ?? pressed.textContent ?? ''}»`);
   }
 
   for (const row of document.querySelectorAll('header, [data-settings], ul[data-spots] a')) {

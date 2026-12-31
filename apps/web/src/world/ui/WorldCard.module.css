@@ -7,7 +7,8 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  width: min(384px, 34vw);
+  /* In a narrow window, or on a tablet, a third of it is not room enough for a long word */
+  width: clamp(300px, 34vw, 384px);
   max-height: calc(100svh - var(--bar-room) - 42px);
   /* Not hidden: something inside could still scroll it, and its title would go */
   overflow: clip;
@@ -49,8 +50,11 @@
 
 .card h1 {
   flex: 1;
+  /* The longest word never pushes the arrow out of the card */
+  min-width: 0;
   margin: 0;
-  font-size: 34px;
+  overflow-wrap: break-word;
+  font-size: clamp(var(--t7), 3.1vw, 34px);
   transition: font-size 0.3s;
 }
 
