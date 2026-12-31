@@ -24,13 +24,21 @@ const isRecording = (value: unknown): value is Recording =>
   value !== null &&
   'files' in value &&
   Array.isArray(value.files) &&
-  value.files.every((file) => typeof file === 'string' && /^[\da-z.-]+\.mp3$/.test(file)) &&
+  value.files.every((file) => typeof file === 'string' && /^[\da-z.-]+\.webm$/.test(file)) &&
   'gain' in value &&
   typeof value.gain === 'number';
 
 const oneOf = ({ files }: Recording) => files[Math.floor(Math.random() * files.length)];
 
+/**
+ * They are Opus, that weighs half. An iPhone from before the spring of 2024 cannot open it, and it is not asked to
+ * bring what it cannot use: there the map sounds with what the browser makes on the spot.
+ */
+const isUnderstood = (): boolean =>
+  document.createElement('audio').canPlayType('audio/webm; codecs="opus"') !== '';
+
 async function readList(): Promise<List> {
+  if (!isUnderstood()) return {};
   try {
     const response = await fetch(`${shelf}/list.json`);
     if (!response.ok) return {};

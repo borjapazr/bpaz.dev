@@ -323,6 +323,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Look at the map from above now and then.** That is how two neighbours were found waiting on the asphalt, a bus shelter on the lane of its bus and three parked cars where others drive.
 - **An ear that gets used to everything undoes how far things are.** To have the map in one tone, all of it was turned up where little was heard. What was far away was what there was to turn up: the music of a secret eleven decibels louder, from the other end of the country. And the foghorn of the lighthouse, that had no place, was a loop over the whole map each day of fog. There is one rule now for all that sounds, and everything has a place.
 - **One hears what one looks at, and not what is under the camera.** Measured from the ear, the fountain of the square was over the tractor that was being watched. The distance goes from what is in the middle of the picture.
+- **A song has parts.** The merengue of the band was one groove for a minute, and Borja said that it was monotonous. By the numbers each of its bars was like the last one. Asked for as a song, with its chorus, its verse, its break and its way back, the cumbia has something new each eight bars, and goes round without anybody noticing where.
 
 ## Blender
 

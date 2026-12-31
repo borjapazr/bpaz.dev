@@ -1,3 +1,4 @@
+import { tempo as ofTheBand } from '../../apps/web/src/world/domain/life/fiesta.ts';
 import { eightyEight, scoreTakes } from '../../apps/web/src/world/domain/life/tractor.ts';
 import {
   howLoud,
@@ -97,19 +98,42 @@ const good = 'great production quality';
 /** What a piece that goes round cannot have. */
 const ofALoop = ['fade in', 'fade out', 'long silence'];
 
-const merengue = [
-  'fast Dominican merengue',
-  '150 bpm',
-  'tambora drum',
-  'metal guira scraper',
-  'syncopated piano montuno',
-  'saxophone riffs',
-  'bouncing bass',
-  'joyful summer night dance',
-  'live',
+const cumbia = [
+  'cumbia de orquesta gallega de verbena',
+  'lively Latin cumbia by a big Spanish dance orchestra',
+  `${ofTheBand} BPM`,
+  'galloping guira and congas in cumbia rhythm',
+  'timbales with fills',
+  'bouncing electric bass',
+  'bright trumpets and trombones',
+  'accordion',
+  'off-beat piano',
+  'open air summer night party',
+  'joyful, high energy',
+  'live stage sound',
   'instrumental',
+  good,
 ];
-const notAtTheFair = ['paso doble', 'marching band', 'vocals', 'slow', 'fade out', 'fade in'];
+const notAtTheFair = [
+  'vocals',
+  'lyrics',
+  'slow',
+  'sad',
+  'reggaeton',
+  'marching band',
+  'paso doble',
+  'long intro',
+  'silence',
+  'lo-fi',
+  ...ofALoop,
+];
+/** A stretch of the cumbia of the fair, in bars. */
+const atTheFair = (many: number, text: string): Stretch => ({
+  text,
+  seconds: bars(many, ofTheBand),
+  styles: cumbia,
+  avoid: notAtTheFair,
+});
 
 /** Several places at once, each one as loud as it is there. */
 const together = (...parts: readonly string[]) =>
@@ -152,25 +176,28 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     howLoud.fountain,
     { seconds: 22 },
   ),
-  // It came with nine seconds of silence, and it said goodbye
+  // A song with its parts: with one groove from beginning to end it was the same bar again and again. The last two are its end,
+  // and they are not heard: it goes round from the bar before
   party: piece(
-    'An original merengue for a summer night',
+    'The cumbia of a Galician orchestra',
     howLoud.party,
     [
-      {
-        text: '[Groove] {everybody dances from the first bar} {no introduction and no ending, it could go on all night}',
-        seconds: 32,
-        styles: merengue,
-        avoid: notAtTheFair,
-      },
-      {
-        text: '[Mambo] {the saxophones answer each other} {the tambora and the guira do not stop}',
-        seconds: 32,
-        styles: merengue,
-        avoid: notAtTheFair,
-      },
+      atTheFair(
+        8,
+        '[Chorus] {the whole orchestra from the very first beat} {trumpets and trombones play a catchy hook that everybody knows after hearing it once}',
+      ),
+      atTheFair(
+        8,
+        '[Verse] {the accordion takes the melody and plays with it} {the brass answers at the end of each phrase}',
+      ),
+      atTheFair(
+        4,
+        '[Mambo] {percussion break: timbales, congas and hand claps, with short brass hits}',
+      ),
+      atTheFair(4, '[Build up] {the brass climbs step by step with a timbales roll}'),
+      atTheFair(2, '[Chorus] {the hook comes back, brighter than before}'),
     ],
-    { cut: `${round(9.6, 28, 150)},bass=g=-4:f=110:w=0.7,treble=g=2:f=4500` },
+    { cut: round(0.52, 24, ofTheBand) },
   ),
   // The model plays house very well and has never been behind a wall, so the wall is put here
   // Recorded whole, as it sounds inside. Its door, that lets only the bass out to the street, is `throughTheDoor`: a phone and a laptop
@@ -218,10 +245,6 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
     'Many big heavy copper cowbells clanging together, worn by running carnival dancers, a dry rhythmic metallic clatter, outdoors in a village square',
     howLoud.cowbells,
     { seconds: 22 },
-  ),
-  foghorn: place(
-    `A deep lighthouse foghorn blowing one long low blast over the sea, its echo, then gentle waves, ${outdoors}`,
-    howLoud.foghorn,
   ),
   // Nobody has taught a model how an arc sounds. It is something that is fried, and under it a transformer
   welding: place(
@@ -340,11 +363,11 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
 };
 
 /**
- * What is heard once, when it happens. The bip of the hórreo is two notes: the browser plays them better. Between the
+ * What is heard once, when it happens. The lights of the hórreo are a note of a music box: the browser plays it better. Between the
  * softest and the loudest there are seven decibels: a roar is a roar next to a place, and not next to a whistle. There were
  * thirteen, and whoever had turned the map up to hear the street jumped with the goal.
  */
-export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
+export const effects: Readonly<Record<Exclude<MomentId, 'glass'>, Order>> = {
   stone: once(
     'A huge heavy granite slab falls flat on the ground, one deep earth-shaking thud and a few small stones',
     2.5,
@@ -360,6 +383,18 @@ export const effects: Readonly<Record<Exclude<MomentId, 'bip'>, Order>> = {
   splash: once('A dolphin dives into the sea, one quick clean water splash with foam', 1.6, -16, {
     takes: 3,
   }),
+  foghorn: once(
+    'A lighthouse foghorn blows once, one long low steady blast over a quiet sea, then its soft echo from the hills fades away',
+    7,
+    -18,
+    { isDeep: true },
+  ),
+  horn: once(
+    'A big cruise ship far out at sea blows its horn once to say hello, one long deep warm blast, softened by the distance, then a gentle echo over the bay',
+    8,
+    -20,
+    { isDeep: true },
+  ),
   firework: once(
     'One firework rocket explodes high in the distance, a deep boom, a sparkling crackle and an echo over the valley',
     3,
