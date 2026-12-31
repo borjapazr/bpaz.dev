@@ -58,8 +58,9 @@ In [`.mcp.json`](../../.mcp.json). The ones from npm are pinned in the lockfile,
 | **Blender**         | Modelling and rendering the world. Official, by Blender Lab                                                     |
 | **Chrome DevTools** | Recording frames, memory and network of a real page, and using its WebMCP tools as the agent of a visitor would |
 | **Mastra**          | Its documentation, for the exact version, and its migration guides                                              |
+| **Cloudflare**      | What is in front of the site: its DNS, its cache, its rules and its counter. Official, and signed in to         |
 
-`pnpm agents:check` starts the three of them and asks for their tools. TanStack has one too, but it needs an account and its skills already come with the packages.
+`pnpm agents:check` starts the three that are programs and asks for their tools, and knocks at the door of Cloudflare. TanStack has one too, but it needs an account and its skills already come with the packages.
 
 ### Chrome DevTools
 
@@ -73,6 +74,17 @@ Two halves. The server is in `.mcp.json`, and it looks for its packages in the p
 - **To produce**, always by script, so that it can be repeated: see [Blender](../design/blender.md).
 
 It runs code with the permissions of Blender. Only locally, with a copy of the file, and reading each step before accepting it. Do not install the community server with a similar name next to it.
+
+### Cloudflare
+
+It has the keys of production, so it is only open while something is being changed. It is in `.mcp.json` as an address: whoever clones this gets nothing with it.
+
+1. `/mcp`, choose `cloudflare` and sign in. **Only these permissions**: `zone.read`, `zone-settings.write`, `dns.write`, `cache.purge`, `zone-waf.write` and `account-settings.write`, which is the one of Web Analytics.
+2. Read first, and write down what there was: it is the way back. Its server does not ask before it writes, so what is going to change is told to Borja, and he says yes.
+3. A zone is more than this site. Its settings are the same for every subdomain, and other things live there.
+4. When it is done, `/mcp` again and _Clear authentication_.
+
+Its skills are not here. On 31 December 2026 there were twenty-five, almost all about Workers, and none about the DNS, the cache or the counter of a site. The general one offers its products in any task.
 
 ## Rules
 
@@ -107,6 +119,6 @@ None yet, on purpose. Write one **the second time** a task comes up, with what w
 | -------------------------- | --------------------------------------------- |
 | Playwright MCP             | Playwright is already here as a test tool     |
 | GitHub MCP                 | `gh` does the same                            |
-| Hetzner and Cloudflare MCP | It would give an agent the keys of production |
+| Hetzner MCP                | It would give an agent the keys of production |
 | SQLite MCP                 | One command is enough                         |
 | Unofficial TanStack skills | The packages bring the good ones              |

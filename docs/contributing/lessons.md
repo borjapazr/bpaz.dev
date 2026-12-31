@@ -111,6 +111,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **`slice` of a `Buffer` is not a copy.** It is another window to the same memory, and what was going to be the picture as it was before changed while it was being painted. `Uint8Array.from` copies.
 - **A command that did not run looks like one that changed nothing.** This shell does not write over a file that is there: `> bake.log` failed the second time, the light was not baked and what was read was the log of the first one. Three rounds of fixes were looked at in pictures where they were not. _Write with_ `>|`_, and look at the hour of what comes out._
 - **A tool that says that nothing is heard may be the one that is deaf.** Seventeen pieces of music measured as silence: the map says which one is on ten times a second, and the tool said it once, before the piece was open. It was looked at on the real map before touching the sound.
+- **What is common writes over what is ours, and says nothing.** The Caddy of the server had one piece with security headers for all of its sites. Behind it this one looked the same, without its policy, and anybody could invent their address. It was seen by putting the real files in front of the site on this computer, and comparing the headers with and without. _Before going into a house, try it with its own furniture._
+- **Ask the server for the image before the day.** It is public, and it said `denied`: Docker was using a session of that registry that had run out. One question, without bringing anything, found it two steps before it would have stopped everything.
 
 ## Performance
 
