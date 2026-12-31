@@ -88,8 +88,8 @@
 .track > span {
   overflow: clip;
   background: var(--sun);
-  /* Its end is a line, and straight: the round ones are the ones of the bar */
-  box-shadow: 2px 0 var(--ink);
+  /* As round as the bar, and with no edge of its own */
+  border-radius: 4px;
   translate: calc(-1 * var(--left));
 }
 
