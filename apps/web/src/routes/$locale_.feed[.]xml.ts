@@ -4,8 +4,11 @@ import { createFileRoute } from '@tanstack/react-router';
 
 import { showDrafts } from '../shared/show-drafts.ts';
 
-/** One feed per language: nobody gets the same article three times. */
-export const Route = createFileRoute('/$locale/feed.xml')({
+/**
+ * One feed per language: nobody gets the same article three times. It is not inside the pages of a language, that is what
+ * the low bar of its name says: they throw a page when the language does not exist, and here there is nobody to draw it.
+ */
+export const Route = createFileRoute('/$locale_/feed.xml')({
   server: {
     handlers: {
       GET: ({ params }) =>

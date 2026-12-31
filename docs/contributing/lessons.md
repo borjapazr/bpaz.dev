@@ -114,6 +114,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A tool that says that nothing is heard may be the one that is deaf.** Seventeen pieces of music measured as silence: the map says which one is on ten times a second, and the tool said it once, before the piece was open. It was looked at on the real map before touching the sound.
 - **What is common writes over what is ours, and says nothing.** The Caddy of the server had one piece with security headers for all of its sites. Behind it this one looked the same, without its policy, and anybody could invent their address. It was seen by putting the real files in front of the site on this computer, and comparing the headers with and without. _Before going into a house, try it with its own furniture._
 - **Ask the server for the image before the day.** It is public, and it said `denied`: Docker was using a session of that registry that had run out. One question, without bringing anything, found it two steps before it would have stopped everything.
+- **What is told to a cache about browsers is heard by the cache too.** A rule of Cloudflare said how long a browser keeps things, for the whole site and nothing else. It was enough for the pages to be kept there as well, where the same address is a page for people and a text for agents. Two minutes, because each change was looked at from outside right after making it. _After each rule, ask for something that it should not touch._
 
 ## Performance
 

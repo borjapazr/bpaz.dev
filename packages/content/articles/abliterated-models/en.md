@@ -1,7 +1,7 @@
 ---
 title: 'Abliterated models: the AI that forgot how to say no'
 summary: What uncensored models are, what they are used for and why they matter now that machines find flaws faster than we fix them.
-published: 2026-12-27
+published: 2026-12-31
 topic: ai
 emblem: lamp
 ---

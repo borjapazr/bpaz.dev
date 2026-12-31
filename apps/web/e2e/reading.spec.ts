@@ -45,6 +45,8 @@ test('the feed, the profile and the articles are there for machines too (WEB-15)
 }) => {
   await page.goto('/gl');
   const feed = await page.locator('link[type="application/rss+xml"]').getAttribute('href');
+  // Who asks in a language that there is not is told so, and it is not a fault of the site
+  expect((await request.get('/xx/feed.xml')).status()).toBe(404);
   const answer = await request.get(feed ?? '');
   expect(answer.headers()['content-type']).toContain('xml');
   expect(await answer.text()).toContain('<language>gl</language>');

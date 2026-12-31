@@ -136,9 +136,10 @@ The free plan is enough, and no key of it goes anywhere: neither in the code nor
 | -------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | DNS                        | `bpaz.dev` and `www` to the new server, **proxied** (the orange cloud)                           | Without it there is neither protection nor analytics                                                                                                                                            |
 | SSL/TLS                    | **Full (strict)**, once Caddy has its certificate                                                | Also the way to the server is encrypted, and checked. Before the certificate it would be an error                                                                                               |
-| Caching, Browser Cache TTL | **Respect Existing Headers**                                                                     | If not, it makes longer what the site asks for                                                                                                                                                  |
+| Caching, Browser Cache TTL | **Respect Existing Headers**. With other sites in the zone, [a rule](#only-for-this-site)        | If not, it makes longer what the site asks for                                                                                                                                                  |
 | Caching, once              | Purge everything on the day of the change                                                        | Nothing of the old page may be left                                                                                                                                                             |
 | Web Analytics              | Add `bpaz.dev` and choose **Enable**, not "excluding visitor data in the EU"                     | By default the visits from Europe are not counted, and most of them will be from here                                                                                                           |
+| Caching, one rule          | What begins with `/world/`, **eligible for cache**, with the times of the origin                 | It does not know what a `.glb` is, and asks the server for the map in every visit. Near the visitor each piece comes in less than half of the time                                              |
 | Security, rate limiting    | One rule: path begins with `/api/`, **more than 50 calls in 10 seconds** from one address, block | The free plan has [one rule](https://developers.cloudflare.com/waf/rate-limiting-rules/), of ten seconds. The assistant has its own limits: this one stops a flood before it gets to the server |
 | Bots                       | Agents and search allowed                                                                        | This site wants them. A new domain has them allowed, but have a look                                                                                                                            |
 | Speed                      | Rocket Loader **off**                                                                            | It changes the scripts of the page, and our security policy would stop it                                                                                                                       |
@@ -147,8 +148,18 @@ The free plan is enough, and no key of it goes anywhere: neither in the code nor
 
 And what must not be there:
 
-- **A rule that caches everything.** The same address is HTML for people and Markdown for agents, and only the server knows who asks. By default Cloudflare keeps neither pages nor JSON, and that is right.
+- **A rule that caches everything.** The same address is HTML for people and Markdown for agents, and only the server knows who asks. By default Cloudflare keeps neither pages nor JSON, and that is right. **A cache rule makes what it matches eligible, even if it only talks about browsers**: ours was for the whole site and the pages began to be kept. In `curl -sI https://bpaz.dev/es`, `cf-cache-status` has to say `DYNAMIC`.
 - **Any rule that caches `/api/*`.** What Jen says is of whoever asks.
+
+### Only for this site
+
+How it is since 31 December 2026: the zone has other sites, and none of them has noticed. Everything asks for `http.host eq "bpaz.dev"`, except where the free plan cannot.
+
+- **Browsers:** a cache rule with `browser_ttl` as the origin says, only for its files, by their extension.
+- **The map:** the rule of `/world/`.
+- **Visits:** the analytics are of the whole zone, and to count those from the EU only here, a configuration rule turns them off for `http.host ne "bpaz.dev"` in its twenty-seven countries. The field that says "from the EU" is not in the free plan, and the country is.
+- **Jen:** the rule of `/api/agent`, that nobody else has.
+- **The purge** is by host.
 
 Cloudflare writes its counter in the pages by itself. It cannot if they say `no-transform`, so the pages do not say it. What [the privacy page](../../packages/content/src/privacy) tells is true while this is so: whoever changes it changes the page too.
 
