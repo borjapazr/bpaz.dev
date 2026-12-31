@@ -430,9 +430,9 @@ def mouth() -> list[bpy.types.Object]:
     for side in SIDES:
         line = []
         # From under her nose to the corner of her mouth, that goes up
-        for turn in np.linspace(0.12, 1.42, 9):
+        for turn in np.linspace(0.12, 1.12, 9):
             aim = (side * math.sin(turn), -math.cos(turn), 0)
-            back = np.clip((turn - 0.8) / 0.62, 0, 1)
+            back = np.clip((turn - 0.6) / 0.52, 0, 1)
             start = (0, -0.385 + 0.02 * back, 0.559 + 0.011 * back**2)
             far = tuple(a + b * 0.2 for a, b in zip(start, aim, strict=True))
             line.append(

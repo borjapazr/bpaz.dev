@@ -8,7 +8,8 @@ The other two take the same picture again, in parts and with much more detail: a
 texts talk about, and the whole country for the screens that are better than the first picture.
 `<pixels>` is how wide each part is. `tools/pictures/list-close-ups.ts` says which ones, and where
 the cows and the neighbours are: they move, so they are not in any piece. A part that is already
-there is not taken again, so it can be stopped and go on later: delete the old ones first.
+there is not taken again, so it can be stopped and go on later: delete the old ones first. When only
+somebody has changed, delete the ones where they are seen.
 """
 
 import json

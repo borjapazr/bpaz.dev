@@ -2,12 +2,16 @@
 
 import json
 import math
+import sys
 from pathlib import Path
 
 import bpy
 from mathutils import Matrix, Vector
 
 REPOSITORY = Path(__file__).resolve().parents[2]
+sys.path.append(str(REPOSITORY / "art"))
+from lib import hair
+
 PIECES = REPOSITORY / "art/build/pieces"
 BUILD = REPOSITORY / "art/build"
 
@@ -223,7 +227,7 @@ def bring_neighbours(wheel: dict, mars: dict) -> None:
 
 
 def bring_somebody(name: str, place: dict, without: tuple[str, ...] = ()) -> None:
-    """Somebody with joints, as they were modelled."""
+    """Somebody with joints, as they were modelled. Or in a pose, if they have hair."""
     bpy.ops.import_scene.gltf(filepath=str(REPOSITORY / "art/pieces" / f"{name}.glb"))
     body = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(body)
@@ -232,6 +236,10 @@ def bring_somebody(name: str, place: dict, without: tuple[str, ...] = ()) -> Non
             bpy.data.objects.remove(thing)
         elif thing.parent is None:
             thing.parent = body
+    if "pose" in place:
+        things = {thing.type: thing for thing in bpy.context.selected_objects}
+        hair.bend(things["ARMATURE"], place["pose"])
+        hair.grow(things["MESH"], things["ARMATURE"])
     body.matrix_world = (
         Matrix.Translation((place["x"], -place["z"], place["y"]))
         @ Matrix.Rotation(place["turn"], 4, "Z")

@@ -6,6 +6,7 @@ import { sheet, sheets } from '../../apps/web/src/blueprint/domain/sheet.ts';
 import { closeUps, frameOf, spotOf } from '../../apps/web/src/blueprint/domain/spots.ts';
 import { tiles } from '../../apps/web/src/blueprint/domain/tiles.ts';
 import { borjaPlace } from '../../apps/web/src/world/domain/life/brothers.ts';
+import { sitting, turnsOf } from '../../apps/web/src/world/domain/life/dog.ts';
 import { tall } from '../../apps/web/src/world/domain/life/game.ts';
 import { herd } from '../../apps/web/src/world/domain/life/herd.ts';
 import { milkerPlace } from '../../apps/web/src/world/domain/life/milker.ts';
@@ -19,6 +20,11 @@ const squares = closeUps.flatMap((id) => {
   const { x, y, side } = frameOf(spot);
   return [{ id, x, y, width: side, height: side }];
 });
+/** Sitting next to him, and looking at whoever looks at the picture. */
+const looks: Readonly<Record<string, number>> = { neck: 0.2, head: 0.25 };
+const pose = Object.fromEntries(
+  Array.from(turnsOf(sitting), ([bone, turn]) => [`move_${bone}`, [turn, looks[bone] ?? 0, 0]]),
+);
 await mkdir(build, { recursive: true });
 await writeFile(
   path.join(build, 'close-ups.json'),
@@ -34,7 +40,7 @@ await writeFile(
       sums: { ...benchPlace, tall: sitterTall },
       milker: { ...milkerPlace, tall: milkerPlace.size },
       // Next to him, as when she comes back
-      copita: { x: 37.3, y: 4.62, z: 0.95, turn: -0.4, tall: 0.82 },
+      copita: { x: 37.3, y: 4.62, z: 0.95, turn: -0.4, tall: 0.86, pose },
     },
     null,
     2,
