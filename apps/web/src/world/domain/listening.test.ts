@@ -7,6 +7,7 @@ import { stadiums } from './life/stadiums.ts';
 import {
   earOf,
   gone,
+  hearAnswer,
   hearOnce,
   type Listener,
   listenFrom,
@@ -290,20 +291,44 @@ describe('one rule for everything that sounds (SND-14)', () => {
     expect(walk.at(-1)?.music).toBeGreaterThan(0.9);
   });
 
-  // The swords of Frades were heard in twelve places, the steps of the hórreo in twenty-six and the roar in all of them
+  // They were heard in twelve places
+  it('has the swords of Frades only where they are', () => {
+    const there = secretViews.swords.wide;
+    const heard = (ear: Listener) => hearOnce(ear, night, 'clash', there).volume;
+    expect(placesThatHear(heard)).toEqual(['farm', 'brother']);
+    expect(heard(earFrom(there))).toBeGreaterThan(0.9);
+  });
+
+  // The steps of the hórreo were heard in twenty-six places and the roar in all of them
   it.each<[MomentId, SecretId, readonly PlaceId[]]>([
-    ['clash', 'swords', ['farm', 'brother']],
-    ['step', 'granary', []],
-    ['shoot', 'granary', []],
+    ['step', 'granary', ['bus-stop']],
+    ['shoot', 'granary', ['bus-stop']],
     ['roar', 'dinoseto', ['vigo', 'teleco']],
     ['kick', 'crane', []],
-    ['stone', 'torc', ['harbour', 'hillfort']],
+    ['stone', 'torc', ['harbour', 'furancho', 'hillfort']],
     ['outboards', 'speedboat', ['cies']],
-  ])('%s is only heard where it happens', (moment, secret, places) => {
+  ])('%s is only heard where it happens, also for who has pressed it', (moment, secret, places) => {
     const there = secretViews[secret].wide;
-    expect(placesThatHear((ear) => hearOnce(ear, night, moment, there).volume)).toEqual(places);
-    expect(hearOnce(earFrom(there), night, moment, there).volume).toBeGreaterThan(0.9);
+    const heard = (ear: Listener) => hearAnswer(ear, moment, there).volume;
+    expect(placesThatHear(heard).toSorted()).toEqual(places.toSorted());
+    expect(heard(earFrom(there))).toBeGreaterThan(0.9);
   });
+
+  // At Christmas the merry-go-round of Vigo is next to the dinosaur, and it roared at one part of a hundred (SND-15)
+  it.each<[MomentId, SecretId, PlaceId, Partial<SoundOfNow>]>([
+    ['roar', 'dinoseto', 'vigo', { festival: 'christmas' }],
+    ['takeOff', 'bikes', 'furancho', {}],
+    ['rumble', 'galleon', 'furancho', {}],
+  ])(
+    '%s answers to who has pressed it, whatever there is beside',
+    (moment, secret, place, today) => {
+      const there = secretViews[secret].wide;
+      for (const ear of earsIn(place)) {
+        expect(hearOnce(ear, { ...calmDay, ...today }, moment, there).volume).toBeLessThan(0.05);
+        expect(hearAnswer(ear, moment, there).volume).toBeGreaterThan(0.6);
+      }
+    },
+  );
 
   it('is the orchestra for who looks at the orchestra, with the hórreo walking next to it', () => {
     for (const isTall of [false, true]) {

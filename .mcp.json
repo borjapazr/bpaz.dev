@@ -32,6 +32,10 @@
         "BLENDER_PATH": "/Applications/Blender.app/Contents/MacOS/Blender",
         "UV_DEFAULT_INDEX": "https://pypi.org/simple"
       }
+    },
+    "cloudflare": {
+      "type": "http",
+      "url": "https://mcp.cloudflare.com/mcp"
     }
   }
 }

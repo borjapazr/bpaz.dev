@@ -9,11 +9,13 @@ import { createInterface } from 'node:readline';
 
 import { z } from 'zod';
 
-const serverSchema = z.object({
+const programSchema = z.object({
   command: z.string(),
   args: z.array(z.string()),
   env: z.record(z.string(), z.string()).default({}),
 });
+/** One that is somewhere else, and has to be signed in to. */
+const remoteSchema = z.object({ type: z.literal('http'), url: z.url() });
 const replySchema = z.object({
   id: z.number().optional(),
   result: z.object({ tools: z.array(z.object({ name: z.string() })).default([]) }).optional(),
@@ -27,7 +29,7 @@ const hello = {
   clientInfo: { name: 'check', version: '1' },
 };
 
-function toolsOf({ command, args, env }: z.infer<typeof serverSchema>): Promise<string[]> {
+function toolsOf({ command, args, env }: z.infer<typeof programSchema>): Promise<string[]> {
   const child = spawn(command, args, { env: { ...process.env, ...env } });
   let complaints = '';
   child.stderr.on('data', (text: Buffer) => {
@@ -61,13 +63,32 @@ function toolsOf({ command, args, env }: z.infer<typeof serverSchema>): Promise<
   });
 }
 
+/** Nobody has signed in here, so the right answer is to be asked who we are. */
+async function knock({ url }: z.infer<typeof remoteSchema>): Promise<string> {
+  const { status, headers } = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: hello }),
+    signal: AbortSignal.timeout(patience),
+  });
+  if (status === 401 && headers.has('www-authenticate')) return 'there, and it asks who you are';
+  throw new Error(`It answers ${status}`);
+}
+
 const { mcpServers } = z
-  .object({ mcpServers: z.record(z.string(), serverSchema) })
+  .object({ mcpServers: z.record(z.string(), z.union([programSchema, remoteSchema])) })
   .parse(JSON.parse(readFileSync('.mcp.json', 'utf8')));
 
 const results = await Promise.all(
   Object.entries(mcpServers).map(async ([name, server]) => {
     try {
+      if ('url' in server) {
+        console.log(`✓ ${name}: ${await knock(server)}`);
+        return true;
+      }
       const tools = await toolsOf(server);
       console.log(`✓ ${name}: ${tools.length} tools (${tools.slice(0, 4).join(', ')}…)`);
       return tools.length > 0;

@@ -121,9 +121,16 @@ docker run --detach --name bpaz --restart unless-stopped --init --read-only --tm
 
 And in its `Caddyfile`, what [ours](../../infra/Caddyfile) has: the options of the top, with [what it does not write](#what-has-happened), and the block of `bpaz.dev`, with `localhost:3000` where it says `app:3000`. The two lines that begin with `lb_try` are the ones that make people wait while a version changes. The port is only for that computer. **Whoever is in front has to write `X-Visitor-Address`**: the limits of Jen believe it.
 
+What goes wrong there, tried on 31 December 2026 with a Caddy that already had other sites:
+
+- **A piece with security headers for every site writes over the ones of this one**, and nothing is seen: the page is the same with less protection. `header ?Content-Security-Policy "…"` only writes it where there is none. One line for each header: several in the same block are written all or none.
+- **The address of a visitor has to come from `CF-Connecting-IP`**, with `client_ip_headers` and `trusted_proxies_strict`, as in ours. The usual one, `X-Forwarded-For`, begins with what the visitor wants to say.
+- **`www` falls in the block of `*.bpaz.dev`** if there is one, and there somebody has to send it on.
+- **`denied` when bringing the image**, that is public, is an old session of that server in `ghcr.io`. `DOCKER_CONFIG=$(mktemp -d) docker pull …` asks as nobody, and touches nothing.
+
 ## Cloudflare
 
-The free plan is enough, and no key of it goes anywhere: neither in the code nor in the variables of the server. The domain is already there. The only thing in the code is a permission in [`headers.ts`](../../apps/web/src/shared/headers.ts).
+The free plan is enough, and no key of it goes anywhere: neither in the code nor in the variables of the server. The domain is already there. It can be done by hand or by an agent, with [its MCP server](agent-tooling.md#cloudflare). The only thing in the code is a permission in [`headers.ts`](../../apps/web/src/shared/headers.ts).
 
 | Where                      | What                                                                                             | Why                                                                                                                                                                                             |
 | -------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -135,6 +142,8 @@ The free plan is enough, and no key of it goes anywhere: neither in the code nor
 | Security, rate limiting    | One rule: path begins with `/api/`, **more than 50 calls in 10 seconds** from one address, block | The free plan has [one rule](https://developers.cloudflare.com/waf/rate-limiting-rules/), of ten seconds. The assistant has its own limits: this one stops a flood before it gets to the server |
 | Bots                       | Agents and search allowed                                                                        | This site wants them. A new domain has them allowed, but have a look                                                                                                                            |
 | Speed                      | Rocket Loader **off**                                                                            | It changes the scripts of the page, and our security policy would stop it                                                                                                                       |
+
+**All of this is for the whole zone**, and so for every subdomain. The rule of the free plan cannot look at the name of the site: if another one has an `/api/` too, write `/api/agent` in it, which is the one that costs money.
 
 And what must not be there:
 
