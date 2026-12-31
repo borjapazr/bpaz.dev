@@ -1,7 +1,7 @@
 import { buoysOnMap } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
-import { createRace, landsBetween, mooring, raceAmong, raceLength } from './speedboat.ts';
+import { createRace, landsBetween, mooring, leavesAmong, raceLength } from './speedboat.ts';
 
 const frame = 1 / 60;
 const usual = createRace(16);
@@ -22,6 +22,7 @@ describe('the boat that is in a hurry', () => {
     const steps = race.map((seconds) => {
       const [now, next] = [racingAt(seconds), racingAt(seconds + frame)];
       expect(Math.abs(next.y - now.y)).toBeLessThan(0.14);
+      expect(Math.abs(next.pitch - now.pitch)).toBeLessThan(0.06);
       return Math.hypot(next.x - now.x, next.z - now.z) / frame;
     });
     expect(Math.max(...steps)).toBeGreaterThan(15);
@@ -42,15 +43,16 @@ describe('the boat that is in a hurry', () => {
     expect(falls.length).toBe(4);
   });
 
-  it('goes faster or slower if somebody is going to be in its way, and waits if it is no use', () => {
-    const free = raceAmong(() => []);
-    expect(free?.takes).toBeCloseTo(takes);
+  it('goes faster or slower if somebody is going to be in its way, but it goes (LIF-22)', () => {
+    expect(leavesAmong(() => []).race.takes).toBeCloseTo(takes);
     // Somebody who crosses its way at the moment in which it would be there
     const seconds = 10;
     const { x, z } = racingAt(seconds);
-    const crossing = raceAmong((then) => (Math.abs(then - seconds) < 0.3 ? [{ x, z }] : []));
-    expect(crossing?.takes).not.toBeCloseTo(takes);
-    // And somebody who does not move from there
-    expect(raceAmong(() => [{ x, z }])).toBeNull();
+    const { race: crossing } = leavesAmong((then) =>
+      Math.abs(then - seconds) < 0.3 ? [{ x, z }] : [],
+    );
+    expect(crossing.takes).not.toBeCloseTo(takes);
+    // And with somebody who never moves from there, it is pressed all the same
+    expect(leavesAmong(() => [{ x, z }]).race.takes).toBeGreaterThan(10);
   });
 });

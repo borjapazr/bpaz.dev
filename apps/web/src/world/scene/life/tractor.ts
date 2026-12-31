@@ -36,9 +36,6 @@ const size = 0.92;
 /** For so long after its trip, it has something else to say. */
 const remembers = 60;
 
-/** How long it waits for its music, in milliseconds. */
-const patience = 2500;
-
 export interface Tractor extends Moving {
   /** Seconds since it set off, or null if it is parked. */
   readonly since: number | null;
@@ -49,11 +46,9 @@ export interface Tractor extends Moving {
 
 interface Options {
   readonly isStill: boolean;
-  /** Whether nobody is where it is going to go through. */
-  readonly isRoadFree: () => boolean;
   readonly onTouch: (saying: number) => void;
-  /** Its music has to be here before it moves. Done when it is, or when there is no reason to wait. */
-  readonly getReady: () => Promise<unknown>;
+  /** It has been pressed: its music has to come. */
+  readonly onBegin: () => void;
   /** It has left the place where its shadow is, or it is back: the ones of the map are old. */
   readonly onShadow: () => void;
 }
@@ -132,7 +127,7 @@ function createCharge() {
 /** A tractor by the square of Frades. Touch it and it goes: at eighty-eight it is not there any more. */
 export function createTractor(
   file: Group,
-  { isStill, isRoadFree, onTouch, getReady, onShadow }: Options,
+  { isStill, onTouch, onBegin, onShadow }: Options,
 ): Tractor {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, flatShading: true });
   extendMaterial(skin, [streetLight]);
@@ -157,15 +152,10 @@ export function createTractor(
   }
 
   let since = Infinity;
-  /** Seconds with its engine on, waiting to go. Null when it is not. */
-  let warming: number | null = null;
-  let isReady = false;
 
   function show(seconds: number): void {
     const { x, y, z, turn, metres, shake, charge: power, isHere } = tractorAt(since);
-    // It answers as soon as it is pressed: its engine is on before the road is free
-    const engine = Math.max(shake, Math.min(1, (warming ?? 0) * 5));
-    const trembles = Math.sin(seconds * 47) * 0.012 * engine;
+    const trembles = Math.sin(seconds * 47) * 0.012 * shake;
     body.visible = isHere;
     body.position.set(x, y + Math.abs(trembles), z);
     body.rotation.set(trembles * 0.8, turn, trembles * 0.5 + Math.min(0.05, metres * 0.006));
@@ -203,22 +193,18 @@ export function createTractor(
         () => {
           const isBack = since > tractorTakes && since < tractorTakes + remembers;
           onTouch(isBack ? 1 : 0);
-          if (isStill || since < tractorTakes || warming !== null) return;
-          warming = 0;
-          isReady = false;
-          void (async () => {
-            // A slow network does not leave anybody looking at a tractor
-            await Promise.race([getReady(), new Promise((go) => setTimeout(go, patience))]);
-            isReady = true;
-          })();
+          if (isStill || since < tractorTakes) return;
+          // Whoever is on the road moves over, and its music catches up with it if it was not here
+          since = 0;
+          onBegin();
         },
       ),
     ],
     onTheRoad() {
-      if (warming === null && since > tractorTakes) return [];
+      if (since > tractorTakes) return [];
       const { x, z, metres, isHere } = tractorAt(since);
       return [
-        ...(warming !== null || since < hasCrossed ? [waitHere] : []),
+        ...(since < hasCrossed ? [waitHere] : []),
         ...(metres > 0 && isHere ? [{ x, z, passes: true }] : []),
       ];
     },
@@ -226,13 +212,7 @@ export function createTractor(
       // It takes the light of the map
     },
     move(elapsed, seconds) {
-      if (warming !== null) {
-        warming += elapsed;
-        if (isReady && isRoadFree()) {
-          warming = null;
-          since = 0;
-        }
-      } else if (since > tractorTakes + remembers) return;
+      if (since > tractorTakes + remembers) return;
       since += elapsed;
       show(seconds);
     },

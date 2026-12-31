@@ -373,9 +373,9 @@ export function runWorld({
     isInPicture: lookout.sees,
     isHopeless: () => pace.hopeless,
     bringCreatures: (boatsIn, isStill) => secrets.bringCreatures(boatsIn, isStill),
-    bringToys: (isRoadFree, isStill) => secrets.bringToys(isRoadFree, isStill),
+    bringToys: (isStill) => secrets.bringToys(isStill),
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
-    bringWinks: (isStill, onArrival, boatsIn) => secrets.bringWinks(isStill, onArrival, boatsIn),
+    bringWinks: (isStill, onArrival, boats) => secrets.bringWinks(isStill, onArrival, boats),
     bringNight: () => secrets.bringNight(),
     isBandWanted: () => place !== undefined && 'place' in place && place.place === 'fiesta',
     onToys: (toys) => {
@@ -455,7 +455,7 @@ export function runWorld({
     due.picture = true;
     tell();
     building?.onBuilt();
-    if (complete) begin();
+    if (complete) beginWhenItIsKnown();
   }
 
   /**
@@ -476,7 +476,15 @@ export function runWorld({
   function finish(): void {
     complete = true;
     onState('complete');
-    if (!entrance) begin();
+    // Who lives here comes moving or still for the whole visit, and the last thing that is known of this machine is of
+    // when it had more work
+    pace.askAgain();
+    if (!entrance) beginWhenItIsKnown();
+  }
+  let isAboutToBegin = false;
+  function beginWhenItIsKnown(): void {
+    isAboutToBegin = pace.isInDoubt;
+    if (!isAboutToBegin) begin();
   }
 
   const card = renderer.getContext();
@@ -577,6 +585,7 @@ export function runWorld({
     }
     if (!opening.isWarm) return;
     if (isAllDrawn && !complete && relief.isDone) finish();
+    else if (isAboutToBegin) beginWhenItIsKnown();
     const elapsed = pace.step(passed);
     if (pace.hopeless && !isSimple) {
       isSimple = true;

@@ -1,5 +1,6 @@
 import { smoothstep } from '../entrance/timeline.ts';
-import type { OnTheWater } from './sea-creatures.ts';
+import { type Haste, sailed } from './fleet.ts';
+import { type OnTheWater, waterBetween, type WhoIsIn } from './sea-creatures.ts';
 import { smoothRoute } from './smooth-route.ts';
 
 /**
@@ -134,7 +135,11 @@ export function createRace(fastest: number): Race {
           climbs * 0.34 +
           throttle * 0.085 +
           Math.sin(seconds * 7.3) * 0.035 * throttle +
-          (leap ? 0.26 * Math.cos(part * Math.PI) : 0),
+          // The wave lifts it, and does not throw it: from one drawing to the next its bow was somewhere else
+          0.26 *
+            Math.cos(part * Math.PI) *
+            smoothstep(0, 0.2, part) *
+            (1 - smoothstep(0.8, 1, part)),
         roll: (Math.sin(seconds * 5.1) * 0.025 - leans) * throttle,
         throttle,
         wet: 1 - smoothstep(0.02, 0.24, flight),
@@ -150,21 +155,55 @@ export function landsBetween(before: number, now: number): number {
 }
 
 /** As fast as it can, or as it has to. */
+const usual = createRace(16);
 const races = [16, 17.2, 14.8, 18.4, 13.6, 19.6, 12.4, 20.8, 11.4].map(createRace);
-/** Metres between the middle of two boats. It passes near, but it passes. */
-const room = 2.9;
+
+const asAlways: Haste = { pace: 1, lasts: 0 };
+/** What the skippers do when they hear it coming: first what is noticed the least. */
+const hastes: readonly Haste[] = [
+  asAlways,
+  { pace: 1.6, lasts: 4 },
+  { pace: 0.5, lasts: 4 },
+  { pace: 1.6, lasts: 12 },
+  { pace: 0.5, lasts: 12 },
+  { pace: 2, lasts: 6 },
+  { pace: 0.25, lasts: 14 },
+];
+
+/** How often it looks, in seconds. */
+const looks = 0.15;
 
 /**
- * At what pace it does not meet anybody, if it leaves now: `boatsIn` says where the others will be. If
- * there is none, its engines warm up a bit more.
+ * It leaves when it is pressed, and it meets nobody: it goes faster or slower, and if that is not enough the fleet makes
+ * room. `fleetIn` says where the boats of the ría will be, and `othersIn`, who does not listen to anybody.
  */
-export function raceAmong(boatsIn: (seconds: number) => readonly OnTheWater[]): Race | null {
-  const isClear = (race: Race): boolean => {
-    for (let seconds = pace.warms; seconds < race.takes; seconds += 0.2) {
-      const { x, z } = way.at(race.metresAt(seconds));
-      if (boatsIn(seconds).some((boat) => Math.hypot(boat.x - x, boat.z - z) < room)) return false;
+export function leavesAmong(
+  fleetIn: WhoIsIn,
+  othersIn: WhoIsIn = () => [],
+): { readonly race: Race; readonly haste: Haste } {
+  let best = { race: usual, haste: asAlways, water: -Infinity };
+  for (const haste of hastes) {
+    // Each race looks at them again, and they are in the same place
+    const seen: (readonly OnTheWater[])[] = [];
+    for (const race of races) {
+      let water = Infinity;
+      // Less than what there is already is not going to be chosen
+      for (let look = Math.ceil(pace.warms / looks); look * looks < race.takes; look++) {
+        const seconds = look * looks;
+        const here = way.at(race.metresAt(seconds));
+        const others = (seen[look] ??= [...fleetIn(sailed(haste, seconds)), ...othersIn(seconds)]);
+        for (const other of others) water = Math.min(water, waterBetween(here, other));
+        if (water <= best.water) break;
+      }
+      if (water > best.water) best = { race, haste, water };
+      if (best.water >= 0) return best;
     }
-    return true;
-  };
-  return races.find(isClear) ?? null;
+  }
+  return best;
 }
+
+/** Where it will be for the others, so many seconds after it left. Nobody, when it is back. */
+export const racing =
+  (race: Race, since: number): WhoIsIn =>
+  (seconds) =>
+    since + seconds > race.takes ? [] : [race.at(since + seconds)];

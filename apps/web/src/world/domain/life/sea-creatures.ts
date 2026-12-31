@@ -17,7 +17,17 @@ export interface Appearance {
 export interface OnTheWater {
   readonly x: number;
   readonly z: number;
+  /** Metres from its middle to its edge, for who is bigger than a boat of the ría. */
+  readonly wide?: number;
 }
+/** Where the others will be, so many seconds from now. */
+export type WhoIsIn = (seconds: number) => readonly OnTheWater[];
+
+/** From the middle of a boat to its edge, and the water that it leaves in between. */
+const boat = { wide: 1.3, water: 1.6 } as const;
+/** Metres between a boat that is there and somebody, without the ones that they always leave. Less than nothing is too near. */
+export const waterBetween = ({ x, z }: OnTheWater, other: OnTheWater): number =>
+  Math.hypot(other.x - x, other.z - z) - (other.wide ?? boat.wide) - boat.water;
 
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
@@ -154,7 +164,7 @@ const octopus = { stays: 25, deep: -12 } as const;
 /** The sea boils first, then it comes up, stays for a while and goes back down. */
 export function octopusAt(seconds: number): { readonly y: number; readonly foam: number } | null {
   if (seconds < 0 || seconds > octopus.stays) return null;
-  const up = smoothstep(1.6, 5.4, seconds) * (1 - smoothstep(19, 23, seconds));
+  const up = howFarUp('octopus', seconds);
   return {
     y: mix(octopus.deep, -0.7, up),
     foam: smoothstep(0.2, 2, seconds) * (1 - smoothstep(22, 25, seconds)),
@@ -173,6 +183,16 @@ const nautilusWay = createRoute([
 const nautilusSpeed = 1.6;
 const nautilusTakes = nautilusWay.length / nautilusSpeed;
 
+/** Seconds between which each one of the slow ones comes out of the water, and goes under it. */
+const tides = {
+  octopus: { up: [1.6, 5.4], down: [19, 23] },
+  nautilus: { up: [0.5, 5], down: [nautilusTakes - 8, nautilusTakes - 2] },
+} as const;
+const howFarUp = (who: keyof typeof tides, seconds: number) => {
+  const { up, down } = tides[who];
+  return smoothstep(up[0], up[1], seconds) * (1 - smoothstep(down[0], down[1], seconds));
+};
+
 export interface NautilusPose extends OnTheWater {
   readonly y: number;
   readonly turn: number;
@@ -181,17 +201,18 @@ export interface NautilusPose extends OnTheWater {
   readonly isUp: boolean;
 }
 
-export function nautilusAt(seconds: number): NautilusPose | null {
-  if (seconds < 0 || seconds > nautilusTakes) return null;
-  const up =
-    smoothstep(0.5, 5, seconds) * (1 - smoothstep(nautilusTakes - 8, nautilusTakes - 2, seconds));
+/** `skips` are the seconds of its visit that it has given up to go under before: it goes on from where it was. */
+export function nautilusAt(seconds: number, skips = 0): NautilusPose | null {
+  const moment = seconds + skips;
+  if (seconds < 0 || moment > needs.nautilus.lasts) return null;
+  const up = howFarUp('nautilus', moment);
   const { x, z, turn } = nautilusWay.at(seconds * nautilusSpeed);
   return {
     x,
     z,
     turn,
     y: mix(-2.6, 0.05, up),
-    tilt: (1 - up) * (seconds < 8 ? 0.14 : -0.14),
+    tilt: (1 - up) * (moment < 8 ? 0.14 : -0.14),
     isUp: up > 0.8,
   };
 }
@@ -205,7 +226,7 @@ export const appearances: readonly Appearance[] = [
   // Three waters with nothing in them, west of the rock of the lighthouse
   { who: 'dolphins', x: -72, z: 24, heading: 1.9 },
   { who: 'dolphins', x: -100, z: 8, heading: 0.1 },
-  { who: 'dolphins', x: -94, z: 30, heading: 0.45 },
+  { who: 'dolphins', x: -96, z: 30, heading: 0.45 },
   { who: 'octopus', x: -72, z: 17, heading: -0.45 },
   { who: 'octopus', x: -59, z: 57, heading: -0.45 },
   { who: 'nautilus', x: -43, z: 22.5, heading: 0 },
@@ -245,6 +266,35 @@ export function waterOf({ who, x, z, heading }: Appearance, seconds: number): On
   return { x: x + Math.cos(heading) * ahead, z: z - Math.sin(heading) * ahead };
 }
 
+/** How much of the sea their bodies take, from the middle, without the foam. */
+export const bodies: Readonly<Record<CreatureId, number>> = {
+  whale: 3.4,
+  dolphins: 2.4,
+  octopus: 4.6,
+  nautilus: 3.6,
+};
+
+/**
+ * Somebody has pressed a boat, and it does not wait: who is going to be under it goes down before, from as high as it is.
+ * What it says are the seconds of its visit that it gives up. The whale and the dolphins are never in the way.
+ */
+export function yieldsTo(boatIn: WhoIsIn, one: Appearance, since: number, skipped = 0): number {
+  const { who } = one;
+  if (who !== 'octopus' && who !== 'nautilus') return 0;
+  const left = needs[who].lasts - since - skipped;
+  const isInTheWay = Array.from({ length: Math.ceil(left * 5) }, (_, look) => look / 5).some(
+    (seconds) => {
+      const water = { ...waterOf(one, since + seconds), wide: bodies[who] };
+      return boatIn(seconds).some((boatThen) => waterBetween(boatThen, water) < 0);
+    },
+  );
+  if (!isInTheWay) return 0;
+  const { up, down } = tides[who];
+  const moment = since + skipped;
+  const risen = Math.min(1, Math.max(0, (moment - up[0]) / (up[1] - up[0])));
+  return Math.max(0, down[0] + (1 - risen) * (down[1] - down[0]) - moment);
+}
+
 /** Nobody crosses a boat: there have to be so many metres of water between them. */
 const courtesy = 5;
 
@@ -252,10 +302,7 @@ const courtesy = 5;
  * At sea there are turns. Before coming up, each one looks at where the boats are going to be while
  * it is there, and if one of them is going to pass too close, it waits.
  */
-export function isFree(
-  appearance: Appearance,
-  boatsIn: (seconds: number) => readonly OnTheWater[],
-): boolean {
+export function isFree(appearance: Appearance, boatsIn: WhoIsIn): boolean {
   const { reach, lasts } = needs[appearance.who];
   for (let seconds = 0; seconds <= lasts; seconds += 0.5) {
     const water = waterOf(appearance, seconds);

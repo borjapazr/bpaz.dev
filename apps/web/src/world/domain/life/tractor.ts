@@ -17,18 +17,7 @@ const way = smoothRoute(
   ],
   false,
 );
-/** It overtakes everybody by the other lane, where there is only a bus now and then. */
-const otherLane = Array.from({ length: 10 }, (_, step) => ({
-  x: 45.5 + step * 1.8,
-  z: -8.75,
-  radius: 1.05,
-}));
-/**
- * Where nobody with wheels may be when it sets off: where it crosses the lane of the rest, and the one that it takes. It
- * waited for the whole street to be empty for a time, which was half of the times that somebody pressed it.
- */
-export const needsFree = [{ x: 43, z: -7.4, radius: 3.2 }, ...otherLane] as const;
-/** Until it has crossed, whoever comes behind waits here. */
+/** Until it has crossed, whoever comes behind waits here. Then it overtakes everybody, and they move over. */
 export const waitHere = { x: 39.3, z: -8.35 } as const;
 
 /** Seconds: it shakes, it goes, nobody knows where it is, and it is back with the last chord. */

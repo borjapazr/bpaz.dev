@@ -259,17 +259,25 @@
     height: var(--drawing);
   }
 
-  /* Over the map there is a card. What she says goes just over it, and leaves the clock alone */
+  /* Over the map there is a card. What she says goes just over it, and leaves the clock alone. It is as high as what it
+     says, and a secret or a folded stop of the visit is half of the highest one: so it is asked where it is */
   .bar[data-jen='start'] .aside:not([hidden]) {
     position: fixed;
-    inset: auto 14px calc(var(--bar-room) + var(--card-height) + var(--over-jen) + 6px);
+    inset: auto 14px;
+    inset-block-end: calc(anchor(--card top, calc(var(--bar-room) + var(--over-jen))) + 6px);
   }
 
-  /* Folded it is only a tag: there is no reason to cover the middle of the map */
-  :global(html:has([data-folded='true'][data-footer='false']))
-    .bar[data-jen='start']
-    .aside:not([hidden]) {
-    inset-block-end: calc(var(--bar-room) + var(--over-jen) + 62px);
+  /* A browser that cannot ask counts on the highest card, or on the tag that it is when it is folded */
+  @supports not (bottom: anchor(top)) {
+    .bar[data-jen='start'] .aside:not([hidden]) {
+      inset-block-end: calc(var(--bar-room) + var(--card-height) + var(--over-jen) + 6px);
+    }
+
+    :global(html:has([data-folded='true'][data-footer='false']))
+      .bar[data-jen='start']
+      .aside:not([hidden]) {
+      inset-block-end: calc(var(--bar-room) + var(--over-jen) + 62px);
+    }
   }
 
   /* Closing the sheet leaves the focus here. A word underlined says it with less noise than a box */

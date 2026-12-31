@@ -7,6 +7,7 @@ import { post } from '../../domain/life/crane.ts';
 import { dinosetoPlace } from '../../domain/life/dinoseto.ts';
 import { doubloon } from '../../domain/life/galleon.ts';
 import { clearing } from '../../domain/life/granary.ts';
+import type { WhoIsIn } from '../../domain/life/sea-creatures.ts';
 import { mooring } from '../../domain/life/speedboat.ts';
 import { loadModel } from '../land/load-layer.ts';
 import { createDinoseto } from './dinoseto.ts';
@@ -85,6 +86,7 @@ interface Options extends Omit<WinkOptions, 'onTouch' | 'onScene'> {
 export function createWinks({ toys, onTouch, onScene, onArrival, ...options }: Options): Moving & {
   summon(wink: WinkId | null): void;
   onFoot(): readonly Point3[];
+  readonly afloatIn: WhoIsIn;
 } {
   const all = new Group();
   const here: Wink[] = [];
@@ -126,6 +128,7 @@ export function createWinks({ toys, onTouch, onScene, onArrival, ...options }: O
       look();
     },
     onFoot: () => here.flatMap((wink) => wink.onFoot?.() ?? []),
+    afloatIn: (seconds) => here.flatMap((wink) => wink.afloatIn?.(seconds) ?? []),
     paint(mood) {
       for (const wink of here) wink.paint(mood);
     },

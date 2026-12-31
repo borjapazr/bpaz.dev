@@ -440,7 +440,20 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
   const [x, y] = height > width ? [width * 0.47, height * 0.3] : [width * 0.355, height * 0.44];
   await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
-  await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
+  const said = page.getByText(/Secreto\s1\sde\s\d+\./);
+  await expect(said).toBeVisible();
+  if (width <= 760) {
+    // The card of a secret is short, and what she says is right over it and not where a long one would end (AST-25)
+    await expect
+      .poll(async () => {
+        const [words, card] = await Promise.all([
+          said.boundingBox(),
+          page.locator('aside').boundingBox(),
+        ]);
+        return words && card ? Math.round(card.y - words.y - words.height) : null;
+      })
+      .toBe(6);
+  }
   await page.getByRole('link', { name: 'Vista general' }).click();
   await openTheCard(page);
   await page.getByText('Cuaderno de secretos').click();

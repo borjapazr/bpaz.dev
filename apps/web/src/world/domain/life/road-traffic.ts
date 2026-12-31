@@ -33,9 +33,13 @@ export interface RoadTraffic {
   readonly vehicles: readonly Vehicle[];
   /** Everybody goes on, and nobody through anybody. `people` are on the road without a car. */
   ride(elapsed: number, people?: readonly Pick<Point3, 'x' | 'z'>[]): void;
-  /** Whether there is nothing with wheels so near a point. */
-  isFree(x: number, z: number, radius: number): boolean;
 }
+
+/** How much room each one leaves for who overtakes, in metres: what is wide goes onto the grass, and there is some at both sides. */
+const overtaken = { car: 0.34, heavy: 1 } as const;
+/** How far to its right somebody goes, with somebody faster so many metres away. */
+export const letsPass = (kind: Wheels, away: number): number =>
+  overtaken[kind === 'car' ? 'car' : 'heavy'] * (1 - Math.min(1, Math.max(0, (away - 2.4) / 4)));
 
 /** How often everybody looks at the road, in seconds. In between nobody goes farther than what they saw. */
 const looksEvery = 1 / 12;
@@ -374,10 +378,5 @@ export function createRoadTraffic(roads: Roads): RoadTraffic {
           one.back = goesBack.metres;
       }
     },
-    isFree: (x, z, radius) =>
-      all.every((one) => {
-        const here = pointAt(one, one.metres) * 2;
-        return Math.hypot((one.points[here] ?? 0) - x, (one.points[here + 1] ?? 0) - z) > radius;
-      }),
   };
 }

@@ -4,7 +4,7 @@ import type { Point3 } from '../camera.ts';
 import { smoothstep } from '../entrance/timeline.ts';
 import { add, lengthOf, mix } from '../vector.ts';
 import type { Screen, Shot } from './ride-shots.ts';
-import type { OnTheWater } from './sea-creatures.ts';
+import type { OnTheWater, WhoIsIn } from './sea-creatures.ts';
 import { smoothRoute } from './smooth-route.ts';
 
 /** On top of the cave, wedged between two stones: `art/pieces/galleon.py`. */
@@ -204,13 +204,21 @@ export function batAt(seconds: number, index: number): Bat | null {
 /** Metres between the middle of two boats. */
 const room = 4;
 /** Whether nobody is going to be in its way, if it leaves now. */
-export function isSeaFree(boatsIn: (seconds: number) => readonly OnTheWater[]): boolean {
+export function isSeaFree(boatsIn: WhoIsIn): boolean {
   for (let seconds = beats.comesOut; seconds < galleonTakes; seconds += 0.5) {
     const { x, z } = sailsAt(seconds);
     if (boatsIn(seconds).some((boat) => Math.hypot(boat.x - x, boat.z - z) < room)) return false;
   }
   return true;
 }
+
+/** Where it will be for the others, so many seconds after it began. Nobody, while it is in the cave and once it has gone. */
+export const sailing =
+  (since: number): WhoIsIn =>
+  (seconds) => {
+    const then = since + seconds;
+    return then >= beats.comesOut && then < galleonTakes ? [{ ...sailsAt(then), wide: 2.4 }] : [];
+  };
 
 /** From where to where, as the camera of the map says it. */
 function lookFrom(eye: Point3, at: Point3): CameraView {

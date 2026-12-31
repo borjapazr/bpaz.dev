@@ -38,7 +38,7 @@ What was filmed is in `takes`, and which of it is seen, in which order and for h
 1. **[`shoot.ts`](../../tools/film/shoot.ts) films the site**, frame by frame, with the script of [`shots.ts`](../../tools/film/shots.ts). The page has a clock, a date and a chance that are ours, so the same script always gives the same film, on a fast computer and on a slow one. On the map there is an operator: a camera with its lens, its weight and its pulse, that goes wherever it wants, follows who moves and turns so fast that nothing is seen. The shutter is open for half of each frame, and what moves meanwhile is blurred: each frame is twelve pictures. `--proof` takes four small pictures of each shot, to find the camera in seconds, and `--part 1/2` films half of them, for two of these at once.
 2. **[`edit.ts`](../../tools/film/edit.ts) edits with Bloodshot**: it writes a project with the shots, the words, the phones, a bit of contrast and of grain, and renders. Anybody can open `trailer.json` and change it by hand. `--music <file>` puts the music in, as loud as what plays on the web.
    [`check.sh`](../../tools/film/check.sh) looks for forbidden flashes and says how loud it is, before it goes anywhere.
-3. **[`publish.ts`](../../tools/film/publish.ts)** makes the copies of the repository, the preview and the pictures of the README. Each copy of a film stays for ever in the history, so it is only for the one that is good.
+3. **[`publish.ts`](../../tools/film/publish.ts)** makes the copies of the repository, the preview and the pictures of the README. Each copy of a film stays for ever in the history, so it is only for the one that is good. With `--tall` only the one for phones is made again.
 
 `--tall` in all of them is for the film of phones: fewer shots, and the same camera in a tall frame.
 
@@ -83,6 +83,7 @@ To ask for another one, `node tools/film/music.ts --plan` says what it would ask
 
 - The end of the entrance went back too fast, and the white walls of the coast were flashes. Now it takes a second more, on the site too.
 - The flames of the tractor trembled too fast. Now they burn slower.
+- **What goes on in the background is in the film too.** In the one for phones the speedboat went through the Nautilus, and nobody had looked: the wide film was right, and it was another take. The fault was of the map, where the two of them did not know about each other. Each film is looked at whole, and not only the first one.
 - A light that goes past the camera fills the picture and goes out at once: a flash that nobody drew. The tractor now disappears some metres before the camera, and it is better cinema too.
 - **A take with another shape is stretched, and nobody says so.** The chat of the film for phones was filmed as tall as a phone and shown as tall as the film: its letters were flat for two versions, and the checks looked for flashes. `edit.ts` asks each take for its size now.
 - A page can be photographed before it is painted. Chrome has to be told to finish: `--run-all-compositor-stages-before-draw`.

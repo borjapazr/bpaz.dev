@@ -18,3 +18,23 @@ export const fleet: Readonly<Record<BoatKind, Boat>> = {
   dorna: { wake: 6, lamp: [-1.42, 0.86], sways: 1.35 },
   launch: { wake: 13, lamp: [-1.5, 0.92], sways: 1.3 },
 };
+
+/** For a while the whole fleet goes at another pace, all of them the same: between them nobody gets nearer to anybody. */
+export interface Haste {
+  /** Times its usual speed. */
+  readonly pace: number;
+  /** Seconds. One more is for coming back to its own. */
+  readonly lasts: number;
+}
+const within = (value: number, most: number) => Math.min(most, Math.max(0, value));
+/** Seconds that the fleet has sailed, so many seconds after it was asked. It takes one to change, and one to change back. */
+export function sailed({ pace: times, lasts }: Haste, seconds: number): number {
+  const [comes, stays, goes] = [
+    within(seconds, 1),
+    within(seconds - 1, lasts - 1),
+    within(seconds - lasts, 1),
+  ];
+  return lasts === 0
+    ? seconds
+    : seconds + (times - 1) * (comes ** 2 / 2 + stays + goes - goes ** 2 / 2);
+}

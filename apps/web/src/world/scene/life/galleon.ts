@@ -26,10 +26,10 @@ import {
   galleonTakes,
   gunHeight,
   guns,
-  isSeaFree,
   lines,
   onBoard,
   openAt,
+  sailing,
   sailsAt,
   shotsBetween,
   splashesBetween,
@@ -91,7 +91,7 @@ const glintEvery = 5.2;
  */
 export function createGalleon(
   file: Group,
-  { isStill, onTouch, onSound, onBegin, onDust, onFilm, boatsIn }: WinkOptions,
+  { isStill, onTouch, onSound, onBegin, onDust, onFilm }: WinkOptions,
 ): Wink {
   // Its planks are flat, and where each one looks does not travel: `faceted` in `optimise.ts`
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, flatShading: true });
@@ -169,7 +169,6 @@ export function createGalleon(
   const place = new Matrix4();
   const big = new Vector3();
   let since = Infinity;
-  let isWaiting = false;
   let said = 0;
   let trips = 0;
   /** Seconds until the next bit of mist. */
@@ -269,7 +268,6 @@ export function createGalleon(
     since = 0;
     said = 0;
     mist = 0;
-    isWaiting = false;
     onFilm({
       shot: (screen) => galleonShot(since, screen),
       sky: { moment: 'sunset', weather: 'clear' },
@@ -336,21 +334,20 @@ export function createGalleon(
           if (isStill) {
             onTouch(trips % lines.length);
             trips += 1;
-          } else if (since > galleonTakes) {
-            isWaiting = true;
+          } else if (since > beats.ends) {
             onBegin('rumble', 'splash', 'sails');
+            begin();
           }
         },
       ),
     ],
+    afloatIn: (seconds) => sailing(since)(seconds),
     paint({ night, seaFoam, haze }) {
       foam.value.copy(seaFoam);
       smoke.colour.value.copy(haze).lerp(white, 0.35);
       gold.emissiveIntensity = 0.5 + night * 0.6;
     },
     move(elapsed, seconds) {
-      // It has waited for three hundred years: it can wait for a boat to go by
-      if (isWaiting && isSeaFree(boatsIn)) begin();
       const before = since;
       since += elapsed;
       if (since < galleonTakes) {

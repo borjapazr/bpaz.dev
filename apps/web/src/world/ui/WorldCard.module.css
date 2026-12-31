@@ -3,6 +3,8 @@
   --side: 24px;
 
   position: fixed;
+  /* On a phone, what Jen says goes over it */
+  anchor-name: --card;
   inset: 20px calc(20px + var(--notch-end)) auto auto;
   z-index: 2;
   display: flex;

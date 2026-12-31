@@ -135,6 +135,43 @@ describe('the pace of the world (PRF-01)', () => {
     expect([weak.overwhelmed, hopeless.overwhelmed]).toEqual([false, true]);
   });
 
+  it('does not leave the map still for what it cost to get ready (PRF-12)', () => {
+    const phone = createPace(1.75, true);
+    // The last rehearsal was the worst moment of its life, and nothing has been drawn since then
+    phone.expect(1.3);
+    phone.askAgain();
+    expect(phone.isInDoubt).toBe(true);
+    // It is asked at once, also when nobody touches the map
+    expect(turns(5, () => phone.shouldDraw(1 / 60, { ...still, quiet: true }))).toBe(5);
+    expect(phone.isInDoubt).toBe(false);
+    expect(phone.hopeless).toBe(false);
+  });
+
+  it.each([
+    ['one after another', [2, 2]],
+    // The bill comes one turn late
+    ['with one on time between them', [0.02, 2, 0.02, 2]],
+  ])('and knows a machine with no card when it sees two of its drawings, %s', (_, costs) => {
+    const pace = createPace(1);
+    pace.expect(1.3);
+    pace.askAgain();
+    pace.shouldDraw(0.02, still);
+    for (const cost of costs) pace.shouldDraw(cost, still);
+    expect(pace.isInDoubt).toBe(false);
+    expect(pace.hopeless).toBe(true);
+  });
+
+  it('never stays in doubt, and has none about who keeps up', () => {
+    const [slow, good] = [createPace(1), createPace(1)];
+    slow.expect(1.3);
+    slow.askAgain();
+    turns(6, () => slow.shouldDraw(0.6, still));
+    expect([slow.isInDoubt, slow.hopeless]).toEqual([false, false]);
+    good.expect(0.01);
+    good.askAgain();
+    expect(good.isInDoubt).toBe(false);
+  });
+
   it('comes back when the bad moment is over', () => {
     const pace = createPace(1);
     turns(6, () => pace.shouldDraw(0.3, moving));
