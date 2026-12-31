@@ -155,11 +155,8 @@ test('the drawings of the bar are together on every phone, standing up and lying
   }
 });
 
-test('in the bar of a phone all the drawings stand on the same line, and a finger leaves nothing tilted (WEB-20)', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(!isMobile, 'On a computer they are words');
+test('in the bar of a phone all the drawings stand on the same line (WEB-20)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 760, 'With more room they are words');
   await page.addInitScript(withoutCard);
   await page.goto('/es/world');
   const feet = await page
@@ -169,8 +166,14 @@ test('in the bar of a phone all the drawings stand on the same line, and a finge
     );
   expect(feet).toHaveLength(4);
   expect(new Set(feet).size).toBe(1);
-  // What a phone does with the last thing that was touched
-  const way = page.getByRole('link', { name: 'La web' });
+});
+
+test('a finger leaves nothing tilted in the bar (WEB-20)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'With a mouse it is what says that it can be pressed');
+  await page.addInitScript(withoutCard);
+  await page.goto('/es/world');
+  // What a phone does with the last thing that was touched, and a tablet too
+  const way = page.getByRole('link', { name: /Volver a la web|La web/ });
   await way.hover();
   await page.waitForTimeout(400);
   await expect(way).toHaveCSS('transform', 'none');
