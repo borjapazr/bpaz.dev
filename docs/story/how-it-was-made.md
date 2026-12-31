@@ -78,7 +78,7 @@ On the next to last day of the year everything was ready for its server. Then Bo
 
 Nothing here could show it. A phone was pretended on a computer, with the card and the memory of the computer. So the process that draws was killed on purpose, as the phone does when it needs the room, and his picture came out, black tree by black tree. From there it was a matter of weighing. There were the same pictures in three places, the lights of the night at noon, a bird that was drawn sixty times a second to change the colour of her eye, and a new canvas in every visit that nobody took away.
 
-Each time that it seemed finished, somebody weighed it in another way and there was something else: after eight visits and not three, on a tablet, going down the page before the drawing was done, in a hurry. The map went from two gigabytes to a half, and it stopped growing.
+Each time that it seemed finished, somebody weighed it in another way and there was something else: after eight visits and not three, on a tablet, going down the page before the drawing was done, in a hurry. The map went from two gigabytes to little more than a half, and it stopped growing.
 
 Next to the one of that morning, picture over picture, nobody can tell the difference. That was the idea.
 
@@ -87,6 +87,8 @@ Next to the one of that morning, picture over picture, nobody can tell the diffe
 The last night he looked at it from far away, and the letters of a company were splinters. From near they were perfect. What opens the map is a lighter version of each town, and it had been made with a number in the wrong units: seven centimetres were a metre and a half.
 
 So everything was looked at from where nobody looks: from above, from behind, from the four sides of each of the thirty-nine places. The Tower of Hercules had a corner in the air. A river went against a wall that somebody had painted in the shadow of an arch. A road had patches of earth, and the stones that pilgrims leave were hanging from a cliff, where their path was once. One of each four times there was a car inside another one at a crossing, and the boats vanished at the end of the ría. None of it was new. It had been there for weeks, looking good from the front.
+
+In the morning he opened it, and there was hardly anything left to say. The music of the secrets had been told to stay in its place, as everything else, and he wanted it back all over the map: a secret is there to be noticed. And one thing had to go. On a phone the five agents took twelve seconds and the room that there is not, so there one arrives straight at the square, where he says hello.
 
 ## What stays
 

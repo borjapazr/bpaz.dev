@@ -244,7 +244,9 @@ test('one sign says that the map is coming, and never over a text (PRF-08)', asy
 
 test('five agents build the map the first time, and only then (TRN-04, TRN-08)', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'In a hand it is always built');
   test.slow();
   const stage = page.locator('html');
   await page.goto('/es');
@@ -260,6 +262,31 @@ test('five agents build the map the first time, and only then (TRN-04, TRN-08)',
   await page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi mundo', { timeout: 90_000 });
   await expect(stage).not.toHaveAttribute('data-entrance');
+});
+
+test('in a hand the map is already built, also the first time, and nobody offers to build it (TRN-10)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'On a computer five agents build it');
+  test.slow();
+  const stage = page.locator('html');
+  await page.goto('/es');
+  // Whatever happens on the way: it could be there for a moment and go
+  await page.evaluate(() => {
+    const { documentElement: html } = document;
+    new MutationObserver(() => {
+      if (html.dataset['entrance']) html.dataset['wasBuilt'] = 'yes';
+    }).observe(html, { attributeFilter: ['data-entrance'] });
+  });
+  await page.getByRole('link', { name: 'Entrar en mi mundo' }).first().click();
+  await expect(page.locator('[data-state="complete"]')).toBeAttached({ timeout: 90_000 });
+  await expect(stage).not.toHaveAttribute('data-was-built');
+  await openTheCard(page);
+  // Once somebody has been offered the visit, the card has the ways to begin, and that one is not among them
+  await page.getByRole('button', { name: 'A mi aire' }).click();
+  await expect(page.getByRole('link', { name: 'Lo que esconde el mapa' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ver cómo se construye' })).toBeHidden();
 });
 
 test('whoever asks for less movement finds the map already built', async ({ page }) => {

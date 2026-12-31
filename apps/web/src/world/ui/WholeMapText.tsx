@@ -90,7 +90,7 @@ export function WholeMapText({
           <LineIcon name="scroll" />
         </Link>
         {state === 'complete' ? (
-          <button type="button" onClick={onBuildAgain}>
+          <button type="button" className={styles['howItIsBuilt']} onClick={onBuildAgain}>
             {text.entrance.again}
             <LineIcon name="again" />
           </button>

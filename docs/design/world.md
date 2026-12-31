@@ -170,7 +170,7 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 
 ## What is heard
 
-Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer. And it gets used to each place, as anybody does: a harbour at night and a disco are heard in almost the same tone, with the music of a scene some nine decibels over them.
+Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer. **What one looks at is what one hears:** each thing is whole in its place, a quarter at twice as far and nothing at three times, with one in front and at most another one behind. A harbour at night and a disco are heard in almost the same tone. **The music of a secret is apart:** all of the map hears it, some nine decibels over the rest, until it ends or somebody leaves.
 
 | Where                       | What                                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------------------- |
@@ -189,7 +189,11 @@ Nothing, until somebody presses the loudspeaker next to the moon. Then each view
 | The antenna                 | Its engines, and three notes that nobody has explained yet                                |
 | The fiesta, at night        | The band. From far away, only the drum and the bass                                       |
 | LP45, at night              | The same, through its walls, until one gets to the door                                   |
-| Anywhere, with that weather | Rain, wind, and with fog the horn of the lighthouse                                       |
+| The hórreo                  | A note of a music box, now and then, with one of its lights                               |
+| From very far               | The sea round the whole country                                                           |
+| Anywhere, with that weather | Rain and wind, and on a calm day a breeze                                                 |
+| The lighthouse, with fog    | Its horn, each half a minute                                                              |
+| The coast of A Coruña       | The cruise ship, that says hello once when it goes by                                     |
 | On its days                 | The bonfires of San Juan and the magosto, and the cowbells of carnival                    |
 | The hill of the name        | A letter that falls: a blow that is felt more than heard, and some pebbles                |
 | The sea, when they are up   | The breath of the whale, and the splash of each dolphin                                   |

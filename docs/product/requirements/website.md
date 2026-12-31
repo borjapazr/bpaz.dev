@@ -49,6 +49,7 @@ How to read the tables: [Requirements](README.md).
 | TRN-07 | No full screen flashes                                                                                                     | Brightness changes less than 5 % between frames                                                                          | Must     | N33       | ✓     |
 | TRN-09 | Entering the world is fluid also with a weak card and a slow network                                                       | A percentage until everything is here, and nothing in 3D moves before. On a phone the bar of the browser changes nothing | Must     | [B]       | ✓     |
 | TRN-08 | Later entrances are quick: only the wave                                                                                   | Under 1.5 s                                                                                                              | Must     | [P]       | ✓     |
+| TRN-10 | In a hand, a phone or a tablet, there is no entrance: the map is built from the first time and opens in the square         | A journey enters for the first time on both, and the button to see it built is not there                                 | Must     | [B]       | ✓     |
 
 ## Content
 

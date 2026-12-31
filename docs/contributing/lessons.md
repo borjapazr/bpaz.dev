@@ -180,6 +180,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A test that is slow in CI is telling something of a phone.** The one of the traffic went over its five seconds there, and it was easy to give it more. What took the time was to lay the streets, each point of each way against all the points of the others: 45 ms on this Mac, in one go, just when somebody has got into the map. With the points kept by the square metre where they are it takes 8, and gives the same numbers one by one.
 - **Who waits from outside adds its own wait.** Playwright looks for something at once, and then a hundred and up to five hundred milliseconds apart. The map opened on a phone in 1.9 seconds and was written down as 2.4, with three megabytes that came afterwards. What is measured is written down by the page itself, at the moment (`tools/measure/when.ts`).
 - **The same thing at another hour is another thing.** The memory went over its limit in the audit of seven in the morning, and an hour was lost looking for what had got worse: it was still dark in Galicia, and the lights of the windows were open. What is compared is measured at an hour that somebody chooses, and the night is measured too, on its own: on a computer it had never been.
+- **The heaviest visit was the first one.** The memory of a phone had been measured on somebody who comes back, and the entrance, that is only seen once, took up to a hundred and seventy megabytes more and twelve seconds. What is beautiful on a computer can be what breaks a phone: measure as somebody who has never been there, and give it another way in.
 
 ## Looks
 
@@ -419,6 +420,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The first film of a phone began lying down.** Its picture was four by five and the film nine by sixteen: at the first press everything moved. What waits has the shape of what comes.
 - **A comment is not a guard.** The page of privacy says one by one what stays in the browser, and the type of its text said that whoever keeps something new has to tell it there. The map began to write down when it had been lost, with that comment two folders away, and for a day the page said five and there were eight. Now a test goes over who writes in the browser.
 - **The page that does not exist is also a page.** It had no title, and the one of a place that is not on the map asked to be kept by Google with the title of the whole map. It came out when somebody asked for the list of the titles, one by one. _A list read from the beginning to the end finds what no check was looking for._
+- **A title is also drawn somewhere.** The titles changed in the three languages and the pictures of the shared links went on saying the old ones: they are files, and nobody opens them. What is made from a text keeps the text that it was made from, and a test compares them.
 
 ## Working method
 

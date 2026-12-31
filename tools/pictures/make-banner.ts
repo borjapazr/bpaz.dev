@@ -4,7 +4,7 @@
  *
  * Usage: start the website, then `pnpm banner [address]`
  */
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { inflateRawSync } from 'node:zlib';
 
 import { chromium } from '@playwright/test';
@@ -12,8 +12,7 @@ import sharp from 'sharp';
 
 import { sheet } from '../../apps/web/src/blueprint/domain/sheet.ts';
 import { decodeStrokes } from '../../apps/web/src/blueprint/domain/strokes.ts';
-import { listArticles, siteTexts } from '../../packages/content/src/index.ts';
-import { locales } from '../../packages/contracts/src/index.ts';
+import { drawnTitles, sharedTitles } from './shared-titles.ts';
 
 interface Banner {
   readonly file: string;
@@ -57,26 +56,20 @@ const lettersFor = (title: string): number =>
   title.length > 46 ? 40 : title.length > 34 ? 45 : 54;
 
 /** One for each page and each language, with what it is about. */
-const shares: readonly Banner[] = locales.flatMap((locale) => {
-  const { pages } = siteTexts[locale].meta;
-  const all = [
-    ...Object.entries(pages).map(([name, { title }]) => ({ name, title })),
-    ...listArticles(locale, { drafts: true }).map(({ slug, title }) => ({ name: slug, title })),
-  ];
-  return all.map(({ name, title }): Banner => ({
-    theme: 'light',
-    width: 1200,
-    height: 630,
-    jen: { x: 424, y: 452 },
-    stroke: { x: 22, y: 32, scale: 0.8 },
-    file: `apps/web/public/share/${name}-${locale}.jpg`,
-    title: title.replace(/^.*Borja Paz: /, 'Borja Paz: '),
-    text: 'bpaz.dev',
-    letters: [lettersFor(title), 27],
-    isWrapped: true,
-    shown: { ...(corners[name] ?? { x: 60, y: 300 }), width: 1440 },
-  }));
-});
+const titles = sharedTitles();
+const shares = Object.entries(titles).map(([name, title]): Banner => ({
+  theme: 'light',
+  width: 1200,
+  height: 630,
+  jen: { x: 424, y: 452 },
+  stroke: { x: 22, y: 32, scale: 0.8 },
+  file: `apps/web/public/share/${name}.jpg`,
+  title: title.replace(/^.*Borja Paz: /, 'Borja Paz: '),
+  text: 'bpaz.dev',
+  letters: [lettersFor(title), 27],
+  isWrapped: true,
+  shown: { ...(corners[name.slice(0, -3)] ?? { x: 60, y: 300 }), width: 1440 },
+}));
 
 const banners: readonly Banner[] = [
   ...shares,
@@ -210,6 +203,7 @@ await Promise.all(
   }),
 );
 await browser.close();
+await writeFile(drawnTitles, `${JSON.stringify(titles, null, 2)}\n`);
 
 function site(): string {
   return process.argv[2] ?? 'http://localhost:3000';
