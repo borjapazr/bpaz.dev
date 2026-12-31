@@ -1,11 +1,8 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import { buoysOnMap, fartherBuoys } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
 
 import { type Afloat, launch } from './buoys.ts';
+import { travellersOf } from './voyage.ts';
 
 const today = new Date('2026-12-27');
 const article = (number: number, emblem: Afloat['emblem'] = 'graph'): Afloat => ({
@@ -40,24 +37,9 @@ describe('one buoy for each article', () => {
   });
 
   it('is never in the way of a boat, nor against another buoy (LIF-05)', () => {
-    const file = path.join(import.meta.dirname, '../../../../public/world/routes.json');
-    const { boats } = z
-      .object({ boats: z.array(z.object({ points: z.array(z.number()) })) })
-      .parse(JSON.parse(readFileSync(file, 'utf8')));
-    const water = boats.flatMap(({ points }) => {
-      const way = Array.from({ length: points.length / 3 }, (_, index) => ({
-        x: (points[index * 3] ?? 0) / 100,
-        z: (points[index * 3 + 2] ?? 0) / 100,
-      }));
-      // A point every so often between one corner and the next
-      return way.slice(1).flatMap((to, index) => {
-        const from = way[index] ?? to;
-        return Array.from({ length: 60 }, (_, step) => ({
-          x: from.x + ((to.x - from.x) * step) / 60,
-          z: from.z + ((to.z - from.z) * step) / 60,
-        }));
-      });
-    });
+    const water = travellersOf().flatMap(({ voyage: { way } }) =>
+      Array.from({ length: Math.ceil(way.length) }, (_, metres) => way.at(metres)),
+    );
     const all = [...buoysOnMap, ...fartherBuoys];
     const inTheWay = all.filter((buoy) =>
       water.some((spot) => Math.hypot(spot.x - buoy.x, spot.z - buoy.z) < 5),

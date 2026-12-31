@@ -6,7 +6,7 @@ import type { HeightMap } from '../../domain/height-map.ts';
 import { galicianTime } from '../../domain/hours.ts';
 import type { Buoy } from '../../domain/life/buoys.ts';
 import { isFiesta } from '../../domain/life/fiesta.ts';
-import { straight } from '../../domain/life/tractor.ts';
+import { needsFree } from '../../domain/life/tractor.ts';
 import type { MomentId } from '../../domain/soundscape.ts';
 import { dayFor, dayOfTheYear, festivalOn } from '../../domain/year.ts';
 import type { Lookout } from '../camera/lookout.ts';
@@ -23,12 +23,12 @@ import { createCrowd } from './crowd.ts';
 import { whoWelds } from './father.ts';
 import { createFootball, type Football } from './football.ts';
 import { createHerd } from './herd.ts';
+import { createLightsOfTheHorreo } from './lights-of-the-horreo.ts';
 import { cowAtTheDoor } from './milker.ts';
 import { whoCutsHair } from './mother.ts';
 import type { Moving } from './moving.ts';
 import { mrMars } from './mr-mars.ts';
 import { createNeighbours } from './neighbours.ts';
-import { createRack } from './rack.ts';
 import { loadRoutes } from './routes.ts';
 import { whoDoesSums } from './sitter.ts';
 import { createStageLights } from './stage-lights.ts';
@@ -162,7 +162,7 @@ export function createInhabitants({
   let atTheirDoor: readonly Neighbour[] = [];
   let winks: Moving | null = null;
   let night: Moving | null = null;
-  let rack: Moving | null = null;
+  let horreo: Moving | null = null;
   let football: Football | null = null;
   let celebrated: Moving | null = null;
   let celebrating: FestivalId | null = null;
@@ -199,7 +199,8 @@ export function createInhabitants({
   }
 
   const boatsIn: Life['boatsIn'] = (seconds) => life?.boatsIn(seconds) ?? [];
-  const isStraightFree = () => life?.isRoadFree(straight.x, straight.z, straight.radius) ?? true;
+  const isStraightFree = () =>
+    needsFree.every(({ x, z, radius }) => life?.isRoadFree(x, z, radius) ?? true);
   const everybody = () => [
     sea,
     fields,
@@ -214,7 +215,7 @@ export function createInhabitants({
     ...atTheirDoor,
     winks,
     night,
-    rack,
+    horreo,
     football,
     celebrated,
   ];
@@ -322,14 +323,14 @@ export function createInhabitants({
         settle(one);
         onToys(one.toys);
       }
-      rack = createRack({
+      horreo = createLightsOfTheHorreo({
         eye,
         isStill,
-        onArrival: (at) => {
-          onSound('bip', at, 0.5);
+        onLit: (at) => {
+          onSound('glass', at, 0.4);
         },
       });
-      settle(rack);
+      settle(horreo);
       void bring('his brother', async () => {
         brothers = await ready(bringBrothers(isStill));
         settle(brothers);
@@ -374,7 +375,16 @@ export function createInhabitants({
       });
       void bring('its traffic', async () => {
         life = await ready(
-          createLife({ routes, turbines, onFoot, hour: () => hours.hour, isInPicture }),
+          createLife({
+            routes,
+            turbines,
+            onFoot,
+            hour: () => hours.hour,
+            isInPicture,
+            onHorn: (at) => {
+              onSound('horn', at, 0.8);
+            },
+          }),
         );
         settle(life);
       });

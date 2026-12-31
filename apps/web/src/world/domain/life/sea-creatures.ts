@@ -201,13 +201,13 @@ export const appearances: readonly Appearance[] = [
   { who: 'whale', x: -108, z: 12, heading: -0.152 },
   { who: 'whale', x: -88, z: 6, heading: -0.9 },
   { who: 'whale', x: -92, z: -72, heading: 0.09 },
-  { who: 'whale', x: -86, z: 66, heading: -0.2 },
+  { who: 'whale', x: -128, z: 56, heading: -0.12 },
   // Three waters with nothing in them, west of the rock of the lighthouse
   { who: 'dolphins', x: -72, z: 24, heading: 1.9 },
   { who: 'dolphins', x: -100, z: 8, heading: 0.1 },
   { who: 'dolphins', x: -94, z: 30, heading: 0.45 },
   { who: 'octopus', x: -72, z: 17, heading: -0.45 },
-  { who: 'octopus', x: -57, z: 64, heading: -0.45 },
+  { who: 'octopus', x: -59, z: 57, heading: -0.45 },
   { who: 'nautilus', x: -43, z: 22.5, heading: 0 },
 ];
 

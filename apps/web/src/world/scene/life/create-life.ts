@@ -1,11 +1,11 @@
 import type { Group } from 'three';
 
+import type { Point3 } from '../../domain/camera.ts';
 import type { Lookout } from '../camera/lookout.ts';
 import { loadModel } from '../land/load-layer.ts';
-import { type Boats, createBoats } from './boats.ts';
+import { type AtSea, createAtSea } from './at-sea.ts';
 import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
-import { createOffshore } from './offshore.ts';
 import { createPlane } from './plane.ts';
 import type { Routes } from './routes.ts';
 import { createTraffic, type Traffic, type Walker } from './traffic.ts';
@@ -14,7 +14,7 @@ import { createWelder } from './welder.ts';
 
 export interface Life extends Moving {
   /** Where the boats will be, so many seconds from now: at sea there are turns. */
-  readonly boatsIn: Boats['whereIn'];
+  readonly boatsIn: AtSea['whereIn'];
   /** Whether there is nothing with wheels so near a point. */
   readonly isRoadFree: Traffic['isFree'];
 }
@@ -27,6 +27,8 @@ interface Options {
   readonly onFoot: () => readonly Walker[];
   readonly hour: () => number;
   readonly isInPicture: Lookout['sees'];
+  /** A ship says hello from the horizon. */
+  readonly onHorn: (at: Point3) => void;
 }
 
 /**
@@ -39,6 +41,7 @@ export async function createLife({
   onFoot,
   hour,
   isInPicture,
+  onHorn,
 }: Options): Promise<Life> {
   const [routes, vehicles, boats, plane, offshore] = await Promise.all([
     coming,
@@ -47,19 +50,18 @@ export async function createLife({
     loadModel('plane'),
     loadModel('offshore'),
   ]);
-  const fleet = createBoats(boats, routes);
+  const sea = createAtSea({ parts: offshore, boats, sees: isInPicture, onHorn });
   const traffic = createTraffic(vehicles, routes, onFoot);
   const everything: readonly Moving[] = [
     traffic,
-    fleet,
+    sea,
     createGulls(),
     createPlane(plane),
-    createOffshore(offshore, boats, isInPicture),
     createWelder(hour),
     ...(turbines ? [createTurbines(turbines)] : []),
   ];
   return {
-    boatsIn: (seconds) => fleet.whereIn(seconds),
+    boatsIn: (seconds) => sea.whereIn(seconds),
     isRoadFree: (x, z, radius) => traffic.isFree(x, z, radius),
     objects: everything.flatMap(({ objects }) => objects),
     paint(mood) {
