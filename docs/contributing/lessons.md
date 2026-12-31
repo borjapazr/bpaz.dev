@@ -420,6 +420,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The first film of a phone began lying down.** Its picture was four by five and the film nine by sixteen: at the first press everything moved. What waits has the shape of what comes.
 - **A comment is not a guard.** The page of privacy says one by one what stays in the browser, and the type of its text said that whoever keeps something new has to tell it there. The map began to write down when it had been lost, with that comment two folders away, and for a day the page said five and there were eight. Now a test goes over who writes in the browser.
 - **The page that does not exist is also a page.** It had no title, and the one of a place that is not on the map asked to be kept by Google with the title of the whole map. It came out when somebody asked for the list of the titles, one by one. _A list read from the beginning to the end finds what no check was looking for._
+- **A title is also drawn somewhere.** The titles changed in the three languages and the pictures of the shared links went on saying the old ones: they are files, and nobody opens them. What is made from a text keeps the text that it was made from, and a test compares them.
 
 ## Working method
 

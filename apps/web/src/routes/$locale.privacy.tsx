@@ -15,6 +15,7 @@ export const Route = createFileRoute('/$locale/privacy')({
           locale,
           path: '/privacy',
           ...siteTexts[locale].meta.pages.privacy,
+          picture: 'privacy',
           data: pageData(locale, '/privacy', loaderData.title),
         })
       : {},

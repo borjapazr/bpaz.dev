@@ -11,6 +11,7 @@ export const Route = createFileRoute('/$locale/connect')({
       locale,
       path: '/connect',
       ...siteTexts[locale].meta.pages.connect,
+      picture: 'connect',
       data: pageData(locale, '/connect', connectPages[locale].title),
     }),
   component: Connect,
