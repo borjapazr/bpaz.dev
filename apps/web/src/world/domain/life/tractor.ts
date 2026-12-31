@@ -8,16 +8,28 @@ export const parkedTractor = { x: 39.75, y: 4.6, z: -6.42 } as const;
 const way = smoothRoute(
   [
     [parkedTractor.x, parkedTractor.y, parkedTractor.z],
-    [41.2, 4.65, -7],
-    [43, 4.66, -7.45],
-    [48, 4.66, -7.5],
-    [54, 4.66, -7.55],
-    [59.6, 4.66, -7.6],
+    [41.3, 4.65, -6.95],
+    [43.2, 4.66, -7.7],
+    [45.4, 4.66, -8.1],
+    [48, 4.66, -8.16],
+    [54, 4.66, -8.18],
+    [59.6, 4.66, -8.22],
   ],
   false,
 );
-/** Where no car may be when it sets off. */
-export const straight = { x: 50, z: -7.5, radius: 11 } as const;
+/** It overtakes everybody by the other lane, where there is only a bus now and then. */
+const otherLane = Array.from({ length: 10 }, (_, step) => ({
+  x: 45.5 + step * 1.8,
+  z: -8.75,
+  radius: 1.05,
+}));
+/**
+ * Where nobody with wheels may be when it sets off: where it crosses the lane of the rest, and the one that it takes. It
+ * waited for the whole street to be empty for a time, which was half of the times that somebody pressed it.
+ */
+export const needsFree = [{ x: 43, z: -7.4, radius: 3.2 }, ...otherLane] as const;
+/** Until it has crossed, whoever comes behind waits here. */
+export const waitHere = { x: 39.3, z: -8.35 } as const;
 
 /** Seconds: it shakes, it goes, nobody knows where it is, and it is back with the last chord. */
 const shakes = 1.5;
@@ -25,6 +37,8 @@ const runs = 2.96;
 const isAway = 8.6;
 const comesBack = 1.4;
 export const tractorTakes = shakes + runs + isAway + comesBack;
+/** From here on it is on the other lane, and whoever was waiting behind may go on. */
+export const hasCrossed = shakes + 1.6;
 /** When it reaches eighty-eight. The blow of its music and the one of its engine meet here: `tools/sound/orders.ts`. */
 export const eightyEight = shakes + runs;
 /** The last chord goes on for a while once it is back. */
