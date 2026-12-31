@@ -86,7 +86,7 @@ Next to the one of that morning, picture over picture, nobody can tell the diffe
 
 The last night he looked at it from far away, and the letters of a company were splinters. From near they were perfect. What opens the map is a lighter version of each town, and it had been made with a number in the wrong units: seven centimetres were a metre and a half.
 
-So everything was looked at from where nobody looks: from above, from behind, from the four sides of each of the thirty-nine places. The Tower of Hercules had a corner in the air. A river went against a wall that somebody had painted in the shadow of an arch. One of each four times there was a car inside another one at a crossing, and the boats vanished at the end of the ría. None of it was new. It had been there for weeks, looking good from the front.
+So everything was looked at from where nobody looks: from above, from behind, from the four sides of each of the thirty-nine places. The Tower of Hercules had a corner in the air. A river went against a wall that somebody had painted in the shadow of an arch. A road had patches of earth, and the stones that pilgrims leave were hanging from a cliff, where their path was once. One of each four times there was a car inside another one at a crossing, and the boats vanished at the end of the ría. None of it was new. It had been there for weeks, looking good from the front.
 
 ## What stays
 
