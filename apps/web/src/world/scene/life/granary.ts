@@ -40,7 +40,7 @@ const shot = { speed: 15, every: 2.6, lasts: 0.55, pops: 1.5 } as const;
 /** An hórreo of the wood of Frades. It keeps the corn, and it knows how to defend it. */
 export function createGranary(
   file: Group,
-  { isStill, onTouch, onScene, onSound, onDust }: WinkOptions,
+  { isStill, onTouch, onScene, onSound, onDust, onShadow }: WinkOptions,
 ): Wink {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
@@ -154,6 +154,7 @@ export function createGranary(
     for (const leg of legs) leg.instanceMatrix.needsUpdate = true;
     shade.position.set(at.x, clearing.y, at.z);
     shade.rotation.y = pose.turn + Math.PI / 2;
+    if (shade.visible === isResting) onShadow();
     shade.visible = !isResting;
     body.traverse((one) => {
       one.castShadow = isResting;

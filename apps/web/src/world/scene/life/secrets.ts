@@ -92,6 +92,7 @@ const ofBrothers = new Set<SecretId>(['mauro', 'swords']);
 const isOfBrothers = (secret: SecretId): secret is 'mauro' | 'swords' => ofBrothers.has(secret);
 
 const still = { picture: false, shadows: false };
+const everything = { picture: true, shadows: true };
 
 /** What the map hides: things that answer when they are pressed, and that nobody announces. */
 export function createSecrets({
@@ -117,6 +118,11 @@ export function createSecrets({
   let night: Night | null = null;
   let brothers: Brothers | null = null;
   let tractor: Tractor | null = null;
+  /** Somebody who casts a shadow of the map has left their place, or has come back to it. */
+  let hasMovedAway = false;
+  const onShadow = () => {
+    hasMovedAway = true;
+  };
   let winks: ReturnType<typeof createWinks> | null = null;
   let called: SecretId | null = null;
   const stage = createStage();
@@ -221,6 +227,7 @@ export function createSecrets({
           onSecret('tractor', saying);
         },
         getReady: async () => hearing()?.prepare('eightyeight'),
+        onShadow,
       });
       const all = [
         magpies,
@@ -292,6 +299,7 @@ export function createSecrets({
         onDust(at, strength) {
           dust.raise(at, strength);
         },
+        onShadow,
         onFilm,
       });
       tellThem();
@@ -335,7 +343,10 @@ export function createSecrets({
     },
     move(elapsed) {
       stage.move(elapsed);
-      return letters?.move(elapsed) ?? still;
+      const moved = letters?.move(elapsed) ?? still;
+      if (!hasMovedAway) return moved;
+      hasMovedAway = false;
+      return everything;
     },
   };
 }

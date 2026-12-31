@@ -54,6 +54,8 @@ interface Options {
   readonly onTouch: (saying: number) => void;
   /** Its music has to be here before it moves. Done when it is, or when there is no reason to wait. */
   readonly getReady: () => Promise<unknown>;
+  /** It has left the place where its shadow is, or it is back: the ones of the map are old. */
+  readonly onShadow: () => void;
 }
 
 /** Fire on the asphalt: tongues that look at whoever looks at them. */
@@ -130,7 +132,7 @@ function createCharge() {
 /** A tractor by the square of Frades. Touch it and it goes: at eighty-eight it is not there any more. */
 export function createTractor(
   file: Group,
-  { isStill, isRoadFree, onTouch, getReady }: Options,
+  { isStill, isRoadFree, onTouch, getReady, onShadow }: Options,
 ): Tractor {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, flatShading: true });
   extendMaterial(skin, [streetLight]);
@@ -170,8 +172,10 @@ export function createTractor(
     shade.visible = isHere && metres > 0;
     shade.position.set(x, y, z);
     shade.rotation.y = turn;
-    // The shadow of the map stays where it was parked: on its way it takes its own
-    body.castShadow = metres === 0 && isHere;
+    // The shadows of the map are not drawn again at each step: on its way it takes its own
+    const isParked = metres === 0 && isHere;
+    if (body.castShadow !== isParked) onShadow();
+    body.castShadow = isParked;
     charge.mesh.visible = power > 0.01 || (since > eightyEight && since < eightyEight + 0.5);
     charge.uniforms.power.value =
       since > eightyEight && since < eightyEight + 0.5 ? 1 - (since - eightyEight) * 2 : power;

@@ -328,6 +328,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Whoever only looks at who is in front goes through who comes from the side.** Each car kept its distance with the ones of its own road, and roads cross, join and share lanes: one of each four looks at a crossing found a car inside another one. Now each one takes the piece of road that it has in front, and nobody goes where there is somebody. It took seven hours of traffic in a test to find the jams: two that wait for each other wait for ever, and one of them has to go back.
 - **What is pressed answers at once, although it cannot begin yet.** The tractor waited for twenty-two metres of empty street and said nothing, and for whoever pressed it was broken. It shakes at the first moment, and goes when there is room.
 - **What comes out of nothing is seen, however far it is.** The boats came in by one side of the sea and vanished by the other, over a moored boat and a pontoon. A way that closes on itself has no ends to hide.
+- **What casts a shadow of the map leaves it behind when it goes.** The shadows are drawn once, because they are half of what a picture costs, so the tractor was at eighty-eight and its shadow was still parked. Who leaves its place says so, and they are drawn again once: when it goes, and when it is back.
 
 ## Blender
 
