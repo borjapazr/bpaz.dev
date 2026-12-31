@@ -27,7 +27,7 @@ Everything that the first sketch had in simple volumes has been modelled, in thi
 
 - **Buildings that can be compared with a real one**: as much detail as the budget allows. [B]
 - **He has to be recognised**: short hair upwards and a short beard. [B] His face comes from portraits that he chose.
-- **Copita** is white, of medium size, and always running. [B] [`copita.py`](../../art/pieces/copita.py) sculpts her, tuft by tuft, and [`dog.ts`](../../apps/web/src/world/domain/life/dog.ts) says how she gallops and how she sits.
+- **Copita** is white, of medium size, and always running. [B] [`copita.py`](../../art/pieces/copita.py) sculpts her as one skin over a skeleton of twenty-four bones, and says at each point how long her hair is and to where it falls. The website grows it, and so do the pictures. [`dog.ts`](../../apps/web/src/world/domain/life/dog.ts) says how she gallops, trots, sits and jumps: it puts her feet on the ground, and her legs do what they have to.
 - The women who sell grelos are nobody in particular: [`seller.py`](../../art/pieces/seller.py). Headscarf, cardigan, apron and wheelbarrow.
 
 ## Rules for export

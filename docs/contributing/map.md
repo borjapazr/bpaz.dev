@@ -79,6 +79,7 @@ pnpm dev                                                  # http://localhost:300
 
 - **With reduced motion they have a place to be**, still, and it is looked at too.
 - **Whoever is not in the picture does not move**: `isInPicture`. What moves tells three.js where it is with `roams` or `staysWithin`, in [`lookout.ts`](../../apps/web/src/world/scene/camera/lookout.ts), or it vanishes at the edge of the screen.
+- **An animal with hair is one skin with bones**, and not parts: where one ends is not seen. [`skeleton.py`](../../art/lib/skeleton.py) ties it, each point says in `_hair` where the tip of its hair is, and [`fur.ts`](../../apps/web/src/world/scene/materials/fur.ts) grows it in layers: 28 from near on a computer, 14 in a hand, 3 from afar. It is two drawings. See `copita.py`.
 - **Whoever has joints goes in [`company.ts`](../../apps/web/src/world/scene/life/company.ts)**: all of them are one drawing.
 - **What follows another one is drawn after them**, or it trembles.
 - Whoever comes when somebody is near, and not before, is a [`wink`](../../apps/web/src/world/scene/life/winks.ts), or somebody [`at-the-door`](../../apps/web/src/world/scene/life/at-the-door.ts).

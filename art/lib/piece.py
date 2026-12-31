@@ -126,6 +126,8 @@ def export(name: str, things: list[bpy.types.Object], folder: Path = PIECES) -> 
     bpy.ops.object.select_all(action="DESELECT")
     for thing in things:
         thing.select_set(True)
+        if thing.type != "MESH":
+            continue
         thing.data.calc_loop_triangles()
         print(f"{thing.name}: {len(thing.data.loop_triangles)} triangles")
     bpy.ops.export_scene.gltf(
@@ -133,5 +135,7 @@ def export(name: str, things: list[bpy.types.Object], folder: Path = PIECES) -> 
         use_selection=True,
         export_format="GLB",
         export_vertex_color="ACTIVE",
+        # The ones whose name begins with a line: what a point says to the website, with its colour
+        export_attributes=True,
         export_yup=True,
     )

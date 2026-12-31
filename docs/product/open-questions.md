@@ -8,15 +8,15 @@ Nothing blocks it. The key of Jen goes in the `.env` of the server on the day, w
 
 ## To make it better
 
-| #   | What                                                             | For                                             |
-| --- | ---------------------------------------------------------------- | ----------------------------------------------- |
-| 8   | Memories of Frades: one story worth telling                      | The first stop, which still lacks the best part |
-| 9   | Is Copita like this? Her ears, her tail and her coat are a guess | Her Blender model                               |
-| 10  | How the three Skape Squad friends look, roughly                  | The bikes                                       |
-| 11  | Where exactly Gradiant was inside the CITEXVI                    | The sign on the glass                           |
-| 13  | Real weight of each skill on the furancho board                  | The menu                                        |
-| 14  | Which networks go on the stones, besides GitHub, LinkedIn and X  | The stones                                      |
-| 15  | A photo of the outside of LP45                                   | It is our own design now                        |
+| #   | What                                                                                                       | For                                             |
+| --- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 8   | Memories of Frades: one story worth telling                                                                | The first stop, which still lacks the best part |
+| 9   | Is Copita like this? Round and with a lot of hair, as Borja asked. Her ears and her tail are still a guess | Her Blender model                               |
+| 10  | How the three Skape Squad friends look, roughly                                                            | The bikes                                       |
+| 11  | Where exactly Gradiant was inside the CITEXVI                                                              | The sign on the glass                           |
+| 13  | Real weight of each skill on the furancho board                                                            | The menu                                        |
+| 14  | Which networks go on the stones, besides GitHub, LinkedIn and X                                            | The stones                                      |
+| 15  | A photo of the outside of LP45                                                                             | It is our own design now                        |
 
 ## Answered
 

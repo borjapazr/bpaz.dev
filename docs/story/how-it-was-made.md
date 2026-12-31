@@ -58,6 +58,8 @@ The phone stopped being a narrow computer: five buttons, and Jen in the middle w
 
 The hour of the map became the one of Galicia, with its weather and its moon. The light of the lighthouse learned to go to what is being read. The six buoys of the drawing stopped being decoration and became the articles, and that is how a seventh one was found, hidden inside another since the sketch. The year came with its festivals and, as it was 27 December, the first thing that lit up was Vigo.
 
+She was made four times. The first one was marble, the second a pine cone, and the third a porcelain dog that Borja looked at with patience and called artificial. The last one has twenty-four bones and hair that is drawn in layers, and she sits as dogs do: with all of her on the ground.
+
 Then Borja raised his hand and said hello. His elbow was loose. Looking for the reason, it turned out that Copita had been running with her legs in the wrong place for a day, too fast for anybody to notice.
 
 The last thing was the sound, made by somebody who cannot hear, looking at drawings of it.
