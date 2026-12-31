@@ -3,6 +3,7 @@ import type { SpotId } from '@bpaz/contracts';
 import type { ReactNode } from 'react';
 
 import { Circled } from './Circled.tsx';
+import { PartTitle } from './PartTitle.tsx';
 
 interface Chapter {
   readonly title: string;
@@ -31,7 +32,7 @@ export function Chapters<Id extends string>({
 }: ChaptersProps<Id>) {
   return ids.map((id) => (
     <section key={id} data-spot={spots?.[id]}>
-      <h2 id={id}>{sections[id].title}</h2>
+      <PartTitle id={id}>{sections[id].title}</PartTitle>
       {[sections[id].text].flat().map((paragraph) => (
         <p key={paragraph}>
           {circled ? (

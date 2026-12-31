@@ -19,7 +19,7 @@ describe('compiling an article', () => {
       identity,
     );
     expect(article.headings).toEqual([{ id: 'one-part', text: 'One part' }]);
-    expect(article.html).toContain('<h2 id="one-part">One part</h2>');
+    expect(article.html).toContain('<h2 id="one-part"><span>One part</span></h2>');
     expect(article.draft).toBe(false);
   });
 

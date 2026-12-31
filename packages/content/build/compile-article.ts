@@ -104,6 +104,18 @@ export function withoutMarks(source: string): string {
     );
 }
 
+/** What a title says goes in a box of its own, so that the pen can go under its last line. See `PartTitle`, on the web. */
+function titlesOfParts() {
+  return (tree: HtmlRoot) => {
+    visit(tree, 'element', (node) => {
+      if (node.tagName !== 'h2' || node.properties['id'] === 'footnote-label') return;
+      node.children = [
+        { type: 'element', tagName: 'span', properties: {}, children: node.children },
+      ];
+    });
+  };
+}
+
 /** Tables scroll inside their own box, so a narrow screen never scrolls the whole page. */
 function scrollableTables() {
   return (tree: HtmlRoot) => {
@@ -218,6 +230,7 @@ async function compile<Front>(source: string, locale: Locale, schema: z.ZodType<
     .use(headedCode(locale))
     .use(rehypeRaw)
     .use(rehypeSlug)
+    .use(titlesOfParts)
     .use(scrollableTables)
     .use(externalLinks)
     // No languages beforehand: it would read the grammar of every one it knows

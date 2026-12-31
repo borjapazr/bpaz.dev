@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { askJen } from './ask-jen.ts';
 import { comesBack } from './known-visitor.ts';
+import { withoutCard } from './without-card.ts';
 
 /**
  * What goes wrong in the hands of people: networks that are slow, that lose things or that go away, computers without
@@ -34,11 +35,6 @@ const readShaders = `({
       ? []
       : [gl.getProgramInfoLog(program) || 'It does not say why']),
 })`;
-const withoutCard = `
-  const getContext = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
-    return kind.startsWith('webgl') ? null : getContext.call(this, kind, ...rest);
-  };`;
 /** Counts what is drawn on the map, and what of all that is asked of its card is still there. */
 const watchCard = `
   window.drawn = 0;

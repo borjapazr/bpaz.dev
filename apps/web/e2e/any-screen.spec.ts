@@ -4,6 +4,7 @@ import { openJen } from './ask-jen.ts';
 import { comesBack } from './known-visitor.ts';
 import { giveItANotch, lyingDown } from './notch.ts';
 import { outOfPlace } from './out-of-place.ts';
+import { withoutCard } from './without-card.ts';
 
 /** From the smallest phone to a screen that takes the whole desk, lying down too, and each side of every jump of the design. */
 const screens = [
@@ -152,6 +153,27 @@ test('the drawings of the bar are together on every phone, standing up and lying
     expect(Math.abs((bar?.x ?? 0) * 2 + (bar?.width ?? 0) - width)).toBeLessThanOrEqual(1);
     /* oxlint-enable no-await-in-loop */
   }
+});
+
+test('in the bar of a phone all the drawings stand on the same line, and a finger leaves nothing tilted (WEB-20)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'On a computer they are words');
+  await page.addInitScript(withoutCard);
+  await page.goto('/es/world');
+  const feet = await page
+    .locator('[data-jen] nav a svg[viewBox="0 0 24 24"]:visible')
+    .evaluateAll((drawings) =>
+      drawings.map((drawing) => drawing.getBoundingClientRect().bottom.toFixed(1)),
+    );
+  expect(feet).toHaveLength(4);
+  expect(new Set(feet).size).toBe(1);
+  // What a phone does with the last thing that was touched
+  const way = page.getByRole('link', { name: 'La web' });
+  await way.hover();
+  await page.waitForTimeout(400);
+  await expect(way).toHaveCSS('transform', 'none');
 });
 
 test.describe('a phone with a notch, lying down (DEV-06)', () => {

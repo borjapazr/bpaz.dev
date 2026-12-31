@@ -90,16 +90,23 @@
   transition: transform 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
-.brush:hover {
-  transform: rotate(-1.2deg) scale(1.03);
-}
+/* Only with a mouse: a phone goes on pointing at the last thing that was touched, and it stayed tilted */
+@media (hover: hover) {
+  .brush:hover {
+    transform: rotate(-1.2deg) scale(1.03);
+  }
 
-.brush:hover .window {
-  filter: saturate(1.25) brightness(1.15);
-}
+  .brush:hover .window {
+    filter: saturate(1.25) brightness(1.15);
+  }
 
-.brush:hover .arrow {
-  transform: translateX(5px);
+  .brush:hover .arrow {
+    transform: translateX(5px);
+  }
+
+  .brush[data-way='out']:hover .window {
+    filter: brightness(1.12);
+  }
 }
 
 /* Out of the world: the ink of the drawing, flat, so it is as much of a button as the one of the way in */
@@ -109,10 +116,6 @@
 
 .brush[data-way='out'] .window {
   background: var(--ink);
-}
-
-.brush[data-way='out']:hover .window {
-  filter: brightness(1.12);
 }
 
 .sign {
@@ -151,8 +154,9 @@
     display: none;
   }
 
+  /* A drawing in a line of text leaves room under it for the letters that go down, and stands higher than the others */
   .sign {
-    display: block;
+    display: flex;
   }
 
   .sign svg {
