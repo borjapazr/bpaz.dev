@@ -302,8 +302,9 @@ export const levelled: readonly Levelled[] = [
 ];
 
 export const heaped: readonly Heaped[] = [
-  // The steps of the terrace of Teleco had air under them
-  { where: box(4.25, 61.6, 2.5, 0.8, -0.42), up: 0.75, top: 10.08, bank: 5 },
+  // The steps of the terrace of Teleco had air under them. With more, the meadow is so steep that it shows its rock: the
+  // rest is the stone of `footings`
+  { where: box(4.25, 61.6, 2.5, 0.8, -0.42), up: 0.3, top: 10.05, bank: 8 },
 ];
 
 export const trenches: readonly Trench[] = [

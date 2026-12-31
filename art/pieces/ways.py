@@ -505,10 +505,25 @@ def footings() -> None:
         ((-37.4, 51.4), 0.5, 3.48, 2.6, OLD_GRANITE),
     ):
         works.post((x, low, z), top - low, radius, colour, sides=28)
-    for corners, top, low, colour in (
-        # A stone cross and the steps of the lighthouse
-        (((70.16, -20.14), (70.16, -21.26), (69.04, -21.26), (69.04, -20.14)), 4.95, 4.4, GRANITE),
-        (((-52.73, 10.28), (-52.93, 10.05), (-53.68, 10.71), (-53.48, 10.94)), 3.96, 3.6, SLAB),
+    for corners, top, low, colour, ends in (
+        # A stone cross, and the steps of the lighthouse
+        (
+            ((70.16, -20.14), (70.16, -21.26), (69.04, -21.26), (69.04, -20.14)),
+            *(4.95, 4.4, GRANITE, "last"),
+        ),
+        (
+            ((-52.73, 10.28), (-52.93, 10.05), (-53.68, 10.71), (-53.48, 10.94)),
+            *(3.96, 3.6, SLAB, "last"),
+        ),
+        # The steps of the terrace of the school, and its floor, that was a sheet in the air
+        (
+            ((3.22, 61.19), (5.37, 62.16), (5.15, 62.66), (2.98, 61.7)),
+            *(10.1, 9.2, GRANITE, "last"),
+        ),
+        (
+            ((2.56, 61.5), (5.57, 62.84), (4.14, 66.04), (1.13, 64.69)),
+            *(10.27, 9.8, SLAB, "none"),
+        ),
     ):
         middle = [sum(values) / len(corners) for values in zip(*corners, strict=True)]
         rings = [
@@ -517,7 +532,7 @@ def footings() -> None:
         ]
         # Seen from above, each one has to go against the clock
         area = sum(a[0] * b[1] - b[0] * a[1] for a, b in pairwise([*corners, corners[0]]))
-        works.solid([ring[:: -1 if area > 0 else 1] for ring in rings], colour, "last")
+        works.solid([ring[:: -1 if area > 0 else 1] for ring in rings], colour, ends)
     # The house of the furancho has the river under two of its walls
     south_west, south_east, north_east, north_west = (
         (-10.8, 27.39),
