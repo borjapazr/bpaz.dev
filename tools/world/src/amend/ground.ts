@@ -1,6 +1,6 @@
 import type { Primitive } from '@gltf-transform/core';
 
-import { levelled, trenches } from './amendments.ts';
+import { heaped, levelled, trenches } from './amendments.ts';
 import { distanceTo } from './shapes.ts';
 
 const smooth = (value: number) => {
@@ -14,6 +14,11 @@ export function worked(x: number, y: number, z: number): number {
   for (const { where, height: flat, bank } of levelled) {
     const away = distanceTo(where, x, z);
     if (away < bank) height = flat + (height - flat) * smooth(away / bank);
+  }
+  for (const { where, up, top, bank } of heaped) {
+    const away = distanceTo(where, x, z);
+    if (away < bank)
+      height = Math.max(height, Math.min(top, height + up * (1 - smooth(away / bank))));
   }
   for (const { from, to, width, fills } of trenches) {
     const [east, south] = [to[0] - from[0], to[2] - from[2]];

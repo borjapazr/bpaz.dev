@@ -529,6 +529,31 @@ def footings() -> None:
         works.masonry(start, end, -0.4, 1.36, ink("#7d7c78"), depth=0.42)
 
 
+def school_wall() -> None:
+    """The campus is two metres over the road. From the wall of its car park to the stairs."""
+    edge = (
+        (6.6, 73.4),
+        (7.45, 73.78),
+        (8.07, 73.37),
+        (8.55, 73.03),
+        (9.1, 72.76),
+        (9.7, 72.54),
+        (10.2, 72.42),
+        (10.2, 71.55),
+    )
+    for start, end in pairwise(edge):
+        works.masonry(start, end, 7.6, 10.2, OLD_GRANITE, depth=0.42)
+        (x1, z1), (x2, z2) = start, end
+        length = math.hypot(x2 - x1, z2 - z1)
+        turn = math.atan2(z1 - z2, x2 - x1)
+        middle = ((x1 + x2) / 2, 10.27, (z1 + z2) / 2)
+        works.box(middle, (length + 0.1, 0.1, 0.24), SLAB, turn)
+    # Up to where the ground is
+    back = ((9.9, 71.7), (9.0, 71.8), (8.3, 72.2), (7.9, 72.8), (7.0, 72.7), (6.6, 72.8))
+    outline = (*edge, *back)[::-1]
+    works.solid([[(x, level, z) for x, z in outline] for level in (9.9, 10.22)], CONCRETE, "last")
+
+
 def rails_of_the_terrace() -> None:
     """Each handrail of the school had six posts as thin as a hair, and nobody saw them."""
     for start, end in (((4.75, 63.68), (5.4, 62.22)), ((2.48, 62.67), (3.14, 61.21))):
@@ -631,6 +656,7 @@ fountain_of_ordes()
 hillfort_stop(land)
 furancho_wall(land)
 footings()
+school_wall()
 rails_of_the_terrace()
 observatory(land)
 letters_viewpoint(land)

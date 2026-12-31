@@ -44,6 +44,16 @@ export interface Levelled {
   readonly bank: number;
 }
 
+/** Earth that is put over a slope, and goes away little by little. A meadow stays a meadow, and it is not a cliff. */
+export interface Heaped {
+  readonly where: Shape;
+  /** How much, and never higher than this. */
+  readonly up: number;
+  readonly top: number;
+  /** As far as where it gets. */
+  readonly bank: number;
+}
+
 /** Ground that must not come over a slope: a stair, for example. */
 export interface Trench {
   readonly from: readonly [x: number, y: number, z: number];
@@ -217,6 +227,16 @@ export const moved: readonly Moved[] = [
     turn: 0.9,
     up: 0.81,
   },
+  // A tree between the road and the cliff, to the top of the wall that is there now
+  {
+    file: 'vigo',
+    name: /^teleco$/,
+    within: disc(8.8, 72.9, 0.4),
+    between: [8.4, 10.6],
+    from: [8.8, 72.9],
+    to: [9.92, 72.12],
+    up: 1.66,
+  },
   // The sign of O Salnés went through the balustrade of Santiago. It is by the road that goes into the furancho
   {
     file: 'details',
@@ -251,18 +271,26 @@ export const levelled: readonly Levelled[] = [
   // Where cars turn round under the Tower, the hill came through the asphalt
   { where: disc(47.3, -85, 1.6), height: 5.85, bank: 0.4 },
   // Hills that ended under what was on top of them, and one of its corners was in the air: the dish, the Tower of
-  // Hercules, and in the campus two schools, the drawing in the ground next to them and the terrace with its steps. Over
-  // a cliff there is hardly any bank: with one, a point of the ground stays half way up, as a needle
+  // Hercules and one of the schools of the campus
   { where: box(77, 41, 6.3, 3.2), height: 14.24, bank: 0.9 },
   { where: disc(49.2, -90.5, 0.8), height: 6.38, bank: 0.45 },
-  { where: disc(8.95, 71.55, 1.16), height: 10.18, bank: 0.03 },
-  { where: disc(7.7, 73.2, 0.46), height: 10.18, bank: 0.03 },
   { where: disc(-0.35, 64.85, 0.5), height: 10.2, bank: 0.35 },
-  { where: box(4.25, 61.75, 2.5, 0.8, -0.42), height: 10.08, bank: 0.8 },
+  // Two schools of the campus are on the edge of a cliff, over the road. It goes back a bit, and what holds them is a wall:
+  // `school_wall`, in `art/pieces/ways.py`
+  {
+    where: path(0.3, [7, 73.5], [7.5, 73.5], [8, 73], [8.5, 72.5], [9, 72.5]),
+    height: 8.05,
+    bank: 0.03,
+  },
   // A point of rock, alone in the ría and as sharp as a needle
   { where: disc(-14, 37, 0.2), height: -1.6, bank: 0.95 },
   // The hórreo of the meadow needs level ground, more than it seems
   { where: box(68.2, -27.1, 4.9, 6.2), height: 6, bank: 0.9 },
+];
+
+export const heaped: readonly Heaped[] = [
+  // The steps of the terrace of Teleco had air under them
+  { where: box(4.25, 61.6, 2.5, 0.8, -0.42), up: 0.75, top: 10.08, bank: 5 },
 ];
 
 export const trenches: readonly Trench[] = [

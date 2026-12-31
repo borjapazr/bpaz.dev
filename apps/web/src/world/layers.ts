@@ -48,7 +48,7 @@ export type LayerFile =
  * the rest arrive while the visitor looks around, in the order in which the entrance builds them.
  */
 export const layers: readonly Layer[] = [
-  { file: 'ground', weight: 863, far: 302, arrives: 'at-once', castsShadow: true },
+  { file: 'ground', weight: 864, far: 301, arrives: 'at-once', castsShadow: true },
   { file: 'rivers', weight: 26, arrives: 'at-once', castsShadow: false },
   { file: 'beyond', weight: 165, arrives: 'at-once', castsShadow: false },
   { file: 'roads', weight: 366, far: 200, arrives: 'at-once', castsShadow: true },
@@ -57,7 +57,7 @@ export const layers: readonly Layer[] = [
   { file: 'ordes', weight: 269, far: 88, arrives: 'from-above', castsShadow: true },
   { file: 'village', weight: 219, far: 115, arrives: 'from-above', castsShadow: true },
   { file: 'stones', weight: 258, far: 170, arrives: 'from-above', castsShadow: true },
-  { file: 'ways', weight: 59, far: 37, arrives: 'from-above', castsShadow: true },
+  { file: 'ways', weight: 61, far: 37, arrives: 'from-above', castsShadow: true },
   { file: 'nature', weight: 125, arrives: 'at-once', castsShadow: true },
   { file: 'arteixo', weight: 452, far: 231, arrives: 'from-above', castsShadow: true },
   { file: 'cave', weight: 79, far: 33, arrives: 'from-above', castsShadow: true },
@@ -65,7 +65,7 @@ export const layers: readonly Layer[] = [
   { file: 'lighthouse', weight: 79, far: 34, arrives: 'from-above', castsShadow: true },
   { file: 'antenna', weight: 67, arrives: 'from-above', castsShadow: true },
   { file: 'coruna', weight: 240, far: 118, arrives: 'from-above', castsShadow: true },
-  { file: 'vigo', weight: 496, far: 214, arrives: 'from-above', castsShadow: true },
+  { file: 'vigo', weight: 495, far: 214, arrives: 'from-above', castsShadow: true },
   { file: 'fiesta', weight: 202, far: 87, arrives: 'from-above', castsShadow: true },
   { file: 'borja', weight: 120, arrives: 'at-once', castsShadow: true },
   { file: 'copita', weight: 53, arrives: 'at-once', castsShadow: false },

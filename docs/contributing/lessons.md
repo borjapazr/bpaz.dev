@@ -109,6 +109,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **«If it is there, press it» is a question asked too soon.** A helper of the journeys looked for a button, did not find it because its card was still coming in, and went on as if it were already open. It failed one time in six, only on a slow machine. First wait for what always comes, then ask how it is, and at the end say how it has to be.
 - **Rehearse the server before there is one.** The same `compose.yaml` on this computer, with a name of its own and the image of the registry, and somebody asking for a page ten times a second while the version changed. There was a second of errors each time, from three places: the door was open before there was anybody behind it, it closed the last one, and nobody in front waited. Each of them was two lines, and none is seen by asking once.
 - **`slice` of a `Buffer` is not a copy.** It is another window to the same memory, and what was going to be the picture as it was before changed while it was being painted. `Uint8Array.from` copies.
+- **A command that did not run looks like one that changed nothing.** This shell does not write over a file that is there: `> bake.log` failed the second time, the light was not baked and what was read was the log of the first one. Three rounds of fixes were looked at in pictures where they were not. _Write with_ `>|`_, and look at the hour of what comes out._
 
 ## Performance
 
@@ -251,6 +252,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **An arch that is drawn may be a wall.** The river went against the bridge of Ponte Carreira: a rectangle closed its arch up to the half, in the colour of the shadow that one expects there.
 - **Glass is what is behind it.** A stain on the window of the house was the wall, that came out two centimetres more than the glass in one of each ten stones.
 - **The middle of the screen is what somebody has just pressed.** What Jen says when a secret is found was there on a phone lying down, over the secret. It goes right over her, as when the phone stands up, between the compass and the card.
+- **Earth is heaped, and not made flat.** To put ground under some steps the slope was made level up to them: what was left was a step as steep as a cliff, with its rock and all, in the middle of a meadow. A bit of earth that goes away in five metres leaves a meadow.
 
 ## Movement
 
