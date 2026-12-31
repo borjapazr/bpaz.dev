@@ -1,7 +1,7 @@
 ---
 title: 'Modelos abliterados: la IA que ya no sabe decir que no'
 summary: Qué son los modelos sin censura, para qué se usan y por qué importan ahora que las máquinas encuentran fallos más deprisa de lo que los arreglamos.
-published: 2026-12-27
+published: 2026-12-31
 topic: ai
 emblem: lamp
 ---

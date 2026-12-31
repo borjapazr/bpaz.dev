@@ -64,7 +64,7 @@ jobs:
       # Only what is outside: a browser already goes through the ones of the site, with every change
       - run: |
           lychee --no-progress --max-retries 3 --scheme https --scheme http --root-dir "$PWD" --accept '200..=299,403,429,999' \
-            --exclude 'www2\.mps\.mpg\.de' \
+            --exclude 'www2\.mps\.mpg\.de' --exclude '^https://bpaz\.dev' \
             packages/content/articles 'packages/content/src/**/*.ts' README.md
 
   on-the-air:

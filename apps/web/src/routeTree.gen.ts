@@ -15,9 +15,9 @@ import { Route as ForecastDotjsonRouteImport } from './routes/forecast[.]json'
 import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale.about'
 import { Route as LocaleConnectRouteImport } from './routes/$locale.connect'
-import { Route as LocaleFeedDotxmlRouteImport } from './routes/$locale.feed[.]xml'
 import { Route as LocaleMakingRouteImport } from './routes/$locale.making'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale.privacy'
+import { Route as LocaleFeedDotxmlRouteImport } from './routes/$locale_.feed[.]xml'
 import { Route as LocaleWorldChar123PlaceChar125RouteImport } from './routes/$locale.world.{-$place}'
 import { Route as LocaleWritingIndexRouteImport } from './routes/$locale.writing.index'
 import { Route as LocaleWritingSlugRouteImport } from './routes/$locale.writing.$slug'
@@ -52,11 +52,6 @@ const LocaleConnectRoute = LocaleConnectRouteImport.update({
   path: '/connect',
   getParentRoute: () => LocaleRoute,
 } as any)
-const LocaleFeedDotxmlRoute = LocaleFeedDotxmlRouteImport.update({
-  id: '/feed.xml',
-  path: '/feed.xml',
-  getParentRoute: () => LocaleRoute,
-} as any)
 const LocaleMakingRoute = LocaleMakingRouteImport.update({
   id: '/making',
   path: '/making',
@@ -66,6 +61,11 @@ const LocalePrivacyRoute = LocalePrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
   getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleFeedDotxmlRoute = LocaleFeedDotxmlRouteImport.update({
+  id: '/$locale_/feed.xml',
+  path: '/$locale/feed.xml',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleWorldChar123PlaceChar125Route =
   LocaleWorldChar123PlaceChar125RouteImport.update({
@@ -90,9 +90,9 @@ export interface FileRoutesByFullPath {
   '/forecast.json': typeof ForecastDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
-  '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
   '/$locale/making': typeof LocaleMakingRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -103,9 +103,9 @@ export interface FileRoutesByTo {
   '/forecast.json': typeof ForecastDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
-  '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
   '/$locale/making': typeof LocaleMakingRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
   '/$locale': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -118,9 +118,9 @@ export interface FileRoutesById {
   '/forecast.json': typeof ForecastDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
-  '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
   '/$locale/making': typeof LocaleMakingRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale_/feed.xml': typeof LocaleFeedDotxmlRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -134,9 +134,9 @@ export interface FileRouteTypes {
     | '/forecast.json'
     | '/$locale/about'
     | '/$locale/connect'
-    | '/$locale/feed.xml'
     | '/$locale/making'
     | '/$locale/privacy'
+    | '/$locale/feed.xml'
     | '/$locale/'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -147,9 +147,9 @@ export interface FileRouteTypes {
     | '/forecast.json'
     | '/$locale/about'
     | '/$locale/connect'
-    | '/$locale/feed.xml'
     | '/$locale/making'
     | '/$locale/privacy'
+    | '/$locale/feed.xml'
     | '/$locale'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -161,9 +161,9 @@ export interface FileRouteTypes {
     | '/forecast.json'
     | '/$locale/about'
     | '/$locale/connect'
-    | '/$locale/feed.xml'
     | '/$locale/making'
     | '/$locale/privacy'
+    | '/$locale_/feed.xml'
     | '/$locale/'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -174,6 +174,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRoute: typeof LocaleRouteWithChildren
   ForecastDotjsonRoute: typeof ForecastDotjsonRoute
+  LocaleFeedDotxmlRoute: typeof LocaleFeedDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -220,13 +221,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleConnectRouteImport
       parentRoute: typeof LocaleRoute
     }
-    '/$locale/feed.xml': {
-      id: '/$locale/feed.xml'
-      path: '/feed.xml'
-      fullPath: '/$locale/feed.xml'
-      preLoaderRoute: typeof LocaleFeedDotxmlRouteImport
-      parentRoute: typeof LocaleRoute
-    }
     '/$locale/making': {
       id: '/$locale/making'
       path: '/making'
@@ -240,6 +234,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/privacy'
       preLoaderRoute: typeof LocalePrivacyRouteImport
       parentRoute: typeof LocaleRoute
+    }
+    '/$locale_/feed.xml': {
+      id: '/$locale_/feed.xml'
+      path: '/$locale/feed.xml'
+      fullPath: '/$locale/feed.xml'
+      preLoaderRoute: typeof LocaleFeedDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/$locale/world/{-$place}': {
       id: '/$locale/world/{-$place}'
@@ -268,7 +269,6 @@ declare module '@tanstack/react-router' {
 interface LocaleRouteChildren {
   LocaleAboutRoute: typeof LocaleAboutRoute
   LocaleConnectRoute: typeof LocaleConnectRoute
-  LocaleFeedDotxmlRoute: typeof LocaleFeedDotxmlRoute
   LocaleMakingRoute: typeof LocaleMakingRoute
   LocalePrivacyRoute: typeof LocalePrivacyRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
@@ -280,7 +280,6 @@ interface LocaleRouteChildren {
 const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleAboutRoute: LocaleAboutRoute,
   LocaleConnectRoute: LocaleConnectRoute,
-  LocaleFeedDotxmlRoute: LocaleFeedDotxmlRoute,
   LocaleMakingRoute: LocaleMakingRoute,
   LocalePrivacyRoute: LocalePrivacyRoute,
   LocaleIndexRoute: LocaleIndexRoute,
@@ -296,6 +295,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRoute: LocaleRouteWithChildren,
   ForecastDotjsonRoute: ForecastDotjsonRoute,
+  LocaleFeedDotxmlRoute: LocaleFeedDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
