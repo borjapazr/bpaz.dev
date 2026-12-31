@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
 import { Circled } from '../../shared/ui/Circled.tsx';
 import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
+import { PartTitle } from '../../shared/ui/PartTitle.tsx';
 import { ReadingPage } from '../../shared/ui/ReadingPage.tsx';
 import { Postcard } from './Postcard.tsx';
 
@@ -39,7 +40,7 @@ export function AboutPage() {
         <p>{about.drive}</p>
         <p>{about.team}</p>
 
-        <h2 id="way">{about.way}</h2>
+        <PartTitle id="way">{about.way}</PartTitle>
         <p>
           <Link
             to="/$locale/world/{-$place}"
@@ -74,7 +75,7 @@ export function AboutPage() {
           ))}
         </ol>
 
-        <h2 id="for-fun">{about.forFun}</h2>
+        <PartTitle id="for-fun">{about.forFun}</PartTitle>
         <ul className={styles['projects']}>
           {about.projects.map((project) => (
             <li key={project.title} data-spot={project.shows}>
@@ -93,7 +94,7 @@ export function AboutPage() {
         </ul>
 
         <section data-spot="plexus">
-          <h2 id="craft">{about.craft}</h2>
+          <PartTitle id="craft">{about.craft}</PartTitle>
           <dl className={styles['habits']}>
             {about.habits.map((habit) => (
               <div key={habit.title}>
@@ -110,7 +111,7 @@ export function AboutPage() {
         </figure>
 
         <section data-spot="horreo">
-          <h2 id="toolbox">{about.toolbox}</h2>
+          <PartTitle id="toolbox">{about.toolbox}</PartTitle>
           <p>{about.toolboxLead}</p>
           <dl className={styles['tools']}>
             {about.tools.map((tool) => (
@@ -123,7 +124,7 @@ export function AboutPage() {
         </section>
 
         <section data-spot="harbour">
-          <h2 id="talk">{about.talk}</h2>
+          <PartTitle id="talk">{about.talk}</PartTitle>
           <p>
             {about.talkText}{' '}
             <ExternalLink href="https://linkedin.com/in/borjapazr">LinkedIn</ExternalLink>

@@ -20,14 +20,29 @@
   }
 }
 
-/* Each part of a page is underlined by hand, as wide as it is. All of them are, wherever they are */
+/* Each part of a page is underlined by hand, under its last line and as long as it is. All of them are, wherever they are */
 .sheet h2 {
   /* One stroke of a felt pen, as thick from end to end and never quite straight */
   --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23ffcd2e' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M3 7.500C28 4.500 52 4 78 5.500S128 8.500 152 6.500S184 4 197 5.500'/%3E%3C/svg%3E");
 
-  width: fit-content;
-  padding-block-end: 0.34em;
-  background: var(--pen) 0 100% / 100% 12px no-repeat;
+  --pen-under: 0.34em;
+
+  padding-block-end: var(--pen-under);
+}
+
+/* Of a text of several lines, a browser takes from where the first one begins to where the last one ends */
+.sheet h2 > span {
+  position: relative;
+}
+
+.sheet h2 > span::after {
+  position: absolute;
+  inset-inline: 0;
+  /* From the end of the line, and not of its letters, that are 1.43 high and come out of it */
+  inset-block-end: calc((1.43em - 1lh) / 2 - var(--pen-under));
+  height: 12px;
+  background: var(--pen) 0 0 / 100% 100% no-repeat;
+  content: '';
 }
 
 @media print {

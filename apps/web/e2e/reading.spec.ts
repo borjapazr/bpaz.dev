@@ -125,7 +125,7 @@ test('a finger opens the source that the mouse of Safari had opened before (WEB-
   await expect(second).not.toHaveAttribute('data-open');
 });
 
-test('all the titles are underlined in the same way, from end to end (WEB-23)', async ({
+test('all the titles are underlined in the same way, as long as their last line (WEB-23)', async ({
   page,
 }) => {
   for (const address of [
@@ -137,15 +137,23 @@ test('all the titles are underlined in the same way, from end to end (WEB-23)', 
     // eslint-disable-next-line no-await-in-loop
     await page.goto(address);
     // eslint-disable-next-line no-await-in-loop
-    const lines = await page.locator('[data-sheet] h2:visible').evaluateAll((titles) =>
-      titles.map((title) => {
-        const { backgroundSize, animationName, fontFamily } = getComputedStyle(title);
-        return [backgroundSize, animationName, fontFamily].join(' · ');
+    const titles = await page.locator('[data-sheet] h2:not(#footnote-label)').evaluateAll((all) =>
+      all.map((title) => {
+        const words = title.firstElementChild ?? title;
+        const pen = getComputedStyle(words, '::after');
+        // Chromium ends with a line of nothing, which is where the pen hangs from
+        const last = [...words.getClientRects()].findLast(({ width }) => width > 0);
+        return {
+          says: title.textContent,
+          isLonger: Number.parseFloat(pen.width) - (last?.width ?? 0),
+          line: [pen.height, pen.backgroundImage, getComputedStyle(title).fontFamily].join(' · '),
+        };
       }),
     );
-    expect(lines.length).toBeGreaterThan(3);
-    expect(new Set(lines).size).toBe(1);
-    expect(lines[0]).toMatch(/^100% 12px · none/);
+    expect(titles.length).toBeGreaterThan(3);
+    expect(titles.filter(({ isLonger }) => !(Math.abs(isLonger) < 1))).toEqual([]);
+    expect(new Set(titles.map(({ line }) => line)).size).toBe(1);
+    expect(titles[0]?.line).toMatch(/^12px · url/);
   }
 });
 
