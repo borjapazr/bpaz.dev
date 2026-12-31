@@ -20,7 +20,8 @@ RUN pnpm install --frozen-lockfile --offline --ignore-scripts && pnpm exec turbo
 
 # --- What runs: Node.js, without a shell or a package manager ---------------------------------
 FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS runtime
-ENV NODE_ENV=production
+# Mastra tells its authors how it is used, unless it is told not to. What happens here stays here
+ENV NODE_ENV=production DO_NOT_TRACK=1 MASTRA_TELEMETRY_DISABLED=1
 WORKDIR /app
 
 LABEL org.opencontainers.image.title="bpaz.dev" \

@@ -27,3 +27,11 @@ test('CI runs the browsers of the Playwright that is installed', () => {
     box?.[1],
   );
 });
+
+test('nothing that runs on the server tells anybody how it is used (SEC-08)', () => {
+  const runs = read('infra/Dockerfile').split(' AS runtime')[1];
+  for (const off of ['DO_NOT_TRACK', 'MASTRA_TELEMETRY_DISABLED']) {
+    expect(runs).toMatch(new RegExp(`^ENV .*\\b${off}=1\\b`, 'm'));
+    expect(read('mise.toml')).toMatch(new RegExp(`^${off} = "1"$`, 'm'));
+  }
+});
