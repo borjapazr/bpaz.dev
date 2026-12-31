@@ -4,9 +4,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { createRoadTraffic, type Vehicle } from './road-traffic.ts';
+import { createRoadTraffic, letsPass, type Vehicle } from './road-traffic.ts';
 import { bodies } from './streets.ts';
-import { needsFree, waitHere } from './tractor.ts';
+import { eightyEight, hasCrossed, tractorAt, waitHere } from './tractor.ts';
 
 const lane = z.object({ points: z.array(z.number()) });
 const roads = z
@@ -131,20 +131,44 @@ describe('the traffic of the map (LIF-20)', { timeout: 30_000 }, () => {
     expect(nearest).toBeGreaterThan(0.3);
   });
 
-  it('lets the tractor go in a moment, whenever it is pressed (LIF-14)', () => {
+  it('the tractor leaves when it is pressed, and goes through nobody (LIF-22)', () => {
     const traffic = createRoadTraffic(roads);
-    let [waits, presses] = [0, 0];
-    for (let minute = 0; minute < 30; minute++) {
-      for (let frame = 0; frame < 7 * 20; frame++) traffic.ride(1 / 20);
-      let seconds = 0;
-      while (!needsFree.every(({ x, z: south, radius }) => traffic.isFree(x, south, radius))) {
-        traffic.ride(1 / 20, [waitHere]);
-        seconds += 1 / 20;
+    /** From its middle to its nose, and to its wheel. */
+    const [long, wide] = [0.92, 0.51];
+    const touched: string[] = [];
+    let nearest = Infinity;
+    for (let press = 0; press < 120; press++) {
+      for (let frame = 0; frame < 7 * 10; frame++) traffic.ride(1 / 10);
+      for (let seconds = 0; seconds < eightyEight; seconds += 1 / 20) {
+        traffic.ride(1 / 20, seconds < hasCrossed ? [waitHere] : []);
+        const { x, z: south, turn, metres } = tractorAt(seconds);
+        if (metres === 0) continue;
+        const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+        const tractor: Box = {
+          x,
+          z: south,
+          axes: [
+            [cos, -sin],
+            [sin, cos],
+          ],
+          sizes: [long, wide],
+        };
+        for (const one of traffic.vehicles) {
+          const { x: east, z: other } = boxOf(one);
+          const away = Math.hypot(east - x, other - south);
+          nearest = Math.min(nearest, away);
+          if (away > apart * 1.2) continue;
+          const aside = one.aside + letsPass(one.kind, away);
+          const inside = insideOf(tractor, boxOf({ ...one, aside }));
+          if (inside > 0.05)
+            touched.push(
+              `${one.kind}, ${inside.toFixed(2)} m, press ${press}, second ${seconds.toFixed(1)}`,
+            );
+        }
       }
-      presses += 1;
-      waits += seconds;
-      expect(seconds).toBeLessThan(9);
     }
-    expect(waits / presses).toBeLessThan(1.2);
+    // It does pass next to them
+    expect(nearest).toBeLessThan(1.5);
+    expect(touched).toEqual([]);
   });
 });

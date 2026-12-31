@@ -220,7 +220,7 @@ test('the theme is remembered', async ({ page }) => {
 test('one sign says that the map is coming, and never over a text (PRF-08)', async ({ page }) => {
   // The network never brings the first piece
   await page.route('**/world/ground.glb*', () => {});
-  const coming = page.getByText(/^Montando Galicia/).filter({ visible: true });
+  const coming = page.getByText(/^Montando mi mundo/).filter({ visible: true });
   await page.goto('/es/world');
   await expect(coming).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Mi mundo' })).toBeHidden();
@@ -440,7 +440,20 @@ test('the map keeps secrets: Jen tells them, and a notebook remembers them (LIF-
   const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
   const [x, y] = height > width ? [width * 0.47, height * 0.3] : [width * 0.355, height * 0.44];
   await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
-  await expect(page.getByText(/Secreto\s1\sde\s\d+\./)).toBeVisible();
+  const said = page.getByText(/Secreto\s1\sde\s\d+\./);
+  await expect(said).toBeVisible();
+  if (width <= 760) {
+    // The card of a secret is short, and what she says is right over it and not where a long one would end (AST-25)
+    await expect
+      .poll(async () => {
+        const [words, card] = await Promise.all([
+          said.boundingBox(),
+          page.locator('aside').boundingBox(),
+        ]);
+        return words && card ? Math.round(card.y - words.y - words.height) : null;
+      })
+      .toBe(6);
+  }
   await page.getByRole('link', { name: 'Vista general' }).click();
   await openTheCard(page);
   await page.getByText('Cuaderno de secretos').click();
@@ -612,6 +625,8 @@ test('Jen remembers what was said, and it goes with the next question (AST-13)',
 });
 
 test('Jen draws a tour, and the visitor follows it (AST-06, NAV-12)', async ({ page }) => {
+  // It goes round the map, and with no graphics card that alone takes half a minute
+  test.slow();
   await answerWith(page, {
     text: 'De Vigo a Santiago.',
     citations: [],

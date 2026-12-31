@@ -14,7 +14,13 @@ import {
   SphereGeometry,
 } from 'three';
 
-import { createRace, landsBetween, type Race, raceAmong } from '../../domain/life/speedboat.ts';
+import {
+  createRace,
+  landsBetween,
+  leavesAmong,
+  type Race,
+  racing,
+} from '../../domain/life/speedboat.ts';
 import { shapeOf } from './moving.ts';
 import { createRibbons } from './ribbons.ts';
 import { roundToy } from './toys.ts';
@@ -161,7 +167,7 @@ function createTrail(foam: { value: Color }) {
 /** "Sen présa" means that there is no hurry. Whoever painted that name had a sense of humour. */
 export function createSpeedboat(
   file: Group,
-  { isStill, onTouch, onScene, onSound, boatsIn }: WinkOptions,
+  { isStill, onTouch, onScene, onSound, boatsIn, othersIn, onLeave }: WinkOptions,
 ): Wink {
   const boat = new Group();
   boat.name = 'speedboat';
@@ -183,14 +189,13 @@ export function createSpeedboat(
   /** At which pace it goes this time. */
   let race = createRace(16);
   let since = Infinity;
-  let isWaiting = false;
   let sounded = 0;
   let trips = 0;
 
   function show(seconds: number): void {
     const isRacing = since <= race.takes;
     const now = race.at(isRacing ? since : 0);
-    const idle = isRacing || isWaiting ? Math.sin(seconds * 38) * 0.006 : 0;
+    const idle = isRacing ? Math.sin(seconds * 38) * 0.006 : 0;
     boat.position.set(
       now.x,
       now.y + (1 - now.throttle) * Math.sin(seconds * 1.2) * 0.025 + idle,
@@ -217,13 +222,19 @@ export function createSpeedboat(
         () => ({ x: boat.position.x, y: boat.position.y + 0.5, z: boat.position.z }),
         1.5,
         () => {
-          onTouch(since <= race.takes || isWaiting ? 1 : trips % 2);
-          if (isStill || isWaiting || since <= race.takes) return;
-          isWaiting = true;
+          const isRacing = since <= race.takes;
+          onTouch(isRacing ? 1 : trips % 2);
+          if (isStill || isRacing) return;
+          const leaves = leavesAmong(boatsIn, othersIn);
+          ({ race } = leaves);
+          since = 0;
           trips++;
+          onLeave(racing(race, 0), leaves.haste);
+          onScene();
         },
       ),
     ],
+    afloatIn: (seconds) => racing(race, since)(seconds),
     paint({ night, seaFoam }) {
       foam.value.copy(seaFoam);
       light.material.color.set('#ffb03a').multiplyScalar(0.35 + night * 0.65);
@@ -231,21 +242,11 @@ export function createSpeedboat(
     move(elapsed, seconds) {
       const before = since;
       since += elapsed;
-      if (isWaiting) {
-        since = Infinity;
-        const next = raceAmong(boatsIn);
-        if (next) {
-          race = next;
-          isWaiting = false;
-          since = 0;
-          onScene();
-        }
-      }
-      if (since <= race.takes || isWaiting) {
+      if (since <= race.takes) {
         sounded += elapsed;
         if (sounded > 0.55) {
           sounded = 0;
-          const { throttle } = race.at(isWaiting ? 0 : Math.min(race.takes, since));
+          const { throttle } = race.at(since);
           onSound('outboards', boat.position, 0.35 + throttle * 0.65);
         }
         const fall = landsBetween(before, since);

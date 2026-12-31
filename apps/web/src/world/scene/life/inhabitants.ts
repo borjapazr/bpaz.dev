@@ -6,7 +6,6 @@ import type { HeightMap } from '../../domain/height-map.ts';
 import { galicianTime } from '../../domain/hours.ts';
 import type { Buoy } from '../../domain/life/buoys.ts';
 import { isFiesta } from '../../domain/life/fiesta.ts';
-import { needsFree } from '../../domain/life/tractor.ts';
 import type { MomentId } from '../../domain/soundscape.ts';
 import { dayFor, dayOfTheYear, festivalOn } from '../../domain/year.ts';
 import type { Lookout } from '../camera/lookout.ts';
@@ -58,12 +57,12 @@ interface Options {
   /** Too slow to show anything that moves. */
   readonly isHopeless: () => boolean;
   readonly bringCreatures: (boatsIn: Life['boatsIn'], isStill: boolean) => Promise<Moving>;
-  readonly bringToys: (isRoadFree: () => boolean, isStill: boolean) => Promise<Moving>;
+  readonly bringToys: (isStill: boolean) => Promise<Moving>;
   readonly bringBrothers: (isStill: boolean) => Promise<Moving>;
   readonly bringWinks: (
     isStill: boolean,
     onArrival: () => void,
-    boatsIn: Life['boatsIn'],
+    boats: Pick<Life, 'boatsIn' | 'makeRoom'>,
   ) => Moving;
   readonly bringNight: () => Promise<Moving>;
   /** Whether somebody has come to see the band: then it plays, whatever night it is. */
@@ -199,8 +198,6 @@ export function createInhabitants({
   }
 
   const boatsIn: Life['boatsIn'] = (seconds) => life?.boatsIn(seconds) ?? [];
-  const isStraightFree = () =>
-    needsFree.every(({ x, z, radius }) => life?.isRoadFree(x, z, radius) ?? true);
   const everybody = () => [
     sea,
     fields,
@@ -299,10 +296,13 @@ export function createInhabitants({
         settle(creatures);
       });
       void bring('its toys', async () => {
-        toys = await ready(bringToys(isStraightFree, isStill));
+        toys = await ready(bringToys(isStill));
         settle(toys);
       });
-      winks = bringWinks(isStill, onArrival, boatsIn);
+      winks = bringWinks(isStill, onArrival, {
+        boatsIn,
+        makeRoom: (haste) => life?.makeRoom(haste),
+      });
       settle(winks);
       const around = {
         eye,

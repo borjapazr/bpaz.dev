@@ -6,7 +6,7 @@ import type { Point3 } from '../../domain/camera.ts';
 import type { HeightMap } from '../../domain/height-map.ts';
 import type { Plan } from '../../domain/life/brothers.ts';
 import type { NightGuestId } from '../../domain/life/night.ts';
-import type { CreatureId } from '../../domain/life/sea-creatures.ts';
+import type { CreatureId, WhoIsIn } from '../../domain/life/sea-creatures.ts';
 import type { Score, ScoreId } from '../../domain/soundscape.ts';
 import { createStage, scoreOf } from '../../domain/stage.ts';
 import type { Hearing } from '../../sound/hearing.ts';
@@ -61,7 +61,7 @@ export interface Secrets extends Pick<Toys, 'find'> {
   /** Who lives in the sea. Still means only what does not come up by itself. */
   bringCreatures(boatsIn: Life['boatsIn'], isStill: boolean): Promise<Moving>;
   /** What can be played with at any time: the bikes, the tractor and the stone. */
-  bringToys(isRoadFree: () => boolean, isStill: boolean): Promise<Moving>;
+  bringToys(isStill: boolean): Promise<Moving>;
   /** Mauro, who is not always there. */
   bringBrothers(isStill: boolean): Promise<Moving>;
   /** The music of what is happening, for what the camera does not follow. */
@@ -71,7 +71,11 @@ export interface Secrets extends Pick<Toys, 'find'> {
   /** What they do from now on, for whoever makes a film. */
   askBrothers(plan: Plan): void;
   /** What some films left on the map. */
-  bringWinks(isStill: boolean, onArrival: () => void, boatsIn: Life['boatsIn']): Moving;
+  bringWinks(
+    isStill: boolean,
+    onArrival: () => void,
+    boats: Pick<Life, 'boatsIn' | 'makeRoom'>,
+  ): Moving;
   /** Who is on the road: cars wait for them. */
   onFoot(): readonly Walker[];
   /** How far on the road the cows by the river are, from 0 to 1. */
@@ -139,6 +143,8 @@ export function createSecrets({
     onSecret(secret, saying);
     stage.begin(secret);
   };
+  /** The ones that somebody has woken up. */
+  const wokenIn: WhoIsIn = (seconds) => winks?.afloatIn(seconds) ?? [];
   /** The ones that are still on their way will know when they arrive. */
   function tellThem(): void {
     creatures?.summon(called && isInTheSea(called) ? called : null);
@@ -179,7 +185,7 @@ export function createSecrets({
     },
     async bringCreatures(boatsIn, isStill) {
       creatures = createSeaCreatures(await loadModel('sea-life'), {
-        boatsIn,
+        boatsIn: (seconds) => [...boatsIn(seconds), ...wokenIn(seconds)],
         isSeen: ({ x, z }) => isSeen({ x, y: 1, z }),
         calm: isStill,
         onTouch: tellAndPlay,
@@ -193,7 +199,7 @@ export function createSecrets({
       tellThem();
       return creatures;
     },
-    async bringToys(isRoadFree, isStill) {
+    async bringToys(isStill) {
       const file = await loadModel('toys');
       bikes = createBikes(file, {
         isStill,
@@ -219,11 +225,10 @@ export function createSecrets({
       });
       tractor = createTractor(file, {
         isStill,
-        isRoadFree,
         onTouch(saying) {
           onSecret('tractor', saying);
         },
-        getReady: async () => hearing()?.prepare('eightyeight'),
+        onBegin: () => void hearing()?.prepare('eightyeight'),
         onShadow,
       });
       const all = [
@@ -273,13 +278,18 @@ export function createSecrets({
     askBrothers(plan) {
       brothers?.begin(plan);
     },
-    bringWinks(isStill, onArrival, boatsIn) {
+    bringWinks(isStill, onArrival, { boatsIn, makeRoom }) {
       winks = createWinks({
         toys,
         isStill,
         isSeen,
         eye,
         boatsIn,
+        othersIn: wokenIn,
+        onLeave(boatIn, haste) {
+          makeRoom(haste);
+          creatures?.makeWay((seconds) => [...boatIn(seconds), ...boatsIn(seconds)]);
+        },
         onTouch: onSecret,
         onScene(wink) {
           stage.begin(wink);

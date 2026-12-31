@@ -91,7 +91,8 @@ pnpm dev                                                  # http://localhost:300
 2. Its story, in `world/domain/life`; who plays it, in `world/scene/life`.
 3. It is found with a press on something that can be seen. **On a phone the finger is ten times bigger**: it is tried there, and not only with a mouse.
 4. Something to be heard when it begins, or nobody knows that they have found it. If it is a scene, its music: `scoreOf`, in [`stage.ts`](../../apps/web/src/world/domain/stage.ts).
-5. If it needs the night or a clear sky, [`needed-sky.ts`](../../apps/web/src/world/domain/needed-sky.ts) says so. Most of them do not.
+5. **It begins when it is pressed.** If somebody is in its way, it is they who move: boats have [`leavesAmong`](../../apps/web/src/world/domain/life/speedboat.ts), who is under the water has `yieldsTo`, and cars have `letsPass`. What is still on its way, as its music, joins it later. And it can be pressed again as soon as its scene is over.
+6. If it needs the night or a clear sky, [`needed-sky.ts`](../../apps/web/src/world/domain/needed-sky.ts) says so. Most of them do not.
 
 ### A sound
 
@@ -228,6 +229,7 @@ A simulator of a phone has the screen of a phone and the card of this computer. 
 | Things are black, and others are right                       | A picture that is not on the card. It was closed before it was handed over, or it did not fit                                                             |
 | Black only on some Android phones                            | `pow` of a negative number, or a `smoothstep` that goes from more to less                                                                                 |
 | The map stays still and the page does not                    | `shouldDraw` says no: [`pace.ts`](../../apps/web/src/world/domain/pace.ts), and who tells it that the card is behind                                      |
+| A secret says its words and nothing moves                    | `isStill`: the map took the machine for one with no graphics card. `askAgain`, in [`pace.ts`](../../apps/web/src/world/domain/pace.ts), is who decides it |
 | It disappears when the phone turns                           | The canvas has another size and nobody has drawn after it                                                                                                 |
 | It stumbles when a town arrives                              | A shader or a picture that goes to the card in the middle of a drawing: it has to pass through `getReady`                                                 |
 | Something vanishes at the edge of the screen                 | It moves, and three.js believes that it is where it was the first time: `roams`, `staysWithin`                                                            |

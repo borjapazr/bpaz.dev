@@ -175,7 +175,9 @@ export function createExplorer(
   };
   function begin(): void {
     onTouch(0);
-    if (isStill || !isOver) return;
+    if (isStill || (!isOver && since < chaseTakes)) return;
+    // The stone is still where it stopped, and somebody is looking: it goes back in a cloud of dust
+    if (!isOver) onDust(rolls.position, 0.5);
     isOver = false;
     since = 0;
     onScene();

@@ -28,6 +28,8 @@ import {
   waterOf,
   whaleAt,
   whenCalled,
+  type WhoIsIn,
+  yieldsTo,
 } from '../../domain/life/sea-creatures.ts';
 import { roams } from '../camera/lookout.ts';
 import { type Extension, extendMaterial } from '../materials/extend-material.ts';
@@ -104,8 +106,8 @@ const nautilusLights = [
 const hoops = 7;
 
 interface Options {
-  /** Where the boats will be, so many seconds from now. */
-  readonly boatsIn: (seconds: number) => readonly OnTheWater[];
+  /** Where whoever floats will be, so many seconds from now. */
+  readonly boatsIn: WhoIsIn;
   /** Whether somebody is looking at that water. */
   readonly isSeen: (water: OnTheWater) => boolean;
   /** Only what does not move by itself. */
@@ -122,6 +124,8 @@ export interface SeaCreatures extends Moving {
   readonly toys: readonly Toy[];
   /** Somebody has come only to see this one. Null when they have gone. */
   summon(who: CreatureId | null): void;
+  /** A boat leaves now, and it does not wait: who is in its way goes under. */
+  makeWay(boatIn: WhoIsIn): void;
 }
 
 /** Seconds of a scene until who was in the sea goes. */
@@ -228,6 +232,8 @@ export function createSeaCreatures(
   let called: CreatureId | null = null;
   let last: CreatureId | null = null;
   let since = 0;
+  /** Seconds that it has given up to let a boat go by. */
+  let skipped = 0;
   /** Seconds that the sea has been for somebody else. */
   let taken = 0;
   let waiting: number = patience.first;
@@ -289,7 +295,7 @@ export function createSeaCreatures(
   }
 
   function showOctopus({ x, z, heading }: Appearance, seconds: number): void {
-    const pose = octopusAt(since);
+    const pose = octopusAt(since + skipped);
     if (!pose) return;
     octopus.position.set(x, pose.y + Math.sin(seconds * 0.8) * 0.12, z);
     octopus.rotation.y = heading + Math.sin(seconds * 0.21) * 0.35;
@@ -301,7 +307,7 @@ export function createSeaCreatures(
   }
 
   function showNautilus(seconds: number): void {
-    const pose = nautilusAt(since);
+    const pose = nautilusAt(since, skipped);
     if (!pose) return;
     nautilus.position.set(pose.x, pose.y + Math.sin(seconds * 0.9) * 0.06, pose.z);
     nautilus.rotation.set(0, pose.turn, pose.tilt);
@@ -343,6 +349,9 @@ export function createSeaCreatures(
         },
       ),
     ],
+    makeWay(boatIn) {
+      if (up) skipped += yieldsTo(boatIn, up, since, skipped);
+    },
     summon(who) {
       if (who === called) return;
       called = who;
@@ -377,6 +386,7 @@ export function createSeaCreatures(
         );
         up = called ? (free[0] ?? null) : nextToCome(free, isSeen, last, Math.random());
         since = 0;
+        skipped = 0;
         if (up) {
           groups[up.who].visible = true;
           onRise(up.who);
@@ -384,7 +394,7 @@ export function createSeaCreatures(
         return;
       }
       since += elapsed;
-      if (since > needs[up.who].lasts) leave();
+      if (since + skipped > needs[up.who].lasts) leave();
       else if (up.who === 'whale') showWhale(up);
       else if (up.who === 'dolphins') showDolphins(up);
       else if (up.who === 'octopus') showOctopus(up, seconds);

@@ -3,6 +3,10 @@ import { createSharpness } from './sharpness.ts';
 const lateFrame = 0.12;
 /** With no graphics card at all a drawing takes this, and more. */
 const hopelessFrame = 1;
+/** One like that may be a card that is learning. So many, with none on time between them, are how the machine is. */
+const surely = 2;
+/** Drawings that it has to answer. The bill of one comes with the next, or with the one after that. */
+const questions = 4;
 /** So many on time, one after another, and the bad moment is over. Nobody asks them to be quick. */
 const isOver = 24;
 const shortStall = 0.1;
@@ -34,6 +38,13 @@ export interface Pace {
   /** There is no card here, or as if there were none. Only then what lives on the map stays still. */
   readonly hopeless: boolean;
   /**
+   * Everything is here. If until now it seemed hopeless it is asked once more, with nothing else to do: what is decided
+   * from here is for the whole visit.
+   */
+  askAgain(): void;
+  /** It has been asked, and it has not answered yet. */
+  readonly isInDoubt: boolean;
+  /**
    * What a drawing costs, in seconds, measured before anybody is looking. A weak card starts with fewer dots,
    * instead of finding out in the middle of the entrance.
    */
@@ -63,7 +74,10 @@ export function createPace(sharpest: number, inHand = false): Pace {
   let work = 0;
   let lastCost = 0;
   let late = 0;
+  let veryLate = 0;
   let onTime = 0;
+  /** Drawings that are left to know what kind of machine this is. */
+  let asking = 0;
   let overwhelmed = false;
   let before = 0;
 
@@ -72,8 +86,14 @@ export function createPace(sharpest: number, inHand = false): Pace {
     lastCost = cost;
     // The bill of a drawing may come one or two turns later, so one on time proves nothing
     onTime = cost > lateFrame ? 0 : onTime + 1;
-    if (onTime === 0) late += cost > hopelessFrame ? 3 : 1;
-    else if (onTime > 2) late = 0;
+    if (onTime === 0) {
+      late += cost > hopelessFrame ? 3 : 1;
+      if (cost > hopelessFrame) veryLate += 1;
+    } else if (onTime > 2) {
+      late = 0;
+      veryLate = 0;
+    }
+    asking = veryLate >= surely ? 0 : Math.max(0, asking - 1);
     if (late >= 5) overwhelmed = true;
     else if (onTime > isOver) overwhelmed = false;
     if (overwhelmed && cost > hopelessFrame) sharpness.giveUp();
@@ -89,13 +109,23 @@ export function createPace(sharpest: number, inHand = false): Pace {
       return overwhelmed;
     },
     get hopeless() {
-      return overwhelmed && lastCost > hopelessFrame;
+      return overwhelmed && veryLate >= surely;
+    },
+    get isInDoubt() {
+      return asking > 0;
+    },
+    askAgain() {
+      if (!overwhelmed || (veryLate < surely && lastCost <= hopelessFrame)) return;
+      asking = questions;
+      onTime = 0;
+      veryLate = 0;
     },
     expect(cost) {
       sharpness.expect(cost);
       // This one is not going to show a scene step by step, with any number of dots
       overwhelmed ||= cost > tooDear;
       lastCost = cost;
+      veryLate = cost > hopelessFrame ? 1 : 0;
     },
     step(elapsed) {
       // One stall is a pause, and things go on from where they were. Two in a row are a slow machine,
@@ -115,7 +145,7 @@ export function createPace(sharpest: number, inHand = false): Pace {
       if (drew && rested) sharpness.rest(owed);
       if (drew && (!rested || owed > lateFrame)) learn(owed, loading);
       owed = 0;
-      rested = inHand && quiet;
+      rested = inHand && quiet && asking === 0;
       const resting = quietFor > isForgotten ? enoughIfForgotten : enoughToRest;
       if (inHand && !overwhelmed && sinceDrawn < (quiet ? resting : enough)) {
         drew = false;
@@ -128,7 +158,8 @@ export function createPace(sharpest: number, inHand = false): Pace {
       const rest = loading ? Math.max(0.5, 6 * lastCost) : breath;
       // With no card only what has changed is drawn. Anybody else is having a bad moment, and what moves on the map
       // goes on moving: if it stopped, nobody would ever know that the moment is over
-      drew = !overwhelmed || ((loading || changed || !isHopeless) && sinceDrawn > rest);
+      drew =
+        !overwhelmed || asking > 0 || ((loading || changed || !isHopeless) && sinceDrawn > rest);
       if (drew) sinceDrawn = 0;
       return drew;
     },

@@ -176,7 +176,7 @@ export function WorldPage({
         onOverview={goToOverview}
         onSky={chooseSky}
       />
-      {state === 'loading' ? <LoadingSign /> : null}
+      {state === 'lost' || state === 'failed' ? null : <LoadingSign isOver={state !== 'loading'} />}
       {state === 'lost' ? <LostSign onOpen={map.openAgain} /> : null}
       <WorldCard
         ref={refs.card}

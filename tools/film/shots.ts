@@ -108,17 +108,19 @@ const takeTheTorc = (seconds: number) => async (film: FilmPage) => {
 };
 
 const isGone = ([x, , z]: Place) => Math.hypot(x - mooring.x, z - mooring.z) > 0.3;
-/** The boat with the empanada leaves, and so many seconds of its race go by. */
-const takeTheBoat = (seconds: number) => async (film: FilmPage) => {
-  await at(11.5, [mooring.x, 1, mooring.z])(film);
-  await film.standAt([-43, 3, 33]);
-  await film.press(mooring.x, 0.4, mooring.z);
-  await until(film, ['speedboat'], isGone, 0.05);
-  const race = createRace(16);
-  let gone = 0;
-  while (race.metresAt(gone) < 0.35) gone += 0.02;
-  await film.wait(seconds - gone);
-};
+/** The boat with the empanada leaves, and so many seconds of its race go by. A bit later, there are others on the water. */
+const takeTheBoat =
+  (seconds: number, later = 0) =>
+  async (film: FilmPage) => {
+    await at(11.5, [mooring.x, 1, mooring.z], 3 + later)(film);
+    await film.standAt([-43, 3, 33]);
+    await film.press(mooring.x, 0.4, mooring.z);
+    await until(film, ['speedboat'], isGone, 0.05);
+    const race = createRace(16);
+    let gone = 0;
+    while (race.metresAt(gone) < 0.35) gone += 0.02;
+    await film.wait(seconds - gone);
+  };
 
 /** Waits until who welds begins a stretch that lasts for the whole shot. */
 async function untilHeWelds(film: FilmPage, seconds: number): Promise<void> {
@@ -413,7 +415,19 @@ const country: readonly Shot[] = [
         key(2.5, [1.6, 0.35, 5.4], [0.5, 0.75, 0], 56, 0.04),
       ],
     },
-    tall: {},
+    tall: {
+      // By then it is over nobody. And the camera is nearer in the end: a moored boat passed in front of it
+      prepare: takeTheBoat(4.1, 4),
+      rig: {
+        on: { who: 'speedboat', ahead: 'east', soft: 0.12 },
+        shake: 1.8,
+        keys: [
+          key(0, [-6.4, 1.5, 1.9], [1.6, 0.5, 0], 62, 0.06),
+          key(1.1, [-3.4, 0.8, 3.7], [0.8, 0.55, 0], 62, -0.05),
+          key(2.5, [1.6, 0.75, 3.9], [0.5, 0.7, 0], 62, 0.04),
+        ],
+      },
+    },
   },
   {
     name: 'buoys',

@@ -8,15 +8,14 @@ import { createGulls } from './gulls.ts';
 import type { Moving } from './moving.ts';
 import { createPlane } from './plane.ts';
 import type { Routes } from './routes.ts';
-import { createTraffic, type Traffic, type Walker } from './traffic.ts';
+import { createTraffic, type Walker } from './traffic.ts';
 import { createTurbines } from './turbines.ts';
 import { createWelder } from './welder.ts';
 
 export interface Life extends Moving {
   /** Where the boats will be, so many seconds from now: at sea there are turns. */
   readonly boatsIn: AtSea['whereIn'];
-  /** Whether there is nothing with wheels so near a point. */
-  readonly isRoadFree: Traffic['isFree'];
+  readonly makeRoom: AtSea['makeRoom'];
 }
 
 interface Options {
@@ -62,7 +61,9 @@ export async function createLife({
   ];
   return {
     boatsIn: (seconds) => sea.whereIn(seconds),
-    isRoadFree: (x, z, radius) => traffic.isFree(x, z, radius),
+    makeRoom(haste) {
+      sea.makeRoom(haste);
+    },
     objects: everything.flatMap(({ objects }) => objects),
     paint(mood) {
       for (const one of everything) one.paint(mood);

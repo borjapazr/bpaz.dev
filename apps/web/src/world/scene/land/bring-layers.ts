@@ -26,6 +26,8 @@ function createCount({ isGathering, onProgress }: Options) {
   const total = layers.reduce((sum, layer) => sum + weightOf(layer), 0);
   const parts = new Map<Layer, number>();
   let placed = 0;
+  /** What has been said. Nobody has to see that there is less than before. */
+  let most = 0;
   const say = () => {
     const arrived = layers.reduce(
       (sum, layer) => sum + weightOf(layer) * (parts.get(layer) ?? 0),
@@ -34,7 +36,8 @@ function createCount({ isGathering, onProgress }: Options) {
     const share = arrived / total;
     // Not everything is travelling: what has arrived has to be put in its place, and that counts too
     const whole = isGathering() ? share * 0.85 + (placed / layers.length) * 0.14 : share;
-    onProgress(Math.floor(whole * 100));
+    most = Math.max(most, Math.floor(whole * 100));
+    onProgress(most);
   };
   return {
     travels(layer: Layer, part: number) {

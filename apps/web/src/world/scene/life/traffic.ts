@@ -1,7 +1,8 @@
 import { Color, type Group, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } from 'three';
 
 import type { Point3 } from '../../domain/camera.ts';
-import { createRoadTraffic, type Vehicle } from '../../domain/life/road-traffic.ts';
+import { createRoadTraffic, letsPass, type Vehicle } from '../../domain/life/road-traffic.ts';
+import type { Wheels } from '../../domain/life/streets.ts';
 import { roams } from '../camera/lookout.ts';
 import { extendMaterial } from '../materials/extend-material.ts';
 import { streetLight } from '../materials/street-light.ts';
@@ -30,24 +31,17 @@ function put(on: Object3D, { way, metres, aside }: Vehicle): void {
   on.rotation.set(0, turn, climb);
 }
 
-export interface Traffic extends Moving {
-  /** Whether there is nothing with wheels so near a point. */
-  isFree(x: number, z: number, radius: number): boolean;
-}
+export interface Traffic extends Moving {}
 
 /** Somebody on the road who is not in a car. Whoever passes does not stop: the cars move over. */
 export interface Walker extends Pick<Point3, 'x' | 'z'> {
   readonly passes?: boolean;
 }
 
-/** How much room each one leaves, in metres: what is wide has to go nearly out of the road. */
-const room = { car: 0.34, heavy: 0.56 } as const;
-
 /** To its right, while there is somebody next to it who goes faster. */
-function letPass(car: Object3D, { x, z }: Walker, leaves: number): void {
+function letPass(car: Object3D, { x, z }: Walker, kind: Wheels): void {
   const { position, rotation } = car;
-  const away = Math.hypot(position.x - x, position.z - z);
-  const aside = leaves * (1 - Math.min(1, Math.max(0, (away - 2.4) / 4)));
+  const aside = letsPass(kind, Math.hypot(position.x - x, position.z - z));
   position.x += Math.sin(rotation.y) * aside;
   position.z += Math.cos(rotation.y) * aside;
 }
@@ -91,7 +85,6 @@ export function createTraffic(
   });
 
   return {
-    isFree: (x, z, radius) => traffic.isFree(x, z, radius),
     objects: [
       fleet,
       shade,
@@ -109,7 +102,7 @@ export function createTraffic(
       traffic.ride(elapsed, standing);
       for (const [index, car] of cars.entries()) {
         put(place, car);
-        for (const one of passing) letPass(place, one, room.car);
+        for (const one of passing) letPass(place, one, 'car');
         place.updateMatrix();
         fleet.setMatrixAt(index, place.matrix);
         shade.setMatrixAt(index, place.matrix);
@@ -121,7 +114,7 @@ export function createTraffic(
           const mesh = meshes[index];
           if (!mesh) continue;
           put(mesh, one);
-          for (const passer of passing) letPass(mesh, passer, room.heavy);
+          for (const passer of passing) letPass(mesh, passer, one.kind);
           mesh.updateMatrix();
           lights.follow(index, mesh);
         }

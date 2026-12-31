@@ -1,10 +1,22 @@
 import { buoysOnMap, fartherBuoys, groundArea, networksOnMap, offshore } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
-import { galleonTakes, isSeaFree, sailsAt } from './galleon.ts';
+import { sailed } from './fleet.ts';
+import { galleonTakes, isSeaFree, sailing, sailsAt } from './galleon.ts';
 import { anyMoment, saysHelloBetween, shipAt, ships } from './offshore.ts';
-import { appearances, needs, type OnTheWater, waterOf } from './sea-creatures.ts';
-import { mooring, raceAmong } from './speedboat.ts';
+import {
+  appearances,
+  bodies,
+  isFree,
+  nautilusAt,
+  needs,
+  octopusAt,
+  type OnTheWater,
+  waterOf,
+  type WhoIsIn,
+  yieldsTo,
+} from './sea-creatures.ts';
+import { createRace, leavesAmong, mooring, type Race, racing } from './speedboat.ts';
 import { createVoyage, roundOf, travellersOf, type Voyage } from './voyage.ts';
 
 const each = (count: number) => Array.from({ length: count }, (_, index) => index);
@@ -68,13 +80,17 @@ describe('who works on the open sea (LIF-11)', () => {
 /** Where the ones that come and go will be, from a moment on. */
 const boatsIn = (now: number) => (seconds: number) =>
   travellers.map(({ voyage, ahead }) => voyage.at(now + ahead + seconds));
-/** The most that somebody has to wait for something, in seconds. */
-const waits = (isFree: (now: number) => boolean) =>
-  Math.max(
-    ...each(60).map((start) => {
-      let seconds = 0;
-      while (!isFree(start * 7 + seconds) && seconds < 60) seconds += 0.5;
-      return seconds;
+
+/** As near as two of them may be, from middle to middle, looked at more often than the rule does. */
+const nearestTo = (race: Race, others: WhoIsIn) =>
+  Math.min(
+    ...each(race.takes * 10).map((tenth) => {
+      const here = race.at(tenth / 10);
+      return Math.min(
+        ...others(tenth / 10).map(
+          ({ x, z: south, wide = 1.3 }) => Math.hypot(here.x - x, here.z - south) - wide,
+        ),
+      );
     }),
   );
 
@@ -129,9 +145,89 @@ describe('at sea nobody goes over anybody (LIF-21)', () => {
     expect([...over].slice(0, 5)).toEqual([]);
   });
 
-  it('and who only comes when it is called finds its water free before long', () => {
-    expect(waits((now) => raceAmong(boatsIn(now)) !== null)).toBeLessThan(12);
-    expect(waits((now) => isSeaFree(boatsIn(now)))).toBeLessThan(20);
+  it('and the speedboat leaves when it is pressed: the fleet makes room (LIF-22)', () => {
+    for (const press of each(300)) {
+      const fleetIn = boatsIn(press * 11.3);
+      const { race, haste } = leavesAmong(fleetIn);
+      const among = (seconds: number) => fleetIn(sailed(haste, seconds));
+      expect(nearestTo(race, among), `pressed at ${press * 11.3}`).toBeGreaterThan(1.2);
+    }
+  });
+
+  it('that hurries, or lets it go by, with no jumps, and then goes on at its own pace', () => {
+    for (const pace of [0.25, 0.5, 1.6, 2]) {
+      const haste = { pace, lasts: 6 };
+      const went = each(100).map(
+        (tenth) => sailed(haste, (tenth + 1) / 10) - sailed(haste, tenth / 10),
+      );
+      for (const [index, now] of went.entries()) {
+        expect(Math.abs(now - (went[index - 1] ?? 0.1))).toBeLessThan(0.011);
+        expect(now).toBeGreaterThan(0);
+      }
+      expect(went.at(-1)).toBeCloseTo(0.1);
+      expect(went[30]).toBeCloseTo(pace / 10);
+    }
+    expect(sailed({ pace: 1, lasts: 0 }, 7)).toBe(7);
+  });
+
+  it.each(appearances)('$who at $x, $z goes under before the speedboat is over it', (one) => {
+    const { who } = one;
+    const { lasts } = needs[who];
+    for (const since of each(lasts * 2).map((step) => step / 2)) {
+      const race = createRace(16);
+      const skips = yieldsTo(racing(race, 0), one, since);
+      for (const tenth of each(race.takes * 10)) {
+        const seconds = tenth / 10;
+        if (since + skips + seconds > lasts) break;
+        const [here, water] = [race.at(seconds), waterOf(one, since + seconds)];
+        if (Math.hypot(here.x - water.x, here.z - water.z) > bodies[who] + 1.3) continue;
+        const pose =
+          who === 'octopus'
+            ? octopusAt(since + skips + seconds)
+            : nautilusAt(since + seconds, skips);
+        expect(
+          pose?.y ?? -9,
+          `${since} seconds after it came up, ${seconds} after the press`,
+        ).toBeLessThan(-1.5);
+      }
+    }
+  });
+
+  it('and who goes under does it from as high as it was', () => {
+    const [octopus, nautilus] = [appearances[7], appearances.at(-1)];
+    if (octopus?.who !== 'octopus' || nautilus?.who !== 'nautilus') throw new Error('Not them');
+    for (const since of each(40).map((step) => step / 2)) {
+      const race = racing(createRace(16), 0);
+      const deep = octopusAt(since + yieldsTo(race, octopus, since))?.y ?? 0;
+      expect(Math.abs(deep - (octopusAt(since)?.y ?? 0))).toBeLessThan(0.1);
+      const [now, then] = [nautilusAt(since), nautilusAt(since, yieldsTo(race, nautilus, since))];
+      expect(Math.abs((then?.y ?? 0) - (now?.y ?? 0))).toBeLessThan(0.1);
+      expect([then?.x, then?.z]).toEqual([now?.x, now?.z]);
+    }
+  });
+
+  it('nobody comes up in front of it', () => {
+    const race = createRace(16);
+    const nautilus = appearances.filter(({ who }) => who === 'nautilus');
+    expect(nautilus.map((one) => isFree(one, racing(race, 0)))).toEqual([false]);
+    expect(nautilus.map((one) => isFree(one, racing(race, race.takes)))).toEqual([true]);
+  });
+
+  it('and the galleon comes out when it is pressed: nobody is ever in its way (LIF-22)', () => {
+    // Two hours of boats, and the speedboat at any moment of its race
+    expect(each(1000).every((press) => isSeaFree(boatsIn(press * 7.3)))).toBe(true);
+    expect(each(22).every((since) => isSeaFree(racing(createRace(16), since)))).toBe(true);
+  });
+
+  it('and the speedboat keeps clear of it', () => {
+    const tooNear = each(galleonTakes * 2)
+      .map((step) => step / 2)
+      .filter((since) => {
+        const others = sailing(since);
+        return nearestTo(leavesAmong(() => [], others).race, others) < 1.2;
+      });
+    // One second, with the camera looking through the coin and the ship on its way out of the cave
+    expect(tooNear).toEqual([7.5, 8]);
   });
 });
 

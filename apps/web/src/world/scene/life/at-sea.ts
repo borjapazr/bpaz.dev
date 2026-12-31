@@ -12,7 +12,7 @@ import {
 } from 'three';
 
 import type { Point3 } from '../../domain/camera.ts';
-import { fleet } from '../../domain/life/fleet.ts';
+import { fleet, type Haste, sailed } from '../../domain/life/fleet.ts';
 import {
   anyMoment,
   type Cruising,
@@ -54,6 +54,8 @@ interface Afloat {
 export interface AtSea extends Moving {
   /** Where the ones that go from one side to another will be, so many seconds from now. */
   whereIn(seconds: number): readonly OnTheWater[];
+  /** Somebody comes who does not wait: they hurry for a while, or let it go by. */
+  makeRoom(haste: Haste): void;
 }
 
 interface Options {
@@ -135,6 +137,13 @@ export function createAtSea({ parts, boats, sees, onHorn }: Options): AtSea {
 
   const one = new Object3D();
   let now = 0;
+  /** Seconds that the fleet is ahead of the clock, or behind it, for having made room before. */
+  let early = 0;
+  let haste: Haste | null = null;
+  let asked = 0;
+  /** The second of their round: all of them hurry, or wait, together. */
+  const fleetAt = (seconds: number) =>
+    early + (haste ? asked + sailed(haste, seconds - asked) : seconds);
   /** How much more than on a good day the sea moves them. */
   let rough = 1;
 
@@ -146,7 +155,7 @@ export function createAtSea({ parts, boats, sees, onHorn }: Options): AtSea {
       const { up, roll, lamp: at } = swell;
       let here = 0;
       for (const { kind, spot, voyage, ahead, own } of who) {
-        const going = voyage?.at(seconds + ahead);
+        const going = voyage?.at(fleetAt(seconds) + ahead);
         const { x, z, turn } = going ?? spot ?? { x: 0, z: 0, turn: 0 };
         // Who goes from one side to another is always the first one of its kind: a film may follow it
         if (spot && !sees(x, 1, z, big)) continue;
@@ -189,7 +198,12 @@ export function createAtSea({ parts, boats, sees, onHorn }: Options): AtSea {
       ...horizon.map(({ ship }) => ship),
     ],
     whereIn: (seconds) =>
-      travellers.flatMap(({ voyage, ahead }) => voyage?.at(now + ahead + seconds) ?? []),
+      travellers.flatMap(({ voyage, ahead }) => voyage?.at(fleetAt(now + seconds) + ahead) ?? []),
+    makeRoom(next) {
+      early = fleetAt(now) - now;
+      haste = next;
+      asked = now;
+    },
     paint({ night, seaFoam, storm }: Mood) {
       rough = 1 + storm * 2.2;
       lit.color.set('#ffd9a0').multiplyScalar(0.2 + night * 0.8);

@@ -5,8 +5,9 @@
  *
  * It also takes the pictures of the README that come from the film.
  *
- * Usage: `node tools/film/publish.ts [--pictures]`, after `edit.ts`. It needs `ffmpeg`. With `--pictures`,
- * the films and their preview stay as they are: each copy is for ever in the history of the repository.
+ * Usage: `node tools/film/publish.ts [--pictures|--tall]`, after `edit.ts`. It needs `ffmpeg`. With `--pictures`,
+ * the films and their preview stay as they are, and with `--tall` only the one for phones is made again: each copy is for
+ * ever in the history of the repository.
  */
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
@@ -22,7 +23,9 @@ import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
 const master = 'art/build/film/master.mp4';
-const onlyPictures = process.argv.includes('--pictures');
+const [onlyPictures, onlyTall] = ['--pictures', '--tall'].map((word) =>
+  process.argv.includes(word),
+);
 const media = 'docs/media';
 /** What the website plays: `shared/ui/Trailer.tsx`. */
 const site = 'apps/web/public/trailer';
@@ -215,23 +218,25 @@ const makeCaptions = () =>
 
 await mkdir(site, { recursive: true });
 const folder = await mkdtemp(path.join(tmpdir(), 'film-'));
+const makeTheOneForPhones = () => [
+  makeLightTrailer('art/build/film/tall/master.mp4', 'trailer-tall.av1.mp4', onAPhone.scale),
+  makeTrailer(
+    'art/build/film/tall/master.mp4',
+    'trailer-tall.mp4',
+    path.join(folder, 'tall'),
+    onAPhone,
+  ),
+];
+const makeTheRest = () => [
+  makePreview(folder),
+  makePosters(),
+  makeCaptions(),
+  makeLightTrailer(master, 'trailer.av1.mp4', onAComputer.scale),
+  makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass'), onAComputer),
+];
 await Promise.all([
-  takeStills(),
-  ...(onlyPictures
-    ? []
-    : [
-        makePreview(folder),
-        makePosters(),
-        makeCaptions(),
-        makeLightTrailer(master, 'trailer.av1.mp4', onAComputer.scale),
-        makeLightTrailer('art/build/film/tall/master.mp4', 'trailer-tall.av1.mp4', onAPhone.scale),
-        makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass'), onAComputer),
-        makeTrailer(
-          'art/build/film/tall/master.mp4',
-          'trailer-tall.mp4',
-          path.join(folder, 'tall'),
-          onAPhone,
-        ),
-      ]),
+  ...(onlyTall ? [] : [takeStills()]),
+  ...(onlyPictures ? [] : makeTheOneForPhones()),
+  ...(onlyPictures || onlyTall ? [] : makeTheRest()),
 ]);
 await rm(folder, { recursive: true });
