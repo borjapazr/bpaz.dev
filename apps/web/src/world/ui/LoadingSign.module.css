@@ -88,8 +88,9 @@
 .track > span {
   overflow: clip;
   background: var(--sun);
-  /* As round as the bar, and with no edge of its own */
-  border-radius: 4px;
+  /* Its end has the same edge as the bar, as the handle of the zoom */
+  border-radius: 0 4px 4px 0;
+  box-shadow: 0 0 0 2px var(--ink);
   translate: calc(-1 * var(--left));
 }
 
