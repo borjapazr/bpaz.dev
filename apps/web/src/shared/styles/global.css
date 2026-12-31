@@ -368,6 +368,16 @@ button {
     /* Jen stands on the bar with her head out of it: what goes right over the bar begins over her */
     --over-jen: 24px;
     --gutter: var(--s3);
+    /* Half of the screen, unless there are two things on it and this is one: then, what the compass and its clock leave */
+    --under-the-clock: 152px;
+    --card-height: min(48svh, 100svh - var(--bar-room) - var(--over-jen) - var(--under-the-clock));
+  }
+}
+
+/* So low that there is no room for the clock. See `SkyClock` */
+@media (height <= 420px) and (orientation: portrait) {
+  :root {
+    --under-the-clock: 116px;
   }
 }
 

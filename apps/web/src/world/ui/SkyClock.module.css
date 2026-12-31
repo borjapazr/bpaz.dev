@@ -233,6 +233,13 @@
  * A phone lying down has no height left under the clock. It goes to the other side of the screen, where it does not cover
  * who has opened it, and takes all of it
  */
+/* A phone with its screen split in two: the card needs the room, and the hour is asked to Jen */
+@media (height <= 420px) and (orientation: portrait) {
+  .clock {
+    display: none;
+  }
+}
+
 @media (height <= 520px) and (orientation: landscape) {
   .panel {
     inset: 10px calc(10px + var(--notch-end)) auto auto;

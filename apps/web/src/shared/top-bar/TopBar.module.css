@@ -73,8 +73,9 @@
   }
 }
 
-/* The compass needs its corner, or the card its side, and who this is stays one press away */
-@media (width <= 420px), (height <= 320px) {
+/* The compass needs its corner, or the card its side, and who this is stays one press away. The name fits next to it from
+   some 470 on, and there are phones of 430 and of 440 */
+@media (width <= 620px), (height <= 320px) {
   .bar[data-over='world'] .name {
     display: none;
   }

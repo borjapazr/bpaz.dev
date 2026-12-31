@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { openJen } from './ask-jen.ts';
 import { comesBack } from './known-visitor.ts';
 import { giveItANotch, lyingDown } from './notch.ts';
+import { onTopOfEachOther } from './on-top-of-each-other.ts';
 import { outOfPlace } from './out-of-place.ts';
 import { withoutCard } from './without-card.ts';
 
@@ -48,6 +49,28 @@ for (const address of [
     }
   });
 }
+
+test('over the map nothing is on top of anything else, at any width (DEV-01)', async ({ page }, {
+  project,
+}) => {
+  test.skip(project.name !== 'computer', 'Every size is tried here');
+  await page.addInitScript(withoutCard);
+  await page.goto('/es/world/frades');
+  // As if they had gone somewhere: the button to come back is at the edge of the compass
+  await page.addStyleTag({
+    content: '* { transition: none !important } [data-away] { scale: 1 !important }',
+  });
+  // Not only the ones of phones that we know: it went wrong at 430, between two that were tried
+  const widths = Array.from({ length: 98 }, (_, index) => 320 + index * 8);
+  for (const height of [880, 568, 390, 330]) {
+    for (const width of widths) {
+      /* oxlint-disable no-await-in-loop -- one after another */
+      await page.setViewportSize({ width, height });
+      expect(await page.evaluate(onTopOfEachOther), `at ${width} × ${height}`).toEqual([]);
+      /* oxlint-enable no-await-in-loop */
+    }
+  }
+});
 
 test('the way into the world is over the bar on every phone, also lying down (DEV-01)', async ({
   page,

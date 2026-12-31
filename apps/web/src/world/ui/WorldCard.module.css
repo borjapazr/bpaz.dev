@@ -264,3 +264,11 @@
     rotate: 0deg;
   }
 }
+
+/* A phone with its screen split in two is wider than high, and has no side for the card: it goes under the languages */
+@media (width <= 480px) and (height <= 520px) and (orientation: landscape) {
+  .card {
+    inset-block-start: 62px;
+    max-height: calc(100svh - var(--bar-room) - 68px);
+  }
+}
