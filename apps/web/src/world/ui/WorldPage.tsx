@@ -90,7 +90,7 @@ export function WorldPage({
   /** What they have done with the card. Until then it is as it suits the screen. */
   const [folded, setIsFolded] = useState<boolean | null>(null);
   const isHydrated = useHydrated();
-  const isInvited = useInvitation() && !sight && !isVisitOver;
+  const isTheirFirstTime = useInvitation();
   /** From another page of the site. Who opens the address of a place has come to read it. */
   const [comesFromInside] = useState(isHydrated);
 
@@ -115,9 +115,12 @@ export function WorldPage({
     },
   });
   const { refs, world, state, isHere, sky, isAway, isBuilding, wasBuilt, skip } = map;
+  const hasNoMap = state === 'failed';
+  // Without a map, what they need first is every place in writing, and not somebody who shows them around it
+  const isInvited = isTheirFirstTime && !sight && !isVisitOver && !hasNoMap;
   // On a phone it takes half of the screen. Who has already been here comes to see the map, and it is one touch away.
   // Without a map, it is all there is
-  const isJustTheMap = comesForTheMap && !hasSomethingToRead && !isInvited && state !== 'failed';
+  const isJustTheMap = comesForTheMap && !hasSomethingToRead && !isInvited && !hasNoMap;
   const isFolded = folded ?? (isHydrated && isJustTheMap && onPhone());
 
   const openOldCode = useCallback(() => {
@@ -176,7 +179,7 @@ export function WorldPage({
         onOverview={goToOverview}
         onSky={chooseSky}
       />
-      {state === 'lost' || state === 'failed' ? null : <LoadingSign isOver={state !== 'loading'} />}
+      {state === 'lost' || hasNoMap ? null : <LoadingSign isOver={state !== 'loading'} />}
       {state === 'lost' ? <LostSign onOpen={map.openAgain} /> : null}
       <WorldCard
         ref={refs.card}

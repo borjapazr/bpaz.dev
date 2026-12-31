@@ -47,7 +47,9 @@ export function CardText({
         onResume={onResume}
         onBuildAgain={map.buildAgain}
       />
-      {isInvited ? null : <AllThereIs found={found} articles={articles} />}
+      {isInvited ? null : (
+        <AllThereIs found={found} articles={articles} hasMap={map.state !== 'failed'} />
+      )}
     </>
   );
 }
