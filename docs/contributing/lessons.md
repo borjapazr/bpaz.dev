@@ -77,6 +77,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Check before speaking, not after.** An answer that is written in front of somebody cannot be taken back. Asking first for the sources and then for the words made both possible: to see her write, and to never show what stands on nothing.
 - **"And after that?" finds nothing in a search.** What was being talked about has to go along, and what most questions are about, too.
 - **Read the specification, not the guide.** Of ten guides about cards for MCP, four told the shape of last year. The final text had been out for two months, at another address.
+- **A list copied by hand is old the day that something is added.** Two tools told the agent of a browser which pages there are, and the one that explains how to connect had been left out for days: everything worked, and nobody knew that it was there. They take the names from the list that the pages have.
 - **A thing that throws inside WebMCP arrives as "something went wrong".** Give the reason back as an answer, with what to do next.
 - **She was covering what she was showing.** An assistant that takes you to a place has to step aside when it arrives.
 - **What only fails without `https` fails on the phone of who tries it.** `crypto.randomUUID` is not there on a plain address of the network. The error was swallowed, Jen went to her notes, and to "hello" she said that she had nothing about it. Now she needs none of that, and she has manners of her own when there is no model.

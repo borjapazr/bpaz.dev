@@ -1,3 +1,4 @@
+import { pageSchema } from '@bpaz/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -38,6 +39,23 @@ describe('tools for the agent of the browser (AGT-05)', () => {
       }
     },
   );
+
+  it.each(['read_page', 'open_page'])('%s names every page that there is', (name) => {
+    const { page } = tools.find((tool) => tool.name === name)?.input.shape ?? {};
+    const said = page instanceof z.ZodType ? (page.description ?? '') : '';
+    for (const one of pageSchema.options) expect(said).toMatch(new RegExp(`\\b${one}\\b`));
+    expect(said.length).toBeLessThanOrEqual(150);
+  });
+
+  it('reads how other agents connect by its name', async () => {
+    const fetched = vi.fn<typeof fetch>(async () => new Response('# Conecta tu asistente'));
+    vi.stubGlobal('fetch', fetched);
+    expect(await setUp().use('read_page', { page: 'connect' })).toEqual({
+      text: '# Conecta tu asistente',
+      goOnFrom: null,
+    });
+    expect(fetched.mock.calls[0]?.[0]).toBe('/es/connect.md');
+  });
 
   it('finds things in the language of the page, with little text', async () => {
     const said = JSON.stringify(
