@@ -48,7 +48,7 @@ interface Options {
 
 /**
  * From afar a town with sixty thousand faces is a stamp, and drawing all of them was what made a phone stumble. So it
- * arrives with a tenth of them, that travel in a moment, and the rest comes when somebody gets near. On a computer all
+ * arrives with a third of them, that travel in a moment, and the rest comes when somebody gets near. On a computer all
  * of them come, but one after another and with the map already open.
  */
 export function createTwoVersions({ room, letGo }: Options): TwoVersions {

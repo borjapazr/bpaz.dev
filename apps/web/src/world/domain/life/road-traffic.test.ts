@@ -59,7 +59,8 @@ function insideOf(one: Box, other: Box): number {
 }
 
 describe('the traffic of the map (LIF-20)', () => {
-  const minutes = 12;
+  // Hours were driven to find the jams. These minutes have each one of their crossings, and CI is five times slower
+  const minutes = 4;
 
   // One of each four times that somebody looked at a crossing there was a car inside another one
   it.each([20, 27])('nobody goes through anybody, at %i pictures a second', (pace) => {
