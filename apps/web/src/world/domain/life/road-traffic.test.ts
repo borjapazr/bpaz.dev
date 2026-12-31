@@ -58,8 +58,12 @@ function insideOf(one: Box, other: Box): number {
   return Math.max(0, Math.min(...gaps));
 }
 
-describe('the traffic of the map (LIF-20)', () => {
-  // Hours were driven to find the jams. These minutes have each one of their crossings, and CI is five times slower
+/** Two of them farther than this, from middle to middle, cannot touch. */
+const apart = 2.1;
+
+// It drives as fast as the computer can, and the one of CI is ten times slower on a bad day. The limit is for who hangs
+describe('the traffic of the map (LIF-20)', { timeout: 30_000 }, () => {
+  // Hours were driven to find the jams. These minutes have each one of their crossings
   const minutes = 4;
 
   // One of each four times that somebody looked at a crossing there was a car inside another one
@@ -70,14 +74,18 @@ describe('the traffic of the map (LIF-20)', () => {
     for (let frame = 0; frame < minutes * 60 * pace; frame++) {
       traffic.ride(1 / pace);
       if (frame % 4 > 0) continue;
-      const boxes = vehicles.map(boxOf);
-      for (const [index, one] of boxes.entries())
-        for (const other of boxes.slice(index + 1)) {
-          if (Math.hypot(one.x - other.x, one.z - other.z) > 2.1) continue;
+      // From one side of the map to the other, each one only with the next ones: with everybody it was a million times
+      const boxes = vehicles.map(boxOf).toSorted((one, other) => one.x - other.x);
+      for (const [index, one] of boxes.entries()) {
+        for (let next = index + 1; next < boxes.length; next++) {
+          const other = boxes[next];
+          if (!other || other.x - one.x > apart) break;
+          if (Math.hypot(one.x - other.x, one.z - other.z) > apart) continue;
           const inside = insideOf(one, other);
           deepest = Math.max(deepest, inside);
           if (inside > 0.05) touching += 1;
         }
+      }
     }
     // A corner that brushes another one in a bend, for less than a second of each hundred
     expect(deepest).toBeLessThan(0.18);
@@ -89,6 +97,8 @@ describe('the traffic of the map (LIF-20)', () => {
     const { vehicles } = traffic;
     const still = vehicles.map(() => 0);
     const gone = vehicles.map(() => 0);
+    // Written down, and asked once in the end: asking for each one in each picture took longer than driving
+    let longest = 0;
     for (let frame = 0; frame < minutes * 60 * 20; frame++) {
       const before = vehicles.map(({ metres }) => metres);
       traffic.ride(1 / 20);
@@ -96,10 +106,12 @@ describe('the traffic of the map (LIF-20)', () => {
         const went = (metres - (before[index] ?? 0) + way.length) % way.length;
         // Whoever goes back for another one to pass has not gone round
         gone[index] = (gone[index] ?? 0) + (went < 1 ? went : 0);
-        still[index] = went > 0 && went < 1 ? 0 : (still[index] ?? 0) + 1 / 20;
-        expect(still[index]).toBeLessThan(180);
+        const waits = went > 0 && went < 1 ? 0 : (still[index] ?? 0) + 1 / 20;
+        still[index] = waits;
+        longest = Math.max(longest, waits);
       }
     }
+    expect(longest).toBeLessThan(180);
     const pace = gone.reduce((sum, metres) => sum + metres, 0) / gone.length / (minutes * 60);
     expect(pace).toBeGreaterThan(1.7);
     expect(Math.min(...gone)).toBeGreaterThan(minutes * 60 * 0.7);
@@ -108,13 +120,15 @@ describe('the traffic of the map (LIF-20)', () => {
   it('stops for whoever is on the road', () => {
     const traffic = createRoadTraffic(roads);
     const { vehicles } = traffic;
+    let nearest = Infinity;
     for (let frame = 0; frame < 30 * 60; frame++) {
       traffic.ride(1 / 30, [waitHere]);
       for (const { kind, way, metres } of vehicles) {
         const nose = way.at(metres + bodies[kind].long);
-        expect(Math.hypot(nose.x - waitHere.x, nose.z - waitHere.z)).toBeGreaterThan(0.3);
+        nearest = Math.min(nearest, Math.hypot(nose.x - waitHere.x, nose.z - waitHere.z));
       }
     }
+    expect(nearest).toBeGreaterThan(0.3);
   });
 
   it('lets the tractor go in a moment, whenever it is pressed (LIF-14)', () => {
