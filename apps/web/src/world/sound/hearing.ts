@@ -4,6 +4,7 @@ import { asAFavour } from '../ahead/as-a-favour.ts';
 import type { Point3 } from '../domain/camera.ts';
 import { hearAnswer, hearOnce, type Listener, type SoundOfNow } from '../domain/listening.ts';
 import type { MomentId, Score, ScoreId } from '../domain/soundscape.ts';
+import { createAttention } from './attention.ts';
 import type { Sound } from './create-sound.ts';
 import { createKeeper, type Keeper } from './keep-sounding.ts';
 
@@ -54,6 +55,7 @@ export function startHearing(
   let stopped = false;
   let isComing = false;
   let isRestComing = false;
+  const attention = createAttention(document.hidden);
   function wake() {
     if (!context) {
       context = ear.open();
@@ -65,7 +67,10 @@ export function startHearing(
   async function load(ready: AudioContext) {
     try {
       const { createSound } = await import('./create-sound.ts');
-      if (!stopped) sound = createSound(ready);
+      if (stopped) return;
+      sound = createSound(ready);
+      // It took a while to come, and they are looking at something else
+      if (document.hidden) goQuiet();
     } catch (error) {
       console.warn('The map goes on in silence', error);
     }
@@ -85,6 +90,7 @@ export function startHearing(
   }
   /** A press may always be the one that a phone was waiting for to give the sound back. */
   const press = () => {
+    attention.press();
     wake();
     if (context?.state !== 'running') keeper?.look(false);
   };
@@ -93,7 +99,7 @@ export function startHearing(
   let turns = 0;
   const timer = setInterval(() => {
     turns += 1;
-    if (turns % looksEvery === 0 && !document.hidden) look();
+    if (turns % looksEvery === 0) look();
     const { listener, next, now, score } = where();
     sound?.listen(listener, now, next);
     sound?.accompany(score);
@@ -103,11 +109,23 @@ export function startHearing(
   }, every);
   /** It is not turned up until it is really heard: what comes back is what was left, and not a shout. */
   function look() {
+    if (document.hidden) return;
+    // A phone has one page in front, and does not always say that it is the one that is being looked at
+    if (!attention.look(inHand() || document.hasFocus())) return;
     if (keeper?.look(false)) sound?.rest(false);
+  }
+  /** First it goes down, and then it is closed: a phone goes on saying the last thing that it had in its mouth. */
+  function goQuiet() {
+    attention.leave();
+    sound?.rest(true);
+    setTimeout(() => {
+      if (document.hidden) keeper?.look(true);
+    }, fades);
   }
   // Who leaves takes the sound with them, and finds it again if they come back with the button of the browser. First it
   // goes quiet: closed while it sounds, a phone goes on saying the last thing that it had in its mouth
   const leave = () => {
+    attention.leave();
     if (!sound) return;
     sound.rest(true);
     // A page that goes away is not given any other turn, so it is this one that waits for the last sound to go
@@ -116,14 +134,8 @@ export function startHearing(
     keeper?.look(true);
   };
   const rest = () => {
-    if (!document.hidden) {
-      look();
-      return;
-    }
-    sound?.rest(true);
-    setTimeout(() => {
-      if (document.hidden) keeper?.look(true);
-    }, fades);
+    if (document.hidden) goQuiet();
+    else look();
   };
   document.addEventListener('visibilitychange', rest);
   window.addEventListener('pagehide', leave);

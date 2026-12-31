@@ -302,10 +302,12 @@ export function createSound(context: AudioContext): Sound {
       } else out.gain.setTargetAtTime(master, currentTime, 0.3);
     },
     stop() {
-      out.gain.setTargetAtTime(0, context.currentTime, 0.18);
+      // It goes with the map: half a second later there is a page of words on the screen, and a fountain in it
+      out.gain.cancelScheduledValues(context.currentTime);
+      out.gain.setTargetAtTime(0, context.currentTime, 0.04);
       setTimeout(() => {
         void context.close();
-      }, 900);
+      }, 250);
     },
   };
 }

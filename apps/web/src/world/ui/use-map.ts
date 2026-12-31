@@ -3,6 +3,7 @@ import type { PlaceId, SecretId } from '@bpaz/contracts';
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { again } from '../../shared/stage/again.ts';
+import { ear } from '../../shared/stage/ear.ts';
 import { entranceMemory } from '../../shared/stage/entrance-memory.ts';
 import { farewell } from '../../shared/stage/farewell.ts';
 import { lookForNewerVersion } from '../../shared/stage/newer-version.ts';
@@ -298,6 +299,13 @@ export function useMap(
         world.current?.goTo(goalOf(wanted.current, afloat));
       }),
     [afloat],
+  );
+
+  useEffect(
+    () => () => {
+      ear.close();
+    },
+    [],
   );
 
   // It gives back how to stop listening to the switch. What it calls is the ear of the map, and not a subscription
