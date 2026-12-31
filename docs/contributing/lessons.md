@@ -110,6 +110,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Rehearse the server before there is one.** The same `compose.yaml` on this computer, with a name of its own and the image of the registry, and somebody asking for a page ten times a second while the version changed. There was a second of errors each time, from three places: the door was open before there was anybody behind it, it closed the last one, and nobody in front waited. Each of them was two lines, and none is seen by asking once.
 - **`slice` of a `Buffer` is not a copy.** It is another window to the same memory, and what was going to be the picture as it was before changed while it was being painted. `Uint8Array.from` copies.
 - **A command that did not run looks like one that changed nothing.** This shell does not write over a file that is there: `> bake.log` failed the second time, the light was not baked and what was read was the log of the first one. Three rounds of fixes were looked at in pictures where they were not. _Write with_ `>|`_, and look at the hour of what comes out._
+- **A tool that says that nothing is heard may be the one that is deaf.** Seventeen pieces of music measured as silence: the map says which one is on ten times a second, and the tool said it once, before the piece was open. It was looked at on the real map before touching the sound.
 
 ## Performance
 

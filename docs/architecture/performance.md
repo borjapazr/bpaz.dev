@@ -72,17 +72,17 @@ A sound weighs on the way and thirty times more once it is open. All of them tog
 
 ## With each network
 
-`pnpm measure:networks`, on a phone half as fast as this computer. From the home page, after reading it for four seconds. 30 December 2026.
+`pnpm measure:networks`, on a phone half as fast as this computer. From the home page, after reading it for four seconds. 31 December 2026.
 
 | Network                                   | The first page | The map is seen           | What travels until then | Sounds, after six places |
 | ----------------------------------------- | -------------- | ------------------------- | ----------------------- | ------------------------ |
-| Fibre and 5G                              | 1.2 s          | 1.5 to 1.7 s              | 4.0 to 5.3 MB           | 4.9 MB                   |
-| 4G, good                                  | 1.3 s          | 3 s                       | 4.4 MB                  | 4.9 MB                   |
-| 4G, bad                                   | 1.6 s          | 7.9 s                     | 3.8 MB                  | 3.9 MB                   |
-| 3G                                        | 2.1 s          | 14.4 s                    | 3.8 MB                  | 0.3 MB                   |
-| **A train that loses it for six seconds** | 1.7 s          | **10.1 s. It never came** | 3.8 MB                  | 4.2 MB                   |
+| Fibre and 5G                              | 1.2 s          | 1.7 s                     | 4.4 MB                  | 2.8 MB                   |
+| 4G, good                                  | 1.3 s          | 2.9 s                     | 4.4 MB                  | 2.8 MB                   |
+| 4G, bad                                   | 1.6 s          | 8.8 s                     | 4.4 MB                  | 2.8 MB                   |
+| 3G                                        | 2.1 s          | 14.2 s. All of it at 21   | 4.4 MB                  | 1.0 MB                   |
+| **A train that loses it for six seconds** | 1.7 s          | **10.5 s. It never came** | 4.4 MB                  | 2.8 MB                   |
 
-No sound travels before the map is whole. Each place has between a third of a megabyte and one and a half, and the browser keeps them for the next time.
+No sound travels before the map is whole. Each place has between two hundred kilobytes and one megabyte, and the browser keeps them for the next time. The towns that are themselves from afar cost the bad networks almost a second, and the sounds in Opus give back two megabytes on the way.
 
 ## What Lighthouse says
 

@@ -71,8 +71,8 @@ export const howLoud: Readonly<Record<SoundId, number>> = {
  */
 const inItsPlace: Readonly<Record<SoundId, number>> = {
   sea: -28.5,
-  wind: -28,
-  rain: -28,
+  wind: -30,
+  rain: -30.5,
   gulls: -31,
   birds: -31.5,
   crickets: -32,

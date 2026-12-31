@@ -6,7 +6,7 @@
  * In LUFS, which is how the radio measures. A place goes under somebody who talks, music some nine over it, and a blow a
  * bit over the music. It takes the page as it is, with its mixer, so what is measured is what is heard.
  *
- * Usage: `pnpm preview:phone` in another terminal, and `pnpm measure:sound [http://localhost:3100]`
+ * Usage: `pnpm preview:phone` in another terminal, and `pnpm measure:sound [http://localhost:3100] [names…]`
  */
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -24,7 +24,7 @@ import { placeIds } from '../../packages/contracts/src/index.ts';
 import { listen, type Loudness } from '../sound/loudness.ts';
 import { effects } from '../sound/orders.ts';
 
-const [site = 'http://localhost:3100'] = process.argv.slice(2);
+const [site = 'http://localhost:3100', ...asked] = process.argv.slice(2);
 /** As many pages at once as they can be without one of them losing its time. */
 const atOnce = 6;
 
@@ -170,9 +170,21 @@ const music = (id: ScoreId): Take => ({
   kind: 'music',
   play: (page) =>
     hearAlone(page, id, seconds.music, () =>
-      page.evaluate((what) => {
-        globalThis.mixer.accompany({ score: { id: what, since: 0, from: null }, volume: 1 });
-      }, id),
+      page.evaluate(
+        ({ what, lasts }) => {
+          const { mixer } = globalThis;
+          // The map says it some times a second, and a piece is not heard until it is open
+          const say = () => {
+            mixer.accompany({ score: { id: what, since: 0, from: null }, volume: 1 });
+          };
+          say();
+          const saying = setInterval(say, 100);
+          setTimeout(() => {
+            clearInterval(saying);
+          }, lasts * 1000);
+        },
+        { what: id, lasts: seconds.music - 0.5 },
+      ),
     ),
 });
 const isEffect = (id: string): id is keyof typeof effects => id in effects;
@@ -234,7 +246,9 @@ code = found.url();
 await scout.close();
 
 const measured: { readonly name: string; readonly kind: Kind; readonly loud: Loudness }[] = [];
-const queue = [...takes.entries()];
+const queue = [...takes.entries()].filter(
+  ([, { name }]) => asked.length === 0 || asked.some((one) => name.startsWith(one)),
+);
 await Promise.all(
   Array.from({ length: atOnce }, async () => {
     const page = await newPage();

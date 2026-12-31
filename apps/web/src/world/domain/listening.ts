@@ -142,7 +142,7 @@ function gather(listener: Listener, now: SoundOfNow): Readonly<Record<SoundId, R
   const sea = of('sea', 0.8 + wind * 0.5);
   return {
     // There is sea on three sides, and it is heard on its coast and from very high
-    sea: { ...sea, volume: Math.max(sea.volume, 0.4 * soft((listener.y - high.from) / high.to)) },
+    sea: { ...sea, volume: Math.max(sea.volume, 0.6 * soft((listener.y - high.from) / high.to)) },
     // The higher, the more wind there is
     wind: everywhere(0.08 + wind * 0.8 + Math.min(0.3, listener.y / 420)),
     rain: everywhere(rain),
@@ -157,7 +157,8 @@ function gather(listener: Listener, now: SoundOfNow): Readonly<Record<SoundId, R
     // Under his roof he does not mind if it rains. He stops to look, and nobody else comes and goes with his arc
     welding: arc === null ? nothing : of('welding', arc, 1),
     cows: of('cows', 0.5 + day * 0.5),
-    harbour: of('harbour', 0.8 + wind * 0.5),
+    // At night there is nobody on the quay, and the water is heard better
+    harbour: of('harbour', 0.8 + night * 0.35 + wind * 0.5),
     shipyard: of('shipyard', day),
     traffic: of('traffic', 0.45 + day * 0.55),
     people: amongVines.volume > 0 ? amongVines : of('people', day * (1 - rain)),
