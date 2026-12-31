@@ -65,6 +65,8 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Trust the clock of the sound, and not what it says.** An iPhone takes the sound away from who leaves, does not say when it gives it back, and may answer that it is running with its clock stopped. What counts is that `currentTime` moves: `keep-sounding.ts` looks at it.
 - **A letter can be a drawing for somebody else.** The arrow that goes back from a source was a character, and an iPhone paints it as a blue button. What has to look as ours is drawn by us.
 - **A window that grows moves what one is about to press.** The one of Jen was as high as what she said. Now it is as high from the start as it is going to be, as the sheets of any phone, and it reaches the bottom of the screen also behind the keyboard.
+- **An error in metres is counted in metres of the map.** From afar each town was allowed to have its points seven centimetres out of their place. A piece travels shrunk, and that number was in its own units: on the map it was a metre and a half, and from the general view the letters of a company were splinters, panels were missing and a brown roof was orange. A test makes a piece shrunk forty times and measures on the map.
+- **What is made lighter all at once loses what it is known by.** A simplifier takes away what changes the shape the least, and the least is always a letter, a window or a rail. Now a town is a list of things, and each one goes by itself to the cheapest thing that still looks like it.
 
 ## Jen and other agents
 

@@ -68,12 +68,13 @@ pnpm dev                                                  # http://localhost:300
 
 - **What a phone pays for is each thing that is asked for**, and not each face: what goes together is one mesh and one sheet of pictures.
 - **Nothing in the same plane as something else.** Two centimetres apart, or it trembles from afar.
+- **What is level on a slope hangs from one side.** It is looked at from its four sides. The ground comes up to it, `levelled` and `trenches` in [`amendments.ts`](../../tools/world/src/amend/amendments.ts), or it has something under it, `footings` in [`ways.py`](../../art/pieces/ways.py).
 - **Nothing that is only there sometimes comes at the beginning.** A festival travels in its week.
 - **A town is as near as the box that has all of it.** One of its houses alone, in the other end of the map, would bring all of it to who is there.
 
 ### Somebody who lives there
 
-1. **Where they are, as a function of time**, in `world/domain/life`, with its test: nobody goes through anybody, nobody leaves the road, nobody turns in one frame.
+1. **Where they are, as a function of time**, in `world/domain/life`, with its test: nobody goes through anybody, nobody leaves the road, nobody turns in one frame, and nobody comes out of nothing. What goes on a road is one more way of `routes.json`, and what floats is one more of `offshore.ts`: their tests look at all of them together.
 2. Who puts them there, in `world/scene/life`. It gives back a [`Moving`](../../apps/web/src/world/scene/life/moving.ts): its objects, how it moves and how the hour changes it.
 3. One line in [`inhabitants.ts`](../../apps/web/src/world/scene/life/inhabitants.ts), that brings them when the map is complete.
 
@@ -96,7 +97,7 @@ pnpm dev                                                  # http://localhost:300
 
 1. What it is, how long and how loud, in [`orders.ts`](../../tools/sound/orders.ts), and `node tools/sound/record.ts <name>`. The key is in `.env`, and `--plan` says what it costs before it is spent.
 2. **It is listened to by a person**, on a laptop and on a phone. Numbers throw away what is bad: only an ear says what is good.
-3. Where it is heard and from how far, in [`soundscape.ts`](../../apps/web/src/world/domain/soundscape.ts). How far a sound gets is part of what it says.
+3. Where it is born and as near as what it is heard whole, in [`soundscape.ts`](../../apps/web/src/world/domain/soundscape.ts). The rest is the same for all of them, in [`listening.ts`](../../apps/web/src/world/domain/listening.ts): **what one looks at is what one hears**, it goes down as one goes away, a quarter at twice as far and nothing at three times. One leads and at most another one is behind.
 4. How loud all of it comes out, together and in each place, is said by [`pnpm measure:sound`](../architecture/testing.md#sweeps). A new sound is not louder than the ones that were there.
 5. **A sound takes thirty times what it weighs once it is open.** What nobody has heard for a while is let go: [`earshot.ts`](../../apps/web/src/world/domain/earshot.ts).
 6. If its file does not come, something still sounds: the browser makes it.
@@ -136,7 +137,7 @@ Moss, wet stone, the light of a lamp: a small piece of shader that is added to t
 | ------------------------------------------- | ---------- | ----------- | ------------- | ----------------------------------- |
 | Orders to the card in each picture          | 140        | 140         | 250           | `pnpm measure`, by looking          |
 | Triangles in each picture                   | 750k       | 750k        | 1,250k        | `pnpm measure`, by looking          |
-| What travels until it opens                 | 2.5 MB     | 2.5 MB      | 2.5 MB        | `layers.test.ts`                    |
+| What travels until it opens                 | 3.1 MB     | 3.1 MB      | 3.1 MB        | `layers.test.ts`                    |
 | **Memory of what draws, with the map open** | **480 MB** | **680 MB**  | **1,350 MB**  | `pnpm measure:memory`. **It fails** |
 | **The same, where it did not fit once**     | **330 MB** | **360 MB**  | **420 MB**    | `pnpm measure:memory`. **It fails** |
 | **More after six visits than after one**    | **15 %**   | **15 %**    | **15 %**      | `pnpm measure:memory`. **It fails** |

@@ -23,7 +23,7 @@ flowchart LR
   plain --> bake[bake_light.py<br/>in Blender]
   bake -->|how much sky each point sees| dress
   plain --> dress --> web[apps/web/public/world]
-  web -->|an eighth of the faces| far[from-afar<br/>apps/web/public/world/far]
+  web -->|a third of the faces| far[from-afar<br/>apps/web/public/world/far]
 ```
 
 | Command                | Does                                                                                                                                               | Takes |

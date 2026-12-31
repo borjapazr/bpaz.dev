@@ -2,7 +2,7 @@ import type { Point3 } from './camera.ts';
 import type { Box } from './vector.ts';
 
 /** Metres that a point of a town may be out of its place in its version from afar. See `tools/world/src/from-afar.ts`. */
-const outOfPlace = 0.07;
+const outOfPlace = 0.045;
 /** On a huge screen a whole country would not be enough. */
 const farthest = 140;
 /** Who goes back and forth does not see it change each time. */
@@ -12,7 +12,7 @@ const after = 1.12;
 export type Room = 'plenty' | 'little' | 'least';
 
 interface Rules {
-  /** Dots that nobody misses. In a hand they are so small that three of them are a hair. */
+  /** Dots that nobody misses. In a hand they are so small that two of them are a hair. */
   readonly unseen: number;
   /** A town comes from this many times farther than where it is seen: who is about to be near finds it there. */
   readonly comes: number;
@@ -20,9 +20,9 @@ interface Rules {
   readonly goes: number;
 }
 const rules: Readonly<Record<Room, Rules>> = {
-  plenty: { unseen: 1.6, comes: Infinity, goes: Infinity },
-  little: { unseen: 2.8, comes: 1.3, goes: 1.8 },
-  least: { unseen: 2.8, comes: 1, goes: 1.25 },
+  plenty: { unseen: 1, comes: Infinity, goes: Infinity },
+  little: { unseen: 2.2, comes: 1.3, goes: 1.8 },
+  least: { unseen: 2.2, comes: 1, goes: 1.25 },
 };
 
 /** From how near a piece has to be drawn with all its faces, with so many dots in a metre at a distance of one. */
