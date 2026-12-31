@@ -107,9 +107,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, #fff 14%, transparent) 25%,
-    color-mix(in srgb, #fff 46%, transparent) 50%,
-    color-mix(in srgb, #fff 14%, transparent) 75%,
+    color-mix(in srgb, #fff 26%, transparent) 26%,
+    color-mix(in srgb, #fff 84%, transparent) 50%,
+    color-mix(in srgb, #fff 26%, transparent) 74%,
     transparent
   );
   animation: go-by 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
