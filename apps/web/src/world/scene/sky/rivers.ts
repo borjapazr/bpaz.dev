@@ -13,6 +13,9 @@ export function createRiverWater(sea: ShaderMaterial, isBuilding: boolean): Shad
     uniforms: sea.uniforms,
     defines: isBuilding ? { BUILDING: '' } : {},
     fog: true,
+    // Only where it begins and where it ends: the rest of it is as solid as it was
+    transparent: true,
+    premultipliedAlpha: true,
     vertexShader: `#include <fog_pars_vertex>
     attribute vec3 _flow; varying vec3 flow; varying vec3 place;
     void main() {
@@ -60,6 +63,8 @@ export function createRiverWater(sea: ShaderMaterial, isBuilding: boolean): Shad
         gl_FragColor = vec4(painted.rgb * painted.a, painted.a);
       }
       #endif
+      // It comes out of the grass little by little, and it is the sea before it gets under it: there was an edge between the two
+      gl_FragColor *= smoothstep(0.0, 1.6, flow.y) * smoothstep(0.0, 0.1, place.y);
     }`,
   });
 }

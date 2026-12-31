@@ -97,7 +97,7 @@ What was in the way is taken out by a list, [`amendments.ts`](../../tools/world/
 
 ### Rivers
 
-Tambre, Ulla and the others come from real data. They are born as a thread and grow, their bed is dug so that no ground comes out of the water, and each point of them knows how far it is from the source: that is how the current goes down, and why it is white where it falls.
+Tambre, Ulla and the others come from real data. They are born as a thread and grow, their bed is dug so that no ground comes out of the water, and each point of them knows how far it is from the source: that is how the current goes down, and why it is white where it falls. In its first metre and a half it comes out of the grass, and at the end its water goes away little by little over the sea: a river that ends in an edge is a ribbon.
 
 ## How true each place is
 
