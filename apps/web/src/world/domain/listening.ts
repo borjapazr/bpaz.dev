@@ -147,8 +147,8 @@ function gather(listener: Listener, now: SoundOfNow): Readonly<Record<SoundId, R
   return {
     // There is sea on three sides, and it is heard on its coast and from very far
     sea: { ...sea, volume: Math.max(sea.volume, 0.42 * isAllOfIt(listener)) },
-    // The higher, the more wind there is
-    wind: everywhere(0.08 + wind * 0.8 + Math.min(0.3, listener.y / 420)),
+    // The higher, the more wind there is. Also on a calm day: a bird stops to breathe, and between two of them there was nothing
+    wind: everywhere(0.22 + wind * 0.7 + Math.min(0.08, listener.y / 600)),
     rain: everywhere(rain),
     gulls: of('gulls', day * quiet),
     birds: of('birds', day * quiet),

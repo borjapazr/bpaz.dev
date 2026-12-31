@@ -84,6 +84,9 @@ const bars = (many: number, tempo: number) => (many * 4 * 60) / tempo;
 const after = (seconds: number) => `adelay=${Math.round(seconds * 1000)}:all=1`;
 /** From where a recording is heard. */
 const from = (seconds: number) => `atrim=start=${seconds},asetpts=PTS-STARTPTS`;
+/** The same place from another moment of it. What goes round has no end, so what was before that moment comes after. */
+const turnedBy = (seconds: number, name: string) =>
+  `asplit[${name}1][${name}2];[${name}1]${from(seconds)}[${name}3];[${name}2]atrim=end=${seconds}[${name}4];[${name}3][${name}4]concat=n=2:v=0:a=1`;
 /** Music that goes round: whole bars from its first beat, and what the player puts under the next turn. */
 const round = (first: number, many: number, tempo: number) =>
   `atrim=${first}:${(first + bars(many, tempo) + overlap).toFixed(3)},asetpts=PTS-STARTPTS`;
@@ -165,7 +168,19 @@ export const ambiences: Readonly<Record<SoundId, Order>> = {
   birds: place(
     `Morning birds in an oak and eucalyptus wood in northern Spain: blackbird, robin and chaffinch, far apart. ${field}`,
     howLoud.birds,
-    { close: 0.5 },
+    {
+      close: 0.5,
+      // Two phrases in half a minute, and the rest was silence. Now they are answered from two branches farther away
+      mix: {
+        with: [],
+        filter: [
+          '[0:a]asplit=3[near][other][far]',
+          `[other]${turnedBy(11, 'b')},pan=stereo|c0=c1|c1=c0,volume=-4dB[left]`,
+          `[far]${turnedBy(20, 'c')},volume=-7dB[behind]`,
+          '[near][left][behind]amix=inputs=3:normalize=0[out]',
+        ].join(';'),
+      },
+    },
   ),
   crickets: place(
     `Field crickets chirping in a meadow on a warm summer night, one cricket close by with a clear steady chirp and many more far away, ${outdoors}`,

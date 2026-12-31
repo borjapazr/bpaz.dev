@@ -327,7 +327,7 @@ export function createInhabitants({
         eye,
         isStill,
         onLit: (at) => {
-          onSound('glass', at, 0.4);
+          onSound('glass', at, 0.22);
         },
       });
       settle(horreo);
