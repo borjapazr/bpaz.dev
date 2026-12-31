@@ -10,7 +10,7 @@ export const making: MakingText = {
     },
     drawing: {
       title: 'The drawing',
-      text: 'The blueprint of the front page is more than ten thousand strokes taken from the map itself, in 74 KB. It draws itself, starting from the lighthouse, and where its light falls the real world shows through.',
+      text: 'The blueprint of the front page is more than ten thousand strokes taken from the map itself, in 72 KB. It draws itself, starting from the lighthouse, and where its light falls the real world shows through.',
     },
     world: {
       title: 'The map',

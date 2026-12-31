@@ -10,7 +10,7 @@ export const making: MakingText = {
     },
     drawing: {
       title: 'O debuxo',
-      text: 'O plano da portada son máis de dez mil trazos sacados do propio mapa, en 74 KB. Debúxase só, comezando polo faro, e onde cae a súa luz asoma o mundo de verdade.',
+      text: 'O plano da portada son máis de dez mil trazos sacados do propio mapa, en 72 KB. Debúxase só, comezando polo faro, e onde cae a súa luz asoma o mundo de verdade.',
     },
     world: {
       title: 'O mapa',
