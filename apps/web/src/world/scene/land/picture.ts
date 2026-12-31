@@ -10,6 +10,7 @@ import {
 
 import { insist } from '../../insist.ts';
 import { nextTurn } from '../turns.ts';
+import { openAside } from './open-aside.ts';
 
 /** Of a picture of the map. Letters are stretched on their signs, and most are seen from one side. */
 export const sharpness = 8;
@@ -57,7 +58,7 @@ export async function loadPicture(address: string, isHalved = false): Promise<Te
   const file = await answer.blob();
   try {
     // The card reads from the bottom up, and it cannot turn over what is already decoded
-    const picture = await createImageBitmap(file, { ...asItIs, imageOrientation: 'flipY' });
+    const picture = await openAside({ file, how: { ...asItIs, imageOrientation: 'flipY' } });
     return textureOf(isHalved ? await halve(picture) : picture);
   } catch {
     // Some browsers do not know how to decode it aside
