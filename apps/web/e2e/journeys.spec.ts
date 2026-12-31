@@ -625,6 +625,8 @@ test('Jen remembers what was said, and it goes with the next question (AST-13)',
 });
 
 test('Jen draws a tour, and the visitor follows it (AST-06, NAV-12)', async ({ page }) => {
+  // It goes round the map, and with no graphics card that alone takes half a minute
+  test.slow();
   await answerWith(page, {
     text: 'De Vigo a Santiago.',
     citations: [],
