@@ -177,6 +177,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Somebody is always in a hurry.** Every journey waited for the map to be complete before leaving. Whoever presses twice leaves with everything on its way, and it kept arriving, opened and paid for, for nobody. What arrives late is closed at the door.
 - **What a browser does aside, another one does in front of everybody.** Opening a picture with `createImageBitmap` costs nothing to the page in Chrome. In Safari it is done in the thread of the page, and nobody had looked: the ground was a third of a second with everything still, on a good Mac. Hitches are looked for in the three engines, by writing down the time between one frame and the next while everything arrives.
 - **A test that is slow in CI is telling something of a phone.** The one of the traffic went over its five seconds there, and it was easy to give it more. What took the time was to lay the streets, each point of each way against all the points of the others: 45 ms on this Mac, in one go, just when somebody has got into the map. With the points kept by the square metre where they are it takes 8, and gives the same numbers one by one.
+- **Who waits from outside adds its own wait.** Playwright looks for something at once, and then a hundred and up to five hundred milliseconds apart. The map opened on a phone in 1.9 seconds and was written down as 2.4, with three megabytes that came afterwards. What is measured is written down by the page itself, at the moment (`tools/measure/when.ts`).
 
 ## Looks
 
