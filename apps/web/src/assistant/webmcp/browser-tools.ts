@@ -82,6 +82,9 @@ const mostResults = 5;
 const longestExcerpt = 150;
 const longestPiece = 1200;
 
+/** Every page by its name, so that a new one is never left out of what an agent is told. */
+const pageNames = pageSchema.options.join(', ');
+
 const sourceSchema = z.object({ title: z.string(), address: z.string() });
 const doneSchema = z.object({ nowAt: z.string() });
 
@@ -141,7 +144,12 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       description:
         'Reads the text of a page without opening it. Use it before you quote or summarise something, since a search only shows how it begins.',
       input: z.object({
-        page: z.string().max(200).describe('An address from a search, or home, writing, about…'),
+        page: z
+          .string()
+          .max(200)
+          .describe(
+            `An address from a search, or ${pageNames}. How other agents connect is in connect`,
+          ),
         from: z.int().min(0).default(0).describe('Where to go on, when the text came in parts'),
       }),
       output: z.object({ text: z.string(), goOnFrom: z.int().nullable() }),
@@ -192,10 +200,7 @@ export function browserTools(site: () => Site): readonly BrowserTool[] {
       description:
         'Opens a page of this site in front of the user. Use it when they want to see or to read something themselves.',
       input: z.object({
-        page: z
-          .string()
-          .max(200)
-          .describe('home, writing, about, making, privacy, world or an address'),
+        page: z.string().max(200).describe(`${pageNames}, or an address from a search`),
       }),
       output: doneSchema,
       run: async ({ page }) => {
