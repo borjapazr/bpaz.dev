@@ -220,7 +220,7 @@ test('the theme is remembered', async ({ page }) => {
 test('one sign says that the map is coming, and never over a text (PRF-08)', async ({ page }) => {
   // The network never brings the first piece
   await page.route('**/world/ground.glb*', () => {});
-  const coming = page.getByText(/^Montando Galicia/).filter({ visible: true });
+  const coming = page.getByText(/^Montando mi mundo/).filter({ visible: true });
   await page.goto('/es/world');
   await expect(coming).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Mi mundo' })).toBeHidden();

@@ -367,7 +367,7 @@ export const site: SiteText = {
       inland: 'Tierra adentro',
     },
     near: 'Cerca de aquí',
-    loading: (percent) => `Montando Galicia: ${percent} %`,
+    loading: (percent) => `Montando mi mundo: ${percent}\u00A0%`,
     almost: 'Encendiendo el faro',
     waiting: 'Sin conexión. Sigo en cuanto vuelva',
     failed: 'El mapa en 3D no se ha podido abrir. Aquí tienes todos los sitios, por escrito.',

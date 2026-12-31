@@ -4,10 +4,10 @@
   z-index: 4;
   display: grid;
   gap: 8px;
-  /* As wide from the first number to the last one */
-  width: 252px;
+  /* As wide from the first number to the last one, and in one line in the three languages */
+  width: min(296px, 100% - 20px);
   margin: 0 auto;
-  padding: 10px 18px 14px;
+  padding: 10px 14px 14px;
   color: var(--ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -39,6 +39,25 @@
   animation: arrive 0.4s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 
+/* The map is here. The bar ends, and then the sign goes */
+.sign[data-over='true'] {
+  pointer-events: none;
+  animation: leave 0.3s 0.28s ease-in forwards;
+}
+
+/* If it had not even come in, it does not come in to go */
+.sign[data-late='true'][data-over='true'] {
+  animation:
+    arrive 0.4s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards,
+    leave 0.3s 0.28s ease-in forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Without scripts there will be no map, so nobody has to wait for it */
 @media (scripting: none) {
   .sign {
@@ -54,18 +73,33 @@
   border-radius: 3px;
 }
 
-/* It slides in, so its end is always round. Nothing in this sign asks the page to paint: while the map arrives it has other
-   things to do */
+/* It slides in, so its end is always round, and at an even pace: each number arrives before the last one has been reached,
+   and a movement that began and ended with each of them went in fits and starts. Nothing in this sign asks the page to
+   paint: while the map arrives it has other things to do */
+.track > span,
 .track i {
   position: absolute;
   inset: 0;
+  transition: translate 0.45s linear;
+}
+
+.track > span {
   overflow: clip;
   background: var(--sun);
   border-radius: 3px;
-  transition: translate 0.4s;
+  translate: calc(-1 * var(--left));
 }
 
-/* A bit of light goes along what is here, and leaves by its end. On a slow network it is what says that this is not stuck */
+/* The light goes along the whole bar at its own pace, and not on top of what moves: so this goes back what that goes on */
+.track i {
+  translate: var(--left);
+}
+
+.sign[data-over='true'] :is(.track > span, .track i) {
+  transition: translate 0.25s ease-out;
+}
+
+/* A bit of light goes by, only on what is here. On a slow network it is what says that this is not stuck */
 .track i::after {
   position: absolute;
   inset: 0 auto 0 0;

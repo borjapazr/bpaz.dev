@@ -367,7 +367,7 @@ export const site: SiteText = {
       inland: 'Inland',
     },
     near: 'Near here',
-    loading: (percent) => `Building Galicia: ${percent}%`,
+    loading: (percent) => `Building my world: ${percent}%`,
     almost: 'Lighting the lighthouse',
     waiting: 'No connection. I go on as soon as it is back',
     failed: 'The 3D map could not be opened. Here are all the places, in writing.',

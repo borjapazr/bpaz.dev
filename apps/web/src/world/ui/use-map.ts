@@ -219,6 +219,8 @@ export function useMap(
         onState: (next) => {
           setState(next);
           if (next === 'failed') onBuilt();
+          // The next map begins from nothing, and not from the end of this one
+          if (next === 'complete') setProgress(0);
           // Not before: on a slow network it would take its turn from the map
           if (next === 'complete' && soundSwitch.isOn) world.current?.listen(true);
           // While they build, the drawing is still behind
@@ -267,6 +269,7 @@ export function useMap(
       paper.remove();
       delete dataset['entrance'];
       stageCover.set(false);
+      setProgress(0);
     };
   }, [afloat, build]);
 
