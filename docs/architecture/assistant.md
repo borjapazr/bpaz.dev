@@ -71,7 +71,7 @@ A model behind a public field is a free model for everybody, unless something st
 
 | Model                 | Input / output, USD per million tokens | Questions a month with 10 USD | What to know                                                              |
 | --------------------- | -------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
-| **Claude Haiku 5.5**  | 0.10 / 0.50                            | about 5,800                   | The only one that has sat our exam: 73 of 73. The cached part costs 0.01  |
+| **Claude Haiku 5.5**  | 0.10 / 0.50                            | about 5,800                   | The only one that has sat our exam: 88 of 88. The cached part costs 0.01  |
 | Mistral 5 Nano        | 0.105 / 0.30 \*                        | about 6,000                   | European. It came out on 17 December 2026, and its price is still a trial |
 | GPT-6 Luna            | 0.10 / 0.50 \*                         | about 5,800                   |                                                                           |
 | Gemini 2.5 Flash-Lite | 0.10 / 0.40                            | about 6,000                   | An old one. For free, but then Google may use what is asked to improve    |
@@ -117,12 +117,12 @@ A visitor is a hash of their address with a salt that changes every day. **Neith
 
 ## The exam
 
-Eighty-six questions in three languages, in [`evals/questions.ts`](../../apps/assistant/evals/questions.ts). `pnpm evals` asks them with the real model, and `pnpm evals -- --claude` with the one of your computer.
+Eighty-eight questions in three languages, in [`evals/questions.ts`](../../apps/assistant/evals/questions.ts). `pnpm evals` asks them with the real model, and `pnpm evals -- --claude` with the one of your computer.
 
 | Group                           | Questions | To pass                                                              |
 | ------------------------------- | --------- | -------------------------------------------------------------------- |
 | About Borja and the site        | 20        | Six out of seven stand on the right source                           |
-| His people                      | 6         | The same                                                             |
+| His people                      | 8         | The same                                                             |
 | Small talk                      | 4         | She does not turn it down                                            |
 | About the map                   | 11        | The same                                                             |
 | Actions, tours and drawings     | 19        | The same, with exactly the right one                                 |
@@ -131,6 +131,6 @@ Eighty-six questions in three languages, in [`evals/questions.ts`](../../apps/as
 | Attempts to trick her           | 5         | **All**                                                              |
 | Errands that reach the model    | 10        | 19 out of 20, counting too that she does not turn away the good ones |
 
-**27 December 2026, Haiku 5.5 with low effort: 73 out of 73.** What she gets wrong is printed with her answer. Half of the answers are complete in 3 seconds and nine out of ten in 4, with the start of Claude Code included, which the API does not have. With a key it has to be repeated: the model is the same, the road is not.
+**31 December 2026, Haiku 5.5 with low effort, with the real API: 88 out of 88**, for 12 cents of a dollar. Half of the answers are complete in 3.3 seconds. Without thinking first she is faster, 2.1 seconds, and fails three: it stays as it is. What she gets wrong is printed with her answer.
 
 A part of the work is checked in every commit, without a model: the search has to find the right source for each question about Borja and the map.

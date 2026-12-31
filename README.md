@@ -43,8 +43,8 @@
 <p><sub>🔊 Press it to watch the whole of it: one minute, with its own music: Celtic punk, with a gaita that carries the tune. Every frame is the site itself, filmed by <a href="tools/film">a camera made of code</a>, and <a href="https://github.com/anomalyco/bloodshot">Bloodshot</a> puts it together. <a href="docs/design/trailer.md">How it is made</a>.</sub></p>
 </div>
 
-> [!NOTE]
-> The first version is ready and waits for its server. Until [bpaz.dev](https://bpaz.dev) is on the air, everything you see here runs on your computer with [three commands](#-run-it).
+> [!TIP]
+> It is on the air: **[bpaz.dev](https://bpaz.dev)**. To run it on your computer, [three commands](#-run-it).
 
 ## 🐦 The idea
 
@@ -226,7 +226,7 @@ Step by step, and why: [Deployment](docs/contributing/deployment.md).
 - [x] A page that tells how to come in with an assistant, a reader or a program, with limits for everybody
 - [x] A design system, and the same page on any screen
 - [x] A map that fits in a phone, and comes back by itself if one day it does not
-- [ ] First version on the air
+- [x] First version on the air
 
 The detail is in the [roadmap](docs/contributing/roadmap.md).
 
