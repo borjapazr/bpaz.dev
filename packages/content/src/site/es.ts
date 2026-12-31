@@ -3,42 +3,42 @@ import { toolbox, toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
-    title: 'Borja Paz, Software Architect y AI Builder en Inditex',
+    title: 'El mundo de Borja Paz · Software Architect y AI Builder',
     description:
       'La web de Borja Paz, Software Architect y AI Builder en Inditex: sus artículos, su camino y una Galicia en miniatura para recorrer.',
     pages: {
       about: {
-        title: 'Quién es Borja Paz: arquitecto de software y AI Builder',
+        title: 'Borja Paz: mi camino, de Frades a Inditex',
         description:
           'El camino de Borja Paz: Teleco en Vigo, casi diez años en Plexus Tech y ahora arquitectura de software, agentes y productos con IA en Inditex.',
       },
       writing: {
-        title: 'Blog de IA, agentes y arquitectura de software',
+        title: 'El blog de Borja Paz: IA, agentes y arquitectura software',
         description:
           'Lo que escribe Borja Paz sobre inteligencia artificial, agentes, seguridad y cómo se construye software que aguanta.',
       },
       world: {
-        title: 'Una Galicia en miniatura y en 3D para recorrer',
+        title: 'Mi mundo: una Galicia en 3D para recorrer',
         description:
           'El mundo de Borja Paz: una maqueta 3D de Galicia con decenas de sitios, secretos escondidos y una urraca que contesta preguntas. En el navegador y sin instalar nada.',
       },
       making: {
-        title: 'Cómo está hecha bpaz.dev: 3D y agentes de IA',
+        title: 'Cómo hice mi mundo: 3D, web y agentes de IA',
         description:
           'Cómo se hizo esta web con agentes de IA: Three.js, Blender, TanStack Start, Mastra, WebMCP, las decisiones que se tomaron y el repositorio entero.',
       },
       connect: {
-        title: 'Conecta tu asistente a bpaz.dev: MCP y API',
+        title: 'Conecta tu asistente con mi mundo: MCP y API',
         description:
           'Cómo entrar en bpaz.dev desde Claude, ChatGPT, Cursor o tu propio programa: MCP, WebMCP, API, A2A, RSS y Markdown. Sin clave y sin registro.',
       },
       privacy: {
-        title: 'Privacidad: esta web no te sigue',
+        title: 'Privacidad: en mi mundo nadie te sigue',
         description:
           'Ni cookies ni publicidad. Qué se cuenta en bpaz.dev, qué se queda en tu navegador, qué pasa con lo que le escribes a Jen y cuándo se borra.',
       },
     },
-    onTheMap: (place) => `${place}, en una Galicia en 3D`,
+    onTheMap: (place) => `${place} · El mundo de Borja Paz, en 3D`,
     share:
       'Un dibujo a línea de la costa gallega y, donde ha pasado un pincel, la maqueta a todo color',
   },
@@ -650,7 +650,7 @@ export const site: SiteText = {
     bringYours: { title: 'Trae tu asistente', text: 'Conéctalo a esta web' },
   },
   notFound: {
-    title: 'Aquí no hay nada',
+    title: 'Esto no está en mi mundo',
     text: 'Ni una baliza. O la dirección está mal escrita o la marea se llevó la página.',
     back: 'Volver al inicio',
   },

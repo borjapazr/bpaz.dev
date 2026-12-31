@@ -137,8 +137,8 @@ test('search engines find the map of the site, and no page leads nowhere', async
 for (const path of ['/es/world/atlantis', '/es/writing/atlantis', '/es/atlantis', '/atlantis'])
   test(`${path} does not exist, and says so (WEB-14)`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.getByRole('heading', { name: 'Aquí no hay nada' })).toBeVisible();
-    await expect(page).toHaveTitle('Aquí no hay nada · Borja Paz');
+    await expect(page.getByRole('heading', { name: 'Esto no está en mi mundo' })).toBeVisible();
+    await expect(page).toHaveTitle('Esto no está en mi mundo · Borja Paz');
     // Once: two of them that say the opposite are read as the worst of both
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   });
