@@ -19,6 +19,8 @@ import {
  * One rule for places and for what happens in them. The music of a scene has none: it is a secret that somebody has found,
  * and all of the map hears it.
  *
+ * What has been pressed answers over what is beside it, and only the first two are for it: `hearAnswer`.
+ *
  * 1. What one looks at is what one hears. How far a thing is counts from there, and with it from how far one is looking.
  * 2. Each thing is heard whole by who goes to see its place. From there on it goes down, and at `gone` times as far there
  *    is nothing left of it.
@@ -244,6 +246,15 @@ const partOf: Partial<Readonly<Record<MomentId, SoundId>>> = {
   ball: 'stadium',
   dryer: 'salon',
 };
+
+/**
+ * What answers to whoever has pressed it. They are looking at it, whatever there is beside: as the music of its scene, it
+ * gives way to nobody, and only goes down as one goes away.
+ */
+export function hearAnswer(listener: Listener, moment: MomentId, { x, y, z }: Point3): Heard {
+  const { volume, side } = reach(listener, [at(x, y, z, moments[moment])]);
+  return { volume, side };
+}
 
 /** The same rule for what happens once: it shares the ear with whatever has something to say, and it is over the murmurs. */
 export function hearOnce(

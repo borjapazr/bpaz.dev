@@ -2,7 +2,7 @@ import { ear } from '../../shared/stage/ear.ts';
 import { inHand } from '../../shared/ui/on-phone.ts';
 import { asAFavour } from '../ahead/as-a-favour.ts';
 import type { Point3 } from '../domain/camera.ts';
-import { hearOnce, type Listener, type SoundOfNow } from '../domain/listening.ts';
+import { hearAnswer, hearOnce, type Listener, type SoundOfNow } from '../domain/listening.ts';
 import type { MomentId, Score, ScoreId } from '../domain/soundscape.ts';
 import type { Sound } from './create-sound.ts';
 import { createKeeper, type Keeper } from './keep-sounding.ts';
@@ -17,6 +17,8 @@ const fades = 45;
 export interface Hearing {
   /** Something has happened at a place, and how big it was: 1 is as big as it gets. */
   once(moment: MomentId, at: Point3, strength: number): void;
+  /** The same, when it is the answer to somebody who has pressed it: nothing that is beside it covers it. */
+  answer(moment: MomentId, at: Point3, strength: number): void;
   /** Something is about to happen that only happens once: its sound comes before it. */
   prepare(...what: readonly (MomentId | ScoreId)[]): Promise<void>;
   /** Somebody has found something for the first time. */
@@ -130,6 +132,9 @@ export function startHearing(
     once(moment, at, strength) {
       const { listener, now } = where();
       sound?.once(moment, hearOnce(listener, now, moment, at), strength);
+    },
+    answer(moment, at, strength) {
+      sound?.once(moment, hearAnswer(where().listener, moment, at), strength);
     },
     async prepare(...what) {
       await Promise.all(what.map(async (one) => sound?.prepare(one)));

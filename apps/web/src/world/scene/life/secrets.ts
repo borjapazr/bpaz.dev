@@ -165,7 +165,7 @@ export function createSecrets({
           onSecret('letters', areAllDown ? 1 : 0);
         },
         onBlow(at, strength) {
-          hearing()?.once('stone', at, strength);
+          hearing()?.answer('stone', at, strength);
         },
       });
       toys.add(...letters.toys);
@@ -202,7 +202,7 @@ export function createSecrets({
         onTouch(saying) {
           onSecret('bikes', saying);
         },
-        onSound: (what, at) => hearing()?.once(what, at, what === 'takeOff' ? 0.8 : 1),
+        onSound: (what, at) => hearing()?.answer(what, at, what === 'takeOff' ? 0.8 : 1),
         onBegin: () => void hearing()?.prepare('saucer', 'beam'),
         onFilm,
       });
@@ -214,7 +214,7 @@ export function createSecrets({
         onSay(saying) {
           onSecret('two-magpies', saying);
         },
-        onSound: (what, at) => hearing()?.once(what, at, 0.6),
+        onSound: (what, at) => hearing()?.answer(what, at, 0.6),
         onFilm,
       });
       tractor = createTractor(file, {
@@ -236,7 +236,7 @@ export function createSecrets({
           onTouch(saying) {
             onSecret('stone', saying);
           },
-          onKnock: (at, strength) => hearing()?.once('stone', at, strength),
+          onKnock: (at, strength) => hearing()?.answer('stone', at, strength),
         }),
       ];
       toys.add(...all.flatMap((one) => one.toys));
@@ -288,7 +288,7 @@ export function createSecrets({
           getReady(wink);
           onArrival();
         },
-        onSound: (what, at, strength) => hearing()?.once(what, at, strength),
+        onSound: (what, at, strength) => hearing()?.answer(what, at, strength),
         onBegin: (...sounds) => void hearing()?.prepare(...sounds),
         onDust(at, strength) {
           dust.raise(at, strength);

@@ -170,7 +170,7 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 
 ## What is heard
 
-Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer. **What one looks at is what one hears:** each thing is whole in its place, a quarter at twice as far and nothing at three times, with one in front and at most another one behind. A harbour at night and a disco are heard in almost the same tone. **The music of a secret is apart:** all of the map hears it, some nine decibels over the rest, until it ends or somebody leaves.
+Nothing, until somebody presses the loudspeaker next to the moon. Then each view has its own sound, and coming closer brings it closer. The ear is not in the camera but nearer to what is looked at, so a phone hears the same as a computer. **What one looks at is what one hears:** each thing is whole in its place, a quarter at twice as far and nothing at three times, with one in front and at most another one behind. A harbour at night and a disco are heard in almost the same tone. **What answers to a press is not covered by what is beside it**, and only goes down with how far one is. **The music of a secret is apart:** all of the map hears it, some nine decibels over the rest, until it ends or somebody leaves.
 
 | Where                       | What                                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------------------- |
