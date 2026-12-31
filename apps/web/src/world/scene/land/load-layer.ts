@@ -2,6 +2,7 @@ import { beyondArea, groundArea } from '@bpaz/map-data';
 import {
   Float32BufferAttribute,
   type Group,
+  InstancedMesh,
   InterleavedBuffer,
   InterleavedBufferAttribute,
   type Material,
@@ -192,7 +193,8 @@ async function loadLayer(
         ...(isWood(object.name) || isWood(object.parent?.name ?? '') ? [autumn] : []),
         // Its walls are for its own neon, and a street lamp would wash it out
         ...(file === 'lp45' ? [] : [streetLight]),
-        ...(file === 'letters' && object.material.name !== 'rock' ? [litFromBelow] : []),
+        // Its lamps are at the foot of the stones, and the heather of the hill is under them, in the dark
+        ...(file === 'letters' && !(object instanceof InstancedMesh) ? [litFromBelow] : []),
         // As it is lit in Santiago: from the ground, and golden
         ...(object.material.name === 'old-stone' ? [floodlit] : []),
         ...(isBuilding ? [comesDown] : []),
