@@ -3,6 +3,12 @@ import { actionSchema } from '@bpaz/contracts';
 import { z } from 'zod';
 
 /**
+ * Told once, and named where it is needed. What can be done is long, and Claude turns the shape of an answer into rules
+ * before she speaks: with all of it written twice there were too many, and it said no to every question.
+ */
+const doable = actionSchema.meta({ id: 'action' });
+
+/**
  * What a model gives back. First it has to say whether the question is any of her business, and the
  * code acts on it. It names its sources by id: it never writes an address. The order
  * matters. What the answer stands on comes before its words, so it is checked before anybody
@@ -16,11 +22,11 @@ export const draftSchema = z.object({
     ),
   sourceIds: z.array(z.string()).describe('Ids of the sources used. Empty if none helps'),
   // Null and not optional: a model that has to fill every field forgets none of them
-  action: actionSchema
+  action: doable
     .nullable()
     .describe('Null unless the visitor asks to go somewhere or to change something'),
   also: z
-    .array(actionSchema)
+    .array(doable)
     .describe(
       'What else they asked for, in order, when it is more than one thing: "take me to Vigo and make it rain". Empty otherwise',
     ),

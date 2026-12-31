@@ -1,9 +1,11 @@
 import type { AskRequest } from '@bpaz/contracts';
 import { MastraLanguageModelV2Mock } from '@mastra/core/test-utils/llm-mock';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { questions } from '../../../evals/questions.ts';
 import { runJenEvals } from '../../../evals/run-jen-evals.ts';
+import { createJen } from '../../mastra/agents/jen.ts';
 import { createMastra } from '../../mastra/index.ts';
 import type { Draft } from '../domain/draft.ts';
 import { createJenWriter, messagesFor } from './jen-writer.ts';
@@ -121,5 +123,37 @@ describe('Jen, with a model that follows a script', () => {
     const { scores, verdict } = await runJenEvals(jen, asked);
     expect(scores['right-answer']).toBe(0.5);
     expect(verdict).toBe('scored');
+  });
+});
+
+/** The request as it leaves, with nobody at the other side. */
+async function requestOf(question: string): Promise<string> {
+  const sent: string[] = [];
+  vi.stubEnv('ANTHROPIC_API_KEY', 'nobody-reads-it');
+  vi.stubGlobal('fetch', (_: unknown, { body }: { body: string }) => {
+    sent.push(body);
+    const error = { type: 'invalid_request_error', message: 'nobody is here' };
+    return Promise.resolve(Response.json({ type: 'error', error }, { status: 400 }));
+  });
+  const jen = createJen('anthropic/claude-haiku-5-5');
+  await expect(write(jen, { question, locale: 'es' })).rejects.toThrow('nobody is here');
+  return sent[0] ?? '';
+}
+
+describe('what goes to Claude (AST-04)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('tells what can be done once, or it is too long and she is never heard', async () => {
+    const request = await requestOf('¿Qué?');
+    const shape = JSON.stringify(
+      z.object({ output_config: z.object({ format: z.unknown() }) }).parse(JSON.parse(request)),
+    );
+    expect(shape.match(/"open-page"/g)).toHaveLength(1);
+    expect(shape.match(/\$ref/g)).toHaveLength(2);
+    // With 13,600 letters Claude said no, and with 8,800 it said yes
+    expect(shape.length).toBeLessThan(10_000);
   });
 });
