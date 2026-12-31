@@ -65,7 +65,7 @@ The name of each test ends with the id of its requirement when it has one.
 | What happens                                                | What has to happen                                                                |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | A shader that this browser does not understand              | The test says which one. In production nobody would: the sky would be black       |
-| No graphics card, or no WebGL                               | Every place is there, in words                                                    |
+| No graphics card, or no WebGL                               | Every place is there, in words, with nothing to press before                      |
 | **A phone takes the card away** to give it to somebody else | The map comes back alone, where they were. If it goes again, it waits to be asked |
 | A town never arrives                                        | There is a gap, and the map ends                                                  |
 | The picture of the shore never arrives                      | The sea has no foam at its edges, and it is still a sea                           |

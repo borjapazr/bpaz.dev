@@ -132,6 +132,10 @@ test.describe('the map', () => {
     await page.goto('/es/world');
     await expect(map(page)).toHaveAttribute('data-state', 'failed');
     await expect(page.getByText('El mapa en 3D no se ha podido abrir')).toBeVisible();
+    // It is their first time, and nothing has to be pressed to have what the note says that is there
+    await page.getByRole('link', { name: 'El hórreo' }).click();
+    await expect(page).toHaveURL(/\/es\/world\/horreo$/);
+    await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
     await page.goto('/es/world/horreo');
     await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
   });

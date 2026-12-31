@@ -15,13 +15,21 @@ interface AllThereIsProps {
   /** The secrets that this visitor knows. */
   readonly found: readonly SecretId[];
   readonly articles: readonly ArticleSummary[];
+  /** Without one, the places in writing are the map: they go first, and open. */
+  readonly hasMap: boolean;
 }
 
 /** The second half of the card of the whole map: what they carry with them, and every place there is. */
-export function AllThereIs({ found, articles }: AllThereIsProps) {
+export function AllThereIs({ found, articles, hasMap }: AllThereIsProps) {
   const { buoys, places } = useSiteText().world;
+  const everyPlace = (
+    <Drawer title={places} count={String(placeIds.length)} isOpen={!hasMap}>
+      <PlacesByZone />
+    </Drawer>
+  );
   return (
     <>
+      {hasMap ? null : everyPlace}
       <Credential />
       <SecretsNotebook found={found} />
       {articles.length > 0 ? (
@@ -29,9 +37,7 @@ export function AllThereIs({ found, articles }: AllThereIsProps) {
           <ArticlesAfloat articles={articles} />
         </Drawer>
       ) : null}
-      <Drawer title={places} count={String(placeIds.length)}>
-        <PlacesByZone />
-      </Drawer>
+      {hasMap ? everyPlace : null}
       <MapCredits className={styles['credits']} />
     </>
   );
