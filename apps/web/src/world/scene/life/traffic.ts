@@ -73,6 +73,9 @@ export function createTraffic(
     fleet.setColorAt(index, paint.set(colours[(index * 3) % colours.length] ?? '#fff'));
   }
 
+  /** Who is on the road without a car: the ones that are there, and the ones that go by. */
+  const standing: Walker[] = [];
+  const passing: Walker[] = [];
   const place = new Object3D();
   /** The bus, the van and the trucks: each one is a drawing of its own, with its lamps. */
   const heavy = (['bus', 'van', 'truck'] as const).map((kind) => {
@@ -100,7 +103,8 @@ export function createTraffic(
       lightCars(night, rain, mist);
     },
     move(elapsed) {
-      const [standing, passing] = [[] as Walker[], [] as Walker[]];
+      standing.length = 0;
+      passing.length = 0;
       for (const one of onFoot()) (one.passes ? passing : standing).push(one);
       traffic.ride(elapsed, standing);
       for (const [index, car] of cars.entries()) {
