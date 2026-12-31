@@ -9,8 +9,8 @@ import type { OnRoute, Route } from './route.ts';
 import { smoothRoute } from './smooth-route.ts';
 import { softRoute } from './soft-route.ts';
 
-/** Where she waits: on the path of the lighthouse, by the milestone. Whoever comes along it sees her face. */
-export const perch = { x: -51.3, y: 3.95, z: 8.6, turn: -0.2 } as const;
+/** Where she waits: on top of the milestone of the lighthouse. Whoever comes along its path sees her face. */
+export const perch = { x: -51.5, y: 4.145, z: 7.6, turn: -0.2 } as const;
 /** Next to him, in the square. */
 export const meets: Point3 = { x: borjaPlace.x + 1.02, y: borjaPlace.y, z: borjaPlace.z + 0.35 };
 
@@ -227,7 +227,7 @@ export function motoAt({ way, at }: Trip, seconds: number): MotoPose {
   };
 }
 
-/** The magpie on her way to him: up from the path, over the bay, and down among the trees. */
+/** The magpie on her way to him: up from her stone, over the bay, and down among the trees. */
 const flight = softRoute(
   smoothRoute(
     [

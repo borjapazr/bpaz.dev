@@ -4,6 +4,13 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { array, number, object } from 'zod';
 
+import { borjaPlace } from '../../../apps/web/src/world/domain/life/brothers.ts';
+import { gathering } from '../../../apps/web/src/world/domain/life/gathering.ts';
+import { herd } from '../../../apps/web/src/world/domain/life/herd.ts';
+import { milkerPlace } from '../../../apps/web/src/world/domain/life/milker.ts';
+import { marsPlace } from '../../../apps/web/src/world/domain/life/neighbours.ts';
+import { weldsFrom } from '../../../apps/web/src/world/domain/life/shed.ts';
+import { perch } from '../../../apps/web/src/world/domain/life/two-magpies.ts';
 import { root } from './plan/lens.ts';
 import { readMap } from './plan/read-map.ts';
 import type { Vector } from './plan/vector.ts';
@@ -42,13 +49,30 @@ const stepsOf = (points: readonly number[]): Vector[] => {
 
 const squareOf = (x: number, z: number) => `${Math.floor(x)} ${Math.floor(z)}`;
 
-describe('who walks about the map', () => {
-  /** The faces over each square metre. Only of where somebody walks: the map has a million and a half. */
+/** Who does not walk, and where their feet are. */
+const still: readonly (readonly [who: string, place: Vector])[] = [
+  ['the magpie of the lighthouse', [perch.x, perch.y, perch.z]],
+  ['Borja', [borjaPlace.x, borjaPlace.y, borjaPlace.z]],
+  ['who milks', [milkerPlace.x, milkerPlace.y, milkerPlace.z]],
+  ['who welds', [weldsFrom.x, weldsFrom.y, weldsFrom.z]],
+  ['Mr. Mars', [marsPlace.x, marsPlace.y, marsPlace.z]],
+  ...herd.map(({ x, y, z }, index): [string, Vector] => [`the cow ${index}`, [x, y, z]]),
+  ...gathering.map(([company, kind, doing, x, y, z]): [string, Vector] => [
+    `who ${doing}, ${kind}, of the ${company}`,
+    [x, y, z],
+  ]),
+];
+
+describe('who is on the map', () => {
+  /** The faces over each square metre. Only of where somebody is: the map has a million and a half. */
   const over = new Map<string, Face[]>();
 
   beforeAll(async () => {
-    for (const [x, , z] of people.flatMap(({ points }) => stepsOf(points)))
-      over.set(squareOf(x, z), []);
+    const everywhere = [
+      ...people.flatMap(({ points }) => stepsOf(points)),
+      ...still.map(([, place]) => place),
+    ];
+    for (const [x, , z] of everywhere) over.set(squareOf(x, z), []);
     for (const { points, triangles } of await readMap())
       for (const [one, two, three] of triangles) {
         const [a, b, c] = [points[one], points[two], points[three]];
@@ -73,4 +97,16 @@ describe('who walks about the map', () => {
       expect(wrong).toEqual([]);
     },
   );
+
+  // The magpie waited seventy centimetres over the grass, next to a milestone that was made for her
+  it('stands on something, and not on the air', () => {
+    const floating = still.filter(([, [x, y, z]]) => {
+      const under = (over.get(squareOf(x, z)) ?? [])
+        .map((face) => heightOf(face, x, z) ?? -Infinity)
+        // A knee is over a chair, and a hand over a table
+        .filter((height) => height < y + 0.35);
+      return y - Math.max(...under) > 0.12;
+    });
+    expect(floating).toEqual([]);
+  });
 });

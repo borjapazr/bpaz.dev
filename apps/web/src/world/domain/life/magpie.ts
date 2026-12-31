@@ -1,11 +1,8 @@
 import { smoothstep } from '../entrance/timeline.ts';
 
-/** What a magpie does when she has nothing to do, from the place where she is. */
+/** What a magpie does when she has nothing to do, from the top of what she stands on. */
 export interface IdlePose {
-  /** Metres ahead, and up from the ground. */
-  readonly ahead: number;
-  readonly up: number;
-  /** How much the whole of her turns, and how much she bends to the ground. */
+  /** How much the whole of her turns, and how much she bends to what is under her. */
   readonly turn: number;
   readonly bows: number;
   /** Where she looks, from where her body does: to the side, up, and with her head to a side. */
@@ -29,17 +26,12 @@ const glances = [
 ] as const;
 const glance = 0.11;
 
-/** Two pecks at what she has seen on the ground, and a hop there and back. */
-const pecks = [7.5, 8.15] as const;
-const hops = [
-  { at: 9.1, from: 0, to: 0.17 },
-  { at: 12.9, from: 0.17, to: 0 },
-] as const;
-const hop = { lasts: 0.26, high: 0.085 } as const;
+/** Somebody goes by under her, and she bends to see who it is. A hop would be a fall. */
+const looksDown = { at: 7.5, for: 1.1, much: 0.42 } as const;
+/** Her tail goes up and down, as theirs does each time that they change their mind. */
+const flicks = [2.3, 9.1, 12.9] as const;
 /** And then the same again: nobody stays long enough to notice. */
 export const idleTakes = 14;
-
-const between = (value: number) => Math.min(1, Math.max(0, value));
 
 export function idleAt(seconds: number): IdlePose {
   const now = ((seconds % idleTakes) + idleTakes) % idleTakes;
@@ -50,29 +42,19 @@ export function idleAt(seconds: number): IdlePose {
   const turned = smoothstep(0, glance, now - at);
   const mix = (from: number, to: number) => from + (to - from) * turned;
 
-  const bows = pecks.reduce((most, peck) => {
-    const since = now - peck;
-    return Math.max(most, smoothstep(0, 0.12, since) * (1 - smoothstep(0.2, 0.42, since)));
+  const since = now - looksDown.at;
+  const down =
+    smoothstep(0, 0.14, since) * (1 - smoothstep(looksDown.for, looksDown.for + 0.24, since));
+  const wags = flicks.reduce((sum, flick) => {
+    const later = now - flick;
+    return later > 0 ? sum + Math.sin(later * 21) * Math.exp(-later * 5) * 0.16 : sum;
   }, 0);
-  let [ahead, up, wags] = [0, 0, 0];
-  for (const { at: leaves, from, to } of hops) {
-    const since = now - leaves;
-    if (since < 0) continue;
-    const part = between(since / hop.lasts);
-    ahead = from + (to - from) * part;
-    up = Math.sin(part * Math.PI) * hop.high;
-    // Her tail takes a moment to stop
-    const later = since - hop.lasts;
-    wags = later > 0 ? Math.sin(later * 21) * Math.exp(-later * 5) * 0.16 : -0.1 * part;
-  }
   return {
-    ahead,
-    up,
     turn: Math.sin(seconds * 0.23) * 0.2,
-    bows: bows * 0.95 + wags,
-    yaw: mix(yawBefore, yaw) * (1 - bows),
-    pitch: mix(pitchBefore, pitch) - bows * 0.2,
-    roll: mix(rollBefore, roll) * (1 - bows),
+    bows: down * looksDown.much + wags,
+    yaw: mix(yawBefore, yaw) * (1 - down * 0.6),
+    pitch: mix(pitchBefore, pitch) - down * 0.3,
+    roll: mix(rollBefore, roll),
   };
 }
 
@@ -83,9 +65,6 @@ export function idleAt(seconds: number): IdlePose {
 export function readyFrom(own: IdlePose, ready: number, crouch: number): IdlePose {
   const left = 1 - ready;
   return {
-    ahead: own.ahead * left,
-    // Back to her place with a hop, and not sliding
-    up: own.up * left + (own.ahead > 0.01 ? Math.sin(ready * Math.PI) * hop.high : 0),
     turn: own.turn * left,
     bows: own.bows * left + crouch * 0.34,
     yaw: own.yaw * left + 0.5 * ready * (1 - crouch),

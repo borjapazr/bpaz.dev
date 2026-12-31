@@ -349,7 +349,6 @@ export function createTwoMagpies(
     },
     move(elapsed, seconds) {
       if (since === Infinity || !company) {
-        // She looks round, and takes something from the ground
         one.idle(waits, isStill ? 0 : seconds);
         return;
       }
