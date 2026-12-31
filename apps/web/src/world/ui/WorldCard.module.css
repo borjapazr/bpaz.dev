@@ -30,9 +30,11 @@
   transform: translate(24px, 0);
 }
 
-/* Folded it is a tag with its name, like the menu of the other side. With a visit under it, it stays */
+/* Folded it is a tag with its name, like the menu of the other side, and it never gets to it: a long title is cut. With a
+   visit under it, it stays */
 .card[data-folded='true']:not([data-footer='true']) {
   width: fit-content;
+  max-width: calc(100vw - 440px);
 }
 
 .card header {
@@ -184,6 +186,10 @@
     border-radius: 14px;
   }
 
+  .card[data-folded='true']:not([data-footer='true']) {
+    max-width: calc(100% - 20px);
+  }
+
   :global(html[data-entrance='playing']) .card {
     transform: translate(0, 24px);
   }
@@ -224,6 +230,10 @@
     max-height: calc(100svh - var(--bar-room) - 14px);
     font-size: var(--t3);
     line-height: 1.45;
+  }
+
+  .card[data-folded='true']:not([data-footer='true']) {
+    max-width: min(340px, 42vw);
   }
 
   .card header {

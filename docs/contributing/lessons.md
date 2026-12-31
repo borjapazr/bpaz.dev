@@ -248,6 +248,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What is level on a slope hangs from one side, and nobody looks from there.** The Tower of Hercules, the dish, a fountain, a school and a stair of the campus had a side in the air. From the view of each place they were perfect. Every place was looked at from four sides, and the pieces were asked, corner by corner, how far they are from the ground.
 - **An arch that is drawn may be a wall.** The river went against the bridge of Ponte Carreira: a rectangle closed its arch up to the half, in the colour of the shadow that one expects there.
 - **Glass is what is behind it.** A stain on the window of the house was the wall, that came out two centimetres more than the glass in one of each ten stones.
+- **The middle of the screen is what somebody has just pressed.** What Jen says when a secret is found was there on a phone lying down, over the secret. It goes right over her, as when the phone stands up, between the compass and the card.
 
 ## Movement
 

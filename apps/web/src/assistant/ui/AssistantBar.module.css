@@ -308,6 +308,33 @@
     width: 60px;
     height: 46px;
   }
+
+  /* The card is beside the map, and not under it: what she says goes right over her, between the compass and the card. In
+     the middle of the screen it covered what had just been pressed */
+  .bar[data-jen='start'] .aside:not([hidden]) {
+    --compass: calc(150px + var(--notch-start));
+
+    inset: auto calc(min(340px, 44vw) + 22px + var(--notch-end))
+      calc(var(--bar-room) + var(--over-jen) - 6px) var(--compass);
+    font-size: var(--t3);
+    line-height: 1.4;
+  }
+
+  :global(html:has([data-folded='true'][data-footer='false']))
+    .bar[data-jen='start']
+    .aside:not([hidden]) {
+    inset-block-end: calc(var(--bar-room) + var(--over-jen) - 6px);
+    inset-inline: var(--compass);
+  }
+}
+
+/* On the smallest ones, between the compass and the card there is room for two words */
+@media (width <= 760px) and (height <= 520px) and (orientation: landscape) {
+  .bar[data-jen='start'] .aside:not([hidden]) {
+    padding: 6px 11px 7px;
+    font-size: var(--t2);
+    line-height: 1.32;
+  }
 }
 
 @media print {
