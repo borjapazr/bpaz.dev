@@ -17,6 +17,12 @@ export const ear = {
   forget(): void {
     context = null;
   },
+  /** They have left before the map had anything to say. Nobody else is going to close it. */
+  close(): void {
+    const unused = context;
+    context = null;
+    if (unused && unused.state !== 'closed') void unused.close();
+  },
 };
 
 /** The map opens from many places: its button, a card, a word of an article. All of them are links to it. */
