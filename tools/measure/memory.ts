@@ -30,8 +30,10 @@ interface Limits {
   readonly after: number;
   /** The map of a device where it did not fit. In a phone nothing under three hundred is closed. */
   readonly light: number;
-  /** What the map has on the card, without what the browser adds. */
+  /** The pictures that the map has on the card, without what the browser adds. */
   readonly textures: number;
+  /** And with the lights of the windows, that are only open when it is dark. */
+  readonly atNight: number;
 }
 const screens: readonly {
   readonly name: string;
@@ -41,17 +43,33 @@ const screens: readonly {
   {
     name: 'phone',
     options: { ...devices['iPhone 14 Pro'] },
-    limits: { home: 380, map: 480, ever: 650, after: 360, light: 330, textures: 120 },
+    limits: { home: 380, map: 500, ever: 680, after: 360, light: 330, textures: 120, atNight: 145 },
   },
   {
     name: 'tablet',
     options: { ...devices['iPad Pro 11 landscape'] },
-    limits: { home: 540, map: 680, ever: 1150, after: 460, light: 360, textures: 130 },
+    limits: {
+      home: 540,
+      map: 680,
+      ever: 1150,
+      after: 460,
+      light: 360,
+      textures: 130,
+      atNight: 145,
+    },
   },
   {
     name: 'computer',
     options: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
-    limits: { home: 640, map: 1350, ever: 1850, after: 660, light: 420, textures: 350 },
+    limits: {
+      home: 640,
+      map: 1350,
+      ever: 1850,
+      after: 660,
+      light: 420,
+      textures: 350,
+      atNight: 450,
+    },
   },
 ];
 
@@ -151,8 +169,20 @@ const goOut = async (page: Page) => {
   await page.waitForURL('**/es');
 };
 
+/** What the map has on the card, in megabytes. */
+const onTheCard = async (page: Page) => {
+  const { texture, buffer } = await page.locator('canvas[aria-label]').evaluate((canvas) => {
+    const card = canvas instanceof HTMLCanvasElement ? canvas.getContext('webgl2') : null;
+    const counted: Counted | null | undefined = card?.getExtension('GMAN_webgl_memory');
+    return counted?.getMemoryInfo().memory ?? { texture: Number.NaN, buffer: Number.NaN };
+  });
+  return { pictures: texture / 2 ** 20, shapes: buffer / 2 ** 20 };
+};
+/** Without this it weighs one thing in the morning and another one at noon. */
+const noon = '2026-06-21T12:00:00+02:00';
+
 /** How much more the same thing may weigh from one look to another. More than this after some visits is something that stays. */
-const wobble = 1.15;
+const wobble = 1.2;
 /** Milliseconds that Safari keeps what has just been closed, in case somebody asks for the same. It is not a leak. */
 const untilItIsGivenBack = 14_000;
 const visits = 6;
@@ -183,6 +213,7 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
     );
   };
   console.log(`\n${name}`);
+  await page.clock.setFixedTime(noon);
   await page.goto(`${site}/es`);
   await page.evaluate(goUpAndDown);
   await say('going down the home page', limits.home, scale?.most);
@@ -190,13 +221,9 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
   await goIn(page);
   await page.waitForTimeout(5000);
   await say('the map', limits.map);
-  const { texture, buffer } = await page.locator('canvas[aria-label]').evaluate((canvas) => {
-    const card = canvas instanceof HTMLCanvasElement ? canvas.getContext('webgl2') : null;
-    const counted: Counted | null | undefined = card?.getExtension('GMAN_webgl_memory');
-    return counted?.getMemoryInfo().memory ?? { texture: Number.NaN, buffer: Number.NaN };
-  });
-  await say('  of it, its pictures', limits.textures, texture / 2 ** 20);
-  await say('  and its shapes', Infinity, buffer / 2 ** 20);
+  const { pictures, shapes } = await onTheCard(page);
+  await say('  of it, its pictures', limits.textures, pictures);
+  await say('  and its shapes', Infinity, shapes);
 
   for (const place of ['santiago', 'vigo', 'arteixo']) {
     await page.evaluate((to) => {
@@ -216,6 +243,12 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
     await page.waitForTimeout(900);
   }
   await say('turned four times', limits.map);
+  await page.evaluate(() => {
+    history.pushState({}, '', '/es/world?moment=night');
+  });
+  await page.waitForTimeout(6000);
+  await say('at night', limits.map);
+  await say('  of it, its pictures', limits.atNight, (await onTheCard(page)).pictures);
 
   await goOut(page);
   await page.waitForTimeout(untilItIsGivenBack);

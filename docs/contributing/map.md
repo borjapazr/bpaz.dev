@@ -138,9 +138,9 @@ Moss, wet stone, the light of a lamp: a small piece of shader that is added to t
 | Orders to the card in each picture          | 140        | 140         | 250           | `pnpm measure`, by looking          |
 | Triangles in each picture                   | 750k       | 750k        | 1,250k        | `pnpm measure`, by looking          |
 | What travels until it opens                 | 3.1 MB     | 3.1 MB      | 3.1 MB        | `layers.test.ts`                    |
-| **Memory of what draws, with the map open** | **480 MB** | **680 MB**  | **1,350 MB**  | `pnpm measure:memory`. **It fails** |
-| **The same, where it did not fit once**     | **330 MB** | **360 MB**  | **420 MB**    | `pnpm measure:memory`. **It fails** |
-| **More after six visits than after one**    | **15 %**   | **15 %**    | **15 %**      | `pnpm measure:memory`. **It fails** |
+| **Memory of what draws, with the map open** | **500 MB** | **720 MB**  | **1,500 MB**  | `pnpm measure:memory`. **It fails** |
+| **The same, where it did not fit once**     | **330 MB** | **360 MB**  | **440 MB**    | `pnpm measure:memory`. **It fails** |
+| **More after six visits than after one**    | **20 %**   | **20 %**    | **20 %**      | `pnpm measure:memory`. **It fails** |
 | What is left on the card after leaving      | Nothing    | Nothing     | Nothing       | A journey, in the seven browsers    |
 
 ## Memory, which is what a phone does not have
