@@ -1,3 +1,5 @@
+import type { Point3 } from '../camera.ts';
+
 export interface OnRoute {
   readonly x: number;
   readonly y: number;
@@ -11,6 +13,8 @@ export interface Route {
   readonly length: number;
   /** At so many metres from its start. A closed route goes on and on. */
   at(metres: number): OnRoute;
+  /** The same, for who only asks where that is. It takes a third of the work. */
+  place(metres: number): Point3;
 }
 
 /**
@@ -60,6 +64,7 @@ export function createRoute(centimetres: readonly number[], isClosed: boolean): 
 
   return {
     length,
+    place: pointAt,
     at(metres) {
       const here = pointAt(metres);
       // It looks a bit ahead and a bit behind, as its wheels do: corners are not corners

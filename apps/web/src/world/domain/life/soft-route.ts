@@ -59,14 +59,19 @@ export function softRoute(way: Route, reach: number): Route {
       reach,
     );
   const [x, y, z, turns, climbs] = [soft('x'), soft('y'), soft('z'), soft('turn'), soft('climb')];
+  const alongAt = (metres: number) => Math.min(way.length, Math.max(0, metres)) / step;
+  const placeAt = (along: number) => ({
+    x: between(x, along),
+    y: between(y, along),
+    z: between(z, along),
+  });
   return {
     length: way.length,
+    place: (metres) => placeAt(alongAt(metres)),
     at(metres) {
-      const along = Math.min(way.length, Math.max(0, metres)) / step;
+      const along = alongAt(metres);
       return {
-        x: between(x, along),
-        y: between(y, along),
-        z: between(z, along),
+        ...placeAt(along),
         turn: between(turns, along),
         climb: between(climbs, along),
       };

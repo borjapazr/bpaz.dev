@@ -95,7 +95,7 @@ const pointsOf = (way: Route): Float32Array => {
   const count = Math.max(1, Math.round(way.length / step));
   const points = new Float32Array(count * 2);
   for (let index = 0; index < count; index++) {
-    const { x, z } = way.at((index / count) * way.length);
+    const { x, z } = way.place((index / count) * way.length);
     points[index * 2] = x;
     points[index * 2 + 1] = z;
   }
@@ -109,7 +109,7 @@ export function pointAt({ points, way }: Way, metres: number): number {
   return index < 0 ? index + count : index;
 }
 
-/** How far to a side of a way something is, and whether it goes against it. */
+/** How far to a side of a way another one is, and whether it goes against it. */
 export function facingOf(one: Way, metres: number, other: Way, there: number) {
   const [here, next] = [pointAt(one, metres) * 2, pointAt(one, metres + step * 2) * 2];
   const [at, then] = [pointAt(other, there) * 2, pointAt(other, there + step * 2) * 2];
@@ -121,7 +121,6 @@ export function facingOf(one: Way, metres: number, other: Way, there: number) {
   const along = goesX * comesX + goesZ * comesZ;
   const lengths = Math.hypot(goesX, goesZ) * Math.hypot(comesX, comesZ) || 1;
   return {
-    away: Math.hypot(dx, dz),
     side: Math.abs(dx * goesZ - dz * goesX) / (Math.hypot(goesX, goesZ) || 1),
     comes: along < -0.5 * lengths,
   };
@@ -139,46 +138,79 @@ export const forward = ({ way }: Way, from: number, to: number) =>
 export const isOn = (way: Way, metres: number, { from, to }: Stretch) =>
   forward(way, from, metres) <= forward(way, from, to);
 
+/** A point of one of the ways: whose it is, and which one of its points. */
+interface Spot {
+  readonly whose: number;
+  readonly index: number;
+}
+/** All the points, by the square metre where they are: to know who goes by a place without asking everybody. */
+type Ground = ReadonlyMap<number, readonly Spot[]>;
+/** More metres than the map has from side to side. */
+const wide = 1024;
+/** The number of a square metre. The ones round it are one more and one less, and a whole row more and less. */
+const squareOf = (x: number, z: number) =>
+  (Math.floor(x) + wide / 2) * wide + Math.floor(z) + wide / 2;
+/** The square of a point and the ones round it, from the west to the east. */
+const aroundIt = [-1, 0, 1].flatMap((east) => [-1, 0, 1].map((south) => east * wide + south));
+
+function groundOf(ways: readonly Way[]): Ground {
+  const ground = new Map<number, Spot[]>();
+  for (const [whose, { points }] of ways.entries()) {
+    for (let index = 0; index * 2 < points.length; index++) {
+      const square = squareOf(points[index * 2] ?? 0, points[index * 2 + 1] ?? 0);
+      const spots = ground.get(square);
+      if (spots) spots.push({ whose, index });
+      else ground.set(square, [{ whose, index }]);
+    }
+  }
+  return ground;
+}
+/** In metres from the beginning of its way. */
+const metresOf = ({ points, way }: Way, index: number) =>
+  (index / (points.length / 2)) * way.length;
+
 /** Two that wait at two doors, or one that waits and one that goes by, have so much between them. In metres. */
 const apart = 0.62;
 /** Nobody waits farther than this from a roundabout. */
 const farthestDoor = 4.5;
+/** Whether somebody else goes by where a way would wait. */
+function isOnTheWay(ways: readonly Way[], ground: Ground, whose: number, door: number): boolean {
+  const one = ways[whose];
+  if (!one) return false;
+  const here = pointAt(one, door) * 2;
+  const [x, z] = [one.points[here] ?? 0, one.points[here + 1] ?? 0];
+  const square = squareOf(x, z);
+  return aroundIt.some((next) =>
+    ground.get(square + next)?.some((spot) => {
+      const other = ways[spot.whose];
+      if (!other || spot.whose === whose) return false;
+      const [atX, atZ] = [other.points[spot.index * 2] ?? 0, other.points[spot.index * 2 + 1] ?? 0];
+      if ((atX - x) ** 2 + (atZ - z) ** 2 > apart * apart) return false;
+      const { side, comes } = facingOf(one, door, other, metresOf(other, spot.index));
+      // Along the same lane they come one after the other
+      return comes || side > 0.2;
+    }),
+  );
+}
 /** Where a way waits to go into a roundabout: near it, and not on the lane of anybody else. */
-function doorOf(one: Way, others: readonly Way[], goesIn: number): number {
-  for (let back = 0.5; back < farthestDoor; back += step) {
-    const door = goesIn - back;
-    const here = pointAt(one, door) * 2;
-    const [x, z] = [one.points[here] ?? 0, one.points[here + 1] ?? 0];
-    const isOnTheWay = others.some((other) => {
-      for (let index = 0; index < other.points.length; index += 2) {
-        const [dx, dz] = [(other.points[index] ?? 0) - x, (other.points[index + 1] ?? 0) - z];
-        if (dx * dx + dz * dz > apart * apart) continue;
-        const { side, comes } = facingOf(
-          one,
-          door,
-          other,
-          (index / other.points.length) * other.way.length,
-        );
-        // Along the same lane they come one after the other
-        if (comes || side > 0.2) return true;
-      }
-      return false;
-    });
-    if (!isOnTheWay) return door;
-  }
+function doorOf(isTaken: (door: number) => boolean, goesIn: number): number {
+  for (let back = 0.5; back < farthestDoor; back += step)
+    if (!isTaken(goesIn - back)) return goesIn - back;
   return goesIn - 0.95;
 }
-function visitsOf(one: Way, others: readonly Way[]): Visit[] {
+/** Each time that a way goes through one of the roundabouts. */
+function visitsOf(one: Way, isTaken: (door: number) => boolean): Visit[] {
   const visits: Visit[] = [];
   for (const round of roundabouts) {
     let from: number | null = null;
+    let wasInside = false;
     // One turn, and a bit more: it may begin inside of one
     for (let metres = 0; metres < one.way.length * 1.5; metres += step) {
       const isInside = isIn(one, metres, round, edge);
-      if (isInside && metres > 0 && !isIn(one, metres - step, round, edge)) from = metres;
+      if (isInside && metres > 0 && !wasInside) from = metres;
+      wasInside = isInside;
       if (isInside || from === null) continue;
-      if (from < one.way.length)
-        visits.push({ from: doorOf(one, others, from), to: metres, round });
+      if (from < one.way.length) visits.push({ from: doorOf(isTaken, from), to: metres, round });
       from = null;
     }
   }
@@ -189,32 +221,51 @@ function visitsOf(one: Way, others: readonly Way[]): Visit[] {
 const waitsBefore = 2;
 /** Shorter than this it is a crossing, and whoever comes first goes first. In metres. */
 const crossing = 1.6;
-/** The square metre where a point is, by its name. */
-const nameOf = (x: number, z: number) => `${Math.floor(x)} ${Math.floor(z)}`;
-/** Pieces of a way where another one comes against it in the same lane. */
-function narrowsOf(one: Way, first: Way): Narrow[] {
-  const cells = new Map<string, number[]>();
-  const count = first.points.length / 2;
-  for (let index = 0; index < count; index += 2) {
-    const name = nameOf(first.points[index * 2] ?? 0, first.points[index * 2 + 1] ?? 0);
-    const cell = cells.get(name) ?? [];
-    cell.push((index / count) * first.way.length);
-    cells.set(name, cell);
-  }
-  const found: { here: number; there: number }[] = [];
+/** How far a point of a way may be from another one to be on the same piece of road, in metres. */
+const together = 0.6;
+/** One point of a way where another one comes against it in the same lane: the metres of each one. */
+interface Meeting {
+  readonly here: number;
+  readonly there: number;
+}
+/** Where a way meets, in the same lane, each one of the ones that go before it. */
+function meetingsOf(
+  ways: readonly Way[],
+  ground: Ground,
+  whose: number,
+): ReadonlyMap<number, Meeting[]> {
+  const meetings = new Map<number, Meeting[]>();
+  const one = ways[whose];
+  if (!one) return meetings;
+  const known = new Set<number>();
   for (let here = 0; here < one.way.length; here += step * 2) {
     const at = pointAt(one, here) * 2;
     const [x, z] = [one.points[at] ?? 0, one.points[at + 1] ?? 0];
-    const near = [-1, 0, 1].flatMap((east) =>
-      [-1, 0, 1].flatMap((south) => cells.get(nameOf(x + east, z + south)) ?? []),
-    );
-    const there = near.find((metres) => {
-      const { away, side, comes } = facingOf(one, here, first, metres);
-      return comes && away < 0.6 && side < ownLane;
-    });
-    if (there !== undefined) found.push({ here, there });
+    const square = squareOf(x, z);
+    known.clear();
+    for (const next of aroundIt)
+      for (const spot of ground.get(square + next) ?? []) {
+        // Every other point is enough
+        if (spot.whose >= whose || spot.index % 2 > 0 || known.has(spot.whose)) continue;
+        const first = ways[spot.whose];
+        if (!first) continue;
+        const dx = (first.points[spot.index * 2] ?? 0) - x;
+        const dz = (first.points[spot.index * 2 + 1] ?? 0) - z;
+        if (dx * dx + dz * dz >= together * together) continue;
+        const there = metresOf(first, spot.index);
+        const { side, comes } = facingOf(one, here, first, there);
+        if (!comes || side >= ownLane) continue;
+        known.add(spot.whose);
+        const own = meetings.get(spot.whose);
+        if (own) own.push({ here, there });
+        else meetings.set(spot.whose, [{ here, there }]);
+      }
   }
-  const runs: { here: number; there: number }[][] = [];
+  return meetings;
+}
+/** Pieces of a way where another one comes against it in the same lane. */
+function narrowsOf(found: readonly Meeting[], first: Way): Narrow[] {
+  const runs: Meeting[][] = [];
   for (const spot of found) {
     const run = runs.at(-1);
     if (run && spot.here - (run.at(-1)?.here ?? 0) < 1.5) run.push(spot);
@@ -243,9 +294,11 @@ export function layStreets({ cars, bus, trucks, van }: Roads) {
   const cargo = wayOf(trucks.points, 'truck');
   // The smallest streets wait for the big ones, and every car for what is bigger than it
   const all = [cargo, delivery, line, ...streets];
+  const ground = groundOf(all);
   for (const [index, one] of all.entries()) {
-    for (const first of all.slice(0, index)) {
-      for (const narrow of narrowsOf(one, first)) {
+    const meetings = meetingsOf(all, ground, index);
+    for (const [whose, first] of all.slice(0, index).entries()) {
+      for (const narrow of narrowsOf(meetings.get(whose) ?? [], first)) {
         one.narrows.push(narrow);
         const { from, to, there } = narrow;
         // Who waits is not in it yet
@@ -256,8 +309,7 @@ export function layStreets({ cars, bus, trucks, van }: Roads) {
         });
       }
     }
-    const others = all.filter((other) => other !== one);
-    one.rounds.push(...visitsOf(one, others));
+    one.rounds.push(...visitsOf(one, (door) => isOnTheWay(all, ground, index, door)));
   }
   return { streets, line, delivery, cargo };
 }
