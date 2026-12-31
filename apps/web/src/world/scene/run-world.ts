@@ -682,6 +682,7 @@ export function runWorld({
   const here = createListener({
     camera,
     view: () => helm.view,
+    goal: () => helm.goal,
     isTall,
     calm,
     hours,

@@ -14,6 +14,7 @@ import {
   TorusGeometry,
 } from 'three';
 
+import type { Point3 } from '../../domain/camera.ts';
 import {
   type Appearance,
   appearances,
@@ -110,12 +111,12 @@ interface Options {
   readonly isSeen: (water: OnTheWater) => boolean;
   /** Only what does not move by itself. */
   readonly calm: boolean;
-  readonly onTouch: (who: SecretId, saying: number) => void;
+  readonly onTouch: (who: SecretId, saying: number, at?: Point3) => void;
   /** A ship is on its way out, with the camera on it: the sea is all for it. */
   readonly isTaken: () => boolean;
   /** It is on its way up. */
   readonly onRise: (who: CreatureId) => void;
-  readonly onSound: (sound: 'breath' | 'splash', at: OnTheWater) => void;
+  readonly onSound: (who: CreatureId, sound: 'breath' | 'splash', at: OnTheWater) => void;
 }
 
 export interface SeaCreatures extends Moving {
@@ -258,14 +259,15 @@ export function createSeaCreatures(
     strength.value = pose.foam;
     boil.whale.visible = true;
     boil.whale.position.set(at.x, 0.12, at.z);
-    if (pose.blow > 0.1 && !hasBreathed) onSound('breath', at);
+    if (pose.blow > 0.1 && !hasBreathed) onSound('whale', 'breath', at);
     hasBreathed = pose.blow > 0.1;
   }
 
   function showDolphins({ x, z, heading }: Appearance): void {
     const poses = dolphinsAt(since);
     const jumping = poses.filter(({ isOut }) => isOut).length;
-    if (jumping < inTheAir) onSound('splash', waterOf({ who: 'dolphins', x, z, heading }, since));
+    if (jumping < inTheAir)
+      onSound('dolphins', 'splash', waterOf({ who: 'dolphins', x, z, heading }, since));
     inTheAir = jumping;
     const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
     for (const [index, { splash, froth, place }] of pod.entries()) {
@@ -324,7 +326,8 @@ export function createSeaCreatures(
     toyWhile(
       () => up?.who === who,
       roundToy(middleOf[who], size[who], () => {
-        onTouch(who, 0);
+        const { x, y, z } = middleOf[who]();
+        onTouch(who, 0, { x, y, z });
       }),
     );
 

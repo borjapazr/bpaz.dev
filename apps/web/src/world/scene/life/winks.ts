@@ -73,16 +73,24 @@ const plans: Readonly<Record<WinkId, Plan>> = {
   },
 };
 
-interface Options extends Omit<WinkOptions, 'onTouch' | 'onScene'> {
+interface Options extends Omit<WinkOptions, 'onTouch' | 'onScene' | 'onSound'> {
   readonly toys: Toys;
   readonly onTouch: (wink: WinkId, saying: number) => void;
   readonly onScene: (wink: WinkId) => void;
+  readonly onSound: (wink: WinkId, ...what: Parameters<WinkOptions['onSound']>) => void;
   /** Something has come: the shadows and the picture are old. */
   readonly onArrival: (wink: WinkId) => void;
 }
 
 /** What the films left on the map. Each one comes when somebody is near enough to see it. */
-export function createWinks({ toys, onTouch, onScene, onArrival, ...options }: Options): Moving & {
+export function createWinks({
+  toys,
+  onTouch,
+  onScene,
+  onSound,
+  onArrival,
+  ...options
+}: Options): Moving & {
   summon(wink: WinkId | null): void;
   onFoot(): readonly Point3[];
 } {
@@ -101,6 +109,9 @@ export function createWinks({ toys, onTouch, onScene, onArrival, ...options }: O
         },
         onScene() {
           onScene(id);
+        },
+        onSound(...what) {
+          onSound(id, ...what);
         },
       });
       all.add(...wink.objects);

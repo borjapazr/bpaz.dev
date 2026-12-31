@@ -10,6 +10,7 @@ import {
 
 import { onPhone } from '../../../shared/ui/on-phone.ts';
 import type { Point3 } from '../../domain/camera.ts';
+import { foghornPlace, speaksBetween } from '../../domain/foghorn.ts';
 import type { MomentId } from '../../domain/soundscape.ts';
 import type { Due } from '../due.ts';
 import { lightLetters } from '../materials/letters.ts';
@@ -128,6 +129,8 @@ export function createElements({
     isNight: () => hours.mood.night > 0.5,
     goOn(now, passed, elapsed) {
       const { changed, shadows } = hours.update(elapsed);
+      if (speaksBetween(passed - elapsed, passed, hours.mood.mist))
+        onSound('foghorn', foghornPlace, 1);
       if (changed) due.picture = true;
       if (shadows) due.shadows = true;
       if (lightning.move(passed, camera)) {

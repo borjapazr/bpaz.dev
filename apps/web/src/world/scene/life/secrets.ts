@@ -8,7 +8,7 @@ import type { Plan } from '../../domain/life/brothers.ts';
 import type { NightGuestId } from '../../domain/life/night.ts';
 import type { CreatureId } from '../../domain/life/sea-creatures.ts';
 import type { Score, ScoreId } from '../../domain/soundscape.ts';
-import { createStage, scoreOf } from '../../domain/stage.ts';
+import { createStage, sceneOf, scoreOf } from '../../domain/stage.ts';
 import type { Hearing } from '../../sound/hearing.ts';
 import type { Film } from '../camera/film.ts';
 import { loadModel } from '../land/load-layer.ts';
@@ -65,7 +65,7 @@ export interface Secrets extends Pick<Toys, 'find'> {
   /** Mauro, who is not always there. */
   bringBrothers(isStill: boolean): Promise<Moving>;
   /** The music of what is happening, for what the camera does not follow. */
-  readonly score: Score | null;
+  readonly scores: readonly Score[];
   /** The swords are out: there is something else to hear. */
   readonly areFencing: boolean;
   /** What they do from now on, for whoever makes a film. */
@@ -129,9 +129,9 @@ export function createSecrets({
     if (score && !inHand()) void hearing()?.prepare(score);
   };
   /** What they say of these ones is also the beginning of their scene. */
-  const tellAndPlay = (secret: SecretId, saying: number) => {
+  const tellAndPlay = (secret: SecretId, saying: number, where?: Point3) => {
     onSecret(secret, saying);
-    stage.begin(secret);
+    stage.begin(secret, where);
   };
   /** The ones that are still on their way will know when they arrive. */
   function tellThem(): void {
@@ -142,9 +142,11 @@ export function createSecrets({
   }
   return {
     find: (from, way) => toys.find(from, way),
-    get score(): Score | null {
+    get scores() {
       const since = tractor?.since ?? null;
-      return since === null ? stage.score : { id: 'eightyeight', since };
+      const ofTheTractor: Score[] =
+        since === null ? [] : [{ id: 'eightyeight', since, from: [sceneOf('tractor')] }];
+      return stage.score ? [stage.score, ...ofTheTractor] : ofTheTractor;
     },
     addToys(more) {
       toys.add(...more);
@@ -179,7 +181,8 @@ export function createSecrets({
         onTouch: tellAndPlay,
         isTaken: () => filming() === 'galleon',
         onRise: getReady,
-        onSound(sound, { x, z }) {
+        onSound(who, sound, { x, z }) {
+          stage.goOn(who, { x, y: 0, z });
           hearing()?.once(sound, { x, y: 0, z }, sound === 'breath' ? 1 : 0.6);
         },
       });
@@ -281,7 +284,10 @@ export function createSecrets({
           getReady(wink);
           onArrival();
         },
-        onSound: (what, at, strength) => hearing()?.once(what, at, strength),
+        onSound(wink, what, at, strength) {
+          stage.goOn(wink, at);
+          hearing()?.once(what, at, strength);
+        },
         onBegin: (...sounds) => void hearing()?.prepare(...sounds),
         onDust(at, strength) {
           dust.raise(at, strength);
@@ -295,6 +301,7 @@ export function createSecrets({
       ...(winks?.onFoot() ?? []),
       ...(bikes?.onTheRoad() ?? []),
       ...(magpies?.onTheRoad() ?? []),
+      ...(tractor?.onTheRoad() ?? []),
     ],
     cowsCross: () => bikes?.cowsCross() ?? 0,
     async bringNight() {
@@ -309,7 +316,8 @@ export function createSecrets({
           if (who !== 'moon') stage.begin(who);
         },
         onCome(who, isNow) {
-          if (isNow) stage.begin(who);
+          // Only the moon comes and is heard at once, and she is in the sky: it is of whoever looks up
+          if (isNow) stage.begin(who, null);
           else getReady(who);
         },
         onSound: (what, at) => hearing()?.once(what, at, 0.9),

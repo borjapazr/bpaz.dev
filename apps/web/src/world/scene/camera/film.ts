@@ -63,7 +63,7 @@ export function createCinema({ helm, hours, isTall }: Options): Cinema {
       return zoom;
     },
     get score() {
-      return film?.score ? { id: film.score, since } : null;
+      return film?.score ? { id: film.score, since, from: null } : null;
     },
     begin(next) {
       if (!film) {

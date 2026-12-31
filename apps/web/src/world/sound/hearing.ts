@@ -2,14 +2,8 @@ import { ear } from '../../shared/stage/ear.ts';
 import { inHand } from '../../shared/ui/on-phone.ts';
 import { asAFavour } from '../ahead/as-a-favour.ts';
 import type { Point3 } from '../domain/camera.ts';
-import {
-  hearOnce,
-  type Listener,
-  type MomentId,
-  type Score,
-  type ScoreId,
-  type SoundOfNow,
-} from '../domain/soundscape.ts';
+import { hearMusic, hearOnce, type Listener, type SoundOfNow } from '../domain/listening.ts';
+import type { MomentId, Score, ScoreId } from '../domain/soundscape.ts';
 import type { Sound } from './create-sound.ts';
 import { createKeeper, type Keeper } from './keep-sounding.ts';
 
@@ -44,8 +38,10 @@ const isAwake = () => 'userActivation' in navigator && navigator.userActivation.
 export function startHearing(
   where: () => {
     readonly listener: Listener;
+    /** Where they are going, if they are on their way. */
+    readonly next: Listener | null;
     readonly now: SoundOfNow;
-    readonly score: Score | null;
+    readonly scores: readonly Score[];
   },
   isMapHere: () => boolean,
 ): Hearing {
@@ -95,9 +91,9 @@ export function startHearing(
   const timer = setInterval(() => {
     turns += 1;
     if (turns % looksEvery === 0 && !document.hidden) look();
-    const { listener, now, score } = where();
-    sound?.listen(listener, now);
-    sound?.accompany(score);
+    const { listener, next, now, scores } = where();
+    sound?.listen(listener, now, next);
+    sound?.accompany(hearMusic(listener, now, scores));
     if (!sound || isRestComing || !isMapHere()) return;
     isRestComing = true;
     void bringTheRest(sound);
@@ -131,7 +127,8 @@ export function startHearing(
   window.addEventListener('pageshow', rest);
   return {
     once(moment, at, strength) {
-      sound?.once(moment, hearOnce(where().listener, moment, at), strength);
+      const { listener, now } = where();
+      sound?.once(moment, hearOnce(listener, now, moment, at), strength);
     },
     async prepare(...what) {
       await Promise.all(what.map(async (one) => sound?.prepare(one)));

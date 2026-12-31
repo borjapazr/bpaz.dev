@@ -46,22 +46,27 @@ function dropStone(studio: Studio, loud: number): void {
 }
 
 /** The notes that go well with any other one, in semitones over the lowest. */
-const notes = [0, 3, 5, 7, 10, 12, 15];
+const notes = [0, 2, 4, 7, 9, 12, 14, 16];
+let lastNote = -1;
 
-/** A packet that has arrived: a note as short as it can be, high and with no edges. */
-function bip(studio: Studio, loud: number): void {
+/** A light that comes on behind its glass: a note of a music box, so soft that one is not sure of having heard it. */
+function glass(studio: Studio, loud: number): void {
   const at = studio.context.currentTime + 0.01;
-  const note = notes[Math.floor(Math.random() * notes.length)] ?? 0;
-  const frequency = 1046.5 * 2 ** (note / 12);
+  // Never the same one twice: it is a tune that nobody wrote
+  let next = Math.floor(Math.random() * (notes.length - 1));
+  if (next >= lastNote) next += 1;
+  lastNote = next;
+  const frequency = 523.25 * 2 ** ((notes[next] ?? 0) / 12);
   for (const [times, share, lasts] of [
-    [1, 1, 0.085],
-    [2.005, 0.22, 0.05],
+    [1, 1, 1.5],
+    [2.76, 0.16, 0.5],
+    [5.4, 0.05, 0.16],
   ] as const) {
     const tone = new OscillatorNode(studio.context, { frequency: frequency * times });
     const volume = gainOf(studio, 0);
     shape(volume.gain, at, [
-      [0.004, loud * 0.42 * share],
-      [0.028, loud * 0.3 * share],
+      [0.012, loud * 0.34 * share],
+      [lasts * 0.3, loud * 0.12 * share],
       [lasts, 0.0001],
     ]);
     tone.start(at);
@@ -493,6 +498,40 @@ function whistle(studio: Studio, loud: number): void {
   }
 }
 
+/** A horn over the sea, as deep as it is said, and the same coming back from the hills. */
+function blowHorn(
+  studio: Studio,
+  loud: number,
+  { pitch, lasts }: { readonly pitch: number; readonly lasts: number },
+): void {
+  const { context } = studio;
+  const at = context.currentTime + 0.01;
+  const horn = gainOf(studio, 0);
+  shape(horn.gain, at, [
+    [0.5, loud * 0.5],
+    [lasts * 0.72, loud * 0.55],
+    [lasts, 0.0001],
+  ]);
+  const mouth = filterOf(studio, 'lowpass', 620, 1.2);
+  chain(mouth, horn, studio.out);
+  const back = new DelayNode(context, { delayTime: 0.72 });
+  chain(horn, back, gainOf(studio, 0.28), studio.out);
+  for (const [times, share] of [
+    [1, 0.5],
+    [1.007, 0.45],
+    [2, 0.3],
+    [3, 0.12],
+  ] as const) {
+    const reed = new OscillatorNode(context, { type: 'sawtooth', frequency: pitch * times });
+    reed.frequency.setValueAtTime(pitch * times * 0.94, at);
+    reed.frequency.linearRampToValueAtTime(pitch * times, at + 0.4);
+    reed.frequency.linearRampToValueAtTime(pitch * times * 0.95, at + lasts);
+    reed.start(at);
+    reed.stop(at + lasts);
+    chain(reed, gainOf(studio, share), mouth);
+  }
+}
+
 /** Hundreds of people at once: with a goal they go up and stay up, and with a miss they fall. */
 function crowdSays(
   studio: Studio,
@@ -546,7 +585,13 @@ export const moments: Readonly<Record<MomentId, (studio: Studio, loud: number) =
     whirr(studio, loud, { from: 300, to: 1100, lasts: 4.6, trembles: 5.5 });
   },
   rumble,
-  bip,
+  foghorn: (studio, loud) => {
+    blowHorn(studio, loud, { pitch: 98, lasts: 3.6 });
+  },
+  horn: (studio, loud) => {
+    blowHorn(studio, loud, { pitch: 73.4, lasts: 4.4 });
+  },
+  glass,
   sails: openSails,
   thunder: roll,
   found: flourish,

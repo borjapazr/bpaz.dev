@@ -171,7 +171,7 @@ const music = (id: ScoreId): Take => ({
   play: (page) =>
     hearAlone(page, id, seconds.music, () =>
       page.evaluate((what) => {
-        globalThis.mixer.accompany({ id: what, since: 0 });
+        globalThis.mixer.accompany({ score: { id: what, since: 0, from: null }, volume: 1 });
       }, id),
     ),
 });
