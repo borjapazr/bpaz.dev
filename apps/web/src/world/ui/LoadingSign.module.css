@@ -46,40 +46,130 @@
   }
 }
 
-.track {
+.bar {
   position: relative;
   height: 6px;
+}
+
+.track,
+.glow,
+.here,
+.here::before,
+.here::after {
+  position: absolute;
+  inset: 0;
+}
+
+.track {
   overflow: clip;
   background: var(--line);
   border-radius: 3px;
 }
 
-.track i {
-  position: absolute;
-  inset: 0;
-  background: var(--sun);
-  border-radius: 3px;
-  transform-origin: 0 0;
-  transition: scale 0.4s;
+/* The light goes out of the bar, and fades before the edges of the sign */
+.glow {
+  inset: -14px -16px;
+  mask-image: linear-gradient(90deg, transparent, #000 16px calc(100% - 16px), transparent);
 }
 
-/* The light of the lighthouse goes by. On a slow network it is what says that this is not stuck */
-.track::after {
-  position: absolute;
-  inset: 0 60% 0 0;
-  background: linear-gradient(90deg, transparent, var(--paper-raised), transparent);
-  opacity: 0.8;
-  animation: sweep 1.7s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+/* What is here slides in: its end is always round, and always the right side of this piece. Nothing in this sign asks the
+   page to paint, because while the map arrives it has other things to do */
+.here {
+  border-radius: 3px;
+  translate: calc(-1 * var(--left));
+  transition: translate 0.4s;
+}
+
+.track .here {
+  background: var(--sun);
+}
+
+.glow .here {
+  inset: 14px 16px;
+}
+
+/* The lamp of the lighthouse runs along what is here, and lights its end up. Then there is a moment of calm. On a slow
+   network it is what says that this is not stuck */
+.here::before {
+  right: auto;
+  width: 44%;
+  opacity: 0;
+  animation: run 2.2s infinite;
   content: '';
 }
 
-@keyframes sweep {
+.track .here::before {
+  background: linear-gradient(90deg, transparent, #fff5 28%, #fffd 46% 54%, #fff5 72%, transparent);
+}
+
+.glow .here::before {
+  inset-block: -8px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--sun) 50%, transparent),
+    color-mix(in srgb, var(--sun) 16%, transparent) 52%,
+    transparent
+  );
+}
+
+.glow .here::after {
+  /* In the middle of its round end */
+  inset: -11px -11px -11px auto;
+  width: 28px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--sun) 20%, #fff),
+    color-mix(in srgb, var(--sun) 80%, transparent) 26%,
+    color-mix(in srgb, var(--sun) 26%, transparent) 58%,
+    transparent
+  );
+  opacity: 0.3;
+  scale: 0.7;
+  animation: light-up 2.2s infinite;
+  content: '';
+}
+
+/* From the middle of the light on one end to the middle of it on the other: half of its width before, and 100 / 44 later */
+@keyframes run {
   from {
-    translate: -100%;
+    opacity: 0;
+    translate: -50%;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  52% {
+    opacity: 1;
+    translate: 177%;
+  }
+
+  74%,
+  to {
+    opacity: 0;
+    translate: 177%;
+  }
+}
+
+@keyframes light-up {
+  from,
+  36% {
+    opacity: 0.3;
+    scale: 0.7;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  52% {
+    opacity: 1;
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
   }
 
   to {
-    translate: 260%;
+    opacity: 0.3;
+    scale: 0.7;
   }
 }
 
@@ -91,8 +181,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track::after {
+  .here::before,
+  .glow .here::after {
     animation: none;
-    opacity: 0;
   }
 }

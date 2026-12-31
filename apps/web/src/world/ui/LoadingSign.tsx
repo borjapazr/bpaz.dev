@@ -6,6 +6,13 @@ import { useProgress } from './progress.ts';
 
 import styles from './LoadingSign.module.css';
 
+declare module 'react' {
+  interface CSSProperties {
+    /** What is still to come, in hundredths of the bar. */
+    '--left'?: string;
+  }
+}
+
 /** The only thing that says that the map is on its way. Everything else keeps quiet until it is here. */
 export function LoadingSign() {
   const { percent, words } = useProgress();
@@ -27,8 +34,13 @@ export function LoadingSign() {
         aria-valuetext={words}
       />
       <span aria-hidden="true">{words}</span>
-      <span className={styles['track']} aria-hidden="true">
-        <i style={{ scale: `${percent / 100} 1` }} />
+      <span className={styles['bar']} style={{ '--left': `${100 - percent}%` }} aria-hidden="true">
+        <span className={styles['track']}>
+          <i className={styles['here']} />
+        </span>
+        <span className={styles['glow']}>
+          <i className={styles['here']} />
+        </span>
       </span>
     </div>
   );

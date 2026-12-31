@@ -261,6 +261,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **The middle of the screen is what somebody has just pressed.** What Jen says when a secret is found was there on a phone lying down, over the secret. It goes right over her, as when the phone stands up, between the compass and the card.
 - **Earth is heaped, and not made flat.** To put ground under some steps the slope was made level up to them: what was left was a step as steep as a cliff, with its rock and all, in the middle of a meadow. A bit of earth that goes away in five metres leaves a meadow.
 - **As high as it can be is not as high as it is.** What Jen says was put over the highest card of all, so over a short one it floated two hundred dots away. A thing that goes next to another one is anchored to it, and not to a number. And `anchor()` takes a sum in its second place only inside of a `calc()`: without it the whole line is thrown away, with no warning.
+- **A light painted with the colour of the paper is a shadow at night.** What ran along the bar while the map loads was white by day because the paper is, and dark blue on yellow by night. It also crossed what had not arrived as if it had. Now it is light in both, it only runs along what is here, and it lights its end up. _What shines does not take its colour from what is under it._
 
 ## Movement
 
