@@ -11,6 +11,7 @@ import { Builders } from './Builders.tsx';
 import { CardText } from './CardText.tsx';
 import { Instruments } from './Instruments.tsx';
 import { LoadingSign } from './LoadingSign.tsx';
+import { LostSign } from './LostSign.tsx';
 import { NamePlate } from './NamePlate.tsx';
 import { Parchment } from './Parchment.tsx';
 import type { Sight } from './sight.ts';
@@ -102,7 +103,7 @@ export function WorldPage({
   const hasSomethingToRead = sight !== null || visit !== null || isVisitOver;
   /** Who has begun with the card of a place finds the next one open too. */
   const [comesForTheMap] = useState(!hasSomethingToRead);
-  const map = useMap(sight, articles, {
+  const map = useMap(sight, articles, text.hint, {
     onPlace: open,
     onArticle: (slug) => {
       void navigate({ to: '/$locale/writing/$slug', params: { locale, slug } });
@@ -113,7 +114,7 @@ export function WorldPage({
       if (onPhone()) setIsFolded(true);
     },
   });
-  const { refs, world, state, isHere, sky, isAway, isBuilding, wasBuilt, builds, skip } = map;
+  const { refs, world, state, isHere, sky, isAway, isBuilding, wasBuilt, skip } = map;
   // On a phone it takes half of the screen. Who has already been here comes to see the map, and it is one touch away.
   // Without a map, it is all there is
   const isJustTheMap = comesForTheMap && !hasSomethingToRead && !isInvited && state !== 'failed';
@@ -158,13 +159,8 @@ export function WorldPage({
       data-live={isHydrated}
       data-view="stage"
     >
-      <canvas
-        key={builds}
-        ref={refs.canvas}
-        className={styles['canvas']}
-        tabIndex={0}
-        aria-label={text.hint}
-      />
+      {/* The canvas is not of this page: it is the same one in every visit */}
+      <div ref={refs.frame} className={styles['frame']} />
       <NamePlate ref={refs.plate} articles={articles} />
       {isBuilding ? (
         <Builders ref={refs.builders} onSkip={state === 'loading' ? null : skip} />
@@ -181,6 +177,7 @@ export function WorldPage({
         onSky={chooseSky}
       />
       {state === 'loading' ? <LoadingSign /> : null}
+      {state === 'lost' ? <LostSign onOpen={map.openAgain} /> : null}
       <WorldCard
         ref={refs.card}
         title={isVisitOver ? visitTexts[locale].end.title : titleOf(sight, locale)}

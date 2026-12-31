@@ -39,27 +39,77 @@ const withoutCard = `
   HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
     return kind.startsWith('webgl') ? null : getContext.call(this, kind, ...rest);
   };`;
-const keepCard = `
+/** Counts what is drawn on the map, and what of all that is asked of its card is still there. */
+const watchCard = `
+  window.drawn = 0;
+  window.cards = new Set();
+  const alive = new Map();
+  window.onTheCard = () => Object.fromEntries([...alive].map(([kind, all]) => [kind, all.size]));
+  const card = WebGL2RenderingContext.prototype;
+  // The drawing of the pages has a card too. The one of the map has a name
+  const isOfTheMap = (gl) => gl.canvas.hasAttribute('aria-label');
+  for (const name of ['drawElements', 'drawElementsInstanced', 'drawArrays', 'drawArraysInstanced']) {
+    const draw = card[name];
+    card[name] = function (...order) {
+      if (isOfTheMap(this)) window.drawn += 1;
+      return draw.apply(this, order);
+    };
+  }
+  for (const kind of ['Texture', 'Buffer', 'Renderbuffer', 'Framebuffer', 'VertexArray', 'Program', 'Shader']) {
+    const all = new Set();
+    alive.set(kind, all);
+    const [make, forget] = [card['create' + kind], card['delete' + kind]];
+    card['create' + kind] = function (...asked) {
+      const one = make.apply(this, asked);
+      if (one && isOfTheMap(this)) all.add(one);
+      return one;
+    };
+    card['delete' + kind] = function (one) {
+      all.delete(one);
+      return forget.call(this, one);
+    };
+  }
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (...asked) {
     const context = getContext.apply(this, asked);
-    if (context instanceof WebGL2RenderingContext) window.card = context;
+    if (context instanceof WebGL2RenderingContext && isOfTheMap(context)) {
+      window.card = context;
+      window.cards.add(context);
+    }
     return context;
   };`;
-/** The system takes the card, and a moment later gives it back. Null if this browser cannot pretend it. */
-const takeAndGiveBack = `(async () => {
-  const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+/** A phone with no room left: now and then it cannot cut a picture in strips, nor make it smaller. */
+const withoutRoom = `
+  const make = window.createImageBitmap.bind(window);
+  let asked = 0;
+  window.refused = 0;
+  window.createImageBitmap = (...order) => {
+    const isCutOrMadeSmaller = typeof order[1] === 'number' || order[1]?.resizeWidth;
+    if (isCutOrMadeSmaller) asked += 1;
+    if (!isCutOrMadeSmaller || asked % 3 !== 2) return make(...order);
+    window.refused += 1;
+    return Promise.reject(new DOMException('There is no room', 'InvalidStateError'));
+  };`;
+/** The system takes the card away, as a phone does when it needs the room. False if this browser cannot pretend it. */
+const takeTheCard = `(() => {
   const switches = window.card.getExtension('WEBGL_lose_context');
-  if (!switches) return null;
-  const back = new Promise((resolve) =>
-    window.card.canvas.addEventListener('webglcontextrestored', resolve, { once: true }));
-  switches.loseContext();
-  await wait(600);
-  switches.restoreContext();
-  await back;
-  await wait(1500);
-  return !window.card.isContextLost();
+  switches?.loseContext();
+  return Boolean(switches);
 })()`;
+/** Where the camera looks, as the compass says it. */
+const heading = async (page: Page) =>
+  page.locator('fieldset text').first().getAttribute('transform');
+/** It is not a photograph: it goes where somebody says, and it is drawn there. */
+async function expectToMove(page: Page): Promise<void> {
+  const [before, drawn] = [await heading(page), await page.evaluate<number>('window.drawn')];
+  await page.locator('canvas[aria-label]').focus();
+  await page.keyboard.press('Shift+ArrowLeft', { delay: 600 });
+  await expect.poll(() => heading(page)).not.toBe(before);
+  // Where there is no graphics card each drawing takes seconds
+  await expect
+    .poll(() => page.evaluate<number>('window.drawn'), { timeout: 20_000 })
+    .toBeGreaterThan(drawn);
+}
 
 test.describe('the map', () => {
   test.beforeEach(async ({ page }) => {
@@ -86,17 +136,80 @@ test.describe('the map', () => {
     await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
   });
 
-  test('a phone that takes its card back gets the map again (DEV-03)', async ({ page }) => {
-    await page.addInitScript(keepCard);
+  test('a phone that takes the card away gets the map again, where they were (DEV-08)', async ({
+    page,
+  }) => {
+    await page.addInitScript(watchCard);
     const thrown: string[] = [];
     page.on('pageerror', ({ message }) => thrown.push(message));
     await page.goto('/es/world/horreo');
     await isComplete(page);
-    const isBack = await page.evaluate<boolean | null>(takeAndGiveBack);
-    test.skip(isBack === null, 'This browser has no way of taking it back');
-    expect(isBack).toBe(true);
-    expect(thrown).toEqual([]);
+    test.skip(!(await page.evaluate<boolean>(takeTheCard)), 'This browser cannot pretend it');
+    // The one that has lost it is of no use any more
+    await expect(map(page)).not.toHaveAttribute('data-state', 'complete');
+    await isComplete(page);
     await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
+    await expectToMove(page);
+    expect(thrown).toEqual([]);
+  });
+
+  test('if it goes twice nobody insists, and it comes back when it is asked for (DEV-08)', async ({
+    page,
+  }) => {
+    await page.addInitScript(watchCard);
+    await page.goto('/es/world');
+    await isComplete(page);
+    test.skip(!(await page.evaluate<boolean>(takeTheCard)), 'This browser cannot pretend it');
+    await expect(map(page)).not.toHaveAttribute('data-state', 'complete');
+    await isComplete(page);
+    await page.evaluate(takeTheCard);
+    const open = page.getByRole('button', { name: 'Volver a abrirlo' });
+    await expect(open).toBeVisible();
+    await expect(map(page)).toHaveAttribute('data-state', 'lost');
+    await open.click();
+    await isComplete(page);
+    await expect(open).toBeHidden();
+    await expectToMove(page);
+  });
+
+  test('going out of the map leaves nothing on the card, and the next one is on the same (PRF-06)', async ({
+    page,
+  }) => {
+    await page.addInitScript(watchCard);
+    await page.goto('/es/world');
+    await isComplete(page);
+    const asked = await page.evaluate<Record<string, number>>('window.onTheCard()');
+    expect(asked['Texture']).toBeGreaterThan(20);
+    await page
+      .locator('nav a[href="/es"]:visible, [data-jen] a[href="/es"]:visible')
+      .last()
+      .click();
+    await expect(page).toHaveURL(/\/es$/);
+    // Safari keeps what nobody deletes, also when the card is given back: three visits were a gigabyte
+    await expect
+      .poll(() => page.evaluate<Record<string, number>>('window.onTheCard()'))
+      .toEqual(Object.fromEntries(Object.keys(asked).map((kind) => [kind, 0])));
+    // And a new card each time stays with its canvas until it tidies up: fifty megabytes for each visit
+    await page.locator('a[href="/es/world"]:visible').first().click();
+    await isComplete(page);
+    await expectToMove(page);
+    expect(await page.evaluate<number>('window.cards.size')).toBe(1);
+  });
+
+  test('a phone with no room to open a picture as it should sees the map all the same (DEV-08)', async ({
+    page,
+  }) => {
+    await page.addInitScript(withoutRoom);
+    const said: string[] = [];
+    page.on('pageerror', ({ message }) => said.push(message));
+    page.on('console', (message) => {
+      // A town that is missing, or a wall that stays black
+      if (/goes on without|is missing/.test(message.text())) said.push(message.text());
+    });
+    await page.goto('/es/world/santiago');
+    await isComplete(page);
+    expect(await page.evaluate<number>('window.refused')).toBeGreaterThan(0);
+    expect(said).toEqual([]);
   });
 
   test('a town that never arrives is a gap, and not a broken map', async ({ page }) => {
@@ -187,7 +300,10 @@ test.describe('on a slow network and a weak computer', () => {
     });
     await page.goto('/es/world/horreo', { waitUntil: 'commit' });
     await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible({ timeout: 15_000 });
-    await expect(map(page)).toHaveAttribute('data-state', 'ready', { timeout: 100_000 });
+    // There is something to look at, whole or not: since it weighs less, some days it is all here at once
+    await expect(map(page)).toHaveAttribute('data-state', /^(?:ready|complete)$/, {
+      timeout: 100_000,
+    });
   });
 
   test('a computer six times slower answers all the same (PRF-01)', async ({ page }) => {

@@ -27,9 +27,9 @@ import {
   stadiums,
   waveAt,
 } from '../../domain/life/stadiums.ts';
-import { type Extension, extendMaterial } from '../extend-material.ts';
-import { type Lookout, staysWithin } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
+import { type Lookout, staysWithin } from '../camera/lookout.ts';
+import { type Extension, extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import type { Moving } from './moving.ts';
 import { createShade } from './shade.ts';
 

@@ -1,4 +1,4 @@
-import { pageData } from '@bpaz/content';
+import { pageData, siteTexts } from '@bpaz/content';
 import { createFileRoute } from '@tanstack/react-router';
 
 import { PrivacyPage } from '../privacy/ui/PrivacyPage.tsx';
@@ -9,16 +9,14 @@ export const Route = createFileRoute('/$locale/privacy')({
     const { knownPrivacy } = await import('../privacy/known-privacy.ts');
     return knownPrivacy(params.locale);
   },
-  head: ({ params, loaderData }) => {
-    if (!loaderData) return {};
-    const { title, lead } = loaderData;
-    return pageHead({
-      locale: params.locale,
-      path: '/privacy',
-      title,
-      description: lead,
-      data: pageData(params.locale, '/privacy', title),
-    });
-  },
+  head: ({ params: { locale }, loaderData }) =>
+    loaderData
+      ? pageHead({
+          locale,
+          path: '/privacy',
+          ...siteTexts[locale].meta.pages.privacy,
+          data: pageData(locale, '/privacy', loaderData.title),
+        })
+      : {},
   component: PrivacyPage,
 });

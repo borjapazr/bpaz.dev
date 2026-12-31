@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { useLocale } from '../shared/i18n/use-locale.ts';
 import { wholeScreen } from '../shared/stage/beside-the-notch.ts';
+import { keepEarlyPresses } from '../shared/stage/early-press.ts';
 import { papers, themeScript } from '../shared/theme/theme.ts';
 
 import globalStyles from '../shared/styles/global.css?url';
@@ -49,7 +50,7 @@ function Document({ children }: Readonly<{ children: ReactNode }>) {
         <HeadContent />
       </head>
       <body>
-        <ScriptOnce>{themeScript}</ScriptOnce>
+        <ScriptOnce>{`${themeScript};${keepEarlyPresses}`}</ScriptOnce>
         {children}
         <Scripts />
       </body>

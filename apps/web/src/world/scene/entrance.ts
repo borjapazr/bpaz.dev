@@ -32,9 +32,9 @@ import { drawTimeMap } from '../domain/entrance/time-map.ts';
 import { createClock, lightReach, moments, smoothstep } from '../domain/entrance/timeline.ts';
 import type { LayerFile } from '../layers.ts';
 import type { Over } from '../over-the-screen.ts';
-import { forgetTimes, timeLayer } from './land-pieces.ts';
-import { lightOverPage } from './light-over-page.ts';
-import { finished, reveal } from './reveal.ts';
+import { forgetTimes, timeLayer } from './land/land-pieces.ts';
+import { finished, reveal } from './materials/reveal.ts';
+import { lightOverPage } from './sky/light-over-page.ts';
 import { createTurns } from './turns.ts';
 
 /** The lamp of the lighthouse. */

@@ -1,4 +1,3 @@
-import { boatKinds } from '@bpaz/map-data';
 import { z } from 'zod';
 
 import { readWorldList } from '../../world-file.ts';
@@ -11,7 +10,6 @@ const routesSchema = z.object({
   bus: z.object({ stops: z.array(z.number()), points }),
   trucks: z.object({ points }),
   van: z.object({ points }),
-  boats: z.array(z.object({ kind: z.enum(boatKinds), speed: z.number(), points })),
   /** Each one goes round and round, in the order of the models of `people.glb`. */
   people: z.array(z.object({ speed: z.number(), points })),
 });

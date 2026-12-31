@@ -21,7 +21,7 @@ export const privacy: PrivacyText = {
     device: {
       title: 'What stays on your device',
       text: [
-        'Five notes, so that I do not ask you the same thing twice: whether you prefer the site light or dark, whether the map has its sound on or off, whether you have already seen the map being built, whether I have already offered you the guided tour, and what you discover on it.',
+        'Six notes, so that I do not ask you the same thing twice: whether you prefer the site light or dark, whether the map has its sound on or off, whether you have already seen it being built, whether I have already offered you the guided tour, what you discover on it, and whether the map has been too much for your device, to open a lighter one. And two more that last as long as the tab: where you were on each page, and whether the map was open.',
         'Your browser keeps them and they never reach me. They go away when you clear the data of the site, and if it does not let you keep them, nothing happens: the site forgets you, and that is all.',
       ],
     },

@@ -17,11 +17,11 @@ import {
   roarsAt,
   thumps,
 } from '../../domain/life/dinoseto.ts';
-import { type Extension, extendMaterial } from '../extend-material.ts';
-import { roams, staysWithin } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy } from '../toys.ts';
+import { roams, staysWithin } from '../camera/lookout.ts';
+import { type Extension, extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { shapeOf } from './moving.ts';
+import { roundToy } from './toys.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 
 const leaves = 60;

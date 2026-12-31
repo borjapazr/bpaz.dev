@@ -23,13 +23,13 @@ import {
   plinth,
   sinkAt,
 } from '../../domain/life/chase.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { createFigure } from '../figure.ts';
-import { stonePiece } from '../granite.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy } from '../toys.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { stonePiece } from '../materials/granite.ts';
+import { streetLight } from '../materials/street-light.ts';
+import { createFigure } from './figure.ts';
 import { shapeOf } from './moving.ts';
 import { createShade } from './shade.ts';
+import { roundToy } from './toys.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 
 /** Seconds until everything is in its place again, if somebody is still looking. */

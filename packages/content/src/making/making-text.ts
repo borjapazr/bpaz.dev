@@ -10,6 +10,7 @@ export const makingIds = [
   'drawing',
   'world',
   'models',
+  'fits',
   'jen',
   'agents',
   'sketches',

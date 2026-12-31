@@ -1,6 +1,6 @@
 import type { Primitive } from '@gltf-transform/core';
 
-import { levelled, trenches } from './amendments.ts';
+import { heaped, levelled, trenches } from './amendments.ts';
 import { distanceTo } from './shapes.ts';
 
 const smooth = (value: number) => {
@@ -15,19 +15,29 @@ export function worked(x: number, y: number, z: number): number {
     const away = distanceTo(where, x, z);
     if (away < bank) height = flat + (height - flat) * smooth(away / bank);
   }
-  for (const { from, to, width } of trenches) {
+  for (const { where, up, top, bank } of heaped) {
+    const away = distanceTo(where, x, z);
+    if (away < bank)
+      height = Math.max(height, Math.min(top, height + up * (1 - smooth(away / bank))));
+  }
+  for (const { from, to, width, fills } of trenches) {
     const [east, south] = [to[0] - from[0], to[2] - from[2]];
     const length = Math.hypot(east, south);
     const along = ((x - from[0]) * east + (z - from[2]) * south) / length;
     const aside = Math.abs((x - from[0]) * south - (z - from[2]) * east) / length - width / 2;
     if (along < -0.4 || along > length + 0.4 || aside > 1) continue;
     const low = from[1] + (to[1] - from[1]) * Math.min(1, Math.max(0, along / length));
-    height = Math.min(height, low + Math.max(0, height - low) * smooth(aside));
+    if (height > low || fills) height = low + (height - low) * smooth(aside);
   }
   return height;
 }
 
 const cell = 1;
+
+interface Face {
+  readonly height: number;
+  readonly index: number;
+}
 
 /** The ground as a surface that can be asked for its height. */
 export class Ground {
@@ -58,23 +68,48 @@ export class Ground {
 
   /** The highest there, or null outside the map. */
   at(x: number, z: number): number | null {
-    let highest: number | null = null;
-    for (const index of this.#cells.get(`${Math.floor(x)},${Math.floor(z)}`) ?? []) {
+    return this.#highest(x, z)?.height ?? null;
+  }
+
+  /** Where the corners of that face are. */
+  cornersAt(x: number, z: number): readonly (readonly [x: number, z: number])[] {
+    const [ax = 0, , az = 0, bx = 0, , bz = 0, cx = 0, , cz = 0] =
+      this.#triangles[this.#highest(x, z)?.index ?? -1] ?? [];
+    return [
+      [ax, az],
+      [bx, bz],
+      [cx, cz],
+    ];
+  }
+
+  /** Whether some of it is there at that height, whatever there is over it: a yard has roofs next to it. */
+  has(x: number, y: number, z: number, near: number): boolean {
+    return this.#facesAt(x, z).some(({ height }) => Math.abs(height - y) < near);
+  }
+
+  #highest(x: number, z: number): Face | undefined {
+    return this.#facesAt(x, z).reduce<Face | undefined>(
+      (highest, face) => (highest && highest.height >= face.height ? highest : face),
+      undefined,
+    );
+  }
+
+  #facesAt(x: number, z: number): readonly Face[] {
+    return (this.#cells.get(`${Math.floor(x)},${Math.floor(z)}`) ?? []).flatMap((index) => {
       const [ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0, cx = 0, cy = 0, cz = 0] =
         this.#triangles[index] ?? [];
       const area = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
-      if (Math.abs(area) < 1e-9) continue;
+      if (Math.abs(area) < 1e-9) return [];
       const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / area;
       const v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / area;
-      if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue;
-      highest = Math.max(highest ?? -Infinity, u * ay + v * by + (1 - u - v) * cy);
-    }
-    return highest;
+      if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) return [];
+      return [{ height: u * ay + v * by + (1 - u - v) * cy, index }];
+    });
   }
 }
 
 /** The same point in every triangle that touches it. */
-const keyOf = (x: number, z: number) => `${Math.round(x * 1000)},${Math.round(z * 1000)}`;
+export const keyOf = (x: number, z: number) => `${Math.round(x * 1000)},${Math.round(z * 1000)}`;
 
 /** Moves the points of the ground to their new height, and turns their normals to match. */
 export function digGround(
@@ -134,7 +169,8 @@ export function digGround(
 
 /**
  * What lies on the ground, as a track, goes up and down with it where a digger has been. Not where
- * a river has: that is what bridges are for.
+ * a river has: that is what bridges are for. And where the ground has gone up a lot there is a cliff now, and the edge
+ * of the road stays at its foot.
  */
 export function layOnGround(primitive: Primitive, before: Ground): number {
   const position = primitive.getAttribute('POSITION');
@@ -144,7 +180,7 @@ export function layOnGround(primitive: Primitive, before: Ground): number {
     const old = before.at(x, z);
     if (old === null || y - old > 0.3) continue;
     const now = worked(x, old, z);
-    if (Math.abs(now - old) < 0.02) continue;
+    if (Math.abs(now - old) < 0.02 || now - old > 0.6) continue;
     position?.setElement(index, [x, now + Math.max(0.02, y - old), z]);
     moved++;
   }

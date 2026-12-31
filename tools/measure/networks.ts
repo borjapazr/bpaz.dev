@@ -4,7 +4,9 @@
  *
  * Usage: `pnpm preview:phone` in another terminal, and `node tools/measure/networks.ts [http://localhost:3100]`
  */
-import { type CDPSession, chromium, devices, type Page } from '@playwright/test';
+import { type CDPSession, chromium, devices } from '@playwright/test';
+
+import { clock, noteWhen, whenItOpened } from './when.ts';
 
 const [site = 'http://localhost:3100'] = process.argv.slice(2);
 
@@ -39,9 +41,6 @@ async function beOn(door: CDPSession, { speed, late }: Network, offline = false)
   await door.send('Network.emulateNetworkConditions', { offline, ...rate });
 }
 
-const isThere = (page: Page, state: string, timeout: number) =>
-  page.locator(state).waitFor({ state: 'attached', timeout });
-
 const browser = await chromium.launch({
   channel: 'chrome',
   args: ['--ignore-gpu-blocklist', '--enable-gpu', '--mute-audio'],
@@ -54,20 +53,21 @@ async function travel(network: Network): Promise<Record<string, string | number>
     localStorage.setItem('entrance', 'seen');
     localStorage.setItem('visit', '["offered"]');
   });
+  await context.addInitScript(noteWhen);
   const page = await context.newPage();
   const door = await context.newCDPSession(page);
   const failures: string[] = [];
   page.on('pageerror', ({ message }) => {
     failures.push(message);
   });
-  const came = { all: 0, sounds: 0 };
+  const came: { readonly at: number; readonly bytes: number; readonly isSound: boolean }[] = [];
   const urls = new Map<string, string>();
   door.on('Network.responseReceived', ({ requestId, response }) => {
     urls.set(requestId, response.url);
   });
   door.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
-    came.all += encodedDataLength;
-    if (urls.get(requestId)?.includes('/sounds/')) came.sounds += encodedDataLength;
+    const isSound = urls.get(requestId)?.includes('/sounds/') ?? false;
+    came.push({ at: clock(), bytes: encodedDataLength, isSound });
   });
   await door.send('Network.enable');
   await door.send('Emulation.setCPUThrottlingRate', { rate: 2 });
@@ -84,7 +84,7 @@ async function travel(network: Network): Promise<Record<string, string | number>
   );
   // What it takes to read who he is
   await wait(4000);
-  const pressed = performance.now();
+  const pressed = clock();
   await page.locator('nav a[href^="/es/world"]').last().click({ timeout: 60_000 });
   if (network.goesFor) {
     await wait(700);
@@ -92,17 +92,19 @@ async function travel(network: Network): Promise<Record<string, string | number>
     await wait(network.goesFor);
     await beOn(door, network);
   }
-  let [seen, whole] = ['never', 'never'];
-  const since = () => ((performance.now() - pressed) / 1000).toFixed(1);
+  let [seen, whole, open] = ['never', 'never', Infinity];
   try {
-    await isThere(page, '[data-state="ready"], [data-state="complete"]', 90_000);
-    seen = since();
-    await isThere(page, '[data-state="complete"]', 120_000);
-    whole = since();
+    const { ready, complete } = await whenItOpened(page, 150_000);
+    [seen, whole] = [
+      ((ready - pressed) / 1000).toFixed(1),
+      ((complete - pressed) / 1000).toFixed(1),
+    ];
+    open = complete;
   } catch {
     failures.push('the map did not come');
   }
-  const [onArrival, soundsOnArrival] = [came.all, came.sounds];
+  const sizeOf = (all: typeof came) => all.reduce((sum, { bytes }) => sum + bytes, 0);
+  const onArrival = came.filter(({ at }) => at <= open);
   for (const place of walk) {
     /* oxlint-disable no-await-in-loop -- one walks from one to the next */
     await page.evaluate((to) => {
@@ -117,9 +119,9 @@ async function travel(network: Network): Promise<Record<string, string | number>
     'first page, s': (painted / 1000).toFixed(1),
     'the map is seen, s': seen,
     'it is whole, s': whole,
-    'came, MB': megas(onArrival),
-    'of it sounds, MB': megas(soundsOnArrival),
-    'sounds after 6 places, MB': megas(came.sounds),
+    'came, MB': megas(sizeOf(onArrival)),
+    'of it sounds, MB': megas(sizeOf(onArrival.filter(({ isSound }) => isSound))),
+    'sounds after 6 places, MB': megas(sizeOf(came.filter(({ isSound }) => isSound))),
     fails: failures.join(' · ') || '-',
   };
 }

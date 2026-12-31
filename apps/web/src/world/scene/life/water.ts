@@ -10,7 +10,7 @@ import {
 } from 'three';
 
 /** Soft noise, for foam and spray. */
-const spray = `float grain(vec2 at) { return fract(sin(dot(at, vec2(127.1, 311.7))) * 43758.5453); }
+export const spray = `float grain(vec2 at) { return fract(sin(dot(at, vec2(127.1, 311.7))) * 43758.5453); }
   float spray(vec2 at) {
     vec2 cell = floor(at);
     vec2 inside = fract(at);

@@ -381,10 +381,10 @@ const country: readonly Shot[] = [
     seconds: 1.5,
     path: world('moment=midday&weather=clear'),
     opening: day,
-    prepare: at(9.3, [-50, 2, 14]),
+    prepare: at(9.3, [-64, 2, 58]),
     async rig(film) {
-      const boats = ['trawler-0', 'seiner-2', 'mussel-3'];
-      const who = await until(film, boats, ([x]) => x > -84 && x < -40);
+      // Out at sea, on its way round the Cíes
+      const who = await until(film, ['trawler:0'], ([x, , z]) => x < -52 && z < 70, 0.5);
       return {
         on: { who, ahead: 'east', soft: 0.15 },
         shake: 0.9,

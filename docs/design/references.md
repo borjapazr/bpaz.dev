@@ -39,7 +39,7 @@ Where every real place comes from. **Photos are never stored in this repository*
 
 From that last one: a turntable view for Jen, Copita and Borja. [P]
 
-**Folio 2025 was read again for its speed**, on 30 December 2026. It puts in order what it draws, warms everything up behind the curtain, with what is hidden too, and gives phones less. So do we, with one difference: here the machine is measured, and there its name is read. What it has and we do not are [KTX2](https://www.khronos.org/ktx/) textures, that take from four to eight times less of the card. They weigh more on the way and need a program of their own to be opened, so they are for the day when the memory of the card is what is missing. Today it is not.
+**Folio 2025 was read again for its speed**, on 30 December 2026. It puts in order what it draws, warms everything up behind the curtain, with what is hidden too, and gives phones less. So do we, with one difference: here the machine is measured, and there its name is read. What it has and we do not are [KTX2](https://www.khronos.org/ktx/) textures, that take from four to eight times less of the card. They weigh more on the way and need a program of their own to be opened. That day the sums were done, because memory was what a phone was missing: [Performance](../architecture/performance.md#what-it-takes-of-a-phone).
 
 ## Brands
 

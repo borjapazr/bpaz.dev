@@ -84,7 +84,9 @@ export const Route = createFileRoute('/$locale/world/{-$place}')({
     };
   },
   head: ({ params, loaderData }) => {
-    const place = loaderData?.place;
+    // A place that is not on the map
+    if (!loaderData) return {};
+    const { place } = loaderData;
     const { onTheMap, pages } = siteTexts[params.locale].meta;
     const path = params.place ? `/world/${params.place}` : '/world';
     const title = place ? onTheMap(place.name) : pages.world.title;

@@ -5,7 +5,7 @@ import { MeshoptSimplifier } from 'meshoptimizer';
 /**
  * Of what repeats there are two shapes in the same mesh: the one with all its leaves, and the one that is seen
  * from afar. They go together so that both are packed in the same way and stand on the same places. The website
- * draws one or the other: `apps/web/src/world/scene/many.ts`.
+ * draws one or the other: `apps/web/src/world/scene/land/many.ts`.
  */
 export const isFar = (primitive: Primitive): boolean => primitive.getExtras()['far'] === true;
 

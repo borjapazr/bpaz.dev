@@ -62,7 +62,7 @@ describe('the layers of the world', () => {
       if (far === undefined) continue;
       expect(Math.abs(kilobytes(`far/${file}`) - far)).toBeLessThan(Math.max(4, far * 0.05));
       // Or it would not be worth the journey
-      expect(far).toBeLessThan(weight * 0.5);
+      expect(far).toBeLessThan(weight * 0.7);
     }
   });
 
@@ -90,7 +90,8 @@ describe('the layers of the world', () => {
 
   it('let the visitor start with a light download, and stay within budget', () => {
     expect(total(0, layersToStart)).toBeLessThan(800);
-    expect(total(0)).toBeLessThan(2500);
+    // From afar each town is known by its windows, its letters and its roofs: with half a megabyte less they were splinters
+    expect(total(0)).toBeLessThan(3100);
     // And everything, for who goes to see all of it from near
     expect(layers.reduce((sum, { weight }) => sum + weight, 0)).toBeLessThan(5750);
   });

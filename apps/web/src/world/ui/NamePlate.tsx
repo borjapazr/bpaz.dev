@@ -2,7 +2,7 @@ import { type ArticleSummary, placeTexts } from '@bpaz/content';
 import { type Ref, useImperativeHandle, useRef } from 'react';
 
 import { useLocale } from '../../shared/i18n/use-locale.ts';
-import type { PlateOnScreen, Target } from '../scene/pointing.ts';
+import type { PlateOnScreen, Target } from '../scene/camera/pointing.ts';
 
 import styles from './NamePlate.module.css';
 
@@ -37,7 +37,9 @@ export function NamePlate({ ref, articles }: NamePlateProps) {
       show(next) {
         const { current } = plate;
         if (!current) return;
-        current.dataset['shown'] = String(next !== null);
+        // It is told in each drawing, and writing the same thing makes the page look at its styles again
+        const isShown = String(next !== null);
+        if (current.dataset['shown'] !== isShown) current.dataset['shown'] = isShown;
         if (!next) return;
         const name = nameOf(next.target);
         if (current.textContent !== name) current.textContent = name;

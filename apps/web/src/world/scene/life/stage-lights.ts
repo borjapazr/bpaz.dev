@@ -11,7 +11,7 @@ import {
 
 import { smoothstep } from '../../domain/entrance/timeline.ts';
 import { onStage, spotlightAt, stage } from '../../domain/life/fiesta.ts';
-import { roams } from '../lookout.ts';
+import { roams } from '../camera/lookout.ts';
 import type { Moving } from './moving.ts';
 import { createSpot } from './swords.ts';
 

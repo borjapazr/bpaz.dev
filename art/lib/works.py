@@ -47,6 +47,10 @@ class Ground:
         return hit.z if hit else 0.0
 
 
+# How much the stone of a wall that sticks out the most does it. Glass goes in front of it
+STICKS_OUT = 0.022
+
+
 class Works:
     """Faces and their colours, until they are a mesh. Nothing has more of them than are seen."""
 
@@ -213,7 +217,7 @@ class Works:
                 far += wide
                 if right - left < 0.05:
                     continue
-                level, forward = low + row * tall, self.random.uniform(0, 0.022)
+                level, forward = low + row * tall, self.random.uniform(0, STICKS_OUT)
                 self.face(
                     [
                         spot(left, level + gap, forward),

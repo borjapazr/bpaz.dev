@@ -13,7 +13,7 @@ import {
 
 import type { Point3 } from '../../domain/camera.ts';
 import { hoseEnd, hosePlace } from '../../domain/life/brothers.ts';
-import { roams } from '../lookout.ts';
+import { roams } from '../camera/lookout.ts';
 
 const drops = 240;
 /** Metres per second of the water when it leaves the hose. */

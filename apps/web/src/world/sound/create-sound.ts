@@ -3,13 +3,16 @@ import {
   type Heard,
   type Listener,
   listenFrom,
+  type SoundOfNow,
+  throughTheDoor,
+} from '../domain/listening.ts';
+import {
   type MomentId,
   type Score,
   type ScoreId,
   type SoundId,
   soundIds,
-  type SoundOfNow,
-  throughTheDoor,
+  turned,
 } from '../domain/soundscape.ts';
 import { createBirds, createCows, createCrickets, createGulls } from './animals.ts';
 import { moments } from './moments.ts';
@@ -36,14 +39,7 @@ import {
 } from './places.ts';
 import { openRecordings, type Recordings } from './recordings.ts';
 import type { CreateVoice, Voice } from './tools.ts';
-import {
-  createFire,
-  createFoghorn,
-  createFountain,
-  createRain,
-  createSea,
-  createWind,
-} from './weather.ts';
+import { createFire, createFountain, createRain, createSea, createWind } from './weather.ts';
 
 /** How each one is made, and how loud it is next to the rest when it is right beside. */
 const voices: Readonly<Record<SoundId, readonly [create: CreateVoice, loud: number]>> = {
@@ -58,7 +54,6 @@ const voices: Readonly<Record<SoundId, readonly [create: CreateVoice, loud: numb
   club: [createClub, 1.2],
   fire: [createFire, 0.9],
   cowbells: [createCowbells, 2.4],
-  foghorn: [createFoghorn, 1.1],
   welding: [createWelding, 1.4],
   cows: [createCows, 1.7],
   harbour: [createHarbour, 4.6],
@@ -88,13 +83,15 @@ const nowAndThen = { salon: { moment: 'dryer', least: 14, most: 30 } } as const 
 const closed: ReadonlySet<SoundId> = new Set(['club']);
 /** Below this nobody hears it: it is not worth working for. */
 const silence = 0.004;
-/** And to ask for a file it has to be heard for real, and not guessed behind the rest: it is a third of a megabyte. */
+/** And to ask for a file it has to be heard for real, and not guessed behind the rest: it is a fifth of a megabyte. */
 const worthBringing = 0.025;
-/** Who is watching a scene hears its music over everything else, and all of them the same. */
-const music = 1.2;
+/** Who is watching a scene hears its music over everything else, and all of them the same: some nine decibels over a place. */
+const music = 0.85;
 /** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
 const underMusic = 0.3;
 const givesWay = 0.4;
+/** Its first note is part of what is seen: it does not come little by little. In seconds. */
+const arrivesIn = 0.08;
 /** Seconds before the end of a piece when the map comes back: what is left of it is its last chord. */
 const lastChord = 2.5;
 
@@ -107,15 +104,18 @@ interface Speaking {
 }
 
 export interface Sound {
-  /** Where the visitor is, and what is happening there. A few times a second is enough. */
-  listen(listener: Listener, now: SoundOfNow): void;
+  /**
+   * Where the visitor is, and what is happening there. A few times a second is enough. If they are on their way to somewhere,
+   * what is heard there is asked for now, and it is there when they arrive.
+   */
+  listen(listener: Listener, now: SoundOfNow, next?: Listener | null): void;
   /** Something has happened: how it is heard from here, and how big it was. */
   once(moment: MomentId, heard: Heard, strength: number): void;
   /** Something is going to happen in a moment, and it only happens once. Done when it is ready to be heard. */
   prepare(what: MomentId | ScoreId): Promise<void>;
   /** The files that may be needed later, or never: what only sounds when something happens. */
   later(isWithMusic: boolean): Promise<readonly string[]>;
-  /** The music of what is being watched. Null when there is nothing to accompany. */
+  /** The music of what somebody has found, all over the map. Null when there is nothing to accompany. */
   accompany(score: Score | null): void;
   /** Somebody has found something: a few notes, the first time and never again. */
   chime(): void;
@@ -202,7 +202,7 @@ export function createSound(context: AudioContext): Sound {
       source = new AudioBufferSourceNode(context, { buffer });
       source.connect(gain);
       source.start(0, from);
-      gain.gain.setTargetAtTime(music, context.currentTime, 0.08);
+      gain.gain.setTargetAtTime(music, context.currentTime, arrivesIn);
       map.gain.setTargetAtTime(underMusic, context.currentTime, givesWay);
       const ends = context.currentTime + buffer.duration - from - lastChord;
       map.gain.setTargetAtTime(1, Math.max(context.currentTime, ends), givesWay * 3);
@@ -250,20 +250,22 @@ export function createSound(context: AudioContext): Sound {
   }
 
   return {
-    listen(listener, now) {
+    listen(listener, now, next) {
       // A moment, to know what has been recorded
       if (!recordings) return;
       const heard = listenFrom(listener, now);
+      const soon = next ? listenFrom(next, now) : heard;
       const { currentTime } = context;
       for (const id of soundIds) {
         const { volume, side } = heard[id];
         const least = speaking.has(id) ? silence : worthBringing;
-        const said = earshot.look(id, volume >= least, currentTime);
+        const isWanted = volume >= least || soon[id].volume >= worthBringing;
+        const said = earshot.look(id, isWanted, currentTime);
         if (said === 'can-go') hush(id);
         if (said !== 'has-to-be-here') continue;
         const one = speak(id);
         one.gain.gain.setTargetAtTime(
-          volume < silence ? 0 : volume * one.loud,
+          volume < silence ? 0 : volume * one.loud * turned(id),
           currentTime,
           hands[id] ?? usualHand,
         );

@@ -10,12 +10,12 @@ const firstPieces = 5;
  * What the map asks for to open, in its order. In a hand only the beginning: it is what is waited for the most, and there
  * nobody knows whose data they are.
  */
-export function neededToOpen(isPhone: boolean): readonly string[] {
-  const pieces = isPhone ? layers.slice(0, firstPieces) : layers;
+export function neededToOpen(isInHand: boolean): readonly string[] {
+  const pieces = isInHand ? layers.slice(0, firstPieces) : layers;
   return [
     ...worn,
     ...pieces.flatMap((layer) => {
-      const { model, picture } = filesOf(layer, { isAfar: true, isPhone });
+      const { model, picture } = filesOf(layer, { isAfar: true, isInHand });
       return picture === null ? [model] : [model, picture];
     }),
   ];

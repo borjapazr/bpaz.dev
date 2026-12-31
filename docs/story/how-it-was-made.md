@@ -58,6 +58,8 @@ The phone stopped being a narrow computer: five buttons, and Jen in the middle w
 
 The hour of the map became the one of Galicia, with its weather and its moon. The light of the lighthouse learned to go to what is being read. The six buoys of the drawing stopped being decoration and became the articles, and that is how a seventh one was found, hidden inside another since the sketch. The year came with its festivals and, as it was 27 December, the first thing that lit up was Vigo.
 
+She was made four times. The first one was marble, the second a pine cone, and the third a porcelain dog that Borja looked at with patience and called artificial. The last one has twenty-four bones and hair that is drawn in layers, and she sits as dogs do: with all of her on the ground.
+
 Then Borja raised his hand and said hello. His elbow was loose. Looking for the reason, it turned out that Copita had been running with her legs in the wrong place for a day, too fast for anybody to notice.
 
 The last thing was the sound, made by somebody who cannot hear, looking at drawings of it.
@@ -69,6 +71,22 @@ Borja went round everything with a voice recorder and came back with a list as l
 So the crowd got faces and the band got hands. The four bikes got back what the sketch had: somebody in the basket, a saucer that comes to pick them up, cows on the road and a full moon, whatever the calendar says. Six more places came to the map. Jen got hands too: she moves the map, shows a secret and takes people round. And each page learned to say what it is to who cannot see it.
 
 Then the sounds were recorded, one by one, and the trailer was filmed again with its own music. Looking at it frame by frame explained the last thing on the list: the cover did jump. The drawing was wiped each time that the page changed its height.
+
+## Fitting in a pocket
+
+On the next to last day of the year everything was ready for its server. Then Borja opened the map on his iPhone and sent three pictures: half of the trees were black, then it did not move, and when he turned the phone it was gone.
+
+Nothing here could show it. A phone was pretended on a computer, with the card and the memory of the computer. So the process that draws was killed on purpose, as the phone does when it needs the room, and his picture came out, black tree by black tree. From there it was a matter of weighing. There were the same pictures in three places, the lights of the night at noon, a bird that was drawn sixty times a second to change the colour of her eye, and a new canvas in every visit that nobody took away.
+
+Each time that it seemed finished, somebody weighed it in another way and there was something else: after eight visits and not three, on a tablet, going down the page before the drawing was done, in a hurry. The map went from two gigabytes to a half, and it stopped growing.
+
+Next to the one of that morning, picture over picture, nobody can tell the difference. That was the idea.
+
+## From the other side
+
+The last night he looked at it from far away, and the letters of a company were splinters. From near they were perfect. What opens the map is a lighter version of each town, and it had been made with a number in the wrong units: seven centimetres were a metre and a half.
+
+So everything was looked at from where nobody looks: from above, from behind, from the four sides of each of the thirty-nine places. The Tower of Hercules had a corner in the air. A river went against a wall that somebody had painted in the shadow of an arch. A road had patches of earth, and the stones that pilgrims leave were hanging from a cliff, where their path was once. One of each four times there was a car inside another one at a crossing, and the boats vanished at the end of the ría. None of it was new. It had been there for weeks, looking good from the front.
 
 ## What stays
 

@@ -20,8 +20,8 @@ import {
 import { z } from 'zod';
 
 import { readWorldList } from '../../world-file.ts';
+import { loadModel } from '../land/load-layer.ts';
 import { type Moving, shapeOf } from '../life/moving.ts';
-import { loadModel } from '../load-layer.ts';
 
 /** Five numbers for each bulb: where it is, in centimetres, its size in millimetres and its colour. */
 const bulbsSchema = z.array(z.number());

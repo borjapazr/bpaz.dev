@@ -23,7 +23,7 @@ flowchart LR
   plain --> bake[bake_light.py<br/>in Blender]
   bake -->|how much sky each point sees| dress
   plain --> dress --> web[apps/web/public/world]
-  web -->|an eighth of the faces| far[from-afar<br/>apps/web/public/world/far]
+  web -->|a third of the faces| far[from-afar<br/>apps/web/public/world/far]
 ```
 
 | Command                | Does                                                                                                                                               | Takes |
@@ -69,7 +69,7 @@ A GLB in `.private/world/own.glb` is one more layer of the map with `pnpm dev`, 
 1. Copy the closest script in `pieces/`. Paint goes in the points of the mesh, with `colour_corners`: there are no pictures to download.
 2. Call the material `paint`, or `rock` if it is stone: the website and the renders cover it with granite.
 3. Origin on the ground, metres, and the front looking at `-Y`. `export` leaves it as the web wants it.
-4. What moves goes in parts called `move_…`, each with its origin in the hinge. See `copita.py`.
+4. What moves goes in parts called `move_…`, each with its origin in the hinge: see `father.py`. If it has hair, or nothing to hide where a part ends, it is one skin over a skeleton: see `copita.py` and [`lib/skeleton.py`](lib/skeleton.py).
 5. Look at it with `world/scene.py`, next to everything else, before you say that it is finished.
 
 The rest is in [Blender](../docs/design/blender.md): what to model, in which order and with how many triangles.

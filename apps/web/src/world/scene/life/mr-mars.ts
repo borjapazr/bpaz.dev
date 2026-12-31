@@ -3,8 +3,8 @@ import { Group, Mesh, MeshLambertMaterial } from 'three';
 import { type Glance, glanceAt, handUp } from '../../domain/life/greeting.ts';
 import { marsPlace, marsTall } from '../../domain/life/neighbours.ts';
 import type { Pose } from '../../domain/life/pose.ts';
-import { createFigure } from '../figure.ts';
 import type { AtTheDoor } from './at-the-door.ts';
+import { createFigure } from './figure.ts';
 
 /** From how near he sees somebody. */
 const near = 30;

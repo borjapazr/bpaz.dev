@@ -30,19 +30,19 @@ import {
   twoMagpiesShot,
   wayToTheSea,
 } from '../../domain/life/two-magpies.ts';
-import type { Borja } from '../borja.ts';
-import { createBreeze } from '../breeze.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { createFigure, type Figure } from '../figure.ts';
-import type { Film } from '../film.ts';
-import { loadModel } from '../load-layer.ts';
-import { roams } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy } from '../toys.ts';
+import type { Film } from '../camera/film.ts';
+import { roams } from '../camera/lookout.ts';
+import { loadModel } from '../land/load-layer.ts';
+import { createBreeze } from '../materials/breeze.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
+import type { Borja } from './borja.ts';
 import { createCarLights } from './car-lights.ts';
+import { createFigure, type Figure } from './figure.ts';
 import { createMagpie } from './magpie.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { loadRoutes } from './routes.ts';
+import { roundToy, type Toy } from './toys.ts';
 import { road } from './traffic.ts';
 
 const feathers = 46;
@@ -349,7 +349,6 @@ export function createTwoMagpies(
     },
     move(elapsed, seconds) {
       if (since === Infinity || !company) {
-        // She looks round, and takes something from the ground
         one.idle(waits, isStill ? 0 : seconds);
         return;
       }

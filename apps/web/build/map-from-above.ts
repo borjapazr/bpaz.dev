@@ -26,12 +26,17 @@ const picture = await page.evaluate(async ({ west, east, north, south }) => {
   const load = <Module>(address: string): Promise<Module> => import(address);
   const three = await load<typeof Three>('/node_modules/.vite/deps/three.js');
   const { loadOrSkip } = await load<{
-    loadOrSkip: (layer: object, water: Three.Material) => Promise<Three.Group | null>;
-  }>('/src/world/scene/load-layer.ts');
+    loadOrSkip: (
+      layer: object,
+      loading: { water: Three.Material; isBuilding: boolean },
+    ) => Promise<Three.Group | null>;
+  }>('/src/world/scene/land/load-layer.ts');
 
   const scene = new three.Scene().add(new three.AmbientLight('white', Math.PI));
   const layers = await Promise.all(
-    ['ground', 'roads'].map((file) => loadOrSkip({ file }, new three.Material())),
+    ['ground', 'roads'].map((file) =>
+      loadOrSkip({ file }, { water: new three.Material(), isBuilding: false }),
+    ),
   );
   scene.add(...layers.filter((layer) => layer !== null));
 

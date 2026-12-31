@@ -38,15 +38,16 @@ Five sections, one for each kind of question. If you are an agent, start with [A
 
 ## 🛠️ [`contributing/`](contributing/) · How to work here
 
-| Read                                                     | To know                                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [Getting started](contributing/getting-started.md)       | From a clean computer to the site running                                     |
-| [**How each thing is changed**](contributing/changes.md) | A text, a page, a place, a secret, a sound: what to touch and what to look at |
-| [Add an article](contributing/articles.md)               | From its first line to its buoy in the sea                                    |
-| [Lessons](contributing/lessons.md)                       | **Mistakes already paid for. Read it before starting**                        |
-| [Agent tooling](contributing/agent-tooling.md)           | Skills, MCP servers, rules and hooks                                          |
-| [Roadmap](contributing/roadmap.md)                       | What works today and what comes next                                          |
-| [Deployment](contributing/deployment.md)                 | The server, step by step                                                      |
+| Read                                                     | To know                                                                   |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Getting started](contributing/getting-started.md)       | From a clean computer to the site running                                 |
+| [**How each thing is changed**](contributing/changes.md) | A text, a page, what Jen can do: what to touch and what to look at        |
+| [Add an article](contributing/articles.md)               | From its first line to its buoy in the sea                                |
+| [**Working on the map**](contributing/map.md)            | Adding anything to it, what it costs, how to try it and what may go wrong |
+| [Lessons](contributing/lessons.md)                       | **Mistakes already paid for. Read it before starting**                    |
+| [Agent tooling](contributing/agent-tooling.md)           | Skills, MCP servers, rules and hooks                                      |
+| [Roadmap](contributing/roadmap.md)                       | What works today and what comes next                                      |
+| [Deployment](contributing/deployment.md)                 | The server, step by step                                                  |
 
 ## 📖 [`story/`](story/) · How it was made
 

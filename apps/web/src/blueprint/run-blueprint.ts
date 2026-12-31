@@ -1,5 +1,6 @@
 import type { SpotId } from '@bpaz/contracts';
 
+import { shrink } from '../shared/stage/card-accounts.ts';
 import { secondsBetween } from '../shared/stage/clock.ts';
 import { stageCover } from '../shared/stage/stage-cover.ts';
 import { stageDrawing } from '../shared/stage/stage-drawing.ts';
@@ -32,14 +33,22 @@ const secondsUntilItWanders = 6.5;
 const stillness = 90;
 /** From this moment the drawing says enough for the light to come in. */
 const lightComesIn = 1750;
+/** The map opens over it as a wave, and until it is whole there is drawing at its edges. In milliseconds. */
+const untilItIsCovered = 1500;
 
 interface Canvases {
   readonly lines: HTMLCanvasElement;
   readonly light: HTMLCanvasElement;
 }
 
-/** Runs the living drawing. Returns how to stop it. */
-export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => void {
+/**
+ * Runs the living drawing. Returns how to stop it. `onLost` is called when the browser has taken its card away, and with
+ * it all that was drawn: it has to begin again, on canvases that are new.
+ */
+export function runBlueprint(
+  { lines, light: lightCanvas }: Canvases,
+  onLost: () => void,
+): () => void {
   const abort = new AbortController();
   const { signal } = abort;
   const calm = isCalm();
@@ -61,6 +70,27 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   let isLightReady = false;
   let frame = 0;
   let before = 0;
+  let isPutAway = false;
+  let resting = 0;
+
+  const stage = lines.parentElement;
+  /** With the map on top nobody sees it, and what it takes is what the map needs: on a phone, eighty megabytes. */
+  const rest = (): void => {
+    isPutAway = true;
+    if (stage) stage.hidden = true;
+    shrink(lines);
+    lightPainter?.rest();
+    country.rest();
+  };
+  /** The map goes: it has to be here in this same turn, or there would be a page with nothing behind. */
+  const wake = (): void => {
+    clearTimeout(resting);
+    if (!isPutAway) return;
+    isPutAway = false;
+    if (stage) stage.hidden = false;
+    paper = resize(lines, linePaper, lightPainter);
+    drawAgain();
+  };
 
   const tick = (now: number): void => {
     frame = requestAnimationFrame(tick);
@@ -166,16 +196,18 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     if (event.pointerType !== 'mouse' && event.type !== 'pointerdown') return;
     Object.assign(cursor, { x: event.clientX, y: event.clientY, at: performance.now() });
   };
-  const measure = (): void => {
-    page = readPage();
-    if (isAsBig(lines, paper)) return;
-    // A canvas with a new size is empty, and this comes after the turn of the drawing: without one more
-    // turn there would be a frame with nothing on the paper
-    paper = resize(lines, linePaper, lightPainter);
+  /** A canvas with a new size is empty, and nobody has to see it like that. */
+  function drawAgain(): void {
     drawn = null;
     if (frame === 0) return;
     cancelAnimationFrame(frame);
     tick(performance.now());
+  }
+  const measure = (): void => {
+    page = readPage();
+    if (isPutAway || isAsBig(lines, paper)) return;
+    paper = resize(lines, linePaper, lightPainter);
+    drawAgain();
   };
   const repaint = (): void => {
     paper = { ...paper, ink: inkColour() };
@@ -186,6 +218,12 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
   addEventListener('pointermove', onPointer, { passive: true, signal });
   addEventListener('pointerdown', onPointer, { passive: true, signal });
   addEventListener('resize', measure, { signal });
+  lightCanvas.addEventListener('webglcontextlost', onLost, { signal });
+  const stopHiding = stageCover.subscribe(() => {
+    if (stageCover.isCovered) resting = window.setTimeout(rest, untilItIsCovered);
+    else wake();
+  });
+  if (stageCover.isCovered) rest();
   // A new page brings new sections and a new height
   const pages = new ResizeObserver(measure);
   pages.observe(document.body);
@@ -207,7 +245,10 @@ export function runBlueprint({ lines, light: lightCanvas }: Canvases): () => voi
     cancelAnimationFrame(frame);
     pages.disconnect();
     theme.disconnect();
-    country.drop();
+    stopHiding();
+    clearTimeout(resting);
+    rest();
+    if (stage) stage.hidden = false;
   };
 }
 

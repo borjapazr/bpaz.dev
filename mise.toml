@@ -86,7 +86,8 @@ description = "Renders what the light of the lighthouse reveals: the whole count
 run = [
   "node tools/pictures/list-close-ups.ts",
   '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- 4800 160',
-  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- close-ups 1200 96',
+  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- close-ups 1800 96',
+  '"$BLENDER" --background --factory-startup --python art/world/render_home.py -- tiles 1280 96',
   "node tools/pictures/publish-home.ts",
 ]
 

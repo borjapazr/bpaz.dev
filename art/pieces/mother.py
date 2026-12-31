@@ -1,7 +1,7 @@
 """Who has the hairdresser's: her blouse, her glasses, her scissors and her comb. And a customer.
 
-Both have the joints of everybody, see `apps/web/src/world/scene/figure.ts`. The customer sits on a
-chair of the salon, outside when it is warm, with a cape round her neck.
+Both have the joints of everybody, see `apps/web/src/world/scene/life/figure.ts`. The customer sits
+on a chair of the salon, outside when it is warm, with a cape round her neck.
 
 Usage: blender --background --python art/pieces/mother.py
 """

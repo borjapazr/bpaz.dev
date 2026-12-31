@@ -73,10 +73,11 @@ export interface SiteText {
     readonly description: string;
     readonly pages: Readonly<
       Record<
-        'about' | 'writing' | 'world' | 'making',
+        'about' | 'writing' | 'world' | 'making' | 'connect' | 'privacy',
         { readonly title: string; readonly description: string }
       >
     >;
+    /** The title of a place of the map. */
     readonly onTheMap: (place: string) => string;
     /** What is in the picture of a shared link, for who cannot see it. */
     readonly share: string;
@@ -176,6 +177,8 @@ export interface SiteText {
     /** The network has gone in the middle, and it goes on as soon as it is back. */
     readonly waiting: string;
     readonly failed: string;
+    /** The device needed the memory of the map more than once, and nobody insists until they are asked. */
+    readonly lost: { readonly text: string; readonly open: string };
     readonly overview: string;
     readonly close: string;
     readonly hint: string;

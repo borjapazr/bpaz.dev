@@ -9,7 +9,7 @@ import { ExternalLink } from '../../shared/ui/ExternalLink.tsx';
 import { LineIcon, type LineIconName } from '../../shared/ui/LineIcon.tsx';
 import { galicianTime } from '../domain/hours.ts';
 import { festivalOn } from '../domain/year.ts';
-import type { SkyChoice, SkyNow } from '../scene/hours.ts';
+import type { SkyChoice, SkyNow } from '../scene/sky/hours.ts';
 import { HourOfTheSky } from './HourOfTheSky.tsx';
 
 import styles from './SkyClock.module.css';

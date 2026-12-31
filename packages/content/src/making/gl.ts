@@ -10,7 +10,7 @@ export const making: MakingText = {
     },
     drawing: {
       title: 'O debuxo',
-      text: 'O plano da portada son máis de dez mil trazos sacados do propio mapa, en 74 KB. Debúxase só, comezando polo faro, e onde cae a súa luz asoma o mundo de verdade.',
+      text: 'O plano da portada son máis de dez mil trazos sacados do propio mapa, en 72 KB. Debúxase só, comezando polo faro, e onde cae a súa luz asoma o mundo de verdade.',
     },
     world: {
       title: 'O mapa',
@@ -19,6 +19,10 @@ export const making: MakingText = {
     models: {
       title: 'As pezas',
       text: 'A cova, os cantís, as árbores, Copita e a señora dos grelos son programas en Python que Blender executa. Tamén calcula a luz: canto ceo ve cada recuncho, para toda Galicia, nun minuto.',
+    },
+    fits: {
+      title: 'Que caiba nun móbil',
+      text: 'Un móbil quéntase, e pecha o que pesa de máis. Por iso o mapa chégalle coa terceira parte dos triángulos, as luces da noite non se abren ata que anoitece e, ao saír, devólveo todo. Cada páxina e o propio mapa teñen un peso máximo, e se se pasan non saen. E se un día non cabe, volve só e máis lixeiro.',
     },
     jen: {
       title: 'Jen',

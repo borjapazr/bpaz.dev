@@ -155,7 +155,7 @@ export function AssistantBar() {
           aria-expanded={open}
           onClick={open ? close : comeOut}
         >
-          <Magpie mood={mood} />
+          <Magpie mood={mood} hasEdge />
           <span>Jen</span>
         </button>
         <PageLink icon="person" {...linkTo('about')}>

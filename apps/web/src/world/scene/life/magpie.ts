@@ -3,8 +3,8 @@ import { DoubleSide, Group, Mesh, MeshLambertMaterial, Vector3 } from 'three';
 import { idleAt, readyFrom, wingsAt } from '../../domain/life/magpie.ts';
 import type { BikePose } from '../../domain/life/ride.ts';
 import type { OnRoute } from '../../domain/life/route.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { streetLight } from '../street-light.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { shapeOf } from './moving.ts';
 
 /** From where she comes, and to where she goes when she has seen enough. */
@@ -73,19 +73,14 @@ export function createMagpie(file: Group) {
   return {
     group,
     /**
-     * On her own, on the ground: she looks round, takes something from it and goes on. Until somebody calls her:
-     * then she is `ready`, and she crouches before she jumps.
+     * On her own: she looks round, bends to see who goes by and moves her tail. Until somebody calls her: then she
+     * is `ready`, and she crouches before she jumps.
      */
     idle({ x, y, z, turn }: OnRoute, seconds: number, ready = 0, crouch = 0): void {
       const pose = readyFrom(idleAt(seconds), ready, crouch);
       be(false);
-      const faces = turn + pose.turn;
-      group.position.set(
-        x + Math.cos(faces) * pose.ahead,
-        y + pose.up,
-        z - Math.sin(faces) * pose.ahead,
-      );
-      group.rotation.set(0, faces, -pose.bows, 'YZX');
+      group.position.set(x, y, z);
+      group.rotation.set(0, turn + pose.turn, -pose.bows, 'YZX');
       head.rotation.set(pose.roll, pose.yaw, pose.pitch);
     },
     /**

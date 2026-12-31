@@ -16,6 +16,8 @@ import {
   type Page,
 } from '@playwright/test';
 
+import { clock, noteWhen, whenItOpened } from './when.ts';
+
 const [site = 'http://localhost:3100', ...asked] = process.argv.slice(2);
 const places = asked.length > 0 ? asked : ['', 'frades', 'santiago', 'vigo', 'arteixo', 'fiesta'];
 const screens = [
@@ -78,10 +80,8 @@ function count(): void {
 }
 
 /** A locator lets go of what it finds. `waitForSelector` keeps it, and with it a whole map that has already gone. */
-const isIn = async (page: Page, state: 'ready' | 'complete') => {
-  const wanted =
-    state === 'ready' ? '[data-state="ready"], [data-state="complete"]' : '[data-state="complete"]';
-  await page.locator(wanted).waitFor({ state: 'attached', timeout: 60_000 });
+const isComplete = async (page: Page) => {
+  await page.locator('[data-state="complete"]').waitFor({ state: 'attached', timeout: 60_000 });
 };
 
 const seconds = (time: number) => (time / 1000).toFixed(2);
@@ -91,25 +91,24 @@ async function open(context: BrowserContext): Promise<string> {
   const page = await context.newPage();
   const talk = await context.newCDPSession(page);
   await talk.send('Network.enable');
-  let bytes = 0;
+  const came: { readonly at: number; readonly bytes: number }[] = [];
   talk.on('Network.loadingFinished', ({ encodedDataLength }) => {
-    bytes += encodedDataLength;
+    came.push({ at: clock(), bytes: encodedDataLength });
   });
-  const began = performance.now();
+  const began = clock();
   await page.goto(`${site}/es/world`);
-  await isIn(page, 'ready');
-  const ready = performance.now() - began;
-  await isIn(page, 'complete');
-  const complete = performance.now() - began;
+  const { ready, complete } = await whenItOpened(page, 60_000);
   await page.close();
-  return `can be moved in ${seconds(ready)} s, complete in ${seconds(complete)} s, ${(bytes / 2 ** 20).toFixed(1)} MB`;
+  // The towns with all their windows begin to come as soon as it is open, and nobody waits for them
+  const bytes = came.reduce((sum, one) => sum + (one.at <= complete ? one.bytes : 0), 0);
+  return `can be moved in ${seconds(ready - began)} s, complete in ${seconds(complete - began)} s, ${(bytes / 2 ** 20).toFixed(1)} MB`;
 }
 
 /** What each picture costs in a place, turning round it, and how many there are in a second. */
 async function look(context: BrowserContext, place: string): Promise<string> {
   const page = await context.newPage();
   await page.goto(`${site}/es/world/${place}?moment=midday&weather=clear`);
-  await isIn(page, 'complete');
+  await isComplete(page);
   // Who lives there comes last, and so does the town with all its windows
   await page.waitForTimeout(4000);
   await page.locator('canvas[aria-label]').focus();
@@ -190,7 +189,7 @@ async function visit(context: BrowserContext): Promise<readonly Left[]> {
   for (let time = 0; time < visits; time++) {
     /* oxlint-disable no-await-in-loop -- one after another */
     await page.locator('a[href="/es/world"]:visible').first().click();
-    await isIn(page, 'complete');
+    await isComplete(page);
     // With its sound: a press on the map is what begins it, and each one that opens takes megabytes
     await page.locator('canvas[aria-label]').click({ position: { x: 180, y: 320 } });
     await page.waitForTimeout(3000);
@@ -217,6 +216,7 @@ for (const { name, options } of screens) {
   const context = async () => {
     const one = await browser.newContext(options);
     await one.addInitScript(count);
+    await one.addInitScript(noteWhen);
     return one;
   };
   const [empty, warm, again] = [await context(), await context(), await context()];

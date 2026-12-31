@@ -42,7 +42,7 @@ export interface Pair {
   tilt(elevation: number): void;
 }
 
-/** What a hand does to the map. It only says where the camera has to go: how it gets there is in `scene/steer.ts`. */
+/** What a hand does to the map. It only says where the camera has to go: how it gets there is in `scene/camera/steer.ts`. */
 export interface Grip {
   readonly goal: CameraView;
   /** It goes on by itself, from the last push. */

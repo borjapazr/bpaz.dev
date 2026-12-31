@@ -1,7 +1,7 @@
 """Who rides with him: very long hair, a black tee, jeans and white sneakers. And the motorbike.
 
-She has the joints of everybody, see `apps/web/src/world/scene/figure.ts`. The motorbike looks to
-the east, as everything with wheels, and its wheels turn.
+She has the joints of everybody, see `apps/web/src/world/scene/life/figure.ts`. The motorbike looks
+to the east, as everything with wheels, and its wheels turn.
 
 Usage: blender --background --python art/pieces/partner.py
 """

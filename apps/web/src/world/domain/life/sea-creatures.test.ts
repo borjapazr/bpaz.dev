@@ -1,11 +1,6 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import { buoysOnMap, coastline, fartherBuoys, lighthouseRock } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
 
-import { createRoute } from './route.ts';
 import {
   type Appearance,
   appearances,
@@ -20,28 +15,14 @@ import {
   whaleAt,
   whenCalled,
 } from './sea-creatures.ts';
-import { sail } from './voyage.ts';
+import { travellersOf } from './voyage.ts';
 
 const every = (seconds: number, step = 0.1) =>
   Array.from({ length: Math.round(seconds / step) }, (_, index) => index * step);
 
-/** The boats of the map, as they are published. */
-const { boats } = z
-  .object({ boats: z.array(z.object({ speed: z.number(), points: z.array(z.number()) })) })
-  .parse(
-    JSON.parse(
-      readFileSync(path.join(import.meta.dirname, '../../../../public/world/routes.json'), 'utf8'),
-    ),
-  );
-const fleet = boats.map(({ speed, points }, index) => {
-  const way = createRoute(points, false);
-  return { way, voyage: { length: way.length, speed }, start: way.length * index * 0.3 };
-});
+const boats = travellersOf();
 const boatsAt = (seconds: number): OnTheWater[] =>
-  fleet.flatMap(({ way, voyage, start }) => {
-    const metres = sail(start, voyage, seconds);
-    return metres < way.length ? [way.at(metres)] : [];
-  });
+  boats.map(({ voyage, ahead }) => voyage.at(seconds + ahead));
 
 /** The shortest way between the water of somebody and some points, while it is there. */
 function room(appearance: Appearance, points: readonly OnTheWater[]): number {

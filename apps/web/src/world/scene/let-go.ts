@@ -1,14 +1,20 @@
 import {
+  InstancedMesh,
   Line,
   type Material,
   Mesh,
+  MeshLambertMaterial,
   type Object3D,
   Points,
-  type Scene,
   Sprite,
   Texture,
   type WebGLRenderer,
 } from 'three';
+
+import { shrink } from '../../shared/stage/card-accounts.ts';
+import { picturesOf as picturesWornBy } from './land/picture.ts';
+import { unlit } from './materials/night-lights.ts';
+import type { OpenScene } from './open-scene.ts';
 
 const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
 
@@ -24,6 +30,21 @@ function picturesOf(renderer: WebGLRenderer, material: Material): Texture[] {
     .filter((value) => value instanceof Texture);
 }
 
+/** One piece that is not on the map any more. What it wears together with the one that stays is not touched. */
+export function letGoOfPiece(piece: Object3D, stays: Object3D): void {
+  const shared = new Set<Texture>([unlit, ...picturesWornBy(stays).flat()]);
+  for (const picture of picturesWornBy(piece).flat()) if (!shared.has(picture)) picture.dispose();
+  piece.traverse((one) => {
+    if (!(one instanceof Mesh)) return;
+    if (one instanceof InstancedMesh) one.dispose();
+    const { geometry, material } = one as Mesh;
+    geometry.dispose();
+    // What only casts a shadow wears the same as all the others
+    for (const each of [material].flat()) if (each instanceof MeshLambertMaterial) each.dispose();
+  });
+  piece.removeFromParent();
+}
+
 /**
  * Leaves nothing of a visit behind. The grain of the stone, the shore or the lights of the cars are the same ones
  * in every visit, and each of them remembers every renderer that has drawn it, to tell it when it goes. If nobody
@@ -32,7 +53,8 @@ function picturesOf(renderer: WebGLRenderer, material: Material): Texture[] {
  *
  * What is shared is not lost: the next visit takes it to its own card.
  */
-export function letGo(renderer: WebGLRenderer, scene: Scene): void {
+export function letGo({ renderer, scene, accounts, stopWaiting }: OpenScene): void {
+  stopWaiting();
   scene.traverse((one) => {
     // Shadows and instances have something of their own in the card
     if ('dispose' in one && typeof one.dispose === 'function') one.dispose();
@@ -43,11 +65,14 @@ export function letGo(renderer: WebGLRenderer, scene: Scene): void {
       material.dispose();
     }
   });
+  // The next map is drawn on the same canvas, and has to find it as if nobody had been there
+  renderer.resetState();
   renderer.dispose();
-  // The card is given back now, and not when somebody tidies up. While working, React mounts everything twice on
-  // the same canvas, and the second time it is still needed
+  // What was taken to the card and never drawn, that nobody else knows of
+  accounts.close();
   const { domElement } = renderer;
   setTimeout(() => {
-    if (!domElement.isConnected) renderer.forceContextLoss();
+    // It may be on the page again already, with another map
+    if (!domElement.isConnected) shrink(domElement);
   });
 }

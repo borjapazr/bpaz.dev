@@ -10,7 +10,7 @@ export const making: MakingText = {
     },
     drawing: {
       title: 'The drawing',
-      text: 'The blueprint of the front page is more than ten thousand strokes taken from the map itself, in 74 KB. It draws itself, starting from the lighthouse, and where its light falls the real world shows through.',
+      text: 'The blueprint of the front page is more than ten thousand strokes taken from the map itself, in 72 KB. It draws itself, starting from the lighthouse, and where its light falls the real world shows through.',
     },
     world: {
       title: 'The map',
@@ -19,6 +19,10 @@ export const making: MakingText = {
     models: {
       title: 'The pieces',
       text: 'The cave, the cliffs, the trees, Copita and the grelos seller are Python programs that Blender runs. It works out the light too: how much sky each corner sees, for the whole of Galicia, in a minute.',
+    },
+    fits: {
+      title: 'Fitting in a phone',
+      text: 'A phone gets warm, and closes what weighs too much. So the map reaches it with a third of the triangles, the lights of the night stay shut until it gets dark and, on the way out, everything is given back. Each page and the map itself have a top weight, and what goes over it does not go out. And if one day it does not fit, it comes back by itself, and lighter.',
     },
     jen: {
       title: 'Jen',

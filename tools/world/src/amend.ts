@@ -17,12 +17,13 @@ import sharp from 'sharp';
 import { bringPiece } from './amend/bring.ts';
 import { clearCampus } from './amend/campus.ts';
 import { digGround, Ground, layOnGround, worked } from './amend/ground.ts';
+import { humpsUnder } from './amend/humps.ts';
 import { ageStone } from './amend/old-stone.ts';
 import { paintGround } from './amend/paint.ts';
 import { parkCars } from './amend/park.ts';
 import { sendHome } from './amend/people.ts';
 import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
-import { movePlants, moveThings, takeAway } from './amend/take-away.ts';
+import { movePlants, moveThings, openWalls, takeAway } from './amend/take-away.ts';
 import { endStreets } from './amend/turning-circle.ts';
 
 const [input, output] = process.argv.slice(2);
@@ -51,7 +52,6 @@ const [before, ground] = [new Ground(), new Ground()];
 for (const primitive of shapesOf(land)) before.add(primitive);
 const moved = digGround(shapesOf(land), (x, y, z) => digBed(shore, x, worked(x, y, z), z));
 for (const primitive of shapesOf(land)) ground.add(primitive);
-await io.write(path.join(output, 'ground.glb'), land);
 console.log(`ground         ${moved} points moved`);
 
 /** What the ground has gone down, or up, under a thing. */
@@ -62,8 +62,10 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   const document = await io.read(path.join(input, file));
   const { name } = path.parse(file);
   const gone = takeAway(document, name) + sendHome(document);
-  const carried = moveThings(document, name);
+  const carried = moveThings(document, name, ground);
   if (carried > 0) console.log(`${name.padEnd(14)} ${carried} things in their right place`);
+  const open = openWalls(document, name);
+  if (open > 0) console.log(`${name.padEnd(14)} ${open} faces of a wall that closed an arch out`);
   if (name === 'arteixo') {
     console.log(`${name.padEnd(14)} ${clearCampus(document)} things of the old campus out`);
     bringPiece(document, await io.read(path.join(repository, 'art/pieces/inditex.glb')));
@@ -104,6 +106,15 @@ await parkCars(ways, vehicles, ground);
 ways.createExtension(EXTMeshoptCompression).dispose();
 await ways.transform(prune());
 await io.write(path.join(output, 'ways.glb'), ways);
+
+// Everything that is laid on the ground is in its place, and no hump comes through it
+const floors = await Promise.all(
+  ['roads', 'arteixo'].map((name) => io.read(path.join(output, `${name}.glb`))),
+);
+const lower = humpsUnder(ground, floors.flatMap(shapesOf));
+const humps = digGround(shapesOf(land), (x, y, z) => y - lower(x, z));
+await io.write(path.join(output, 'ground.glb'), land);
+console.log(`ground         ${humps} points that came through a road`);
 
 const picture = sharp(path.join(input, 'ground.png'), { limitInputPixels: false }).removeAlpha();
 const { data, info } = await picture.raw().toBuffer({ resolveWithObject: true });

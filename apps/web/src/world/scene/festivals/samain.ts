@@ -9,8 +9,8 @@ import {
 } from 'three';
 
 import type { HeightMap } from '../../domain/height-map.ts';
+import { loadModel } from '../land/load-layer.ts';
 import { type Moving, shapeOf } from '../life/moving.ts';
-import { loadModel } from '../load-layer.ts';
 
 const candle = new Color('#ffb04a');
 

@@ -1,5 +1,5 @@
 import { maximumQuestionLength } from '@bpaz/contracts';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef } from 'react';
 
 import { useSiteText } from '../../shared/i18n/use-locale.ts';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
@@ -17,13 +17,14 @@ const shortestQuestion = 2;
 
 export function AskField({ isBusy, onAsk, onFocus }: AskFieldProps) {
   const { jen } = useSiteText();
-  const [question, setQuestion] = useState('');
+  // What is written is of the field, and not of React: it may be there before React is, and React would wipe it out
+  const field = useRef<HTMLInputElement>(null);
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const text = question.trim();
-    if (text.length < shortestQuestion) return;
-    setQuestion('');
+    const text = field.current?.value.trim() ?? '';
+    if (!field.current || text.length < shortestQuestion) return;
+    field.current.value = '';
     onAsk(text);
   }
 
@@ -31,17 +32,14 @@ export function AskField({ isBusy, onAsk, onFocus }: AskFieldProps) {
     <search className={styles['search']}>
       <form className={styles['field']} onSubmit={submit}>
         <input
+          ref={field}
           name="question"
-          value={question}
           maxLength={maximumQuestionLength}
           autoComplete="off"
           enterKeyHint="send"
           aria-label={jen.placeholder}
           placeholder={jen.placeholder}
           onFocus={onFocus}
-          onChange={(event) => {
-            setQuestion(event.target.value);
-          }}
         />
         <button type="submit" disabled={isBusy} aria-label={jen.send}>
           <LineIcon name="arrow" />

@@ -54,6 +54,8 @@ What makes it fast, all of it measured before it was kept:
 - The theme is remembered, a wrong address says so, a terminal gets its profile
 - Pages come from files, pieces travel compressed, nobody else can run code here
 
+- Nobody says anything in the console, in any page nor going into the map and out of it: [`console.spec.ts`](../../apps/web/e2e/console.spec.ts)
+
 The name of each test ends with the id of its requirement when it has one.
 
 ## Rough weather
@@ -64,7 +66,7 @@ The name of each test ends with the id of its requirement when it has one.
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | A shader that this browser does not understand              | The test says which one. In production nobody would: the sky would be black       |
 | No graphics card, or no WebGL                               | Every place is there, in words                                                    |
-| **A phone takes the card back** to give it to somebody else | The map comes back alone                                                          |
+| **A phone takes the card away** to give it to somebody else | The map comes back alone, where they were. If it goes again, it waits to be asked |
 | A town never arrives                                        | There is a gap, and the map ends                                                  |
 | The picture of the shore never arrives                      | The sea has no foam at its edges, and it is still a sea                           |
 | The network goes away in the middle                         | What is there stays there, and Jen still finds things                             |
@@ -82,16 +84,28 @@ The slow network and the slow processor are only for Chrome, which is the one th
 
 A journey looks at what somebody thought of. A sweep looks at everything, and it is how most of what was wrong has been found: [`tools/measure`](../../tools/measure). They are run by hand, on the built site, before a version goes out and after any change in a shared piece. **They have to say zero.**
 
-| Sweep                   | Goes over                                                                                                                                                                                        | Says                                                                                                                                                                             | Takes |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `pnpm sweep:pages`      | Every page, by day and by night, on twelve screens from 320 to 3840 pixels, one of them with a notch                                                                                             | What is cut, out of the screen or over something else, what opens with no room, what is too small for a finger, what is under the camera of the phone, complaints of the browser | 40 s  |
-| `pnpm sweep:map`        | All that opens over the map: cards, credential, sky, a secret, a festival, the parchment, Jen. In the three languages, on nine screens, two of them an iPhone lying down in Safari and in Chrome | The same                                                                                                                                                                         | 3 min |
-| `pnpm measure`          | The map on a computer and on a phone: opening it, six places, and going in and out four times                                                                                                    | Seconds, drawings in a second, orders and triangles. **It fails if a visit leaves something in memory**                                                                          | 2 min |
-| `pnpm measure:networks` | The first page and the way into the map with six networks: fibre, 5G, two 4G, 3G and a train that loses it                                                                                       | What is waited and what travels, and how much of it are sounds. **It fails if the map does not come**                                                                            | 1 min |
+| Sweep                   | Goes over                                                                                                                                                                                                                               | Says                                                                                                                                                                             | Takes   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `pnpm sweep:pages`      | Every page, by day and by night, on twelve screens from 320 to 3840 pixels, one of them with a notch                                                                                                                                    | What is cut, out of the screen or over something else, what opens with no room, what is too small for a finger, what is under the camera of the phone, complaints of the browser | 40 s    |
+| `pnpm sweep:map`        | All that opens over the map: cards, credential, sky, a secret, a festival, the parchment, Jen. The longest title too, open and folded. In the three languages, on ten screens, two of them an iPhone lying down in Safari and in Chrome | The same                                                                                                                                                                         | 4.5 min |
+| `pnpm sweep:versions`   | The 39 places and the whole map in two versions that are being served, by day and at night, on a computer and on a phone, with nobody moving. **One of them is always `main`**                                                          | In decibels, how far one picture is from the other, and those that somebody would notice are left in `test-results/versions`: before, after and where they differ                | 9 min   |
+| `pnpm measure`          | The map on a computer and on a phone: opening it, six places, and going in and out four times                                                                                                                                           | Seconds, drawings in a second, orders and triangles. **It fails if a visit leaves something in memory**                                                                          | 2 min   |
+| `pnpm measure:memory`   | What the map takes in the process that draws of Safari, on a phone, a tablet and a computer: open, in three towns, turning it, going in and out six times, and **after that process is closed**                                         | Megabytes. **It fails over the limit, if each visit leaves something or if the map does not come back**                                                                          | 6 min   |
+| `pnpm measure:networks` | The first page and the way into the map with six networks: fibre, 5G, two 4G, 3G and a train that loses it                                                                                                                              | What is waited and what travels, and how much of it are sounds. **It fails if the map does not come**                                                                            | 1 min   |
+| `pnpm measure:renders`  | The pages, Jen and the map, with `pnpm dev`: nothing at all, the page that goes down, the mouse, a letter, a place, the night                                                                                                           | What React draws again, and what of it was for nothing. **It fails if something is drawn and nobody has asked for anything**                                                     | 1 min   |
+| `pnpm measure:sound`    | Every place, by day, at night and in bad weather, each thing that happens and the music of each scene, **as they come out of the speaker**                                                                                              | LUFS. **It fails if something is not heard, or makes somebody jump**                                                                                                             | 5 min   |
 
 What each piece of the map promises is a rule with its test, next to it: nobody goes through anybody, no boat comes closer to another than its own width, no road ends nowhere, a landmark is not hidden behind another. They are in [`world/domain`](../../apps/web/src/world/domain) and [`tools/world`](../../tools/world).
 
-What only an eye can say is looked at with pictures of every place, the version of before next to the new one. A picture that is the same is thrown away, and the others are looked at one by one.
+What only an eye can say is looked at with `pnpm sweep:versions`. A picture that is the same is thrown away, and the others are looked at one by one: what was meant is said in the change, and what was not is mended. **It is compared with `main` and never with the last try**, because two versions with the same fault are the same to the last dot. For that, `main` is built next to the new one:
+
+```sh
+git worktree add --detach ../bpaz-main origin/main
+(cd ../bpaz-main && pnpm install --frozen-lockfile && PORT=3200 pnpm preview:phone)
+pnpm preview:phone                                                 # in another terminal
+pnpm sweep:versions http://localhost:3200 http://localhost:3100    # and in another one
+git worktree remove ../bpaz-main
+```
 
 ## By hand, before publishing
 

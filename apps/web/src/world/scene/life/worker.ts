@@ -4,7 +4,7 @@ import type { Point3 } from '../../domain/camera.ts';
 import { glanceAt } from '../../domain/life/greeting.ts';
 import { mixPoses, type Pose, type Stance } from '../../domain/life/pose.ts';
 import type { Visitor } from '../../domain/life/shed.ts';
-import { createFigure, type Figure } from '../figure.ts';
+import { createFigure, type Figure } from './figure.ts';
 
 /** How to look at whoever has come, from where somebody's eyes are. */
 export function visitorOf(eye: Point3, who: Stance, size: number, sinceTouched: number): Visitor {

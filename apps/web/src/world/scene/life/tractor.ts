@@ -18,16 +18,19 @@ import {
   flameAt,
   flamePlace,
   flames,
+  hasCrossed,
   scoreTakes,
   tractorAt,
   tractorTakes,
+  waitHere,
 } from '../../domain/life/tractor.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { roams } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy } from '../toys.ts';
+import { roams } from '../camera/lookout.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createShade } from './shade.ts';
+import { roundToy, type Toy } from './toys.ts';
+import type { Walker } from './traffic.ts';
 
 const size = 0.92;
 /** For so long after its trip, it has something else to say. */
@@ -40,15 +43,19 @@ export interface Tractor extends Moving {
   /** Seconds since it set off, or null if it is parked. */
   readonly since: number | null;
   readonly toys: readonly Toy[];
+  /** Whoever comes behind waits until it has crossed, and the rest move over for it. */
+  onTheRoad(): readonly Walker[];
 }
 
 interface Options {
   readonly isStill: boolean;
-  /** Whether there is nobody on the straight. */
+  /** Whether nobody is where it is going to go through. */
   readonly isRoadFree: () => boolean;
   readonly onTouch: (saying: number) => void;
   /** Its music has to be here before it moves. Done when it is, or when there is no reason to wait. */
   readonly getReady: () => Promise<unknown>;
+  /** It has left the place where its shadow is, or it is back: the ones of the map are old. */
+  readonly onShadow: () => void;
 }
 
 /** Fire on the asphalt: tongues that look at whoever looks at them. */
@@ -125,7 +132,7 @@ function createCharge() {
 /** A tractor by the square of Frades. Touch it and it goes: at eighty-eight it is not there any more. */
 export function createTractor(
   file: Group,
-  { isStill, isRoadFree, onTouch, getReady }: Options,
+  { isStill, isRoadFree, onTouch, getReady, onShadow }: Options,
 ): Tractor {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide, flatShading: true });
   extendMaterial(skin, [streetLight]);
@@ -150,20 +157,25 @@ export function createTractor(
   }
 
   let since = Infinity;
-  let isWaiting = false;
+  /** Seconds with its engine on, waiting to go. Null when it is not. */
+  let warming: number | null = null;
   let isReady = false;
 
   function show(seconds: number): void {
     const { x, y, z, turn, metres, shake, charge: power, isHere } = tractorAt(since);
-    const trembles = Math.sin(seconds * 47) * 0.012 * shake;
+    // It answers as soon as it is pressed: its engine is on before the road is free
+    const engine = Math.max(shake, Math.min(1, (warming ?? 0) * 5));
+    const trembles = Math.sin(seconds * 47) * 0.012 * engine;
     body.visible = isHere;
     body.position.set(x, y + Math.abs(trembles), z);
     body.rotation.set(trembles * 0.8, turn, trembles * 0.5 + Math.min(0.05, metres * 0.006));
     shade.visible = isHere && metres > 0;
     shade.position.set(x, y, z);
     shade.rotation.y = turn;
-    // The shadow of the map stays where it was parked: on its way it takes its own
-    body.castShadow = metres === 0 && isHere;
+    // The shadows of the map are not drawn again at each step: on its way it takes its own
+    const isParked = metres === 0 && isHere;
+    if (body.castShadow !== isParked) onShadow();
+    body.castShadow = isParked;
     charge.mesh.visible = power > 0.01 || (since > eightyEight && since < eightyEight + 0.5);
     charge.uniforms.power.value =
       since > eightyEight && since < eightyEight + 0.5 ? 1 - (since - eightyEight) * 2 : power;
@@ -191,8 +203,8 @@ export function createTractor(
         () => {
           const isBack = since > tractorTakes && since < tractorTakes + remembers;
           onTouch(isBack ? 1 : 0);
-          if (isStill || since < tractorTakes || isWaiting) return;
-          isWaiting = true;
+          if (isStill || since < tractorTakes || warming !== null) return;
+          warming = 0;
           isReady = false;
           void (async () => {
             // A slow network does not leave anybody looking at a tractor
@@ -202,15 +214,25 @@ export function createTractor(
         },
       ),
     ],
+    onTheRoad() {
+      if (warming === null && since > tractorTakes) return [];
+      const { x, z, metres, isHere } = tractorAt(since);
+      return [
+        ...(warming !== null || since < hasCrossed ? [waitHere] : []),
+        ...(metres > 0 && isHere ? [{ x, z, passes: true }] : []),
+      ];
+    },
     paint() {
       // It takes the light of the map
     },
     move(elapsed, seconds) {
-      if (isWaiting && isReady && isRoadFree()) {
-        isWaiting = false;
-        since = 0;
-      }
-      if (since > tractorTakes + remembers) return;
+      if (warming !== null) {
+        warming += elapsed;
+        if (isReady && isRoadFree()) {
+          warming = null;
+          since = 0;
+        }
+      } else if (since > tractorTakes + remembers) return;
       since += elapsed;
       show(seconds);
     },

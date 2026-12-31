@@ -6,16 +6,12 @@ const frames = (seconds: number) =>
   Array.from({ length: Math.round(seconds * 60) }, (_, frame) => frame / 60);
 
 describe('a magpie on her own (LIF-06)', () => {
-  it('stays on her path, and never under it', () => {
-    for (const seconds of frames(idleTakes * 2)) {
-      const { ahead, up, bows, yaw } = idleAt(seconds);
-      expect(ahead).toBeGreaterThanOrEqual(0);
-      expect(ahead).toBeLessThan(0.2);
-      expect(up).toBeGreaterThanOrEqual(-0.0001);
-      expect(Math.abs(bows)).toBeLessThan(1.05);
-      // No bird sees her own back
-      expect(Math.abs(yaw)).toBeLessThan(1.2);
-    }
+  it('looks round and bends, and never so much that she would fall from her stone', () => {
+    const poses = frames(idleTakes * 2).map(idleAt);
+    expect(Math.max(...poses.map(({ bows }) => bows))).toBeGreaterThan(0.35);
+    expect(Math.max(...poses.map(({ bows }) => Math.abs(bows)))).toBeLessThan(0.6);
+    // No bird sees her own back
+    expect(Math.max(...poses.map(({ yaw }) => Math.abs(yaw)))).toBeLessThan(1.2);
   });
 
   it('looks at one thing and then at another: her head is still most of the time', () => {
@@ -28,7 +24,6 @@ describe('a magpie on her own (LIF-06)', () => {
 
   it('begins again without anybody seeing where', () => {
     const [last, first] = [idleAt(idleTakes - 0.001), idleAt(idleTakes + 0.001)];
-    expect(Math.abs(last.ahead - first.ahead)).toBeLessThan(0.01);
     expect(Math.abs(last.yaw - first.yaw)).toBeLessThan(0.02);
     expect(Math.abs(last.bows - first.bows)).toBeLessThan(0.02);
   });
@@ -64,20 +59,16 @@ describe('her wings', () => {
 });
 
 describe('a magpie who has been called (LIF-16)', () => {
-  const takingSomething = idleAt(7.7);
+  const lookingDown = idleAt(8);
 
   it('leaves what she was doing, and looks', () => {
-    expect(readyFrom(takingSomething, 0, 0)).toMatchObject({
-      bows: takingSomething.bows,
-      ahead: takingSomething.ahead,
-    });
-    const ready = readyFrom(takingSomething, 1, 0);
+    expect(readyFrom(lookingDown, 0, 0).bows).toBe(lookingDown.bows);
+    const ready = readyFrom(lookingDown, 1, 0);
     expect(ready.bows).toBeCloseTo(0);
-    expect(ready.ahead).toBe(0);
     expect(ready.yaw).toBeGreaterThan(0.3);
   });
 
   it('bends her legs before she jumps', () => {
-    expect(readyFrom(takingSomething, 1, 1).bows).toBeGreaterThan(0.3);
+    expect(readyFrom(lookingDown, 1, 1).bows).toBeGreaterThan(0.3);
   });
 });

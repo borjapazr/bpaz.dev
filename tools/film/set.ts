@@ -4,7 +4,7 @@ import { type BrowserContext, chromium, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
 import type { Plan } from '../../apps/web/src/world/domain/life/brothers.ts';
-import type { Lens, Whereabouts } from '../../apps/web/src/world/scene/film-set.ts';
+import type { Lens, Whereabouts } from '../../apps/web/src/world/scene/camera/film-set.ts';
 import type { CameraView } from '../../packages/map-data/src/index.ts';
 import { type FilmRig, installRig, type Place, type Rig } from './rig.ts';
 
@@ -18,7 +18,7 @@ export interface Sky {
   readonly moon?: number;
 }
 
-/** What the page has while it is on the set. The camera is of `scene/film-set.ts`, and the clock is ours. */
+/** What the page has while it is on the set. The camera is of `scene/camera/film-set.ts`, and the clock is ours. */
 interface Exposure {
   readonly moments: number;
   /** How long each moment is, and what is left until the next frame, with the shutter closed. */

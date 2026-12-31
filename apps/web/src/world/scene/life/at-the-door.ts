@@ -2,11 +2,11 @@ import type { PlaceId } from '@bpaz/contracts';
 import { DoubleSide, Group, Mesh, MeshLambertMaterial, type Vector3 } from 'three';
 
 import type { Point3 } from '../../domain/camera.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { loadModel } from '../load-layer.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy, toyWhile } from '../toys.ts';
+import { loadModel } from '../land/load-layer.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import type { Moving } from './moving.ts';
+import { roundToy, type Toy, toyWhile } from './toys.ts';
 
 /** From how near somebody could tell that there is somebody. Until then, they do not travel. */
 const reach = 90;

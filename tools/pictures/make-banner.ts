@@ -122,7 +122,7 @@ function pageOf(banner: Banner): string {
       .words h1 { margin: 0; font-size: ${letters[0]}px; line-height: ${isWrapped ? 1.04 : 0.96}; ${isWrapped ? 'max-width: 420px; text-wrap: balance' : ''} }
       .words p { margin: 26px 0 0 4px; color: var(--text); font: 500 ${letters[1]}px/1.4 var(--body) }
       .jen { inset: ${jen.y}px auto auto ${jen.x}px; width: 150px }
-      .jen svg { width: 150px; height: auto; transform: scaleX(-1); filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) }
+      .jen > i { --rim: 4.5; width: 150px; transform: scaleX(-1) }
     </style>
     <canvas width="${width * 2}" height="${height * 2}" style="width: 100%; height: 100%"></canvas>
     <div class="veil"></div>
@@ -165,7 +165,7 @@ async function make(banner: Banner): Promise<void> {
   await page.waitForTimeout(300);
   await page.evaluate(
     async ({ html, lines, corner, scale }) => {
-      const jen = document.querySelector('button[aria-label^="Jen"] svg');
+      const jen = document.querySelector('button[aria-label^="Jen"] > i');
       document.body.innerHTML = html;
       if (jen) document.querySelector('.jen')?.append(jen);
       const pen = document.querySelector('canvas')?.getContext('2d');

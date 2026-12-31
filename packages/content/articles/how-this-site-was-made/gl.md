@@ -143,6 +143,31 @@ Os sons do mapa veñen da mesma casa: o mar, as gaivotas, a gaita e a soldadura.
 
 E mirar a web fotograma a fotograma serviu para algo máis ca presumir. Ao rodar a portada apareceu un pestanexo dunha soa imaxe que levaba días aí: o debuxo borrábase e volvíase pintar cada vez que cambiaba a altura da páxina. A simple vista era unha molestia sen nome. Na película era un fotograma en branco.
 
+## Que caiba nun móbil
+
+Un portátil pode con case todo. Un móbil ten batería, quéntase e, se unha páxina lle pide de máis, péchaa sen dar explicacións. Aquí vive un país enteiro, e ao principio non cabía.
+
+**O primeiro foi deixar de adiviñar.** O mapa ía a tiróns e botámoslles a culpa aos píxeles. Debuxado coa décima parte, tardaba exactamente o mesmo. O problema eran os triángulos: dous millóns en cada imaxe, case todos máis pequenos ca un punto. Había árbores con todas as súas follas que, desde onde se miraban, medían dez píxeles. Agora cada vila ten dúas versións, unha de lonxe e outra de preto, e cada árbore escolle a súa. Quedan uns :circle[seiscentos mil] e a imaxe é a mesma.
+
+**O segundo, a memoria.** No meu iPhone o mapa púñase negro, logo quedaba quieto e logo non estaba. Un iPhone debuxa cada páxina nun proceso á parte, e péchao cando ocupa de máis. Pesado co motor de Safari, o noso pasaba dos dous xigas á cuarta visita. Dentro había de todo:
+
+- **A mesma foto en tres sitios.** Na gráfica, aberta en memoria e repetida nas luces da noite, que se cargaban ao mediodía.
+- **Un lenzo novo en cada visita.** Ao saír devolvíase todo, e aínda así quedaban cincuenta megas: Safari non recolle mentres algo se move na páxina, e aquí sempre se move algo. Agora hai un lenzo para todas as visitas, e a sexta pesa coma a primeira.
+- **Un debuxo que se fotocopiaba.** Se baixabas pola portada mentres se debuxaba, facía 165 copias de si mesmo en tres segundos.
+- **Unha pega carísima.** A Jen cambiáballe a cor do ollo moi aos poucos, e por ese detalle o móbil debuxábaa enteira sesenta veces por segundo, en todas as páxinas. Agora está feita de recortables, e o que se move é o papel.
+
+:::figures
+
+- **2,2 GB** o máximo que chegou a ocupar
+- **0,5 GB** o máximo agora
+- **−68 %** de triángulos en cada imaxe
+
+:::
+
+E como un móbil non promete nada, hai un plan para o día que falle. Se o sistema lle quita a gráfica ao mapa, o mapa volve só nun par de segundos, ao mesmo sitio e con menos equipaxe.
+
+Por que tanto traballo por algo que ninguén vai ver? Xusto por iso. :light[Cando unha web vai fina, ninguén se acorda da web.] Acórdase do hórreo.
+
 ## O que saíu mal
 
 Unha selección. O caderno enteiro está no repositorio.

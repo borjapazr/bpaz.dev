@@ -7,7 +7,7 @@ import {
   Vector3,
 } from 'three';
 
-import type { Mood } from '../moods.ts';
+import type { Mood } from '../sky/moods.ts';
 
 /** Something of the map that moves on its own. */
 export interface Moving {

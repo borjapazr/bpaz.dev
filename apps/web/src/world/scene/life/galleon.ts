@@ -36,11 +36,11 @@ import {
   stoneAt,
   stonesCount,
 } from '../../domain/life/galleon.ts';
-import { roams } from '../lookout.ts';
-import { roundToy } from '../toys.ts';
+import { roams } from '../camera/lookout.ts';
 import { shapeOf } from './moving.ts';
 import { glowMaterial } from './saucer.ts';
 import { createSmoke } from './smoke.ts';
+import { roundToy } from './toys.ts';
 import { createFoam, createWake } from './water.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 

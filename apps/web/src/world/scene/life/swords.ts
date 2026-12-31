@@ -12,7 +12,7 @@ import {
 } from 'three';
 
 import { blade } from '../../domain/life/duel.ts';
-import { staysWithin } from '../lookout.ts';
+import { staysWithin } from '../camera/lookout.ts';
 import { shapeOf } from './moving.ts';
 
 /** A sword of light: a white heart, and a glow that always looks at whoever looks at it. */

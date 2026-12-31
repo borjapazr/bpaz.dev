@@ -60,7 +60,7 @@ describe('shaders', () => {
 
   // The language only says what happens from less to more. The other way round works in most graphics cards, and the rest
   // may do as they like: `1.0 - smoothstep(less, more, x)` is the same in all of them. Those of the code are not GLSL
-  it.each(files.filter((name) => name !== 'moods.ts'))('%s fades from less to more', (name) => {
+  it.each(files.filter((name) => name !== 'sky/moods.ts'))('%s fades from less to more', (name) => {
     expect(backwards(readFileSync(join(folder, name), 'utf8'))).toEqual([]);
   });
 });

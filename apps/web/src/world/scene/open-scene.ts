@@ -1,26 +1,45 @@
 import { fieldOfView } from '@bpaz/map-data';
 import {
-  DirectionalLight,
+  type DirectionalLight,
   HemisphereLight,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
+  setConsoleFunction,
   WebGLRenderer,
 } from 'three';
 
+import { type CardAccounts, keepAccounts } from '../../shared/stage/card-accounts.ts';
 import { drawByProgram } from './drawing-order.ts';
+import { createSun } from './sky/sun.ts';
 
 /** Metres from the lens to the first thing that is drawn. The nearer it is, the worse the card tells what is behind what. */
 export const nearest = 1;
 
+/**
+ * A browser without one of its shortcuts draws the same, and three.js says so in the console at each visit. Everything
+ * else that it has to say is said.
+ */
+setConsoleFunction((how: 'log' | 'warn' | 'error', message: string, ...more: unknown[]) => {
+  if (!message.endsWith('extension not supported.')) console[how](message, ...more);
+});
+
 interface Options {
-  readonly isPhone: boolean;
+  readonly isInHand: boolean;
+  /** Here it did not fit once: it asks for as little as it can. */
+  readonly isLight: boolean;
   /** While it is built the page is behind, and has to be seen. */
   readonly isOverThePage: boolean;
+  /** The system has taken the card away, with all that was on it. */
+  readonly onLost: () => void;
 }
 
 export interface OpenScene {
   readonly renderer: WebGLRenderer;
+  /** What this visit has asked of the card. */
+  readonly accounts: CardAccounts;
+  /** Whoever comes after, on the same canvas, wants to be the one who is told that the card has gone. */
+  readonly stopWaiting: () => void;
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
   readonly sun: DirectionalLight;
@@ -30,16 +49,23 @@ export interface OpenScene {
 /** An empty scene with its light and its camera, on a canvas. Null when this browser cannot draw it. */
 export function openScene(
   canvas: HTMLCanvasElement,
-  { isPhone, isOverThePage }: Options,
+  { isInHand, isLight, isOverThePage, onLost }: Options,
 ): OpenScene | null {
+  const wanted = { antialias: !isLight, powerPreference: 'high-performance' } as const;
+  // Before three.js, that would ask for it back: what comes back is empty, and all that was open on the phone has gone
+  // with it. It is better to begin again, on another canvas
+  const tell = (event: Event): void => {
+    event.stopImmediatePropagation();
+    onLost();
+  };
+  canvas.addEventListener('webglcontextlost', tell);
+  // three.js gets this same one when it asks for it, and by then everything that it makes is written down
+  const card = canvas.getContext('webgl2', { ...wanted, alpha: true, stencil: false });
+  if (!card) return null;
+  const accounts = keepAccounts(card);
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: isOverThePage,
-      powerPreference: 'high-performance',
-    });
+    renderer = new WebGLRenderer({ ...wanted, canvas, alpha: isOverThePage });
   } catch {
     return null;
   }
@@ -55,21 +81,18 @@ export function openScene(
   scene.matrixWorldAutoUpdate = false;
   const camera = new PerspectiveCamera(fieldOfView, 1, nearest, 3000);
   const ambient = new HemisphereLight();
-  const sun = new DirectionalLight();
-  sun.castShadow = true;
-  // On a phone the whole map is as wide as a hand, and four times fewer dots are all that it can show
-  sun.shadow.mapSize.setScalar(isPhone ? 2048 : 4096);
-  Object.assign(sun.shadow.camera, {
-    left: -112,
-    right: 112,
-    top: 118,
-    bottom: -118,
-    near: 10,
-    far: 420,
-  });
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.12;
-  sun.target.position.set(18, 0, -4);
+  // In a hand the whole map is as wide as the hand, and four times fewer dots are all that it can show
+  const sun = createSun(isLight ? 1024 : isInHand ? 2048 : 4096);
   scene.add(sun, sun.target, ambient);
-  return { renderer, scene, camera, sun, ambient };
+  return {
+    renderer,
+    accounts,
+    stopWaiting() {
+      canvas.removeEventListener('webglcontextlost', tell);
+    },
+    scene,
+    camera,
+    sun,
+    ambient,
+  };
 }

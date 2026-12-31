@@ -1,11 +1,11 @@
 import { DoubleSide, Group, Mesh, MeshLambertMaterial } from 'three';
 
 import { fighterAt, fighterTall, kickAt, kickTakes, post } from '../../domain/life/crane.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { createFigure } from '../figure.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy } from '../toys.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
+import { createFigure } from './figure.ts';
 import { shapeOf } from './moving.ts';
+import { roundToy } from './toys.ts';
 import type { Wink, WinkOptions } from './wink.ts';
 
 /** On one leg, on a post, in front of the sea. If somebody bothers him, he changes legs very fast. */

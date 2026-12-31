@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { secretIds } from '@bpaz/contracts';
@@ -9,8 +9,12 @@ import { scoreIds } from './soundscape.ts';
 import { createStage, scoreLasts, scoreOf } from './stage.ts';
 
 const shelf = path.join(import.meta.dirname, '../../../public/sounds');
-/** What `tools/sound/record.ts` leaves of a second of music, in bytes. */
-const aSecond = 128_000 / 8;
+/** What a WebM says that it lasts, in seconds. It is written near its beginning, in milliseconds. */
+function lengthOf(file: string): number {
+  const bytes = readFileSync(path.join(shelf, file));
+  const at = bytes.indexOf(Buffer.from([0x44, 0x89, 0x88]));
+  return at < 0 ? 0 : bytes.readDoubleBE(at + 3) / 1000;
+}
 
 describe('the music of the scenes (SND-04)', () => {
   it('has a piece for each scene, and never the same one twice', () => {
@@ -51,8 +55,7 @@ describe('the music of the scenes (SND-04)', () => {
       const [file, ...others] = list[id]?.files ?? [];
       // Several takes of a sound are several ways of saying it. A scene has one music
       if (!file || others.length > 0) return true;
-      const seconds = statSync(path.join(shelf, file)).size / aSecond;
-      return Math.abs(seconds - scoreLasts[id]) > 0.3;
+      return Math.abs(lengthOf(file) - scoreLasts[id]) > 0.1;
     });
     expect(wrong).toEqual([]);
   });

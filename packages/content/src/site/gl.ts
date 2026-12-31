@@ -3,32 +3,42 @@ import { toolbox, toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
-    title: 'Borja Paz, Software Architect e AI Builder en Inditex',
+    title: 'O mundo de Borja Paz · Software Architect e AI Builder',
     description:
       'A web de Borja Paz, Software Architect e AI Builder en Inditex: os seus artigos, o seu camiño e unha Galicia en miniatura para percorrer.',
     pages: {
       about: {
-        title: 'Quen é Borja Paz: arquitecto de software e AI Builder',
+        title: 'Borja Paz: o meu camiño, de Frades a Inditex',
         description:
           'O camiño de Borja Paz: Teleco en Vigo, case dez anos en Plexus Tech e agora arquitectura de software, axentes e produtos con IA en Inditex.',
       },
       writing: {
-        title: 'Artigos sobre IA, axentes e arquitectura de software',
+        title: 'O blog de Borja Paz: IA, axentes e arquitectura software',
         description:
           'O que escribe Borja Paz sobre intelixencia artificial, axentes, seguridade e como se constrúe software que aguanta.',
       },
       world: {
-        title: 'Unha Galicia en miniatura e en 3D para percorrer',
+        title: 'O meu mundo: unha Galicia en 3D para percorrer',
         description:
           'O mundo de Borja Paz: unha maqueta 3D de Galicia con decenas de sitios, segredos agochados e unha pega que contesta preguntas. No navegador e sen instalar nada.',
       },
       making: {
-        title: 'Como está feita bpaz.dev: 3D, axentes e código aberto',
+        title: 'Como fixen o meu mundo: 3D, web e axentes de IA',
         description:
           'Como se fixo esta web con axentes de IA: Three.js, Blender, TanStack Start, Mastra, WebMCP, as decisións que se tomaron e o repositorio enteiro.',
       },
+      connect: {
+        title: 'Conecta o teu asistente co meu mundo: MCP e API',
+        description:
+          'Como entrar en bpaz.dev desde Claude, ChatGPT, Cursor ou o teu propio programa: MCP, WebMCP, API, A2A, RSS e Markdown. Sen clave e sen rexistro.',
+      },
+      privacy: {
+        title: 'Privacidade: no meu mundo ninguén te segue',
+        description:
+          'Nin cookies nin publicidade. Que se conta en bpaz.dev, que queda no teu navegador, que pasa co que lle escribes a Jen e cando se borra.',
+      },
     },
-    onTheMap: (place) => `${place}, no mapa de Borja Paz`,
+    onTheMap: (place) => `${place} · O mundo de Borja Paz, en 3D`,
     share: 'Un debuxo a liña da costa galega e, onde pasou un pincel, a maqueta a toda cor',
   },
   navigation: {
@@ -359,6 +369,7 @@ export const site: SiteText = {
     almost: 'Acendendo o faro',
     waiting: 'Sen conexión. Sigo en canto volva',
     failed: 'O mapa en 3D non se puido abrir. Aquí tes todos os sitios, por escrito.',
+    lost: { text: 'Este dispositivo necesitaba a memoria do mapa', open: 'Volver abrilo' },
     overview: 'Vista xeral',
     close: 'Pechar',
     hint: 'Arrastra para moverte, e con Maiús para xirar. Achégate coa roda ou con dous dedos e preme en calquera sitio.',
@@ -637,7 +648,7 @@ export const site: SiteText = {
     bringYours: { title: 'Trae o teu asistente', text: 'Conéctao a esta web' },
   },
   notFound: {
-    title: 'Aquí non hai nada',
+    title: 'Isto non está no meu mundo',
     text: 'Nin unha baliza. Ou o enderezo está mal escrito ou a marea levou a páxina.',
     back: 'Volver ao inicio',
   },

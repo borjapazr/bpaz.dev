@@ -17,6 +17,23 @@
   border-radius: 12px;
 }
 
+/* It says something and asks for something: the button is the one of any other card */
+.lost {
+  width: min(320px, 100% - 40px);
+  text-wrap: balance;
+}
+
+.lost button {
+  justify-self: center;
+  padding: 8px 16px;
+  color: var(--paper-raised);
+  font: inherit;
+  background: var(--ink);
+  border: 0;
+  border-radius: var(--r2);
+  cursor: pointer;
+}
+
 /* What was pressed to get here has to be gone first */
 .sign[data-late='true'] {
   animation: arrive 0.4s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;

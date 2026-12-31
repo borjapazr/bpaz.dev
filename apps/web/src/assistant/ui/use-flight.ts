@@ -21,14 +21,15 @@ function takeOff(bird: HTMLElement, { steps, wings: beats, lasts }: Flight): rea
     { duration: lasts, fill: 'backwards' },
   );
   const flaps = wings.flatMap(({ name, late }) => {
-    const wing = bird.querySelector(`[data-wing='${name}']`);
-    if (!wing) return [];
     const poses = beats.map((_, step) => {
       const open = beats[Math.max(0, step - late)] ?? 0;
       // It goes forward when it goes down, as an oar does
       return { transform: `rotate(${(open * -9).toFixed(1)}deg) scale(1, ${open.toFixed(3)})` };
     });
-    return [wing.animate(poses, { duration: lasts, fill: 'backwards' })];
+    // The wing, and the edge that goes under it
+    return [...bird.querySelectorAll(`[data-wing='${name}']`)].map((wing) =>
+      wing.animate(poses, { duration: lasts, fill: 'backwards' }),
+    );
   });
   const isUp = bird.animate(null, { duration: lasts * touches });
   // She stands up when her feet touch, and not once she has stopped. If it is cancelled, whoever did it says how she is

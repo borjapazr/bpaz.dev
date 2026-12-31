@@ -1,8 +1,8 @@
 import type { Point3 } from '../../domain/camera.ts';
 import type { OnTheWater } from '../../domain/life/sea-creatures.ts';
-import type { Film } from '../film.ts';
-import type { Toy } from '../toys.ts';
+import type { Film } from '../camera/film.ts';
 import type { Moving } from './moving.ts';
+import type { Toy } from './toys.ts';
 
 /** Something that some film left on the map. It waits for a press, and then it goes back to its place. */
 export interface Wink extends Moving {
@@ -37,6 +37,8 @@ export interface WinkOptions {
   /** What is about to be heard, for it to be here in time. */
   readonly onBegin: (...sounds: readonly ('rumble' | 'sails' | 'splash')[]) => void;
   readonly onDust: (at: Point3, strength: number) => void;
+  /** It has left the place where its shadow is, or it is back: the ones of the map are old. */
+  readonly onShadow: () => void;
   /** Its scene begins, in front of whoever has pressed it: it has music of its own. */
   readonly onScene: () => void;
   /** Something has begun that the camera should follow. */

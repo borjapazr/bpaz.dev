@@ -1,8 +1,8 @@
 import { type Group as File, DoubleSide, Group, Mesh, MeshLambertMaterial } from 'three';
 
 import { trasnoAt } from '../../domain/life/trasno.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { streetLight } from '../street-light.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { hinge } from './hinge.ts';
 import { shapeOf } from './moving.ts';
 

@@ -12,7 +12,9 @@ The first time, it found 61 things. Two were faults that somebody could see: wit
 
 **Its rules live in oxlint**, with the package that they publish for it: the same ones, in every commit, with nothing sent anywhere and no other program. Only the ones about what this site has: React 19, TanStack Start, Three.js and Zod. What it asks for and is not done here is written in [`oxlint.config.ts`](../../../oxlint.config.ts), each with its reason.
 
-**No React Compiler.** It saves drawing again, and there is nothing to save. Counted in a browser: moving round the map, pointing at things and reading draw nothing again, and writing a letter to Jen draws her box. While the map was built the whole page was drawn 46 times for a percentage; now the number has its own place, and it is 5.
+**No React Compiler.** It saves drawing again, and there is nothing to save. Counted in a browser: moving round the map, pointing at things and reading draw nothing again. While the map was built the whole page was drawn 46 times for a percentage; now the number has its own place, and it is 5.
+
+**What React Scan counts is counted here too**, by `pnpm measure:renders`, that fails when something is drawn and nobody has asked for anything. React Scan is for looking at it with one's own eyes, and is run without installing it. Its program for browsers says that nothing is drawn for nothing because that part is switched off in it, and it comes with a library that sends its failures outside. With our own count, forty icons and Jen were drawn again with everything that happened next to them. They are remembered now (`memo`): from 94 pieces to 37 when it gets dark, and none while somebody writes.
 
 |                       | Without  | With the compiler |
 | --------------------- | -------- | ----------------- |

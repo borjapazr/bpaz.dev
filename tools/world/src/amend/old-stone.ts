@@ -50,7 +50,7 @@ function isPaving(primitive: Primitive, height: number): boolean {
 /**
  * The cathedral and what is round it looked as if they had been finished this morning. Their stone gets
  * the colour of granite, and materials with a name: the website draws on them the blocks, the rain and the
- * lichen of eight hundred years. See `scene/old-stone.ts`.
+ * lichen of eight hundred years. See `scene/materials/old-stone.ts`.
  */
 export function ageStone(document: Document): number {
   const root = document.getRoot();

@@ -26,7 +26,7 @@ from lib.homestead import (
     tiled_roof,
     window,
 )
-from lib.works import Works, ink
+from lib.works import STICKS_OUT, Works, ink
 
 # In front of the house, on the left of its door. `domain/life/neighbours.ts` knows who sits there
 BENCH, SEAT = (-1.15, 1.56), 0.24
@@ -57,16 +57,20 @@ def house() -> tuple[Works, Works]:
     w.box((wide / 2 - 0.42, eaves + 0.88, front + 0.068), (0.34, 0.27, 0.014), ink("#a33a2c"))
     for x, blind in ((-1.22, 0.9), (0, 0.55), (1.22, 0.9)):
         window(w, glow, x, first + 0.64, front - 0.01, 0.42, 0.56, blind, is_lit=blind < 0.8)
+    # Among stones: with the glass behind them, some come out through it
+    among = STICKS_OUT + 0.008
     for x, blind in ((-1.14, 0.35), (1.1, 0.15)):
-        window(w, glow, x, 0.72, front + 0.02, 0.44, 0.6, blind)
+        window(w, glow, x, 0.72, front + among, 0.44, 0.6, blind)
     for side in (-1, 1):
         side_window(w, glow, side * (wide / 2 - 0.01), first + 0.62, 0.3, 0.36, 0.5, 0.4)
         side_window(w, glow, side * (wide / 2 - 0.01), eaves + 0.4, 0, 0.24, 0.32, 0.2, False)
-    side_window(w, glow, -wide / 2 - 0.02, 0.72, -0.25, 0.36, 0.54, 0.3)
+    side_window(w, glow, -wide / 2 - among, 0.72, -0.25, 0.36, 0.54, 0.3)
     # The door: white, with its fixed leaf of glass, granite round it and a step
     w.box((0, 1.12, front + 0.03), (0.98, 0.16, 0.13), GRANITE)
     for side in (-1, 1):
         w.box((side * 0.43, 0.52, front + 0.03), (0.14, 1.05, 0.13), GRANITE)
+    # Its frame, from stone to stone: without it the wall is seen round the door
+    w.box((0, 0.52, front + 0.02), (0.74, 1.04, 0.05), ink("#dfe3e4"))
     w.box((0.08, 0.5, front + 0.035), (0.48, 1.0, 0.05), ink("#f6f7f7"))
     for low, tall in ((0.24, 0.3), (0.72, 0.42)):
         w.box((0.08, low, front + 0.066), (0.34, tall, 0.016), ink("#e2e6e7"))

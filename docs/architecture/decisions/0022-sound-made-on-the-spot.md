@@ -10,7 +10,7 @@ The map has to sound (`SND-01`), quiet at first (`SND-02`) and with a licence th
 
 Every sound is made by the browser while it is heard, with Web Audio. `world/sound` has twelve voices: sea, wind, rain, gulls, birds, crickets, the fountain, the band of the fiesta, LP45 through its walls, fire, cowbells and the foghorn. They are noise and pitches, carved. The tune of the band is ours.
 
-What is heard from each place is a pure function, `world/domain/soundscape.ts`, with tests: distance, side, hour, weather and festival. Coming closer with the zoom is coming closer with the ear.
+What is heard from each place is a pure function, `world/domain/listening.ts`, with tests: distance, side, hour, weather and festival. Coming closer with the zoom is coming closer with the ear.
 
 It starts off, always. The code travels when somebody presses the button, and weighs less than one icon.
 

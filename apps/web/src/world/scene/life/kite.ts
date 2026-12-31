@@ -12,7 +12,7 @@ import {
 } from 'three';
 
 import { bowAt, bows, kiteAt, stringAt } from '../../domain/life/kite.ts';
-import { roams } from '../lookout.ts';
+import { roams } from '../camera/lookout.ts';
 
 /** Four cloths of four colours, a bit bent by the wind. In metres. */
 function sail(): BufferGeometry {

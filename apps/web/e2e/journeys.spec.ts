@@ -29,6 +29,68 @@ test('reading never runs the 3D, that travels when the page is quiet (PRF-03, PR
   expect(await page.evaluate(() => '__THREE__' in window)).toBe(false);
 });
 
+/** How much of the picture of the map is of each colour, from 0 to 1. */
+interface Colours {
+  /** The yellow of a window that is lit. */
+  readonly lit: number;
+  readonly white: number;
+  /** Of grass. */
+  readonly green: number;
+}
+
+async function coloursOf(page: Page): Promise<Colours> {
+  // Only the map: the cards of the page are white, and one that fades out is still there
+  const picture = await page.screenshot({
+    style: `body > :not(main), main > :not([data-state]), [data-state] > :not(:has(> canvas)) {
+      opacity: 0 !important;
+      transition: none !important;
+    }`,
+  });
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const { width, height } = image;
+    const pen = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
+    pen?.drawImage(image, 0, 0);
+    const dots = pen?.getImageData(0, 0, width, height).data ?? new Uint8ClampedArray();
+    const seen = { lit: 0, white: 0, green: 0 };
+    for (let at = 0; at < dots.length; at += 4) {
+      const [red = 0, green = 0, blue = 0] = [dots[at], dots[at + 1], dots[at + 2]];
+      if (Math.min(red, green, blue) > 235) seen.white += 1;
+      else if (red > 200 && green > 170 && red - blue > 40) seen.lit += 1;
+      else if (green > red && green > blue * 1.3) seen.green += 1;
+    }
+    const all = width * height;
+    return { lit: seen.lit / all, white: seen.white / all, green: seen.green / all };
+  }, picture.toString('base64'));
+}
+
+test('at night the windows are lit and the walls are dark (WLD-23)', async ({ page }) => {
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/world/vigo?moment=night&weather=clear');
+  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
+  // They come one after another, once it is dark
+  await expect
+    .poll(async () => (await coloursOf(page)).lit, { timeout: 30_000 })
+    .toBeGreaterThan(0.01);
+  // The lights of Christmas and no more. A town that had lost the picture of its windows was a quarter of it
+  expect((await coloursOf(page)).white).toBeLessThan(0.01);
+});
+
+test('the ground wears its own picture, and not a strip of it again and again (DEV-10)', async ({
+  page,
+}) => {
+  test.slow();
+  await comesBack(page);
+  await page.goto('/es/world/meadow?moment=midday&weather=clear');
+  await expect(page.locator('[data-state=complete]')).toBeAttached({ timeout: 90_000 });
+  await expect
+    .poll(async () => (await coloursOf(page)).green, { timeout: 30_000 })
+    .toBeGreaterThan(0.3);
+});
+
 test('whoever has the page open when a new version goes out still gets into the map (OPS-06)', async ({
   page,
 }) => {
@@ -76,6 +138,35 @@ test('Jen finds things without any server behind (AST-08)', async ({ page }) => 
   await askJen(page, '¿qué es un hórreo?');
   await page.getByRole('dialog').getByRole('link', { name: 'El hórreo' }).click();
   await expect(page).toHaveURL(/\/es\/world\/horreo$/);
+});
+
+/** The page can be read, and its code is still travelling. Gives back how to let it come. */
+async function seeItBeforeItAnswers(page: Page, address: string): Promise<() => void> {
+  const { promise: comes, resolve: letItCome } = Promise.withResolvers<void>();
+  await page.unroute('**/assets/*.js');
+  await page.route('**/assets/*.js', async (route) => {
+    await comes;
+    await route.continue();
+  });
+  await page.goto(address, { waitUntil: 'commit' });
+  return letItCome;
+}
+
+test('what is done before the page answers is not lost (PRF-21)', async ({ page }, { project }) => {
+  await page.route('**/api/**', (route) => route.abort());
+  const conversation = page.getByRole('dialog', { name: 'Jen, la urraca' });
+  const letJenCome = await seeItBeforeItAnswers(page, '/es/about');
+  await page.getByRole('button', { name: 'Jen, la urraca' }).click();
+  letJenCome();
+  await expect(conversation).toBeVisible();
+  // On a phone the field is inside of her window
+  if (['phone', 'iphone'].includes(project.name)) return;
+  const letItCome = await seeItBeforeItAnswers(page, '/es/about');
+  await page.getByRole('textbox', { name: 'Pregúntale a Jen' }).fill('¿Dónde estudió Borja?');
+  await page.keyboard.press('Enter');
+  letItCome();
+  await expect(conversation.getByText('¿Dónde estudió Borja?')).toBeVisible();
+  await expect(page).toHaveURL(/\/es\/about$/);
 });
 
 test('Jen follows a plain order without asking any server (AST-04)', async ({ page }) => {

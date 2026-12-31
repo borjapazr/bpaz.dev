@@ -25,12 +25,12 @@ import {
 } from '../../domain/life/harvest.ts';
 import type { Pose } from '../../domain/life/pose.ts';
 import { smoothRoute } from '../../domain/life/smooth-route.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { createFigure, type Figure } from '../figure.ts';
+import { roams } from '../camera/lookout.ts';
+import { loadModel } from '../land/load-layer.ts';
+import { createFigure, type Figure } from '../life/figure.ts';
 import { type Moving, shapeOf } from '../life/moving.ts';
-import { loadModel } from '../load-layer.ts';
-import { roams } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 
 const boxColours = ['#b3262c', '#2747b8', '#d8a11d'] as const;
 /** Metres of two steps, on a slope and with something to carry. */

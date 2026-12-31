@@ -195,7 +195,7 @@ test.describe('a phone with a notch, lying down (DEV-06)', () => {
     expect(map).toMatchObject({ x: -notch.left, width: width + notch.left });
     // It is of the page, and it is the page that is moved: what is fixed is cut at that edge on a phone
     expect(await page.evaluate(() => scrollX)).toBe(notch.left);
-    await expect(page.locator(canvas)).toHaveCSS('position', 'absolute');
+    await expect(page.locator('main div:has(> canvas)')).toHaveCSS('position', 'absolute');
     // And what is pressed goes on keeping out of it
     expect((await page.locator('header').first().boundingBox())?.x).toBeGreaterThanOrEqual(
       notch.left - 9,
@@ -216,9 +216,12 @@ test('at both ends of a phone there is never a veil that is fixed, and outside o
   // As Safari looks: at the middle of each end, while it comes up too. A veil answers with the name of its window
   const ends = await page.evaluate(async () => {
     const seen = new Set<string>();
-    document.querySelector<HTMLElement>('[data-jen] button[aria-expanded]')?.click();
-    const began = performance.now();
+    const bird = document.querySelector<HTMLElement>('[data-jen] button[aria-expanded]');
+    bird?.click();
+    let began = performance.now();
     while (performance.now() - began < 900) {
+      // Pressed before the page answers, she comes when it does
+      if (bird?.getAttribute('aria-expanded') === 'false') began = performance.now();
       for (const y of [4, innerHeight - 4])
         seen.add(document.elementFromPoint(innerWidth / 2, y)?.tagName ?? 'nothing');
       // oxlint-disable-next-line no-await-in-loop -- one after another

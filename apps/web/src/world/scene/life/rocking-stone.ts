@@ -2,11 +2,11 @@ import { Group, Mesh, MeshLambertMaterial } from 'three';
 
 import type { Point3 } from '../../domain/camera.ts';
 import { knocks, leanAt, rockingLasts, rockingStone } from '../../domain/life/rocking.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { stonePiece } from '../granite.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy } from '../toys.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { stonePiece } from '../materials/granite.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
+import { roundToy, type Toy } from './toys.ts';
 
 export interface RockingStone extends Moving {
   readonly toys: readonly Toy[];

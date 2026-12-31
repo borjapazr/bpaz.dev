@@ -9,7 +9,7 @@ import {
   ShaderMaterial,
 } from 'three';
 
-import { roams } from '../lookout.ts';
+import { roams } from '../camera/lookout.ts';
 
 /** From the middle of a vehicle, that looks to +x: where its nose and its tail are, and its lamps. */
 export interface Body {

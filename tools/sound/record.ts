@@ -135,7 +135,7 @@ async function publish(draft: string, take: string): Promise<string> {
     .digest('hex')
     .slice(0, 8);
   // The browser and the server only know names in lower case
-  const name = `${take.toLowerCase()}.${hash}.mp3`;
+  const name = `${take.toLowerCase()}.${hash}.webm`;
   await copyFile(draft, path.join(shelf, name));
   await rm(draft);
   return name;
@@ -144,15 +144,19 @@ async function publish(draft: string, take: string): Promise<string> {
 interface Shape {
   /** Two for a place and for music, and one for what happens at a point of the map. */
   readonly ears: 'mono' | 'stereo';
+  /**
+   * What travels each second. It is Opus: with a bit more than half of what an MP3 weighs, each band of the ear stays as
+   * near to what came out of the model. Below these numbers it changes its way of working, and rain is something that boils.
+   */
   readonly weight: string;
   /** A place and a piece of music are as loud as all of them, and a blow as its blow. */
   readonly loudnessOf: (heard: Heard) => number;
 }
 const wholeOf = ({ loud }: Heard) => loud.whole;
 const shapeOf = ({ isLoop, order }: Job): Shape => {
-  if (order.music) return { ears: 'stereo', weight: '128k', loudnessOf: wholeOf };
-  if (isLoop) return { ears: 'stereo', weight: '96k', loudnessOf: wholeOf };
-  return { ears: 'mono', weight: '80k', loudnessOf: forEverybody };
+  if (order.music) return { ears: 'stereo', weight: '80k', loudnessOf: wholeOf };
+  if (isLoop) return { ears: 'stereo', weight: '64k', loudnessOf: wholeOf };
+  return { ears: 'mono', weight: '56k', loudnessOf: forEverybody };
 };
 
 /** How much less a phone may give of a blow, in decibels, before nobody knows what it was. */
@@ -203,8 +207,12 @@ async function prepare(file: string, job: Job): Promise<string> {
   const short = loudness - loudnessOf(await hear(louder(knob)));
   if (short > same) knob += short;
   const take = file.replace('.mp3', '');
-  const draft = path.join(workshop, `${take}.draft.mp3`);
-  const written = `-map [end] -ar 44100 -b:a ${weight} -map_metadata -1`.split(' ');
+  const draft = path.join(workshop, `${take}.draft.webm`);
+  // Three moments in each parcel: the box of each one weighed as much as a tenth of the sound. And nothing of today in it
+  const written =
+    `-map [end] -c:a libopus -b:a ${weight} -frame_duration 60 -map_metadata -1 -fflags +bitexact -flags:a +bitexact`.split(
+      ' ',
+    );
   await run(
     'ffmpeg',
     [
@@ -246,7 +254,7 @@ for (const { id } of heard) {
 const used = new Set(Object.values(list).flatMap(({ files }) => files));
 for (const name of await readdir(shelf)) {
   // eslint-disable-next-line no-await-in-loop
-  if (name.endsWith('.mp3') && !used.has(name)) await rm(path.join(shelf, name));
+  if (/\.(?:mp3|webm)$/.test(name) && !used.has(name)) await rm(path.join(shelf, name));
 }
 await writeFile(path.join(shelf, 'list.json'), `${JSON.stringify(list, null, 2)}\n`);
 console.log(`${Object.keys(list).length} of ${heard.length} sounds are recorded`);

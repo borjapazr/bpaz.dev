@@ -9,9 +9,9 @@ import { smoothRoute } from './smooth-route.ts';
 const way = smoothRoute(
   (
     [
-      [-30.4, 41.2],
-      [-31.4, 38.4],
-      [-35.2, 36],
+      [-29.5, 41.3],
+      [-30.3, 38.4],
+      [-34.6, 35.6],
       [-41, 31.5],
       [-45.6, 24.4],
       [-49.5, 19.6],
@@ -37,9 +37,9 @@ const way = smoothRoute(
       [-37.5, 70.5],
       [-32.2, 64.5],
       [-30.4, 56.5],
-      [-29.2, 50.5],
-      [-29.2, 45.5],
-      [-30.4, 41.2],
+      [-29, 50.5],
+      [-28.8, 45.5],
+      [-29.5, 41.3],
     ] as const
   ).map(([x, z]) => [x, 0, z] as const),
   false,
@@ -150,9 +150,9 @@ export function landsBetween(before: number, now: number): number {
 }
 
 /** As fast as it can, or as it has to. */
-const races = [16, 17.2, 14.8, 18.4, 13.6, 19.6, 12.4].map(createRace);
+const races = [16, 17.2, 14.8, 18.4, 13.6, 19.6, 12.4, 20.8, 11.4].map(createRace);
 /** Metres between the middle of two boats. It passes near, but it passes. */
-const room = 3.3;
+const room = 2.9;
 
 /**
  * At what pace it does not meet anybody, if it leaves now: `boatsIn` says where the others will be. If

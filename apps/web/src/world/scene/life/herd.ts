@@ -17,9 +17,9 @@ import {
   meadows,
   neckTowards,
 } from '../../domain/life/herd.ts';
-import { type Extension, extendMaterial } from '../extend-material.ts';
-import { roams } from '../lookout.ts';
-import { streetLight } from '../street-light.ts';
+import { roams } from '../camera/lookout.ts';
+import { type Extension, extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
 import { type Moving, shapeOf } from './moving.ts';
 
 const size = 1.04;

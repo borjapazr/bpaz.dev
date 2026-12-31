@@ -1,10 +1,12 @@
 # 0023. Recordings, over the sound made on the spot
 
-**Status:** Accepted [B] · **Date:** 27 December 2026, changed on the 28th
+**Status:** Accepted [B] · **Date:** 27 December 2026, changed on the 28th, the 29th and the 31st
 
 > **Changed on 28 December 2026 [B].** The recordings are in the repository, in `apps/web/public/sounds`, and go in the image. Borja decided it: a server that needs a folder copied by hand is a server that one day sounds wrong. They are only for this site, and the licence of the code does not include them. What came out of the model as it came, the takes, stays on the computer of who asked for it. Everything below about files out of the repository is how it was for one day.
 
 > **Changed on 29 December 2026.** Each scene has a piece of its own, and most of the sounds were asked for again. For some hours the month of the studio had run out, and nine scenes lived on parts of other pieces: nothing of that is left. Three hundred takes were asked for to keep seventy. As nobody here can hear, three open models listened to them on this computer: one says [what is heard](https://huggingface.co/MIT/ast-finetuned-audioset-10-10-0.4593), one [how near it is to some words](https://huggingface.co/laion/larger_clap_music_and_speech), and one has learnt from people [how much they would like it](https://github.com/facebookresearch/audiobox-aesthetics). They throw away what is wrong. What is good is for Borja to say. How to ask is written at the top of `tools/sound/orders.ts`.
+
+> **Changed on 31 December 2026.** They travel as Opus inside WebM, and not as MP3: 9.5 MB all of them instead of 16, and a place is brought in half of the time with a bad network. Chrome, Firefox and Safari open it with its exact length and without a silence before it, so what has a beat still comes round on it. An iPhone from before iOS 17.4 cannot open it: it is not asked for, and there the drawings are heard. That is what they are kept for.
 
 ## Context
 
@@ -15,7 +17,7 @@
 - **A recording wins, and its drawing waits behind.** For each sound the site asks a list, `/sounds/list.json`. If it is there, it is played; if not, or if it does not arrive, the browser makes it as before. Nothing in the code changes on the day that they come.
 - **What is asked for is in the repository, and what comes is not.** `tools/sound/orders.ts` has the words, the length and the loudness of each sound, and `tools/sound/record.ts` asks for them. The files stay in `.private/sounds`, and in production Caddy serves that folder.
 - **Whoever makes them is one file.** Everything that is particular to ElevenLabs is in `tools/sound/elevenlabs.ts`: two functions. Another one only has to offer the same two.
-- **The end of a recording is over its beginning.** The player starts each turn before the last one ends, so any file can go on for ever, also an MP3, that never joins its own end. What has a beat is cut so that the next turn comes in on it: `round`, in `tools/sound/orders.ts`.
+- **The end of a recording is over its beginning.** The player starts each turn before the last one ends, so any file can go on for ever, although it never joins its own end. What has a beat is cut so that the next turn comes in on it: `round`, in `tools/sound/orders.ts`.
 - **The key is in `.env`**, only on the computer of who asks. The site never talks to those models.
 
 ## Consequences

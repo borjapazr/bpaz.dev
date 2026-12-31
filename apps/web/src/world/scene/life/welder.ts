@@ -1,44 +1,19 @@
-import {
-  AdditiveBlending,
-  BufferGeometry,
-  DoubleSide,
-  Float32BufferAttribute,
-  Mesh,
-  ShaderMaterial,
-} from 'three';
+import { AdditiveBlending, DoubleSide, Mesh, ShaderMaterial } from 'three';
 
 import { smoothstep } from '../../domain/entrance/timeline.ts';
 import { drop, joint, workAt } from '../../domain/life/shed.ts';
 import { arcIn } from '../../domain/life/welder.ts';
-import { staysWithin } from '../lookout.ts';
+import { staysWithin } from '../camera/lookout.ts';
 import type { Moving } from './moving.ts';
+import { createRibbons } from './ribbons.ts';
 import { createSpot } from './swords.ts';
 
 const sparks = 90;
 
-/** Each spark is a ribbon between where it is and where it was a moment ago. */
 function createSparks() {
-  const [corners, own, order]: [number[], number[], number[]] = [[], [], []];
-  for (let index = 0; index < sparks; index++) {
-    const first = index * 4;
-    for (const [side, tail] of [
-      [-1, 0],
-      [1, 0],
-      [1, 1],
-      [-1, 1],
-    ] as const) {
-      corners.push(side, tail, 0);
-      own.push(index / sparks, (index * 0.618) % 1, (index * 0.377) % 1);
-    }
-    order.push(first, first + 1, first + 2, first, first + 2, first + 3);
-  }
-  const shape = new BufferGeometry();
-  shape.setIndex(order);
-  shape.setAttribute('position', new Float32BufferAttribute(corners, 3));
-  shape.setAttribute('own', new Float32BufferAttribute(own, 3));
   const uniforms = { time: { value: 0 }, power: { value: 0 } };
   const mesh = new Mesh(
-    shape,
+    createRibbons(sparks),
     new ShaderMaterial({
       uniforms,
       transparent: true,

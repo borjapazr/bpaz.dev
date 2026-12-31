@@ -214,7 +214,7 @@ function shiningOf(
   return [...Map.groupBy(found, ({ name }) => headOf(name)).values()];
 }
 
-/** The neon of LP45 is painted pink in its file, and the website turns it gold: `scene/lp45.ts`. */
+/** The neon of LP45 is painted pink in its file, and the website turns it gold: `scene/life/lp45.ts`. */
 const golden = (lamp: Lamp): Lamp => {
   const [red, green, blue] = lamp.colour;
   const isPink = Math.min(red, blue) - green > 0.2;

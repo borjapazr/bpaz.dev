@@ -134,10 +134,14 @@ test('search engines find the map of the site, and no page leads nowhere', async
   expect(wrong).toEqual([]);
 });
 
-test('an address that does not exist says so', async ({ page }) => {
-  await page.goto('/es/world/atlantis');
-  await expect(page.getByRole('heading', { name: 'Aquí no hay nada' })).toBeVisible();
-});
+for (const path of ['/es/world/atlantis', '/es/writing/atlantis', '/es/atlantis', '/atlantis'])
+  test(`${path} does not exist, and says so (WEB-14)`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: 'Esto no está en mi mundo' })).toBeVisible();
+    await expect(page).toHaveTitle('Esto no está en mi mundo · Borja Paz');
+    // Once: two of them that say the opposite are read as the worst of both
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  });
 
 async function sizeOf(what: Locator) {
   const { width, height } = (await what.boundingBox()) ?? { width: 0, height: 0 };

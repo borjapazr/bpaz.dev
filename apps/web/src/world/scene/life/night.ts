@@ -30,14 +30,14 @@ import {
   whoMayCome,
 } from '../../domain/life/night.ts';
 import { add } from '../../domain/vector.ts';
-import { extendMaterial } from '../extend-material.ts';
-import { roams } from '../lookout.ts';
-import type { Mood } from '../moods.ts';
-import { streetLight } from '../street-light.ts';
-import { roundToy, type Toy, toyWhile } from '../toys.ts';
+import { roams } from '../camera/lookout.ts';
+import { extendMaterial } from '../materials/extend-material.ts';
+import { streetLight } from '../materials/street-light.ts';
+import type { Mood } from '../sky/moods.ts';
 import { cowNamed } from './herd.ts';
 import { type Moving, shapeOf } from './moving.ts';
 import { createSaucer, glowMaterial } from './saucer.ts';
+import { roundToy, type Toy, toyWhile } from './toys.ts';
 import { createTrasno } from './trasno.ts';
 
 /** Seconds until the first one comes, and between one and the next. */

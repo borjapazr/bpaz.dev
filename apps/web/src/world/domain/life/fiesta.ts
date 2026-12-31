@@ -36,8 +36,10 @@ export function onStage(east: number, up: number, south: number): Point3 {
   };
 }
 
-/** Beats of a second. The band, who dances and the lights share it. */
-export const beat = 2.1;
+/** What the band plays is a cumbia, at so many beats a minute. Who dances and the lights go with it. */
+export const tempo = 112;
+/** And in a second. */
+export const beat = tempo / 60;
 
 export interface Spotlight {
   /** How much it leans to each side and forward, in radians. */

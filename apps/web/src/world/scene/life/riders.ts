@@ -11,8 +11,8 @@ import {
 import { cyclingAt, riderSize, runningAt, wavingAt } from '../../domain/life/cycling.ts';
 import { body, mixPoses, type Pose } from '../../domain/life/pose.ts';
 import type { RiderPose } from '../../domain/life/ride.ts';
-import { createFigure, type Figure } from '../figure.ts';
-import { loadModel } from '../load-layer.ts';
+import { loadModel } from '../land/load-layer.ts';
+import { createFigure, type Figure } from './figure.ts';
 import { shapeOf } from './moving.ts';
 
 /** The names that `figure.ts` looks for, and the ones that the crowd has for the same. */

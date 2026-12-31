@@ -19,6 +19,7 @@ from lib.works import Ground, Works, ink, lamp_material
 GROUND = Path(__file__).parents[1] / "build/raw/ground.glb"
 
 GRANITE = ink("#b7b0a0")
+CONCRETE = ink("#a9a699")
 OLD_GRANITE = ink("#99958a")
 SLAB = ink("#c9c3b4")
 DARK_SLAB = ink("#8f8c84")
@@ -495,14 +496,107 @@ def furancho_wall(ground: Ground) -> None:
         works.masonry(*((x, z) for z in (31.5, 32.06)[::turn]), -0.7, top, OLD_GRANITE)
 
 
+def footings() -> None:
+    """What is level where the ground is not hung in the air from one side. This holds it."""
+    for (x, z), radius, top, low, colour in (
+        ((77.0, 42.4), 2.46, 14.24, 12.2, CONCRETE),
+        ((12.1, -11.7), 0.9, 4.32, 3.6, ink("#a39885")),
+        ((-54.6, 8.9), 1.7, 3.82, 3.2, OLD_GRANITE),
+        ((-37.4, 51.4), 0.5, 3.48, 2.6, OLD_GRANITE),
+    ):
+        works.post((x, low, z), top - low, radius, colour, sides=28)
+    for corners, top, low, colour, ends in (
+        # A stone cross, and the steps of the lighthouse
+        (
+            ((70.16, -20.14), (70.16, -21.26), (69.04, -21.26), (69.04, -20.14)),
+            *(4.95, 4.4, GRANITE, "last"),
+        ),
+        (
+            ((-52.73, 10.28), (-52.93, 10.05), (-53.68, 10.71), (-53.48, 10.94)),
+            *(3.96, 3.6, SLAB, "last"),
+        ),
+        # The steps of the terrace of the school, and its floor, that was a sheet in the air
+        (
+            ((3.22, 61.19), (5.37, 62.16), (5.15, 62.66), (2.98, 61.7)),
+            *(10.1, 9.2, GRANITE, "last"),
+        ),
+        (
+            ((2.56, 61.5), (5.57, 62.84), (4.14, 66.04), (1.13, 64.69)),
+            *(10.27, 9.8, SLAB, "none"),
+        ),
+    ):
+        middle = [sum(values) / len(corners) for values in zip(*corners, strict=True)]
+        rings = [
+            [(x + (middle[0] - x) * 0.02, level, z + (middle[1] - z) * 0.02) for x, z in corners]
+            for level in (low, top)
+        ]
+        # Seen from above, each one has to go against the clock
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in pairwise([*corners, corners[0]]))
+        works.solid([ring[:: -1 if area > 0 else 1] for ring in rings], colour, ends)
+    # The house of the furancho has the river under two of its walls
+    south_west, south_east, north_east, north_west = (
+        (-10.8, 27.39),
+        (-6.88, 28.6),
+        (-6.2, 26.41),
+        (-10.12, 25.2),
+    )
+    for start, end in pairwise((south_east, north_east, north_west, south_west)):
+        works.masonry(start, end, -0.4, 1.36, ink("#7d7c78"), depth=0.42)
+
+
+def school_wall() -> None:
+    """The campus is two metres over the road. From the wall of its car park to the stairs."""
+    edge = (
+        (6.6, 73.4),
+        (7.45, 73.78),
+        (8.07, 73.37),
+        (8.55, 73.03),
+        (9.1, 72.76),
+        (9.7, 72.54),
+        (10.2, 72.42),
+        (10.2, 71.55),
+    )
+    for start, end in pairwise(edge):
+        works.masonry(start, end, 7.6, 10.2, OLD_GRANITE, depth=0.42)
+        (x1, z1), (x2, z2) = start, end
+        length = math.hypot(x2 - x1, z2 - z1)
+        turn = math.atan2(z1 - z2, x2 - x1)
+        middle = ((x1 + x2) / 2, 10.27, (z1 + z2) / 2)
+        works.box(middle, (length + 0.1, 0.1, 0.24), SLAB, turn)
+    # Up to where the ground is
+    back = ((9.9, 71.7), (9.0, 71.8), (8.3, 72.2), (7.9, 72.8), (7.0, 72.7), (6.6, 72.8))
+    outline = (*edge, *back)[::-1]
+    works.solid([[(x, level, z) for x, z in outline] for level in (9.9, 10.22)], CONCRETE, "last")
+
+
+def rails_of_the_terrace() -> None:
+    """Each handrail of the school had six posts as thin as a hair, and nobody saw them."""
+    for start, end in (((4.75, 63.68), (5.4, 62.22)), ((2.48, 62.67), (3.14, 61.21))):
+        for step in range(4):
+            part = 0.04 + step * 0.3
+            x, z = (a + (b - a) * part for a, b in zip(start, end, strict=True))
+            works.box((x, 10.45, z), (0.035, 0.44, 0.035), IRON, ends="last")
+
+
+def rails_of_the_stairs() -> None:
+    """Up to the school they were a wire in the air: seven metres and four posts like a hair."""
+    ends = (((12.91, 73.22), (16.65, 67.53)), ((11.61, 72.36), (15.35, 66.67)))
+    for (x1, z1), (x2, z2) in ends:
+        low, high = (x1, 8.9, z1), (x2, 11.42, z2)
+        works.beam(low, high, 0.032, 0.032, IRON)
+        for step in range(8):
+            x, y, z = (a + (b - a) * step / 7 for a, b in zip(low, high, strict=True))
+            works.box((x, y - 0.22, z), (0.035, 0.44, 0.035), IRON, ends="last")
+
+
 def observatory(ground: Ground) -> None:
-    """A fence round the dish, and what it listens to, explained."""
-    x0, z0, radius = 76.9, 41.2, 3.35
-    count = 20
+    """A fence round the dish where the hill ends, and what it listens to, explained."""
+    x0, z0, radius = 77.0, 42.4, 3.12
+    count = 11
     posts = []
     for index in range(count + 1):
-        # Open to the south, where the road ends
-        angle = -math.pi / 2 + 0.26 + (math.tau - 0.52) * index / count
+        # Open to the south, where the road and the hut are
+        angle = 0.02 + (math.pi + 0.1) * index / count
         x, z = x0 + math.cos(angle) * radius, z0 - math.sin(angle) * radius
         posts.append((x, ground.at(x, z), z))
     for x, y, z in posts:
@@ -587,6 +681,10 @@ turn_by_the_tower()
 fountain_of_ordes()
 hillfort_stop(land)
 furancho_wall(land)
+footings()
+school_wall()
+rails_of_the_terrace()
+rails_of_the_stairs()
 observatory(land)
 letters_viewpoint(land)
 campus_landing(land)

@@ -3,32 +3,42 @@ import { toolbox, toolsOf } from './tools-of.ts';
 
 export const site: SiteText = {
   meta: {
-    title: 'Borja Paz, Software Architect and AI Builder at Inditex',
+    title: 'The world of Borja Paz · Software Architect and AI Builder',
     description:
       'The site of Borja Paz, Software Architect and AI Builder at Inditex: his articles, his path and a miniature Galicia to walk around.',
     pages: {
       about: {
-        title: 'Who Borja Paz is: software architect and AI builder',
+        title: 'Borja Paz: my way from Frades to Inditex',
         description:
           'The path of Borja Paz: telecommunications in Vigo, almost ten years at Plexus Tech and now software architecture, agents and AI products at Inditex.',
       },
       writing: {
-        title: 'Articles on AI, agents and software architecture',
+        title: 'The blog of Borja Paz: AI, agents and architecture',
         description:
           'What Borja Paz writes about artificial intelligence, agents, security and how to build software that holds.',
       },
       world: {
-        title: 'A miniature Galicia in 3D to walk around',
+        title: 'My world: a 3D Galicia to walk around',
         description:
           'The world of Borja Paz: a 3D model of Galicia with dozens of places, hidden secrets and a magpie who answers questions. In the browser, with nothing to install.',
       },
       making: {
-        title: 'How bpaz.dev is made: 3D, agents and open source',
+        title: 'How I made my world: 3D, web and AI agents',
         description:
           'How this site was made with AI agents: Three.js, Blender, TanStack Start, Mastra, WebMCP, the decisions behind it and the whole repository.',
       },
+      connect: {
+        title: 'Connect your assistant to my world: MCP and API',
+        description:
+          'How to get into bpaz.dev from Claude, ChatGPT, Cursor or your own program: MCP, WebMCP, API, A2A, RSS and Markdown. With no key and no account.',
+      },
+      privacy: {
+        title: 'Privacy: nobody follows you in my world',
+        description:
+          'No cookies and no adverts. What bpaz.dev counts, what stays in your browser, what happens with what you write to Jen and when it is deleted.',
+      },
     },
-    onTheMap: (place) => `${place}, on the map of Borja Paz`,
+    onTheMap: (place) => `${place} · World of Borja Paz, in 3D`,
     share:
       'A line drawing of the Galician coast and, where a brush has gone over it, the model in full colour',
   },
@@ -361,6 +371,7 @@ export const site: SiteText = {
     almost: 'Lighting the lighthouse',
     waiting: 'No connection. I go on as soon as it is back',
     failed: 'The 3D map could not be opened. Here are all the places, in writing.',
+    lost: { text: 'This device needed the memory of the map', open: 'Open it again' },
     overview: 'Overview',
     close: 'Close',
     hint: 'Drag to move, and with Shift to turn. Zoom with the wheel or two fingers, and press any place.',
@@ -641,7 +652,7 @@ export const site: SiteText = {
     bringYours: { title: 'Bring your assistant', text: 'Connect it to this site' },
   },
   notFound: {
-    title: 'Nothing here',
+    title: 'This is not in my world',
     text: 'Not even a buoy. Either the address is wrong or the tide took the page.',
     back: 'Back to the start',
   },

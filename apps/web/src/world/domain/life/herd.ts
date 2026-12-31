@@ -17,7 +17,7 @@ export const herd: readonly Cow[] = [
   { coat: 'blonde', meadow: 'frades', x: 63.4, y: 4.58, z: -1.3, turn: 1.67 },
   { coat: 'patched', meadow: 'frades', x: 66, y: 4.56, z: -0.3, turn: 4.51 },
   { coat: 'patched', meadow: 'frades', x: 61.4, y: 4.56, z: -0.6, turn: 1.34 },
-  { coat: 'blonde', meadow: 'frades', x: 66.6, y: 4.56, z: -2.6, turn: 5.3 },
+  { coat: 'blonde', meadow: 'frades', x: 65.5, y: 4.56, z: -2.3, turn: 5.3 },
   { coat: 'patched', meadow: 'frades', x: 63.9, y: 4.57, z: -3.3, turn: 3.28 },
   { coat: 'blonde', meadow: 'frades', x: 61.2, y: 4.56, z: 1.2, turn: 2.31 },
   { coat: 'patched', meadow: 'river', x: -12.1, y: 3.44, z: 5.5, turn: 4.32 },

@@ -1,3 +1,4 @@
+import { beat } from './fiesta.ts';
 import type { Pose } from './pose.ts';
 
 /** The people of `art/pieces/crowd.py`. */
@@ -72,8 +73,6 @@ const still: Figure = {
 const sitting: Figure = { ...still, up: -0.2, legs: [1.5, 1.5, 1.5, 1.5] };
 
 const { sin, abs, max, PI } = Math;
-/** Songs of the band go at this many beats a second. */
-const beat = 2.1;
 
 type Way = (time: number, phase: number) => Figure;
 
