@@ -1,8 +1,6 @@
 import type { SecretId } from '@bpaz/contracts';
-import { secretViews } from '@bpaz/map-data';
 
-import type { Point3 } from './camera.ts';
-import { at, type Score, type ScoreId, type Source } from './soundscape.ts';
+import type { Score, ScoreId } from './soundscape.ts';
 
 /** The music that each secret has, if it has any. The rest only say that they have been found. */
 export const scoreOf: Partial<Readonly<Record<SecretId, ScoreId>>> = {
@@ -46,23 +44,11 @@ export const scoreLasts: Readonly<Record<ScoreId, number>> = {
   procession: 35.5,
 };
 
-/** Nobody has to be nearer than this to hear all of it, in metres. */
-const least = 5;
-/** Next to where the ear is when somebody looks at a scene from its view: one moves round what one looks at. */
-const roomToMove = 0.4;
-
-/** Where the music of a scene is heard from: where one looks to see it, unless it is somewhere else this time. */
-export function sceneOf(secret: SecretId, { x, y, z }: Point3 = secretViews[secret].wide): Source {
-  return at(x, y, z, Math.max(least, secretViews[secret].wide.distance * roomToMove));
-}
-
 export interface Stage {
   /** What has to be playing now. */
   readonly score: Score | null;
-  /** The scene of a secret begins, and where it is. If it is already on, nothing begins again. Null is in the sky. */
-  begin(secret: SecretId, where?: Point3 | null): void;
-  /** It goes on here. There are some who go far: whoever follows them hears it, and whoever stays too. */
-  goOn(secret: SecretId, where: Point3): void;
+  /** The scene of a secret begins. If it is already on, nothing begins again. */
+  begin(secret: SecretId): void;
   /** Whoever was looking has gone somewhere else. */
   leave(): void;
   move(elapsed: number): void;
@@ -72,23 +58,15 @@ export interface Stage {
 export function createStage(): Stage {
   let on: SecretId | null = null;
   let since = 0;
-  let began: Source | null = null;
-  let goes: Source | null = null;
   return {
     get score() {
       const id = on && scoreOf[on];
-      if (!id) return null;
-      return { id, since, from: began && [began, ...(goes ? [goes] : [])] };
+      return id ? { id, since } : null;
     },
-    begin(secret, where) {
+    begin(secret) {
       if (on === secret || scoreOf[secret] === undefined) return;
       on = secret;
       since = 0;
-      began = where === null ? null : sceneOf(secret, where);
-      goes = null;
-    },
-    goOn(secret, where) {
-      if (on === secret) goes = sceneOf(secret, where);
     },
     leave() {
       on = null;

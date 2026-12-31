@@ -1,7 +1,6 @@
 import { createEarshot } from '../domain/earshot.ts';
 import {
   type Heard,
-  type HeardScore,
   type Listener,
   listenFrom,
   type SoundOfNow,
@@ -88,7 +87,7 @@ const silence = 0.004;
 const worthBringing = 0.025;
 /** Who is watching a scene hears its music over everything else, and all of them the same: some nine decibels over a place. */
 const music = 0.85;
-/** What is left of the map while all of its music is heard, and how fast one gives way to the other, in seconds. */
+/** What is left of the map while there is music, and how fast one gives way to the other, in seconds. */
 const underMusic = 0.3;
 const givesWay = 0.4;
 /** Its first note is part of what is seen: it does not come little by little. In seconds. */
@@ -116,8 +115,8 @@ export interface Sound {
   prepare(what: MomentId | ScoreId): Promise<void>;
   /** The files that may be needed later, or never: what only sounds when something happens. */
   later(isWithMusic: boolean): Promise<readonly string[]>;
-  /** The music of what goes on, and how much of it is heard from here. Null when there is nothing to accompany. */
-  accompany(music: HeardScore | null): void;
+  /** The music of what somebody has found, all over the map. Null when there is nothing to accompany. */
+  accompany(score: Score | null): void;
   /** Somebody has found something: a few notes, the first time and never again. */
   chime(): void;
   /** Who leaves the page takes the sound with them, and finds it again when they come back. */
@@ -142,7 +141,7 @@ export function createSound(context: AudioContext): Sound {
   const speaking = new Map<SoundId, Speaking>();
   const earshot = createEarshot<SoundId>();
   let recordings: Recordings | null = null;
-  let playing: ReturnType<typeof play> | null = null;
+  let playing: { readonly id: ScoreId; stop(): void } | null = null;
   let isAway = false;
   /** When she will turn it on. Whoever has just come hears the scissors first. */
   let turnsOn = Infinity;
@@ -196,7 +195,6 @@ export function createSound(context: AudioContext): Sound {
     gain.connect(out);
     let isOver = false;
     let source: AudioBufferSourceNode | null = null;
-    let lasts = 0;
     void (async () => {
       const buffer = await recordings?.score(id);
       const from = Math.max(0, context.currentTime - startedAt);
@@ -204,25 +202,18 @@ export function createSound(context: AudioContext): Sound {
       source = new AudioBufferSourceNode(context, { buffer });
       source.connect(gain);
       source.start(0, from);
-      lasts = buffer.duration;
+      gain.gain.setTargetAtTime(music, context.currentTime, arrivesIn);
+      map.gain.setTargetAtTime(underMusic, context.currentTime, givesWay);
+      const ends = context.currentTime + buffer.duration - from - lastChord;
+      map.gain.setTargetAtTime(1, Math.max(context.currentTime, ends), givesWay * 3);
     })();
     return {
       id,
-      /** It is as near as its scene, and the map gives way to what is heard of it. */
-      be(volume: number) {
-        if (!source) return;
-        const { currentTime } = context;
-        const isLastChord = currentTime - startedAt > lasts - lastChord;
-        gain.gain.setTargetAtTime(music * volume, currentTime, arrivesIn);
-        map.gain.setTargetAtTime(
-          isLastChord ? 1 : 1 - (1 - underMusic) * volume,
-          currentTime,
-          isLastChord ? givesWay * 3 : givesWay,
-        );
-      },
       stop() {
         isOver = true;
         gain.gain.setTargetAtTime(0, context.currentTime, givesWay);
+        // What was left for its end would come in the middle of the next one
+        map.gain.cancelScheduledValues(context.currentTime);
         map.gain.setTargetAtTime(1, context.currentTime, givesWay);
         setTimeout(() => {
           source?.stop();
@@ -291,14 +282,10 @@ export function createSound(context: AudioContext): Sound {
     async later(isWithMusic) {
       return (await opening).later(isWithMusic);
     },
-    accompany(heard) {
-      if (!recordings) return;
-      const wanted = heard && heard.volume >= silence ? heard : null;
-      if (wanted?.score.id !== playing?.id) {
-        playing?.stop();
-        playing = wanted && play(wanted.score);
-      }
-      playing?.be(wanted?.volume ?? 0);
+    accompany(score) {
+      if (!recordings || score?.id === playing?.id) return;
+      playing?.stop();
+      playing = score && play(score);
     },
     chime() {
       // Whoever is watching a scene already has its music

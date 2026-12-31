@@ -181,7 +181,7 @@ const music = (id: ScoreId): Take => ({
           const { mixer } = globalThis;
           // The map says it some times a second, and a piece is not heard until it is open
           const say = () => {
-            mixer.accompany({ score: { id: what, since: 0, from: null }, volume: 1 });
+            mixer.accompany({ id: what, since: 0 });
           };
           say();
           const saying = setInterval(say, 100);

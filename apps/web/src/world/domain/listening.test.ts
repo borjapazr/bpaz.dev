@@ -1,4 +1,4 @@
-import { type PlaceId, placeIds, type SecretId, secretIds } from '@bpaz/contracts';
+import { type PlaceId, placeIds, type SecretId } from '@bpaz/contracts';
 import { type CameraView, overview, placesOnMap, secretViews } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
@@ -7,7 +7,6 @@ import { stadiums } from './life/stadiums.ts';
 import {
   earOf,
   gone,
-  hearMusic,
   hearOnce,
   type Listener,
   listenFrom,
@@ -15,9 +14,23 @@ import {
   type SoundOfNow,
   throughTheDoor,
 } from './listening.ts';
-import { howLoud, type MomentId, type SoundId, soundIds, turned } from './soundscape.ts';
-import { sceneOf, scoreOf } from './stage.ts';
+import {
+  at,
+  howLoud,
+  type MomentId,
+  moments,
+  type SoundId,
+  soundIds,
+  turned,
+} from './soundscape.ts';
 
+/** Where the swords are, for the ear. */
+const duel = at(
+  secretViews.swords.wide.x,
+  secretViews.swords.wide.y,
+  secretViews.swords.wide.z,
+  moments.clash,
+);
 const calmDay: SoundOfNow = {
   night: 0,
   rain: 0,
@@ -123,7 +136,7 @@ describe('what is heard on the map (SND-01)', () => {
       wind: 1,
       festival: 'san-juan',
       arc: 1,
-      scenes: [sceneOf('swords')],
+      scenes: [duel],
       cheers: 1,
     };
     const everywhere = [...placeIds.flatMap(earsIn), lookingAt({ x: -160, y: 0, z: 40 }, 6)];
@@ -267,7 +280,7 @@ describe('one rule for everything that sounds (SND-14)', () => {
   });
 
   it('is the swords or the music of LP45, but never both (SND-06)', () => {
-    const duelling = { ...night, scenes: [sceneOf('swords')] };
+    const duelling = { ...night, scenes: [duel] };
     const walk = walkBetween(secretViews.swords.wide, placesOnMap.lp45.wide, 21).map((ear) => ({
       clash: hearOnce(ear, duelling, 'clash', secretViews.swords.wide).volume,
       music: listenFrom(ear, duelling).club.volume,
@@ -287,69 +300,17 @@ describe('one rule for everything that sounds (SND-14)', () => {
     ['stone', 'torc', ['harbour', 'hillfort']],
     ['outboards', 'speedboat', ['cies']],
   ])('%s is only heard where it happens', (moment, secret, places) => {
-    const at = secretViews[secret].wide;
-    expect(placesThatHear((ear) => hearOnce(ear, night, moment, at).volume)).toEqual(places);
-    expect(hearOnce(earFrom(at), night, moment, at).volume).toBeGreaterThan(0.9);
+    const there = secretViews[secret].wide;
+    expect(placesThatHear((ear) => hearOnce(ear, night, moment, there).volume)).toEqual(places);
+    expect(hearOnce(earFrom(there), night, moment, there).volume).toBeGreaterThan(0.9);
   });
 
-  it('and so is the music of each scene: it stays there when whoever pressed it goes on', () => {
-    for (const secret of secretIds) {
-      const id = scoreOf[secret];
-      if (!id) continue;
-      const scene = sceneOf(secret);
-      const now = { ...night, scenes: [scene] };
-      const musicAt = (ear: Listener) =>
-        hearMusic(ear, now, [{ id, since: 1, from: [scene] }])?.volume ?? 0;
-      const { wide, tall } = secretViews[secret];
-      expect(musicAt(earFrom(wide))).toBeGreaterThan(0.9);
-      expect(musicAt(earFrom(tall, true))).toBeGreaterThan(0.6);
-      /** How much of it is heard in the places that are farther than this. */
-      const mostFrom = (metres: number) =>
-        Math.max(
-          0,
-          ...everyEar
-            .filter(({ place }) => {
-              const there = placesOnMap[place].wide;
-              return Math.hypot(there.x - wide.x, there.y - wide.y, there.z - wide.z) > metres;
-            })
-            .map(({ ear }) => musicAt(ear)),
-        );
-      expect(mostFrom(scene.whole * 2)).toBeLessThan(0.26);
-      expect(mostFrom(scene.whole * gone)).toBe(0);
-    }
-  });
-
-  it('is the orchestra for who looks at the orchestra, with a scene going on next to it', () => {
-    const from = [sceneOf('granary')];
-    const marching = { ...night, scenes: from };
-    const march = [{ id: 'march', since: 3, from } as const];
+  it('is the orchestra for who looks at the orchestra, with the hórreo walking next to it', () => {
     for (const isTall of [false, true]) {
-      const shape = isTall ? 'tall' : 'wide';
-      const [party, meadow] = [placesOnMap.fiesta, secretViews.granary].map((views) =>
-        earFrom(views[shape], isTall),
-      );
-      if (!party || !meadow) throw new Error('Both are on the map');
-      expect(listenFrom(party, marching).party.volume).toBeGreaterThan(0.9);
-      expect(hearMusic(party, marching, march)?.volume ?? 0).toBeLessThan(0.03);
-      expect(hearOnce(party, marching, 'step', secretViews.granary.wide).volume).toBeLessThan(0.03);
-      expect(hearMusic(meadow, marching, march)?.volume).toBeGreaterThan(0.8);
-      expect(listenFrom(meadow, marching).party.volume).toBeLessThan(0.1);
+      const party = earFrom(placesOnMap.fiesta[isTall ? 'tall' : 'wide'], isTall);
+      expect(listenFrom(party, night).party.volume).toBeGreaterThan(0.9);
+      expect(hearOnce(party, night, 'step', secretViews.granary.wide).volume).toBeLessThan(0.03);
     }
-  });
-
-  it('plays only the nearest of two scenes, and the one of the camera before any other', () => {
-    const scores = (['torc', 'swords'] as const).map((secret) => ({
-      id: scoreOf[secret] ?? 'chase',
-      since: 1,
-      from: [sceneOf(secret)],
-    }));
-    const now = { ...calmDay, scenes: scores.flatMap(({ from }) => from) };
-    const heardAt = (view: CameraView) => hearMusic(earFrom(view), now, scores)?.score.id;
-    expect(heardAt(secretViews.torc.wide)).toBe('chase');
-    expect(heardAt(secretViews.swords.wide)).toBe('duel');
-    expect(heardAt(placesOnMap.coruna.wide)).toBeUndefined();
-    const film = { id: 'ride', since: 1, from: null } as const;
-    expect(hearMusic(square, now, [film])).toEqual({ score: film, volume: 1 });
   });
 
   it('is of everybody when it is in the sky, whatever they are looking at', () => {

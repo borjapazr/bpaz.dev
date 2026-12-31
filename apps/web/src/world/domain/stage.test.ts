@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { secretIds } from '@bpaz/contracts';
-import { secretViews } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -31,31 +30,10 @@ describe('the music of the scenes (SND-04)', () => {
     stage.begin('torc');
     stage.move(5);
     stage.begin('torc');
-    expect(stage.score).toMatchObject({ id: 'chase', since: 5 });
+    expect(stage.score).toEqual({ id: 'chase', since: 5 });
     // Another scene takes its place
     stage.begin('whale');
-    expect(stage.score).toMatchObject({ id: 'deep', since: 0 });
-  });
-
-  it('is where its scene is, and goes with who goes far', () => {
-    const stage = createStage();
-    stage.begin('speedboat');
-    const { x, y, z: south } = secretViews.speedboat.wide;
-    expect(stage.score?.from).toMatchObject([{ x, y, z: south }]);
-    // Of another one that is over
-    stage.goOn('torc', { x: 1, y: 2, z: 3 });
-    expect(stage.score?.from).toHaveLength(1);
-    // Whoever stays hears it too
-    stage.goOn('speedboat', { x: -70, y: 0, z: 20 });
-    expect(stage.score?.from).toMatchObject([
-      { x, z: south },
-      { x: -70, z: 20 },
-    ]);
-    // Somebody comes up where there is room, and what crosses the sky is of whoever looks up
-    stage.begin('whale', { x: -90, y: 0, z: 1 });
-    expect(stage.score?.from).toMatchObject([{ x: -90, z: 1 }]);
-    stage.begin('moon', null);
-    expect(stage.score?.from).toBeNull();
+    expect(stage.score).toEqual({ id: 'deep', since: 0 });
   });
 
   it('ends by itself, or when whoever was looking goes somewhere else', () => {
@@ -64,7 +42,7 @@ describe('the music of the scenes (SND-04)', () => {
     stage.move(60);
     expect(stage.score).toBeNull();
     stage.begin('swords');
-    expect(stage.score).toMatchObject({ id: 'duel', since: 0 });
+    expect(stage.score).toEqual({ id: 'duel', since: 0 });
     stage.leave();
     expect(stage.score).toBeNull();
   });
@@ -91,7 +69,7 @@ describe('the music of the scenes (SND-04)', () => {
     stage.move(0.2);
     expect(stage.score).toBeNull();
     stage.begin('crane');
-    expect(stage.score).toMatchObject({ id: 'balance', since: 0 });
+    expect(stage.score).toEqual({ id: 'balance', since: 0 });
   });
 
   it('has nothing to play for who has no scene', () => {

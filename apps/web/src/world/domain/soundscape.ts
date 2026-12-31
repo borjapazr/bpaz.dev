@@ -255,6 +255,4 @@ export interface Score {
   readonly id: ScoreId;
   /** How many seconds of it have gone. */
   readonly since: number;
-  /** Where its scene is. Null when the camera follows it, or it is in the sky: then it goes with who watches. */
-  readonly from: readonly Source[] | null;
 }

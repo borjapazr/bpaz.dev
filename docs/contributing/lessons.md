@@ -337,6 +337,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What comes out of nothing is seen, however far it is.** The boats came in by one side of the sea and vanished by the other, over a moored boat and a pontoon. A way that closes on itself has no ends to hide.
 - **What casts a shadow of the map leaves it behind when it goes.** The shadows are drawn once, because they are half of what a picture costs, so the tractor was at eighty-eight and its shadow was still parked. Who leaves its place says so, and they are drawn again once: when it goes, and when it is back.
 - **An average has no silences in it.** The birds of the map measured what they had to, and their recording was two phrases in half a minute: who looked at the village heard nothing for ten seconds, and thought that it was broken. A place is looked at second by second. What is heard there is answered from two other branches now, over a breeze that is always there.
+- **A rule that is right for almost everything is not right for everything.** Places are heard from near, and the music of the secrets was given the same rule: whoever took a step back lost the prize that they had just found. A secret is there to be noticed. Before putting something under a rule, ask what it is for.
 
 ## Blender
 

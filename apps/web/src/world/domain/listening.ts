@@ -9,7 +9,6 @@ import {
   moments,
   ofAFire,
   ofEverybody,
-  type Score,
   type SoundId,
   soundIds,
   type Source,
@@ -17,7 +16,8 @@ import {
 } from './soundscape.ts';
 
 /*
- * One rule for everything that sounds: places, blows and the music of the scenes.
+ * One rule for places and for what happens in them. The music of a scene has none: it is a secret that somebody has found,
+ * and all of the map hears it.
  *
  * 1. What one looks at is what one hears. How far a thing is counts from there, and with it from how far one is looking.
  * 2. Each thing is heard whole by who goes to see its place. From there on it goes down, and at `gone` times as far there
@@ -258,28 +258,6 @@ export function hearOnce(
   const others = voices.filter((id) => !murmurs.has(id) && id !== partOf[moment]);
   const nearest = Math.max(0, ...others.map((id) => all[id].claim)) ** holds;
   return { volume: (volume * claim ** holds) / (claim ** holds + nearest), side };
-}
-
-export interface HeardScore {
-  readonly score: Score;
-  readonly volume: number;
-}
-/**
- * And for the music of a scene, that stays with its scene when whoever pressed it goes on. If there are two at once, only
- * the nearest one.
- */
-export function hearMusic(
-  listener: Listener,
-  now: SoundOfNow,
-  scores: readonly Score[],
-): HeardScore | null {
-  let heard: HeardScore | null = null;
-  for (const score of scores) {
-    const { near, claim } = reach(listener, score.from ?? []);
-    const volume = score.from ? near * shareOut(gather(listener, now), claim).scene : 1;
-    if (volume > (heard?.volume ?? 0)) heard = { score, volume };
-  }
-  return heard;
 }
 
 /**

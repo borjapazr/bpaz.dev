@@ -2,7 +2,7 @@ import { ear } from '../../shared/stage/ear.ts';
 import { inHand } from '../../shared/ui/on-phone.ts';
 import { asAFavour } from '../ahead/as-a-favour.ts';
 import type { Point3 } from '../domain/camera.ts';
-import { hearMusic, hearOnce, type Listener, type SoundOfNow } from '../domain/listening.ts';
+import { hearOnce, type Listener, type SoundOfNow } from '../domain/listening.ts';
 import type { MomentId, Score, ScoreId } from '../domain/soundscape.ts';
 import type { Sound } from './create-sound.ts';
 import { createKeeper, type Keeper } from './keep-sounding.ts';
@@ -41,7 +41,8 @@ export function startHearing(
     /** Where they are going, if they are on their way. */
     readonly next: Listener | null;
     readonly now: SoundOfNow;
-    readonly scores: readonly Score[];
+    /** The music of what somebody has found. */
+    readonly score: Score | null;
   },
   isMapHere: () => boolean,
 ): Hearing {
@@ -91,9 +92,9 @@ export function startHearing(
   const timer = setInterval(() => {
     turns += 1;
     if (turns % looksEvery === 0 && !document.hidden) look();
-    const { listener, next, now, scores } = where();
+    const { listener, next, now, score } = where();
     sound?.listen(listener, now, next);
-    sound?.accompany(hearMusic(listener, now, scores));
+    sound?.accompany(score);
     if (!sound || isRestComing || !isMapHere()) return;
     isRestComing = true;
     void bringTheRest(sound);

@@ -22,7 +22,7 @@ interface Options {
   readonly calm: boolean;
   readonly hours: Pick<Hours, 'mood' | 'hour'>;
   readonly inhabitants: Pick<Inhabitants, 'festival' | 'isPlaying' | 'cheers'>;
-  readonly secrets: Pick<Secrets, 'areFencing' | 'scores'>;
+  readonly secrets: Pick<Secrets, 'areFencing' | 'score'>;
   readonly cinema: Pick<Cinema, 'score'>;
 }
 
@@ -50,7 +50,6 @@ export function createListener({
     const { night, rain, wind } = hours.mood;
     // The same clock as the light that is seen
     const isWelding = !calm && workAt(hours.hour, rain) === 'welds';
-    const scores = cinema.score ? [cinema.score] : secrets.scores;
     return {
       listener: { ...earOf(camera.position, from, isTall()), right, looks: from },
       next,
@@ -61,13 +60,10 @@ export function createListener({
         festival: inhabitants.festival,
         band: inhabitants.isPlaying,
         arc: isWelding ? arcIn(performance.now() / 1000) : null,
-        scenes: [
-          ...scores.flatMap((score) => score.from ?? []),
-          ...(secrets.areFencing ? [duel] : []),
-        ],
+        scenes: secrets.areFencing ? [duel] : [],
         cheers: inhabitants.cheers,
       },
-      scores,
+      score: cinema.score ?? secrets.score,
     };
   };
 }
