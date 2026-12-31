@@ -53,6 +53,8 @@ def block(
 def steps(w: Works) -> None:
     for level, wide in enumerate((4.1, 3.62, 3.18)):
         w.box((X, GROUND + 0.09 + level * 0.15 - 0.1, Z), (wide, 0.35, wide), STONE)
+    # The hill goes down to the sea on two sides, and there the first step was in the air
+    w.box((X, GROUND - 0.72, Z), (4.1, 1.12, 4.1), STONE, ends="none")
     w.box((X, GROUND + 0.5, Z), (FOOT * 2 + 0.2, 0.26, FOOT * 2 + 0.2), PALE)
 
 

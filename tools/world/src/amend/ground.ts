@@ -15,14 +15,14 @@ export function worked(x: number, y: number, z: number): number {
     const away = distanceTo(where, x, z);
     if (away < bank) height = flat + (height - flat) * smooth(away / bank);
   }
-  for (const { from, to, width } of trenches) {
+  for (const { from, to, width, fills } of trenches) {
     const [east, south] = [to[0] - from[0], to[2] - from[2]];
     const length = Math.hypot(east, south);
     const along = ((x - from[0]) * east + (z - from[2]) * south) / length;
     const aside = Math.abs((x - from[0]) * south - (z - from[2]) * east) / length - width / 2;
     if (along < -0.4 || along > length + 0.4 || aside > 1) continue;
     const low = from[1] + (to[1] - from[1]) * Math.min(1, Math.max(0, along / length));
-    height = Math.min(height, low + Math.max(0, height - low) * smooth(aside));
+    if (height > low || fills) height = low + (height - low) * smooth(aside);
   }
   return height;
 }
@@ -134,7 +134,8 @@ export function digGround(
 
 /**
  * What lies on the ground, as a track, goes up and down with it where a digger has been. Not where
- * a river has: that is what bridges are for.
+ * a river has: that is what bridges are for. And where the ground has gone up a lot there is a cliff now, and the edge
+ * of the road stays at its foot.
  */
 export function layOnGround(primitive: Primitive, before: Ground): number {
   const position = primitive.getAttribute('POSITION');
@@ -144,7 +145,7 @@ export function layOnGround(primitive: Primitive, before: Ground): number {
     const old = before.at(x, z);
     if (old === null || y - old > 0.3) continue;
     const now = worked(x, old, z);
-    if (Math.abs(now - old) < 0.02) continue;
+    if (Math.abs(now - old) < 0.02 || now - old > 0.6) continue;
     position?.setElement(index, [x, now + Math.max(0.02, y - old), z]);
     moved++;
   }

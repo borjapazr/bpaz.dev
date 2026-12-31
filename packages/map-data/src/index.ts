@@ -7,7 +7,14 @@ export { coastline } from './coastline.ts';
 /** The islet of the lighthouse, seen from above. The line of the coast is the one of the country, and it does not have it. */
 export const lighthouseRock = { x: -55, z: 10.2, radius: 9 } as const;
 export { carnivalWay, festivalsOnMap, fires, pumpkins } from './festivals.ts';
-export { type BoatKind, boatKinds, type Offshore, offshore } from './offshore.ts';
+export {
+  type BoatKind,
+  boatKinds,
+  type Circuit,
+  circuits,
+  type Offshore,
+  offshore,
+} from './offshore.ts';
 export { onSheet, sheetReach, sheetSize, sheetView } from './sheet.ts';
 export type { CameraView, PointOnMap, Views } from './view.ts';
 
@@ -277,9 +284,9 @@ export const landmarks: Readonly<Record<LandmarkId, PointOnMap>> = {
 
 /** Three stones over the ría. Each one is a door to somewhere else. */
 export const networksOnMap = {
-  github: { x: -22.9, z: 33.4, reach: 2.1 },
-  linkedin: { x: -18.2, z: 32.5, reach: 2.1 },
-  x: { x: -13.6, z: 32.2, reach: 2.1 },
+  github: { x: -24.4, z: 33.4, reach: 2.1 },
+  linkedin: { x: -19.8, z: 32.75, reach: 2.1 },
+  x: { x: -15.3, z: 32.8, reach: 2.1 },
 } as const;
 export type NetworkId = keyof typeof networksOnMap;
 
@@ -376,7 +383,7 @@ export const secretViews: Readonly<Record<SecretId, Views>> = {
   mauro: both({ x: 32.8, y: 5.2, z: -6.9, distance: 9.4, azimuth: 0.3, elevation: 0.3 }, 1.45),
   bikes: both({ x: -22.4, y: 4.6, z: 20.8, distance: 10.5, azimuth: 0.35, elevation: 0.3 }, 1.5),
   'two-magpies': both(
-    { x: -51.3, y: 4.3, z: 8.6, distance: 6.5, azimuth: 0.7, elevation: 0.24 },
+    { x: -51.5, y: 4.3, z: 7.6, distance: 6.5, azimuth: 0.7, elevation: 0.24 },
     1.3,
   ),
   // There is a street of Vigo in front of the stone: from farther, it is seen over the roofs

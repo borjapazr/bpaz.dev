@@ -22,7 +22,7 @@ import { paintGround } from './amend/paint.ts';
 import { parkCars } from './amend/park.ts';
 import { sendHome } from './amend/people.ts';
 import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
-import { movePlants, moveThings, takeAway } from './amend/take-away.ts';
+import { movePlants, moveThings, openWalls, takeAway } from './amend/take-away.ts';
 import { endStreets } from './amend/turning-circle.ts';
 
 const [input, output] = process.argv.slice(2);
@@ -64,6 +64,8 @@ for (const file of files.filter((name) => name.endsWith('.glb') && name !== 'gro
   const gone = takeAway(document, name) + sendHome(document);
   const carried = moveThings(document, name);
   if (carried > 0) console.log(`${name.padEnd(14)} ${carried} things in their right place`);
+  const open = openWalls(document, name);
+  if (open > 0) console.log(`${name.padEnd(14)} ${open} faces of a wall that closed an arch out`);
   if (name === 'arteixo') {
     console.log(`${name.padEnd(14)} ${clearCampus(document)} things of the old campus out`);
     bringPiece(document, await io.read(path.join(repository, 'art/pieces/inditex.glb')));

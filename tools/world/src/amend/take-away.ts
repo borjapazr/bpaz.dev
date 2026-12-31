@@ -2,7 +2,16 @@ import type { Document, Node, Primitive } from '@gltf-transform/core';
 import type { InstancedMesh } from '@gltf-transform/extensions';
 import { compactPrimitive } from '@gltf-transform/functions';
 
-import { levelled, moved, painted, type TakenAway, takenAway } from './amendments.ts';
+import {
+  levelled,
+  type Moved,
+  moved,
+  opened,
+  type Paint,
+  painted,
+  type TakenAway,
+  takenAway,
+} from './amendments.ts';
 import { distanceTo } from './shapes.ts';
 
 type Point = readonly [x: number, y: number, z: number];
@@ -185,6 +194,53 @@ export function takeAway(document: Document, file: string): number {
   return count;
 }
 
+/** The faces that closed an opening go, and its jambs, that look to another side, stay. */
+export function openWalls(document: Document, file: string): number {
+  let count = 0;
+  for (const { name, within, between, looks } of opened.filter((one) => one.file === file)) {
+    let own = 0;
+    for (const node of document.getRoot().listNodes()) {
+      if (!name.test(node.getName()) || node.getExtension('EXT_mesh_gpu_instancing')) continue;
+      for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
+        const { order, points } = choose(primitive, node.getWorldMatrix(), () => false);
+        const kept: number[] = [];
+        for (let first = 0; first + 2 < order.length; first += 3) {
+          const face = order.slice(first, first + 3);
+          const corners = face.map((index) => points[index] ?? ([0, 0, 0] as const));
+          const isThereToo = corners.every(
+            ([x, y, z]) => distanceTo(within, x, z) <= 0 && y >= between[0] && y <= between[1],
+          );
+          const [one, two, three] = corners;
+          if (!one || !two || !three) continue;
+          const [a, b] = [two, three].map((corner) =>
+            corner.map((value, axis) => value - (one[axis] ?? 0)),
+          );
+          const [ax = 0, ay = 0, az = 0] = a ?? [];
+          const [bx = 0, by = 0, bz = 0] = b ?? [];
+          const normal = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx] as const;
+          const facing =
+            Math.abs(normal[0] * looks[0] + normal[2] * looks[1]) / (Math.hypot(...normal) || 1);
+          if (isThereToo && facing > 0.95) own++;
+          else kept.push(...face);
+        }
+        if (kept.length === order.length) continue;
+        const buffer = document.getRoot().listBuffers()[0] ?? null;
+        primitive.setIndices(
+          document
+            .createAccessor()
+            .setType('SCALAR')
+            .setArray(new Uint32Array(kept))
+            .setBuffer(buffer),
+        );
+        compactPrimitive(primitive);
+      }
+    }
+    if (own === 0) throw new Error(`Nothing to open: ${file}, ${name}`);
+    count += own;
+  }
+  return count;
+}
+
 /** Of something that is many times the same, the copies that stay. Says how many have gone. */
 function keepCopies(
   copies: InstancedMesh,
@@ -211,17 +267,39 @@ function keepCopies(
   return all.length - kept.length;
 }
 
+/** And the ones that go somewhere else. They look where they did. */
+function moveCopies(copies: InstancedMesh, matrix: Matrix, rule: Moved): number {
+  const places = copies.getAttribute('TRANSLATION');
+  const back = fromMap(matrix);
+  const [east, south] = [rule.to[0] - rule.from[0], rule.to[1] - rule.from[1]];
+  let count = 0;
+  for (let index = 0; index < (places?.getCount() ?? 0); index++) {
+    const [x = 0, y = 0, z = 0] = places?.getElement(index, []) ?? [];
+    const place = toMap(matrix, [x, y, z]);
+    if (!isThere(rule, place)) continue;
+    places?.setElement(index, [...back([place[0] + east, place[1], place[2] + south])]);
+    count++;
+  }
+  return count;
+}
+
 /** What was well made and badly placed goes to its place. Its light is baked later, where it is now. */
 export function moveThings(document: Document, file: string): number {
   let count = 0;
   for (const rule of moved.filter((one) => one.file === file)) {
-    const { from, to, turn = 0 } = rule;
+    const { from, to, turn = 0, up = 0 } = rule;
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     const turned = (x: number, z: number) => [x * cos + z * sin, z * cos - x * sin] as const;
     let own = 0;
     for (const node of document.getRoot().listNodes()) {
-      if (!rule.name.test(node.getName()) || node.getExtension('EXT_mesh_gpu_instancing')) continue;
+      const copies = node.getExtension<InstancedMesh>('EXT_mesh_gpu_instancing');
+      if (!rule.name.test(node.getName()) || (copies !== null) !== (rule.isOfMany ?? false))
+        continue;
       const matrix = node.getWorldMatrix();
+      if (copies) {
+        own += moveCopies(copies, matrix, rule);
+        continue;
+      }
       const back = fromMap(matrix);
       for (const primitive of node.getMesh()?.listPrimitives() ?? []) {
         const [position, normal] = ['POSITION', 'NORMAL'].map((name) =>
@@ -235,7 +313,7 @@ export function moveThings(document: Document, file: string): number {
           if (!chosen.has(group) || !position) continue;
           const [x, y, z] = points[corner] ?? [0, 0, 0];
           const [east, south] = turned(x - from[0], z - from[1]);
-          position.setElement(corner, [...back([to[0] + east, y, to[1] + south])]);
+          position.setElement(corner, [...back([to[0] + east, y + up, to[1] + south])]);
           if (!normal) continue;
           // Where it looks turns with it: as the point that is one metre away from its face
           const [nx = 0, ny = 1, nz = 0] = normal.getElement(corner, []);
@@ -259,6 +337,7 @@ export function moveThings(document: Document, file: string): number {
 
 /** Grass, trees, rocks and the hydrangeas of the village. */
 const plants = /^(?:hierba|árboles|rocas|vida da aldea)$/;
+const grows: ReadonlySet<Paint> = new Set(['grass', 'lawn']);
 /** Hedges, but also the houses that are far away: they only go when a digger comes. */
 const farAway = /^lejanía$/;
 
@@ -282,7 +361,7 @@ export function movePlants(node: Node, { raised, isWet }: Works): number {
   const isInTheWay = (x: number, z: number) =>
     isWet(x, z) ||
     isLevelled(x, z) ||
-    painted.some(({ where, with: paint }) => paint !== 'grass' && distanceTo(where, x, z) < 0.25);
+    painted.some(({ where, with: paint }) => !grows.has(paint) && distanceTo(where, x, z) < 0.25);
   return keepCopies(instances, ([x, y, z], index) => {
     const [east, , south] = toMap(matrix, [x, y, z]);
     if (isPlant && isInTheWay(east, south)) return false;

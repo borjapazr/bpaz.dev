@@ -16,13 +16,15 @@ export interface Picture {
 type Colour = readonly [red: number, green: number, blue: number];
 
 /** What each paint looks like in the light of noon, and how much it changes from spot to spot. */
-const inks: Readonly<Record<Exclude<Paint, 'grass'> | 'bank', { colour: Colour; uneven: number }>> =
-  {
-    gravel: { colour: [184, 168, 138], uneven: 0.26 },
-    earth: { colour: [150, 122, 88], uneven: 0.3 },
-    sand: { colour: [205, 188, 152], uneven: 0.18 },
-    bank: { colour: [122, 114, 90], uneven: 0.45 },
-  };
+const inks: Readonly<
+  Record<Exclude<Paint, 'grass' | 'floor'> | 'bank', { colour: Colour; uneven: number }>
+> = {
+  gravel: { colour: [184, 168, 138], uneven: 0.26 },
+  earth: { colour: [150, 122, 88], uneven: 0.3 },
+  sand: { colour: [205, 188, 152], uneven: 0.18 },
+  lawn: { colour: [115, 151, 35], uneven: 0.2 },
+  bank: { colour: [122, 114, 90], uneven: 0.45 },
+};
 
 const fraction = (value: number) => value - Math.floor(value);
 const grain = (x: number, z: number) => fraction(Math.sin(x * 127.1 + z * 311.7) * 43_758.5453);
@@ -59,6 +61,8 @@ export function paintGround(
 ): void {
   const eachX = width / (east - west);
   const eachZ = height / (south - north);
+  // `slice` would not do: of a buffer of Node it gives the same points, and not a copy
+  const untouched = Uint8Array.from(data);
 
   /** Every point of a shape, with how much of the paint gets there. */
   function visit(
@@ -107,20 +111,23 @@ export function paintGround(
     blend(at, bankInk(x, z), amount * 0.6);
   }
   for (const { where, with: paint, from, except, ragged = 0.12, strength = 1 } of painted) {
-    if (paint !== 'grass') {
-      const ink = inkOf(paint);
-      visit(where, { ragged, soft: 0.07 }, (at, amount, x, z) => {
-        blend(at, ink(x, z), amount * strength);
+    if (paint === 'grass' || paint === 'floor') {
+      const [dx = 0, dz = 0] = from ?? [];
+      const offset = Math.round(dz * eachZ) * width + Math.round(dx * eachX);
+      // Grass is so soft at the edge that nobody sees where it starts. A floor is as it was before all the works
+      const [before, edge] =
+        paint === 'floor'
+          ? [untouched, { ragged: 0, soft: 0.03 }]
+          : [Uint8Array.from(data), { ragged: 0.8, soft: 0.6 }];
+      visit(where, { ...edge, ...(except ? { except } : {}) }, (at, amount) => {
+        const copied = [0, 1, 2].map((channel) => before[(at + offset) * 3 + channel] ?? 0);
+        blend(at, [copied[0] ?? 0, copied[1] ?? 0, copied[2] ?? 0], amount * strength);
       });
       continue;
     }
-    // Copied from the meadow next to it, and so soft at the edge that nobody sees where it starts
-    const [dx = 0, dz = 0] = from ?? [];
-    const offset = Math.round(dz * eachZ) * width + Math.round(dx * eachX);
-    const before = data.slice();
-    visit(where, { ragged: 0.8, soft: 0.6, ...(except ? { except } : {}) }, (at, amount) => {
-      const copied = [0, 1, 2].map((channel) => before[(at + offset) * 3 + channel] ?? 0);
-      blend(at, [copied[0] ?? 0, copied[1] ?? 0, copied[2] ?? 0], amount * strength);
+    const ink = inkOf(paint);
+    visit(where, { ragged, soft: paint === 'lawn' ? 0.2 : 0.07 }, (at, amount, x, z) => {
+      blend(at, ink(x, z), amount * strength);
     });
   }
 }

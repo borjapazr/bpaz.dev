@@ -108,6 +108,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What is released has to be what was tried.** The image of a version was built again from its tag: the same code, another day, with nobody looking. It is the one of its commit now, with one more name.
 - **«If it is there, press it» is a question asked too soon.** A helper of the journeys looked for a button, did not find it because its card was still coming in, and went on as if it were already open. It failed one time in six, only on a slow machine. First wait for what always comes, then ask how it is, and at the end say how it has to be.
 - **Rehearse the server before there is one.** The same `compose.yaml` on this computer, with a name of its own and the image of the registry, and somebody asking for a page ten times a second while the version changed. There was a second of errors each time, from three places: the door was open before there was anybody behind it, it closed the last one, and nobody in front waited. Each of them was two lines, and none is seen by asking once.
+- **`slice` of a `Buffer` is not a copy.** It is another window to the same memory, and what was going to be the picture as it was before changed while it was being painted. `Uint8Array.from` copies.
 
 ## Performance
 
@@ -244,6 +245,9 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Two things that look the same say that they are the same.** What Jen offers and what is told about her were six equal boxes, and her name was said twice, one under the other. A list for what can be pressed to ask, another paper for the rest, and one hello.
 - **When something does not fit, put it next to a page that is right.** The first screen of Jen was done three times: with cards, with a list pulled until it filled, and with a foot that seemed tabs. Each one was right on its own. Next to the page of the articles it was seen in a second: it had no pottery, no title, no sentence and no second line. Now it is made with the pieces that were already there, and there was nothing to invent. The two yellow circles of its foot were the first thing that one saw and the last thing that matters: _look at what shines most, and ask if it is what matters most._
 - **A piece fits the room that it has, and not the screen.** Three heights of screen in a row left a phone in the middle whose last question was cut: over the list there are the bars, the pottery, a sentence of two lines or of three. `container: talk / size` asks the box itself, and one rule did what three could not.
+- **What is level on a slope hangs from one side, and nobody looks from there.** The Tower of Hercules, the dish, a fountain, a school and a stair of the campus had a side in the air. From the view of each place they were perfect. Every place was looked at from four sides, and the pieces were asked, corner by corner, how far they are from the ground.
+- **An arch that is drawn may be a wall.** The river went against the bridge of Ponte Carreira: a rectangle closed its arch up to the half, in the colour of the shadow that one expects there.
+- **Glass is what is behind it.** A stain on the window of the house was the wall, that came out two centimetres more than the glass in one of each ten stones.
 
 ## Movement
 
