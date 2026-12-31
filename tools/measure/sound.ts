@@ -124,7 +124,10 @@ const inThePlace = (id: string, moment: string, weather: string): Take => ({
     await page.locator('[data-state="complete"]').waitFor({ state: 'attached', timeout: 60_000 });
     // No page sounds before somebody presses something, and what is far comes with the camera
     await page.keyboard.press('Shift');
-    await page.waitForTimeout(6500);
+    // With five more pages at work what sounds may take a while to come, and what is measured is not how long it takes
+    await page.waitForTimeout(1500);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(5000);
     return page.evaluate((time) => globalThis.tape.record(time), seconds.place);
   },
 });
