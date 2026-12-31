@@ -42,7 +42,7 @@ That is why the repository is full of things that are not code:
 
 - **An [`AGENTS.md`](https://agents.md)** of one page, with the commands, where everything goes and what is never done.
 - **Almost thirty architecture decisions**, with their reasons and what was turned down.
-- **A notebook of lessons.** Each mistake that teaches something is written down in the same change that fixes it. There are more than three hundred, and it is one of the first things the agent reads when it arrives.
+- **A notebook of lessons.** Each mistake that teaches something is written down in the same change that fixes it. There are more than four hundred, and it is one of the first things the agent reads when it arrives.
 - **Small changes.** More than a hundred, one after another, each with its explanation.
 
 And since a machine does the writing, other machines keep watch. There are more than a thousand tests. There are rules for format, for types and for the borders between modules. A guard looks for private data before every change, because the repository is public. At the end, a real browser goes round the site as a visitor would: in seven different browsers and devices, and also with a bad signal.
@@ -147,7 +147,7 @@ And looking at the website frame by frame was good for more than showing off. Fi
 
 A laptop can take almost anything. A phone has a battery, gets warm and, if a page asks for too much, closes it with no explanation. There is a whole country in here, and at first it did not fit.
 
-**The first thing was to stop guessing.** The map stuttered, and we blamed the pixels. Drawn with a tenth of them, it took exactly as long. It was the triangles: two million in each picture, almost all of them smaller than a dot. There were trees with all their leaves that, from where anybody was looking, were ten pixels tall. Now each town has two versions, one from afar and one from near, and each tree picks its own. Some :circle[six hundred thousand] are left, and the picture is the same.
+**The first thing was to stop guessing.** The map stuttered, and we blamed the pixels. Drawn with a tenth of them, it took exactly as long. It was the triangles: two million in each picture, almost all of them smaller than a dot. There were trees with all their leaves that, from where anybody was looking, were ten pixels tall. Now each town has two versions, one from afar and one from near, and each tree picks its own. Fewer than :circle[seven hundred thousand] are left, and the picture is the same.
 
 **The second, memory.** On my iPhone the map went black, then it stood still, and then it was gone. An iPhone draws each page in a process of its own, and closes it when it takes too much. Weighed with the engine of Safari, ours went over two gigabytes by the fourth visit. There was a bit of everything inside:
 
@@ -159,10 +159,12 @@ A laptop can take almost anything. A phone has a battery, gets warm and, if a pa
 :::figures
 
 - **2.2 GB** the most it ever took
-- **0.5 GB** the most it takes now
-- **−68%** triangles in each picture
+- **0.6 GB** the most it takes now
+- **−66%** triangles in each picture
 
 :::
+
+Something had to be given up too. On a computer, the first time you go in, five agents build Galicia in front of you, piece by piece. On a phone that was twelve seconds of waiting and a hundred and fifty megabytes more, just in the visit when there is least room. There you now go straight to the square of Frades, and I wave at you.
 
 And since a phone promises nothing, there is a plan for the day it fails. If the system takes the graphics card away from the map, the map comes back by itself in a couple of seconds, to the same place and with less luggage.
 

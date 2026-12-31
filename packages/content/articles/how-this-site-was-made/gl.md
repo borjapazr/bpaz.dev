@@ -42,7 +42,7 @@ Por iso o repositorio está cheo de cousas que non son código:
 
 - **Un [`AGENTS.md`](https://agents.md)** dunha páxina, coas ordes, onde vai cada cousa e o que non se fai nunca.
 - **Case trinta decisións de arquitectura**, cos seus motivos e co que se descartou.
-- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Pasa das trescentas, e é do primeiro que le o axente ao chegar.
+- **Un caderno de leccións.** Cada erro que ensina algo apúntase no mesmo cambio que o arranxa. Pasa das catrocentas, e é do primeiro que le o axente ao chegar.
 - **Cambios pequenos.** Máis de cen, un detrás doutro, cada un coa súa explicación.
 
 E como quen escribe é unha máquina, vixíana outras. Hai máis de mil probas. Hai regras de formato, de tipos e de fronteiras entre módulos. Hai un garda que busca datos privados antes de cada cambio, porque o repositorio é público. Ao final, un navegador de verdade percorre a web coma se fose unha visita: en sete navegadores e aparellos distintos, e tamén con mala cobertura.
@@ -147,7 +147,7 @@ E mirar a web fotograma a fotograma serviu para algo máis ca presumir. Ao rodar
 
 Un portátil pode con case todo. Un móbil ten batería, quéntase e, se unha páxina lle pide de máis, péchaa sen dar explicacións. Aquí vive un país enteiro, e ao principio non cabía.
 
-**O primeiro foi deixar de adiviñar.** O mapa ía a tiróns e botámoslles a culpa aos píxeles. Debuxado coa décima parte, tardaba exactamente o mesmo. O problema eran os triángulos: dous millóns en cada imaxe, case todos máis pequenos ca un punto. Había árbores con todas as súas follas que, desde onde se miraban, medían dez píxeles. Agora cada vila ten dúas versións, unha de lonxe e outra de preto, e cada árbore escolle a súa. Quedan uns :circle[seiscentos mil] e a imaxe é a mesma.
+**O primeiro foi deixar de adiviñar.** O mapa ía a tiróns e botámoslles a culpa aos píxeles. Debuxado coa décima parte, tardaba exactamente o mesmo. O problema eran os triángulos: dous millóns en cada imaxe, case todos máis pequenos ca un punto. Había árbores con todas as súas follas que, desde onde se miraban, medían dez píxeles. Agora cada vila ten dúas versións, unha de lonxe e outra de preto, e cada árbore escolle a súa. Quedan menos de :circle[setecentos mil] e a imaxe é a mesma.
 
 **O segundo, a memoria.** No meu iPhone o mapa púñase negro, logo quedaba quieto e logo non estaba. Un iPhone debuxa cada páxina nun proceso á parte, e péchao cando ocupa de máis. Pesado co motor de Safari, o noso pasaba dos dous xigas á cuarta visita. Dentro había de todo:
 
@@ -159,10 +159,12 @@ Un portátil pode con case todo. Un móbil ten batería, quéntase e, se unha p�
 :::figures
 
 - **2,2 GB** o máximo que chegou a ocupar
-- **0,5 GB** o máximo agora
-- **−68 %** de triángulos en cada imaxe
+- **0,6 GB** o máximo agora
+- **−66 %** de triángulos en cada imaxe
 
 :::
+
+Tamén houbo que renunciar a algo. Nun ordenador, a primeira vez que entras, cinco axentes montan Galicia peza a peza diante de ti. Nun móbil eran doce segundos de espera e cento cincuenta megas máis, xusto na visita na que menos sitio hai. Agora aí éntrase directo á praza de Frades, e eu saúdote.
 
 E como un móbil non promete nada, hai un plan para o día que falle. Se o sistema lle quita a gráfica ao mapa, o mapa volve só nun par de segundos, ao mesmo sitio e con menos equipaxe.
 

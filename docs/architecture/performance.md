@@ -6,7 +6,7 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 
 | What                           | Limit                  | Today                                                                                                                                                          | Checked by                                      |
 | ------------------------------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| What it takes to read any page | 300 KB                 | 285 KB the longest article: HTML, styles, code and letters                                                                                                     | `apps/web/build/check-pages.ts`, in every build |
+| What it takes to read any page | 300 KB                 | 290 KB the longest article: HTML, styles, code and letters                                                                                                     | `apps/web/build/check-pages.ts`, in every build |
 | World, to start moving         | 0.8 MB                 | 0.66 MB. It was 1.4                                                                                                                                            | `world/layers.test.ts`                          |
 | World, open and complete       | 3.1 MB                 | 3.0 MB. It was 5.6                                                                                                                                             | `world/layers.test.ts`                          |
 | World, all of it from near     | 5.75 MB                | 5.7 MB, for who goes everywhere                                                                                                                                | `world/layers.test.ts`                          |
@@ -15,7 +15,7 @@ Performance is the first requirement. [B] The site has to run on almost any mode
 | Frame in the world             | 33 ms, phone           | Fluid on an iPhone 14 Pro, in Safari and in Chrome [B]. It draws sixty times a second when somebody moves it, thirty when nobody does and twenty after a while | By hand, on a real one                          |
 | First paint, local server      | 0.1 s after connecting | 60 to 80 ms                                                                                                                                                    | By hand                                         |
 
-Measured on 30 December 2026. **Still to be tried:** a laptop with integrated graphics and a real Android.
+Measured on 31 December 2026. **Still to be tried:** a laptop with integrated graphics and a real Android.
 
 ## Loading by layers
 
@@ -46,7 +46,7 @@ The last three stages only exist on the page of the world. Order, weight and the
 - **Who moves comes when the map is complete**, some 215 KB: cars, boats, cows, neighbours and Mr. Mars. The budget is 230, with the six fishing boats.
 - **A thing with flat faces does not say where each one looks.** The card can find out, with `flatShading`, and then two faces that share a corner share its point too. The six boats went from 274 KB to 74, and the galleon has four times more triangles than before and weighs the same. The ones that do it are the `faceted` of [`optimise.ts`](../../tools/world/src/optimise.ts).
 - **What the map hides comes last of all**, some 120 KB between the sea and the night, when there is nothing else on its way. Nothing of it is drawn until it comes.
-- **The sound weighs nothing until it can be heard.** Its code travels with the first press on the map. Each recording comes when its place is near enough, some 300 KB; if one does not arrive, the browser makes it with no file.
+- **The sound weighs nothing until it can be heard.** Its code travels with the first press on the map. Each recording comes when its place is near enough, some 200 KB in Opus, and all of them together are 9.8 MB; if one does not arrive, the browser makes it with no file.
 - **What is only there a week a year travels that week.** Each festival is a file of 3 to 33 KB, and nobody downloads the bonfires in December.
 - **The drawing is 2D.** The home page of the sketch needed Three.js. This one draws the strokes on a canvas and uses a picture taken from the same camera, so the front page has no 3D at all.
 
@@ -174,6 +174,14 @@ What was taking it, from more to less:
 - **Corners that carried twenty-five numbers**, when twelve say the same: [`extend-material.ts`](../../apps/web/src/world/scene/materials/extend-material.ts).
 - **A paper for the shadows with eight bytes for each dot.** With three it is the same shadow: [`open-scene.ts`](../../apps/web/src/world/scene/open-scene.ts).
 
+**On a phone and on a tablet nobody builds the map in front of the visitor.** It was the visit that took the most, just when there is least room, and it is the first one:
+
+| The first visit on a phone                      | With the entrance | Straight to the square |
+| ----------------------------------------------- | ----------------- | ---------------------- |
+| Until it can be moved, for who does not skip it | 12 to 14 s        | 1.3 s                  |
+| The most that it takes                          | 653 to 696 MB     | 522 MB                 |
+| Once it is still                                | 562 to 623 MB     | 470 MB                 |
+
 **What stays for some seconds is not a leak.** Safari keeps what has just been closed, up to a hundred megabytes on a tablet, in case somebody asks for the same. In ten or fifteen seconds it is gone, so that is what `pnpm measure:memory` waits before it says anything of the home page.
 
 **Why the pictures are not [KTX2](https://www.khronos.org/ktx/)**, which the card reads without opening: they would take a quarter of the room there. The ones of the towns are 32 million points that travel in 1.2 MB, 0.3 bits each. KTX2 needs from one to eight, and a program of its own to be read. The map would travel several times more to save a part of the 112 MB that they take of a phone.
@@ -193,12 +201,12 @@ The map had two million triangles in every picture, and a phone stumbled. Drawin
 - **Its shadow does not change with it.** The one of the ground is drawn once, with everybody inside.
 - **In a hand the ground keeps its small picture**, that has more dots than the screen of a phone anyway.
 
-`tools/world/src/from-afar.ts` makes the versions from afar out of the finished pieces, so nobody has to model anything twice. It never moves a point of a town more than seven centimetres, which are two dots from where the change happens.
+`tools/world/src/from-afar.ts` makes the versions from afar out of the finished pieces, so nobody has to model anything twice. It never moves a point of a town more than four and a half centimetres, which are two dots from where the change happens.
 
 | One picture, on a phone screen, on an M5 | Triangles before | Now  | Milliseconds before | Now        |
 | ---------------------------------------- | ---------------- | ---- | ------------------- | ---------- |
-| The whole country                        | 1,993k           | 571k | 12.6                | 5 to 7     |
-| Frades, from near                        | 1,407k           | 809k | 9.1                 | 2.1 to 2.6 |
+| The whole country                        | 1,993k           | 680k | 12.6                | 5 to 7     |
+| Frades, from near                        | 1,407k           | 765k | 9.1                 | 2.1 to 2.6 |
 
 **What a phone pays for is each thing that is asked for, and not each face.** On an iPhone 14 Pro the card had time to spare and its processor did not: some 0.065 milliseconds for each drawing. So what goes together is drawn together:
 
@@ -212,16 +220,16 @@ The map had two million triangles in every picture, and a phone stumbled. Drawin
 | Orders to the card          | 1,430  | 847 |
 | Changes of program          | 147    | 67  |
 
-`pnpm measure`, on 30 December 2026. All of them at sixty drawings a second on an M5, turning round the place:
+`pnpm measure`, on 31 December 2026. All of them at sixty drawings a second on an M5, turning round the place:
 
 | One picture       | Orders, on a phone | Triangles | Orders, on a computer | Triangles |
 | ----------------- | ------------------ | --------- | --------------------- | --------- |
-| The whole country | 101                | 639k      | 229                   | 1,091k    |
-| Frades            | 112                | 702k      | 181                   | 1,200k    |
-| Santiago          | 117                | 626k      | 156                   | 786k      |
-| Vigo              | 91                 | 541k      | 134                   | 751k      |
-| Arteixo           | 72                 | 497k      | 88                    | 515k      |
-| The fiesta        | 108                | 631k      | 173                   | 1,132k    |
+| The whole country | 108                | 680k      | 216                   | 1,178k    |
+| Frades            | 116                | 765k      | 181                   | 1,221k    |
+| Santiago          | 126                | 657k      | 154                   | 787k      |
+| Vigo              | 102                | 563k      | 144                   | 777k      |
+| Arteixo           | 82                 | 522k      | 90                    | 525k      |
+| The fiesta        | 115                | 691k      | 172                   | 1,143k    |
 
 **It was looked at twice from each place, before and after, one picture over the other.** If somebody can tell them apart, the rule is wrong, and not their eyes. While `pnpm dev` is running, `filmSet.drawn()` in the console says who is on the screen and with how many triangles.
 

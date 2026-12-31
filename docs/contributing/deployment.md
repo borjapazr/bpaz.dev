@@ -71,7 +71,7 @@ There is one volume, `/data`, with the counters of the day. It can be lost. Ever
 | `sha-<commit>`           | The same, of one commit in particular                        | CI, by itself                      |
 | `1.0.0`, `1.0`, `latest` | A version. **It is the image that was tried, with its name** | `pnpm release`, when Borja says so |
 
-They are for Intel and ARM, with the list of what is inside and where it was made. They are public, as this repository is, and weigh about 145 MB: a server brings them without saying who it is. None of this deploys anything.
+They are for Intel and ARM, with the list of what is inside and where it was made. They are public, as this repository is, and weigh about 153 MB: a server brings them without saying who it is. None of this deploys anything.
 
 ## A new version
 
