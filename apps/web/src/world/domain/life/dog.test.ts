@@ -13,6 +13,7 @@ import {
   type Stance,
   strideAt,
   toeOf,
+  turnsOf,
 } from './dog.ts';
 
 const whole = Math.PI * 2;
@@ -113,6 +114,14 @@ describe('a dog', () => {
       expect(onRump(stance, joints.rump).up).toBeGreaterThan(-0.02);
       for (const { up } of toesOf(stance)) expect(up).toBeGreaterThan(-0.02);
     }
+  });
+
+  it('says what each bone turns by its name, for whoever draws her without the website', () => {
+    const turns = turnsOf(sitting);
+    // Four of her back, four of her tail and three of each leg
+    expect(turns.size).toBe(20);
+    expect(turns.get('chest')).toBe(sitting.chest);
+    expect(turns.get('shin-left')).toBeCloseTo(bendOf(sitting, 2).knee);
   });
 
   it('takes her feet with her when she jumps', () => {

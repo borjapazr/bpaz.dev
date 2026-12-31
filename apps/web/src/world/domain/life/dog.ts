@@ -17,7 +17,14 @@ export const joints = {
   head: at(0.528, 0.245),
   /** What she sits on. */
   rump: at(0.298, -0.248),
-  tail: [at(0.416, -0.232), at(0.458, -0.292), at(0.524, -0.332), at(0.6, -0.326)],
+  /** Where each part of it begins, and its tip. */
+  tail: [
+    at(0.416, -0.232),
+    at(0.458, -0.292),
+    at(0.524, -0.332),
+    at(0.6, -0.326),
+    at(0.652, -0.276),
+  ],
   front: {
     hip: at(0.315, 0.165),
     knee: at(0.226, 0.127),
@@ -33,6 +40,11 @@ export const joints = {
 } as const;
 
 export type End = 'front' | 'back';
+/** The bones of a leg, from the body down. */
+export const bonesOf: Readonly<Record<End, readonly [hip: string, knee: string, heel: string]>> = {
+  front: ['arm', 'forearm', 'paw'],
+  back: ['thigh', 'shin', 'foot'],
+};
 export interface Leg {
   readonly end: End;
   readonly side: 'left' | 'right';
@@ -261,4 +273,20 @@ export function jumping(stance: Stance, height: number): Stance {
     head: stance.head + chest * 0.3,
     feet: [hang(a, 1.25, -0.05), hang(b, 1.35, 0.1), hang(c, 0.72, 0.3), hang(d, 0.68, 0.45)],
   };
+}
+
+/** What each of her bones turns across her, by its name. For who puts her in a picture without the website. */
+export function turnsOf(stance: Stance): ReadonlyMap<string, number> {
+  const { chest, loin, neck, head, tail } = stance;
+  const back = Object.entries({ chest, loin, neck, head });
+  return new Map([
+    ...back,
+    ...tail.map((turn, part) => [`tail-${part}`, turn] as const),
+    ...legs.flatMap(({ end, side }, index) => {
+      const { hip, knee, heel } = bendOf(stance, index);
+      return bonesOf[end].map(
+        (bone, joint) => [`${bone}-${side}`, [hip, knee, heel][joint] ?? 0] as const,
+      );
+    }),
+  ]);
 }

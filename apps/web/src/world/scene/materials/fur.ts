@@ -13,6 +13,7 @@ import {
   ZeroFactor,
 } from 'three';
 
+import { layersAt } from '../../domain/hair.ts';
 import { type Extension, extendMaterial } from './extend-material.ts';
 import { streetLight } from './street-light.ts';
 
@@ -20,6 +21,8 @@ import { streetLight } from './street-light.ts';
 const size = 256;
 const hairs = 34;
 const locks = 7;
+/** How far a hair gets from its middle, in squares. */
+const thick = 0.72;
 /** How many times that picture goes in a metre: a hair each two and a half millimetres. */
 const each = 12;
 /** Shorter than this, in metres, it is skin. */
@@ -49,22 +52,28 @@ function scatter(count: number, seed: number): readonly Spot[] {
   }));
 }
 
-/** The nearest one of them, on a picture that has no edges, and the way to it. Both in squares. */
-function nearest(all: readonly Spot[], count: number, x: number, y: number) {
-  const best = { away: Infinity, across: 0, down: 0, long: 0, shade: 0 };
-  const [column, row] = [Math.floor(x * count), Math.floor(y * count)];
-  for (let j = row - 1; j <= row + 1; j++) {
-    for (let i = column - 1; i <= column + 1; i++) {
-      const one = all[((j + count) % count) * count + ((i + count) % count)];
-      if (!one) continue;
-      const [across, down] = [one.x - x, one.y - y].map((gap) => (gap - Math.round(gap)) * count);
-      const away = Math.hypot(across ?? 0, down ?? 0);
-      if (away >= best.away) continue;
-      Object.assign(best, { away, across, down, long: one.long, shade: one.shade });
+/**
+ * Goes over the dots that each spot has near, on a picture that has no edges, and says how far it is from them, in squares.
+ * Looking from each dot for the nearest spot gives the same picture, and it left a phone still for a third of a second.
+ */
+function lay(
+  [count, seed, reach]: readonly [count: number, seed: number, reach: number],
+  put: (dot: number, across: number, down: number, spot: Spot) => void,
+): void {
+  const square = size / count;
+  const far = reach * square;
+  for (const spot of scatter(count, seed)) {
+    const [left, top] = [spot.x * size - 0.5, spot.y * size - 0.5];
+    for (let y = Math.ceil(top - far); y <= top + far; y++) {
+      const row = ((y + size) % size) * size;
+      for (let x = Math.ceil(left - far); x <= left + far; x++) {
+        put(row + ((x + size) % size), (left - x) / square, (top - y) / square, spot);
+      }
     }
   }
-  return best;
 }
+
+const inBytes = (part: number) => 128 + 127 * Math.max(-1, Math.min(1, part));
 
 /**
  * The hair, seen from above. Red: how high the one that is there gets, and it ends in a point. Green: its shade. Blue and
@@ -72,25 +81,24 @@ function nearest(all: readonly Spot[], count: number, x: number, y: number) {
  * they never twinkle.
  */
 function drawHair(): DataTexture {
-  const [hair, lock] = [scatter(hairs, 7), scatter(locks, 911)];
   const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const [across, down] = [(x + 0.5) / size, (y + 0.5) / size];
-      const one = nearest(hair, hairs, across, down);
-      const its = nearest(lock, locks, across, down);
-      const point = Math.max(0, 1 - one.away / 0.72) ** 0.7;
-      data.set(
-        [
-          255 * point * (0.55 + 0.45 * one.long),
-          255 * one.shade,
-          128 + 127 * Math.max(-1, Math.min(1, its.across)),
-          128 + 127 * Math.max(-1, Math.min(1, its.down)),
-        ],
-        (y * size + x) * 4,
-      );
-    }
-  }
+  lay([hairs, 7, thick], (dot, across, down, { long, shade }) => {
+    const point = 1 - Math.sqrt(across * across + down * down) / thick;
+    if (point <= 0) return;
+    // Round on its side, and not a cone
+    const high = 255 * point * (1.75 - 0.75 * point) * (0.55 + 0.45 * long);
+    if (high <= (data[dot * 4] ?? 0)) return;
+    data[dot * 4] = high;
+    data[dot * 4 + 1] = 255 * shade;
+  });
+  const nearest = new Float32Array(size * size).fill(Infinity);
+  lay([locks, 911, 1.2], (dot, across, down) => {
+    const away = across * across + down * down;
+    if (away >= (nearest[dot] ?? 0)) return;
+    nearest[dot] = away;
+    data[dot * 4 + 2] = inBytes(across);
+    data[dot * 4 + 3] = inBytes(down);
+  });
   const picture = new DataTexture(data, size, size);
   picture.wrapS = RepeatWrapping;
   picture.wrapT = RepeatWrapping;
@@ -147,17 +155,6 @@ const coat = (isHair: boolean, uniforms: Readonly<Record<string, IUniform>>): Ex
   fragmentGlow: `normal = normalize(normal + isHairy * 0.55
     * (viewMatrix * vec4(hair.b - 0.5, 0.35, hair.a - 0.5, 0.0)).xyz);`,
 });
-
-/** Layers of hair from near, and what they are when there is little to spend. */
-export const layersOfHair = { plenty: 28, inHand: 14 } as const;
-/** Metres from where there is a dot for each of them. Further away there are fewer. */
-const near = 4.5;
-const fewest = 3;
-/** From here on an animal is four dots, and its hair none of them. */
-const farthest = 70;
-
-const layersAt = (away: number, most: number): number =>
-  away > farthest ? 0 : Math.max(fewest, Math.round(most * Math.min(1, near / away)));
 
 /** Metres for each unit of its points: they travel packed, and it is its bones that know how big it is. */
 function metresOf({ skeleton }: SkinnedMesh): number {

@@ -13,11 +13,12 @@ import {
   Vector3,
 } from 'three';
 
-import { inHand } from '../../../shared/ui/on-phone.ts';
 import { turnTowards } from '../../domain/camera.ts';
+import { layersOfHair } from '../../domain/hair.ts';
 import {
   bendOf,
   blend,
+  bonesOf,
   joints,
   jumping,
   legs,
@@ -27,7 +28,7 @@ import {
   strideAt,
 } from '../../domain/life/dog.ts';
 import { runAndRest } from '../../domain/run-and-rest.ts';
-import { growHair, layersOfHair } from '../materials/fur.ts';
+import { growHair } from '../materials/fur.ts';
 
 const size = 0.86;
 const speed = 2.5;
@@ -54,6 +55,7 @@ function createShadow(): Mesh {
 
 /** Two jumps, when somebody touches her. */
 const hop = { lasts: 0.38, times: 2, height: 0.3 } as const;
+
 /** Where she has to be, and where she looks once she is there. */
 export interface Beside {
   readonly x: number;
@@ -79,13 +81,10 @@ function findBones(whole: Group) {
     if (!bone) throw new Error(`Copita has no ${name}`);
     return bone;
   };
-  const tail = [0, 1, 2, 3].map((part) => {
-    const [from, to] = [joints.tail[part], joints.tail[part + 1]];
-    const way = new Vector3(
-      0,
-      (to?.up ?? 0.652) - (from?.up ?? 0),
-      (to?.on ?? -0.276) - (from?.on ?? 0),
-    );
+  const [, ...ends] = joints.tail;
+  const tail = ends.map((end, part) => {
+    const from = joints.tail[part] ?? end;
+    const way = new Vector3(0, end.up - from.up, end.on - from.on);
     // It goes to a side round what is over it, wherever it looks
     return { bone: find(`tail-${part}`), sideways: way.normalize().cross(across) };
   });
@@ -101,23 +100,25 @@ function findBones(whole: Group) {
       aside: side === 'left' ? 1 : -1,
     })),
     limbs: legs.map(({ end, side }) => {
-      const parts = end === 'front' ? ['arm', 'forearm', 'paw'] : ['thigh', 'shin', 'foot'];
-      const [hip, knee, heel] = parts.map((part) => find(`${part}-${side}`));
-      if (!hip || !knee || !heel) throw new Error('A leg has three bones');
-      return { hip, knee, heel };
+      const [hip, knee, heel] = bonesOf[end];
+      return {
+        hip: find(`${hip}-${side}`),
+        knee: find(`${knee}-${side}`),
+        heel: find(`${heel}-${side}`),
+      };
     }),
   };
 }
 
 /** Copita: always running, except when she comes back to see if Borja is still there. */
-export function createCopita(parts: Group): Copita {
+export function createCopita(parts: Group, room: keyof typeof layersOfHair): Copita {
   const skin = parts
     .getObjectsByProperty('isSkinnedMesh', true)
     .find((one) => one instanceof SkinnedMesh);
   if (!(skin instanceof SkinnedMesh)) throw new Error('Copita has come without her skin');
   // Counting where all her points are, bone by bone, costs more than drawing her
   const ball = new Sphere(new Vector3(0, 0.35, 0), 0.75);
-  const hair = growHair(skin, inHand() ? layersOfHair.inHand : layersOfHair.plenty);
+  const hair = growHair(skin, layersOfHair[room]);
   for (const one of [skin, hair]) {
     one.boundingSphere = ball;
     one.name = 'coat';
@@ -153,6 +154,7 @@ export function createCopita(parts: Group): Copita {
   let ran = 0;
   /** From 0, on her feet, to 1, sitting. */
   let sat = 1;
+  let last: Stance | null = null;
 
   /** How high she is, from 0 to 1. */
   function heightAt(seconds: number): number {
@@ -161,6 +163,9 @@ export function createCopita(parts: Group): Copita {
   }
 
   function stand(stance: Stance): void {
+    // Sitting she is always the same one, and that is most of the time
+    if (stance === last) return;
+    last = stance;
     bones.chest.position.y = rest + stance.up;
     bones.chest.rotation.x = stance.chest;
     bones.loin.rotation.x = stance.loin;

@@ -1,5 +1,6 @@
 import type { Group, Object3D, Scene, Vector3 } from 'three';
 
+import type { layersOfHair } from '../../domain/hair.ts';
 import type { LayerFile } from '../../layers.ts';
 import type { Due } from '../due.ts';
 import type { Relief } from '../land/relief.ts';
@@ -12,6 +13,8 @@ interface Options {
   readonly scene: Scene;
   readonly due: Due;
   readonly calm: boolean;
+  /** What there is to spend on her hair. */
+  readonly room: keyof typeof layersOfHair;
   readonly relief: Pick<Relief, 'tops' | 'measure'>;
   readonly mood: () => Mood;
   readonly isNight: () => boolean;
@@ -40,6 +43,7 @@ export function createResidents({
   scene,
   due,
   calm,
+  room,
   relief,
   mood,
   isNight,
@@ -63,7 +67,7 @@ export function createResidents({
     },
     settle(file, group) {
       if (file === 'copita') {
-        copita = createCopita(group);
+        copita = createCopita(group, room);
         onCopita(copita);
         welcome(copita.group);
         return true;

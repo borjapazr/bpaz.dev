@@ -132,6 +132,8 @@ export function runWorld({
   const { renderer, scene, camera, sun, ambient } = open;
   const due = createDue();
   const sharpest = isLight ? 1.25 : isInHand ? 1.75 : 2;
+  /** What there is to spend on this device. */
+  const room = isLight ? 'least' : isInHand ? 'little' : 'plenty';
   const pace = createPace(Math.min(sharpest, devicePixelRatio || 1), isInHand);
   const frame = createFrame({
     canvas,
@@ -217,7 +219,7 @@ export function runWorld({
   const lookout = createLookout();
   /** Towns, from afar and as they are. */
   const versions = createTwoVersions({
-    room: isLight ? 'least' : isInHand ? 'little' : 'plenty',
+    room,
     letGo(whole, afar) {
       many.forget(whole);
       nightLights.forget(whole);
@@ -309,6 +311,7 @@ export function runWorld({
     scene,
     due,
     calm,
+    room,
     relief,
     mood: () => hours.mood,
     isNight,
