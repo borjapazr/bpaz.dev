@@ -11,9 +11,14 @@ from mathutils import Matrix, Vector
 REPOSITORY = Path(__file__).resolve().parents[2]
 sys.path.append(str(REPOSITORY / "art"))
 from lib import hair
+from lib.card import use_card
 
 PIECES = REPOSITORY / "art/build/pieces"
 BUILD = REPOSITORY / "art/build"
+# What the map is painted with, and the task that leaves each one there
+FROM_ABOVE = BUILD / "top.jpg"
+FAR_LAND = BUILD / "raw/beyond.png"
+COAST = BUILD / "light/shore.png"
 
 # The same areas as packages/map-data: west, east, north and south
 GROUND = (-62, 98, -112, 104)
@@ -28,17 +33,23 @@ GRANITE = (0.32, 0.3, 0.26)
 TO_BLENDER = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
+def needs(*files: tuple[Path, str]) -> None:
+    """Stops before the first render if something is missing, and says which task makes it."""
+    missing = [
+        f"Not there: {file.relative_to(REPOSITORY)}. {how}"
+        for file, how in files
+        if not file.exists()
+    ]
+    if missing:
+        raise SystemExit("\n".join(missing))
+
+
 def start() -> bpy.types.Scene:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     bpy.ops.preferences.addon_enable(module="cycles")
-    preferences = bpy.context.preferences.addons["cycles"].preferences
-    preferences.compute_device_type = "METAL"
-    preferences.get_devices()
-    for device in preferences.devices:
-        device.use = True
-    scene.cycles.device = "GPU"
+    use_card(scene)
     return scene
 
 
@@ -248,13 +259,13 @@ def bring_somebody(name: str, place: dict, without: tuple[str, ...] = ()) -> Non
 
 
 def paint(night: bool) -> None:
-    from_above = seen_from_above("from above", BUILD / "top.jpg", GROUND)
+    from_above = seen_from_above("from above", FROM_ABOVE, GROUND)
     terrain = from_above.copy()
     show_rock_on_slopes(terrain)
     by_name = {
         "ground": terrain,
         "asphalt": from_above,
-        "beyond": seen_from_above("beyond", BUILD / "beyond.png", BEYOND),
+        "beyond": seen_from_above("beyond", FAR_LAND, BEYOND),
         "rivers": water("river", (0.02, 0.12, 0.16), 0.15),
     }
     for mesh in bpy.data.meshes:
@@ -279,7 +290,7 @@ def sea() -> None:
     bpy.context.object.data.materials.append(material)
     nodes, links = material.node_tree.nodes, material.node_tree.links
     shader = nodes["Principled BSDF"]
-    shore = place_on_map(nodes, links, BUILD / "light/shore.png", SHORE)
+    shore = place_on_map(nodes, links, COAST, SHORE)
     shore.image.colorspace_settings.name = "Non-Color"
     # The edge of the foam is broken by the same waves
     ripple = nodes.new("ShaderNodeTexNoise")
