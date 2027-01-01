@@ -29,6 +29,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What only happens while working is seen by who works.** React mounts twice in development. The title of the home page went into the world with whoever took its letters, and the first of the two threw them away: in production they flew to the hill, and on the screen of Borja they vanished. What is handed over once has to survive a second pair of hands.
 - **What the address says is not what is on the screen.** The footer looked at the address, that changes at once, while the page was still on its way: for a moment there was only a footer, at the top of an empty page. What goes with a page asks for the match of the router.
 - **`100%` and `100svh` move with the bar of a phone.** Each time it came or went the canvas had another size, was emptied and drawn again, and the screen looked cut. A canvas behind everything is `100lvh` high and stays.
+- **Who is left out of a list does not complain.** The rule that keeps the parts of the website apart had their names written by hand, and two that came later, `connect` and `privacy`, could import anything. It was green every day. The names come from the folders now. _Before believing a guard, ask it for the last thing that arrived._
 
 ## The world on the web
 
