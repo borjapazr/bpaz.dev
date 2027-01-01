@@ -29,6 +29,8 @@ art/build/
 # Pieces and references waiting for consent
 art/private/
 apps/web/public/world/private/
+# The layer of one's own goes in `.private/world`. If somebody leaves it here, it does not travel
+apps/web/public/world/own.glb
 
 .claude/settings.local.json
 

@@ -1,15 +1,10 @@
+import { readdirSync } from 'node:fs';
+
 /** The architecture, written as rules that fail. See docs/architecture/README.md. */
-const slices = [
-  'home',
-  'writing',
-  'about',
-  'making',
-  'blueprint',
-  'world',
-  'assistant',
-  'agents',
-  'terminal',
-];
+const notSlices = new Set(['routes', 'shared']);
+const slices = readdirSync(new URL('apps/web/src', import.meta.url), { withFileTypes: true })
+  .filter((one) => one.isDirectory() && !notSlices.has(one.name))
+  .map(({ name }) => name);
 
 const anyPackageButZod = ['node_modules/(?!\\.pnpm/|zod/)', 'node_modules/\\.pnpm/(?!zod@)'];
 

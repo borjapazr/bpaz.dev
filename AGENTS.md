@@ -41,16 +41,16 @@ Never install a tool globally, and never add one anywhere else: put it there and
 
 ## Where things go
 
-|                              |                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web/src/<slice>`       | What a visitor can do: `home`, `writing`, `about`, `making`, `privacy`, `blueprint`, `world`, `assistant`, `agents`, `terminal` |
-| `apps/assistant/src/<slice>` | The backend: Jen, a Mastra agent behind Hono. Hexagonal, with Mastra in `src/mastra`                                            |
-| `packages/contracts`         | Languages, places, actions and addresses shared by everybody                                                                    |
-| `packages/content`           | Every text in three languages, the articles and the search                                                                      |
-| `packages/map-data`          | Where each place is and how the camera looks at it                                                                              |
-| `tools/`                     | Scripts that prepare files. Never imported by the apps                                                                          |
-| `art/`                       | Models, textures and light of the world, as Blender scripts                                                                     |
-| `infra/`                     | Images, compose and Caddy                                                                                                       |
+|                              |                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/web/src/<slice>`       | What a visitor can do: `home`, `writing`, `about`, `making`, `connect`, `privacy`, `blueprint`, `world`, `assistant`, `agents`, `terminal` |
+| `apps/assistant/src/<slice>` | The backend: Jen, a Mastra agent behind Hono. Hexagonal, with Mastra in `src/mastra`                                                       |
+| `packages/contracts`         | Languages, places, actions and addresses shared by everybody                                                                               |
+| `packages/content`           | Every text in three languages, the articles and the search                                                                                 |
+| `packages/map-data`          | Where each place is and how the camera looks at it                                                                                         |
+| `tools/`                     | Scripts that prepare files. Never imported by the apps                                                                                     |
+| `art/`                       | Models, textures and light of the world, as Blender scripts                                                                                |
+| `infra/`                     | Images, compose and Caddy                                                                                                                  |
 
 Slices do not import each other. `domain` imports nothing but `zod` and packages of this repository.
 `pnpm boundaries` fails if you break it.

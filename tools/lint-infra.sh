@@ -14,4 +14,4 @@ shellcheck $scripts
 shfmt --diff $scripts
 ruff check --quiet art tools
 ruff format --check --quiet art tools
-lychee --offline --include-fragments --no-progress --quiet '*.md' 'docs/**/*.md' 'apps/*/README.md' 'packages/*/README.md' 'art/README.md'
+lychee --offline --include-fragments --no-progress --quiet '*.md' 'docs/**/*.md' 'apps/README.md' 'apps/*/README.md' 'packages/README.md' 'packages/*/README.md' 'art/README.md' 'tools/README.md' '.claude/rules/*.md' '.github/*.md'

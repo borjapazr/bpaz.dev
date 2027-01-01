@@ -29,6 +29,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **What only happens while working is seen by who works.** React mounts twice in development. The title of the home page went into the world with whoever took its letters, and the first of the two threw them away: in production they flew to the hill, and on the screen of Borja they vanished. What is handed over once has to survive a second pair of hands.
 - **What the address says is not what is on the screen.** The footer looked at the address, that changes at once, while the page was still on its way: for a moment there was only a footer, at the top of an empty page. What goes with a page asks for the match of the router.
 - **`100%` and `100svh` move with the bar of a phone.** Each time it came or went the canvas had another size, was emptied and drawn again, and the screen looked cut. A canvas behind everything is `100lvh` high and stays.
+- **Who is left out of a list does not complain.** The rule that keeps the parts of the website apart had their names written by hand, and two that came later, `connect` and `privacy`, could import anything. It was green every day. The names come from the folders now. _Before believing a guard, ask it for the last thing that arrived._
 
 ## The world on the web
 
@@ -119,6 +120,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **A tool that does not know a word has to stop there.** The one that makes the trailer was asked for `--help`, did not know it, and began to make the four films again over the good ones. They came back from Git. `parseArgs` stops at what it does not know, and it is less code than looking for words by hand.
 - **What stops the rest has to be seen stopping it.** A chain of commands was going to merge, try and publish, and to stop at the first red. It had `set -e`, that does nothing when somebody else calls it between two `&&`, and it merged with a red check. What saved the version was the other lock, the one of `release.yml`, that asks by itself whether `main` is green. _Each step that matters says `|| exit`, and a lock is tried with something that fails._
 - **The image is tried with nothing, and that is another site.** The end of the pages says its version, and the journey asked for the number. The image has none until somebody starts it with one. _What depends on a variable has two journeys: with it, and without it._
+- **Blender says that all went well when its script has failed.** It ends with a zero whatever happens inside, so the task went on: the light was not baked, each piece was dressed with the one of the last time, and thirty-three files of the map were written over with it. Nobody was told. `--python-exit-code 1` makes it fail, and a test looks for it in each call: `tools/tasks.test.ts`. _Break a step on purpose, and see if the next one begins._
 
 ## Performance
 
