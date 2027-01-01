@@ -1,0 +1,6 @@
+/* As wide as it will be, so that no line changes when it comes */
+.version {
+  display: inline-block;
+  min-width: 6.4ch;
+  white-space: nowrap;
+}

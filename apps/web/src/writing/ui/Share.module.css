@@ -1,0 +1,31 @@
+/* One more of the ways out of an article, and it looks like the others. Both texts are in the same place, so that nothing
+   changes its size when it is pressed */
+.share {
+  display: inline-grid;
+  padding: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.share > span {
+  grid-area: 1 / 1;
+  justify-self: start;
+  text-decoration: underline var(--link-line);
+  text-underline-offset: var(--link-gap);
+}
+
+.share[data-copied='false'] > span + span,
+.share[data-copied='true'] > span:first-child {
+  visibility: hidden;
+}
+
+/* Without scripts it would not do anything */
+@media (scripting: none) {
+  .share {
+    display: none;
+  }
+}

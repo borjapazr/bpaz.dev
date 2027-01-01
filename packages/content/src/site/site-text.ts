@@ -142,6 +142,9 @@ export interface SiteText {
     readonly topic: string;
     readonly allTopics: string;
     readonly onTheMap: string;
+    readonly share: string;
+    /** What the same button says for a moment, where it copies the address. */
+    readonly copied: string;
     readonly feed: string;
   };
   readonly about: {
@@ -318,6 +321,8 @@ export interface SiteText {
     readonly inside: string;
     readonly code: string;
     readonly noCookies: string;
+    /** Of a version, for who does not see it and only hears its number. */
+    readonly news: string;
     /** What goes before the names of whoever made the data. */
     readonly map: string;
   };

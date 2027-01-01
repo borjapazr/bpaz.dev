@@ -102,7 +102,7 @@
 }
 
 .small {
-  gap: 2px 26px;
+  gap: var(--s2) 26px;
   font-size: var(--t1);
 }
 
@@ -112,21 +112,31 @@
 
 .small p {
   margin: 0;
-  /* No word is left alone in the last line */
-  text-wrap: balance;
+  /* As wide as there is room, and no word is left alone in the last line */
+  text-wrap: pretty;
 }
 
 /* Two and two, each one under another. A name in two lines would leave the others at different heights. On the smallest
-   phones two names do not fit, and they go one after another as anywhere else */
-@media (360px <= width <= 760px) {
+   phones two names do not fit, and each one has its line */
+@media (width <= 760px) {
   .row nav {
     display: grid;
-    grid-template-columns: repeat(2, minmax(max-content, 1fr));
     gap: 6px 16px;
   }
 }
 
-@media (width <= 760px) {
+@media (360px <= width <= 760px) {
+  .row nav {
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  }
+}
+
+/* There, one under another: they are not at their side, but where the text begins */
+@media (width <= 1080px) {
+  .who {
+    flex-direction: column;
+  }
+
   .networks {
     margin-inline: -9px 0;
   }

@@ -24,6 +24,9 @@ export const Route = createFileRoute('/$locale')({
       return { locale };
     },
   },
+  head: ({ params }) => ({
+    links: [{ rel: 'manifest', href: `/${params.locale}/site.webmanifest` }],
+  }),
   component: Stage,
 });
 

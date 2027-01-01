@@ -7,10 +7,12 @@ export function MapCredits({ className }: Readonly<{ className?: string | undefi
   return (
     <p className={className}>
       {footer.map}{' '}
-      <ExternalLink href="https://www.openstreetmap.org/copyright">© OpenStreetMap</ExternalLink>
+      <ExternalLink href="https://www.openstreetmap.org/copyright">
+        ©&nbsp;OpenStreetMap
+      </ExternalLink>
       {' · '}
       <ExternalLink href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">
-        Terrain Tiles
+        Terrain&nbsp;Tiles
       </ExternalLink>
     </p>
   );

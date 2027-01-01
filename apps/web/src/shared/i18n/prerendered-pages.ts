@@ -45,4 +45,7 @@ export const prerenderedPages: readonly SitePage[] = locales.flatMap((locale) =>
 ]);
 
 /** Written once too, but they are not pages: no search engine has to show them. */
-export const feeds: readonly string[] = locales.map((locale) => `/${locale}/feed.xml`);
+export const otherFiles: readonly string[] = locales.flatMap((locale) => [
+  `/${locale}/feed.xml`,
+  `/${locale}/site.webmanifest`,
+]);

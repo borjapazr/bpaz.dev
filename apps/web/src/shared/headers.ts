@@ -50,4 +50,6 @@ export const cacheAndSecurity = {
   '/sounds/**': cachedForever,
   '/sounds/list.json': { headers: { 'cache-control': 'no-cache' } },
   '/ahead.json': { headers: { 'cache-control': 'no-cache' } },
+  // With nothing said, each browser keeps it for as long as it likes, and the site could not be installed
+  '/*/site.webmanifest': { headers: { 'cache-control': 'no-cache' } },
 } as const;

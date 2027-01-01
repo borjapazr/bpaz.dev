@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
 
-import { feeds, prerenderedPages } from '../src/shared/i18n/prerendered-pages.ts';
+import { otherFiles, prerenderedPages } from '../src/shared/i18n/prerendered-pages.ts';
 
 /**
  * Every page has to be written, or there is no site. The tool that writes them says that all went well also when it could
@@ -11,7 +11,7 @@ import { feeds, prerenderedPages } from '../src/shared/i18n/prerendered-pages.ts
 const root = resolve(import.meta.dirname, '../.output/public');
 const missing = [
   ...prerenderedPages.map(({ path }) => `${path}/index.html`),
-  ...feeds,
+  ...otherFiles,
   '/sitemap.xml',
 ].filter((file) => !existsSync(`${root}${file}`));
 

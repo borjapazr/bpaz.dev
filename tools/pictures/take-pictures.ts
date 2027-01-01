@@ -5,6 +5,7 @@
  * Usage: start the built website, then `pnpm pictures [address] [names…]`. Without names, all of them
  */
 import { chromium, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 const [site = 'http://localhost:3000', ...names] = process.argv.slice(2);
 const wide = { width: 1440, height: 810 };
@@ -24,8 +25,26 @@ interface Picture {
   readonly folder?: string;
 }
 
-/** What `site.webmanifest` shows. */
-const app = 'apps/web/public/app';
+/** What `shared/install/manifest-of.ts` shows, in each language. */
+const picturesOfTheApp = (locale: string): Picture[] =>
+  [wide, phone].flatMap((size) => {
+    const common = { theme: 'light', size, folder: 'apps/web/public/app' } as const;
+    const end = size === wide ? '-wide' : '';
+    return [
+      {
+        ...common,
+        name: `${locale}-home${end}`,
+        path: `/${locale}`,
+        prepare: size === wide ? (page: Page) => lightUp(page, 0.6, 0.23) : settle,
+      },
+      {
+        ...common,
+        name: `${locale}-world${end}`,
+        path: `/${locale}/world?${noon}`,
+        prepare: enter,
+      },
+    ];
+  });
 
 const pictures: readonly Picture[] = [
   {
@@ -64,38 +83,7 @@ const pictures: readonly Picture[] = [
     size: phone,
     prepare: enter,
   },
-  {
-    name: 'app-home',
-    path: '/en',
-    theme: 'light',
-    size: wide,
-    prepare: (page) => lightUp(page, 0.6, 0.23),
-    folder: app,
-  },
-  {
-    name: 'app-world',
-    path: `/en/world?${noon}`,
-    theme: 'light',
-    size: wide,
-    prepare: enter,
-    folder: app,
-  },
-  {
-    name: 'app-phone-home',
-    path: '/en',
-    theme: 'light',
-    size: phone,
-    prepare: settle,
-    folder: app,
-  },
-  {
-    name: 'app-phone-world',
-    path: `/en/world?${noon}`,
-    theme: 'light',
-    size: phone,
-    prepare: enter,
-    folder: app,
-  },
+  ...(['es', 'gl', 'en'] as const).flatMap(picturesOfTheApp),
 ];
 
 /** Moves the pointer like a hand would, so the light of the lighthouse follows it. */
@@ -160,8 +148,13 @@ for (const { name, path, theme, size, prepare, folder = 'docs/media' } of wanted
   });
   await page.goto(site + path);
   await prepare?.(page);
-  const file = `${folder}/${name}.jpg`;
-  await page.screenshot({ path: file, type: 'jpeg', quality: 84 });
+  const isForReadme = folder === 'docs/media';
+  const file = `${folder}/${name}.${isForReadme ? 'jpg' : 'webp'}`;
+  if (isForReadme) await page.screenshot({ path: file, type: 'jpeg', quality: 84 });
+  else
+    await sharp(await page.screenshot())
+      .webp({ quality: 76 })
+      .toFile(file);
   await page.close();
   console.warn(file);
 }

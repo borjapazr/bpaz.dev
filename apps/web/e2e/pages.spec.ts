@@ -178,19 +178,102 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   expect((await file.body()).toString('latin1', 0, 5000)).toContain('moov');
 });
 
+test('the end of a page says which version it is, and nothing moves when it comes (OPS-07)', async ({
+  page,
+}) => {
+  const { promise: isTime, resolve: letItCome } = Promise.withResolvers<void>();
+  await page.route('**/version.json', async (route) => {
+    await isTime;
+    await route.continue();
+  });
+  await page.goto('/es/about');
+  const footer = page.locator('main footer');
+  await footer.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready);
+  const version = footer.getByRole('link', { name: /^v\d+\.\d+\.\d+ qué trae/ });
+  await expect(version).toHaveCount(0);
+  const before = await sizeOf(footer);
+
+  letItCome();
+  await expect(version).toBeVisible();
+  await expect(version).toHaveAttribute('href', /\/releases\/tag\/v\d+\.\d+\.\d+$/);
+  expect(await sizeOf(footer)).toEqual(before);
+});
+
 interface Picture {
   readonly src: string;
   readonly sizes: string;
 }
+interface Shortcut {
+  readonly url: string;
+  readonly icons: readonly Picture[];
+}
+
+test('the icon of the site leads straight to Jen, and once (WEB-28)', async ({ page }) => {
+  await page.goto('/es#jen');
+  const jen = page.getByRole('dialog', { name: 'Jen, la urraca' });
+  await expect(jen).toBeVisible();
+  await expect(page).toHaveURL(/\/es$/);
+  // Who comes back to the page does not find her again
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Jen, la urraca' })).toBeVisible();
+  await expect(jen).toBeHidden();
+});
+
+test('an article is shared with the address that is for everybody (WEB-29)', async ({ page }) => {
+  const said: string[] = [];
+  page.on('console', (message) => {
+    const [, what] = /^shared: (.+)$/.exec(message.text()) ?? [];
+    if (what) said.push(what);
+  });
+  // What each browser has for this opens a window of the system, where no journey gets
+  await page.addInitScript(() => {
+    // It is how what happens there gets here
+    // oxlint-disable-next-line unicorn/consistent-function-scoping, eslint/no-console
+    const tell = async (what: string) => console.info(`shared: ${what}`);
+    Object.defineProperty(navigator, 'share', {
+      value: ({ title, url }: ShareData) => tell(`${title} ${url}`),
+    });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: tell } });
+  });
+  await page.goto('/es/writing/abliterated-models?from=somewhere');
+  const share = page.getByRole('button', { name: 'Compartir este artículo' });
+  await share.scrollIntoViewIfNeeded();
+  const before = await sizeOf(share);
+  await share.click();
+  const isInHand = await page.evaluate(
+    () => matchMedia('(width <= 760px), (height <= 520px), (pointer: coarse)').matches,
+  );
+  const address = 'https://bpaz.dev/es/writing/abliterated-models';
+  await expect.poll(() => said.length).toBe(1);
+  if (isInHand) {
+    expect(said[0]).toMatch(new RegExp(`^.+ ${address}$`));
+    return;
+  }
+  expect(said).toEqual([address]);
+  await expect(page.getByRole('status').filter({ hasText: 'Enlace copiado' })).toBeAttached();
+  // The mouse is on the button, and nothing that is pressed changes its size
+  const done = page.locator('button[data-copied="true"]');
+  expect(await sizeOf(done)).toEqual(before);
+  await expect(share).toBeVisible();
+});
 
 test('the site can be installed, with everything that it says to have (WEB-28)', async ({ page }, {
   project,
 }) => {
-  await page.goto('/es');
+  await page.goto('/gl');
   const address = await page.locator('link[rel="manifest"]').getAttribute('href');
-  const manifest = await (await page.request.get(address ?? '')).json();
-  expect(manifest).toMatchObject({ id: '/', start_url: '/', display: 'standalone' });
-  const pictures: Picture[] = [...manifest.icons, ...manifest.screenshots];
+  const answer = await page.request.get(address ?? '');
+  // A browser that kept the one of before said that it could not be installed
+  expect(answer.headers()['cache-control']).toBe('no-cache');
+  const manifest = await answer.json();
+  expect(manifest).toMatchObject({ id: '/', start_url: '/gl', display: 'standalone' });
+  const shortcuts: Shortcut[] = manifest.shortcuts;
+  const pictures: Picture[] = [
+    ...manifest.icons,
+    ...manifest.screenshots,
+    ...shortcuts.flatMap(({ icons }) => icons),
+  ];
   const real = await page.evaluate(
     (sources) =>
       Promise.all(

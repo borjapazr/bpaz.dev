@@ -34,6 +34,8 @@ An agent that knows nothing but the domain starts at the catalogue, and from the
 | `/.well-known/agent-skills/index.json` | [Agent Skills Discovery](https://github.com/cloudflare/agent-skills-discovery-rfc) 0.2                                |
 | `/.well-known/api-catalog`             | [RFC 9727](https://www.rfc-editor.org/info/rfc9727)                                                                   |
 
+All of them say the version of the site, which is the one of Jen too: who starts the image gives it, and [`identity.ts`](../../apps/assistant/src/http/identity.ts) hands it out. The versions of the protocols are another thing, and each document says its own. For people there are two more: `/.well-known/security.txt`, [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116), leads to the private reports of GitHub, and `/humans.txt` says who has made this.
+
 Every page names its Markdown and the catalogues in its `Link` header, and `robots.txt` says that assistants may read and quote. **It says nothing about training: that is for Borja to decide.** [P]
 
 Each server describes itself. The assistant writes the cards, next to the doors they talk about, in [`http/discovery.ts`](../../apps/assistant/src/http/discovery.ts). The website writes the Markdown, in [`agents/`](../../apps/web/src/agents). So a card cannot say something that its server does not do.

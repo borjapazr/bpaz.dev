@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as ForecastDotjsonRouteImport } from './routes/forecast[.]json'
+import { Route as VersionDotjsonRouteImport } from './routes/version[.]json'
 import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale.about'
 import { Route as LocaleConnectRouteImport } from './routes/$locale.connect'
 import { Route as LocaleMakingRouteImport } from './routes/$locale.making'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale.privacy'
 import { Route as LocaleFeedDotxmlRouteImport } from './routes/$locale_.feed[.]xml'
+import { Route as LocaleSiteDotwebmanifestRouteImport } from './routes/$locale_.site[.]webmanifest'
 import { Route as LocaleWorldChar123PlaceChar125RouteImport } from './routes/$locale.world.{-$place}'
 import { Route as LocaleWritingIndexRouteImport } from './routes/$locale.writing.index'
 import { Route as LocaleWritingSlugRouteImport } from './routes/$locale.writing.$slug'
@@ -35,6 +37,11 @@ const LocaleRoute = LocaleRouteImport.update({
 const ForecastDotjsonRoute = ForecastDotjsonRouteImport.update({
   id: '/forecast.json',
   path: '/forecast.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VersionDotjsonRoute = VersionDotjsonRouteImport.update({
+  id: '/version.json',
+  path: '/version.json',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleIndexRoute = LocaleIndexRouteImport.update({
@@ -67,6 +74,12 @@ const LocaleFeedDotxmlRoute = LocaleFeedDotxmlRouteImport.update({
   path: '/$locale/feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocaleSiteDotwebmanifestRoute =
+  LocaleSiteDotwebmanifestRouteImport.update({
+    id: '/$locale_/site.webmanifest',
+    path: '/$locale/site.webmanifest',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LocaleWorldChar123PlaceChar125Route =
   LocaleWorldChar123PlaceChar125RouteImport.update({
     id: '/world/{-$place}',
@@ -88,11 +101,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/forecast.json': typeof ForecastDotjsonRoute
+  '/version.json': typeof VersionDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
   '/$locale/making': typeof LocaleMakingRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
+  '/$locale/site.webmanifest': typeof LocaleSiteDotwebmanifestRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -101,11 +116,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forecast.json': typeof ForecastDotjsonRoute
+  '/version.json': typeof VersionDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
   '/$locale/making': typeof LocaleMakingRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/feed.xml': typeof LocaleFeedDotxmlRoute
+  '/$locale/site.webmanifest': typeof LocaleSiteDotwebmanifestRoute
   '/$locale': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -116,11 +133,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/forecast.json': typeof ForecastDotjsonRoute
+  '/version.json': typeof VersionDotjsonRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/connect': typeof LocaleConnectRoute
   '/$locale/making': typeof LocaleMakingRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale_/feed.xml': typeof LocaleFeedDotxmlRoute
+  '/$locale_/site.webmanifest': typeof LocaleSiteDotwebmanifestRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/world/{-$place}': typeof LocaleWorldChar123PlaceChar125Route
   '/$locale/writing/$slug': typeof LocaleWritingSlugRoute
@@ -132,11 +151,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/forecast.json'
+    | '/version.json'
     | '/$locale/about'
     | '/$locale/connect'
     | '/$locale/making'
     | '/$locale/privacy'
     | '/$locale/feed.xml'
+    | '/$locale/site.webmanifest'
     | '/$locale/'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -145,11 +166,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/forecast.json'
+    | '/version.json'
     | '/$locale/about'
     | '/$locale/connect'
     | '/$locale/making'
     | '/$locale/privacy'
     | '/$locale/feed.xml'
+    | '/$locale/site.webmanifest'
     | '/$locale'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -159,11 +182,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/forecast.json'
+    | '/version.json'
     | '/$locale/about'
     | '/$locale/connect'
     | '/$locale/making'
     | '/$locale/privacy'
     | '/$locale_/feed.xml'
+    | '/$locale_/site.webmanifest'
     | '/$locale/'
     | '/$locale/world/{-$place}'
     | '/$locale/writing/$slug'
@@ -174,7 +199,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRoute: typeof LocaleRouteWithChildren
   ForecastDotjsonRoute: typeof ForecastDotjsonRoute
+  VersionDotjsonRoute: typeof VersionDotjsonRoute
   LocaleFeedDotxmlRoute: typeof LocaleFeedDotxmlRoute
+  LocaleSiteDotwebmanifestRoute: typeof LocaleSiteDotwebmanifestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -198,6 +225,13 @@ declare module '@tanstack/react-router' {
       path: '/forecast.json'
       fullPath: '/forecast.json'
       preLoaderRoute: typeof ForecastDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/version.json': {
+      id: '/version.json'
+      path: '/version.json'
+      fullPath: '/version.json'
+      preLoaderRoute: typeof VersionDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/': {
@@ -240,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/$locale/feed.xml'
       fullPath: '/$locale/feed.xml'
       preLoaderRoute: typeof LocaleFeedDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale_/site.webmanifest': {
+      id: '/$locale_/site.webmanifest'
+      path: '/$locale/site.webmanifest'
+      fullPath: '/$locale/site.webmanifest'
+      preLoaderRoute: typeof LocaleSiteDotwebmanifestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/world/{-$place}': {
@@ -295,7 +336,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRoute: LocaleRouteWithChildren,
   ForecastDotjsonRoute: ForecastDotjsonRoute,
+  VersionDotjsonRoute: VersionDotjsonRoute,
   LocaleFeedDotxmlRoute: LocaleFeedDotxmlRoute,
+  LocaleSiteDotwebmanifestRoute: LocaleSiteDotwebmanifestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
