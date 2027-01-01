@@ -19,9 +19,11 @@ import { dequantize } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
 import { leaveNear } from './far.ts';
+import { needs } from './needs.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: for-blender <folder of pieces> <output folder>');
+needs({ file: path.join(input, 'ground.glb'), how: 'Run `mise run world:amend` first.' });
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 const io = new NodeIO()

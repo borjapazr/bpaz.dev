@@ -23,6 +23,12 @@ LOOK = "AgX - Medium High Contrast"
 *parts, width, samples = sys.argv[sys.argv.index("--") + 1 :]
 width, samples = int(width), int(samples)
 
+world.needs(
+    (world.PIECES / "ground.glb", "Run `mise run world:light` first."),
+    (world.COAST, "Run `mise run world:light` first."),
+    (world.FAR_LAND, "Run `mise run world:amend` first."),
+    (world.FROM_ABOVE, "Run `mise run world:ground` first, with `pnpm dev` in another terminal."),
+)
 plan = json.loads((world.BUILD / "close-ups.json").read_text())
 world.start()
 world.bring_pieces(without=("borja",))

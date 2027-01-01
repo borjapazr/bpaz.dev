@@ -4,7 +4,7 @@
 
 | Check           | Tool                                             | Runs                                       | Stops                                                                                                                        |
 | --------------- | ------------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Private data    | `tools/guard`                                    | Every commit, CI                           | Keys, private addresses, folders of a computer                                                                               |
+| Private data    | `tools/guard`                                    | Every commit, CI                           | Keys, private addresses, folders of a computer. Also in the names of a model and in what a camera writes                     |
 | Format and lint | oxfmt, oxlint with type rules and React Doctor   | Every commit, over what changed; CI        | Forgotten promises, `any`, hooks used badly, accessibility slips, shaders that each graphics card would paint in its own way |
 | Types           | TypeScript                                       | Push, CI                                   | A missing translation, a place without a position                                                                            |
 | Rules           | Vitest                                           | Push, CI                                   | Broken search, camera, limits, answers without a source, a heavy world                                                       |

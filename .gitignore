@@ -33,6 +33,8 @@ apps/web/public/world/private/
 apps/web/public/world/own.glb
 
 .claude/settings.local.json
+# Where each thing is on this computer
+mise.local.toml
 
 # Sketches, voice notes, references and family matters. Only on this computer
 .private/

@@ -14,6 +14,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.append(str(Path(__file__).parents[1]))
+from lib.card import use_card
+
 OUTPUT = Path(__file__).parents[1] / "build" / "articles"
 width, samples = (int(one) for one in sys.argv[sys.argv.index("--") + 1 :])
 
@@ -175,12 +178,7 @@ def camera() -> None:
 
 def render(name: str) -> None:
     scene.render.engine = "CYCLES"
-    preferences = bpy.context.preferences.addons["cycles"].preferences
-    preferences.compute_device_type = "METAL"
-    preferences.get_devices()
-    for device in preferences.devices:
-        device.use = True
-    scene.cycles.device = "GPU"
+    use_card(scene)
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.render.film_transparent = True

@@ -25,9 +25,16 @@ import { sendHome } from './amend/people.ts';
 import { digBed, layRivers, readRivers, shoreOf } from './amend/rivers.ts';
 import { movePlants, moveThings, openWalls, takeAway } from './amend/take-away.ts';
 import { endStreets } from './amend/turning-circle.ts';
+import { needs } from './needs.ts';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: amend <folder of raw pieces> <output folder>');
+needs(
+  ...['ground.glb', 'ground.png', 'rivers.glb', 'beyond.png'].map((name) => ({
+    file: path.join(input, name),
+    how: 'The map begins with the raw pieces. If they are in another folder, say which one in WORLD_RAW.',
+  })),
+);
 
 const repository = path.join(import.meta.dirname, '../../..');
 await MeshoptDecoder.ready;
