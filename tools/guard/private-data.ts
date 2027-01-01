@@ -4,10 +4,15 @@
  * Generic patterns live here. The ones that are private by themselves, such as an address,
  * live outside: in `.private-patterns` on each computer and in the PRIVATE_PATTERNS secret in CI.
  *
+ * It also reads the words that are inside of models, pictures and sounds. What is seen or heard in them it
+ * cannot know: that is why it names each new one before it is committed.
+ *
  * Usage: node tools/guard/private-data.ts --all | <files...>
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
+
+import { isBinary, wordsInside } from './words-inside.ts';
 
 interface Rule {
   readonly name: string;
@@ -25,8 +30,6 @@ const generic: readonly Rule[] = [
   { name: 'home folder path', pattern: /\/Users\/(?!\*|\$|you\b|<)[a-z][\w.-]+\//i },
 ];
 
-const binary =
-  /\.(?:png|jpe?g|webp|avif|gif|glb|mp3|mp4|webm|woff2?|ico|strokes|heights|bin|pdf)$/i;
 const vendored = /^(?:\.agents\/|pnpm-lock\.yaml$)/;
 const itself = 'tools/guard/private-data.ts';
 
@@ -51,19 +54,34 @@ function trackedFiles(): string[] {
   return output.split('\n').filter(Boolean);
 }
 
+/** The ones that are going to be in the repository for the first time. */
+function newBinaries(staged: readonly string[]): string[] {
+  const binaries = staged.filter((file) => isBinary(file));
+  if (binaries.length === 0) return [];
+  const added = execFileSync(
+    'git',
+    ['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A', '-z'],
+    { encoding: 'utf8' },
+  ).split('\0');
+  return binaries.filter((file) => added.includes(file));
+}
+
 const given = process.argv.slice(2);
 const files = given.includes('--all') ? trackedFiles() : given;
 const rules = [...generic, ...personalRules()];
 const problems: string[] = [];
 
 for (const file of files) {
-  if (file === itself || binary.test(file) || vendored.test(file)) continue;
+  if (file === itself || vendored.test(file)) continue;
   if (!existsSync(file) || !statSync(file).isFile()) continue;
-  const lines = readFileSync(file, 'utf8').split('\n');
+  const content = readFileSync(file);
+  const isText = !isBinary(file);
+  const lines = isText ? content.toString('utf8').split('\n') : wordsInside(file, content);
   for (const [index, line] of lines.entries()) {
     for (const rule of rules) {
       // The value is never printed: a log is one more place where it could leak
-      if (rule.pattern.test(line)) problems.push(`${file}:${index + 1}  ${rule.name}`);
+      if (rule.pattern.test(line))
+        problems.push(`${file}${isText ? `:${index + 1}` : ', inside'}  ${rule.name}`);
     }
   }
 }
@@ -71,6 +89,12 @@ for (const file of files) {
 if (problems.length > 0) {
   console.error(`Private data found. Nothing was committed:\n  ${problems.join('\n  ')}`);
   process.exit(1);
+}
+const arrived = newBinaries(given);
+if (arrived.length > 0) {
+  console.warn(
+    `New, and not text. Once it is pushed it is public for ever: open each one and look at what is seen in it\n  ${arrived.join('\n  ')}`,
+  );
 }
 if (personalRules().length === 0 && !process.env['CI']) {
   console.warn('No .private-patterns file: only the generic patterns were checked.');
