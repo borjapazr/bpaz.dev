@@ -178,6 +178,39 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   expect((await file.body()).toString('latin1', 0, 5000)).toContain('moov');
 });
 
+interface Picture {
+  readonly src: string;
+  readonly sizes: string;
+}
+
+test('the site can be installed, with everything that it says to have (WEB-28)', async ({ page }, {
+  project,
+}) => {
+  await page.goto('/es');
+  const address = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const manifest = await (await page.request.get(address ?? '')).json();
+  expect(manifest).toMatchObject({ id: '/', start_url: '/', display: 'standalone' });
+  const pictures: Picture[] = [...manifest.icons, ...manifest.screenshots];
+  const real = await page.evaluate(
+    (sources) =>
+      Promise.all(
+        sources.map(async (source) => {
+          const { width, height } = await createImageBitmap(await (await fetch(source)).blob());
+          return `${width}x${height}`;
+        }),
+      ),
+    pictures.map(({ src }) => src),
+  );
+  expect(real).toEqual(pictures.map(({ sizes }) => sizes));
+
+  // Only Chrome says what is missing
+  if (project.name !== 'computer') return;
+  const chrome = await page.context().newCDPSession(page);
+  const { installabilityErrors } = await chrome.send('Page.getInstallabilityErrors');
+  // Each journey is in a window of its own that keeps nothing, and from there nothing is installed
+  expect(installabilityErrors.filter(({ errorId }) => errorId !== 'in-incognito')).toEqual([]);
+});
+
 test('nothing on the site goes against its own security policy (SEC-07)', async ({ page }) => {
   await page.addInitScript(() => {
     addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) => {

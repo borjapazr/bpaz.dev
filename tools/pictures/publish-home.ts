@@ -17,6 +17,8 @@ const root = path.join(import.meta.dirname, '../..');
 const build = path.join(root, 'art/build');
 const render = path.join(build, 'home.png');
 const output = path.join(root, 'apps/web/public/blueprint');
+/** The button is of every page, so its picture goes with the code. */
+const pictures = path.join(root, 'apps/web/src/shared/ui/pictures');
 const { width: pixels, height } = await sharp(render).metadata();
 const density = pixels / sheets.east.to;
 await mkdir(path.join(output, 'close-ups'), { recursive: true });
@@ -50,6 +52,6 @@ await Promise.all([
   sharp(render)
     .extract({ left: 1000, top: 360, width: 1660, height: 386 })
     .resize(774, 180)
-    .avif({ quality: 55 })
-    .toFile(path.join(output, 'button.avif')),
+    .avif({ quality: 45, effort: 6 })
+    .toFile(path.join(pictures, 'button.avif')),
 ]);

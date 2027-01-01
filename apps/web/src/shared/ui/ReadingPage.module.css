@@ -511,7 +511,7 @@
 
 .beside {
   position: sticky;
-  top: var(--s5);
+  top: calc(var(--s5) + var(--notch-top));
   display: flex;
   flex-direction: column;
   box-sizing: border-box;

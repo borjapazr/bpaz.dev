@@ -27,16 +27,44 @@ test('the stage that is read is the one with the light (WEB-08)', async ({ page 
   await expect(await readUntil(page, 'Universidade')).toHaveAttribute('data-spot', 'teleco');
 });
 
-test('with no room for the drawing, each stage brings its own picture', async ({ page }, {
-  project,
-}) => {
-  test.skip(project.name !== 'phone', 'Only there the paper takes the whole screen');
+test('with no room for the drawing, each stage brings its picture, and the finger gives it its colours (WEB-08)', async ({
+  page,
+}, { project }) => {
+  test.skip(
+    !['phone', 'iphone', 'tablet'].includes(project.name),
+    'Only there the paper takes the whole screen',
+  );
   await page.goto('/es/about');
-  const picture = (await readUntil(page, 'Software Architect')).locator('img');
-  await expect(picture).toBeVisible();
+  const postcard = page.locator('li[data-spot="plexus"] > [aria-hidden]');
+  const colours = postcard.locator('img').last();
+  /** Puts the top of the picture there: 0 is the top of the screen, and 1 the bottom. */
+  const putAt = (share: number) =>
+    postcard.evaluate((card, place) => {
+      scrollBy({
+        top: card.getBoundingClientRect().top - innerHeight * place,
+        behavior: 'instant',
+      });
+    }, share);
+  const howMuch = () => colours.evaluate((image) => Number(getComputedStyle(image).opacity));
+
+  await putAt(0.75);
   await expect
-    .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .poll(() => colours.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBe(1000);
+  await expect.poll(howMuch).toBe(0);
+  await putAt(0.5);
+  await expect.poll(howMuch).toBeGreaterThan(0.1);
+  expect(await howMuch()).toBeLessThan(0.9);
+  await putAt(0.3);
+  await expect.poll(howMuch).toBe(1);
+  // It was turned off while it was still whole in front of them
+  await putAt(-0.05);
+  await expect.poll(howMuch).toBe(1);
+
+  // Who asks for less movement has it in colour from the beginning
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await putAt(0.75);
+  await expect.poll(howMuch).toBe(1);
 });
 
 test('the feed, the profile and the articles are there for machines too (WEB-15)', async ({

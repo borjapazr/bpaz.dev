@@ -2,8 +2,9 @@ import { proportion } from '../../shared/stage/proportion.ts';
 import { isLyingDown, onPhone } from '../../shared/ui/on-phone.ts';
 import type { Cover } from '../scene/world.ts';
 
-/** What the bar of the top takes on a phone, with its margin. */
-const topOnPhone = 54;
+/** What the bar of the top takes on a phone, with its margin. Installed, it is lower: it lets the camera of the phone by. */
+const underTheBar = () =>
+  document.querySelector('header[data-over="world"]')?.getBoundingClientRect().bottom ?? 54;
 
 /** A short card leaves the map free under it, so it does not take all of its side. */
 const besideShort = 0.75;
@@ -14,7 +15,7 @@ const heightOf = (part: Element | null | undefined) => part?.scrollHeight ?? 0;
 export function coverOf(card: HTMLElement): Cover {
   const { top, right, height } = card.getBoundingClientRect();
   if (onPhone() && !isLyingDown())
-    return { top: topOnPhone, right: 0, bottom: innerHeight - top, beside: 0 };
+    return { top: underTheBar(), right: 0, bottom: innerHeight - top, beside: 0 };
   const margin = innerWidth - right;
   // From folded, which is all but its text, to as high as it wants to be, or can
   const text = card.querySelector('[data-part="text"]');

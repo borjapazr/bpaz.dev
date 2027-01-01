@@ -5,6 +5,8 @@ export interface Notch {
   readonly left: number;
   readonly right: number;
   readonly bottom: number;
+  /** Only without the bars of a browser: with them, the page begins under it. */
+  readonly top?: number;
 }
 
 /** An iPhone 14 Pro lying down, with the bars of its browser. No browser of a computer has any of this. */
@@ -20,11 +22,20 @@ export const lyingDown = {
   },
 } as const;
 
+/** The same phone in the hand, with the site installed. */
+export const installed = {
+  size: [393, 852],
+  notch: { left: 0, right: 0, top: 59, bottom: 34 },
+} as const;
+
 /** Only Chromium can pretend it. */
-export async function giveItANotch(page: Page, { left, right, bottom }: Notch): Promise<void> {
+export async function giveItANotch(
+  page: Page,
+  { left, right, bottom, top = 0 }: Notch,
+): Promise<void> {
   const door = await page.context().newCDPSession(page);
-  const most = { leftMax: left, rightMax: right, bottomMax: bottom, topMax: 0 };
+  const most = { leftMax: left, rightMax: right, bottomMax: bottom, topMax: top };
   await door.send('Emulation.setSafeAreaInsetsOverride', {
-    insets: { top: 0, left, right, bottom, ...most },
+    insets: { top, left, right, bottom, ...most },
   });
 }

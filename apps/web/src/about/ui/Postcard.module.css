@@ -2,24 +2,55 @@
   display: none;
 }
 
-@media (width <= 1080px) {
+/* On paper there is only what is read */
+@media screen and (width <= 1080px) {
   .postcard {
+    position: relative;
     display: block;
-    width: 100%;
+    /* `hidden` would be something that scrolls, and the colours would follow it instead of the page */
+    overflow: clip;
     height: clamp(118px, 34vw, 220px);
     margin-block-start: 14px;
-    object-fit: cover;
+    /* Of what is dark in it. At night, the blue of the sheet */
+    background: light-dark(var(--ink), var(--paper-raised));
     border-radius: var(--r1);
-    /* As in the drawing: blue ink on paper */
-    filter: grayscale(1) sepia(1) hue-rotate(186deg) saturate(2.2) contrast(0.9);
-    opacity: 0.42;
-    transition:
-      filter 0.7s,
-      opacity 0.7s;
+    isolation: isolate;
   }
 
-  [data-lit] > .postcard {
-    filter: none;
-    opacity: 1;
+  .postcard img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ink {
+    display: none;
+  }
+
+  /*
+   * It depends on where the picture is, and not on which stage is being read: whole over the bar it is still ink, and in
+   * the middle of the screen it has all its colours, that it keeps until it goes. Who has no such thing sees it in colour.
+   */
+  @supports (animation-timeline: view()) {
+    /* Blue where it is dark and white where it is clear, as the plan is drawn */
+    .ink {
+      display: block;
+      filter: grayscale(1) brightness(1.15) contrast(1.25);
+      mix-blend-mode: screen;
+    }
+
+    .colour {
+      animation: take-its-colours linear both;
+      animation-timeline: view();
+      animation-range: cover 22% cover 46%;
+    }
+  }
+}
+
+@keyframes take-its-colours {
+  from {
+    opacity: 0;
   }
 }

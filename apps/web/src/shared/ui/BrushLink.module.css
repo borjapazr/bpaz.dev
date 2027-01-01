@@ -32,7 +32,7 @@
   z-index: -2;
   background:
     linear-gradient(90deg, #0b1f63d9, #0b1f63b0 55%, #0b1f6350),
-    url('/blueprint/button.avif') 0 42% / cover;
+    url('./pictures/button.avif') 0 42% / cover;
   transition: filter 0.4s;
   clip-path: shape(
     from 3% 24%,
@@ -146,7 +146,7 @@
     position: relative;
     width: 46px;
     height: calc(var(--drawing) + 2px);
-    background: url('/blueprint/button.avif') 50% 42% / cover;
+    background: url('./pictures/button.avif') 50% 42% / cover;
   }
 
   /* So small the drawing is a smudge: here it is an icon, like the ones next to it */

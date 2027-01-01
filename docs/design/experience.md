@@ -44,7 +44,7 @@ The camera goes along with what you read. Each stage of the career lights its ow
 
 The line where the eyes are goes down the screen while the page goes up. That is how the first text and the last one also get their turn.
 
-Where the page takes the whole screen, each stage brings a postcard of its building. It looks like a plan, in blue ink, and takes its colours when you get to it.
+Where the page takes the whole screen, each stage brings a postcard of its building. It comes in as a plan, in blue ink on white, and **the finger gives it its colours** on its way to the middle of the screen. It keeps them until it goes. The stage that is read is said by its lamp in the margin, and not by the picture: with both together, the picture came in with its colours already and lost them in front of whoever was looking at it.
 
 | Stage                              | Shows                                  |
 | ---------------------------------- | -------------------------------------- |

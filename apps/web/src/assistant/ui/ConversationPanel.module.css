@@ -459,7 +459,7 @@
 
   /* Little room: all of it is for what is said, and she stands inside, next to its buttons */
   .panel[data-low] {
-    height: calc(var(--room, 100svh) - 10px + var(--covered, 0px));
+    height: calc(var(--room, 100svh) - var(--notch-top) - 10px + var(--covered, 0px));
   }
 
   .panel[data-low] .perch {

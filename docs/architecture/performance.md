@@ -86,7 +86,7 @@ No sound travels before the map is whole. Each place has between two hundred kil
 
 ## What Lighthouse says
 
-On the built site, on this computer, 31 December 2026, three times each and always the same. A phone is the slow one that Lighthouse pretends to have.
+On the built site, on this computer, 1 January 2027. A phone is the slow one that Lighthouse pretends to have. With the extensions of a browser it says other things, that are of them: it has to be a clean window.
 
 | Page                                            | On a phone        | On a computer |
 | ----------------------------------------------- | ----------------- | ------------- |
@@ -94,9 +94,22 @@ On the built site, on this computer, 31 December 2026, three times each and alwa
 | Writing, about, connect, privacy, both articles | 100               | 100           |
 | How it is made                                  | 99                | 100           |
 | **A place of the map**                          | **99. It was 42** | 100           |
-| **The map**                                     | **99. It was 79** | 100           |
+| **The map, the first time that somebody comes** | **65 to 73**      | 100           |
+
+**The map is marked down for its welcome.** The largest text there is the one that asks if it is your first time, and it comes with the map and not before, on purpose: until then it has nothing to say. On this computer that is after a second. On the phone of Lighthouse, that waits for the whole map, after 22 to 32. What is seen meanwhile is the sign with its bar, from the first moment.
 
 Everything else, accessibility, good practices, search and agents, is 100 on all of them. The first text is there at 1.2 seconds on that phone, nothing moves afterwards, and the page is stopped for a tenth of a second at most.
+
+**What it still says, and why it stays.** None of it takes points away. Measured one by one on the home page, as a phone:
+
+| What it says                    | What was tried                                                                                                     | What was done |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------- |
+| Nine style sheets stop the page | All of them in one: 1.35 s, the same as before, and every page brings the styles of the map                        | They stay     |
+| The same                        | Written inside the page: 1.23 s. But each page weighs 9 KB more, they come again as files, and it is an experiment | They stay     |
+| Code that is not used, 65 KB    | Nothing yet: what there is in the main file has not been looked at                                                 | It stays      |
+| The one that counts the visits  | It is of Cloudflare, and it says for how long it is kept                                                           | It stays      |
+
+**A picture that goes with every page has a name for each version.** The button and the picture of the trailer were asked for again each day. Now they are with the code, in `shared/ui/pictures`, and what the drawing uses says its version in its address, as the map does: all of them are kept for a year. The picture of the trailer comes in two sizes.
 
 **What Lighthouse does not press.** On a phone four times slower than this computer, each press is answered in 56 to 88 milliseconds: the theme, Jen, a question to her, the card, the clock, a place, the map. Up to 200 is taken as good.
 

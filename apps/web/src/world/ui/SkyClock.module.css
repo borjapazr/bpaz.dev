@@ -37,10 +37,10 @@
 
 .panel {
   position: fixed;
-  inset: 284px auto auto calc(20px + var(--notch-start));
+  inset: calc(284px + var(--notch-top)) auto auto calc(20px + var(--notch-start));
   width: 326px;
   max-width: calc(100vw - 20px);
-  max-height: calc(100svh - 284px - 16px);
+  max-height: calc(100svh - var(--notch-top) - 284px - 16px);
   overflow: hidden;
   margin: 0;
   padding: 0;
@@ -221,11 +221,11 @@
   }
 
   .panel {
-    inset: 158px 10px auto;
+    inset: calc(158px + var(--notch-top)) 10px auto;
     width: auto;
     max-width: 400px;
     margin-inline: auto 0;
-    max-height: calc(100svh - 158px - var(--bar-room) - 10px);
+    max-height: calc(100svh - var(--notch-top) - 158px - var(--bar-room) - 10px);
   }
 }
 
@@ -242,9 +242,9 @@
 
 @media (height <= 520px) and (orientation: landscape) {
   .panel {
-    inset: 10px calc(10px + var(--notch-end)) auto auto;
+    inset: calc(10px + var(--notch-top)) calc(10px + var(--notch-end)) auto auto;
     width: min(400px, 100vw - 20px);
-    max-height: calc(100svh - var(--bar-room) - 18px);
+    max-height: calc(100svh - var(--notch-top) - var(--bar-room) - 18px);
     margin: 0;
   }
 }
