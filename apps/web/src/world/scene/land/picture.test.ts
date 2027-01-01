@@ -1,7 +1,7 @@
 import { Mesh, MeshLambertMaterial, Texture } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { closePictures, halvePictures, layDown } from './picture.ts';
+import { closePictures, halvePictures, handOver, layDown } from './picture.ts';
 
 /** An open picture, as a browser gives it. */
 class Bitmap {
@@ -63,6 +63,14 @@ describe('the pictures of the map', () => {
     await layDown(card, wall, isNotOver);
     expect(said).toEqual(['room', 'whole']);
     expect(map.mipmapsAutoUpdate).toBe(true);
+    expect(bitmap.isClosed).toBe(true);
+  });
+
+  it('do not go to a card that has been given back while they were being opened (DEV-09)', async () => {
+    const { bitmap, map } = signOf(1000, 1000);
+    const { card, said } = createCard();
+    await handOver(card, [map], () => true);
+    expect(said).toEqual([]);
     expect(bitmap.isClosed).toBe(true);
   });
 
