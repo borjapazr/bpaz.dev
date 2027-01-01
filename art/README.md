@@ -26,16 +26,16 @@ flowchart LR
   web -->|a third of the faces| far[from-afar<br/>apps/web/public/world/far]
 ```
 
-| Command                  | Does                                                                                                                                               | Takes |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `mise run world:model`   | Models every piece again, but the two that are modelled over the ground: `ways.py` and `village.py`                                                | 10 s  |
-| `mise run world:amend`   | Digs rivers, takes away what was in the way and models what each road leads to: `ways.py`                                                          | 30 s  |
-| `mise run world:pack`    | Makes them light enough for the web. `world:light` runs it first                                                                                   | 5 s   |
-| `mise run world:light`   | Bakes the light of the whole map, dresses the pieces, makes the version of each one that is seen from afar and writes their weights in `layers.ts` | 1 min |
-| `mise run world:ground`  | Takes the picture of the map from straight above, that the renders lay on the ground. It needs Chrome, and `pnpm dev` in another terminal          | 15 s  |
-| `mise run world:home`    | Renders what the light of the lighthouse reveals on the website, from far and from near                                                            | 6 min |
-| `mise run world:plan`    | Draws the plan of the website from the same camera. It does not need Blender                                                                       | 5 s   |
-| `mise run world:figures` | Renders the figures of the articles that are not drawings                                                                                          | 1 min |
+| Command                  | Does                                                                                                                                                                                                        | Takes  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `mise run world:model`   | Models every piece again, but the two that are modelled over the ground: `ways.py` and `village.py`                                                                                                         | 10 s   |
+| `mise run world:amend`   | Digs rivers, takes away what was in the way and models what each road leads to: `ways.py`                                                                                                                   | 30 s   |
+| `mise run world:pack`    | Makes them light enough for the web. `world:light` runs it first                                                                                                                                            | 5 s    |
+| `mise run world:light`   | Bakes the light of the whole map, dresses the pieces, makes the version of each one that is seen from afar and writes their weights in `layers.ts`                                                          | 1 min  |
+| `mise run world:ground`  | Takes the picture of the map from straight above, that the renders lay on the ground. It needs Chrome, and `pnpm dev` in another terminal                                                                   | 15 s   |
+| `mise run world:home`    | Renders what the light of the lighthouse reveals on the website, from far and from near. Thirty-three pictures, with the card of the computer busy all the time: nothing else that is heavy goes next to it | 18 min |
+| `mise run world:plan`    | Draws the plan of the website from the same camera. It does not need Blender                                                                                                                                | 5 s    |
+| `mise run world:figures` | Renders the figures of the articles that are not drawings                                                                                                                                                   | 1 min  |
 
 It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Applications`, say where in the variable `BLENDER`: [`.env.example`](../.env.example) says how. It renders with the card of the computer, of whatever brand, and without one with its processor.
 
