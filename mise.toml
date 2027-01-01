@@ -27,27 +27,43 @@ zizmor = "1.33.1"
 DO_NOT_TRACK = "1"
 MASTRA_TELEMETRY_DISABLED = "1"
 TURBO_TELEMETRY_DISABLED = "1"
+# These two can be somewhere else: say it in `mise.local.toml`, that Git does not see. See .env.example
 BLENDER = { default = "/Applications/Blender.app/Contents/MacOS/Blender" }
+WORLD_RAW = { default = "art/base" }
 
 [tasks.setup]
 description = "Everything a new computer needs, after `mise trust`"
-run = ["mise install", "pnpm install", "pnpm exec playwright install chromium webkit"]
+run = ["mise install", "pnpm install", "pnpm exec playwright install chromium firefox webkit"]
 
 # The world, from Blender to the website. See art/README.md
+[tasks."world:blender"]
+hide = true
+description = "Says where Blender has to be, if it is not there"
+run = """
+command -v "$BLENDER" > /dev/null && exit 0
+echo "Blender is not in $BLENDER. Say where it is in the variable BLENDER" >&2
+exit 1
+"""
+
 [tasks."world:model"]
 description = "Models the pieces that are made in Blender"
+depends = ["world:blender"]
 run = """
 for piece in art/pieces/*.py art/textures/*.py; do
   # This one is modelled over the ground of the map: `world:amend`
   [ "$piece" = art/pieces/ways.py ] && continue
   # And this one too: it needs `art/build/pieces`, that `world:light` leaves there
-  [ "$piece" = art/pieces/village.py ] && [ ! -d art/build/pieces ] && continue
+  if [ "$piece" = art/pieces/village.py ] && [ ! -d art/build/pieces ]; then
+    echo "The village stays as it is: it is modelled over the ground that world:light leaves ready"
+    continue
+  fi
   "$BLENDER" --background --factory-startup --python-exit-code 1 --python "$piece"
 done
 """
 
 [tasks."world:amend"]
 description = "Puts the map right where it made no sense, and models what each road leads to. `WORLD_RAW` is the folder with the raw pieces of the sketch"
+depends = ["world:blender"]
 run = [
   'node tools/world/src/amend.ts "$WORLD_RAW" art/build/raw',
   '"$BLENDER" --background --factory-startup --python-exit-code 1 --python art/pieces/ways.py',
@@ -71,7 +87,7 @@ node tools/world/src/optimise.ts art/build/moving apps/web/public/world
 
 [tasks."world:light"]
 description = "Bakes the light of the whole map, dresses every piece with it, and makes the version of each one that is seen from afar"
-depends = ["world:pack"]
+depends = ["world:blender", "world:pack"]
 run = [
   "node tools/world/src/for-blender.ts art/build/plain art/build/pieces",
   '"$BLENDER" --background --factory-startup --python-exit-code 1 --python art/world/bake_light.py',
@@ -81,8 +97,13 @@ run = [
   "node tools/world/src/weigh.ts",
 ]
 
+[tasks."world:ground"]
+description = "Takes the picture of the map from straight above, that `world:home` lays on the ground. It needs Chrome, and `pnpm dev` in another terminal"
+run = "node apps/web/build/map-from-above.ts"
+
 [tasks."world:home"]
-description = "Renders what the light of the lighthouse reveals: the whole country, and close-ups of what the texts talk about"
+description = "Renders what the light of the lighthouse reveals: the whole country, and close-ups of what the texts talk about. It needs `world:light` and `world:ground`"
+depends = ["world:blender"]
 run = [
   "node tools/pictures/list-close-ups.ts",
   '"$BLENDER" --background --factory-startup --python-exit-code 1 --python art/world/render_home.py -- 4800 160',
@@ -97,6 +118,7 @@ run = "node --max-old-space-size=6144 tools/world/src/draw-plan.ts"
 
 [tasks."world:figures"]
 description = "Renders the figures of the articles that are not drawings"
+depends = ["world:blender"]
 run = [
   '"$BLENDER" --background --factory-startup --python-exit-code 1 --python art/articles/refusal.py -- 1240 160',
   "node tools/pictures/publish-figures.ts",

@@ -62,7 +62,7 @@ pnpm dev                                                  # http://localhost:300
 
 1. Made in Blender, by script: [`art/README.md`](../../art/README.md). Or put right in what came from the sketch: [`tools/world/src/amend`](../../tools/world/src/amend).
 2. If it is of a town, it goes in the file of that town. **A new file is a new line in [`layers.ts`](../../apps/web/src/world/layers.ts)**, a request more and a drawing more: it has to be worth it.
-3. `mise run world:pack` and `mise run world:light`. The second one lights it and writes its weight. A new street lamp lights its street by itself.
+3. `mise run world:light`, that packs it first and then lights it and writes its weight. A new street lamp lights its street by itself. What is put right in the sketch needs `mise run world:amend` before. [Which step needs which](../../art/README.md#from-here-to-the-website).
 4. `node tools/world/src/from-afar.ts` makes how it is seen from afar.
 5. Measure, before and after: [what has to be run](#what-has-to-be-run).
 
