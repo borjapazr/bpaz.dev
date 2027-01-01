@@ -7,7 +7,6 @@ import { wholeMap } from '../../shared/i18n/whole-map.ts';
 import { Emblem } from '../../shared/ui/Emblem.tsx';
 import { LineIcon } from '../../shared/ui/LineIcon.tsx';
 import { ReadingPage, ReadingText, ReadingWays } from '../../shared/ui/ReadingPage.tsx';
-import { Share } from './Share.tsx';
 
 import styles from './ArticlePage.module.css';
 
@@ -59,7 +58,6 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
         <Link {...onTheMap} className={styles['under']}>
           {writing.onTheMap}
         </Link>
-        <Share title={article.title} />
       </ReadingWays>
     </ReadingPage>
   );

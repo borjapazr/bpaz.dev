@@ -149,8 +149,6 @@ export const site: SiteText = {
     topic: 'Escoller un tema',
     allTopics: 'Todo',
     onTheMap: 'Ver a súa baliza no mapa',
-    share: 'Compartir este artigo',
-    copied: 'Ligazón copiada',
     feed: 'Subscribirse por RSS',
   },
   about: {

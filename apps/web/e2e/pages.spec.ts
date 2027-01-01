@@ -220,44 +220,6 @@ test('the icon of the site leads straight to Jen, and once (WEB-28)', async ({ p
   await expect(jen).toBeHidden();
 });
 
-test('an article is shared with the address that is for everybody (WEB-29)', async ({ page }) => {
-  const said: string[] = [];
-  page.on('console', (message) => {
-    const [, what] = /^shared: (.+)$/.exec(message.text()) ?? [];
-    if (what) said.push(what);
-  });
-  // What each browser has for this opens a window of the system, where no journey gets
-  await page.addInitScript(() => {
-    // It is how what happens there gets here
-    // oxlint-disable-next-line unicorn/consistent-function-scoping, eslint/no-console
-    const tell = async (what: string) => console.info(`shared: ${what}`);
-    Object.defineProperty(navigator, 'share', {
-      value: ({ title, url }: ShareData) => tell(`${title} ${url}`),
-    });
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: tell } });
-  });
-  await page.goto('/es/writing/abliterated-models?from=somewhere');
-  const share = page.getByRole('button', { name: 'Compartir este artículo' });
-  await share.scrollIntoViewIfNeeded();
-  const before = await sizeOf(share);
-  await share.click();
-  const isInHand = await page.evaluate(
-    () => matchMedia('(width <= 760px), (height <= 520px), (pointer: coarse)').matches,
-  );
-  const address = 'https://bpaz.dev/es/writing/abliterated-models';
-  await expect.poll(() => said.length).toBe(1);
-  if (isInHand) {
-    expect(said[0]).toMatch(new RegExp(`^.+ ${address}$`));
-    return;
-  }
-  expect(said).toEqual([address]);
-  await expect(page.getByRole('status').filter({ hasText: 'Enlace copiado' })).toBeAttached();
-  // The mouse is on the button, and nothing that is pressed changes its size
-  const done = page.locator('button[data-copied="true"]');
-  expect(await sizeOf(done)).toEqual(before);
-  await expect(share).toBeVisible();
-});
-
 test('the site can be installed, with everything that it says to have (WEB-28)', async ({ page }, {
   project,
 }) => {

@@ -151,8 +151,6 @@ export const site: SiteText = {
     topic: 'Choose a topic',
     allTopics: 'All',
     onTheMap: 'See its buoy on the map',
-    share: 'Share this article',
-    copied: 'Link copied',
     feed: 'Subscribe with RSS',
   },
   about: {
