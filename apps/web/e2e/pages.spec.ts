@@ -186,6 +186,8 @@ test('the end of a page says which version it is, and nothing moves when it come
     await isTime;
     await route.continue();
   });
+  // An image that nobody has given a number to has none to say
+  const { version: number } = await (await page.request.get('/version.json')).json();
   await page.goto('/es/about');
   const footer = page.locator('main footer');
   await footer.scrollIntoViewIfNeeded();
@@ -194,9 +196,11 @@ test('the end of a page says which version it is, and nothing moves when it come
   await expect(version).toHaveCount(0);
   const before = await sizeOf(footer);
 
+  const answer = page.waitForResponse('**/version.json');
   letItCome();
-  await expect(version).toBeVisible();
-  await expect(version).toHaveAttribute('href', /\/releases\/tag\/v\d+\.\d+\.\d+$/);
+  await (await answer).finished();
+  if (number === null) await expect(version).toHaveCount(0);
+  else await expect(version).toHaveAttribute('href', new RegExp(`/releases/tag/v${number}$`));
   expect(await sizeOf(footer)).toEqual(before);
 });
 
