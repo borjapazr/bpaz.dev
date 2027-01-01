@@ -11,7 +11,9 @@ echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
 
 The second line is optional. With it, entering the folder is enough. Without it, write `mise exec --` before each command. **It lives in peace with asdf**: here the versions of `mise.toml` win, and outside nothing changes.
 
-Two more things, only if you are going to need them: Chrome for `pnpm pictures` and `pnpm banner`, and [Blender](../design/blender.md) 5.3 to model.
+Two more things, only if you are going to need them: Chrome, that is one of the seven browsers of `pnpm test:e2e` and takes the pictures of `pnpm pictures` and `pnpm banner`, and [Blender](../design/blender.md) 5.3 to model.
+
+**Nothing is asked for to work on the website**: no key and no variable. [`.env.example`](../../.env.example) explains the ones there are, such as where Blender is or the key of who makes the sounds.
 
 ## First time
 
@@ -24,25 +26,25 @@ mise exec -- pnpm dev              # website on :3000, assistant on :3001
 
 Drafts are visible in `pnpm dev` and never in what gets published. Jen works without a key: she searches. To hear her talk, `pnpm dev:claude` uses the Claude Code of your computer. To give her a model of her own, copy `apps/assistant/.env.example` to `apps/assistant/.env` and fill it in.
 
-If you work with private material, create `.private-patterns` with one expression per line. The guard uses it to stop your own private data. It never goes into Git.
+If you work with private material, create `.private-patterns` with one expression per line. The guard uses it to stop your own private data, also inside of models, pictures and sounds. It never goes into Git. **What is seen in a picture the guard cannot know**: it names each new one when it is committed, and it is opened and looked at before it is pushed.
 
 ## Every day
 
-| Command            | Does                                                                                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`         | Everything running, with changes at once                                                                                  |
-| `pnpm dev:claude`  | The same, and Jen talks with the Claude Code of your computer                                                             |
-| `pnpm check`       | What CI checks, except the browser. Two seconds, and nothing if nothing changed                                           |
-| `pnpm build`       | The site as it will be published                                                                                          |
-| `pnpm start`       | Serves what was built                                                                                                     |
-| `pnpm test:e2e`    | Builds and runs the journeys. A bit over a minute                                                                         |
-| `pnpm test:watch`  | Rules, while you write them                                                                                               |
-| `pnpm lint:fix`    | Fixes what can be fixed alone                                                                                             |
-| `pnpm sweep:pages` | Every page on every screen, looking for what is cut or over something else. With `pnpm preview:phone` in another terminal |
-| `pnpm sweep:map`   | The same, with everything that opens over the map                                                                         |
-| `pnpm measure`     | What the map costs, place by place, and if a visit leaves something in memory                                             |
-| `pnpm pictures`    | Takes the pictures of the README again                                                                                    |
-| `pnpm banner`      | Makes its banner again, and the picture of shared links                                                                   |
+| Command            | Does                                                                                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`         | Everything running, with changes at once                                                                                                                              |
+| `pnpm dev:claude`  | The same, and Jen talks with the Claude Code of your computer                                                                                                         |
+| `pnpm check`       | What CI checks, except the browser. Two seconds, and nothing if nothing changed                                                                                       |
+| `pnpm build`       | The site as it will be published                                                                                                                                      |
+| `pnpm start`       | Serves what was built                                                                                                                                                 |
+| `pnpm test:e2e`    | Builds and runs the journeys in the seven browsers, two at a time. Twenty minutes: for one of them, `pnpm --filter @bpaz/web exec playwright test --project computer` |
+| `pnpm test:watch`  | Rules, while you write them                                                                                                                                           |
+| `pnpm lint:fix`    | Fixes what can be fixed alone                                                                                                                                         |
+| `pnpm sweep:pages` | Every page on every screen, looking for what is cut or over something else. With `pnpm preview:phone` in another terminal                                             |
+| `pnpm sweep:map`   | The same, with everything that opens over the map                                                                                                                     |
+| `pnpm measure`     | What the map costs, place by place, and if a visit leaves something in memory                                                                                         |
+| `pnpm pictures`    | Takes the pictures of the README again                                                                                                                                |
+| `pnpm banner`      | Makes its banner again, and the picture of shared links                                                                                                               |
 
 ### Jen, from the inside
 
