@@ -18,6 +18,7 @@ const mediaTypes = {
   agentCard: 'application/a2a-agent-card+json',
   skill: 'application/agent-skills+md',
   openApi: 'application/vnd.oai.openapi+json',
+  text: 'text/plain; charset=utf-8',
   linkset: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
   markdown: 'text/markdown; charset=utf-8',
 } as const;
@@ -32,6 +33,7 @@ const paths = {
   skill: '/.well-known/agent-skills/borja-paz/SKILL.md',
   serverCard: '/api/mcp/server-card',
   openApi: '/api/openapi.json',
+  security: '/.well-known/security.txt',
 } as const;
 
 const examples = [
@@ -201,6 +203,17 @@ const apiCatalog = {
   ],
 };
 
+const day = 86_400_000;
+/** https://www.rfc-editor.org/rfc/rfc9116. It is true for a year since it was started, which each version does again. */
+const securityText = [
+  'Contact: https://github.com/borjapazr/bpaz.dev/security/advisories/new',
+  `Expires: ${new Date(Date.now() + 365 * day).toISOString()}`,
+  'Preferred-Languages: es, gl, en',
+  `Canonical: ${origin}${paths.security}`,
+  'Policy: https://github.com/borjapazr/bpaz.dev/security/policy',
+  '',
+].join('\n');
+
 export interface DiscoveryDocument {
   readonly path: string;
   readonly type: string;
@@ -223,4 +236,5 @@ export const discoveryDocuments: readonly DiscoveryDocument[] = [
   asJson(paths.serverCard, serverCard, mediaTypes.serverCard),
   asJson(paths.openApi, openApi, mediaTypes.openApi),
   asJson(new URL(catalogId).pathname, catalog()),
+  { path: paths.security, type: mediaTypes.text, body: securityText },
 ];

@@ -53,7 +53,7 @@ export default defineConfig({
         webServer: {
           command: 'node .output/server/index.mjs',
           // The same sky every day, and nobody is asked outside
-          env: { PORT: String(port), FORECAST: 'off' },
+          env: { PORT: String(port), FORECAST: 'off', VERSION: '1.2.3' },
           port,
           reuseExistingServer: false,
         },

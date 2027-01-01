@@ -1,0 +1,33 @@
+/* WHO */
+
+  Borja Paz, from Frades, Galicia
+  Software Architect & AI Builder
+  https://github.com/borjapazr
+  https://linkedin.com/in/borjapazr
+
+/* WITH WHOM */
+
+  Claude Code, that writes the code with him
+  Jen, a magpie who has read all of it and answers
+
+/* WITH WHAT */
+
+  TypeScript, React, TanStack Start, Three.js, Blender, Mastra and Hono
+  How it was made: https://bpaz.dev/en/making
+  All of the code: https://github.com/borjapazr/bpaz.dev
+
+/* THANKS TO */
+
+  OpenStreetMap and Terrain Tiles, for the shape of Galicia
+
+          ___
+         (o  >
+      ___/  /
+    /______/
+       | |
+
+  Mirabas debajo de las tejas. Yo también.
+  Miraches debaixo das tellas. Eu tamén.
+  You were looking under the roof tiles. So was I.
+
+                                          Jen

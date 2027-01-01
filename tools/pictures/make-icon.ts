@@ -4,12 +4,16 @@
  * - `favicon.ico`: what some search engines and feed readers ask for without having read the page, which has better ones.
  * - `icons/maskable.png`: the one that Android cuts as it likes, when the site is installed.
  *
+ * And the ones of its shortcuts, out of the small drawings of the site: `shared/install/manifest-of.ts`.
+ *
  * Usage: node tools/pictures/make-icon.ts
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import sharp from 'sharp';
+
+import { drawings } from '../../apps/web/src/shared/ui/line-drawings.ts';
 
 const files = path.join(import.meta.dirname, '../../apps/web/public');
 const sizes = [16, 32, 48];
@@ -50,3 +54,18 @@ await sharp(Buffer.from(whole), { density: 72 * 16 })
   .resize(512)
   .png({ compressionLevel: 9, palette: true })
   .toFile(path.join(files, 'icons/maskable.png'));
+
+const shortcuts = { world: drawings.pin, writing: drawings.buoy, jen: drawings.nest };
+await Promise.all(
+  Object.entries(shortcuts).map(([name, line]) =>
+    sharp(
+      Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#15389b"/><path transform="translate(12 12) scale(.6) translate(-12 -12)" d="${line}" fill="none" stroke="#f1f5fb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      ),
+      { density: 72 * 8 },
+    )
+      .resize(96)
+      .png({ compressionLevel: 9, palette: true })
+      .toFile(path.join(files, `icons/to-${name}.png`)),
+  ),
+);

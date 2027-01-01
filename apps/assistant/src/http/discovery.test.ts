@@ -44,6 +44,15 @@ describe('how other agents find this one (AGT-06)', () => {
     expect(card).toMatchObject({ name: identity.name, version: identity.version });
   });
 
+  it('says how to tell that something is not safe, and for how long that is true', () => {
+    const text = bodyOf('/.well-known/security.txt');
+    expect(text).toMatch(/^Contact: https:\/\/github\.com\/.+\/security\/advisories\/new$/m);
+    // The standard asks for less than a year or so, and nobody has to remember: it begins again with each version
+    const days = (Date.parse(/^Expires: (.+)$/m.exec(text)?.[1] ?? '') - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(364);
+    expect(days).toBeLessThanOrEqual(365);
+  });
+
   it('says how to talk to Jen in both versions of A2A', () => {
     expect(JSON.parse(bodyOf('/.well-known/agent-card.json'))).toMatchObject({
       name: 'Jen',

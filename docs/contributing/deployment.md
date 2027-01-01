@@ -109,7 +109,7 @@ cp .env.example .env && chmod 600 .env     # the version, the key and the limits
 docker compose up --detach --wait
 ```
 
-For another version, change `VERSION` in `.env` and say `docker compose up --detach --wait` again. **Nobody notices**: whoever is inside is answered before the old one goes, and whoever comes meanwhile waits less than a second. It has been tried with somebody asking for a page ten times a second. Written there, the server comes back with the same one after a restart. Whoever has the whole repository can also build it, without the registry: `docker compose up --build`.
+For another version, change `VERSION` in `.env` and say `docker compose up --detach --wait` again. **Nobody notices**: whoever is inside is answered before the old one goes, and whoever comes meanwhile waits less than a second. It has been tried with somebody asking for a page ten times a second. Written there, the server comes back with the same one after a restart, and the end of each page says it: whoever writes their own compose gives `VERSION` to the container too. Whoever has the whole repository can also build it, without the registry: `docker compose up --build`.
 
 **If the server already has a Caddy**, or anything else in front, only the image is needed:
 

@@ -12,4 +12,5 @@ export * from './spot-id.ts';
 export * from './stamp-id.ts';
 export * from './surface.ts';
 export * from './tour.ts';
+export * from './version.ts';
 export * from './weather.ts';

@@ -5,6 +5,7 @@ import { useLocale, useSiteText } from '../i18n/use-locale.ts';
 import { ExternalLink } from './ExternalLink.tsx';
 import { MapCredits } from './MapCredits.tsx';
 import { NetworkSign } from './NetworkSign.tsx';
+import { SiteVersion } from './SiteVersion.tsx';
 
 import styles from './SiteFooter.module.css';
 
@@ -18,7 +19,7 @@ export function SiteFooter() {
         <div>
           <strong translate="no">Borja Paz</strong>
           <p>
-            <b>{home.trade.role}</b> {home.trade.at}{' '}
+            <b>{home.trade.role}</b> {home.trade.at}&nbsp;
             <Link to="/$locale/world/{-$place}" params={{ locale, place: 'inditex' }}>
               Inditex
             </Link>
@@ -56,7 +57,9 @@ export function SiteFooter() {
       </div>
       <div className={styles['small']}>
         <MapCredits />
-        <p>{footer.noCookies}</p>
+        <p>
+          {footer.noCookies} <SiteVersion />
+        </p>
       </div>
     </footer>
   );

@@ -3,6 +3,7 @@ import { Link, useRouter } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { useLocale, useSiteText } from '../../shared/i18n/use-locale.ts';
+import { callsJen } from '../../shared/install/manifest-of.ts';
 import { again } from '../../shared/stage/again.ts';
 import { remarks } from '../../shared/stage/remarks.ts';
 import {
@@ -68,6 +69,19 @@ export function AssistantBar() {
     setAside(null);
   }
   useLeaving(bar, open, close);
+
+  // Whoever holds the icon of the site down can go straight to her. It is said once: coming back is not calling her again
+  const answerTheCall = useEffectEvent(comeOut);
+  useEffect(() => {
+    const call = requestAnimationFrame(() => {
+      if (location.hash !== callsJen) return;
+      history.replaceState(history.state, '', location.pathname + location.search);
+      answerTheCall();
+    });
+    return () => {
+      cancelAnimationFrame(call);
+    };
+  }, []);
 
   useEffect(() => {
     if (open || isWorld) void bringNotes().catch(() => null);

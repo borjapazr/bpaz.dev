@@ -11,7 +11,7 @@ import { nameMapCode } from './build/name-map-code.ts';
 import { serveOwnLayer } from './build/serve-own-layer.ts';
 import { versionOf } from './build/version-of.ts';
 import { cacheAndSecurity } from './src/shared/headers.ts';
-import { feeds, prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
+import { otherFiles, prerenderedPages } from './src/shared/i18n/prerendered-pages.ts';
 
 export default defineConfig({
   define: {
@@ -37,7 +37,7 @@ export default defineConfig({
       },
       pages: [
         ...prerenderedPages,
-        ...feeds.map((path) => ({ path, sitemap: { exclude: true } })),
+        ...otherFiles.map((path) => ({ path, sitemap: { exclude: true } })),
         // A link to a file is not a page: it would be read as text and written over the good one
         {
           path: '/trailer/trailer.mp4',

@@ -318,6 +318,8 @@ export interface SiteText {
     readonly inside: string;
     readonly code: string;
     readonly noCookies: string;
+    /** Of a version, for who does not see it and only hears its number. */
+    readonly news: string;
     /** What goes before the names of whoever made the data. */
     readonly map: string;
   };
