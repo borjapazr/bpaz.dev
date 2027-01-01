@@ -833,7 +833,8 @@ test('the map turns as in any other one: with a key, with the arrows and with tw
   if (!box) throw new Error('There is no map');
   const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const drag = async (button: 'left' | 'right') => {
-    await page.mouse.move(middle.x - 90, middle.y);
+    // The world opens like a wave. Until it gets here, what is under the mouse is the page, and not the map
+    await map.hover({ position: { x: box.width / 2 - 90, y: box.height / 2 } });
     await page.mouse.down({ button });
     await page.mouse.move(middle.x + 90, middle.y, { steps: 6 });
     await page.mouse.up({ button });

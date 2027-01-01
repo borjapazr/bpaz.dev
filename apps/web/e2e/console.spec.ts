@@ -57,16 +57,17 @@ test.describe('the console', () => {
   }) => {
     test.slow();
     const said = listen(page, browserName);
+    const goOut = page
+      .locator('nav a[href="/es"]:visible, [data-jen] a[href="/es"]:visible')
+      .last();
     await page.goto('/es/world/vigo?moment=night&weather=storm');
     await isComplete(page);
-    await page.goto('/es');
+    // By its link, as anybody. What is seen from near is still on its way, and finds that the visit has ended
+    await goOut.click();
+    await expect(page).toHaveURL(/\/es$/);
     await page.locator('a[href="/es/world"]:visible').first().click();
     await isComplete(page);
-    // Whoever is still on their way finds that the visit has ended
-    await page
-      .locator('nav a[href="/es"]:visible, [data-jen] a[href="/es"]:visible')
-      .last()
-      .click();
+    await goOut.click();
     await expect(page).toHaveURL(/\/es$/);
     await page.waitForTimeout(1500);
     expect(said).toEqual([]);
