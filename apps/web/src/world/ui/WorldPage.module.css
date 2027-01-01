@@ -119,7 +119,7 @@
 
 .instrument {
   position: fixed;
-  inset: 96px auto auto calc(38px + var(--notch-start));
+  inset: calc(96px + var(--notch-top)) auto auto calc(38px + var(--notch-start));
   z-index: 2;
   opacity: 0;
   visibility: hidden;
@@ -173,7 +173,7 @@
 
 @media (width <= 760px) {
   .instrument {
-    inset: 21px calc(34px + var(--notch-end)) auto auto;
+    inset: calc(21px + var(--notch-top)) calc(34px + var(--notch-end)) auto auto;
   }
 }
 
@@ -187,7 +187,7 @@
 /* A phone lying down has its card on this side, however small it is, and the compass goes to the other one */
 @media (height <= 520px) and (orientation: landscape) {
   .instrument {
-    inset: 84px auto auto calc(34px + var(--notch-start));
+    inset: calc(84px + var(--notch-top)) auto auto calc(34px + var(--notch-start));
   }
 }
 

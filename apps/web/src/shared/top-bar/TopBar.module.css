@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: flex-end;
   height: var(--top-space);
-  padding-inline: var(--side);
+  padding: var(--notch-top) var(--side) 0;
 }
 
 .tools {
@@ -43,9 +43,9 @@
 /* Over the map it carries its own paper, on the side where there is no card */
 .bar[data-over='world'] {
   position: fixed;
-  inset: 20px auto auto calc(20px + var(--notch-start));
+  inset: calc(20px + var(--notch-top)) auto auto calc(20px + var(--notch-start));
   height: 48px;
-  padding-inline: 18px 6px;
+  padding: 0 6px 0 18px;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
   border-radius: var(--r4);
@@ -67,7 +67,7 @@
 
 @media (width <= 760px) {
   .bar[data-over='world'] {
-    inset: 10px auto auto calc(10px + var(--notch-start));
+    inset: calc(10px + var(--notch-top)) auto auto calc(10px + var(--notch-start));
     height: 44px;
     padding-inline-start: 14px;
   }

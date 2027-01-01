@@ -4,7 +4,8 @@
   max-width: var(--sheet);
   margin-block-start: var(--top-space);
   padding: 0 var(--edge) clamp(var(--s6), 5vw, var(--s8));
-  overflow: hidden;
+  /* `hidden` would make of it something that scrolls, and what follows the page from inside would follow the sheet */
+  overflow: clip;
   background: var(--paper-raised);
   border: 2px solid var(--ink);
   border-radius: var(--r2);

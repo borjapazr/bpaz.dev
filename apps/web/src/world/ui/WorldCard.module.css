@@ -5,13 +5,13 @@
   position: fixed;
   /* On a phone, what Jen says goes over it */
   anchor-name: --card;
-  inset: 20px calc(20px + var(--notch-end)) auto auto;
+  inset: calc(20px + var(--notch-top)) calc(20px + var(--notch-end)) auto auto;
   z-index: 2;
   display: flex;
   flex-direction: column;
   /* In a narrow window, or on a tablet, a third of it is not room enough for a long word */
   width: clamp(300px, 34vw, 384px);
-  max-height: calc(100svh - var(--bar-room) - 42px);
+  max-height: calc(100svh - var(--notch-top) - var(--bar-room) - 42px);
   /* Not hidden: something inside could still scroll it, and its title would go */
   overflow: clip;
   background: var(--paper-raised);
@@ -231,9 +231,9 @@
   .card {
     --side: 18px;
 
-    inset: 8px calc(8px + var(--notch-end)) auto auto;
+    inset: calc(8px + var(--notch-top)) calc(8px + var(--notch-end)) auto auto;
     width: min(340px, 44vw);
-    max-height: calc(100svh - var(--bar-room) - 14px);
+    max-height: calc(100svh - var(--notch-top) - var(--bar-room) - 14px);
     font-size: var(--t3);
     line-height: 1.45;
   }
@@ -268,7 +268,7 @@
 /* A phone with its screen split in two is wider than high, and has no side for the card: it goes under the languages */
 @media (width <= 480px) and (height <= 520px) and (orientation: landscape) {
   .card {
-    inset-block-start: 62px;
-    max-height: calc(100svh - var(--bar-room) - 68px);
+    inset-block-start: calc(62px + var(--notch-top));
+    max-height: calc(100svh - var(--notch-top) - var(--bar-room) - 68px);
   }
 }

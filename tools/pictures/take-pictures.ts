@@ -1,5 +1,5 @@
 /**
- * Takes the pictures of the README. The banners are made by `make-banner.ts`, and what a visitor has to
+ * Takes the pictures of the README, and the ones that a browser shows to who is going to install the site. The banners are made by `make-banner.ts`, and what a visitor has to
  * earn, like the secrets, comes from the film: `tools/film/publish.ts`.
  *
  * Usage: start the built website, then `pnpm pictures [address] [names…]`. Without names, all of them
@@ -20,7 +20,12 @@ interface Picture {
   readonly theme: 'light' | 'dark';
   readonly size: typeof wide;
   readonly prepare?: (page: Page) => Promise<void>;
+  /** Where it goes, when it is not for the README. */
+  readonly folder?: string;
 }
+
+/** What `site.webmanifest` shows. */
+const app = 'apps/web/public/app';
 
 const pictures: readonly Picture[] = [
   {
@@ -58,6 +63,38 @@ const pictures: readonly Picture[] = [
     theme: 'dark',
     size: phone,
     prepare: enter,
+  },
+  {
+    name: 'app-home',
+    path: '/en',
+    theme: 'light',
+    size: wide,
+    prepare: (page) => lightUp(page, 0.6, 0.23),
+    folder: app,
+  },
+  {
+    name: 'app-world',
+    path: `/en/world?${noon}`,
+    theme: 'light',
+    size: wide,
+    prepare: enter,
+    folder: app,
+  },
+  {
+    name: 'app-phone-home',
+    path: '/en',
+    theme: 'light',
+    size: phone,
+    prepare: settle,
+    folder: app,
+  },
+  {
+    name: 'app-phone-world',
+    path: `/en/world?${noon}`,
+    theme: 'light',
+    size: phone,
+    prepare: enter,
+    folder: app,
   },
 ];
 
@@ -106,7 +143,7 @@ async function talk(page: Page): Promise<void> {
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] });
 const wanted = pictures.filter(({ name }) => names.length === 0 || names.includes(name));
-for (const { name, path, theme, size, prepare } of wanted) {
+for (const { name, path, theme, size, prepare, folder = 'docs/media' } of wanted) {
   const onPhone = size === phone;
   const page = await browser.newPage({
     viewport: size,
@@ -123,7 +160,7 @@ for (const { name, path, theme, size, prepare } of wanted) {
   });
   await page.goto(site + path);
   await prepare?.(page);
-  const file = `docs/media/${name}.jpg`;
+  const file = `${folder}/${name}.jpg`;
   await page.screenshot({ path: file, type: 'jpeg', quality: 84 });
   await page.close();
   console.warn(file);

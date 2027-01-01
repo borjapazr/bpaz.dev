@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { openJen } from './ask-jen.ts';
 import { comesBack } from './known-visitor.ts';
-import { giveItANotch, lyingDown } from './notch.ts';
+import { giveItANotch, installed, lyingDown } from './notch.ts';
 import { onTopOfEachOther } from './on-top-of-each-other.ts';
 import { outOfPlace } from './out-of-place.ts';
 import { withoutCard } from './without-card.ts';
@@ -254,6 +254,33 @@ test.describe('a phone with a notch, lying down (DEV-06)', () => {
     await expect(page.locator('html')).toHaveCSS('--notch-start', '0px');
     await context.close();
   });
+});
+
+test('installed on a phone, nothing to press is under its camera (WEB-28)', async ({ page }, {
+  project,
+}) => {
+  test.skip(project.name !== 'phone', 'Only Chromium can pretend it');
+  const { size, notch } = installed;
+  const [width, height] = size;
+  await page.setViewportSize({ width, height });
+  await giveItANotch(page, notch);
+  await page.addInitScript(withoutCard);
+  for (const address of ['/es', '/es/about', '/es/world/frades']) {
+    /* oxlint-disable no-await-in-loop -- one after another */
+    await page.goto(address);
+    await page.addStyleTag({ content: '* { transition: none !important }' });
+    const highest = await page.evaluate(() =>
+      Math.min(
+        ...[...document.querySelectorAll('header :is(a, button), main :is(a, button)')]
+          .map((one) => one.getBoundingClientRect())
+          .filter(({ width: wide, bottom }) => wide > 0 && bottom > 0)
+          .map(({ top }) => top),
+      ),
+    );
+    expect(highest, address).toBeGreaterThanOrEqual(notch.top - 8);
+    expect(await page.evaluate(onTopOfEachOther), address).toEqual([]);
+    /* oxlint-enable no-await-in-loop */
+  }
 });
 
 test('at both ends of a phone there is never a veil that is fixed, and outside of the sheet closes it (AST-22)', async ({

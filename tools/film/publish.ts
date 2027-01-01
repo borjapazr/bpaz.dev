@@ -13,7 +13,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 
 import sharp from 'sharp';
 
@@ -23,12 +23,18 @@ import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
 const master = 'art/build/film/master.mp4';
-const [onlyPictures, onlyTall] = ['--pictures', '--tall'].map((word) =>
-  process.argv.includes(word),
-);
+/** A word that it does not know stops it here. Without that, asking it for help made the four films again. */
+const { pictures: onlyPictures, tall: onlyTall } = parseArgs({
+  options: {
+    pictures: { type: 'boolean', default: false },
+    tall: { type: 'boolean', default: false },
+  },
+}).values;
 const media = 'docs/media';
 /** What the website plays: `shared/ui/Trailer.tsx`. */
 const site = 'apps/web/public/trailer';
+/** What is seen before it plays goes with the code: it has a name for each version, and it is kept for a year. */
+const besideTheCode = 'apps/web/src/shared/ui/pictures';
 const ffmpeg = (...words: string[]) => run('ffmpeg', ['-y', '-loglevel', 'error', ...words]);
 
 /** Looks at the whole film first, and then spends the bits where they are needed. */
@@ -154,19 +160,30 @@ async function makePosters(): Promise<void> {
     pictureOf(`art/build/film/tall/${shot}.mp4`, second),
   ]);
   await Promise.all([
-    sharp(wide)
-      .resize({ width: 1600 })
-      .avif({ quality: 56 })
-      .toFile(path.join(site, 'poster.avif')),
+    // Each one twice: a screen with few dots asks for the small one
+    ...[
+      { name: 'poster-wide', width: 1600 },
+      { name: 'poster-wide-small', width: 1000 },
+    ].map(({ name, width }) =>
+      sharp(wide)
+        .resize({ width })
+        .avif({ quality: 56 })
+        .toFile(path.join(besideTheCode, `${name}.avif`)),
+    ),
+    ...[
+      { name: 'poster-tall', width: 1080 },
+      { name: 'poster-tall-small', width: 720 },
+    ].map(({ name, width }) =>
+      sharp(tall)
+        .resize({ width })
+        .avif({ quality: 54 })
+        .toFile(path.join(besideTheCode, `${name}.avif`)),
+    ),
     // For search engines, that do not all read AVIF
     sharp(wide)
       .resize({ width: 1280 })
       .jpeg({ quality: 82, mozjpeg: true })
       .toFile(path.join(site, 'poster.jpg')),
-    sharp(tall)
-      .resize({ width: 1080 })
-      .avif({ quality: 54 })
-      .toFile(path.join(site, 'poster-tall.avif')),
   ]);
 }
 
@@ -217,6 +234,7 @@ const makeCaptions = () =>
   );
 
 await mkdir(site, { recursive: true });
+await mkdir(besideTheCode, { recursive: true });
 const folder = await mkdtemp(path.join(tmpdir(), 'film-'));
 const makeTheOneForPhones = () => [
   makeLightTrailer('art/build/film/tall/master.mp4', 'trailer-tall.av1.mp4', onAPhone.scale),
@@ -229,13 +247,12 @@ const makeTheOneForPhones = () => [
 ];
 const makeTheRest = () => [
   makePreview(folder),
-  makePosters(),
   makeCaptions(),
   makeLightTrailer(master, 'trailer.av1.mp4', onAComputer.scale),
   makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass'), onAComputer),
 ];
 await Promise.all([
-  ...(onlyTall ? [] : [takeStills()]),
+  ...(onlyTall ? [] : [takeStills(), makePosters()]),
   ...(onlyPictures ? [] : makeTheOneForPhones()),
   ...(onlyPictures || onlyTall ? [] : makeTheRest()),
 ]);

@@ -41,11 +41,11 @@ export const cacheAndSecurity = {
   },
   // Their names carry a hash of what is inside
   '/assets/**': cachedForever,
-  // Their address says which version they are: `world/world-file.ts`
+  // Their address says which version they are: `world/world-file.ts` and `shared/stage/plan-file.ts`
   '/world/**': cachedForever,
+  '/blueprint/**': cachedForever,
   // These keep their address when they change
   '/trailer/**': cachedForADay,
-  '/blueprint/**': cachedForADay,
   // The recordings have a hash in their name, and their list does not
   '/sounds/**': cachedForever,
   '/sounds/list.json': { headers: { 'cache-control': 'no-cache' } },

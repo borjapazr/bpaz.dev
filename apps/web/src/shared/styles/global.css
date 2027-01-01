@@ -88,12 +88,14 @@
   --notch-start: max(0px, env(safe-area-inset-left, 0px) - 8px);
   --notch-end: max(0px, env(safe-area-inset-right, 0px) - 8px);
   --notch: max(var(--notch-start), var(--notch-end));
+  /* The camera of a phone standing up. Nothing in a browser, that is over the page: only when the site is installed */
+  --notch-top: max(0px, env(safe-area-inset-top, 0px) - 8px);
   --side: max(clamp(20px, 5vw, 76px), 16px + var(--notch), (100% - var(--page)) / 2);
   /* What the bar takes from the bottom of the screen */
   --bar-room: calc(64px + max(18px, env(safe-area-inset-bottom, 0px)));
   /* What is between two boxes, in every direction: over the languages, under them, and from the sheet to its list */
   --gutter: var(--s5);
-  --top-space: calc(44px + 2 * var(--gutter));
+  --top-space: calc(44px + 2 * var(--gutter) + var(--notch-top));
   --card-height: 48svh;
 }
 
@@ -346,7 +348,7 @@ button {
 
 .skip-link {
   position: fixed;
-  inset: 10px auto auto 10px;
+  inset: calc(10px + var(--notch-top)) auto auto 10px;
   z-index: 20;
   padding: 10px 16px;
   color: var(--paper);
@@ -369,7 +371,7 @@ button {
     --over-jen: 24px;
     --gutter: var(--s3);
     /* Half of the screen, unless there are two things on it and this is one: then, what the compass and its clock leave */
-    --under-the-clock: 152px;
+    --under-the-clock: calc(152px + var(--notch-top));
     --card-height: min(48svh, 100svh - var(--bar-room) - var(--over-jen) - var(--under-the-clock));
   }
 }
@@ -377,7 +379,7 @@ button {
 /* So low that there is no room for the clock. See `SkyClock` */
 @media (height <= 420px) and (orientation: portrait) {
   :root {
-    --under-the-clock: 116px;
+    --under-the-clock: calc(116px + var(--notch-top));
   }
 }
 

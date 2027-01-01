@@ -2,6 +2,10 @@ import { useState } from 'react';
 
 import { useLocale, useSiteText } from '../i18n/use-locale.ts';
 import { onPhone } from './on-phone.ts';
+import posterTallSmall from './pictures/poster-tall-small.avif';
+import posterTall from './pictures/poster-tall.avif';
+import posterWideSmall from './pictures/poster-wide-small.avif';
+import posterWide from './pictures/poster-wide.avif';
 
 import styles from './Trailer.module.css';
 
@@ -11,15 +15,23 @@ const film = {
     light: '/trailer/trailer.av1.mp4',
     codecs: 'av01.0.08M.10',
     plain: '/trailer/trailer.mp4',
-    poster: '/trailer/poster.avif',
+    poster: posterWide,
+    posters: `${posterWideSmall} 1000w, ${posterWide} 1600w`,
   },
   tall: {
     light: '/trailer/trailer-tall.av1.mp4',
     codecs: 'av01.0.05M.10',
     plain: '/trailer/trailer-tall.mp4',
-    poster: '/trailer/poster-tall.avif',
+    poster: posterTall,
+    posters: `${posterTallSmall} 720w, ${posterTall} 1080w`,
   },
 } as const;
+
+interface Playing {
+  readonly film: keyof typeof film;
+  /** The picture that they had in front, which is already here. */
+  readonly poster: string;
+}
 
 /**
  * The film of the site: a picture of it until somebody asks for it, because it weighs more than all the
@@ -33,9 +45,9 @@ export function Trailer({
 }>) {
   const locale = useLocale();
   const { trailer } = useSiteText();
-  const [playing, play] = useState<'wide' | 'tall' | null>(null);
+  const [playing, play] = useState<Playing | null>(null);
   return (
-    <figure className={styles['trailer']} data-wide data-playing={playing ?? undefined}>
+    <figure className={styles['trailer']} data-wide data-playing={playing?.film}>
       {playing === null ? (
         <a
           className={styles['way']}
@@ -44,16 +56,22 @@ export function Trailer({
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey) return;
             event.preventDefault();
-            play(onPhone() && matchMedia('(orientation: portrait)').matches ? 'tall' : 'wide');
+            const which =
+              onPhone() && matchMedia('(orientation: portrait)').matches ? 'tall' : 'wide';
+            const seen = event.currentTarget.querySelector('img')?.currentSrc;
+            play({ film: which, poster: seen ?? film[which].poster });
           }}
         >
           <picture>
             <source
               media="(width <= 760px) and (orientation: portrait)"
-              srcSet={film.tall.poster}
+              srcSet={film.tall.posters}
+              sizes="90vw"
             />
             <img
               src={film.wide.poster}
+              srcSet={film.wide.posters}
+              sizes="(width <= 1100px) 90vw, 60vw"
               alt=""
               width={1920}
               height={1080}
@@ -78,7 +96,7 @@ export function Trailer({
           autoPlay
           playsInline
           // The same picture that was there, so nobody sees black while the film arrives
-          poster={film[playing].poster}
+          poster={playing.poster}
           ref={(video) => {
             video?.focus({ preventScroll: true });
             video?.scrollIntoView({ block: 'center' });
@@ -86,12 +104,12 @@ export function Trailer({
           aria-label={trailer.title}
         >
           <source
-            src={film[playing].light}
-            type={`video/mp4; codecs="${film[playing].codecs}, mp4a.40.2"`}
+            src={film[playing.film].light}
+            type={`video/mp4; codecs="${film[playing.film].codecs}, mp4a.40.2"`}
           />
-          <source src={film[playing].plain} type="video/mp4" />
+          <source src={film[playing.film].plain} type="video/mp4" />
           {/* Nobody speaks, so what is written is the music */}
-          <track kind="captions" src={`/trailer/${playing}.${locale}.vtt`} srcLang={locale} />
+          <track kind="captions" src={`/trailer/${playing.film}.${locale}.vtt`} srcLang={locale} />
         </video>
       )}
       <figcaption className="visually-hidden">{trailer.shows}</figcaption>
