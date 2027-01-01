@@ -6,10 +6,13 @@ import { comesBack } from './known-visitor.ts';
  * What a browser says to whoever works on it, and nobody can do anything about. Firefox tells what it could do quicker, and
  * a machine that draws with a program says that it has to wait for it. Safari looks once, three seconds after a page has
  * loaded, at what was asked for ahead: on a slow machine it is still on its way, and it is used a moment later. If it
- * were never used, Chrome would say so too.
+ * were never used, Chrome would say so too. And Chrome goes on asking by itself whether a shader is ready after it has been
+ * deleted, and then says that it is not there: an empty page that deletes one on its way gets the same.
  */
 const isTheirs = (browser: string, text: string): boolean =>
   text.includes('GPU stall due to ReadPixels') ||
+  (browser === 'chromium' &&
+    text.includes('GL_INVALID_VALUE: glGetProgramiv: Program object expected')) ||
   (browser === 'webkit' && text.includes('was preloaded using link preload but not used')) ||
   (browser === 'firefox' && text.startsWith('[JavaScript Warning:'));
 
