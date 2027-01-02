@@ -90,6 +90,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Tools and the computer
 
+- **A port over 32768 is not ours.** Linux gives the ones from there on, by chance, to every connection that goes out. A test that started the image on one of them passed for days, until somebody else was in it: the image stopped, as it should, and the test knocked on a closed door for a minute. _The ports of a test are under that number, and who waits for a program looks first at whether it is still there._
 - **Which tool answers depends on the order of the `PATH`.** Hooks worked here and failed in Borja's terminal, where asdf found an old pnpm first. Writing the path of each program was a patch; running them inside mise is the solution. _Try the instructions in a clean terminal, not in the one where you prepared everything._
 - **A check that suddenly takes minutes is reading something it should not.** The one of borders was going through the 14 MB bundle of the assistant. Excluding every `dist` hid `node_modules/hono/dist` too, and the rules stopped biting without a word. Generated folders are excluded with their whole path.
 - **`minimumReleaseAge` hides the newest version.** If the documentation shows an option that does not exist here, compare versions before looking for a mistake.
