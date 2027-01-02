@@ -47,7 +47,9 @@ Five sections, one for each kind of question. If you are an agent, start with [A
 | [Lessons](contributing/lessons.md)                       | **Mistakes already paid for. Read it before starting**                    |
 | [Agent tooling](contributing/agent-tooling.md)           | Skills, MCP servers, rules and hooks                                      |
 | [Roadmap](contributing/roadmap.md)                       | What works today and what comes next                                      |
-| [Deployment](contributing/deployment.md)                 | The server, step by step                                                  |
+| [Deployment](contributing/deployment.md)                 | The server, step by step, and how a version goes out                      |
+| [**Providers**](contributing/providers.md)               | What the site needs from whoever hosts it, and how each one is changed    |
+| [Cloudflare](contributing/cloudflare.md)                 | What is in front of it today, and how it is set up                        |
 
 ## 📖 [`story/`](story/) · How it was made
 

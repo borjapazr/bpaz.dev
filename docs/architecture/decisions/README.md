@@ -36,6 +36,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0028 | [The map is brought ahead while somebody reads](0028-the-map-brought-ahead.md)                     | Accepted [B]           |
 | 0029 | [A map that begins again when the phone takes its card away](0029-a-map-that-begins-again.md)      | Accepted [B]           |
 | 0030 | [The base of the world in the repository](0030-the-base-of-the-world-in-the-repository.md)         | Accepted [B]           |
+| 0031 | [No provider is for ever](0031-no-provider-is-for-ever.md)                                         | Accepted [B]           |
 
 ## Template
 
