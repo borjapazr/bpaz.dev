@@ -20,6 +20,15 @@ it('reads the names of a model, and not its numbers', () => {
   expect(words.join(' ')).not.toContain('600123456');
 });
 
+it('does not take the place of something in a list for one of its words', () => {
+  const words = wordsInside(
+    'town.glb',
+    modelOf({ accessors: Array.from({ length: 1235 }, () => ({ type: 'VEC3' })) }),
+  );
+  expect(words).toContain('VEC3');
+  expect(words).not.toContain('1234');
+});
+
 it('reads what a camera writes in a picture', () => {
   const picture = Buffer.concat([
     Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0]),
