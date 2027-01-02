@@ -159,17 +159,17 @@ iOS draws the whole page in one process and closes it when it takes too much: pe
 
 | Before, 31 December 2026. Now, 2 January 2027 | A phone, before | A phone, now            | A tablet, before | A tablet, now | A computer, before | A computer, now   |
 | --------------------------------------------- | --------------- | ----------------------- | ---------------- | ------------- | ------------------ | ----------------- |
-| Going down the home page while it is drawn    | 426 MB          | 302 to 323 MB           | 602 MB           | 455 to 485 MB | –                  | 529 to 570 MB     |
+| Going down the home page while it is drawn    | 426 MB          | 302 to 336 MB           | 602 MB           | 455 to 485 MB | –                  | 529 to 570 MB     |
 | The home page, still                          | –               | 200 MB                  | –                | 314 to 327 MB | –                  | 364 to 372 MB     |
-| The map, open and still                       | 921 MB          | 408 MB                  | 897 MB           | 496 to 499 MB | 1,800 MB           | 992 to 1,171 MB   |
-| In Santiago, Vigo and Arteixo                 | 930 MB          | 416 to 427 MB           | 942 to 990 MB    | 570 to 613 MB | –                  | 1,007 to 1,118 MB |
+| The map, open and still                       | 921 MB          | 398 to 431 MB           | 897 MB           | 496 to 499 MB | 1,800 MB           | 992 to 1,171 MB   |
+| In Santiago, Vigo and Arteixo                 | 930 MB          | 405 to 449 MB           | 942 to 990 MB    | 570 to 613 MB | –                  | 1,007 to 1,118 MB |
 | At night, with the lights of the windows      | –               | 374 MB                  | –                | 549 to 567 MB | –                  | 1,144 to 1,229 MB |
-| On the home page, after one visit             | –               | 249 MB                  | –                | 389 MB        | –                  | 484 to 555 MB     |
-| **And after six**                             | 894, with three | **248 MB**              | –                | **429 MB**    | –                  | **529 to 551 MB** |
+| On the home page, after one visit             | –               | 248 MB                  | –                | 389 MB        | –                  | 484 to 555 MB     |
+| **And after six**                             | 894, with three | **241 to 250 MB**       | –                | **429 MB**    | –                  | **529 to 551 MB** |
 | The most, going in and out                    | 2,202 MB        | 624 MB                  | –                | 1,110 MB      | –                  | 1,765 MB          |
 | Reading, with no map                          | 163 MB          | 103 MB                  | –                | –             | –                  | –                 |
 | When the process is closed                    | Never back      | Back in a second or two | Never back       | The same      | –                  | The same          |
-| And then it takes                             | –               | 260 MB                  | –                | 305 MB        | –                  | 371 MB            |
+| And then it takes                             | –               | 257 to 275 MB           | –                | 305 MB        | –                  | 371 MB            |
 
 **Always at noon, and the night apart.** The map has the hour of Galicia, and with the hour changes what is open: weighed before dawn, a computer took ninety megabytes more of pictures than after breakfast, and it looked like something that had got worse.
 
