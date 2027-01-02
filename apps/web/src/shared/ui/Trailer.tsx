@@ -6,22 +6,23 @@ import posterTallSmall from './pictures/poster-tall-small.avif';
 import posterTall from './pictures/poster-tall.avif';
 import posterWideSmall from './pictures/poster-wide-small.avif';
 import posterWide from './pictures/poster-wide.avif';
+import { trailerFile } from './trailer-file.ts';
 
 import styles from './Trailer.module.css';
 
 /** Each one twice: in AV1, which weighs less than half, and for whoever cannot play it. */
 const film = {
   wide: {
-    light: '/trailer/trailer.av1.mp4',
+    light: trailerFile('trailer.av1.mp4'),
     codecs: 'av01.0.08M.10',
-    plain: '/trailer/trailer.mp4',
+    plain: trailerFile('trailer.mp4'),
     poster: posterWide,
     posters: `${posterWideSmall} 1000w, ${posterWide} 1600w`,
   },
   tall: {
-    light: '/trailer/trailer-tall.av1.mp4',
+    light: trailerFile('trailer-tall.av1.mp4'),
     codecs: 'av01.0.05M.10',
-    plain: '/trailer/trailer-tall.mp4',
+    plain: trailerFile('trailer-tall.mp4'),
     poster: posterTall,
     posters: `${posterTallSmall} 720w, ${posterTall} 1080w`,
   },
@@ -109,7 +110,11 @@ export function Trailer({
           />
           <source src={film[playing.film].plain} type="video/mp4" />
           {/* Nobody speaks: they say what is heard, and what the big words say in another language. Off until asked for */}
-          <track kind="captions" src={`/trailer/${playing.film}.${locale}.vtt`} srcLang={locale} />
+          <track
+            kind="captions"
+            src={trailerFile(`${playing.film}.${locale}.vtt`)}
+            srcLang={locale}
+          />
         </video>
       )}
       <figcaption className="visually-hidden">{trailer.shows}</figcaption>

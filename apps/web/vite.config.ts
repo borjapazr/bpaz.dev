@@ -21,6 +21,9 @@ export default defineConfig({
     'import.meta.env.VITE_PLAN_VERSION': JSON.stringify(
       versionOf(resolve(import.meta.dirname, 'public/blueprint')),
     ),
+    'import.meta.env.VITE_TRAILER_VERSION': JSON.stringify(
+      versionOf(resolve(import.meta.dirname, 'public/trailer')),
+    ),
   },
   plugins: [
     serveOwnLayer(resolve(import.meta.dirname, '../..')),

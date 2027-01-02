@@ -44,7 +44,7 @@ export const cacheAndSecurity = {
   // Their address says which version they are: `world/world-file.ts` and `shared/stage/plan-file.ts`
   '/world/**': cachedForever,
   '/blueprint/**': cachedForever,
-  // These keep their address when they change
+  // The player asks for the version that there is, `shared/ui/trailer-file.ts`. Who comes by a link, for the one of today
   '/trailer/**': cachedForADay,
   // The recordings have a hash in their name, and their list does not
   '/sounds/**': cachedForever,
