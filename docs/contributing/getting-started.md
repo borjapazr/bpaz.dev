@@ -18,11 +18,13 @@ Two more things, only if you are going to need them: Chrome, that is one of the 
 ## First time
 
 ```sh
-git clone https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev
+git clone --filter=blob:none https://github.com/borjapazr/bpaz.dev.git && cd bpaz.dev
 mise trust                         # you have read mise.toml and it is fine
 mise run setup                     # tools, packages, hooks and test browsers
 mise exec -- pnpm dev              # website on :3000, assistant on :3001
 ```
+
+`--filter=blob:none` brings every commit, and of the pictures, films and models only the ones of today: the ones of the past come if somebody looks at them. Without it, it is six times bigger.
 
 Drafts are visible in `pnpm dev` and never in what gets published. Jen works without a key: she searches. To hear her talk, `pnpm dev:claude` uses the Claude Code of your computer. To give her a model of her own, copy `apps/assistant/.env.example` to `apps/assistant/.env` and fill it in.
 

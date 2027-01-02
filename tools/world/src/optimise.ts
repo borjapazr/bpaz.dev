@@ -279,10 +279,13 @@ async function optimiseModel(name: string): Promise<void> {
   );
 }
 
+/** How much of a picture is kept, when it is not as much as the rest: this one covers every stone, and is seen from near. */
+const pictureQuality: Readonly<Record<string, number>> = { 'rock.png': 52 };
+
 async function optimisePicture(name: string): Promise<void> {
   const file = path.join(output ?? '', name.replace('.png', '.avif'));
   await sharp(path.join(input ?? '', name), { limitInputPixels: false })
-    .avif({ quality: 44, effort: 6 })
+    .avif({ quality: pictureQuality[name] ?? 44, effort: 6 })
     .toFile(file);
   console.log(`${path.basename(file).padEnd(18)} ${String(await kilobytes(file)).padStart(6)} KB`);
 }

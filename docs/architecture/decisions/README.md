@@ -21,7 +21,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0013 | [Oxc and lefthook](0013-oxc-and-lefthook.md)                                                       | Accepted [B]           |
 | 0014 | [SQLite from Node, without an ORM](0014-node-sqlite-without-an-orm.md)                             | Accepted               |
 | 0015 | [Exact versions that wait a week](0015-exact-versions-that-wait-a-week.md)                         | Accepted               |
-| 0016 | [Private material outside the repository](0016-private-material-outside-the-repository.md)         | Accepted [B]           |
+| 0016 | [Private material outside the repository](0016-private-material-outside-the-repository.md)         | Accepted [B], see 0030 |
 | 0017 | [mise for every tool](0017-mise-for-every-tool.md)                                                 | Accepted [B]           |
 | 0018 | [Mastra behind our own server](0018-mastra-behind-our-own-server.md)                               | Accepted               |
 | 0019 | [Models as code, and light baked in Blender](0019-models-as-code-and-baked-light.md)               | Accepted               |
@@ -35,6 +35,7 @@ One file per decision: why it was taken, what it costs and what was rejected. Th
 | 0027 | [The real weather, asked once for everybody](0027-real-weather-asked-once-for-everybody.md)        | Accepted [B]           |
 | 0028 | [The map is brought ahead while somebody reads](0028-the-map-brought-ahead.md)                     | Accepted [B]           |
 | 0029 | [A map that begins again when the phone takes its card away](0029-a-map-that-begins-again.md)      | Accepted [B]           |
+| 0030 | [The base of the world in the repository](0030-the-base-of-the-world-in-the-repository.md)         | Accepted [B]           |
 
 ## Template
 
