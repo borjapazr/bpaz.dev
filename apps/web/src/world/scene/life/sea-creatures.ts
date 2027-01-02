@@ -14,6 +14,7 @@ import {
   TorusGeometry,
 } from 'three';
 
+import { portraitOf } from '../../domain/life/portrait.ts';
 import {
   type Appearance,
   appearances,
@@ -334,6 +335,26 @@ export function createSeaCreatures(
       }),
     );
 
+  function show(seconds: number): void {
+    if (!up) return;
+    if (up.who === 'whale') showWhale(up);
+    else if (up.who === 'dolphins') showDolphins(up);
+    else if (up.who === 'octopus') showOctopus(up, seconds);
+    else showNautilus(seconds);
+  }
+
+  /** Nothing moves: who has been called is there, as in a photograph, and nobody else. */
+  function hold(): void {
+    if (up && up.who !== called) leave();
+    if (!called || up) return;
+    up = whenCalled[called];
+    since = portraitOf(called);
+    skipped = 0;
+    groups[called].visible = true;
+    hasBreathed = true;
+    show(0);
+  }
+
   return {
     objects: [...everybody, bottle],
     toys: [
@@ -362,6 +383,10 @@ export function createSeaCreatures(
     paint({ night, seaFoam }: Mood) {
       foam.value.copy(seaFoam);
       lamp.color.set('#ffd890').multiplyScalar(0.35 + night * 0.65);
+      if (calm) hold();
+    },
+    look() {
+      if (calm) hold();
     },
     move(elapsed, seconds) {
       clock.value = seconds;
@@ -371,7 +396,7 @@ export function createSeaCreatures(
         seconds * 0.1,
         1.05 + Math.sin(seconds * 1.1) * 0.14,
       );
-      if (calm && !called) return;
+      if (calm) return;
       if (isTaken()) {
         taken += elapsed;
         // By then the camera is somewhere else, and nobody sees who was here go
@@ -395,10 +420,7 @@ export function createSeaCreatures(
       }
       since += elapsed;
       if (since + skipped > needs[up.who].lasts) leave();
-      else if (up.who === 'whale') showWhale(up);
-      else if (up.who === 'dolphins') showDolphins(up);
-      else if (up.who === 'octopus') showOctopus(up, seconds);
-      else showNautilus(seconds);
+      else show(seconds);
     },
   };
 }

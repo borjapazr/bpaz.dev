@@ -37,6 +37,8 @@ export interface Borja {
   paint(mood: Mood): void;
   /** True when his shadow has to be drawn again: he has just left, or has just come back. */
   live(elapsed: number, seconds: number, eye: Vector3, canLeave: boolean): boolean;
+  /** The same when nothing moves: with his brother, if somebody has come to see them, or in his place. */
+  hold(): boolean;
 }
 
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
@@ -168,6 +170,16 @@ export function createBorja(parts: Group): Borja {
     paint({ rain }) {
       isRaining = rain > getsWet;
       figure.wear(isRaining);
+    },
+    hold() {
+      if (together) perform(together);
+      else if (wasOut) {
+        pose(0, 0, 0, 0);
+        head.rotation.set(0, 0, 0);
+      }
+      const isAnother = wasOut !== (together !== null);
+      if (isAnother) changeShadow(together !== null);
+      return isAnother;
     },
     live(elapsed, seconds, eye, canLeave) {
       if (together) {

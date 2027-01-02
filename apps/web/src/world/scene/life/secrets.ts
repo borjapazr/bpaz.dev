@@ -81,7 +81,7 @@ export interface Secrets extends Pick<Toys, 'find'> {
   /** How far on the road the cows by the river are, from 0 to 1. */
   cowsCross(): number;
   /** What only happens when it is dark. */
-  bringNight(): Promise<Moving>;
+  bringNight(isStill: boolean): Promise<Moving>;
   /** Somebody comes only to see this one: it does not make them wait. Null when they have gone. */
   summon(secret: SecretId | null): void;
   move(elapsed: number): ReturnType<Letters['move']>;
@@ -316,9 +316,10 @@ export function createSecrets({
       ...(tractor?.onTheRoad() ?? []),
     ],
     cowsCross: () => bikes?.cowsCross() ?? 0,
-    async bringNight() {
+    async bringNight(isStill) {
       const [guests, cows] = await Promise.all([loadModel('night'), loadModel('herd')]);
       night = createNight(guests, cows, {
+        isStill,
         eye,
         isSeen,
         heightAt: (x, z) => ground.smoothAt(x, z),

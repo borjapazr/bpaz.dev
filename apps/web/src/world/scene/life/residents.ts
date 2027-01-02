@@ -37,6 +37,8 @@ export interface Residents {
   build(elapsed: number): void;
   /** In each drawing, with the seconds since the last one. */
   live(step: number, seconds: number, eye: Vector3): void;
+  /** For who asks for less movement: each one is where they have to be. */
+  hold(): void;
 }
 
 export function createResidents({
@@ -94,6 +96,9 @@ export function createResidents({
       const works = lp45?.build(calm ? 99 : elapsed, isNight());
       if (works?.moved) due.picture = true;
       if (works?.shadow) due.shadows = true;
+    },
+    hold() {
+      if (borja?.hold()) due.shadows = true;
     },
     live(step, seconds, eye) {
       // When he goes for a walk she goes with him

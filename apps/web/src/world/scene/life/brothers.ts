@@ -27,6 +27,7 @@ import {
   tall,
 } from '../../domain/life/game.ts';
 import { flyerAt } from '../../domain/life/kite.ts';
+import { portraitOfBrothers } from '../../domain/life/portrait.ts';
 import { handOf, mixPoses, type Pose, type Stance } from '../../domain/life/pose.ts';
 import { jumperAt, puddle, splashAge } from '../../domain/life/puddles.ts';
 import { nightTakes, stargazerAt } from '../../domain/life/stars.ts';
@@ -191,7 +192,7 @@ export function createBrothers(
     const { x, y, z } = eye();
     return Math.hypot(at.x - x, at.y - y, at.z - z) < tooFarToSee && isSeen(at);
   };
-  const wanted = (): Plan | null => {
+  const wanted = (): keyof typeof portraitOfBrothers | null => {
     // Nobody plays football in the dark: at that hour they are on the grass, looking up
     if (called === 'mauro') return isTimeFor('stars', outside) ? 'stars' : 'game';
     return called === 'swords' && isTimeFor('duel', outside) ? 'duel' : null;
@@ -417,6 +418,34 @@ export function createBrothers(
   begin('away');
   /** The other sword goes in the hand of whoever has it. */
   let isArmed = false;
+  function arm(): void {
+    const hands = borja()?.hands;
+    if (isArmed || !hands) return;
+    hands.right.add(swords.borja.group);
+    isArmed = true;
+  }
+
+  /** What they do at this moment, each one in his place. */
+  function act(elapsed: number, seconds: number): void {
+    if (isRunningHome) runHome();
+    else if (plan === 'game') play(elapsed);
+    else if (plan === 'duel') fight(elapsed);
+    else if (plan === 'stars') gaze();
+    else if (plan === 'kite') fly(seconds);
+    else if (plan === 'puddles') jumpInIt(elapsed);
+    else if (plan === 'horns') tease(seconds);
+    else if (plan === 'hose') spray(elapsed, seconds);
+  }
+
+  /** Nothing moves: if somebody has come to see them they are there, as in a photograph. */
+  function hold(): void {
+    arm();
+    const next = wanted() ?? 'away';
+    if (plan !== next) begin(next);
+    if (next === 'away') return;
+    since = portraitOfBrothers[next];
+    act(0, 0);
+  }
 
   const everything: Object3D[] = [
     mauro,
@@ -474,25 +503,16 @@ export function createBrothers(
     },
     paint({ night, rain }) {
       outside = { night, rain };
+      if (isStill) hold();
+    },
+    look() {
+      if (isStill) hold();
     },
     move(elapsed, seconds) {
-      if (!isArmed) {
-        const hands = borja()?.hands;
-        if (hands) {
-          hands.right.add(swords.borja.group);
-          isArmed = true;
-        }
-      }
+      arm();
       since += elapsed;
       think();
-      if (isRunningHome) runHome();
-      else if (plan === 'game') play(elapsed);
-      else if (plan === 'duel') fight(elapsed);
-      else if (plan === 'stars') gaze();
-      else if (plan === 'kite') fly(seconds);
-      else if (plan === 'puddles') jumpInIt(elapsed);
-      else if (plan === 'horns') tease(seconds);
-      else if (plan === 'hose') spray(elapsed, seconds);
+      act(elapsed, seconds);
     },
   };
 }
