@@ -60,7 +60,8 @@ const layers: Readonly<Record<string, Rules | Skin>> = {
   details: things,
   stones: things,
   fiesta: things,
-  ways: things,
+  // Its biggest round thing is the basin of a fountain, where each stone and each bit of water has its own colour
+  ways: { ...things, small: 1.9 },
   lighthouse: things,
   cave: things,
   grelos: things,

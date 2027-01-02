@@ -57,6 +57,15 @@ tools/
 ├── search/              tells the search engines which pages there are
 ├── agents/              proves that MCP servers and skills work
 └── guard/               stops private data
+art/                     what the world is made with. Nothing of it goes in the image
+├── base/                what the map begins with: the land, the towns, and what only comes some days
+├── pieces/              what is modelled by script, and the model next to its script
+├── lib/                 what the scripts share: people, houses, paint
+├── world/               the whole map in Blender, to light it and to take its pictures
+├── textures/            pictures that repeat without a seam
+├── articles/            figures of the articles
+├── sounds/              the takes of the recordings
+└── music/               the tune of the trailer
 infra/                   Dockerfile, compose and Caddyfile
 ```
 
@@ -71,7 +80,9 @@ infra/                   Dockerfile, compose and Caddyfile
 
 `pnpm boundaries` checks 1, 2 and 5. After touching its rules, try a forbidden import and see it fail.
 
-Each part has its own page: [apps](../../apps/README.md), [packages](../../packages/README.md) and [tools](../../tools/README.md).
+Each part has its own page: [apps](../../apps/README.md), [packages](../../packages/README.md), [tools](../../tools/README.md) and [art](../../art/README.md).
+
+**Two things look out of their place, and are where they have to be.** [`map-from-above.ts`](../../apps/web/build/map-from-above.ts) is a tool, and it is in `apps/web/build` because it runs inside of the website and uses its parts. `borja-himself.glb` is where a script begins, and it is next to that script and not in `art/base`, because the recipe takes all of what is in `base` to the map.
 
 ## One stage for the whole site
 
