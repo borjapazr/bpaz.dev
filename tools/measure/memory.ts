@@ -43,17 +43,17 @@ const screens: readonly {
   {
     name: 'phone',
     options: { ...devices['iPhone 14 Pro'] },
-    limits: { home: 380, map: 500, ever: 680, after: 360, light: 330, textures: 120, atNight: 145 },
+    limits: { home: 380, map: 460, ever: 680, after: 300, light: 290, textures: 120, atNight: 145 },
   },
   {
     name: 'tablet',
     options: { ...devices['iPad Pro 11 landscape'] },
     limits: {
       home: 540,
-      map: 680,
+      map: 650,
       ever: 1150,
       after: 460,
-      light: 360,
+      light: 330,
       textures: 130,
       atNight: 145,
     },
@@ -63,10 +63,10 @@ const screens: readonly {
     options: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
     limits: {
       home: 640,
-      map: 1350,
+      map: 1290,
       ever: 1850,
-      after: 660,
-      light: 420,
+      after: 600,
+      light: 400,
       textures: 350,
       atNight: 450,
     },
@@ -183,8 +183,12 @@ const noon = '2026-06-21T12:00:00+02:00';
 
 /** How much more the same thing may weigh from one look to another. More than this after some visits is something that stays. */
 const wobble = 1.2;
-/** Milliseconds that Safari keeps what has just been closed, in case somebody asks for the same. It is not a leak. */
-const untilItIsGivenBack = 14_000;
+/**
+ * Milliseconds that Safari keeps what has just been closed, in case somebody asks for the same. It is not a leak, and it is
+ * not of the map either: weighed before, two hundred megabytes of what was already over were counted as its own. The most
+ * that it ever takes is looked at all the time, with its own limit.
+ */
+const untilItIsGivenBack = 15_000;
 const visits = 6;
 
 const complaints: string[] = [];
@@ -219,7 +223,7 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
   await say('going down the home page', limits.home, scale?.most);
   await say('the home page');
   await goIn(page);
-  await page.waitForTimeout(5000);
+  await page.waitForTimeout(untilItIsGivenBack);
   await say('the map', limits.map);
   const { pictures, shapes } = await onTheCard(page);
   await say('  of it, its pictures', limits.textures, pictures);
@@ -229,7 +233,7 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
     await page.evaluate((to) => {
       history.pushState({}, '', to);
     }, `/es/world/${place}`);
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(untilItIsGivenBack);
     await say(place, limits.map);
   }
   const { width = 0, height = 0 } = page.viewportSize() ?? {};
@@ -242,11 +246,12 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
     await page.setViewportSize(turned);
     await page.waitForTimeout(900);
   }
+  await page.waitForTimeout(untilItIsGivenBack);
   await say('turned four times', limits.map);
   await page.evaluate(() => {
     history.pushState({}, '', '/es/world?moment=night');
   });
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(untilItIsGivenBack);
   await say('at night', limits.map);
   await say('  of it, its pictures', limits.atNight, (await onTheCard(page)).pictures);
 
@@ -271,7 +276,7 @@ for (const { name, options, limits } of screens.filter((screen) => !only || scre
     // It has to go first: until it is known, the map says that it is complete
     await page.locator('[data-state="loading"]').waitFor({ state: 'attached', timeout: 15_000 });
     await isComplete(page);
-    await page.waitForTimeout(4000);
+    await page.waitForTimeout(untilItIsGivenBack);
     await say('back, and lighter', limits.light);
   }
   if (scale) await say('the most that it ever took', limits.ever, scale.most);
