@@ -10,7 +10,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 import { sheets } from '../../apps/web/src/blueprint/domain/sheet.ts';
-import { closeUps } from '../../apps/web/src/blueprint/domain/spots.ts';
+import { closeUps, spotOf } from '../../apps/web/src/blueprint/domain/spots.ts';
 import { detail, tiles } from '../../apps/web/src/blueprint/domain/tiles.ts';
 
 const root = path.join(import.meta.dirname, '../..');
@@ -21,6 +21,7 @@ const output = path.join(root, 'apps/web/public/blueprint');
 const pictures = path.join(root, 'apps/web/src/shared/ui/pictures');
 const { width: pixels, height } = await sharp(render).metadata();
 const density = pixels / sheets.east.to;
+const shown = closeUps.flatMap((id) => spotOf(id)?.picture ?? []);
 await mkdir(path.join(output, 'close-ups'), { recursive: true });
 await mkdir(path.join(output, 'tiles'), { recursive: true });
 
@@ -36,7 +37,7 @@ await Promise.all([
     { size: 1000, quality: 48, name: '' },
     { size: 1700, quality: 44, name: '-big' },
   ].flatMap(({ size, quality, name }) =>
-    closeUps.map((id) =>
+    shown.map((id) =>
       sharp(path.join(build, 'close-ups', `${id}.png`))
         .resize(size)
         .avif({ quality, effort: 6 })

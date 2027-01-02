@@ -9,6 +9,7 @@ const drawings: Record<Article['emblem'], string> = {
     'M24 5l16 9.5v19L24 43 8 33.500v-19zM24 15l8 4.600v9L24 33l-8-4.400v-9zM24 5v10M40 33.500L32 28.600M8 33.500l8-4.900',
   rack: 'M11 6h26v36H11zM11 15h26M11 24h26M11 33h26M16 10.500h2M22 10.500h10M16 19.500h2M22 19.500h10M16 28.500h2M22 28.500h10M16 37.500h2M22 37.500h10',
   cursor: 'M13 6l6 32 7-12 13-4zM26 26l9 14M6 42c4-3 7-3 11 0s7 3 11 0',
+  drop: 'M24 5c-3 8-13 16.500-13 25.500a13 13 0 0 0 26 0C37 21.500 27 13 24 5zM17 31.500a7 7 0 0 0 5.500 6.500',
 };
 
 /** Where each one begins and ends in its square, from side to side and with its stroke. */
@@ -19,6 +20,7 @@ const sides: Record<Article['emblem'], readonly [from: number, to: number]> = {
   hexagon: [7, 41],
   rack: [10, 38],
   cursor: [5, 40],
+  drop: [10, 38],
 };
 
 interface EmblemProps {

@@ -2,31 +2,30 @@ import type { Locale } from '@bpaz/contracts';
 
 import { summaries } from '../../generated/summaries.ts';
 import { texts } from '../../generated/texts.ts';
-import type { Article, ArticleSummary } from './article.ts';
+import type { Article, ArticleSummary, WrittenSummary } from './article.ts';
 
 export interface LibraryOptions {
   /** Drafts are only for the person writing them. */
   readonly drafts: boolean;
 }
 
-/** Articles for a reader of a language. One without a translation appears in Spanish, and says so. */
+/** Articles for a reader of a language, from the newest. One without a translation appears in Spanish, and says so. */
 export function listArticles(locale: Locale, { drafts }: LibraryOptions): ArticleSummary[] {
   const visible = summaries.filter((article) => drafts || !article.draft);
   const slugs = [...new Set(visible.map((article) => article.slug))];
-  return slugs.flatMap((slug) => pick(visible, slug, locale) ?? []);
+  return slugs.flatMap((slug, index) => {
+    const own = pick(visible, slug, locale);
+    return own ? [{ ...own, place: index + 1 }] : [];
+  });
 }
 
 /** What is said of an article before opening it. */
 export function findArticle(
   slug: string,
   locale: Locale,
-  { drafts }: LibraryOptions,
+  options: LibraryOptions,
 ): ArticleSummary | undefined {
-  return pick(
-    summaries.filter((article) => drafts || !article.draft),
-    slug,
-    locale,
-  );
+  return listArticles(locale, options).find((article) => article.slug === slug);
 }
 
 /** The whole article. Its text is a file of its own, so that nobody downloads the ones that they are not reading. */
@@ -41,10 +40,10 @@ export async function readArticle(
 }
 
 function pick(
-  from: readonly ArticleSummary[],
+  from: readonly WrittenSummary[],
   slug: string,
   locale: Locale,
-): ArticleSummary | undefined {
+): WrittenSummary | undefined {
   const versions = from.filter((article) => article.slug === slug);
   return (
     versions.find((article) => article.locale === locale) ??

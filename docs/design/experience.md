@@ -32,7 +32,7 @@ How all of them are made is [the design system](system.md): the sheet, its list,
 
 ### Writing
 
-List with emblem, title, summary and date. **At rest the whole sea is seen**, with every buoy, and the light goes from one to another. Pointing at an article goes to its own, up close, and leaving it comes back to the sea. On the front page the list is shorter and the camera does not move: only the light goes. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.
+List with emblem, title, summary and date. **At rest the whole sea is seen**, with every buoy, and the light goes from one to another, from the newest article to the oldest: **the one next to the lighthouse is always the last that he has written**. [B] Pointing at an article goes to its own, up close, and leaving it comes back to the sea. On the front page the list is shorter and the camera does not move: only the light goes. With two topics or more there is a filter; with one there is nothing to choose. Under the list, the feed.
 
 ### Article
 
@@ -233,9 +233,9 @@ There are five palettes: day, night, golden, pink and grey. A moment is a mix of
 
 ## The sea
 
-**Distance is age.** The newest article floats next to the lighthouse and each one before it a bit farther, up to twelve. The rest are in the list. The paint fades with the years, and each buoy carries an emblem that says what the article is about.
+**Distance is age.** The newest article floats next to the lighthouse and each one before it a bit farther, up to twelve. The rest are in the list. The paint fades with the years, and each buoy carries an emblem that says what the article is about. The one about Blood has the drop of that language, red over a buoy that is almost black. [B]
 
-**A buoy with no article is not decoration: it waits.** The drawing of the front page has six, so the map has the same six in the same places. Pointing at one that nobody has written yet, it says so.
+**A buoy with no article is not decoration: it waits.** The drawing of the front page has six, in the same places as the map and with the newest article next to the lighthouse: the first ones are the articles, and the others wait. On the map there is one for each article, and no more.
 
 **Pressing a buoy opens its article.** The world closes around it like an iris and the page appears with the same buoy, on the right, in the light. From there, "See its buoy on the map" goes back to it. They come up from under the water when the map is complete, rock more when there is wind, and at night they flash in turns.
 

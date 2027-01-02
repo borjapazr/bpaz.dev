@@ -84,10 +84,11 @@ cp art/pieces/crowd.glb art/pieces/plane.glb art/pieces/mr-mars.glb art/pieces/n
 cp art/pieces/partner.glb art/pieces/night.glb art/pieces/sea-life.glb art/build/moving
 cp art/textures/rock.png art/build/moving
 cp art/pieces/boats.glb art/pieces/castro.glb art/pieces/dinoseto.glb art/pieces/explorer.glb art/pieces/fighter.glb art/pieces/galleon.glb art/pieces/granary.glb art/build/moving
+# The buoys, the festivals, the corn and LP45 come from the sketch, as the land does
+node tools/world/src/float-buoys.ts art/base/life art/build/life art/build/still
 node tools/world/src/optimise.ts art/build/still art/build/plain
 node tools/world/src/optimise.ts art/build/moving apps/web/public/world
-# The buoys, the festivals, the corn and LP45 come from the sketch, as the land does
-node tools/world/src/optimise.ts art/base/life apps/web/public/world
+node tools/world/src/optimise.ts art/build/life apps/web/public/world
 """
 
 [tasks."world:light"]

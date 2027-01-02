@@ -81,7 +81,7 @@ const baked = z
 
 /**
  * The website moves the buoys itself, one per article: these ones stand still, and they are only for the
- * pictures. And the Borja of the sketch has retired: his own is in `art/pieces/borja.py`.
+ * pictures, from `float-buoys.ts`. And the Borja of the sketch has retired: his own is in `art/pieces/borja.py`.
  */
 const onlyForPictures = new Set(['borja.glb', 'buoys-at-sea.glb']);
 

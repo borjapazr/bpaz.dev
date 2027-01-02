@@ -16,6 +16,25 @@ export interface Buoy extends PointOnMap {
   readonly wear: number;
 }
 
+/** The paint of each body goes with its emblem, so that a buoy is known from far away. */
+export const paints: Readonly<Record<Emblem, readonly [red: number, green: number, blue: number]>> =
+  {
+    lamp: [0.612, 0.145, 0.106],
+    graph: [0.192, 0.384, 0.282],
+    windows: [0.227, 0.349, 0.475],
+    hexagon: [0.416, 0.318, 0.455],
+    rack: [0.537, 0.384, 0.267],
+    cursor: [0.506, 0.388, 0.318],
+    // Almost black, as what is behind the drop of its language, and the red one is another
+    drop: [0.03, 0.03, 0.034],
+  };
+/** Where the emblem is, in metres over the water. */
+export const signHeight = 3.78;
+/** These have a good side, and it looks at where people usually look from. The rest go round. */
+const withGoodSide = new Set<Emblem>(['windows', 'hexagon', 'cursor', 'drop']);
+export const goodSideOf = (emblem: Emblem): number | null =>
+  withGoodSide.has(emblem) ? -0.55 : null;
+
 /** How long it takes the sea to eat the paint, in days. */
 const paintLasts = 1200;
 const day = 86_400_000;

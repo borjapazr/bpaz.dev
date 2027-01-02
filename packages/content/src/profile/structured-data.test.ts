@@ -12,8 +12,9 @@ it('says who he is, and nothing that is not public (WEB-15)', () => {
 });
 
 it('describes an article in its own language, at the address of the reader', () => {
-  const [article] = listArticles('en', { drafts: true });
-  if (!article) throw new Error('There is always one, at least as a draft');
+  // A draft may be in one language only, while it is being written
+  const [article] = listArticles('en', { drafts: false });
+  if (!article) throw new Error('There is always one');
   expect(articleData(article, 'en')).toMatchObject({
     '@graph': [
       {

@@ -8,7 +8,8 @@ export function sharedTitles(): Readonly<Record<string, string>> {
     for (const [name, { title }] of Object.entries(siteTexts[locale].meta.pages)) {
       titles[`${name}-${locale}`] = title;
     }
-    for (const { slug, title } of listArticles(locale, { drafts: true })) {
+    // Nobody shares a draft, and its title may still change
+    for (const { slug, title } of listArticles(locale, { drafts: false })) {
       titles[`${slug}-${locale}`] = title;
     }
   }
