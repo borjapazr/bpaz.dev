@@ -19,6 +19,11 @@ const program = (says: string) => {
   return file;
 };
 let running: ChildProcess | undefined;
+/**
+ * Each image takes three: its door, and a thousand more for who is behind it. Under 32768: from there on a computer gives
+ * them by chance to whoever goes out, and one day somebody was already in ours.
+ */
+const ports = { opens: 21_100, leaves: 23_100 } as const;
 const start = (port: number) => {
   running = spawn(process.execPath, [join(import.meta.dirname, '../../infra/start.mjs')], {
     env: {
@@ -46,6 +51,9 @@ async function knockUntilItAnswers(port: number): Promise<ReadonlySet<string | n
   const found = new Set<string | number>();
   /* oxlint-disable no-await-in-loop -- one after another */
   while (!found.has('website')) {
+    // Nobody is going to open any more: better to know it now than to knock for a minute
+    if (running?.exitCode !== null)
+      throw new Error(`What the image starts has gone: ${running?.exitCode}`);
     found.add(await knock(port));
     await rest(20);
   }
@@ -60,7 +68,7 @@ afterEach(() => {
 /** Three programs have to wake up for each one, and the computer may be busy with everything else. */
 describe('what the image starts (OPS-06)', { timeout: 60_000 }, () => {
   it('opens its door when there is somebody behind it, and never answers with an error', async () => {
-    const port = 42_100;
+    const port = ports.opens;
     start(port);
     const found = await knockUntilItAnswers(port);
     // Closed is right, if somebody comes that soon. An error never is
@@ -69,7 +77,7 @@ describe('what the image starts (OPS-06)', { timeout: 60_000 }, () => {
   });
 
   it('answers to whoever is inside before it goes', async () => {
-    const port = 42_200;
+    const port = ports.leaves;
     const image = start(port);
     await knockUntilItAnswers(port);
     const last = knock(port);
