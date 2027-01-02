@@ -289,6 +289,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Movement
 
+- **Whoever waits for the end of an animation waits for ever if there is none.** The sign that says that the map is coming goes when its animation ends. Who asks for less movement has no animations, so for them it stayed over the map for good, and the version on the air did it too. The pictures of a phone that were taken with reduced motion had it, and it looked like a map that was still on its way. _What is taken away at the end of a movement is looked at without movement too, and a minute later._
 - **A rule can be right and leave somebody out.** Nobody comes up at sea if a boat is going to pass near, and there were tests for each place. But the Nautilus went along the way of the trawler, and a simulation of fifteen minutes said that it found room four times in a hundred: hardly anybody would ever have seen it. Now it has its own water, and a test asks how often each one can come, not only that it never crosses anybody.
 
 - **A straight piece that will bend needs all of its joints.** The arms of the octopus are modelled straight and curl on the map. The tool that makes pieces lighter saw a cone, kept its two ends and threw the rest away: on the map there were eight shards of glass. What a piece will do has to be known by whoever packs it: `jointed`, in `optimise.ts`.

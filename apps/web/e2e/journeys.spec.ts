@@ -300,6 +300,8 @@ test('whoever asks for less movement finds the map already built', async ({ page
     timeout: 90_000,
   });
   await expect(page.locator('html')).not.toHaveAttribute('data-entrance');
+  // The sign went when its animation ended, and for them there are none: it stayed over the map for ever
+  await expect(page.locator(':is([data-over="true"], [data-over="false"])')).toHaveCount(0);
 });
 
 test('the world opens, and each place has its address (NAV-08)', async ({ page, browserName }) => {
