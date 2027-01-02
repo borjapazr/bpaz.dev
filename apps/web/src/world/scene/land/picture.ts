@@ -168,6 +168,11 @@ export async function handOver(
   isOver: () => boolean,
 ): Promise<void> {
   const image: unknown = first.image;
+  // It was still being opened when the visit ended, and its card takes nothing else
+  if (isOver()) {
+    if (isOpen(image)) image.close();
+    return;
+  }
   if (isOpen(image) && image.width * image.height > strip) {
     try {
       await inStrips(renderer, first, image, isOver);
