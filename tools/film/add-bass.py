@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["numpy==2.5.5"]
+# ///
 """Puts another bass under the music of the trailer: one that gallops, and has no manners.
 
 The band of the piece plays its bass straight, a note on each half of a beat, and Borja missed the
@@ -11,9 +15,9 @@ from A440 the piece is, all of it measured in the file.
 
 The bass of the band stays under each blow of its drum, which is where they are one thing.
 
-Usage: python3 tools/film/add-bass.py <piece> <output.wav> [0.7]
+Usage: uv run tools/film/add-bass.py <piece> <output.wav> [0.7]
 The number is how loud it is next to the whole band.
-It needs `ffmpeg` and `numpy`. The Python of Blender has it.
+It needs `ffmpeg`. `uv`, that comes with mise, brings the rest.
 """
 
 import subprocess

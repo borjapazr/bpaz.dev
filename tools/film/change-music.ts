@@ -9,11 +9,13 @@
 import { execFile } from 'node:child_process';
 import { rename, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 
 const run = promisify(execFile);
 const site = 'apps/web/public/trailer';
-const [piece = 'fiesta-bass'] = process.argv.slice(2);
+/** It writes on what is published, so a word that it does not know stops it here. */
+const [piece = 'fiesta-bass', ...others] = parseArgs({ allowPositionals: true }).positionals;
+if (others.length > 0) throw new Error(`One piece at a time, and not also ${others.join(', ')}`);
 /** As loud as what plays on the web, in LUFS. The same as in `edit.ts`. */
 const loudness = -15;
 

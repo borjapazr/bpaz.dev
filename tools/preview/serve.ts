@@ -14,9 +14,13 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { networkInterfaces } from 'node:os';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 
 const root = path.join(import.meta.dirname, '../..');
-const [isBuilt, hasDevJen] = ['--built', '--dev-jen'].map((word) => process.argv.includes(word));
+const off = { type: 'boolean', default: false } as const;
+const { built: isBuilt, 'dev-jen': hasDevJen } = parseArgs({
+  options: { built: off, 'dev-jen': off },
+}).values;
 const port = process.env['PORT'] ?? '3100';
 
 if (!isBuilt) {

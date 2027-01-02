@@ -4,6 +4,11 @@
  *
  * Usage: node tools/search/tell-search-engines.ts [--send]
  */
+import { parseArgs } from 'node:util';
+
+const { send: isSending } = parseArgs({
+  options: { send: { type: 'boolean', default: false } },
+}).values;
 const host = 'bpaz.dev';
 /** Not a secret: it is published on the site to show that whoever sends this can write on it. */
 const key = 'c666fc0fbb6d12a538a9f1340b672daa';
@@ -19,7 +24,7 @@ if (published.trim() !== key) throw new Error('The key of the site is another on
 const urlList = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].flatMap(([, url]) => (url ? [url] : []));
 console.log(`${urlList.length} pages, from ${urlList[0]} to ${urlList.at(-1)}`);
 
-if (process.argv.includes('--send')) {
+if (isSending) {
   const { status } = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
     headers: { 'content-type': 'application/json; charset=utf-8' },

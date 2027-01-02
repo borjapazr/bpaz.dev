@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["numpy==2.5.5"]
+# ///
 """What can be known of a piece of music without hearing it.
 
 For each file: how loud each second is, how far the notes of the leading voice are from the ones of
@@ -5,8 +9,8 @@ the band, in cents, and how many different ones it has. With three notes or fewe
 however in tune it is. An instrument should be under 8 cents. Voices slide, and the piece that is
 heard in the trailer is at 12: this finds what is broken, and only an ear says what is good.
 
-Usage: python3 tools/film/measure-music.py <file>...
-It needs `ffmpeg` and `numpy`. The Python of Blender has it.
+Usage: uv run tools/film/measure-music.py <file>...
+It needs `ffmpeg`. `uv`, that comes with mise, brings the rest.
 """
 
 import subprocess
