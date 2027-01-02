@@ -23,6 +23,7 @@ It needs `ffmpeg`. `uv`, that comes with mise, brings the rest.
 import subprocess
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 
@@ -71,6 +72,8 @@ def read(file: str) -> np.ndarray:
 
 
 def write(file: str, sound: np.ndarray) -> None:
+    # It is the first step, so in a clean clone nobody has made the folder yet
+    Path(file).parent.mkdir(parents=True, exist_ok=True)
     raw = ["-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-"]
     command = ["ffmpeg", "-y", "-v", "error", *raw]
     data = sound.astype(np.float32).tobytes()
