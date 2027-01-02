@@ -157,19 +157,19 @@ The second card is the one of the map, that waits for the next visit. And Chrome
 
 iOS draws the whole page in one process and closes it when it takes too much: people have measured it at [some 300 MB](https://andersonmancini.dev/blog/endurance-racing-iphone-gpu-memory) when somebody else needs the room. On the iPhone of Borja half of the map went black, then it stopped, and then it was gone. `pnpm measure:memory` weighs that process in the engine of Safari, and closes it to see if the map comes back.
 
-| 31 December 2026                           | A phone, before | A phone, now            | A tablet, before | A tablet, now | A computer, before | A computer, now   |
-| ------------------------------------------ | --------------- | ----------------------- | ---------------- | ------------- | ------------------ | ----------------- |
-| Going down the home page while it is drawn | 426 MB          | 302 MB                  | 602 MB           | 451 MB        | –                  | 580 MB            |
-| The home page, still                       | –               | 198 MB                  | –                | 315 MB        | –                  | 392 MB            |
-| The map, open and still                    | 921 MB          | 457 MB                  | 897 MB           | 509 MB        | 1,800 MB           | 1,351 MB          |
-| In Santiago, Vigo and Arteixo              | 930 MB          | 424 to 471 MB           | 942 to 990 MB    | 587 to 703 MB | –                  | 1,170 to 1,376 MB |
-| At night, with the lights of the windows   | –               | 388 MB                  | –                | 640 MB        | –                  | 1,423 MB          |
-| On the home page, after one visit          | –               | 261 MB                  | –                | 390 MB        | –                  | 568 MB            |
-| **And after six**                          | 894, with three | **254 MB**              | –                | **420 MB**    | –                  | **536 MB**        |
-| The most, going in and out                 | 2,202 MB        | 618 MB                  | –                | 1,107 MB      | –                  | 1,719 MB          |
-| Reading, with no map                       | 163 MB          | 103 MB                  | –                | –             | –                  | –                 |
-| When the process is closed                 | Never back      | Back in a second or two | Never back       | The same      | –                  | The same          |
-| And then it takes                          | –               | 266 MB                  | –                | 323 MB        | –                  | 420 MB            |
+| Before, 31 December 2026. Now, 2 January 2027 | A phone, before | A phone, now            | A tablet, before | A tablet, now | A computer, before | A computer, now   |
+| --------------------------------------------- | --------------- | ----------------------- | ---------------- | ------------- | ------------------ | ----------------- |
+| Going down the home page while it is drawn    | 426 MB          | 302 to 323 MB           | 602 MB           | 455 to 485 MB | –                  | 529 to 570 MB     |
+| The home page, still                          | –               | 200 MB                  | –                | 314 to 327 MB | –                  | 364 to 372 MB     |
+| The map, open and still                       | 921 MB          | 408 MB                  | 897 MB           | 496 to 499 MB | 1,800 MB           | 992 to 1,171 MB   |
+| In Santiago, Vigo and Arteixo                 | 930 MB          | 416 to 427 MB           | 942 to 990 MB    | 570 to 613 MB | –                  | 1,007 to 1,118 MB |
+| At night, with the lights of the windows      | –               | 374 MB                  | –                | 549 to 567 MB | –                  | 1,144 to 1,229 MB |
+| On the home page, after one visit             | –               | 249 MB                  | –                | 389 MB        | –                  | 484 to 555 MB     |
+| **And after six**                             | 894, with three | **248 MB**              | –                | **429 MB**    | –                  | **529 to 551 MB** |
+| The most, going in and out                    | 2,202 MB        | 624 MB                  | –                | 1,110 MB      | –                  | 1,765 MB          |
+| Reading, with no map                          | 163 MB          | 103 MB                  | –                | –             | –                  | –                 |
+| When the process is closed                    | Never back      | Back in a second or two | Never back       | The same      | –                  | The same          |
+| And then it takes                             | –               | 260 MB                  | –                | 305 MB        | –                  | 371 MB            |
 
 **Always at noon, and the night apart.** The map has the hour of Galicia, and with the hour changes what is open: weighed before dawn, a computer took ninety megabytes more of pictures than after breakfast, and it looked like something that had got worse.
 
@@ -195,7 +195,7 @@ What was taking it, from more to less:
 | The most that it takes                          | 653 to 696 MB     | 522 MB                 |
 | Once it is still                                | 562 to 623 MB     | 470 MB                 |
 
-**What stays for some seconds is not a leak.** Safari keeps what has just been closed, up to a hundred megabytes on a tablet, in case somebody asks for the same. In ten or fifteen seconds it is gone, so that is what `pnpm measure:memory` waits before it says anything of the home page.
+**What stays for some seconds is not a leak.** Safari keeps what has just been closed, up to a hundred megabytes on a tablet, in case somebody asks for the same. In ten or fifteen seconds it is gone, so that is what `pnpm measure:memory` waits before it says anything. For a time it only waited on the home page, and the map was weighed at five seconds: on a computer it was sometimes 990 MB and sometimes 1,340, of the same map. The most that it ever takes has its own limit, and it is looked at all the time.
 
 **Why the pictures are not [KTX2](https://www.khronos.org/ktx/)**, which the card reads without opening: they would take a quarter of the room there. The ones of the towns are 32 million points that travel in 1.2 MB, 0.3 bits each. KTX2 needs from one to eight, and a program of its own to be read. The map would travel several times more to save a part of the 112 MB that they take of a phone.
 
