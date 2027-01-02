@@ -179,8 +179,6 @@ export function WorldPage({
         onOverview={goToOverview}
         onSky={chooseSky}
       />
-      {state === 'lost' || hasNoMap ? null : <LoadingSign isOver={state !== 'loading'} />}
-      {state === 'lost' ? <LostSign onOpen={map.openAgain} /> : null}
       <WorldCard
         ref={refs.card}
         title={isVisitOver ? visitTexts[locale].end.title : titleOf(sight, locale)}
@@ -217,6 +215,9 @@ export function WorldPage({
           onResume={resume}
         />
       </WorldCard>
+      {/* After the card: on a phone they ask where it is, and it has to have its place before */}
+      {state === 'lost' || hasNoMap ? null : <LoadingSign isOver={state !== 'loading'} />}
+      {state === 'lost' ? <LostSign onOpen={map.openAgain} /> : null}
       {isParchmentOpen ? (
         <Parchment
           found={found}

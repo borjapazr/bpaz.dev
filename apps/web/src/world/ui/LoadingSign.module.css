@@ -1,6 +1,6 @@
 .sign {
   position: fixed;
-  inset: auto 0 calc(var(--bar-room) + var(--sign-room, 26px));
+  inset: auto 0 var(--sign-from, calc(var(--bar-room) + 26px));
   z-index: 4;
   display: grid;
   gap: 8px;
