@@ -48,7 +48,7 @@ export type LayerFile =
  * the rest arrive while the visitor looks around, in the order in which the entrance builds them.
  */
 export const layers: readonly Layer[] = [
-  { file: 'ground', weight: 863, far: 301, arrives: 'at-once', castsShadow: true },
+  { file: 'ground', weight: 863, far: 302, arrives: 'at-once', castsShadow: true },
   { file: 'rivers', weight: 26, arrives: 'at-once', castsShadow: false },
   { file: 'beyond', weight: 165, arrives: 'at-once', castsShadow: false },
   { file: 'roads', weight: 366, far: 200, arrives: 'at-once', castsShadow: true },
