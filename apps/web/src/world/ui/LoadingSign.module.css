@@ -142,4 +142,10 @@
   .track i::after {
     display: none;
   }
+
+  /* Nothing moves for who asks for it, and the end of this one is what takes the sign away: it goes at once, but it ends */
+  .sign[data-over='true'],
+  .sign[data-late='true'][data-over='true'] {
+    animation: leave 1ms forwards !important;
+  }
 }
