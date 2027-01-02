@@ -51,7 +51,7 @@ flowchart LR
   light -->|public/world| ground[ground<br/>with pnpm dev] -->|top.jpg| home
 ```
 
-**From nothing to the map:** `world:model`, `world:amend`, `world:light`. In a clean clone they give the map that is published, with the grain of its light a bit different. `world:model` only makes the village after a `world:light`. LP45 comes out with two triangles less than the published one: it was packed before the packer was as good.
+**From nothing to the map:** `world:model`, `world:amend`, `world:light`. In a clean clone they give the map that is published, with the grain of its light a bit different. `world:model` only makes the village after a `world:light`.
 
 ## What it begins with
 
