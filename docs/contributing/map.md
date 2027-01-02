@@ -210,6 +210,21 @@ document
 
 All but the first need the built site in another terminal: `pnpm build && pnpm preview:phone`. **One version after the other, and with nothing else running**: two at once share the card, and the numbers are of nobody.
 
+### When the map changes, its pictures change too
+
+What is seen from the home page is not the map: it is its portrait, made beforehand from the same pieces. **If it is not made again nothing fails**, and one day the meadows are of one green in the map and of another one under the light of the lighthouse. In this order, because each step needs what the one before leaves:
+
+| Run                                      | Makes                                                                                                 | When                                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `mise run world:light`                   | The pieces that travel, with their light                                                              | Any piece has changed                                                             |
+| `mise run world:plan`                    | The drawing of every page                                                                             | A shape has changed                                                               |
+| `mise run world:ground`, with `pnpm dev` | The ground from straight above, for the next step                                                     | The ground, a road or a river has changed, or the shader that paints them         |
+| `mise run world:home`                    | What the light of the lighthouse reveals, the postcards of About and the button that leads to the map | Something that is seen from there has changed, and after either of the two before |
+| `pnpm banner`, with the built site       | The head of the README and the pictures of shared links                                               | After `world:plan` or `world:home`                                                |
+
+- **A part that is already in `art/build` is not rendered again.** Delete from `close-ups` and `tiles` the ones where the change is seen, or all of them if it is the ground.
+- **Look at the old one over the new one before it is published**, every one of them: nothing may have moved, and the colours are the ones of the map.
+
 ### On a phone
 
 `pnpm preview:phone` says an address for a phone on the same wifi.
