@@ -24,6 +24,10 @@ export default defineConfig({
     'import.meta.env.VITE_TRAILER_VERSION': JSON.stringify(
       versionOf(resolve(import.meta.dirname, 'public/trailer')),
     ),
+    // The one of the whole site is next to the folder, and is drawn with the others
+    'import.meta.env.VITE_SHARE_VERSION': JSON.stringify(
+      versionOf(resolve(import.meta.dirname, 'public/share')),
+    ),
   },
   plugins: [
     serveOwnLayer(resolve(import.meta.dirname, '../..')),

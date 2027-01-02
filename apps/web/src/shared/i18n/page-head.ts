@@ -1,6 +1,8 @@
 import { siteTexts } from '@bpaz/content';
 import { defaultLocale, type Locale, locales } from '@bpaz/contracts';
 
+import { sharedPicture } from './shared-picture.ts';
+
 const origin = 'https://bpaz.dev';
 
 /** As Open Graph wants them: with a country, that for these three is where Borja speaks them. */
@@ -38,7 +40,7 @@ export function pageHead({ locale, path, title, description, picture, published,
   const { meta, writing } = siteTexts[locale];
   const fullTitle = signed(title ?? meta.title);
   const summary = description ?? meta.description;
-  const image = `${origin}/${picture ? `share/${picture}-${locale}.jpg` : 'share.jpg'}`;
+  const image = sharedPicture(picture && `share/${picture}-${locale}`);
   return {
     meta: [
       { title: fullTitle },

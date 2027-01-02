@@ -3,6 +3,7 @@ import titleLetters from '@fontsource-variable/piazzolla/files/piazzolla-latin-w
 import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
+import { sharedPicture } from '../shared/i18n/shared-picture.ts';
 import { useLocale } from '../shared/i18n/use-locale.ts';
 import { wholeScreen } from '../shared/stage/beside-the-notch.ts';
 import { keepEarlyPresses } from '../shared/stage/early-press.ts';
@@ -22,7 +23,7 @@ export const Route = createRootRoute({
       { name: 'theme-color', content: papers.light, media: '(prefers-color-scheme: light)' },
       { name: 'theme-color', content: papers.dark, media: '(prefers-color-scheme: dark)' },
       { property: 'og:type', content: 'website' },
-      { property: 'og:image', content: 'https://bpaz.dev/share.jpg' },
+      { property: 'og:image', content: sharedPicture() },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
