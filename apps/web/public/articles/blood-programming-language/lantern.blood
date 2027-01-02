@@ -1,0 +1,63 @@
+/// A lantern that is switched on, with its click. Two seconds, and everything hangs from one clock.
+namespace bloodshot.lantern
+
+priv const NIGHT: ui.Color = ui.Color.srgb(17u8, 21u8, 42u8, 1.0)
+priv const STONE: ui.Color = ui.Color.srgb(96u8, 104u8, 132u8, 1.0)
+priv const GLASS: ui.Color = ui.Color.srgb(52u8, 60u8, 92u8, 1.0)
+priv const LIGHT: ui.Color = ui.Color.srgb(255u8, 206u8, 110u8, 1.0)
+
+// 120 beats a minute: beat 2 falls on the first second
+priv fn clock() -> bloodshot.BeatGrid { bloodshot.BeatGrid.new(120.0) }
+
+priv fn block(mut v: ui.View<bloodshot.PreviewMsg>, key: str, box: ui.Rect, radius: f32, ink: ui.Color) {
+    let _ = bloodshot.draw_panel_spec(mut v, key, box, bloodshot.PanelSpec { radius: radius, fill: ink })
+}
+
+@derive(Copy)
+pub struct Lantern { pub warmth: f32 }
+
+impl bloodshot.Painter for Lantern {
+    fn draw(l: Lantern, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        // From 0 to 1 in 80 milliseconds, from that beat on
+        let on = l.warmth * bloodshot.ramp(sample.t_ns, clock().beat_ns(2), bloodshot.ms(80))
+        let night = v.style(ui.Style { bg: .Some(NIGHT) })
+        v.stack("root", ui.Box { style: night, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())
+            for i in 0..6 {
+                let r = 190.0 - 24.0 * i.to_f32()
+                let halo = bloodshot.mix_color(NIGHT, LIGHT, on * (0.03 + 0.05 * i.to_f32()))
+                block(mut v, "halo$i", ui.Rect.new(480.0 - r, 202.0 - r, 2.0 * r, 2.0 * r), r, halo)
+            }
+            block(mut v, "post", ui.Rect.new(470.0, 250.0, 20.0, 290.0), 0.0, STONE)
+            block(mut v, "lamp", ui.Rect.new(440.0, 150.0, 80.0, 104.0), 10.0, STONE)
+            block(mut v, "glass", ui.Rect.new(450.0, 160.0, 60.0, 84.0), 6.0, bloodshot.mix_color(GLASS, LIGHT, on))
+            block(mut v, "cap", ui.Rect.new(428.0, 138.0, 104.0, 14.0), 7.0, STONE)
+        }
+    }
+}
+
+pub fn lantern_scene() -> bloodshot.Scene<Lantern> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let beat = clock()
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Dark")
+    seq.seek(beat.beat_ns(2))
+    let _ = seq.beat("Lit")
+    seq.seek(beat.beat_ns(4))
+    // The click hangs from the same beat as the light
+    let track = audio.sfx.Track.new(beat.beat_ns(4), 48000u32)
+    track.add_harmonic_tick(beat.beat_s(2), 660.0, 0.0, -10.0)
+    bloodshot.write_wav_i16("target/lantern.wav", track.master_clean(-21.5, -2.5))?
+    bloodshot.Scene<Lantern> {
+        title: "Lantern", duration_ns: beat.beat_ns(4), tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec.hd1080p60(), rig: Lantern { warmth: 1.0 }
+        auto_glide: true, audio: [bloodshot.AudioClip.single("target/lantern.wav")]
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try { bloodshot.run_cli(lantern_scene()?) } catch {
+            e => { std.sys.Stdio.eprintln("Lantern: ${e.detail}"); 1u8 }
+        }
+    }
+}
