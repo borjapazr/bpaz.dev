@@ -343,8 +343,11 @@ export function createSeaCreatures(
     else showNautilus(seconds);
   }
 
+  /** A machine that cannot keep up has little that moves, but who is called does. Who asks for less movement has nothing. */
+  let moves = false;
   /** Nothing moves: who has been called is there, as in a photograph, and nobody else. */
   function hold(): void {
+    if (!calm || moves) return;
     if (up && up.who !== called) leave();
     if (!called || up) return;
     up = whenCalled[called];
@@ -383,11 +386,9 @@ export function createSeaCreatures(
     paint({ night, seaFoam }: Mood) {
       foam.value.copy(seaFoam);
       lamp.color.set('#ffd890').multiplyScalar(0.35 + night * 0.65);
-      if (calm) hold();
+      hold();
     },
-    look() {
-      if (calm) hold();
-    },
+    look: hold,
     move(elapsed, seconds) {
       clock.value = seconds;
       bottle.position.y = bottlePlace.y + Math.sin(seconds * 1.3) * 0.07;
@@ -396,7 +397,8 @@ export function createSeaCreatures(
         seconds * 0.1,
         1.05 + Math.sin(seconds * 1.1) * 0.14,
       );
-      if (calm) return;
+      moves = true;
+      if (calm && !called) return;
       if (isTaken()) {
         taken += elapsed;
         // By then the camera is somewhere else, and nobody sees who was here go

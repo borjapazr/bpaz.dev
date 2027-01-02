@@ -15,25 +15,40 @@ function file(): Group {
   return parts;
 }
 
+const seaWith = (calm: boolean) =>
+  createSeaCreatures(file(), {
+    boatsIn: () => [],
+    isSeen: () => true,
+    calm,
+    onTouch: () => {},
+    isTaken: () => false,
+    onRise: () => {},
+    onSound: () => {},
+  });
+const howMany = ({ objects }: ReturnType<typeof seaWith>) =>
+  objects.filter(({ visible }) => visible).length;
+
 describe('who lives in the sea, when nothing moves (LIF-24)', () => {
   it('is there if somebody has come to see it, and goes when they do', () => {
-    const sea = createSeaCreatures(file(), {
-      boatsIn: () => [],
-      isSeen: () => true,
-      calm: true,
-      onTouch: () => {},
-      isTaken: () => false,
-      onRise: () => {},
-      onSound: () => {},
-    });
-    const howMany = () => sea.objects.filter(({ visible }) => visible).length;
+    const sea = seaWith(true);
     sea.paint(createMood());
-    const onlyTheBottle = howMany();
+    const onlyTheBottle = howMany(sea);
     sea.summon('nautilus');
     sea.look?.();
-    expect(howMany()).toBe(onlyTheBottle + 1);
+    expect(howMany(sea)).toBe(onlyTheBottle + 1);
     sea.summon(null);
     sea.look?.();
-    expect(howMany()).toBe(onlyTheBottle);
+    expect(howMany(sea)).toBe(onlyTheBottle);
+  });
+
+  it('comes up by itself on a machine that cannot keep up, where who is called still moves', () => {
+    const sea = seaWith(true);
+    sea.move(0.1, 0);
+    const onlyTheBottle = howMany(sea);
+    sea.summon('whale');
+    sea.look?.();
+    expect(howMany(sea)).toBe(onlyTheBottle);
+    for (let second = 0; second < 8; second++) sea.move(1, second);
+    expect(howMany(sea)).toBeGreaterThan(onlyTheBottle);
   });
 });

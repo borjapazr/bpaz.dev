@@ -437,8 +437,11 @@ export function createBrothers(
     else if (plan === 'hose') spray(elapsed, seconds);
   }
 
+  /** A machine that cannot keep up still moves them. For who asks for less movement nobody does. */
+  let moves = false;
   /** Nothing moves: if somebody has come to see them they are there, as in a photograph. */
   function hold(): void {
+    if (!isStill || moves) return;
     arm();
     const next = wanted() ?? 'away';
     if (plan !== next) begin(next);
@@ -503,12 +506,11 @@ export function createBrothers(
     },
     paint({ night, rain }) {
       outside = { night, rain };
-      if (isStill) hold();
+      hold();
     },
-    look() {
-      if (isStill) hold();
-    },
+    look: hold,
     move(elapsed, seconds) {
+      moves = true;
       arm();
       since += elapsed;
       think();
