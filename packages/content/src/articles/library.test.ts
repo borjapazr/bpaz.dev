@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ArticleSummary } from './article.ts';
+import type { WrittenSummary } from './article.ts';
 import { findArticle, listArticles, readArticle } from './library.ts';
 
 const written = vi.hoisted(() =>
@@ -11,7 +11,7 @@ const written = vi.hoisted(() =>
       ['only-spanish', 'es', false],
       ['unfinished', 'es', true],
     ] as const
-  ).map(([slug, locale, draft]): ArticleSummary => ({
+  ).map(([slug, locale, draft]): WrittenSummary => ({
     slug,
     locale,
     draft,
@@ -41,6 +41,15 @@ describe('the articles', () => {
       'everywhere in gl',
       'only-spanish in es',
     ]);
+  });
+
+  it('have their turn from the newest, and a draft counts only for who writes it (WEB-09)', () => {
+    expect(listArticles('es', published).map(({ slug, place }) => [slug, place])).toEqual([
+      ['everywhere', 1],
+      ['only-spanish', 2],
+    ]);
+    expect(listArticles('es', { drafts: true }).map(({ place }) => place)).toEqual([1, 2, 3]);
+    expect(findArticle('only-spanish', 'gl', published)?.place).toBe(2);
   });
 
   it('keep drafts for whoever is writing them', () => {

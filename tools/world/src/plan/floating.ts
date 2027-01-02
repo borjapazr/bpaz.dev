@@ -2,14 +2,10 @@ import path from 'node:path';
 
 import { buoysOnMap, offshore } from '@bpaz/map-data';
 
+import { goodSideOf, signHeight } from '../../../../apps/web/src/world/domain/life/buoys.ts';
 import { root } from './lens.ts';
 import { io, type Thing, thingsIn } from './read-map.ts';
 import type { Vector } from './vector.ts';
-
-/** Where the sign of a buoy is, in metres over the water, and how the ones with a good side are turned. */
-const signHeight = 3.78;
-const goodSide = -0.55;
-const hasGoodSide = new Set(['windows', 'hexagon', 'cursor']);
 
 interface Spot {
   readonly x: number;
@@ -47,7 +43,7 @@ export async function readFloating(): Promise<{
   ]);
   return {
     buoys: buoysOnMap.flatMap(({ emblem, x, z }, copy) => {
-      const turn = hasGoodSide.has(emblem) ? goodSide : 0;
+      const turn = goodSideOf(emblem) ?? 0;
       const bodies = called(signs, 'move_body').map((body) =>
         put(body, { x, y: 0, z, turn: 0 }, copy),
       );

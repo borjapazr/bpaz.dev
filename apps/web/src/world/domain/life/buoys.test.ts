@@ -14,8 +14,8 @@ const article = (number: number, emblem: Afloat['emblem'] = 'graph'): Afloat => 
 
 describe('one buoy for each article', () => {
   it('puts the newest next to the lighthouse, with its own emblem', () => {
-    const [first, second] = launch([article(3, 'rack'), article(0, 'cursor')], today);
-    expect(first).toMatchObject({ article: 'article-0', emblem: 'cursor', x: buoysOnMap[0]?.x });
+    const [first, second] = launch([article(3, 'rack'), article(0, 'drop')], today);
+    expect(first).toMatchObject({ article: 'article-0', emblem: 'drop', x: buoysOnMap[0]?.x });
     expect(second).toMatchObject({ article: 'article-3', emblem: 'rack', x: buoysOnMap[1]?.x });
   });
 

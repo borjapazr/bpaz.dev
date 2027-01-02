@@ -1,4 +1,4 @@
-import { emblems, landmarkIds, placeIds, type SpotId } from '@bpaz/contracts';
+import { buoyPlaces, landmarkIds, placeIds, type SpotId } from '@bpaz/contracts';
 import { buoysOnMap, landmarks, onSheet, placesOnMap, type PointOnMap } from '@bpaz/map-data';
 
 import type { Point } from './sheet.ts';
@@ -8,6 +8,8 @@ export interface Spot {
   readonly id: SpotId;
   readonly at: Point;
   readonly zoom: number;
+  /** The name of its close-up. The one of a buoy says which sign it has: with another order of them, it is another picture. */
+  readonly picture: string;
 }
 
 /** Most places look well from here. Small ones ask to come closer, and big ones to step back. */
@@ -30,22 +32,26 @@ const spots: Readonly<Record<string, Spot>> = Object.fromEntries(
       id,
       at: onSheet(besides[id] ?? placesOnMap[id].wide),
       zoom: zoomOf[id],
+      picture: id,
     })),
-    ...landmarkIds.map((id) => ({ id, at: onSheet(landmarks[id]), zoom: zoomOf[id] })),
-    ...emblems.flatMap((emblem) => {
-      const buoy = buoysOnMap.find((other) => other.emblem === emblem);
-      return buoy ? [{ id: `buoy-${emblem}` as const, at: onSheet(buoy), zoom: buoyZoom }] : [];
+    ...landmarkIds.map((id) => ({ id, at: onSheet(landmarks[id]), zoom: zoomOf[id], picture: id })),
+    ...buoyPlaces.flatMap((place) => {
+      const buoy = buoysOnMap[place - 1];
+      const id = `buoy-${place}` as const;
+      return buoy
+        ? [{ id, at: onSheet(buoy), zoom: buoyZoom, picture: `${id}-${buoy.emblem}` }]
+        : [];
     }),
-  ].map(({ id, at, zoom }) => [id, { id, at, zoom: zoom ?? usualZoom }]),
+  ].map(({ id, at, zoom, picture }) => [id, { id, at, zoom: zoom ?? usualZoom, picture }]),
 );
 
 export function spotOf(id: string | undefined): Spot | null {
   return (id && spots[id]) || null;
 }
 
-/** Where each buoy floats. The light goes from one to another when a page is about all of them. */
-export const buoysOnSheet: readonly Point[] = emblems.flatMap(
-  (emblem) => spotOf(`buoy-${emblem}`)?.at ?? [],
+/** Where each buoy floats, from the newest article. The light goes from one to the next when a page is about all of them. */
+export const buoysOnSheet: readonly Point[] = buoyPlaces.flatMap(
+  (place) => spotOf(`buoy-${place}`)?.at ?? [],
 );
 
 /** What has a picture of its own, taken closer: the ones that some text talks about. */
@@ -60,7 +66,7 @@ export const closeUps: readonly SpotId[] = [
   'horreo',
   'mr-mars',
   'antenna',
-  ...emblems.map((emblem) => `buoy-${emblem}` as const),
+  ...buoyPlaces.map((place) => `buoy-${place}` as const),
 ];
 
 export interface Square extends Point {

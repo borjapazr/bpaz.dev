@@ -18,7 +18,7 @@ const squares = closeUps.flatMap((id) => {
   const spot = spotOf(id);
   if (!spot) return [];
   const { x, y, side } = frameOf(spot);
-  return [{ id, x, y, width: side, height: side }];
+  return [{ id: spot.picture, x, y, width: side, height: side }];
 });
 /** Sitting next to him, and looking at whoever looks at the picture. */
 const looks: Readonly<Record<string, number>> = { neck: 0.2, head: 0.25 };

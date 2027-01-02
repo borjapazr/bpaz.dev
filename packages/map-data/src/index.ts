@@ -290,14 +290,19 @@ export const networksOnMap = {
 } as const;
 export type NetworkId = keyof typeof networksOnMap;
 
-/** Where the buoys float, from the newest to the oldest, with the emblem that the drawing gave them. */
+/**
+ * Where the buoys float, from the newest article to the oldest: each one is farther from the lighthouse than the one before
+ * it, as the drawing of the website sees them. And the sign that each one has in that drawing and in its picture: on the
+ * map every article brings its own. With a new article they all move one place, and the drawing is made again: see
+ * `docs/contributing/articles.md`. The last ones wait for an article.
+ */
 export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] = [
-  { emblem: 'lamp', x: -53.01, y: 2.2, z: -4.71 },
-  { emblem: 'graph', x: -62.82, y: 2.2, z: -14.72 },
-  { emblem: 'windows', x: -51.95, y: 2.2, z: -24.39 },
+  { emblem: 'drop', x: -53.01, y: 2.2, z: -4.71 },
+  { emblem: 'lamp', x: -51.95, y: 2.2, z: -24.39 },
+  { emblem: 'windows', x: -62.82, y: 2.2, z: -14.72 },
+  { emblem: 'graph', x: -55.17, y: 2.2, z: -42.79 },
   { emblem: 'hexagon', x: -62.66, y: 2.2, z: -33.67 },
-  { emblem: 'rack', x: -55.17, y: 2.2, z: -42.79 },
-  { emblem: 'cursor', x: -63.72, y: 2.2, z: -50.28 },
+  { emblem: 'rack', x: -63.72, y: 2.2, z: -50.28 },
 ];
 
 /** All of them at once, with the lighthouse that they go away from. */

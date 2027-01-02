@@ -104,7 +104,7 @@ export function createCountry(
     });
   const comeCloser = (spot: Spot, isBig: boolean) =>
     once(`closer ${spot.id}`, async () => {
-      const image = await loadCloseUp(spot.id, isBig, signal);
+      const image = await loadCloseUp(spot.picture, isBig, signal);
       const { x, y, side } = frameOf(spot);
       const since = performance.now();
       coloured.set(spot.id, { image, x, y, width: side, height: side, since });

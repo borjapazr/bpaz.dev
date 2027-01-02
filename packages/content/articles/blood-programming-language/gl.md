@@ -3,8 +3,7 @@ title: 'Blood: a linguaxe de Anomaly que naceu con présa'
 summary: Que é Blood, quen a fai, en que se distingue de Rust, Go e Zig, que hai xa feito con ela e que lle falta. Con Bloodshot, o estudio que monta o tráiler desta web.
 published: 2027-01-02
 topic: systems
-emblem: cursor
-draft: true
+emblem: drop
 ---
 
 O primeiro compilador de Blood saíu en doce horas. Escribírono uns axentes de intelixencia artificial e, un par de semanas despois, quedara case parado, sepultado polo código que eses mesmos axentes lle ían botando enriba. Así que o volveron escribir enteiro, esta vez na linguaxe que acababan de inventar.[^interview]

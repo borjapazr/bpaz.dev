@@ -35,7 +35,7 @@ export function ArticlePage({ article }: Readonly<{ article: Article }>) {
         ),
       }}
     >
-      <article lang={article.locale} data-spot={`buoy-${article.emblem}`}>
+      <article lang={article.locale} data-spot={`buoy-${article.place}`}>
         <header>
           <div className={styles['over']}>
             <Emblem isTight name={article.emblem} />

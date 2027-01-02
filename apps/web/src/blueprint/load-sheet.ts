@@ -1,5 +1,3 @@
-import type { SpotId } from '@bpaz/contracts';
-
 import { planFile } from '../shared/stage/plan-file.ts';
 import type { SheetName } from './domain/sheet.ts';
 import { decodeStrokes, type Strokes } from './domain/strokes.ts';
@@ -18,8 +16,12 @@ export function loadWorldPicture(name: SheetName, signal: AbortSignal): Promise<
 }
 
 /** Every one is taken in two sizes, and the big one is only for a screen that shows the difference. */
-export function loadCloseUp(id: SpotId, isBig: boolean, signal: AbortSignal): Promise<ImageBitmap> {
-  return loadPicture(planFile(`close-ups/${id}${isBig ? '-big' : ''}.avif`), signal);
+export function loadCloseUp(
+  picture: string,
+  isBig: boolean,
+  signal: AbortSignal,
+): Promise<ImageBitmap> {
+  return loadPicture(planFile(`close-ups/${picture}${isBig ? '-big' : ''}.avif`), signal);
 }
 
 export function loadTile(id: string, signal: AbortSignal): Promise<ImageBitmap> {

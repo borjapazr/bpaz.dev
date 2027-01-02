@@ -21,7 +21,7 @@ export function ArticleList({
   return (
     <ul className={styles['list']} data-spots={isTheSea ? 'point' : 'light'}>
       {articles.map((article) => (
-        <li key={article.slug} data-spot={`buoy-${article.emblem}`}>
+        <li key={article.slug} data-spot={`buoy-${article.place}`}>
           <Link to="/$locale/writing/$slug" params={{ locale, slug: article.slug }}>
             <Emblem name={article.emblem} />
             <strong className="pointed" lang={article.locale}>

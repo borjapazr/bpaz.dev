@@ -24,7 +24,14 @@ export const articleSchema = frontMatterSchema.extend({
   headings: z.array(headingSchema),
   html: z.string(),
 });
-export type Article = z.infer<typeof articleSchema>;
+/** One of its languages, as it comes out of its file. */
+export type WrittenArticle = z.infer<typeof articleSchema>;
 /** What is long, and travels only when somebody is going to read it. */
-export type LongText = Pick<Article, 'html' | 'headings'>;
-export type ArticleSummary = Omit<Article, keyof LongText>;
+export type LongText = Pick<WrittenArticle, 'html' | 'headings'>;
+export type WrittenSummary = Omit<WrittenArticle, keyof LongText>;
+
+export interface ArticleSummary extends WrittenSummary {
+  /** Its turn among all of them, from 1, that is the newest. Its buoy is that one: the nearest to the lighthouse is the first. */
+  readonly place: number;
+}
+export type Article = ArticleSummary & LongText;

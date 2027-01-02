@@ -38,10 +38,17 @@ draft: true
 | `summary`   | One sentence, from 20 to 180 letters. It is what Google, LinkedIn and the list of articles show, so it has to say something by itself                                           |
 | `published` | The day it goes out. It decides the order, and how worn the paint of its buoy is. A date that has not come does not hide anything: that is what `draft` is for                  |
 | `topic`     | `ai`, `architecture`, `systems` or `web`. A new one goes in [`article.ts`](../../packages/content/src/articles/article.ts), and the compiler asks for its name in each language |
-| `emblem`    | The sign of its buoy: `lamp`, `graph`, `windows`, `hexagon`, `rack` or `cursor`                                                                                                 |
+| `emblem`    | The sign of its buoy: `lamp`, `graph`, `windows`, `hexagon`, `rack`, `cursor` or `drop`                                                                                         |
 | `draft`     | It is seen while working, and it is never published                                                                                                                             |
 
 A field that is wrong, or that does not exist, stops the build and says which one.
+
+**A sign that is not in that list** is the same thing in four places, and the compiler only asks for the first three:
+
+1. Its name, in `emblems`, in [`spot-id.ts`](../../packages/contracts/src/spot-id.ts).
+2. Its drawing, in [`Emblem.tsx`](../../apps/web/src/shared/ui/Emblem.tsx): 48 by 48, lines, and no colour of its own.
+3. The paint of its buoy, in [`buoys.ts`](../../apps/web/src/world/domain/life/buoys.ts), and if it has a good side.
+4. Its shape, called `move_<name>` and with its origin in the middle, as [`drop.py`](../../art/pieces/drop.py), that [`float-buoys.ts`](../../tools/world/src/float-buoys.ts) puts with the others.
 
 ## How it is written
 
@@ -97,7 +104,7 @@ node -e 'import("sharp").then(({ default: open }) => open("in.png").resize(1400)
 - Its page in each language, already written, with its title, its description, its data for search engines and the links to the other languages.
 - Its line in the list, in the front page and in [the page about how the site is made](../../apps/web/src/making), and what to read afterwards.
 - The feed of each language, the map of the site and its version in Markdown: `/es/writing/<slug>.md`.
-- Its buoy next to the lighthouse, with its emblem. The others drift away a place.
+- Its buoy on the map, next to the lighthouse and with its emblem. The others drift away a place.
 - Jen has read it: she answers with it and quotes it. So do the assistants of other people, by MCP, and those who follow events are told.
 
 ## What does not
@@ -105,8 +112,18 @@ node -e 'import("sharp").then(({ default: open }) => open("in.png").resize(1400)
 | What                       | Because                                                                                                                                                                                                                      |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The picture to be shared   | `pnpm banner` draws it with a browser. Without it the build stops: before, nobody was told, and the link came out with a hole                                                                                                |
+| Its buoy in the drawing    | Behind every page there is a drawing, and the light shows a picture of it: both were made before, with the buoys that there were. [How to put them in order](#its-buoy), and a test says when it has to be done              |
 | The thirteenth article     | There are twelve places in the sea. The oldest one would have no buoy: one more line in `fartherBuoys`, in [`map-data`](../../packages/map-data/src/index.ts), away from the routes of the boats. Its test says if it is not |
 | Questions for Jen about it | The ones that she offers on the page of an article are for any article. If this one deserves its own, they are in `packages/content/src/site`                                                                                |
+
+## Its buoy
+
+**The newest article is always the buoy next to the lighthouse, and each one before it is farther away.** On the map it comes by itself. In the drawing behind the pages, and in the picture that the light shows of it, the order is written in `buoysOnMap`, in [`map-data`](../../packages/map-data/src/index.ts), and [its test](../../apps/web/src/blueprint/domain/spots.test.ts) fails when there is an article more.
+
+1. In `buoysOnMap` the signs move one place, and the new one goes first. The places stay. There are six: the ones at the end have no article yet, and the last sign of them goes away.
+2. `mise run world`, if there is no `art/build` yet: three minutes. If there is, `mise run world:light` and `mise run world:plan`.
+3. `mise run world:home`. What is in `art/build` is not rendered again, so delete before what has a buoy in it: `close-ups/buoy-*`, `close-ups/lighthouse`, and `0-0`, `1-0`, `0-1` and `1-1` of `tiles`. It takes some minutes and ten gigabytes of memory.
+4. `pnpm banner`, and look at `/es/writing`: each article that is pointed at takes the light to its own buoy.
 
 ## What to keep in mind
 

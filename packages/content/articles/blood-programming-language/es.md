@@ -3,8 +3,7 @@ title: 'Blood: el lenguaje de Anomaly que nació con prisa'
 summary: Qué es Blood, quién lo hace, en qué se distingue de Rust, Go y Zig, qué hay ya hecho con él y qué le falta. Con Bloodshot, el estudio de cine que monta el tráiler de esta web.
 published: 2027-01-02
 topic: systems
-emblem: cursor
-draft: true
+emblem: drop
 ---
 
 El primer compilador de Blood salió en doce horas. Lo escribieron unos agentes de inteligencia artificial y, un par de semanas después, se había quedado casi parado, sepultado por el código que esos mismos agentes le iban echando encima. Así que lo volvieron a escribir entero, esta vez en el lenguaje que acababan de inventar.[^interview]

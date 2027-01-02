@@ -17,10 +17,10 @@ import { parse as parseYaml } from 'yaml';
 import type { z } from 'zod';
 
 import {
-  type Article,
   articleSchema,
   frontMatterSchema,
   type Heading,
+  type WrittenArticle,
 } from '../src/articles/article.ts';
 import { pageFrontMatterSchema, type WrittenPage } from '../src/pages/written-page.ts';
 
@@ -263,8 +263,8 @@ async function compile<Front>(source: string, locale: Locale, schema: z.ZodType<
 
 export async function compileArticle(
   source: string,
-  identity: Pick<Article, 'slug' | 'locale'>,
-): Promise<Article> {
+  identity: Pick<WrittenArticle, 'slug' | 'locale'>,
+): Promise<WrittenArticle> {
   const { front, headings, html, text } = await compile(source, identity.locale, frontMatterSchema);
   return articleSchema.parse({
     ...front,

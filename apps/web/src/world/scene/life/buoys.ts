@@ -1,4 +1,3 @@
-import type { Emblem } from '@bpaz/contracts';
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -16,26 +15,12 @@ import {
   Vector2,
 } from 'three';
 
-import type { Buoy } from '../../domain/life/buoys.ts';
+import { type Buoy, goodSideOf, paints, signHeight } from '../../domain/life/buoys.ts';
 import { roams } from '../camera/lookout.ts';
 import { loadModel } from '../land/load-layer.ts';
 import { type Moving, shapeOf } from './moving.ts';
 
-/** The paint of each body goes with its emblem, so that a buoy is known from far away. */
-const paints: Readonly<Record<Emblem, readonly [number, number, number]>> = {
-  lamp: [0.612, 0.145, 0.106],
-  graph: [0.192, 0.384, 0.282],
-  windows: [0.227, 0.349, 0.475],
-  hexagon: [0.416, 0.318, 0.455],
-  rack: [0.537, 0.384, 0.267],
-  cursor: [0.506, 0.388, 0.318],
-};
 const rust = new Color('#8a7a66');
-/** These have a good side, and it looks at where people usually look from. The rest go round. */
-const hasGoodSide = new Set<Emblem>(['windows', 'hexagon', 'cursor']);
-const goodSide = -0.55;
-/** Where the emblem is, in metres over the water. */
-const signHeight = 3.78;
 const lampHeight = 4.9;
 const comesUpFrom = 6;
 const secondsToComeUp = 1.5;
@@ -155,9 +140,9 @@ export async function createBuoys(buoys: readonly Buoy[], calm: boolean): Promis
       );
       body.updateMatrix();
       bodies.setMatrixAt(index, body.matrix);
-      const turn = hasGoodSide.has(emblem)
-        ? goodSide - own + Math.sin(seconds * 0.5 + own) * 0.34
-        : seconds * 0.3;
+      const goodSide = goodSideOf(emblem);
+      const turn =
+        goodSide === null ? seconds * 0.3 : goodSide - own + Math.sin(seconds * 0.5 + own) * 0.34;
       const sign = signs[index];
       sign?.matrix
         .copy(body.matrix)

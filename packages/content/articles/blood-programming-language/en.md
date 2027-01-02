@@ -3,8 +3,7 @@ title: 'Blood: the language Anomaly made in a hurry'
 summary: What Blood is, who makes it, how it differs from Rust, Go and Zig, what is built with it and what it lacks. With Bloodshot, the studio that edits the trailer of this site.
 published: 2027-01-02
 topic: systems
-emblem: cursor
-draft: true
+emblem: drop
 ---
 
 The first Blood compiler took twelve hours. AI agents wrote it and, a couple of weeks later, it had almost ground to a halt under all the code that those same agents kept piling on top. So it was written again from scratch, this time in the language they had just invented.[^interview]
