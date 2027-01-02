@@ -56,7 +56,7 @@ And what it must not do:
 
 **What can be kept near the visitor**, and it is worth it: everything that says `immutable`. The map, `/world/`, is what is noticed the most.
 
-**The pictures of shared links, `/share/`, are the only ones that change with the same address.** If whoever is in front keeps them, they are thrown away after a version that draws them again.
+**Nothing has to be thrown away after a new version.** What changes without changing its name carries its version in the address that the site uses: the map, the drawing, the trailer and the pictures of shared links.
 
 ## Look at it from outside
 

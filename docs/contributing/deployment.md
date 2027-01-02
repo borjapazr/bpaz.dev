@@ -234,7 +234,7 @@ Put `https://bpaz.dev` on the profiles of GitHub, LinkedIn and X. The site says 
 ## Details that matter
 
 - **Caddy writes the address of the visitor**, taking it from Cloudflare and from nobody else. Without that, everybody would share the same limit, or anybody could skip it.
-- **Files with a hash in their name are kept for a year, and the ones of the world, the drawing and the trailer say which version they are in their address.** The only ones that have to be thrown away from the cache of whoever is in front are [the pictures of shared links](cloudflare.md#only-for-this-site), after a version that draws them again.
+- **Files with a hash in their name are kept for a year, and the ones of the world, the drawing, the trailer and the shared links say which version they are in their address.** Nothing has to be purged.
 - **The only thing with memory is `/data`**, with counters of the day. It can be lost.
 
 ## Later

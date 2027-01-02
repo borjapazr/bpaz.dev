@@ -31,7 +31,7 @@ How it is since 31 December 2026: the zone has other sites, and none of them has
 - **The map:** the rule of `/world/`.
 - **Visits:** the analytics are of the whole zone, and to count those from the EU only here, a configuration rule turns them off for `http.host ne "bpaz.dev"` in its twenty-seven countries. The field that says "from the EU" is not in the free plan, and the country is.
 - **Jen:** the rule of `/api/agent`, that nobody else has.
-- **The purge** is by host, or only of some files. After a version that draws again the pictures of shared links, `/share/`, those are thrown away: they are the only ones that change with the same address.
+- **The purge** is by host, and it is not needed: nothing that changes keeps its address.
 
 Cloudflare writes its counter in the pages by itself. It cannot if they say `no-transform`, so the pages do not say it. What [the privacy page](../../packages/content/src/privacy) tells is true while this is so: whoever changes it changes the page too.
 

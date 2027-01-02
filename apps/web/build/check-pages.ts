@@ -25,7 +25,9 @@ if (missing.length > 0) {
 /** What is seen when somebody shares a page. An article that is new has none until it is made, and nobody would notice. */
 const unseen = prerenderedPages.flatMap(({ path }) => {
   const html = readFileSync(`${root}${path}/index.html`, 'utf8');
-  const picture = /property="og:image" content="https:\/\/bpaz\.dev([^"]+)"/.exec(html)?.[1];
+  const picture = /property="og:image" content="https:\/\/bpaz\.dev([^"?]+)\?v=[\da-f]{8}"/.exec(
+    html,
+  )?.[1];
   return picture && existsSync(`${root}${picture}`) ? [] : [`${path}: ${picture ?? 'none'}`];
 });
 if (unseen.length > 0) {
