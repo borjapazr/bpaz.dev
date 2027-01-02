@@ -168,20 +168,26 @@ description = "Films every shot, frame by frame. Two hours, and it needs `pnpm d
 run = ["node tools/film/shoot.ts", "node tools/film/shoot.ts --tall"]
 
 [tasks."film:sound"]
-description = "Puts another bass under the music, and lays it on each film by whole bars"
+description = "The whole sound of each film in one file: the music by whole bars, and what is heard in each shot over it"
 run = [
   "uv run tools/film/add-bass.py art/music/fiesta.mp3 art/build/film/music/fiesta-bass.wav",
   "node tools/film/arrange-music.ts",
   "node tools/film/arrange-music.ts --tall",
+  "node tools/film/mix-sound.ts",
+  "node tools/film/mix-sound.ts --tall",
 ]
 
 [tasks."film:edit"]
-description = "Puts the shots, the words and the music together with Bloodshot. It leaves a master of each film"
+description = "Puts the shots, the words and the sound together with Bloodshot. It leaves a master of each film"
 depends = ["film:bloodshot"]
 run = [
-  "node tools/film/edit.ts --music art/build/film/music/fiesta-bass-arranged.wav",
-  "node tools/film/edit.ts --tall --music art/build/film/music/fiesta-bass-tall-arranged.wav",
+  "node tools/film/edit.ts --sound art/build/film/music/fiesta-bass-mixed.wav",
+  "node tools/film/edit.ts --tall --sound art/build/film/music/fiesta-bass-tall-mixed.wav",
 ]
+
+[tasks."film:captions"]
+description = "Writes the captions of both films in the three languages. No film is made again"
+run = "node tools/film/captions.ts"
 
 [tasks."film:check"]
 description = "Looks for forbidden flashes and for frames that are of nobody, and says how loud each master is"
