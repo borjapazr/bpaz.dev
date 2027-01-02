@@ -161,7 +161,7 @@ apps/web/src/        home · writing · about · making · connect · privacy ·
 apps/assistant/src/   answer-question · limit-usage         (domain · application · adapters)
 packages/            contracts · content · map-data
 tools/               world · film · sound · pictures · measure · agents · guard
-art/                 pieces · textures · world · lib · music     (Blender, in Python)
+art/                 base · pieces · textures · world · lib · articles · sounds · music
 ```
 
 - **Vertical slices.** Each folder is something a visitor can do. They do not import each other, and the build breaks if they try.
