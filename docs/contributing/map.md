@@ -68,6 +68,7 @@ pnpm dev                                                  # http://localhost:300
 
 - **What a phone pays for is each thing that is asked for**, and not each face: what goes together is one mesh and one sheet of pictures.
 - **Nothing in the same plane as something else.** Two centimetres apart, or it trembles from afar.
+- **Round and of one colour is not round when it travels.** What looks the same is joined, a few centimetres out of its place. A bit of shade in each face, and its shape stays.
 - **What is level on a slope hangs from one side.** It is looked at from its four sides. The ground comes up to it, `levelled` and `trenches` in [`amendments.ts`](../../tools/world/src/amend/amendments.ts), or it has something under it, `footings` in [`ways.py`](../../art/pieces/ways.py).
 - **Nothing that is only there sometimes comes at the beginning.** A festival travels in its week.
 - **A town is as near as the box that has all of it.** One of its houses alone, in the other end of the map, would bring all of it to who is there.
@@ -139,8 +140,8 @@ Moss, wet stone, the light of a lamp: a small piece of shader that is added to t
 | Orders to the card in each picture          | 140        | 140         | 250           | `pnpm measure`, by looking          |
 | Triangles in each picture                   | 750k       | 750k        | 1,250k        | `pnpm measure`, by looking          |
 | What travels until it opens                 | 3.1 MB     | 3.1 MB      | 3.1 MB        | `layers.test.ts`                    |
-| **Memory of what draws, with the map open** | **500 MB** | **680 MB**  | **1,350 MB**  | `pnpm measure:memory`. **It fails** |
-| **The same, where it did not fit once**     | **330 MB** | **360 MB**  | **420 MB**    | `pnpm measure:memory`. **It fails** |
+| **Memory of what draws, with the map open** | **460 MB** | **650 MB**  | **1,290 MB**  | `pnpm measure:memory`. **It fails** |
+| **The same, where it did not fit once**     | **290 MB** | **330 MB**  | **400 MB**    | `pnpm measure:memory`. **It fails** |
 | **More after six visits than after one**    | **20 %**   | **20 %**    | **20 %**      | `pnpm measure:memory`. **It fails** |
 | What is left on the card after leaving      | Nothing    | Nothing     | Nothing       | A journey, in the seven browsers    |
 

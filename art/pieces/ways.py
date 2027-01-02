@@ -12,9 +12,11 @@ import sys
 from itertools import pairwise
 from pathlib import Path
 
+import bpy
+
 sys.path.append(str(Path(__file__).parents[1]))
-from lib.piece import export, new_scene, rock_material
-from lib.works import Ground, Works, ink, lamp_material
+from lib.piece import export, new_scene, rock_material, together
+from lib.works import Ground, Point, Works, ink, lamp_material
 
 GROUND = Path(__file__).parents[1] / "build/raw/ground.glb"
 
@@ -40,6 +42,8 @@ TEAL = ink("#3f6f6a")
 WATER = ink("#5f97a6")
 
 works, stone, lamps = Works(5), Works(9), Works(3)
+# The fountain has its own, so that the stones of everybody else stay as they were
+alameda = Works(12)
 
 
 def lamp(x: float, y: float, z: float, tall: float = 1.6) -> None:
@@ -445,23 +449,210 @@ def turn_by_the_tower() -> None:
     works.post((x, y + 0.08, z), 0.3, 0.09, SLAB, 0.05, 7)
 
 
-def fountain_of_ordes() -> None:
-    """The one of the Alameda was dry: water up to the rim, a jet, and what falls round it."""
-    x, y, z = 12.1, 4.66, -11.68
-    water, foam = ink("#2f7488"), ink("#dcecee")
-    works.post((x, y - 0.03, z), 0.03, 0.8, water, sides=28)
-    works.post((x, y + 0.22, z), 0.36, 0.022, foam, 0.012, 7)
-    for step in range(9):
-        a = step / 9 * math.tau
-        way = (math.cos(a), math.sin(a))
-        arc = [
-            (x + way[0] * far, y + 0.3 + high, z + way[1] * far)
-            for far, high in ((0.02, 0.26), (0.13, 0.31), (0.27, 0.16), (0.4, -0.28))
+# The stone of the fountain: as it is, with rain on it and in the shade of each moulding
+FOUNTAIN, WET, WORN = ink("#9a9080"), ink("#7f7668"), ink("#b3a996")
+# What the square is paved with, and the walls that were already round it
+PAVING, WALL, JOINT = ink("#c2b8a6"), ink("#a89d8a"), ink("#5d564b")
+
+
+def basin_of_the_fountain(x: float, z: float, low: float, rim: float) -> bpy.types.Object:
+    """Round, with the moulding of the real one: a straight foot, a band, a hollow and a thick edge.
+
+    Its points are shared, so that it is seen round and not with as many sides as it has. And no
+    face has the colour of the next one: who makes the map light joins what looks the same, and it
+    was left with fourteen sides.
+    """
+    sides, block = 24, 4
+    profile = (
+        (0.93, low - rim, FOUNTAIN),
+        (0.93, -0.275, WET),
+        (0.9, -0.255, FOUNTAIN),
+        (0.917, -0.225, WORN),
+        (0.86, -0.17, WET),
+        (0.852, -0.1, FOUNTAIN),
+        (0.91, -0.07, WORN),
+        (0.925, -0.038, WORN),
+        (0.897, -0.007, WORN),
+        (0.84, 0.0, WORN),
+        (0.79, -0.022, WET),
+        (0.775, -0.1, WET),
+    )
+    points = [
+        (x + math.cos(turn) * far, -(z + math.sin(turn) * far), rim + level)
+        for far, level, _ in profile
+        for turn in (index / sides * math.tau for index in range(sides))
+    ]
+    faces, colours = [], []
+    shades = [alameda.uneven((1, 1, 1), 0.1) for _ in range(sides // block)]
+    for row, (_, _, colour) in enumerate(profile[:-1]):
+        for index in range(sides):
+            after = (index + 1) % sides
+            here, above = row * sides, (row + 1) * sides
+            faces.append((here + after, here + index, above + index, above + after))
+            # Each stone has its own shade, and that is how the joints are seen
+            shade = alameda.uneven(shades[index // block], 0.035)
+            colours.append(tuple(min(1, a * b) for a, b in zip(colour, shade, strict=True)))
+    mesh = bpy.data.meshes.new("basin")
+    mesh.from_pydata(points, [], faces)
+    layer = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+    for polygon, colour in zip(mesh.polygons, colours, strict=True):
+        for loop in polygon.loop_indices:
+            layer.data[loop].color = (*colour, 1)
+    mesh.shade_smooth()
+    mesh.set_sharp_from_angle(angle=math.radians(50))
+    mesh.materials.append(rock_material())
+    mesh.validate()
+    thing = bpy.data.objects.new("basin", mesh)
+    bpy.context.collection.objects.link(thing)
+    return thing
+
+
+def terrace_by_the_river(x: float, z: float, floor: float, turn: float) -> None:
+    """The ground falls to the river a step away: paving round the basin, and a wall that holds it.
+
+    It is as level as the square, so it comes out of the ground and nobody sees where it begins.
+    """
+    stones, half = 11, 1.62
+    far, edge = 1.6, 1.64
+
+    def at(part: float, out: float, up: float) -> Point:
+        angle = turn + (part / stones * 2 - 1) * half
+        return (x + math.sin(angle) * out, floor + up, z + math.cos(angle) * out)
+
+    for index in range(stones):
+        one, other = index, index + 1
+        slab = alameda.uneven(PAVING, 0.08)
+        top = ((one, edge), (other, edge), (other, 0.86), (one, 0.86))
+        alameda.face([at(part, out, 0) for part, out in top], slab)
+        front = ((one, -0.05), (other, -0.05), (other, 0), (one, 0))
+        alameda.face([at(part, edge, up) for part, up in front], slab)
+    # The joints of each row are in the middle of the stones of the other one
+    for low, moved in ((-0.235, 0), (-0.425, 0.5)):
+        for index in range(-1, stones):
+            colour = alameda.uneven(WALL, 0.16)
+            first, last = max(0, index + moved), min(stones, index + 1 + moved)
+            # A stone that goes round a corner has two faces
+            for a, b in pairwise(sorted({first, math.ceil(first), math.floor(last), last})):
+                if first < last:
+                    left, right = a + 0.03 * (a == first), b - 0.03 * (b == last)
+                    corners = ((left, low), (right, low), (right, low + 0.175), (left, low + 0.175))
+                    alameda.face([at(part, far, up) for part, up in corners], colour)
+    for index in range(stones):
+        behind = ((index, -0.9), (index + 1, -0.9), (index + 1, -0.05), (index, -0.05))
+        alameda.face([at(part, far - 0.012, up) for part, up in behind], JOINT)
+
+
+def water_of_the_fountain(x: float, z: float, level: float, jet: tuple[float, float]) -> None:
+    """Each bit of it has its own blue, and they go away from the jet in rings.
+
+    In one piece it took its light from its edge, in the shade of the stone, and it was ink.
+    """
+    sides, rings = 18, (0.19, 0.33, 0.47, 0.6, 0.7, 0.782)
+    deep, clear, shine = ink("#2f9fd6"), ink("#63c3ea"), ink("#a9e2f5")
+    for near, far in pairwise(rings):
+        for index in range(sides):
+            one, other = index / sides * math.tau, (index + 1) / sides * math.tau
+            corners = [
+                (x + math.cos(a) * out, level, z - math.sin(a) * out)
+                for a, out in ((one, near), (one, far), (other, far), (other, near))
+            ]
+            middle = [sum(corner[axis] for corner in corners) / 4 for axis in (0, 2)]
+            away = math.dist(middle, jet)
+            wave = 0.5 + 0.5 * math.cos(away * 17) * math.exp(-away * 1.6)
+            lit = min(1, max(0, wave + alameda.random.uniform(-0.28, 0.28)))
+            colour = [a + (b - a) * lit for a, b in zip(deep, clear, strict=True)]
+            if lit > 0.93:
+                colour = shine
+            alameda.face(corners, tuple(colour))
+
+
+def fountain_of_ordes() -> bpy.types.Object:
+    """The one of the Alameda, as it is: a round basin, and a pillar in it with one thin jet."""
+    x, z, rim, turn = 12.06, -11.67, 4.88, -0.2
+    water = rim - 0.075
+    cos, sin = math.cos(turn), math.sin(turn)
+
+    def at(east: float, up: float, out: float) -> tuple[float, float, float]:
+        """From the middle of the water. `out` is towards whoever comes to drink."""
+        return (x + east * cos + out * sin, water + up, z - east * sin + out * cos)
+
+    def shaft(levels: tuple[tuple[float, float], ...], colour) -> None:
+        rings = [
+            [at(a * half, up, b * half) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+            for half, up in levels
         ]
-        for one, other in pairwise(arc):
-            works.beam(one, other, 0.013, 0.013, foam)
-        ripple = (x + way[0] * 0.41, y + 0.004, z + way[1] * 0.41)
-        works.post(ripple, 0.006, 0.07, foam, sides=8)
+        stone.solid(rings, colour, "last")
+
+    shaft(((0.215, -0.05), (0.215, 0.03), (0.2, 0.05), (0.2, 0.6)), FOUNTAIN)
+    shaft(((0.2, 0.6), (0.228, 0.625), (0.228, 0.655), (0.14, 0.75), (0.14, 0.775)), WORN)
+    shaft(((0.112, 0.775), (0.104, 1.22)), FOUNTAIN)
+    shaft(((0.104, 1.22), (0.126, 1.25), (0.126, 1.275), (0.09, 1.29), (0.086, 1.35)), WORN)
+    shaft(((0.086, 1.35), (0.05, 1.385), (0.05, 1.415), (0.072, 1.435), (0.004, 1.69)), FOUNTAIN)
+
+    # The rosette where the water comes from, and the stone with who gave it to the town
+    for far, half, colour in ((0.2, 0.088, WORN), (0.212, 0.045, WET)):
+        ring = [(math.cos(a), math.sin(a)) for a in (index / 8 * math.tau for index in range(8))]
+        near = [at(east * half, 0.39 + up * half, far - 0.01) for east, up in ring]
+        stone.solid(
+            [near, [at(e * half * 0.72, 0.39 + u * half * 0.72, far + 0.014) for e, u in ring]],
+            colour,
+            "last",
+        )
+    marble, letters = ink("#d3cfc6"), ink("#8b8a86")
+    works.box(at(0, 1.0, 0.107), (0.138, 0.34, 0.012), marble, turn, ends="last")
+    for up, wide in ((1.105, 0.075), (1.0, 0.09), (0.965, 0.09), (0.93, 0.05)):
+        works.face(
+            [
+                at(e * wide / 2, up + u * 0.007, 0.1145)
+                for e, u in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+            ],
+            letters,
+        )
+
+    # Where it falls, and two steps to get to it
+    stone.box(at(0, 0.035, 0.275), (0.2, 0.05, 0.15), WET, turn, ends="last")
+    floor = 4.29 - water
+    for near, deep, wide, up in ((1.0, 0.36, 0.9, 0.27), (1.18, 0.38, 1.02, 0.135)):
+        place = at(0, floor + up / 2 - 0.01, near)
+        stone.box(place, (wide, up + 0.02, deep), FOUNTAIN, turn, ends="last")
+    terrace_by_the_river(x, z, 4.29, turn)
+    falls = at(0, 0, 0.36)
+    water_of_the_fountain(x, z, water, (falls[0], falls[2]))
+
+    light_blue, foam = ink("#c9eef8"), ink("#f6fcfd")
+    # The jet is born thin, falls by its own weight and opens when it breaks
+    fall = (
+        (0.215, 0.375, 0.012),
+        (0.245, 0.368, 0.013),
+        (0.268, 0.335, 0.0125),
+        (0.283, 0.25, 0.012),
+    )
+    jet = [*fall, (0.29, 0.14, 0.014), (0.293, 0.065, 0.022)]
+    works.solid(
+        [
+            [
+                at(math.cos(a) * wide, up + math.sin(a) * wide * 0.3, out + math.sin(a) * wide)
+                for a in (index / 5 * math.tau for index in range(5))
+            ]
+            for out, up, wide in jet
+        ][::-1],
+        foam,
+        "last",
+    )
+    works.post(at(0, 0.061, 0.293), 0.012, 0.045, foam, 0.026, 7)
+    # Two waves. Thinner or lower, and the points of the map, a centimetre apart, lose them
+    for radius, wide, bits in ((0.15, 0.03, 7), (0.27, 0.026, 9)):
+        arc = [-1.2 + step / bits * 2.4 for step in range(bits + 1)]
+        edge = [
+            [at(math.sin(a) * far, 0.018, 0.34 + math.cos(a) * far) for a in arc]
+            for far in (radius, radius + wide)
+        ]
+        for step in range(bits):
+            works.face(
+                (edge[0][step], edge[1][step], edge[1][step + 1], edge[0][step + 1]),
+                alameda.uneven(light_blue, 0.05),
+            )
+    return basin_of_the_fountain(x, z, 4.24, rim)
 
 
 def hillfort_stop(ground: Ground) -> None:
@@ -500,7 +691,6 @@ def footings() -> None:
     """What is level where the ground is not hung in the air from one side. This holds it."""
     for (x, z), radius, top, low, colour in (
         ((77.0, 42.4), 2.46, 14.24, 12.2, CONCRETE),
-        ((12.1, -11.7), 0.9, 4.32, 3.6, ink("#a39885")),
         ((-54.6, 8.9), 1.7, 3.82, 3.2, OLD_GRANITE),
         ((-37.4, 51.4), 0.5, 3.48, 2.6, OLD_GRANITE),
     ):
@@ -678,7 +868,7 @@ gangway(-71.75, (-72.15, -71.35), ((42.34, -72.25), (41.98, -70.87)))
 castle_bridge()
 spa_square()
 turn_by_the_tower()
-fountain_of_ordes()
+basin = fountain_of_ordes()
 hillfort_stop(land)
 furancho_wall(land)
 footings()
@@ -693,8 +883,8 @@ fiesta_field(land)
 export(
     "ways",
     [
-        works.to_object("ways"),
-        stone.to_object("ways-stone", rock_material()),
+        together("ways", (0, 0, 0), [works.to_object("ways"), alameda.to_object("alameda")]),
+        together("ways-stone", (0, 0, 0), [stone.to_object("ways-stone", rock_material()), basin]),
         lamps.to_object("ways-lamps", lamp_material()),
     ],
 )

@@ -45,7 +45,7 @@ The map has the shape of Galicia. Coast, rivers, relief and borders come from re
 | His brother              | The other meadow of Frades        | Mauro                             | He comes out for who comes to see him                                      |
 | The bus stop             | Frades                            | His path, by line 1               | The bus does come. Next to it, a stone cross                               |
 | Ponte Carreira           | The Tambre, by Frades             | The way to Santiago               | The wheel of the mill turns with the river                                 |
-| The Alameda              | Ordes                             | The square                        | A bandstand, pollarded trees and the fountain                              |
+| The Alameda              | Ordes                             | The square                        | A bandstand, pollarded trees, and the fountain as it is: a thread of water |
 | The murals               | Ordes                             | DesOrdes Creativas                | They are made up: none copies a real one                                   |
 
 ## Places without a card
@@ -113,7 +113,7 @@ Tambre, Ulla and the others come from real data. They are born as a thread and g
 | Cathedral and Obradoiro | Photos of the four sides                                                | No crosses on top                                                                                                                         |
 | Rande bridge            | Real measurements and photos                                            | 6 stays per fan instead of 20, so they do not shimmer                                                                                     |
 | A Coruña                | Photos of the Tower, Riazor, the promenade and the harbour              | No club crest                                                                                                                             |
-| Ordes                   | Photos of the town hall, the Alameda and the terraces                   | Murals are our own drawings                                                                                                               |
+| Ordes                   | Photos of the town hall, the Alameda, its fountain and the terraces     | Murals are our own drawings                                                                                                               |
 | LP45                    | Venue descriptions and one interior photo                               | The outside is our own: no photo found                                                                                                    |
 
 The village is laid out as it is, and as the eighteenth sketch had it: the house with its palm tree and the stable against it; to its right, a red house with six windows over four windows and two doors, and a wall of white lattice; to its left the barn, its two silos and the roof where iron is mended; and behind, at the end of the lane, the hairdresser's. Between the square and the river there is a meadow with nothing on it: when the two brothers play, two jumpers are the goal.
