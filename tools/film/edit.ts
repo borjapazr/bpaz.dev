@@ -1,9 +1,9 @@
 /**
  * Puts the trailer together with Bloodshot: the shots one after another, the words, three phones, a
- * touch of colour and the music. What it writes is a project that anybody can open and change by hand.
+ * touch of colour and the sound. What it writes is a project that anybody can open and change by hand.
  *
  * Usage: `mise run film:edit`, after `film:shoot` and `film:sound`. One by one: `BLOODSHOT=<its folder, built>
- * node tools/film/edit.ts [--tall] [--music <file>] [--project]`. With `--tall`, the one for phones. Without music it is a
+ * node tools/film/edit.ts [--tall] [--sound <file>] [--project]`. With `--tall`, the one for phones. Without sound it is a
  * silent film. With `--project` it only writes what Bloodshot would read, and no film is made.
  */
 import { execFile } from 'node:child_process';
@@ -20,15 +20,16 @@ import { z } from 'zod';
 import { decodeStrokes } from '../../apps/web/src/blueprint/domain/strokes.ts';
 import { shots } from './shots.ts';
 import { tallShots, timelineOf } from './timeline.ts';
+import { goodbye as lastWords, said } from './words.ts';
 
 const run = promisify(execFile);
 const {
-  values: { tall: isTall, project: isOnlyProject, music },
+  values: { tall: isTall, project: isOnlyProject, sound },
 } = parseArgs({
   options: {
     tall: { type: 'boolean', default: false },
     project: { type: 'boolean', default: false },
-    music: { type: 'string' },
+    sound: { type: 'string' },
   },
 });
 const home = process.env['BLOODSHOT'] ?? '';
@@ -39,8 +40,8 @@ if (!isOnlyProject && !existsSync(path.join(home, 'scripts/bloodshot'))) {
   );
   process.exit(1);
 }
-if (music && !existsSync(music)) {
-  console.error(`${music} is not there. Run \`mise run film:sound\` first`);
+if (sound && !existsSync(sound)) {
+  console.error(`${sound} is not there. Run \`mise run film:sound\` first`);
   process.exit(1);
 }
 const folder = path.resolve('art/build/film');
@@ -316,28 +317,17 @@ function placeShade(id: string, from: number, to: number, strength: string): voi
   clips.push({ id, src: id, track: 8, transform, ...span });
 }
 
-/** The words are the ones of the site: `description` and `lead` of the map. */
+/** What they say is in `words.ts`, and here is how big they are. */
 function placeTitles(): void {
   const scale = isTall ? 0.6 : 1;
-  const said = [
-    { shot: 'skim', first: 'Galicia', second: 'en miniatura.', sizes: [300, 168], line: 900 },
-    {
-      shot: 'speedboat',
-      first: 'El mar,',
-      second: 'lo que escribo.',
-      sizes: [270, 168],
-      line: 1020,
-    },
-    {
-      shot: 'village',
-      first: 'La tierra',
-      second: 'cuenta quién soy.',
-      sizes: [270, 168],
-      line: 1180,
-    },
-    { shot: 'nightfall', first: 'Y lo que', second: 'se me ocurre.', sizes: [240, 178], line: 980 },
+  const titles = [
+    { shot: 'skim', sizes: [300, 168], line: 900 },
+    { shot: 'speedboat', sizes: [270, 168], line: 1020 },
+    { shot: 'village', sizes: [270, 168], line: 1180 },
+    { shot: 'nightfall', sizes: [240, 178], line: 980 },
   ] as const;
-  for (const { shot, first, second, sizes, line } of said) {
+  for (const { shot, sizes, line } of titles) {
+    const [first, second] = said[shot].lines;
     const at = startOf(shot);
     const seconds = cuts.find(({ name }) => name === shot)?.seconds ?? 0;
     if (at === undefined) continue;
@@ -368,18 +358,24 @@ function placeTitles(): void {
   }
   // Under the legs of the `p`, and not over them. The smaller the address is, the more room it leaves for its size
   const below = isTall ? 0.98 : 0.8;
-  // They come when the camera has got far enough for the whole country to be under them
-  const last = (startOf('farewell') ?? 0) + 4.4;
+  const last = startOf(lastWords.shot) ?? 0;
   const over = end;
-  placeShade('end-shade', last + 1.4, over, '66');
+  placeShade('end-shade', last + lastWords.shade, over, '66');
   const address = { size: isTall ? 200 : 300, font: 'display', y: height * 0.36 } as const;
-  placeWords({ id: 'address', text: 'bpaz.dev', from: last + 2, to: over, track: 10, ...address });
+  placeWords({
+    id: 'address',
+    text: 'bpaz.dev',
+    from: last + lastWords.address,
+    to: over,
+    track: 10,
+    ...address,
+  });
   const invitation = { size: isTall ? 62 : 74, font: 'body', line: isTall ? 560 : 660 } as const;
   const under = height * 0.36 + address.size * below;
   placeWords({
     id: 'invitation',
-    text: 'Entra en mi mundo',
-    from: last + 2.75,
+    text: lastWords.says.es,
+    from: last + lastWords.invitation,
     to: over,
     y: under,
     track: 12,
@@ -419,37 +415,23 @@ await placeShots();
 await placePhones();
 placeTitles();
 placeColour();
-if (music) media['music'] = path.relative(folder, path.resolve(music));
+if (sound) media['sound'] = path.relative(folder, path.resolve(sound));
 
 const project = path.join(folder, isTall ? 'tall.json' : 'trailer.json');
 const markers = Object.fromEntries([...starts].map(([name, at]) => [name, frames(at)]));
 
-/** The project, with the music as loud as it is told. */
-async function write(gain: number): Promise<void> {
-  const loud = { video: false, gain_db: gain };
-  const played = music
-    ? [{ id: 'music', src: 'music', track: 18, ...loud, ...during(0, end) }]
-    : [];
-  const canvas = { version: 1, rate: String(framesPerSecond), size: [width, height] };
-  const whole = { ...canvas, media, markers, clips: [...clips, ...played] };
-  await writeFile(project, `${JSON.stringify(whole, null, 2)}\n`);
-}
-
-await write(0);
+// As it comes: `mix-sound.ts` has already said how loud it is
+const played = { id: 'sound', src: 'sound', track: 18, video: false, gain_db: 0 };
+if (sound) clips.push({ ...played, ...during(0, end) });
+const canvas = { version: 1, rate: String(framesPerSecond), size: [width, height] };
+await writeFile(project, `${JSON.stringify({ ...canvas, media, markers, clips }, null, 2)}\n`);
 console.warn(
-  `${project}: ${String(clips.length)} clips, ${String(end)} seconds, ${music ?? 'silent'}`,
+  `${project}: ${String(clips.length)} clips, ${String(end)} seconds, ${sound ?? 'silent'}`,
 );
 
 if (!isOnlyProject) {
-  const bloodshot = async (...words: string[]) => {
-    const { stdout } = await run('./scripts/bloodshot', words, { cwd: home, maxBuffer: 2 ** 26 });
-    return stdout.trim();
-  };
-  if (music) {
-    // As loud as what plays on the web, and never at the limit
-    const loudness = await bloodshot('project', 'loudness', project, '--target', '-15');
-    await write(z.object({ gain_db: z.number() }).parse(JSON.parse(loudness)).gain_db);
-  }
   const master = path.join(takes, 'master.mp4');
-  console.warn(await bloodshot('project', 'render', project, '-o', master, '--replace'));
+  const words = ['project', 'render', project, '-o', master, '--replace'];
+  const { stdout } = await run('./scripts/bloodshot', words, { cwd: home, maxBuffer: 2 ** 26 });
+  console.warn(stdout.trim());
 }

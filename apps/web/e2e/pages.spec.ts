@@ -178,6 +178,34 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   expect((await file.body()).toString('latin1', 0, 5000)).toContain('moov');
 });
 
+for (const locale of ['es', 'gl', 'en'] as const) {
+  test(`the trailer has captions in the language of the page, and they are off until asked for: ${locale} (PRJ-03)`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}`);
+    await page.locator('a[href$="/trailer/trailer.mp4"]').click();
+    const captions = () =>
+      page
+        .locator('video')
+        .evaluate((video: HTMLVideoElement) =>
+          [...video.textTracks].map(({ language, mode }) => ({ language, mode })),
+        );
+    await expect.poll(captions).toEqual([{ language: locale, mode: 'disabled' }]);
+    // Who asks for them has them: the file is there, and it can be read
+    const howMany = await page.locator('video').evaluate(async (video: HTMLVideoElement) => {
+      const [track] = video.textTracks;
+      const element = video.querySelector('track');
+      if (!track || !element) return 0;
+      const { promise: areHere, resolve: here } = Promise.withResolvers<Event>();
+      element.addEventListener('load', here, { once: true });
+      track.mode = 'showing';
+      await areHere;
+      return track.cues?.length ?? 0;
+    });
+    expect(howMany).toBeGreaterThan(0);
+  });
+}
+
 test('the end of a page says which version it is, and nothing moves when it comes (OPS-07)', async ({
   page,
 }) => {

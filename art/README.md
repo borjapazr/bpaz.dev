@@ -53,7 +53,7 @@ flowchart LR
   light -->|public/world| ground[ground<br/>with pnpm dev] -->|top.jpg| home
 ```
 
-**From nothing to the map: `mise run world`.** It runs `world:model`, `world:amend`, `world:light` and `world:plan`, in three minutes, and at the end `world:same` says whether it is the map that is published. In a clean clone it is, with another grain in its light: `mise run world:same -- --tidy` puts those files back, so that only what has really changed is committed. `world:model` only makes the village after a `world:light`. LP45 comes out with two triangles less than the published one: it was packed before the packer was as good.
+**From nothing to the map: `mise run world`.** It runs `world:model`, `world:amend`, `world:light` and `world:plan`, in three minutes, and at the end `world:same` says whether it is the map that is published. In a clean clone it is, with another grain in its light: `mise run world:same -- --tidy` puts those files back, so that only what has really changed is committed. `world:model` only makes the village after a `world:light`.
 
 ## What it begins with
 

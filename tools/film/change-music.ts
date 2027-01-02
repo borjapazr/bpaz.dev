@@ -1,35 +1,26 @@
 /**
- * Puts other music on the films that are already published. Their picture is copied as it is, dot by dot: nothing has to
- * be filmed, edited nor made light again.
+ * Puts another sound on the films that are already published. Their picture is copied as it is, dot by dot: nothing has
+ * to be filmed, edited nor made light again.
  *
- * Usage: node tools/film/change-music.ts [<piece>]
+ * Usage: node tools/film/change-music.ts [<piece>] [--to <folder>]
  *
- * After `arrange-music.ts` with the same piece, and once more with `--tall`. It needs `ffmpeg`.
+ * After `mise run film:sound`, or `arrange-music.ts` and `mix-sound.ts` with the same piece. With `--to`, what is
+ * published stays as it is and the new ones are left there, to listen to them first. It needs `ffmpeg`.
  */
 import { execFile } from 'node:child_process';
-import { rename, rm } from 'node:fs/promises';
+import { mkdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 
 const run = promisify(execFile);
 const site = 'apps/web/public/trailer';
 /** It writes on what is published, so a word that it does not know stops it here. */
-const [piece = 'fiesta-bass', ...others] = parseArgs({ allowPositionals: true }).positionals;
+const {
+  values: { to: shelf },
+  positionals: [piece = 'fiesta-bass', ...others],
+} = parseArgs({ allowPositionals: true, options: { to: { type: 'string', default: site } } });
 if (others.length > 0) throw new Error(`One piece at a time, and not also ${others.join(', ')}`);
-/** As loud as what plays on the web, in LUFS. The same as in `edit.ts`. */
-const loudness = -15;
-
-const ffmpeg = async (...words: readonly string[]) => run('ffmpeg', ['-y', ...words]);
-const listens = '-filter_complex [0:a]ebur128=framelog=quiet[heard] -map [heard] -f null -'.split(
-  ' ',
-);
-
-async function loudnessOf(file: string): Promise<number> {
-  const { stderr } = await ffmpeg('-hide_banner', '-nostats', '-i', file, ...listens);
-  const loud = Number(/I:\s+(-?[\d.]+) LUFS/.exec(stderr)?.[1]);
-  if (Number.isNaN(loud)) throw new Error(`${file} cannot be heard`);
-  return loud;
-}
+await mkdir(shelf, { recursive: true });
 
 /** The light one is for who may be paying for it. */
 const films = [
@@ -41,19 +32,20 @@ const films = [
 
 await Promise.all(
   films.map(async ({ name, shape, weight }) => {
-    const music = `art/build/film/music/${piece}${shape}-arranged.wav`;
+    const sound = `art/build/film/music/${piece}${shape}-mixed.wav`;
     const film = path.join(site, name);
-    const draft = path.join(site, `draft-${name}`);
-    const louder = `volume=${(loudness - (await loudnessOf(music))).toFixed(2)}dB,alimiter=limit=0.85:level=false`;
+    const draft = path.join(shelf, `draft-${name}`);
     try {
       const same =
         '-map 0:v -map 1:a -map_metadata 0 -c:v copy -shortest -movflags +faststart'.split(' ');
-      const sound = ['-af', louder, '-c:a', 'aac', '-b:a', weight];
-      await ffmpeg('-loglevel', 'error', '-i', film, '-i', music, ...same, ...sound, draft);
-      await rename(draft, film);
+      // As it comes: `mix-sound.ts` has already said how loud it is
+      const heard = ['-c:a', 'aac', '-b:a', weight];
+      const inputs = ['-y', '-loglevel', 'error', '-i', film, '-i', sound];
+      await run('ffmpeg', [...inputs, ...same, ...heard, draft]);
+      await rename(draft, path.join(shelf, name));
     } finally {
       await rm(draft, { force: true });
     }
-    console.log(`${name}: ${music}`);
+    console.log(`${path.join(shelf, name)}: ${sound}`);
   }),
 );
