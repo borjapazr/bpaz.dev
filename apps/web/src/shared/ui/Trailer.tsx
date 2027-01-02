@@ -108,8 +108,13 @@ export function Trailer({
             type={`video/mp4; codecs="${film[playing.film].codecs}, mp4a.40.2"`}
           />
           <source src={film[playing.film].plain} type="video/mp4" />
-          {/* Nobody speaks, so what is written is the music */}
-          <track kind="captions" src={`/trailer/${playing.film}.${locale}.vtt`} srcLang={locale} />
+          {/* The big words of the picture are in Spanish: who reads another language has them here, without asking */}
+          <track
+            kind="captions"
+            src={`/trailer/${playing.film}.${locale}.vtt`}
+            srcLang={locale}
+            default={locale !== 'es'}
+          />
         </video>
       )}
       <figcaption className="visually-hidden">{trailer.shows}</figcaption>

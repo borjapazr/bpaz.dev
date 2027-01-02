@@ -178,6 +178,24 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   expect((await file.body()).toString('latin1', 0, 5000)).toContain('moov');
 });
 
+for (const [locale, mode] of [
+  ['en', 'showing'],
+  ['gl', 'showing'],
+  ['es', 'disabled'],
+] as const) {
+  test(`the captions of the trailer are on for who does not read Spanish: ${locale} (PRJ-03)`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}`);
+    await page.locator('a[href$="/trailer/trailer.mp4"]').click();
+    const modes = () =>
+      page
+        .locator('video')
+        .evaluate((video: HTMLVideoElement) => [...video.textTracks].map((track) => track.mode));
+    await expect.poll(modes).toEqual([mode]);
+  });
+}
+
 test('the end of a page says which version it is, and nothing moves when it comes (OPS-07)', async ({
   page,
 }) => {

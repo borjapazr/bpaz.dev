@@ -1,6 +1,6 @@
 /**
  * From the master to what is in the repository: the trailer, light enough for the web, the one for phones,
- * their pictures and the captions of their music, that the website shows, and a preview without sound,
+ * their pictures and their captions, that the website shows, and a preview without sound,
  * because GitHub does not play the videos of a README.
  *
  * It also takes the pictures of the README that come from the film.
@@ -10,16 +10,15 @@
  * ever in the history of the repository.
  */
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 
 import sharp from 'sharp';
 
-import { shots } from './shots.ts';
+import { writeCaptions } from './captions.ts';
 import { wantedStills } from './stills.ts';
-import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
 const master = 'art/build/film/master.mp4';
@@ -187,52 +186,6 @@ async function makePosters(): Promise<void> {
   ]);
 }
 
-/** Nobody speaks in the film, so what is written is what is heard. Until which shot, and what. */
-const heard = [
-  [
-    'skim',
-    {
-      es: 'La música suena a lo lejos',
-      gl: 'A música soa ao lonxe',
-      en: 'The music sounds far away',
-    },
-  ],
-  ['jen', { es: 'Entra toda la banda', gl: 'Entra toda a banda', en: 'The whole band comes in' }],
-  ['nightfall', { es: 'La música se aleja', gl: 'A música afástase', en: 'The music steps back' }],
-  ['granary', { es: 'Vuelve, y crece', gl: 'Volve, e medra', en: 'It comes back, and grows' }],
-  ['farewell', { es: 'Todos a la vez', gl: 'Todos á vez', en: 'Everybody at once' }],
-  [null, { es: 'El último acorde', gl: 'O último acorde', en: 'The last chord' }],
-] as const;
-
-const clock = (seconds: number) =>
-  `00:${String(Math.floor(seconds / 60)).padStart(2, '0')}:${(seconds % 60).toFixed(3).padStart(6, '0')}`;
-
-/** A film with fewer shots has fewer changes too. */
-function captionsOf(isTall: boolean, locale: 'es' | 'gl' | 'en'): string {
-  const { cuts, end } = timelineOf(isTall ? tallShots : shots);
-  let from = 0;
-  const cues = heard.flatMap(([until, words]) => {
-    const to = until === null ? end : cuts.find(({ name }) => name === until)?.at;
-    if (to === undefined || to <= from) return [];
-    const cue = `${clock(from)} --> ${clock(Math.min(to, from + 3.5))}\n♪ ${words[locale]} ♪`;
-    from = to;
-    return [cue];
-  });
-  return `WEBVTT\n\n${cues.join('\n\n')}\n`;
-}
-
-const makeCaptions = () =>
-  Promise.all(
-    (['es', 'gl', 'en'] as const).flatMap((locale) =>
-      [false, true].map((isTall) =>
-        writeFile(
-          path.join(site, `${isTall ? 'tall' : 'wide'}.${locale}.vtt`),
-          captionsOf(isTall, locale),
-        ),
-      ),
-    ),
-  );
-
 await mkdir(site, { recursive: true });
 await mkdir(besideTheCode, { recursive: true });
 const folder = await mkdtemp(path.join(tmpdir(), 'film-'));
@@ -247,7 +200,7 @@ const makeTheOneForPhones = () => [
 ];
 const makeTheRest = () => [
   makePreview(folder),
-  makeCaptions(),
+  writeCaptions(site),
   makeLightTrailer(master, 'trailer.av1.mp4', onAComputer.scale),
   makeTrailer(master, 'trailer.mp4', path.join(folder, 'pass'), onAComputer),
 ];

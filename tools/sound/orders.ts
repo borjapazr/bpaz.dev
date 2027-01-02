@@ -582,6 +582,12 @@ export const ingredients: Readonly<Record<string, Order>> = {
     6,
     -18,
   ),
+  // Only the trailer has it: see `tools/film/effects.ts`
+  pencil: once(
+    'A pencil draws long quick confident lines on thick drawing paper, very close recording of soft graphite scratching, stroke after stroke, quiet room, no music, no voice',
+    4,
+    -22,
+  ),
 };
 
 const adventure = [

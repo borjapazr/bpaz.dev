@@ -418,6 +418,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 - **Let him hear twenty seconds before anybody edits a minute.** Six pieces of music were edited into the film, measured and published before he said no. A short test costs a third, is heard at once, and the one that he liked became the whole film without asking for another note.
 - **Who measures time has to know whose clock it is.** The map stopped asking the card for drawings when it was late, and in the film set, where a second goes by in an instant, it was always late: nobody moved, and seven shots waited for a motorbike that never came. Before looking at the shots, ask what has changed in the world.
 - **A stripe that crosses the sky again and again is a flash.** Between the cables of the bridge the camera was too near, and each one of them was a blow of light. A longer lens and the middle of the road, and the bridge is more of a bridge.
+- **Under the music is not the same as not being heard, and the whole of a number does not say which.** The sounds of the trailer were put some decibels under the band, each one by its loudness. By that number the sea was right, and it was not there: it is a bit of everything, and the band had something louder in every part of it. The pencil, much softer, was almost too much, because nothing else had treble in that moment. _Compare it by bands, and with both files lined up: two milliseconds apart, everything seemed to be heard._
 
 ## Fingers
 
