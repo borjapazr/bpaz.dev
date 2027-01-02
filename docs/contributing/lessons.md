@@ -33,6 +33,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## The world on the web
 
+- **A push in depth is not the same in every place.** The halo of what is pointed at came a bit nearer, so that a slope did not swallow it. It was a fixed part of the depth of the card, and that is centimetres from near and metres from far: at sixty metres its back was in front of the buoy, and it lay over it instead of going round. From near, where everybody looks at their work, it was right. _A push is said in metres, with a limit, and looked at from where a visitor is: also from far._
 - **The guard of private data does not read binaries.** The pieces of the world went out with the names that whoever modelled them had given to each house. `tools/world` removes them now. Pictures and films have metadata too: look at it before adding one.
 - **Never call `applyMatrix4` on a packed piece.** Its positions are small integers that its node unpacks. Applying a matrix to them turned the map into confetti. Compute with the matrix and leave the piece alone.
 - **A material made with a shader does not travel in a GLB.** Roads arrived white. What it needs goes in the vertices (`_ROAD`, `_MARKS`) and the shader is rebuilt on arrival. Those numbers must stay exact, but only those: packing the rest halved the file.
