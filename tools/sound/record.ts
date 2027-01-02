@@ -5,12 +5,12 @@
  *
  * `--plan` only says what would be asked for and what it would cost. `--again` asks for another take of
  * something that is already there. `--tries` asks for several of the same and nobody hears them: they wait in
- * `.private/sounds/tries` until one is chosen and moved to `.private/sounds/takes`. What is in there is what is heard:
+ * `art/build/sounds` until one is chosen and moved to `art/sounds/takes`. What is in there is what is heard:
  * several takes of a sound are several ways of saying it, and of a piece of music there is one. `--ready` asks for
  * nothing: it only leaves ready what there is.
  *
- * What the website plays goes to `apps/web/public/sounds`, in the repository. The takes, as they came, stay on the
- * computer of who asked for them. On another one nothing is asked for again: what is already there counts.
+ * What the website plays goes to `apps/web/public/sounds`. The takes, as they came, are in the repository too: with
+ * them everything can be made ready again, with another loudness or in another format, and nothing is paid for twice.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -28,8 +28,9 @@ import { ambiences, effects, ingredients, type Order, scores } from './orders.ts
 const run = promisify(execFile);
 const root = path.join(import.meta.dirname, '../..');
 const shelf = path.join(root, 'apps/web/public/sounds');
-const workshop = path.join(root, '.private/sounds');
-const takes = path.join(workshop, 'takes');
+const takes = path.join(root, 'art/sounds/takes');
+/** What is on its way, and what waits to be chosen. */
+const workshop = path.join(root, 'art/build/sounds');
 
 const listSchema = z.record(z.string(), z.object({ files: z.array(z.string()), gain: z.number() }));
 type List = z.infer<typeof listSchema>;
@@ -49,7 +50,7 @@ const { values, positionals } = parseArgs({
 });
 const tries = Number(values.tries ?? 0);
 /** Where what comes is left. */
-const tray = tries > 0 ? path.join(workshop, 'tries') : takes;
+const tray = tries > 0 ? workshop : takes;
 
 interface Job {
   readonly id: string;
@@ -109,7 +110,7 @@ if (values.plan) {
 if (requests > 0 && existsSync(path.join(root, '.env'))) {
   process.loadEnvFile(path.join(root, '.env'));
 }
-await mkdir(tray, { recursive: true });
+for (const folder of [tray, workshop]) await mkdir(folder, { recursive: true });
 for (const { job, count } of missing) {
   for (let take = 0; take < count; take++) {
     // eslint-disable-next-line no-await-in-loop

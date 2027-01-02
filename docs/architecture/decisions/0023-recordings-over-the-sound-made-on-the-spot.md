@@ -1,12 +1,14 @@
 # 0023. Recordings, over the sound made on the spot
 
-**Status:** Accepted [B] · **Date:** 27 December 2026, changed on the 28th, the 29th and the 31st
+**Status:** Accepted [B] · **Date:** 27 December 2026, changed on the 28th, the 29th and the 31st, and on 2 January 2027
 
 > **Changed on 28 December 2026 [B].** The recordings are in the repository, in `apps/web/public/sounds`, and go in the image. Borja decided it: a server that needs a folder copied by hand is a server that one day sounds wrong. They are only for this site, and the licence of the code does not include them. What came out of the model as it came, the takes, stays on the computer of who asked for it. Everything below about files out of the repository is how it was for one day.
 
 > **Changed on 29 December 2026.** Each scene has a piece of its own, and most of the sounds were asked for again. For some hours the month of the studio had run out, and nine scenes lived on parts of other pieces: nothing of that is left. Three hundred takes were asked for to keep seventy. As nobody here can hear, three open models listened to them on this computer: one says [what is heard](https://huggingface.co/MIT/ast-finetuned-audioset-10-10-0.4593), one [how near it is to some words](https://huggingface.co/laion/larger_clap_music_and_speech), and one has learnt from people [how much they would like it](https://github.com/facebookresearch/audiobox-aesthetics). They throw away what is wrong. What is good is for Borja to say. How to ask is written at the top of `tools/sound/orders.ts`.
 
 > **Changed on 31 December 2026.** They travel as Opus inside WebM, and not as MP3: 9.5 MB all of them instead of 16, and a place is brought in half of the time with a bad network. Chrome, Firefox and Safari open it with its exact length and without a silence before it, so what has a beat still comes round on it. An iPhone from before iOS 17.4 cannot open it: it is not asked for, and there the drawings are heard. That is what they are kept for.
+
+> **Changed on 2 January 2027 [B].** The takes are in the repository too, in `art/sounds/takes`: with them every sound is made ready again as it is, and nothing is asked for twice. They were made with ElevenLabs, whose [terms of use](https://elevenlabs.io/terms-of-use) of 9 October 2026 leave to whoever makes something the rights over it, in 4(c). As the rest of the recordings, they are of this site: all rights reserved, and they are not a library for anybody else.
 
 ## Context
 
