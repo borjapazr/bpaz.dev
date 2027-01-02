@@ -17,6 +17,8 @@ export interface Cue {
   readonly from: number;
   readonly to: number;
   readonly text: string;
+  /** Up there, because what it translates is big and it is down here. */
+  readonly isHigh?: boolean;
 }
 
 /** What the music does, from the shot where it begins to do it. */
@@ -51,7 +53,7 @@ export function cuesOf(
     const cut = cuts.find(({ name }) => name === shot);
     // In Spanish they are already in the picture, and they are big
     if (!cut || language === 'es') return [];
-    return [{ from: cut.at, to: cut.at + cut.seconds, text: texts[language] }];
+    return [{ from: cut.at, to: cut.at + cut.seconds, text: texts[language], isHigh: true }];
   });
   const last = startOf(goodbye.shot);
   if (last !== undefined && language !== 'es') {
@@ -90,8 +92,13 @@ export function cuesOf(
 const clock = (seconds: number) =>
   `00:${String(Math.floor(seconds / 60)).padStart(2, '0')}:${(seconds % 60).toFixed(3).padStart(6, '0')}`;
 
-export const written = (cues: readonly Cue[]) =>
-  `WEBVTT\n\n${cues.map(({ from, to, text }) => `${clock(from)} --> ${clock(to)}\n${text}`).join('\n\n')}\n`;
+export const written = (cues: readonly Cue[]) => {
+  const all = cues.map(
+    ({ from, to, text, isHigh = false }) =>
+      `${clock(from)} --> ${clock(to)}${isHigh ? ' line:10%' : ''}\n${text}`,
+  );
+  return `WEBVTT\n\n${all.join('\n\n')}\n`;
+};
 
 export async function writeCaptions(folder: string): Promise<void> {
   await mkdir(folder, { recursive: true });

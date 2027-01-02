@@ -98,7 +98,7 @@ Being under the music is not the same as not being heard. What counts is the par
 
 The big words are in Spanish in the picture. Who reads in Galician or in English has them in the captions, and there they are on without asking. They also say what is heard, if it matters, and what the music does. [`captions.ts`](../../tools/film/captions.ts) writes them from the same lists as the film, so they cannot say something else: `mise run film:captions`.
 
-**One thing at a time.** The words and the blows are when they are. A note about the music waits for the first gap, and if there is none it is not said.
+**One thing at a time.** The words and the blows are when they are. A note about the music waits for the first gap, and if there is none it is not said. What translates the big words goes at the top of the picture: at the bottom it was on top of them.
 
 ## Before it goes out
 

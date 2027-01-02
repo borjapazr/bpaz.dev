@@ -47,4 +47,11 @@ describe('the captions of the trailer', () => {
       'WEBVTT\n\n00:01:01.500 --> 00:01:03.000\nGoal\n',
     );
   });
+
+  test('what translates the big words is not on top of them', () => {
+    const [, ...cues] = written(cuesOf(films.tall, 'en')).split('\n\n');
+    const high = cues.filter((cue) => cue.includes('line:10%')).map((cue) => cue.split('\n')[1]);
+    expect(high).toHaveLength(4);
+    expect(high).toContain('The sea, what I write.');
+  });
 });
