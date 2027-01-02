@@ -4,20 +4,20 @@ Versions installed on 27 December 2026. They are exact: an update is always a vi
 
 ## What runs
 
-| For             | Tool                               | Version     | Why                                                                                                               |     |
-| --------------- | ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- | --- |
-| Runtime         | Node.js LTS                        | 24          | Runs TypeScript as it is and brings SQLite inside                                                                 | [P] |
-| Website         | TanStack Start, React              | 1.170, 19.3 | Pages made beforehand, and one stage alive between them. [0002](decisions/0002-tanstack-start-for-the-website.md) | [B] |
-| Bundler, server | Vite, Nitro                        | 8.4, 3.0 rc | What TanStack Start uses                                                                                          | [P] |
-| 3D              | Three.js, without a wrapper        | 0.187       | [0012](decisions/0012-three-without-react-three-fiber.md)                                                         | [P] |
-| Articles        | Markdown with unified and Shiki    | 11.0, 4.6   | [0011](decisions/0011-own-article-compiler.md)                                                                    | [P] |
-| Styles          | CSS modules and custom properties  |             | The identity is very specific: Tailwind adds little here                                                          | [P] |
-| Assistant       | Mastra                             | 1.91        | The agent, her tools, Studio and the evals. [0018](decisions/0018-mastra-behind-our-own-server.md)                | [B] |
-| Small server    | Hono                               | 5.0         | Two routes, web standards                                                                                         | [P] |
-| Model           | Claude Haiku 5.5                   |             | Cheap and good with structure. [0008](decisions/0008-small-model-behind-a-port.md)                                | [P] |
-| Limits          | `node:sqlite`                      |             | [0014](decisions/0014-node-sqlite-without-an-orm.md)                                                              | [P] |
-| Validation      | Zod                                | 4.6         | The same schemas for actions, content, settings and the model                                                     | [P] |
-| Server          | Hetzner, Docker, Caddy, Cloudflare |             | [Deployment](../contributing/deployment.md)                                                                       | [B] |
+| For             | Tool                               | Version     | Why                                                                                                                                |     |
+| --------------- | ---------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | --- |
+| Runtime         | Node.js LTS                        | 24          | Runs TypeScript as it is and brings SQLite inside                                                                                  | [P] |
+| Website         | TanStack Start, React              | 1.170, 19.3 | Pages made beforehand, and one stage alive between them. [0002](decisions/0002-tanstack-start-for-the-website.md)                  | [B] |
+| Bundler, server | Vite, Nitro                        | 8.4, 3.0 rc | What TanStack Start uses                                                                                                           | [P] |
+| 3D              | Three.js, without a wrapper        | 0.187       | [0012](decisions/0012-three-without-react-three-fiber.md)                                                                          | [P] |
+| Articles        | Markdown with unified and Shiki    | 11.0, 4.6   | [0011](decisions/0011-own-article-compiler.md)                                                                                     | [P] |
+| Styles          | CSS modules and custom properties  |             | The identity is very specific: Tailwind adds little here                                                                           | [P] |
+| Assistant       | Mastra                             | 1.91        | The agent, her tools, Studio and the evals. [0018](decisions/0018-mastra-behind-our-own-server.md)                                 | [B] |
+| Small server    | Hono                               | 5.0         | Two routes, web standards                                                                                                          | [P] |
+| Model           | Claude Haiku 5.5                   |             | Cheap and good with structure. [0008](decisions/0008-small-model-behind-a-port.md)                                                 | [P] |
+| Limits          | `node:sqlite`                      |             | [0014](decisions/0014-node-sqlite-without-an-orm.md)                                                                               | [P] |
+| Validation      | Zod                                | 4.6         | The same schemas for actions, content, settings and the model                                                                      | [P] |
+| Server          | Hetzner, Docker, Caddy, Cloudflare |             | For now, and none of them for ever: [0031](decisions/0031-no-provider-is-for-ever.md), [Deployment](../contributing/deployment.md) | [B] |
 
 ## What helps to build
 

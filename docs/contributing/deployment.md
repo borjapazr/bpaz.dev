@@ -1,6 +1,6 @@
 # Deployment
 
-**Nothing has been deployed yet.** bpaz.dev still shows the previous page, and the image is in the registry since 28 December 2026. These are the steps for the day Borja says so.
+**On the air since 31 December 2026.** Here is how to put it on the air from nothing, how a new version is made and how to go back. It is written for the server of today, and the site is not tied to it: what it needs from whoever hosts it, whoever they are, is in [Providers](providers.md).
 
 ```
 Cloudflare ── Caddy ── app:3000 ─┬─ the website   pages, drawing and world
@@ -11,23 +11,23 @@ Cloudflare ── Caddy ── app:3000 ─┬─ the website   pages, drawing a
 
 What is needed for it is in [`infra/`](../../infra): `Dockerfile`, `start.mjs`, `compose.yaml` and `Caddyfile`. CI builds it on every pull request, starts it without permission to write or to do anything special, asks the website and Jen for something, and goes through its pages with a browser.
 
-## The first day, step by step
+## From nothing, step by step
 
-All together, so that nothing is left behind. Each line is explained further down.
+How it was done on the first day, and how it would be done again. All together, so that nothing is left behind. Each line is explained further down.
 
-| #   | What                                                                                                | It is right when                                           | Who             |
-| --- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
-| 1   | A key for Jen in the console of Claude, with a **monthly limit**                                    | It is kept somewhere safe, and in no chat                  | Borja           |
-| 2   | [`pnpm release`](#a-new-version)                                                                    | `1.0.0` is in GitHub, with its image                       | When he says so |
-| 3   | The server: Docker, a firewall with 22, 80 and 443, SSH only with keys                              | `docker run --rm hello-world` says hello                   | Both            |
-| 4   | [The files](#publish) in the server, and the `.env` with the version and the key                    | `docker compose config` does not complain                  | Both            |
-| 5   | Cloudflare: `bpaz.dev` and `www` to the server, **with the cloud in grey** for now                  | `dig +short bpaz.dev` gives the address of the server      | Borja           |
-| 6   | `docker compose up --detach --wait`                                                                 | `https://bpaz.dev` opens, with a certificate made by Caddy | Both            |
-| 7   | [Cloudflare](#cloudflare): the cloud in orange, SSL in **Full (strict)**, and the rest of its table | `curl -sI https://bpaz.dev/es` says `server: cloudflare`   | Borja           |
-| 8   | The firewall of the server: 80 and 443 **only from Cloudflare**                                     | The address of the server, by itself, does not answer      | Both            |
-| 9   | [Check it](#check-it), and on a phone                                                               | Everything there says what it has to                       | Both            |
-| 10  | The variable `SITE` in GitHub                                                                       | The check of Monday, started by hand, is green             | Both            |
-| 11  | [So that it is found](#so-that-it-is-found)                                                         | Google says that it has read the map of the site           | Borja           |
+| #   | What                                                                                                  | It is right when                                           | Who             |
+| --- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
+| 1   | A key for Jen in the console of Claude, with a **monthly limit**                                      | It is kept somewhere safe, and in no chat                  | Borja           |
+| 2   | [`pnpm release`](#a-new-version)                                                                      | `1.0.0` is in GitHub, with its image                       | When he says so |
+| 3   | The server: Docker, a firewall with 22, 80 and 443, SSH only with keys                                | `docker run --rm hello-world` says hello                   | Both            |
+| 4   | [The files](#publish) in the server, and the `.env` with the version and the key                      | `docker compose config` does not complain                  | Both            |
+| 5   | Cloudflare: `bpaz.dev` and `www` to the server, **with the cloud in grey** for now                    | `dig +short bpaz.dev` gives the address of the server      | Borja           |
+| 6   | `docker compose up --detach --wait`                                                                   | `https://bpaz.dev` opens, with a certificate made by Caddy | Both            |
+| 7   | [Cloudflare](cloudflare.md): the cloud in orange, SSL in **Full (strict)**, and the rest of its table | `curl -sI https://bpaz.dev/es` says `server: cloudflare`   | Borja           |
+| 8   | The firewall of the server: 80 and 443 **only from Cloudflare**                                       | The address of the server, by itself, does not answer      | Both            |
+| 9   | [Check it](#check-it), and on a phone                                                                 | Everything there says what it has to                       | Both            |
+| 10  | The variable `SITE` in GitHub                                                                         | The check of Monday, started by hand, is green             | Both            |
+| 11  | [So that it is found](#so-that-it-is-found)                                                           | Google says that it has read the map of the site           | Borja           |
 
 The cloud goes in grey first because Caddy asks for its certificate through the door 80, and with Cloudflare in the middle and its strict mode there would be nothing to check yet.
 
@@ -55,12 +55,11 @@ There is one volume, `/data`, with the counters of the day. It can be lost. Ever
 
 ## Before the first time
 
-- [ ] The [open questions](../product/open-questions.md#before-publishing) that block it have an answer
 - [ ] Tried on a real phone, on a real Safari and on a laptop without its own graphics card
 - [ ] A Hetzner server with Docker, a firewall with only 80, 443 and SSH, and SSH only with keys
 - [ ] In Cloudflare: SSL in "Full (strict)", and the firewall of the server accepting web traffic **only from Cloudflare**
-- [ ] In Cloudflare: **Web Analytics** for `bpaz.dev`, with [its settings](#cloudflare)
-- [ ] In Cloudflare: the [rate rule](#cloudflare) for `/api/`
+- [ ] In Cloudflare: **Web Analytics** for `bpaz.dev`, with [its settings](cloudflare.md)
+- [ ] In Cloudflare: the [rate rule](cloudflare.md) for `/api/`
 - [ ] A key for Jen with a monthly limit, if she is going to talk. It is the last wall: whatever happens here, nobody spends more than that
 
 ## What is in the registry
@@ -128,47 +127,6 @@ What goes wrong there, tried on 31 December 2026 with a Caddy that already had o
 - **`www` falls in the block of `*.bpaz.dev`** if there is one, and there somebody has to send it on.
 - **`denied` when bringing the image**, that is public, is an old session of that server in `ghcr.io`. `DOCKER_CONFIG=$(mktemp -d) docker pull …` asks as nobody, and touches nothing.
 
-## Cloudflare
-
-The free plan is enough, and no key of it goes anywhere: neither in the code nor in the variables of the server. The domain is already there. It can be done by hand or by an agent, with [its MCP server](agent-tooling.md#cloudflare). The only thing in the code is a permission in [`headers.ts`](../../apps/web/src/shared/headers.ts).
-
-| Where                      | What                                                                                             | Why                                                                                                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DNS                        | `bpaz.dev` and `www` to the new server, **proxied** (the orange cloud)                           | Without it there is neither protection nor analytics                                                                                                                                            |
-| SSL/TLS                    | **Full (strict)**, once Caddy has its certificate                                                | Also the way to the server is encrypted, and checked. Before the certificate it would be an error                                                                                               |
-| Caching, Browser Cache TTL | **Respect Existing Headers**. With other sites in the zone, [a rule](#only-for-this-site)        | If not, it makes longer what the site asks for                                                                                                                                                  |
-| Caching, once              | Purge everything on the day of the change                                                        | Nothing of the old page may be left                                                                                                                                                             |
-| Web Analytics              | Add `bpaz.dev` and choose **Enable**, not "excluding visitor data in the EU"                     | By default the visits from Europe are not counted, and most of them will be from here                                                                                                           |
-| Caching, one rule          | What begins with `/world/`, **eligible for cache**, with the times of the origin                 | It does not know what a `.glb` is, and asks the server for the map in every visit. Near the visitor each piece comes in less than half of the time                                              |
-| Security, rate limiting    | One rule: path begins with `/api/`, **more than 50 calls in 10 seconds** from one address, block | The free plan has [one rule](https://developers.cloudflare.com/waf/rate-limiting-rules/), of ten seconds. The assistant has its own limits: this one stops a flood before it gets to the server |
-| Bots                       | Agents and search allowed                                                                        | This site wants them. A new domain has them allowed, but have a look                                                                                                                            |
-| Speed                      | Rocket Loader **off**                                                                            | It changes the scripts of the page, and our security policy would stop it                                                                                                                       |
-
-**All of this is for the whole zone**, and so for every subdomain. The rule of the free plan cannot look at the name of the site: if another one has an `/api/` too, write `/api/agent` in it, which is the one that costs money.
-
-And what must not be there:
-
-- **A rule that caches everything.** The same address is HTML for people and Markdown for agents, and only the server knows who asks. By default Cloudflare keeps neither pages nor JSON, and that is right. **A cache rule makes what it matches eligible, even if it only talks about browsers**: ours was for the whole site and the pages began to be kept. In `curl -sI https://bpaz.dev/es`, `cf-cache-status` has to say `DYNAMIC`.
-- **Any rule that caches `/api/*`.** What Jen says is of whoever asks.
-
-### Only for this site
-
-How it is since 31 December 2026: the zone has other sites, and none of them has noticed. Everything asks for `http.host eq "bpaz.dev"`, except where the free plan cannot.
-
-- **Browsers:** a cache rule with `browser_ttl` as the origin says, only for its files, by their extension.
-- **The map:** the rule of `/world/`.
-- **Visits:** the analytics are of the whole zone, and to count those from the EU only here, a configuration rule turns them off for `http.host ne "bpaz.dev"` in its twenty-seven countries. The field that says "from the EU" is not in the free plan, and the country is.
-- **Jen:** the rule of `/api/agent`, that nobody else has.
-- **The purge** is by host.
-
-Cloudflare writes its counter in the pages by itself. It cannot if they say `no-transform`, so the pages do not say it. What [the privacy page](../../packages/content/src/privacy) tells is true while this is so: whoever changes it changes the page too.
-
-**The words of Jen arrive one by one, and nothing has to be turned on.** Cloudflare lets answers through as they come: keeping them until the end is an option of its Enterprise plan, and it is off. It does not pack `text/event-stream`, and hers also say `no-transform`. If nothing at all arrives in 125 seconds it gives up, and she gives up at 30. To see it:
-
-```sh
-curl -N https://bpaz.dev/api/agent -H 'content-type: application/json' -d @question.json   # line by line, not all at once
-```
-
 ## The recordings of the map
 
 They are in the repository, in [`apps/web/public/sounds`](../../apps/web/public/sounds), and in the image: nothing has to be copied to the server. Borja decided it on 28 December 2026. They were made with ElevenLabs for this site, and [they are not under the MIT licence](../../README.md#-licence-and-credits) of the code. `node tools/sound/record.ts` asks for a new one and leaves it there.
@@ -184,13 +142,11 @@ docker compose up --detach --wait
 ## Check it
 
 ```sh
-curl https://bpaz.dev                      # the profile, as JSON
-curl https://bpaz.dev/api/health           # {"status":"ok","model":…}
-curl -sI https://bpaz.dev/es | head -20    # the security headers
-curl -sI https://bpaz.dev/sitemap.xml      # 200, and application/xml
+pnpm check:host --ask --knock     # everything that it needs from whoever hosts it, and Jen
+curl https://bpaz.dev/version.json
 ```
 
-And open it on a phone. Then, in _Settings → Secrets and variables → Actions → Variables_ of the repository, `SITE` with `https://bpaz.dev`: [every Monday](../architecture/testing.md#every-monday) a browser will go through it.
+[What it asks, and why](providers.md#look-at-it-from-outside). And open it on a phone. Then, in _Settings → Secrets and variables → Actions → Variables_ of the repository, `SITE` with `https://bpaz.dev`: [every Monday](../architecture/testing.md#every-monday) a browser will go through it.
 
 ## What has happened
 
@@ -278,7 +234,7 @@ Put `https://bpaz.dev` on the profiles of GitHub, LinkedIn and X. The site says 
 ## Details that matter
 
 - **Caddy writes the address of the visitor**, taking it from Cloudflare and from nobody else. Without that, everybody would share the same limit, or anybody could skip it.
-- **Files with a hash in their name are kept for a year, and the ones of the world too**: their address says which version they are. Nothing has to be purged.
+- **Files with a hash in their name are kept for a year, and the ones of the world, the drawing and the trailer say which version they are in their address.** The only ones that have to be thrown away from the cache of whoever is in front are [the pictures of shared links](cloudflare.md#only-for-this-site), after a version that draws them again.
 - **The only thing with memory is `/data`**, with counters of the day. It can be lost.
 
 ## Later

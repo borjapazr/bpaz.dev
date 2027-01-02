@@ -45,4 +45,4 @@ Nothing blocks it. The key of Jen goes in the `.env` of the server on the day, w
 | The weather of the map, the real one?          | Yes, if it leaves nobody in anybody's hands. See [0027](../architecture/decisions/0027-real-weather-asked-once-for-everybody.md) | 29 December 2026 |
 | Can the map come ahead while somebody reads?   | Yes, if reading does not notice. See [0028](../architecture/decisions/0028-the-map-brought-ahead.md)                             | 29 December 2026 |
 | Are the logs of the server kept?               | Yes, and without who has come. See [Deployment](../contributing/deployment.md#what-has-happened)                                 | 29 December 2026 |
-| Which analytics?                               | The ones of Cloudflare, with the free plan. See [Deployment](../contributing/deployment.md#cloudflare)                           | 28 December 2026 |
+| Which analytics?                               | The ones of Cloudflare, with the free plan. See [Cloudflare](../contributing/cloudflare.md)                                      | 28 December 2026 |

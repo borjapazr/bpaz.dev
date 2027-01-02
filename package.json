@@ -35,6 +35,7 @@
     "guard": "node tools/guard/private-data.ts --all",
     "release": "gh workflow run release.yml --ref main",
     "release:next": "GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} semantic-release --dry-run --no-ci",
+    "check:host": "node tools/host/check-host.ts",
     "sweep:pages": "node tools/measure/pages.ts",
     "sweep:map": "node tools/measure/map.ts",
     "sweep:versions": "node tools/measure/versions.ts",
