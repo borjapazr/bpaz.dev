@@ -234,11 +234,11 @@ The detail is in the [roadmap](docs/contributing/roadmap.md).
 
 **Everything that the site needs to work is in this repository**, also the recordings, the music, the films and the models. That it can be seen here does not mean that all of it can be taken:
 
-|                                                                                                                                      |                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| **The code**                                                                                                                         | [MIT](LICENSE). Take what helps you                                                                                   |
-| **My texts, my image, the trailer and its music, the recordings of the map and their takes, the models of the world and their base** | All rights reserved. They are here so that the site works: ask me first, and please do not take them to another place |
-| **Names and logos of companies**                                                                                                     | They belong to their owners, and are here only because I have worked there                                            |
+|                                                                                                                                      |                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **The code**                                                                                                                         | [MIT](LICENSE). Take what helps you                                                                                                                      |
+| **My texts, my image, the trailer and its music, the recordings of the map and their takes, the models of the world and their base** | All rights reserved. They are here so that the site works: ask me first, and please do not take them to another place. [Which files](LICENSE-CONTENT.md) |
+| **Names and logos of companies**                                                                                                     | They belong to their owners, and are here only because I have worked there                                                                               |
 
 The recordings and the music were made with [ElevenLabs](https://elevenlabs.io) for this site, and by its [terms](https://elevenlabs.io/terms-of-use) they are mine.
 
