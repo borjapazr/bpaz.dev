@@ -284,7 +284,11 @@ test('in a hand the map is already built, also the first time, and nobody offers
   await expect(stage).not.toHaveAttribute('data-was-built');
   await openTheCard(page);
   // Once somebody has been offered the visit, the card has the ways to begin, and that one is not among them
-  await page.getByRole('button', { name: 'A mi aire' }).click();
+  const onTheirOwn = page.getByRole('button', { name: 'A mi aire' });
+  await onTheirOwn.click();
+  // And on a phone the card steps aside at the same time, because what they want is the map. It is one touch away
+  await expect(onTheirOwn).toHaveCount(0);
+  await openTheCard(page);
   await expect(page.getByRole('link', { name: 'Lo que esconde el mapa' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ver cómo se construye' })).toBeHidden();
 });
