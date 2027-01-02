@@ -4,7 +4,14 @@ import { type Camera, Vector3 } from 'three';
 import type { Point3 } from '../../domain/camera.ts';
 import type { HeightMap } from '../../domain/height-map.ts';
 import type { Buoy } from '../../domain/life/buoys.ts';
-import { type Door, mainSpot, type Round, type Spot, spotAt } from '../../domain/nearest-place.ts';
+import {
+  type Door,
+  isSeenAround,
+  mainSpot,
+  type Round,
+  type Spot,
+  spotAt,
+} from '../../domain/nearest-place.ts';
 import type { Halo } from './halo.ts';
 
 export interface AfloatSpot extends Round {
@@ -177,6 +184,11 @@ export function createPointing({
     return Math.hypot(hit.x - eye.x, hit.y - eye.y, hit.z - eye.z) > away - spot.reach;
   }
 
+  function metresTo(spot: Target): number {
+    const { x, y, z } = topOf(spot);
+    return eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(point.set(x, y, z));
+  }
+
   const nameOf = (target: Target) => {
     if ('buoy' in target) return `buoy ${target.buoy.article}`;
     return 'network' in target ? target.network : target.place;
@@ -222,7 +234,7 @@ export function createPointing({
         }
       }
       const shown = pointed && 'touch' in pointed ? null : (pointed ?? hinted);
-      halo.show(shown);
+      halo.show(shown && isSeenAround(shown, metresTo(shown)) ? shown : null);
       if (!shown) {
         onPlate(null);
         return;

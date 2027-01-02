@@ -21,11 +21,11 @@ export interface Door extends Round {
 }
 
 export function mainSpot(place: PlaceId): Spot {
-  const { wide, reach, also = [] } = placesOnMap[place];
+  const { at, reach, also = [] } = placesOnMap[place];
   return {
     place,
-    x: wide.x,
-    z: wide.z,
+    x: at[0],
+    z: at[1],
     reach,
     also: also.map(([x, z, size]) => ({ x, z, reach: size })),
   };
@@ -59,6 +59,17 @@ export function spotAt(x: number, z: number): Spot | Door | null {
 export function nearestPlace(x: number, z: number): PlaceId | null {
   const spot = spotAt(x, z);
   return spot && 'place' in spot ? spot.place : null;
+}
+
+/** How many times farther than its edge somebody has to be to see the line whole. */
+const farEnough = 2.4;
+
+/**
+ * Whether the line that goes round something looks like it from a point that is so many metres from its middle. Who is
+ * already at the door has it behind too, and what is left of it is a stroke that crosses what they are looking at.
+ */
+export function isSeenAround({ reach }: Round, away: number): boolean {
+  return away > reach * farEnough;
 }
 
 /** So many points, all as far apart, round everything that a thing has: one line, whatever it is made of. */

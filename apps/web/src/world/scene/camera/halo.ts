@@ -42,6 +42,16 @@ function createStrip(): { geometry: BufferGeometry; places: Float32Array } {
   return { geometry, places };
 }
 
+/** Half of what there is from one side to the other, whatever its shape. */
+function radiusOf(round: readonly { readonly x: number; readonly z: number }[]): number {
+  const half = round.length / 2;
+  const across = round.slice(0, half).map(({ x, z }, index) => {
+    const other = round[index + half] ?? { x, z };
+    return Math.hypot(other.x - x, other.z - z);
+  });
+  return across.reduce((sum, metres) => sum + metres, 0) / across.length / 2;
+}
+
 export interface Halo {
   readonly group: Group;
   /** Round a place, or none. */
@@ -122,7 +132,10 @@ export function createHalo(ground: HeightMap): Halo {
     group.position.set(spot.x, 0, spot.z);
     const round = outlineOf(spot, steps).map(({ x, z }) => ({ x: x - spot.x, z: z - spot.z }));
     const tops = round.map(({ x, z }) => ground.at(spot.x + x, spot.z + z));
-    const heights = smoothLoop(tops.map((top) => Math.max(shore, top)));
+    const heights = smoothLoop(
+      tops.map((top) => Math.max(shore, top)),
+      radiusOf(round),
+    );
     uniforms.most.value = tops.every((top) => top <= shore) ? 0 : mostTowardsTheEye;
     for (let step = 0; step <= steps; step++) {
       const { x, z } = round[step % steps] ?? { x: 0, z: 0 };
