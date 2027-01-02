@@ -1,10 +1,13 @@
 # The world, in Blender
 
-Everything here is code. A piece is a script that models it, so it can be read, changed and made again, and Git shows what is different.
+Almost everything here is code. A piece is a script that models it, so it can be read, changed and made again, and Git shows what is different. What is not code, in `base` and in `sounds`, is what the code begins with.
 
 ```
 art/
+├── base/        what the map begins with: the land, the towns, and `life`, that comes some days
 ├── pieces/      models. Each script writes the GLB next to it
+├── sounds/      the takes of every sound, as they came
+├── music/       the tune of the trailer
 ├── textures/    pictures that repeat without a seam
 ├── world/       the whole map, to light it and to take pictures of it
 ├── lib/         what the pieces share, see below
@@ -15,7 +18,7 @@ art/
 
 ```mermaid
 flowchart LR
-  sketch[Pieces of the sketch] --> amend[amend<br/>puts the map right] --> optimise
+  sketch[art/base] --> amend[amend<br/>puts the map right] --> optimise
   own[art/pieces] --> optimise
   amend <-->|the ground, and what is built on it| ways[ways.py]
   optimise -->|what moves, or is only there at night| web
@@ -43,12 +46,16 @@ It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Appl
 
 ```mermaid
 flowchart LR
-  raw[the raw pieces<br/>WORLD_RAW] --> amend -->|plain| light -->|pieces, light| home
+  raw[art/base] --> amend -->|plain| light -->|pieces, light| home
   amend -->|raw/beyond.png| home
   light -->|public/world| ground[ground<br/>with pnpm dev] -->|top.jpg| home
 ```
 
-**`world:amend` begins with the raw pieces of the sketch, and they are not in this repository yet.** `world:light` needs what it leaves, and `world:home` what both of them leave, so for now the three only work where those pieces are. `world:model`, `world:pack`, `world:ground`, `world:plan` and `world:figures` work in any clone. `world:model` only makes the village after a `world:light`.
+**From nothing to the map:** `world:model`, `world:amend`, `world:light`. In a clean clone they give the map that is published, with the grain of its light a bit different. `world:model` only makes the village after a `world:light`. LP45 comes out with two triangles less than the published one: it was packed before the packer was as good.
+
+## What it begins with
+
+The land, the towns and the roads were drawn in the sketch, in code that is not here. What came out of it is in `base`, and **it is not changed by hand**: what is wrong in it is put right in [`amendments.ts`](../tools/world/src/amend/amendments.ts), one line for each thing, and what is missing is modelled in `pieces`. [0030](../docs/architecture/decisions/0030-the-base-of-the-world-in-the-repository.md) says why it is here, and how it was cleaned. To try with another one, `WORLD_RAW` says in which folder.
 
 ## What is already made
 

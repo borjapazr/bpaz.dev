@@ -7,6 +7,8 @@ docs/** linguist-documentation
 pnpm-lock.yaml linguist-generated
 **/routeTree.gen.ts linguist-generated
 
-# GitHub downloads the whole repository as one file to run our own action, in each job. Without the films it
-# is less than half. Whoever clones it has them
+# GitHub downloads the whole repository as one file to run our own action, in each job. Without the films, the base of
+# the world and the takes of its sounds it is less than half. Whoever clones it has them
 apps/web/public/trailer/*.mp4 export-ignore
+art/base export-ignore
+art/sounds export-ignore

@@ -5,7 +5,7 @@
  *
  * Usage: pnpm --filter @bpaz/world-tools amend <folder of raw pieces> <output folder>
  */
-import { copyFile, mkdir, readdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { type Document, NodeIO } from '@gltf-transform/core';
@@ -30,9 +30,9 @@ import { needs } from './needs.ts';
 const [input, output] = process.argv.slice(2);
 if (!input || !output) throw new Error('Usage: amend <folder of raw pieces> <output folder>');
 needs(
-  ...['ground.glb', 'ground.png', 'rivers.glb', 'beyond.png'].map((name) => ({
+  ...['ground.glb', 'ground.webp', 'rivers.glb', 'beyond.webp'].map((name) => ({
     file: path.join(input, name),
-    how: 'The map begins with the raw pieces. If they are in another folder, say which one in WORLD_RAW.',
+    how: 'The map begins with these pieces. They are in `art/base`, unless WORLD_RAW says another folder.',
   })),
 );
 
@@ -123,7 +123,7 @@ const humps = digGround(shapesOf(land), (x, y, z) => y - lower(x, z));
 await io.write(path.join(output, 'ground.glb'), land);
 console.log(`ground         ${humps} points that came through a road`);
 
-const picture = sharp(path.join(input, 'ground.png'), { limitInputPixels: false }).removeAlpha();
+const picture = sharp(path.join(input, 'ground.webp'), { limitInputPixels: false }).removeAlpha();
 const { data, info } = await picture.raw().toBuffer({ resolveWithObject: true });
 paintGround({ data, width: info.width, height: info.height }, rivers);
 await sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } })
@@ -131,6 +131,8 @@ await sharp(data, { raw: { width: info.width, height: info.height, channels: 3 }
   .toFile(path.join(output, 'ground.png'));
 console.log(`ground.png     painted, with the banks of ${rivers.length} rivers`);
 
-for (const file of files.filter((name) => name.endsWith('.png') && name !== 'ground.png')) {
-  await copyFile(path.join(input, file), path.join(output, file));
-}
+// The far land is not touched. The rest of the way is made with PNG, and with the channel that it had
+await sharp(path.join(input, 'beyond.webp'))
+  .ensureAlpha()
+  .png({ compressionLevel: 3 })
+  .toFile(path.join(output, 'beyond.png'));
