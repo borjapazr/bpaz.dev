@@ -20,7 +20,7 @@ art/
 flowchart LR
   sketch[art/base] --> amend[amend<br/>puts the map right] --> optimise
   own[art/pieces] --> optimise
-  amend <-->|the ground, and what is built on it| ways[ways.py]
+  amend <-->|the ground, and what is built on it| ways[ways.py and mars.py]
   optimise -->|what moves, or is only there at night| web
   optimise -->|light enough| plain[art/build/plain]
   plain --> bake[bake_light.py<br/>in Blender]
@@ -31,8 +31,8 @@ flowchart LR
 
 | Command                  | Does                                                                                                                                                                                                        | Takes  |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `mise run world:model`   | Models every piece again, but the two that are modelled over the ground: `ways.py` and `village.py`                                                                                                         | 10 s   |
-| `mise run world:amend`   | Digs rivers, takes away what was in the way and models what each road leads to: `ways.py`                                                                                                                   | 30 s   |
+| `mise run world:model`   | Models every piece again, but the three that are modelled over the ground: `ways.py`, `mars.py` and `village.py`                                                                                            | 10 s   |
+| `mise run world:amend`   | Digs rivers, takes away what was in the way and models what each road leads to: `ways.py`, and `mars.py` at the end of one                                                                                  | 30 s   |
 | `mise run world:pack`    | Makes them light enough for the web. `world:light` runs it first                                                                                                                                            | 5 s    |
 | `mise run world:light`   | Bakes the light of the whole map, dresses the pieces, makes the version of each one that is seen from afar and writes their weights in `layers.ts`                                                          | 1 min  |
 | `mise run world:ground`  | Takes the picture of the map from straight above, that the renders lay on the ground. It needs Chrome, and `pnpm dev` in another terminal                                                                   | 15 s   |

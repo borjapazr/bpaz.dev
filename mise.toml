@@ -52,8 +52,9 @@ description = "Models the pieces that are made in Blender"
 depends = ["world:blender"]
 run = """
 for piece in art/pieces/*.py art/textures/*.py; do
-  # This one is modelled over the ground of the map: `world:amend`
+  # These two are modelled over the ground of the map: `world:amend`
   [ "$piece" = art/pieces/ways.py ] && continue
+  [ "$piece" = art/pieces/mars.py ] && continue
   # And this one too: it needs `art/build/pieces`, that `world:light` leaves there
   if [ "$piece" = art/pieces/village.py ] && [ ! -d art/build/pieces ]; then
     echo "The village stays as it is: it is modelled over the ground that world:light leaves ready"
@@ -69,7 +70,8 @@ depends = ["world:blender"]
 run = [
   'node tools/world/src/amend.ts "$WORLD_RAW" art/build/raw',
   '"$BLENDER" --background --factory-startup --python-exit-code 1 --python art/pieces/ways.py',
-  # Once more: now there is where to park the cars
+  '"$BLENDER" --background --factory-startup --python-exit-code 1 --python art/pieces/mars.py',
+  # Once more: now there is where to park the cars, and what there is of Mars
   'node tools/world/src/amend.ts "$WORLD_RAW" art/build/raw',
   "node tools/world/src/optimise.ts art/build/raw art/build/plain",
 ]

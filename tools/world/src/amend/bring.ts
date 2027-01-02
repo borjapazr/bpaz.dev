@@ -16,3 +16,21 @@ export function bringPiece(document: Document, piece: Document): void {
   for (const accessor of document.getRoot().listAccessors()) accessor.setBuffer(buffer ?? null);
   for (const one of spare) one.dispose();
 }
+
+/**
+ * Writes its colours as the sketch does, three numbers for each point: only what is written in the same way is joined, and
+ * what is not joined is one more thing to draw.
+ */
+export function paintAsTheSketch(piece: Document): Document {
+  for (const mesh of piece.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const colour = primitive.getAttribute('COLOR_0');
+      if (!colour) continue;
+      const three = Array.from({ length: colour.getCount() }, (_, index) =>
+        colour.getElement(index, []).slice(0, 3),
+      );
+      colour.setNormalized(false).setType('VEC3').setArray(new Float32Array(three.flat()));
+    }
+  }
+  return piece;
+}

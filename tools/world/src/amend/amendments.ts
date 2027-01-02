@@ -120,6 +120,11 @@ export const takenAway: readonly TakenAway[] = [
   { file: 'vigo', name: /^dinoseto$/, between: [2.6, 5.1] },
   // The fountain of the Alameda had nine jets that are not there. The one of `art/pieces/ways.py` is as the real one
   { file: 'ordes', name: /^$/, within: disc(12.06, -11.67, 0.2), between: [4.2, 5.4] },
+  // The ground of Mars, its stones and a rover with a rock through its wheels. The ones of `art/pieces/mars.py` come
+  // instead: the flag and the signpost stay
+  { file: 'antenna', name: /^$/, within: disc(79.3, 48.23, 0.1), between: [13.4, 13.5] },
+  { file: 'antenna', name: /^$/, within: disc(79.87, 49.15, 0.9), between: [13.3, 14.4] },
+  { file: 'antenna', name: /^$/, within: disc(79.3, 47.9, 1.75), between: [13.2, 14.13] },
   // Cows made of boxes. The ones of `art/pieces/herd.py` come instead
   { file: 'details', name: /^vacas$/ },
   // The lights of the hórreo, cubes stuck on its boards. The ones of `scene/life/rack.ts` go in rows, and carry something

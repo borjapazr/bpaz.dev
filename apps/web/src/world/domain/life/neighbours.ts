@@ -3,7 +3,7 @@ import type { Point3 } from '../camera.ts';
 /** Who has something to do. The still ones are where `art/pieces/neighbours.py` left them. */
 
 /** On his piece of Mars, next to the antenna. */
-export const marsPlace = { x: 78.95, y: 13.78, z: 48.05, turn: -0.75 } as const;
+export const marsPlace = { x: 78.95, y: 13.88, z: 48.05, turn: -0.75 } as const;
 export const marsTall = 1.3;
 
 /** The wheel of the mill, on the Tambre. The river goes to the west, and takes its paddles with it. */
