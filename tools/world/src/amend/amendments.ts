@@ -118,6 +118,8 @@ export const takenAway: readonly TakenAway[] = [
   { file: 'stones', name: /^bicis$/ },
   // The dinosaur of box, that could not move. The one of `art/pieces/winks.py` can
   { file: 'vigo', name: /^dinoseto$/, between: [2.6, 5.1] },
+  // The fountain of the Alameda had nine jets that are not there. The one of `art/pieces/ways.py` is as the real one
+  { file: 'ordes', name: /^$/, within: disc(12.06, -11.67, 0.2), between: [4.2, 5.4] },
   // Cows made of boxes. The ones of `art/pieces/herd.py` come instead
   { file: 'details', name: /^vacas$/ },
   // The lights of the hórreo, cubes stuck on its boards. The ones of `scene/life/rack.ts` go in rows, and carry something

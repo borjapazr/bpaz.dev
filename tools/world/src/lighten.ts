@@ -31,6 +31,8 @@ export interface Rules {
   readonly metres: number;
   /** What is smaller than this, all of it, is not seen. */
   readonly smallest: number;
+  /** Nobody sees where a side ends and the next one begins in something whole that is no bigger than this. */
+  readonly small?: number;
 }
 
 const pointAt = (points: Float32Array, index: number): Vector => [
@@ -256,8 +258,8 @@ function boxOf(seen: readonly Seen[], corners: readonly Vector[], metres: number
   return sides.filter((side) => areaOf(side) > mostHole / 20);
 }
 
-/** Something whole that is no bigger than this, in metres: a pot of flowers, a wheel. */
-const small = 0.8;
+/** A pot of flowers, a wheel. In metres, and unless the piece says something else. */
+const usuallySmall = 0.8;
 /** A point may be so far out of its place for each metre that something is wide. */
 const partOfItself = 0.12;
 
@@ -267,7 +269,7 @@ const partOfItself = 0.12;
 export function lighterOf(
   points: Float32Array,
   part: Uint32Array,
-  { metres, smallest }: Rules,
+  { metres, smallest, small = usuallySmall }: Rules,
   isOneColour = true,
 ): Lighter | null {
   const seen = seenOf(points, part);
@@ -287,7 +289,7 @@ export function lighterOf(
     3,
     0,
     Math.min(metres, second * partOfItself),
-    // The corners of a wall are its own. Of something small nobody sees where one side ends and the next one begins
+    // The corners of a wall are its own. The ones of something small are not missed
     longest < small ? ['ErrorAbsolute', 'Permissive'] : ['ErrorAbsolute'],
   );
   const kept: Lighter = { kind: 'own', order: own.length > 0 ? own : order };
