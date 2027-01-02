@@ -150,7 +150,7 @@ The whole film is [63 lines](/articles/blood-programming-language/lantern.blood)
 ```sh
 git clone --branch v0.1.1 https://github.com/anomalyco/bloodshot && cd bloodshot
 ./scripts/bloodshot setup
-cp ~/Downloads/lantern.blood src/examples/flagship/
+curl -o src/examples/flagship/lantern.blood https://bpaz.dev/articles/blood-programming-language/lantern.blood
 ./scripts/bloodshot render lantern
 ```
 
