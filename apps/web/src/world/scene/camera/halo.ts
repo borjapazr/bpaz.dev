@@ -14,6 +14,13 @@ import { smoothLoop } from '../../domain/loop.ts';
 import { outlineOf, type Round } from '../../domain/nearest-place.ts';
 
 const steps = 128;
+/**
+ * How many metres the line comes towards the eye, at most. The ground is steeper than the line knows, and without this it
+ * would go under it. With more, what is behind the thing that it goes round is drawn over it.
+ */
+const mostTowardsTheEye = 1.2;
+/** Under this there is water, and water is flat. */
+const shore = 0.05;
 
 /** A strip that follows the ground round a place. Both of its edges have the same base points. */
 function createStrip(): { geometry: BufferGeometry; places: Float32Array } {
@@ -54,6 +61,7 @@ export function createHalo(ground: HeightMap): Halo {
     power: { value: 0 },
     width: { value: 0.3 },
     height: { value: 4 },
+    most: { value: mostTowardsTheEye },
   };
   const line = new Mesh(
     strip.geometry,
@@ -63,14 +71,16 @@ export function createHalo(ground: HeightMap): Halo {
       depthWrite: false,
       side: DoubleSide,
       blending: NormalBlending,
-      vertexShader: `attribute vec2 mark; uniform float width;
+      vertexShader: `attribute vec2 mark; uniform float width; uniform float most;
       varying vec2 at; void main() {
         at = mark;
         vec2 out_ = normalize(position.xz);
         vec3 place = position + vec3(out_.x, 0.0, out_.y) * mark.y * width;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(place, 1.0);
-        // On top of the ground it goes round, also where the ground is steeper than it knows
-        gl_Position.z -= 0.0012 * gl_Position.w;
+        vec4 seen = modelViewMatrix * vec4(place, 1.0);
+        float away = length(seen.xyz);
+        // The same dot of the screen, a bit nearer: on top of the ground, and behind what it goes round
+        seen.xyz *= 1.0 - min(most, 0.0006 * away * away) / away;
+        gl_Position = projectionMatrix * seen;
       }`,
       fragmentShader: `uniform float drawn; uniform float power; varying vec2 at; void main() {
         float ink = (1.0 - smoothstep(0.35, 1.0, abs(at.y))) * (1.0 - smoothstep(drawn - 0.02, drawn, at.x));
@@ -111,9 +121,9 @@ export function createHalo(ground: HeightMap): Halo {
     const { reach } = spot;
     group.position.set(spot.x, 0, spot.z);
     const round = outlineOf(spot, steps).map(({ x, z }) => ({ x: x - spot.x, z: z - spot.z }));
-    const heights = smoothLoop(
-      round.map(({ x, z }) => Math.max(0.05, ground.at(spot.x + x, spot.z + z))),
-    );
+    const tops = round.map(({ x, z }) => ground.at(spot.x + x, spot.z + z));
+    const heights = smoothLoop(tops.map((top) => Math.max(shore, top)));
+    uniforms.most.value = tops.every((top) => top <= shore) ? 0 : mostTowardsTheEye;
     for (let step = 0; step <= steps; step++) {
       const { x, z } = round[step % steps] ?? { x: 0, z: 0 };
       const y = (heights[step % steps] ?? 0) + 0.3;
