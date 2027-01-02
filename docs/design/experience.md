@@ -1,6 +1,6 @@
 # Experience
 
-How each page, transition and gesture behaves. What works is in the [roadmap](../contributing/roadmap.md#what-works-today). Requirement ids are in [Requirements](../product/requirements/README.md).
+How each page, transition and gesture behaves. What works is in the [roadmap](../product/roadmap.md#what-works-today). Requirement ids are in [Requirements](../product/requirements/README.md).
 
 - [The website](#the-website) · [Transitions](#transitions) · [The entrance](#the-entrance) · [The world](#the-world) · [Time and seasons](#time-and-seasons) · [The sea](#the-sea) · [Secrets](#secrets) · [Visual identity](#visual-identity) · [Phones](#phones)
 

@@ -33,7 +33,7 @@ If you work with private material, create `.private-patterns` with one expressio
 ## Two commands, and when each one
 
 - **`pnpm` is to work with the code**: to start it, to check it, to build it and to measure it. It is what CI runs, and it is in `package.json`.
-- **`mise run` is to get ready and to make what is not code**: the tools of this computer, [the map](../../art/README.md), [the sounds](../../tools/README.md#sounds) and [the trailer](../design/trailer.md). Nobody needs it to work on the website. `mise tasks` says all of them, and they are in `mise.toml`.
+- **`mise run` is to get ready and to make what is not code**: the tools of this computer, [the map](../../art/README.md), [the sounds](../../tools/README.md#sounds) and [the trailer](trailer.md). Nobody needs it to work on the website. `mise tasks` says all of them, and they are in `mise.toml`.
 
 Whatever you run with either of them uses the versions of `mise.toml`.
 

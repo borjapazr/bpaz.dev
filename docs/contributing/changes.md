@@ -69,9 +69,9 @@ A service, a feed, a price. The weather of the map is [the example](../architect
 
 ## The trailer
 
-[Its own document](../design/trailer.md). Each version stays for ever in the history, so it is made once and at the end. If only its music changes, nothing is filmed again.
+[Its own guide](trailer.md). Each version stays for ever in the history, so it is made once and at the end. If only its music changes, nothing is filmed again.
 
-## What everybody who deploys has to know
+## What is true of every version
 
 - **There is always somebody with the page open.** The old files are gone when the new version comes: the page finds out and starts again by itself. Try it by building with a tab open.
-- **What says how it is done on the server is in [Deployment](deployment.md)**, and it is done with Borja.
+- **What says how it is done on the server is in [Deployment](../operations/deployment.md)**, and it is done with Borja.

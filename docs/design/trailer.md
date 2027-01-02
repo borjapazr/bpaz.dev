@@ -8,6 +8,8 @@ Each film is there twice. In **AV1** it weighs less than half and looks the same
 
 The README shows a preview without sound, because GitHub does not play the videos that are kept in a repository.
 
+**How it is made, and how to make another:** [Working on the trailer](../contributing/trailer.md).
+
 ## What it is for
 
 - The post that presents the site, and whoever arrives at the repository.
@@ -29,45 +31,6 @@ It is made like the trailers of the big games: a silence, a blow, and then a cut
 
 What was filmed is in `takes`, and which of it is seen, in which order and for how long, in `cut`: both are in `shots.ts`. It was a minute and a half, and it was too long. Then it had two cuts to black and one from night to day, and they looked like mistakes too: now the beginning and the end are one take each.
 
-## From nothing to the trailer
-
-Each step does the two films, the wide one and the one for phones, and leaves what it makes in `art/build/film`, out of Git.
-
-| Step | Run                      | What it does                                                                        | It needs                                         | Takes     |
-| ---- | ------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------ | --------- |
-| 1    | `mise run film:proof`    | Four small pictures of each shot, to see where the camera is                        | `pnpm dev` in another terminal                   | 20 min    |
-| 2    | `mise run film:shoot`    | Films every shot, frame by frame                                                    | The same, and nothing else heavy on the computer | Two hours |
-| 3    | `mise run film:sound`    | The whole sound of each film in one file: its music, and what is heard in its shots |                                                  | 10 s      |
-| 4    | `mise run film:edit`     | The shots, the words and the sound together. It leaves a master of each film        | Bloodshot                                        | 90 s      |
-| 5    | `mise run film:check`    | Looks for forbidden flashes and odd frames, and says how loud it is                 | Bloodshot                                        | 30 s      |
-| 6    | **Look at both of them** | Whole, with headphones                                                              | Somebody                                         |           |
-| 7    | `mise run film:publish`  | The copies of the repository, the preview and the pictures of the README            | The two masters                                  | Minutes   |
-
-`mise run film` does from the second to the fifth, one after another. **Publishing is always apart**: each time it adds 46 MB to the history for ever, so it is only for the one that is good.
-
-All of it needs `ffmpeg`, and **Bloodshot is built from source**, once, outside of the repository: `git clone`, `./scripts/bloodshot setup` as its [guide](https://github.com/anomalyco/bloodshot/blob/main/docs/setup.md) says, and its folder in the variable `BLOODSHOT`, as [`.env.example`](../../.env.example) says. Version 0.1.1 is the one that works with these scripts. Titles and colour need it built: the binary that can be downloaded only cuts and exports. Without it, `film:edit` stops before it writes anything.
-
-### Only a part of it
-
-| To change                           | Run                                                                                                                                                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One shot                            | `node tools/film/shoot.ts [--tall] <its name>`, and from the third step on                                                                                                                           |
-| The order, or how long each one     | `cut`, in [`shots.ts`](../../tools/film/shots.ts), and from the third step on. `node tools/film/marks.ts` says at which second each begins                                                           |
-| The words                           | [`words.ts`](../../tools/film/words.ts), in the three languages, and from the fourth. How big they are is in `edit.ts`                                                                               |
-| The captions                        | `mise run film:captions`. No film is made again                                                                                                                                                      |
-| What is heard in a shot             | [`effects.ts`](../../tools/film/effects.ts), and from the third                                                                                                                                      |
-| Only the sound of what is published | `film:sound`, and [`change-music.ts`](../../tools/film/change-music.ts): the picture of the four films stays as it is, bit by bit. With `--to <folder>` they are left there, to listen to them first |
-| Only the pictures of the README     | `node tools/film/publish.ts --pictures`                                                                                                                                                              |
-
-## How each step works
-
-1. **[`shoot.ts`](../../tools/film/shoot.ts) films the site** with the script of [`shots.ts`](../../tools/film/shots.ts). The page has a clock, a date and a chance that are ours, so the same script always gives the same film, on a fast computer and on a slow one. On the map there is an operator: a camera with its lens, its weight and its pulse, that goes wherever it wants, follows who moves and turns so fast that nothing is seen. The shutter is open for half of each frame, and what moves meanwhile is blurred: each frame is twelve pictures. `--part 1/2` films half of them, for two of these at the same time on a computer with room for both.
-2. **[`edit.ts`](../../tools/film/edit.ts) edits with Bloodshot**: it writes a project with the shots, the words, the phones, a bit of contrast and of grain, and renders. Anybody can open `trailer.json` and change it by hand, and with `--project` that is all that it writes. The sound goes in as it comes.
-3. **[`check.sh`](../../tools/film/check.sh)** looks for what nobody can see by looking.
-4. **[`publish.ts`](../../tools/film/publish.ts)** makes what the website plays. With `--tall`, only the one for phones.
-
-`--tall` in all of them is for the film of phones: fewer shots, and the same camera in a tall frame.
-
 ## The music
 
 It has to have the drive of the trailers of the big games, and it cannot be the song of any of them: those songs have an owner, and one minute of them costs more than everything else here. What can be asked for is a piece of our own with that energy.
@@ -81,8 +44,6 @@ The one that is heard is [`fiesta`](../../art/music/fiesta.mp3), Celtic punk wit
 **It goes on the film by whole bars, in six stretches.** [`arrange-music.ts`](../../tools/film/arrange-music.ts) puts it so that the chorus falls on the first cut: until then it comes nearer and nearer, as somebody who walks towards the fiesta. It goes under the words while somebody reads what Jen says, a roll of the drum brings the night, and the finale is for what nobody announces and for the end. From the first cut to there the band is a decibel and a half further away: without that, what had to be the biggest was as loud as all the rest. It never stops for anything else: a silence that is not for something looks like a mistake. The seams last 14 milliseconds.
 
 **What is out of tune cannot be fixed afterwards, but it can be measured.** The first bagpipe was twenty cents away in the chorus. Asked only to be in tune, another one held a single note for a minute, and that is in tune too. [`measure-music.py`](../../tools/film/measure-music.py) does it. Numbers throw away what is bad. What is good, only an ear can say.
-
-To ask for another one, `node tools/film/music.ts --plan` says what it would ask for and what it costs. It needs the same key as [the sounds of the map](../architecture/decisions/0023-recordings-over-the-sound-made-on-the-spot.md).
 
 ## What is heard in the shots
 
@@ -99,18 +60,6 @@ Being under the music is not the same as not being heard. What counts is the par
 The big words are in Spanish in the picture. Who reads in Galician or in English has them in the captions. **They are off until somebody asks for them**, in the three languages, with the button of the player. They also say what is heard, if it matters, and what the music does. [`captions.ts`](../../tools/film/captions.ts) writes them from the same lists as the film, so they cannot say something else: `mise run film:captions`.
 
 **One thing at a time.** The words and the blows are when they are. A note about the music waits for the first gap, and if there is none it is not said. What translates the big words goes at the top of the picture: at the bottom it was on top of them.
-
-## Before it goes out
-
-- [x] No flash that WCAG 2.3.1 forbids: `bloodshot qa` finds none, in the wide film and in the tall one.
-- [x] Its music.
-- [x] Borja has listened to the three, and chose this one. [B]
-- [x] And to what is heard in the shots: he likes it all, except for a pencil at the beginning, and it is out. [B]
-- [ ] He listens to the piece played whole, with headphones.
-- [x] −15 LUFS, and never above −1 dBTP.
-- [x] No fact that the site does not say.
-- [x] Nobody and nowhere that waits for consent. The set closes the door to the layers that are only on one computer.
-- [x] No logo in the foreground. The signs of the companies are seen from far, as on the map.
 
 ## What it taught us
 

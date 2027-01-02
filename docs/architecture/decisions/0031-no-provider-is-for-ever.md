@@ -10,9 +10,9 @@ Looked at on that day, the code knew about them in four places: the permission o
 
 ## Decision
 
-- **What the site needs is written as a contract, with no names**: [an image, a port, some variables](../../contributing/providers.md#what-it-asks-of-whoever-runs-it), and [what whoever is in front has to do and not to do](../../contributing/providers.md#what-it-asks-of-whoever-is-in-front). Whoever fulfils it can have the site.
+- **What the site needs is written as a contract, with no names**: [an image, a port, some variables](../../operations/providers.md#what-it-asks-of-whoever-runs-it), and [what whoever is in front has to do and not to do](../../operations/providers.md#what-it-asks-of-whoever-is-in-front). Whoever fulfils it can have the site.
 - **The contract can be asked from outside**: `pnpm check:host <address>`. It names no provider, and it is the same after each deployment and on the day of a move.
-- **Everything particular of one provider is in a document of its own or in one file**, and the table of [who does what](../../contributing/providers.md#who-does-each-thing-today) says what has to be touched to change it.
+- **Everything particular of one provider is in a document of its own or in one file**, and the table of [who does what](../../operations/providers.md#who-does-each-thing-today) says what has to be touched to change it.
 - **No feature of the site is built on something that only one of them has**: no functions at the edge, no storage, no queues, no images made by the one in front. What does not fit in the container does not go in.
 
 ## Consequences

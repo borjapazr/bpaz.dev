@@ -151,7 +151,7 @@ const version = await call({ path: '/version.json' }).then(
 console.log(`\n${site.host}${at ? ` at ${at}` : ''}: ${version}`);
 if (faults.length > 0) {
   console.error(
-    `${faults.length} things are not as the site needs them: docs/contributing/providers.md`,
+    `${faults.length} things are not as the site needs them: docs/operations/providers.md`,
   );
   process.exitCode = 1;
 }

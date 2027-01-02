@@ -1,7 +1,7 @@
 /**
  * What the next version is called and what it brings, read from the commits: a `fix` is one more at the end, a `feat`
  * is one more in the middle and a `BREAKING CHANGE` is a new number at the front. Nobody writes a version by hand, and
- * nothing is committed: a version is a tag and a page on GitHub. See docs/contributing/deployment.md
+ * nothing is committed: a version is a tag and a page on GitHub. See docs/operations/deployment.md
  */
 const preset = 'conventionalcommits';
 

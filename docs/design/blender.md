@@ -56,7 +56,3 @@ Everything that the first sketch had in simple volumes has been modelled, in thi
 
 - **Origin** at the ground, in the centre of the piece. **Metres**, Y up on export, front facing +Z.
 - **Path:** `.blend` in `art/`, one GLB per place, glTF-Transform with Meshopt, pictures in WebP and AVIF, automatic check of weight, names and triangles. Why not KTX2 is in [Performance](../architecture/performance.md#what-it-takes-of-a-phone).
-
-## Working with the MCP server
-
-It is good for looking at a scene, trying a shape and checking what is exported. **What stays is a script**: what is only in an open window of Blender cannot be read, changed by anybody else, nor made again.

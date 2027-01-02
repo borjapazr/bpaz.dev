@@ -36,7 +36,7 @@ const home = process.env['BLOODSHOT'] ?? '';
 // Before anything is written: without it the film of the last time stayed there, and looked as if it were this one
 if (!isOnlyProject && !existsSync(path.join(home, 'scripts/bloodshot'))) {
   console.error(
-    `Bloodshot is not in '${home}'. Say in the variable BLOODSHOT where it is, built: docs/design/trailer.md`,
+    `Bloodshot is not in '${home}'. Say in the variable BLOODSHOT where it is, built: docs/contributing/trailer.md`,
   );
   process.exit(1);
 }

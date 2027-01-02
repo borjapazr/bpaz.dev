@@ -16,8 +16,8 @@ And when it is finished:
 2. `pnpm banner`, which makes the picture of each language to be shared.
 3. `pnpm check` and `pnpm build`. The second one weighs the page and looks for its picture.
 4. Look at it by day and by night, on a computer and on a phone.
-5. A pull request: `feat(writing): <what it is about>`. It is a new version by itself: see [deployment](deployment.md#a-new-version).
-6. Once it is on the air, [tell the search engines](deployment.md#2-bing-and-those-who-read-from-it).
+5. A pull request: `feat(writing): <what it is about>`. It is a new version by itself: see [deployment](../operations/deployment.md#a-new-version).
+6. Once it is on the air, [tell the search engines](../operations/search-engines.md#after-a-new-article).
 
 ## Its first lines
 
@@ -57,7 +57,7 @@ A field that is wrong, or that does not exist, stops the build and says which on
 - **The first paragraph is bigger**, so it has nothing special inside: no marks, no picture.
 - **Titles are `##`.** They make the index at the side, and it follows what is being read. There is no `#`: that is the title.
 - **One language in each file.** The same article, not a translation word by word: examples and jokes can be others.
-- **What is worth looking at**, few times and two or three words at a time: `:light[…]`, `:circle[…]`, `:::figures`, `:::note`, `:::warning` and `> …`. [What each one is for](../design/content-and-voice.md#what-makes-a-text-worth-looking-at).
+- **What is worth looking at**, few times and two or three words at a time: `:light[…]`, `:circle[…]`, `:::figures`, `:::note`, `:::warning` and `> …`. [What each one is for](#what-makes-a-text-worth-looking-at).
 
 **Code** goes with its language and a title, that is the line on top with a button to copy it:
 
@@ -68,6 +68,20 @@ const now = galicianTime(new Date());
 ````
 
 **A table** scrolls inside its own box on a phone. With more than four columns nobody reads it there.
+
+## What makes a text worth looking at
+
+A few things, few times each, and **two or three words at a time**: if everything is under the light, nothing is. Never in the first paragraph, which is already bigger, and never a whole sentence: that is a quote. The build stops at a name that is not here, and who reads the article as Markdown gets the words without them.
+
+| It is written            | It is                                                                             | For                                                           |
+| ------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `:light[these words]`    | The marker, which is the light of the lighthouse                                  | What has to be remembered. One in a section, or none          |
+| `:circle[4.2]`           | A circle made by hand                                                             | A number, or two words. One in each part, two or three in all |
+| `:::figures` with a list | Big numbers, side by side. Each one is `- **188** comments`                       | Three or four numbers that the text has already explained     |
+| `:::note`                | A piece of the paper of the drawing                                               | What is said by the way                                       |
+| `:::warning`             | A yellow box                                                                      | What can go wrong                                             |
+| `> A quote`              | Big letters                                                                       | The phrase of the whole article. One                          |
+| `[^name]`                | A small number apart from the word. It says its source when somebody points at it | Every fact that comes from somewhere                          |
 
 ## Its pictures
 
@@ -90,7 +104,7 @@ AVIF, 1400 pixels wide, in `apps/web/public/articles/<slug>/`, and **with no wor
 - `width` and `height` always: without them the text jumps when the picture arrives.
 - `loading="lazy"`, except if it is seen without scrolling.
 - `alt` says what there is, and the caption says something else. In the language of the file.
-- A **drawing** goes in the text as SVG, inside its `<figure>`, and takes its ink from the page, so it is right by night too. Look at how `abliterated-models` does it.
+- A **drawing** goes in the text as SVG, inside its `<figure>`, and takes its ink from the page, so it is right by night too: `yes`, `no`, `way` and the rest are in `ArticlePage.module.css`. Look at how `abliterated-models` does it.
 - One of the map: `node tools/film/shoot.ts --proof <shot>` puts the camera wherever it is told.
 
 To make one from anything else:

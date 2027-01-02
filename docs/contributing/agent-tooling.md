@@ -70,8 +70,8 @@ It opens Chrome with WebMCP on: `list_webmcp_tools` and `execute_webmcp_tool` us
 
 Two halves. The server is in `.mcp.json`, and it looks for its packages in the public index, whatever the computer says: the one of a company may not let it in. The add-on goes inside Blender, once: _Preferences → Get Extensions_, with the repository of [Blender Lab](https://www.blender.org/lab/mcp-server/).
 
-- **To explore**, with the window open: the server looks at the scene and changes it.
-- **To produce**, always by script, so that it can be repeated: see [Blender](../design/blender.md).
+- **To explore**, with the window open: looking at a scene, trying a shape and checking what is exported.
+- **To produce**, always by script: what is only in an open window cannot be read, changed by anybody else, nor made again. See [Blender](../design/blender.md).
 
 It runs code with the permissions of Blender. Only locally, with a copy of the file, and reading each step before accepting it. Do not install the community server with a similar name next to it.
 

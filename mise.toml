@@ -150,13 +150,13 @@ run = [
 description = "Asks for the sounds of the map that are missing, and leaves all of them ready. After `--`, what it is told: `--plan` only says what it would cost"
 run = "node tools/sound/record.ts"
 
-# The trailer, the wide one and the one for phones. See docs/design/trailer.md
+# The trailer, the wide one and the one for phones. See docs/contributing/trailer.md
 [tasks."film:bloodshot"]
 hide = true
 description = "Says where Bloodshot has to be, if it is not there"
 run = """
 [ -x "${BLOODSHOT:-}/scripts/bloodshot" ] && exit 0
-echo "Bloodshot is not in '${BLOODSHOT:-}'. Say in the variable BLOODSHOT where it is, built: docs/design/trailer.md" >&2
+echo "Bloodshot is not in '${BLOODSHOT:-}'. Say in the variable BLOODSHOT where it is, built: docs/contributing/trailer.md" >&2
 exit 1
 """
 

@@ -1,4 +1,4 @@
-# Everything bpaz.dev needs on the server. See docs/contributing/deployment.md
+# Everything bpaz.dev needs on the server. See docs/operations/deployment.md
 name: bpaz-dev
 
 x-hardened: &hardened
