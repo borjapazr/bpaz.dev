@@ -19,9 +19,14 @@ export { onSheet, sheetReach, sheetSize, sheetView } from './sheet.ts';
 export type { CameraView, PointOnMap, Views } from './view.ts';
 
 export interface PlaceOnMap extends Views {
-  /** Pressing the map this close to the place, in model metres, opens it. */
+  /**
+   * The middle of it on the ground. It is not where the camera looks, that may be a door: the line that goes round what is
+   * pointed at goes round this, and its name is over it.
+   */
+  readonly at: readonly [x: number, z: number];
+  /** From there to its edge, in model metres. Pressing the map inside of it opens the place. */
   readonly reach: number;
-  /** Other parts of the map that belong to it, each with its own reach. */
+  /** Other parts of the map that belong to it, each with its own reach. The line goes round all of them at once. */
   readonly also?: readonly (readonly [x: number, z: number, reach: number])[];
   /** From how far it can be seen, if there is something behind the camera. */
   readonly farthest?: number;
@@ -47,6 +52,7 @@ export const welcome: CameraView = {
 
 export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
   borja: {
+    at: [37, 0],
     reach: 4.5,
     // The roof of the tavern
     farthest: 7.6,
@@ -54,108 +60,115 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     tall: { x: 37.15, y: 5.15, z: 0.2, distance: 8.6, azimuth: -0.3, elevation: 0.2 },
   },
   lighthouse: {
-    reach: 7,
-    also: [[-54.6, 8.9, 6.5]],
+    at: [-54.8, 9.6],
+    reach: 8.6,
     wide: { x: -49.2, y: 6.5, z: 6.3, distance: 32, azimuth: 0.56, elevation: 0.13 },
     tall: { x: -54, y: 4.6, z: -0.1, distance: 84.1, azimuth: 0.5, elevation: 0.24 },
   },
   harbour: {
-    reach: 5,
+    at: [-38.8, 11.2],
+    reach: 5.2,
     wide: { x: -38.5, y: 1.3, z: 9.75, distance: 18, azimuth: -0.4, elevation: 0.22 },
     tall: { x: -38.5, y: 1.3, z: 9.75, distance: 26.1, azimuth: -0.4, elevation: 0.22 },
   },
   frades: {
-    reach: 9,
-    // The houses of the village that are nobody's in particular
-    also: [
-      [57, -12.4, 5.4],
-      [66.2, -19.3, 3],
-    ],
+    at: [43, -8.5],
+    reach: 9.5,
+    also: [[60.5, -14, 9]],
     wide: { x: 45.9, y: 7.8, z: -7.5, distance: 39.5, azimuth: -0.31, elevation: 0.4 },
     tall: { x: 44.4, y: 5.3, z: -16, distance: 76, azimuth: -0.36, elevation: 0.42 },
   },
   house: {
-    reach: 2.6,
-    also: [[45.4, -12.4, 2.5]],
+    at: [45.2, -11.6],
+    reach: 3.9,
     wide: { x: 45, y: 5.75, z: -10.9, distance: 12.8, azimuth: 0.06, elevation: 0.24 },
     tall: { x: 45, y: 5.75, z: -10.9, distance: 26, azimuth: 0.06, elevation: 0.24 },
   },
   hairdressers: {
-    reach: 2.8,
-    also: [[38.8, -25.6, 3]],
+    at: [39, -25],
+    reach: 5,
     wide: { x: 39.5, y: 5.55, z: -23.4, distance: 9, azimuth: -0.46, elevation: 0.17 },
     tall: { x: 39.5, y: 5.6, z: -23.4, distance: 15, azimuth: -0.46, elevation: 0.18 },
   },
   farm: {
-    reach: 2.2,
-    also: [
-      [40.4, -16.2, 2.6],
-      [36.3, -15.5, 2],
-      [50, -13.4, 2.9],
-    ],
+    at: [39, -14.5],
+    reach: 4.9,
+    also: [[50, -12.9, 4.1]],
     wide: { x: 39, y: 5.5, z: -12.7, distance: 12, azimuth: -0.12, elevation: 0.3 },
     tall: { x: 39, y: 5.7, z: -12.9, distance: 24, azimuth: -0.12, elevation: 0.34 },
   },
   horreo: {
+    at: [66.1, -12.8],
     reach: 3,
     wide: { x: 66.1, y: 5.7, z: -12.8, distance: 9.6, azimuth: -0.52, elevation: 0.2 },
     tall: { x: 66.1, y: 5.7, z: -12.8, distance: 13.92, azimuth: -0.52, elevation: 0.2 },
   },
   cornfield: {
+    at: [54.75, -1.6],
     reach: 6,
     wide: { x: 54.75, y: 5.51, z: -1.6, distance: 20, azimuth: -0.46, elevation: 0.32 },
     tall: { x: 54.75, y: 5.51, z: -1.6, distance: 29, azimuth: -0.46, elevation: 0.32 },
   },
   meadow: {
+    at: [63.8, -2.2],
     reach: 6.5,
     wide: { x: 63.8, y: 4.8, z: -2.2, distance: 15, azimuth: -0.2, elevation: 0.4 },
     tall: { x: 63.5, y: 5, z: -2, distance: 30, azimuth: -0.35, elevation: 0.36 },
   },
   brother: {
+    at: [32.8, -6.9],
     reach: 3.6,
     wide: { x: 32.8, y: 5.3, z: -6.9, distance: 10.5, azimuth: 0.3, elevation: 0.28 },
     tall: { x: 32.8, y: 5.3, z: -6.9, distance: 16, azimuth: 0.3, elevation: 0.3 },
   },
   'bus-stop': {
-    reach: 3,
+    at: [71.1, -17.6],
+    reach: 2.7,
     wide: { x: 70.4, y: 5.7, z: -18.2, distance: 10, azimuth: 1.16, elevation: 0.24 },
     tall: { x: 70.4, y: 5.7, z: -18.2, distance: 17, azimuth: 1.16, elevation: 0.28 },
   },
   mill: {
-    reach: 4.6,
+    at: [51.6, 6.8],
+    reach: 3.7,
     wide: { x: 50.4, y: 4.2, z: 7, distance: 12.5, azimuth: 0.12, elevation: 0.7 },
     tall: { x: 51.5, y: 4.6, z: 7.6, distance: 21, azimuth: 0.1, elevation: 0.66 },
   },
   fiesta: {
-    reach: 10,
-    also: [[80.3, -31, 9]],
+    at: [80.3, -28],
+    reach: 8.6,
+    also: [[80.3, -21, 8.6]],
     wide: { x: 78.7, y: 6.5, z: -25.6, distance: 25, azimuth: -0.44, elevation: 0.3 },
     tall: { x: 80, y: 9.2, z: -25.6, distance: 46, azimuth: -0.44, elevation: 0.3 },
   },
   ordes: {
-    reach: 9,
+    at: [18, -18.5],
+    reach: 12.5,
     // The cathedral
     farthest: 38,
     wide: { x: 15.75, y: 5.79, z: -19.18, distance: 31, azimuth: -0.42, elevation: 0.36 },
     tall: { x: 15.75, y: 5.79, z: -19.18, distance: 44.95, azimuth: -0.42, elevation: 0.36 },
   },
   alameda: {
-    reach: 4.6,
+    at: [13, -13.6],
+    reach: 5,
     wide: { x: 13, y: 5.5, z: -14.2, distance: 14, azimuth: 0.2, elevation: 0.36 },
     tall: { x: 13, y: 5.5, z: -14.2, distance: 23, azimuth: 0.2, elevation: 0.4 },
   },
   murals: {
-    reach: 4.4,
-    also: [[11, -23.6, 2.6]],
+    at: [17.2, -27],
+    reach: 3.6,
+    also: [[11.6, -25.8, 4.2]],
     wide: { x: 16, y: 6.8, z: -26, distance: 16, azimuth: 0.55, elevation: 0.26 },
     tall: { x: 17, y: 6.8, z: -26.4, distance: 26, azimuth: 0.4, elevation: 0.28 },
   },
   workshop: {
-    reach: 3,
+    at: [23.4, -9.3],
+    reach: 3.4,
     wide: { x: 23.32, y: 5.47, z: -8.88, distance: 11.5, azimuth: -0.32, elevation: 0.17 },
     tall: { x: 23.32, y: 5.47, z: -8.88, distance: 16.68, azimuth: -0.32, elevation: 0.17 },
   },
   greens: {
+    at: [17.8, 2.3],
     reach: 3,
     // The roof of the workshop
     farthest: 9,
@@ -163,21 +176,26 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     tall: { x: 17.7, y: 5, z: 2.33, distance: 9, azimuth: -1, elevation: 0.27 },
   },
   lp45: {
+    at: [27, -20.3],
     reach: 3.5,
     wide: { x: 26.13, y: 6.01, z: -20.34, distance: 9.8, azimuth: 0.36, elevation: 0.33 },
     tall: { x: 26.13, y: 6.01, z: -20.34, distance: 23.2, azimuth: 0.36, elevation: 0.33 },
   },
   santiago: {
+    at: [3.4, 10.4],
     reach: 14,
     wide: { x: 3.4, y: 6.7, z: 10.4, distance: 34, azimuth: -0.3, elevation: 0.3 },
     tall: { x: 3.4, y: 6.7, z: 10.4, distance: 52, azimuth: -0.3, elevation: 0.33 },
   },
   plexus: {
-    reach: 6.5,
+    at: [28, 7],
+    reach: 5.6,
+    also: [[32.8, 8.6, 5.6]],
     wide: { x: 27, y: 6.4, z: 6.6, distance: 19, azimuth: -0.3, elevation: 0.22 },
     tall: { x: 27, y: 6.4, z: 6.6, distance: 36, azimuth: -0.3, elevation: 0.26 },
   },
   inditex: {
+    at: [-18.6, -31.6],
     reach: 12,
     also: [
       [-24.5, -38, 7],
@@ -187,88 +205,114 @@ export const placesOnMap: Readonly<Record<PlaceId, PlaceOnMap>> = {
     tall: { x: -18.6, y: 4.4, z: -31.6, distance: 58, azimuth: -0.86, elevation: 0.4 },
   },
   arteixo: {
+    at: [-28.4, -10.6],
     reach: 9,
     also: [[-31, -4, 7]],
     wide: { x: -28.4, y: 4.4, z: -10.6, distance: 28, azimuth: -0.5, elevation: 0.36 },
     tall: { x: -28.4, y: 4.4, z: -10.6, distance: 46, azimuth: -0.5, elevation: 0.42 },
   },
   coruna: {
+    at: [36.4, -72.6],
     reach: 16,
     also: [[33, -57, 13]],
     wide: { x: 36.4, y: 3.4, z: -72.6, distance: 62, azimuth: 0.3, elevation: 0.46 },
     tall: { x: 52, y: 12, z: -76, distance: 118, azimuth: 0.2, elevation: 0.36 },
   },
   tower: {
-    reach: 6,
+    at: [47.5, -88.3],
+    reach: 5.5,
     wide: { x: 46, y: 10.8, z: -88.7, distance: 27, azimuth: -0.34, elevation: 0.2 },
     tall: { x: 46, y: 10.8, z: -88.7, distance: 44, azimuth: -0.34, elevation: 0.24 },
   },
   riazor: {
+    at: [25, -60.5],
     reach: 7,
     wide: { x: 25, y: 4, z: -60.5, distance: 28, azimuth: 1.4, elevation: 0.45 },
     tall: { x: 25, y: 4, z: -60.5, distance: 48, azimuth: 1.4, elevation: 0.5 },
   },
   'san-anton': {
+    at: [52, -61.4],
     reach: 4.5,
     wide: { x: 52, y: 2, z: -61.4, distance: 16, azimuth: 0, elevation: 0.4 },
     tall: { x: 52, y: 2, z: -61.4, distance: 30, azimuth: 0, elevation: 0.42 },
   },
   vigo: {
-    reach: 15,
-    also: [[-10, 55, 15]],
+    at: [-12.5, 51.5],
+    reach: 14.5,
+    // The stadium
+    also: [[-17.5, 62, 8.5]],
     // The square with its tree, the big wheel and the Dinoseto, and the city round them
     wide: { x: -11, y: 5, z: 52, distance: 33, azimuth: -1.6, elevation: 0.55 },
     tall: { x: -11, y: 5, z: 52, distance: 50, azimuth: -1.6, elevation: 0.58 },
   },
   cuvi: {
-    reach: 9,
+    at: [16.6, 64.3],
+    reach: 7.5,
     wide: { x: 13.5, y: 11, z: 66.4, distance: 24, azimuth: -0.5, elevation: 0.4 },
     tall: { x: 13.5, y: 11, z: 66.4, distance: 42, azimuth: -0.5, elevation: 0.46 },
   },
   teleco: {
-    reach: 6.5,
+    at: [3.3, 68.6],
+    reach: 8.4,
     // From its front door, with the stairs and who comes out of class
     wide: { x: 2.8, y: 10.9, z: 63.4, distance: 15.5, azimuth: 2.96, elevation: 0.24 },
     tall: { x: 2.8, y: 10.9, z: 63.4, distance: 27, azimuth: 2.96, elevation: 0.3 },
   },
   gradiant: {
-    reach: 5.5,
+    at: [13.9, 79.2],
+    reach: 4.4,
+    // Both ends of a long building
+    also: [
+      [10.8, 77.2, 4.4],
+      [17, 81.2, 4.4],
+    ],
     wide: { x: 14.6, y: 9.2, z: 77.6, distance: 17, azimuth: -0.4, elevation: 0.22 },
     tall: { x: 14.6, y: 9.2, z: 77.6, distance: 30, azimuth: -0.4, elevation: 0.28 },
   },
   rande: {
-    reach: 6.5,
+    at: [-1.6, 34],
+    reach: 5.4,
+    also: [
+      [-1.8, 30.5, 5],
+      [-1.4, 37.8, 5.6],
+    ],
     wide: { x: -2.4, y: 5.6, z: 34, distance: 31, azimuth: 1.3, elevation: 0.26 },
     tall: { x: -2.4, y: 5.6, z: 34, distance: 50, azimuth: 1.3, elevation: 0.3 },
   },
   cies: {
+    at: [-36, 49.4],
     reach: 8,
     wide: { x: -36, y: 3, z: 49.4, distance: 30, azimuth: -0.9, elevation: 0.26 },
     tall: { x: -36, y: 3, z: 49.4, distance: 52, azimuth: -0.9, elevation: 0.32 },
   },
   furancho: {
-    reach: 4.5,
+    at: [-9, 28.6],
+    reach: 4.9,
     // The big wheel of Vigo
     farthest: 14,
     wide: { x: -9.6, y: 2.84, z: 28.64, distance: 10.4, azimuth: -0.3, elevation: 0.14 },
     tall: { x: -9.4, y: 3.2, z: 28.64, distance: 19, azimuth: -0.3, elevation: 0.14 },
   },
   hillfort: {
+    at: [-29, 18.4],
     reach: 7,
     wide: { x: -29, y: 4.6, z: 18.4, distance: 20, azimuth: -1.05, elevation: 0.38 },
     tall: { x: -29, y: 4.6, z: 18.4, distance: 29, azimuth: -1.05, elevation: 0.38 },
   },
   terraces: {
+    at: [66.6, 31],
     reach: 9,
     wide: { x: 66.6, y: 8.18, z: 31, distance: 27, azimuth: -0.72, elevation: 0.42 },
     tall: { x: 66.6, y: 8.18, z: 31, distance: 39.15, azimuth: -0.72, elevation: 0.42 },
   },
   antenna: {
-    reach: 7,
+    at: [77.8, 42.9],
+    reach: 6.2,
     wide: { x: 78.2, y: 18.7, z: 42.4, distance: 22, azimuth: -0.24, elevation: -0.06 },
     tall: { x: 78.2, y: 18.7, z: 42.4, distance: 43.06, azimuth: 0.2, elevation: -0.06 },
   },
   'mr-mars': {
+    at: [78.7, 49.9],
     reach: 3.5,
     wide: { x: 79.5, y: 14.72, z: 48.3, distance: 8.4, azimuth: -0.86, elevation: 0.15 },
     tall: { x: 79.5, y: 14.72, z: 48.3, distance: 20.3, azimuth: -0.86, elevation: 0.15 },

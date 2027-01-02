@@ -141,7 +141,11 @@ When the visitor does nothing, every few seconds **one place at random lights up
 
 A line goes round the place, drawn by a pen, like a hoop laid on the ground, a light comes up from it and a plate says its name, as the signs where a village starts. No icons over the landscape.
 
-A place is more than its centre: pointing at the Tower lights up A Coruña. Small places inside big ones win: the hórreo is the hórreo, not Frades.
+- **It goes round the thing, and not round where the camera looks**, that may be a door. No corner of a building is left outside, and the name is over its roof.
+- **It stays almost level on a hillside.** What stands there does, and a hoop that leans as the hill is seen from its edge.
+- **From very near there is only the name.** Who is at the door has the line behind too, and what is left of it is a stroke across what they look at.
+
+A place is more than its centre: pressing any part of the farm opens the farm. Small places inside big ones win: the hórreo is the hórreo, not Frades.
 
 ### Moving
 

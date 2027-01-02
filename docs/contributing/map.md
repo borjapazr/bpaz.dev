@@ -55,8 +55,9 @@ pnpm dev                                                  # http://localhost:300
 
 1. Its id, in [`place-id.ts`](../../packages/contracts/src/place-id.ts). **From there the compiler asks for everything else**: its text in three languages, its stamp, its position and how the camera looks at it.
 2. Its view, in [`map-data`](../../packages/map-data/src/index.ts). One for a wide screen and another one for a tall one. The camera never goes under the ground, and what has a card in front is moved aside by itself.
-3. Look at it from its address, on both screens.
-4. Its sound, if it has one, in [`places.ts`](../../apps/web/src/world/sound/places.ts). Its test says if it can be heard from there.
+3. Where it is on the ground: `at`, its middle, and `reach`, from there to its edge. What is long has more rounds in `also`. **It is not where the camera looks.** The line that goes round what is pointed at goes round this, and pressing inside of it opens the card.
+4. Look at it from its address, on both screens. And point at it from the sky: the line has all of it inside, and crosses none of it.
+5. Its sound, if it has one, in [`places.ts`](../../apps/web/src/world/sound/places.ts). Its test says if it can be heard from there.
 
 ### A house, a bridge, a piece of land
 
