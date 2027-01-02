@@ -3,6 +3,7 @@ import {
   buoysOnMap,
   type CameraView,
   fieldOfView,
+  onSheet,
   overview,
   placesOnMap,
   sheetView,
@@ -88,5 +89,20 @@ describe('the buoys from where the sea is looked at (WEB-09)', () => {
         .map((other) => `${one.emblem} and ${other.emblem}`);
     });
     expect(behind).toEqual([]);
+  });
+
+  it.each([
+    ['on the map', ({ x, z }: Afloat) => ({ x, y: z })],
+    ['in the drawing', (buoy: Afloat) => onSheet(buoy)],
+  ] as const)('%s they are not in a line: the sea does not put anything in order', (_, place) => {
+    const places = buoysOnMap.map(place);
+    const bends = places.slice(2).map((third, index) => {
+      const [first, second] = [places[index] ?? third, places[index + 1] ?? third];
+      const [across, up] = [third.x - first.x, third.y - first.y];
+      const aside = across * (second.y - first.y) - up * (second.x - first.x);
+      // How far the middle one is from the line of the other two, for each metre between them
+      return Math.abs(aside) / (across ** 2 + up ** 2);
+    });
+    expect(Math.min(...bends)).toBeGreaterThan(0.09);
   });
 });

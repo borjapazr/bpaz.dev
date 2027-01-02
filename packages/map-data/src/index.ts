@@ -295,15 +295,16 @@ export type NetworkId = keyof typeof networksOnMap;
  * it, on the map and also in the drawing of the website, that sees them from one side. And the sign that each one has in
  * that drawing and in its picture: on the map every article brings its own. With a new article the signs move one place,
  * and the drawing is made again: see `docs/contributing/articles.md`. The last ones wait for an article. None of them is
- * behind another from where the sea is looked at: `scene/life/buoys-in-sight.test.ts`.
+ * behind another from where the sea is looked at, and they are not in a line: nobody puts the sea in order. Both things
+ * have their test, `scene/life/buoys-in-sight.test.ts`.
  */
 export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] = [
   { emblem: 'drop', x: -53.01, y: 2.2, z: -4.71 },
-  { emblem: 'lamp', x: -52.5, y: 2.2, z: -18.5 },
-  { emblem: 'windows', x: -53, y: 2.2, z: -30 },
-  { emblem: 'graph', x: -64, y: 2.2, z: -35 },
-  { emblem: 'hexagon', x: -75, y: 2.2, z: -36.5 },
-  { emblem: 'rack', x: -76.5, y: 2.2, z: -49 },
+  { emblem: 'lamp', x: -53, y: 2.2, z: -17 },
+  { emblem: 'windows', x: -66, y: 2.2, z: -20 },
+  { emblem: 'graph', x: -65, y: 2.2, z: -34 },
+  { emblem: 'hexagon', x: -79, y: 2.2, z: -34 },
+  { emblem: 'rack', x: -74, y: 2.2, z: -61 },
 ];
 
 /** All of them at once, with the lighthouse that they go away from. */
@@ -314,12 +315,12 @@ export const buoysFromLand: Views = {
 
 /** Open sea, for when he has written more than six articles, farther and farther away too. No boat comes through here. */
 export const fartherBuoys: readonly PointOnMap[] = [
-  { x: -91, y: 2.2, z: -46 },
-  { x: -102, y: 2.2, z: -41 },
-  { x: -82, y: 2.2, z: -57 },
-  { x: -72, y: 2.2, z: -63 },
-  { x: -97, y: 2.2, z: -55 },
-  { x: -88, y: 2.2, z: -65 },
+  { x: -61, y: 2.2, z: -66 },
+  { x: -96, y: 2.2, z: -57 },
+  { x: -86, y: 2.2, z: -65 },
+  { x: -100, y: 2.2, z: -66 },
+  { x: -109, y: 2.2, z: -64 },
+  { x: -79, y: 2.2, z: -81 },
 ];
 
 /** Corners of the picture of the ground, seen from above. */
