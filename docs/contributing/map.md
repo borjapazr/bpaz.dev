@@ -80,7 +80,8 @@ pnpm dev                                                  # http://localhost:300
 2. Who puts them there, in `world/scene/life`. It gives back a [`Moving`](../../apps/web/src/world/scene/life/moving.ts): its objects, how it moves and how the hour changes it.
 3. One line in [`inhabitants.ts`](../../apps/web/src/world/scene/life/inhabitants.ts), that brings them when the map is complete.
 
-- **With reduced motion they have a place to be**, still, and it is looked at too.
+- **With reduced motion they have a place to be**, still, and it is looked at too. There `move` is never called: who comes when somebody is near also needs `look`.
+- **A face is paint**, and it loses points with `paint` in [`optimise.ts`](../../tools/world/src/optimise.ts), that looks at the colours too. What is said there of a part is all that it loses. Its portrait next to the whole one, before publishing it.
 - **Whoever is not in the picture does not move**: `isInPicture`. What moves tells three.js where it is with `roams` or `staysWithin`, in [`lookout.ts`](../../apps/web/src/world/scene/camera/lookout.ts), or it vanishes at the edge of the screen.
 - **An animal with hair is one skin with bones**, and not parts: where one ends is not seen. [`skeleton.py`](../../art/lib/skeleton.py) ties it, each point says in `_hair` where the tip of its hair is, and [`fur.ts`](../../apps/web/src/world/scene/materials/fur.ts) grows it in layers: 28 from near on a computer, 14 in a hand, 3 from afar. It is two drawings. See `copita.py`.
 - **Whoever has joints goes in [`company.ts`](../../apps/web/src/world/scene/life/company.ts)**: all of them are one drawing.

@@ -125,7 +125,7 @@ def helmet() -> bpy.types.Object:
         return np.maximum(np.maximum(np.maximum(outside, -inside), -window), 0.676 - z)
 
     low, high = (-0.17, -0.17, 0.66), (0.17, 0.18, 0.99)
-    dome = to_mesh("shell", shell, low, high, 0.0052, 1900)
+    dome = to_mesh("shell", shell, low, high, 0.0052, 1000)
     out = [value + 0.0105 for value in GLASS]
     over = [
         (0, GLASS_MIDDLE[1] - out[1] * math.cos(a), GLASS_MIDDLE[2] + out[2] * math.sin(a))
@@ -194,7 +194,7 @@ def arms() -> list[bpy.types.Object]:
                 (x, 0, SHOULDER[2]),
                 [
                     finish(to_mesh("upper", upper, low, high, 0.006, 700), WHITE),
-                    thread("band", [(x, 0, 0.551), (x, 0, 0.56)], 0.0575, MARS, 170),
+                    thread("band", [(x, 0, 0.551), (x, 0, 0.56)], 0.0615, MARS, 220),
                 ],
             ),
             together(
@@ -203,7 +203,7 @@ def arms() -> list[bpy.types.Object]:
                 [
                     finish(to_mesh("lower", lower, low, high, 0.006, 460), WHITE),
                     thread("cuff", [(x, 0, 0.311), (x, 0, 0.324)], 0.0405, GREY, 170),
-                    thread("line", [(x, 0, 0.336), (x, 0, 0.342)], 0.0435, MARS, 140),
+                    thread("line", [(x, 0, 0.336), (x, 0, 0.342)], 0.0465, MARS, 160),
                 ],
             ),
             together(f"move_fingers-{name}", elbow, [finish(hand, mix(SOFT, MARS, tips))]),
@@ -242,7 +242,7 @@ def legs() -> bpy.types.Object:
         parts += [
             finish(to_mesh("boot", boot, low, high, 0.0058, 420), GREY),
             finish(to_mesh("sole", sole, low, high, 0.0048, 300), MARS),
-            thread("top", [(x, 0.004, 0.104), (x, 0.004, 0.113)], 0.0595, MARS, 150),
+            thread("top", [(x, 0.004, 0.104), (x, 0.004, 0.113)], 0.0635, MARS, 200),
             bead((x, -0.05, 0.203), (0.038, 0.018, 0.037), MARS, 9),
             bead((x, -0.062, 0.203), (0.024, 0.01, 0.023), RUST, 8),
         ]
