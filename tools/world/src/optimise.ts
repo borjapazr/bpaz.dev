@@ -28,6 +28,7 @@ import sharp from 'sharp';
 import { wearFurs } from './furs.ts';
 import { roundInstances } from './instances.ts';
 import { beOne, gatherPalette, hangOnOneSheet, notASheet, type SizeOnSheet } from './one-sheet.ts';
+import { lightenPainted, type PaintedLooks } from './painted.ts';
 import { gatherCopies, keepStoneApart, layBoulders, plantFoliage } from './stand-ins.ts';
 
 const [input, output] = process.argv.slice(2);
@@ -92,7 +93,7 @@ const looksOf: Readonly<Record<string, typeof looks>> = {
 const kinds = ['young', 'bearded', 'old', 'woman', 'sporty', 'lady', 'gentleman'];
 /** Of who is one more among a hundred: the face keeps the most, and the trousers almost nothing. */
 const looksOfTheCrowd = [
-  ['head', { ratio: 0.62, error: 0.008 }],
+  ['head', { ratio: 0.37, error: 0.011 }],
   ['chest', { ratio: 0.12, error: 0.03 }],
   ['legs', { ratio: 0.13, error: 0.03 }],
   ...['left', 'right'].flatMap((side) => [
@@ -101,8 +102,8 @@ const looksOfTheCrowd = [
   ]),
 ] as const;
 
-/** Parts that lose more, or less, than the piece they belong to. */
-const looksOfPart: Readonly<Record<string, typeof looks>> = {
+/** Parts that lose more, or less, than the piece they belong to. What is said here is what they lose, and nothing else. */
+const looksOfPart: Readonly<Record<string, typeof looks | PaintedLooks>> = {
   ...Object.fromEntries(
     kinds.flatMap((kind) =>
       looksOfTheCrowd.map(([part, own]) => [`crowd.glb move_${kind}-${part}`, own]),
@@ -111,11 +112,13 @@ const looksOfPart: Readonly<Record<string, typeof looks>> = {
   'mauro.glb move_jumper-one': { ratio: 0.5, error: 0.02 },
   'mauro.glb move_jumper-other': { ratio: 0.5, error: 0.02 },
   // Their faces are what is looked at
-  'mauro.glb move_head': { ratio: 0.46, error: 0.0022 },
-  'father.glb move_head': { ratio: 0.5, error: 0.0022 },
-  'mother.glb move_head': { ratio: 0.5, error: 0.0022 },
+  'mauro.glb move_head': { ratio: 0.47, paint: 0.8 },
+  'father.glb move_head': { ratio: 0.48, paint: 0.8 },
+  'mother.glb move_head': { ratio: 0.38, paint: 0.8 },
   // His face is the one of Borja, with a beard that is painted on its points
-  'mr-mars.glb move_head': { ratio: 0.47, error: 0.0026 },
+  'mr-mars.glb move_head': { ratio: 0.42, paint: 0.8 },
+  // And on his heart there is a planet, and not a triangle
+  'mr-mars.glb move_shirt': { ratio: 0.36, error: 0.004 },
   'neighbours.glb move_surfer': { ratio: 0.16, error: 0.012 },
   // Four children who go by with their hoods up, and a sheet over a basket
   'toys.glb move_hood': { ratio: 0.42, error: 0.02 },
@@ -223,17 +226,22 @@ async function optimiseModel(name: string): Promise<void> {
   } else {
     await keepStoneApart(document, () => document.transform(dedup(), palette({ min: 2 })));
     await document.transform(flatten(), join({ keepNamed: moves }), weld());
-    for (const node of document.getRoot().listNodes()) {
-      const own = looksOfPart[`${name} ${node.getName()}`];
-      for (const primitive of own ? (node.getMesh()?.listPrimitives() ?? []) : []) {
-        simplifyPrimitive(primitive, { simplifier: MeshoptSimplifier, ...own });
-      }
-    }
+    // The ones that have their own are already as they have to be: with the ones of the piece too, they would lose twice
     const whole = document
       .getRoot()
       .listNodes()
-      .filter((node) => untouched.has(`${name} ${node.getName()}`))
-      .flatMap((node) => node.getMesh()?.listPrimitives() ?? [])
+      .flatMap((node) => {
+        const own = looksOfPart[`${name} ${node.getName()}`];
+        if (!own && !untouched.has(`${name} ${node.getName()}`)) return [];
+        const primitives = node.getMesh()?.listPrimitives() ?? [];
+        if (own) {
+          for (const primitive of primitives) {
+            if ('paint' in own) lightenPainted(primitive, own);
+            else simplifyPrimitive(primitive, { simplifier: MeshoptSimplifier, ...own });
+          }
+        }
+        return primitives;
+      })
       .map((primitive) => ({ primitive, before: primitive.clone() }));
     await document.transform(
       simplify({ simplifier: MeshoptSimplifier, ...(looksOf[name] ?? looks) }),

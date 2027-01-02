@@ -98,6 +98,14 @@ export function createAtTheDoor<Pose>(
       console.warn(`The map goes on without the ${file}`, error);
     }
   }
+  /** Whether they are seen from here, and if it is time that they come. */
+  function look(): void {
+    const from = eye();
+    const away = Math.hypot(from.x - around.x, from.y - around.y, from.z - around.z);
+    whole.visible = isOutside && away < outOfSight;
+    if (!isComing && away < reach) void come();
+  }
+
   return {
     objects: [whole],
     toys: answers
@@ -118,14 +126,14 @@ export function createAtTheDoor<Pose>(
     paint({ night, rain }) {
       raining = rain;
       isOutside = isOut?.({ night, rain }) ?? true;
+      // For who asks for less movement nobody moves, and this is the first thing that they are told
+      if (isStill) look();
     },
     move(elapsed, seconds) {
       sinceTouched += elapsed;
-      const from = eye();
-      const away = Math.hypot(from.x - around.x, from.y - around.y, from.z - around.z);
-      whole.visible = isOutside && away < outOfSight;
+      look();
       if (put && whole.visible && !isStill) take(seconds, elapsed);
-      if (!isComing && away < reach) void come();
     },
+    look,
   };
 }
