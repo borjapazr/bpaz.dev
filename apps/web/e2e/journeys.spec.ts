@@ -14,6 +14,11 @@ function mapFilesOf(page: Page): readonly string[] {
   return files;
 }
 
+declare global {
+  // eslint-disable-next-line no-var -- it is how a global is declared
+  var oneOverTheOther: string[];
+}
+
 test('reading never runs the 3D, that travels when the page is quiet (PRF-03, PRF-16)', async ({
   page,
 }) => {
@@ -229,17 +234,59 @@ test('one sign says that the map is coming, and never over a text (PRF-08)', asy
   await page.goto('/es/world/horreo');
   await expect(coming).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'El hórreo' })).toBeVisible();
+  // The whole of it, with its edge, and not only its words
+  const sign = page.locator('main [data-over="false"]');
   await expect
     .poll(async () => {
-      const [sign, card] = await Promise.all([
-        coming.boundingBox(),
+      const [own, card] = await Promise.all([
+        sign.boundingBox(),
         page.locator('aside').boundingBox(),
       ]);
-      if (!sign || !card) return 'not there';
-      const isBeside = sign.x + sign.width <= card.x || card.x + card.width <= sign.x;
-      return isBeside || sign.y + sign.height <= card.y ? 'apart' : 'over the text';
+      if (!own || !card) return 'not there';
+      const isBeside = own.x + own.width <= card.x || card.x + card.width <= own.x;
+      return isBeside || own.y + own.height <= card.y - 5 ? 'apart' : 'over the card';
     })
     .toBe('apart');
+});
+
+test('the sign and the card are never one over the other, not even while the sign goes (PRF-08)', async ({
+  page,
+}) => {
+  test.slow();
+  await comesBack(page);
+  // Each picture that is drawn is looked at: it lasted less than what it takes to ask
+  await page.addInitScript(() => {
+    globalThis.oneOverTheOther = [];
+    const look = (): void => {
+      requestAnimationFrame(look);
+      const sign = document.querySelector('main :is([data-over="true"], [data-over="false"])');
+      const card = document.querySelector('main aside');
+      if (!sign || !card) return;
+      const areSeen = [sign, card].every((one) => {
+        const { visibility, opacity } = getComputedStyle(one);
+        return visibility !== 'hidden' && Number(opacity) > 0.05;
+      });
+      const [a, b] = [sign.getBoundingClientRect(), card.getBoundingClientRect()];
+      const isOver = a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right;
+      if (areSeen && isOver) globalThis.oneOverTheOther.push(`${a.bottom} and ${b.top}`);
+    };
+    look();
+  });
+  const faults = () => page.evaluate(() => globalThis.oneOverTheOther);
+  const isThere = page.locator('[data-state="complete"]');
+
+  // Who opens the address of something has the card from the beginning
+  await page.goto('/es/world?open=buoys');
+  await expect(isThere).toBeAttached({ timeout: 90_000 });
+  await expect(page.locator('main aside')).toBeVisible();
+  expect(await faults()).toEqual([]);
+
+  // Who comes from a page has it when there is a map
+  await page.goto('/es/writing');
+  await page.locator('a[href^="/es/world"]').filter({ visible: true }).last().click();
+  await expect(isThere).toBeAttached({ timeout: 90_000 });
+  await expect(page.locator('main aside')).toBeVisible();
+  expect(await faults()).toEqual([]);
 });
 
 test('five agents build the map the first time, and only then (TRN-04, TRN-08)', async ({

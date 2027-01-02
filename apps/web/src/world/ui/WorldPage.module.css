@@ -93,10 +93,25 @@
   }
 }
 
-/* The sign is never over what is being read: on a phone it goes over the card, where the drawing is */
+/* On a phone the sign and the card are never one over the other, not even while the sign goes: a phone that is opening a map
+   takes its time with everything else */
 @media (width <= 760px) {
-  .world:is([data-state='loading'][data-waits='false'], [data-state='lost']) {
-    --sign-room: calc(var(--card-height) + 22px);
+  /* With a card to read, the sign is right over it, where what Jen says goes, and it goes away from there */
+  .world:is([data-waits='false'], [data-state='lost']) {
+    --sign-from: calc(anchor(--card top, calc(var(--bar-room) + var(--over-jen))) + 6px);
+  }
+
+  /* A browser that cannot ask where it is counts on the highest one */
+  @supports not (bottom: anchor(top)) {
+    .world:is([data-waits='false'], [data-state='lost']) {
+      --sign-from: calc(var(--bar-room) + var(--card-height) + var(--over-jen) + 6px);
+    }
+  }
+
+  /* And the card that comes in with the map waits until the sign is not there */
+  .world[data-waits='true']:has(> [data-over]) > aside {
+    visibility: hidden;
+    opacity: 0;
   }
 }
 
@@ -174,6 +189,12 @@
 @media (width <= 760px) {
   .instrument {
     inset: calc(21px + var(--notch-top)) calc(34px + var(--notch-end)) auto auto;
+  }
+
+  /* On a low phone the sign is where the clock is going to be */
+  .world[data-state]:has(> [data-over]) .instrument {
+    visibility: hidden;
+    opacity: 0;
   }
 }
 

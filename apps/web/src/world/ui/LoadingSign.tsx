@@ -1,5 +1,5 @@
 import { useRouter } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useSiteText } from '../../shared/i18n/use-locale.ts';
 import { useProgress } from './progress.ts';
@@ -12,6 +12,9 @@ declare module 'react' {
     '--left'?: string;
   }
 }
+
+/** It takes half a second to go. If after this nobody has said that it has ended, it goes all the same: others wait for it. */
+const mostToLeave = 2000;
 
 /**
  * The only thing that says that the map is on its way. Everything else keeps quiet until it is here. When it is, `isOver`,
@@ -29,6 +32,15 @@ export function LoadingSign({ isOver }: Readonly<{ isOver: boolean }>) {
   );
   const [hasLeft, setHasLeft] = useState(isOver);
   if (hasLeft && !isOver) setHasLeft(false);
+  useEffect(() => {
+    if (!isOver) return;
+    const late = setTimeout(() => {
+      setHasLeft(true);
+    }, mostToLeave);
+    return () => {
+      clearTimeout(late);
+    };
+  }, [isOver]);
   if (hasLeft && isOver) return null;
   const { percent, words } = isOver ? { percent: 100, words: text.almost } : progress;
   return (
