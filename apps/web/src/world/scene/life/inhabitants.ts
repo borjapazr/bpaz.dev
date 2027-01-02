@@ -64,7 +64,7 @@ interface Options {
     onArrival: () => void,
     boats: Pick<Life, 'boatsIn' | 'makeRoom'>,
   ) => Moving;
-  readonly bringNight: () => Promise<Moving>;
+  readonly bringNight: (isStill: boolean) => Promise<Moving>;
   /** Whether somebody has come to see the band: then it plays, whatever night it is. */
   readonly isBandWanted: () => boolean;
   /** Who answers when they are pressed. */
@@ -368,6 +368,13 @@ export function createInhabitants({
         settle(crowd);
       });
       void celebrate();
+      // Who cannot draw it does without. Who only asks for less movement may go to see one of them
+      if (calm || !isStill) {
+        void bring('what happens at night', async () => {
+          night = await ready(bringNight(isStill));
+          settle(night);
+        });
+      }
       if (isStill) return;
       void bring('the lights of the stage', async () => {
         stageLights = await ready(Promise.resolve(createStageLights(isPlaying, eye)));
@@ -387,10 +394,6 @@ export function createInhabitants({
           }),
         );
         settle(life);
-      });
-      void bring('what happens at night', async () => {
-        night = await ready(bringNight());
-        settle(night);
       });
     },
     goToDay(festival) {

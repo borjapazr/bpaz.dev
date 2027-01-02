@@ -127,6 +127,7 @@ export function createWinks({ toys, onTouch, onScene, onArrival, ...options }: O
       called = wink;
       look();
     },
+    look,
     onFoot: () => here.flatMap((wink) => wink.onFoot?.() ?? []),
     afloatIn: (seconds) => here.flatMap((wink) => wink.afloatIn?.(seconds) ?? []),
     paint(mood) {

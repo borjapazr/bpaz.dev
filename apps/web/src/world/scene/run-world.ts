@@ -376,7 +376,7 @@ export function runWorld({
     bringToys: (isStill) => secrets.bringToys(isStill),
     bringBrothers: (isStill) => secrets.bringBrothers(isStill),
     bringWinks: (isStill, onArrival, boats) => secrets.bringWinks(isStill, onArrival, boats),
-    bringNight: () => secrets.bringNight(),
+    bringNight: (isStill) => secrets.bringNight(isStill),
     isBandWanted: () => place !== undefined && 'place' in place && place.place === 'fiesta',
     onToys: (toys) => {
       secrets.addToys(toys);
@@ -610,7 +610,8 @@ export function runWorld({
     placeTheCamera(step);
     chooseWhatIsDrawn();
     elements.move(now, step, entrance?.lamp ?? 1);
-    if (!calm) residents.live(step, now / 1000, camera.position);
+    if (calm) residents.hold();
+    else residents.live(step, now / 1000, camera.position);
     // Shadows draw the whole map again. A machine that cannot keep up waits for the last piece
     const isWithShadows = due.shadows && (arrival.isAllHere || !pace.overwhelmed);
     if (isWithShadows) due.shadows = false;

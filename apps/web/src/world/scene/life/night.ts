@@ -29,6 +29,7 @@ import {
   saucerSounds,
   whoMayCome,
 } from '../../domain/life/night.ts';
+import { portraitOf } from '../../domain/life/portrait.ts';
 import { add } from '../../domain/vector.ts';
 import { roams } from '../camera/lookout.ts';
 import { extendMaterial } from '../materials/extend-material.ts';
@@ -49,6 +50,8 @@ const moonAway = 700;
 const moonRadius = 0.021 * moonAway;
 
 interface Options {
+  /** For who asks for less movement. */
+  readonly isStill: boolean;
   readonly eye: () => Vector3;
   /** Whether a point is on the screen, with nothing of the page over it. */
   readonly isSeen: (at: Point3) => boolean;
@@ -125,7 +128,7 @@ function drawRider(): CanvasTexture {
 export function createNight(
   parts: Group,
   cows: Group,
-  { eye, isSeen, heightAt, onFound, onCome, onSound, onBegin }: Options,
+  { isStill, eye, isSeen, heightAt, onFound, onCome, onSound, onBegin }: Options,
 ): Night {
   const skin = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
   extendMaterial(skin, [streetLight]);
@@ -247,7 +250,7 @@ export function createNight(
     );
     rider.lookAt(eye());
     rider.rotateZ(pose.lean);
-    if (wasSeen || Math.abs(pose.across) > 1.6 || !isSeen(centre)) return;
+    if (isStill || wasSeen || Math.abs(pose.across) > 1.6 || !isSeen(centre)) return;
     // Its music begins as it comes in, and it is seen when it has been in front of the moon
     if (!wasHeard) onCome('moon', true);
     wasHeard = true;
@@ -282,6 +285,23 @@ export function createNight(
     sinceHidden = 0;
     hiding =
       (hiding + 1 + Math.floor(Math.random() * (hidingPlaces.length - 1))) % hidingPlaces.length;
+  }
+
+  function show(seconds: number): void {
+    if (here === 'saucer') showSaucer(seconds);
+    else if (here === 'moon') showRider();
+    else if (here === 'lights') showLights(seconds);
+  }
+
+  /** Nothing moves: who has been called is there once it is dark, as in a photograph, and the goblin is in his corner. */
+  function hold(): void {
+    hide(0, 0);
+    const isDark = (sky?.night ?? 0) > 0.75;
+    if (here && (here !== called || !isDark)) leave();
+    if (!called || !isDark) return;
+    if (!here) choose();
+    since = portraitOf(called);
+    show(0);
   }
 
   const toyOf = (who: NightGuestId, centre: () => Point3, radius: number, saying = () => 0) =>
@@ -341,6 +361,10 @@ export function createNight(
     },
     paint(mood) {
       sky = mood;
+      if (isStill) hold();
+    },
+    look() {
+      if (isStill) hold();
     },
     move(elapsed, seconds) {
       hide(elapsed, seconds);
@@ -359,9 +383,7 @@ export function createNight(
       }
       // With the first light of the day everybody goes home
       if (since > nightTakes[here] || (sky?.night ?? 0) < 0.4) leave();
-      else if (here === 'saucer') showSaucer(seconds);
-      else if (here === 'moon') showRider();
-      else showLights(seconds);
+      else show(seconds);
     },
   };
 }
