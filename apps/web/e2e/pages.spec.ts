@@ -151,7 +151,7 @@ async function sizeOf(what: Locator) {
 test('the trailer waits until somebody presses, and then it plays (PRJ-03)', async ({ page }) => {
   const films: string[] = [];
   page.on('request', (request) => {
-    if (request.url().endsWith('.mp4')) films.push(request.url());
+    if (new URL(request.url()).pathname.endsWith('.mp4')) films.push(request.url());
   });
   await page.goto('/es');
   const way = page.getByRole('link', { name: 'Ver el tráiler' });
@@ -168,7 +168,10 @@ test('the trailer waits until somebody presses, and then it plays (PRJ-03)', asy
   await expect.poll(() => films.length).toBeGreaterThan(0);
   // Each one gets the film with the shape of its screen
   const isTall = (page.viewportSize()?.width ?? 0) < 760;
-  expect(films[0]).toMatch(isTall ? /trailer-tall\.(?:av1\.)?mp4$/ : /trailer\.(?:av1\.)?mp4$/);
+  expect(films[0]).toMatch(
+    // And which one it is: with the same address, whoever had the one before would see it again
+    isTall ? /trailer-tall\.(?:av1\.)?mp4\?v=[\da-f]{8}$/ : /trailer\.(?:av1\.)?mp4\?v=[\da-f]{8}$/,
+  );
   // Having it is not seeing it: a browser that cannot play the light one has to end with the other
   await expect
     .poll(() => film.evaluate((video: HTMLVideoElement) => video.videoWidth))
@@ -183,7 +186,7 @@ for (const locale of ['es', 'gl', 'en'] as const) {
     page,
   }) => {
     await page.goto(`/${locale}`);
-    await page.locator('a[href$="/trailer/trailer.mp4"]').click();
+    await page.locator('a[href*="/trailer/trailer.mp4"]').click();
     const captions = () =>
       page
         .locator('video')

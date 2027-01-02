@@ -24,7 +24,7 @@ mise run setup                     # tools, packages, hooks and test browsers
 mise exec -- pnpm dev              # website on :3000, assistant on :3001
 ```
 
-`--filter=blob:none` brings every commit, and of the pictures, films and models only the ones of today: the ones of the past come if somebody looks at them. Without it, it is six times bigger.
+`--filter=blob:none` brings every commit, and of the pictures, films and models only the ones of today: the ones of the past come if somebody looks at them. Without it, it is almost five times bigger.
 
 Drafts are visible in `pnpm dev` and never in what gets published. Jen works without a key: she searches. To hear her talk, `pnpm dev:claude` uses the Claude Code of your computer. To give her a model of her own, copy `apps/assistant/.env.example` to `apps/assistant/.env` and fill it in.
 
