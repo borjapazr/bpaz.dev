@@ -19,7 +19,7 @@ Four documents, one for each part of the product:
 | **From**          | `N…` is a comment by Borja, `[B]` something he asked for or approved, `[P]` a proposal waiting for his OK |
 | **Today**         | `✓` the site does it, `~` in part, `–` not yet                                                            |
 
-What works today, and what may come afterwards, is in the [roadmap](../../contributing/roadmap.md).
+What works today, and what may come afterwards, is in the [roadmap](../roadmap.md).
 
 ## Changing a requirement
 

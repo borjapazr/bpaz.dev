@@ -1,6 +1,6 @@
 /**
  * What the site needs from whoever hosts it and from whoever is in front, whoever they are, as somebody sees it from
- * outside. Each one is a question and what is wrong with its answer. Why each of them: `docs/contributing/providers.md`.
+ * outside. Each one is a question and what is wrong with its answer. Why each of them: `docs/operations/providers.md`.
  */
 export interface Question {
   readonly path: string;

@@ -470,6 +470,7 @@ How to write one: what happened in a sentence, why, and what to do from now on. 
 
 ## Working method
 
+- **A document that answers two questions is in the wrong place for one of them.** The guide of deployment had how to go to Google in it, and the one about the look of the trailer had how to film it. Each thing was written, and who looked for it did not find it. And the code names documents too, that nobody looked at when one of them moved. _It goes where its question is: `docs/README.md` says which. What leads to it from the code and from the articles has its test._
 - **A text is code too.** After all the journeys had passed, three spaces of a sentence were changed so that it did not break in two lines, and only the quick checks were run again. CI failed in the three browsers: the journey was looking for that sentence. What has been checked is what was there when it was checked.
 
 - **The list of what must not be touched is also the list of what must be there.** For days it was only read before changing something. Read from the other side, it said that the eight letters of the name fall, and that they were lit at night, and in the real map they did neither. What somebody loves is missed before what they asked for.

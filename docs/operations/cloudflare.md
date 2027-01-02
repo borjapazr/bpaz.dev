@@ -2,7 +2,7 @@
 
 What is in front of the site today, how it is set up and why. **The site does not need it to be this one**: what it asks of whoever is there is in [Providers](providers.md#what-it-asks-of-whoever-is-in-front), and each line of this table is something to look for in another.
 
-The free plan is enough, and no key of it goes anywhere: neither in the code nor in the variables of the server. The domain is already there. It can be done by hand or by an agent, with [its MCP server](agent-tooling.md#cloudflare). The only thing in the code is a permission in [`headers.ts`](../../apps/web/src/shared/headers.ts).
+The free plan is enough, and no key of it goes anywhere: neither in the code nor in the variables of the server. The domain is already there. It can be done by hand or by an agent, with [its MCP server](../contributing/agent-tooling.md#cloudflare). The only thing in the code is a permission in [`headers.ts`](../../apps/web/src/shared/headers.ts).
 
 | Where                      | What                                                                                             | Why                                                                                                                                                                                             |
 | -------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

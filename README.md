@@ -192,7 +192,7 @@ docker run --publish 3000:3000 ghcr.io/borjapazr/bpaz.dev
 - **Web Analytics** on, with the visits from Europe. No cookies, and Cloudflare writes it in the pages by itself.
 - One rule of rate for `/api/`, to stop a flood before it gets to the server, none that caches everything, and Rocket Loader off. The words of Jen go through one by one, with nothing to turn on.
 
-Step by step, and why: [Deployment](docs/contributing/deployment.md). **It is not tied to anybody**: an image, a port and some variables, and [`pnpm check:host`](docs/contributing/providers.md) says from outside if a place is good enough.
+Step by step, and why: [Deployment](docs/operations/deployment.md). **It is not tied to anybody**: an image, a port and some variables, and [`pnpm check:host`](docs/operations/providers.md) says from outside if a place is good enough.
 
 ## 📚 Documentation
 
@@ -228,7 +228,7 @@ Step by step, and why: [Deployment](docs/contributing/deployment.md). **It is no
 - [x] A map that fits in a phone, and comes back by itself if one day it does not
 - [x] First version on the air
 
-The detail is in the [roadmap](docs/contributing/roadmap.md).
+The detail is in the [roadmap](docs/product/roadmap.md).
 
 ## 📄 Licence and credits
 

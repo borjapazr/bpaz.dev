@@ -80,7 +80,7 @@ jobs:
             --annotation "index:org.opencontainers.image.licenses=MIT" \
             --annotation "index:org.opencontainers.image.url=https://bpaz.dev" \
             --annotation "index:org.opencontainers.image.source=$repository" \
-            --annotation "index:org.opencontainers.image.documentation=$repository/blob/$TAG/docs/contributing/deployment.md" \
+            --annotation "index:org.opencontainers.image.documentation=$repository/blob/$TAG/docs/operations/deployment.md" \
             --annotation "index:io.artifacthub.package.readme-url=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$TAG/README.md" \
             "$IMAGE:sha-$GITHUB_SHA"
           docker buildx imagetools inspect "$IMAGE:$version"

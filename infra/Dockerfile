@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # check=error=true
 
-# One image with everything: the website, Jen and a door for both. See docs/contributing/deployment.md
+# One image with everything: the website, Jen and a door for both. See docs/operations/deployment.md
 
 # --- Everything needed to build ---------------------------------------------------------------
 FROM --platform=$BUILDPLATFORM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
@@ -29,7 +29,7 @@ LABEL org.opencontainers.image.title="bpaz.dev" \
       org.opencontainers.image.authors="Borja Paz (https://bpaz.dev)" \
       org.opencontainers.image.url="https://bpaz.dev" \
       org.opencontainers.image.source="https://github.com/borjapazr/bpaz.dev" \
-      org.opencontainers.image.documentation="https://github.com/borjapazr/bpaz.dev/blob/main/docs/contributing/deployment.md" \
+      org.opencontainers.image.documentation="https://github.com/borjapazr/bpaz.dev/blob/main/docs/operations/deployment.md" \
       org.opencontainers.image.licenses="MIT"
 ENV PORT=3000 DATABASE_FILE=/data/assistant.sqlite
 COPY --from=build /repo/apps/web/.output ./web
