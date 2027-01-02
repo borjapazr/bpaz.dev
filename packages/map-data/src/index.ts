@@ -292,17 +292,17 @@ export type NetworkId = keyof typeof networksOnMap;
 
 /**
  * Where the buoys float, from the newest article to the oldest: each one is farther from the lighthouse than the one before
- * it, as the drawing of the website sees them. And the sign that each one has in that drawing and in its picture: on the
- * map every article brings its own. With a new article they all move one place, and the drawing is made again: see
- * `docs/contributing/articles.md`. The last ones wait for an article.
+ * it, on the map and also in the drawing of the website, that sees them from one side. And the sign that each one has in
+ * that drawing and in its picture: on the map every article brings its own. With a new article the signs move one place,
+ * and the drawing is made again: see `docs/contributing/articles.md`. The last ones wait for an article.
  */
 export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] = [
   { emblem: 'drop', x: -53.01, y: 2.2, z: -4.71 },
-  { emblem: 'lamp', x: -51.95, y: 2.2, z: -24.39 },
-  { emblem: 'windows', x: -62.82, y: 2.2, z: -14.72 },
-  { emblem: 'graph', x: -55.17, y: 2.2, z: -42.79 },
-  { emblem: 'hexagon', x: -62.66, y: 2.2, z: -33.67 },
-  { emblem: 'rack', x: -63.72, y: 2.2, z: -50.28 },
+  { emblem: 'lamp', x: -51.5, y: 2.2, z: -16.5 },
+  { emblem: 'windows', x: -62, y: 2.2, z: -21 },
+  { emblem: 'graph', x: -56, y: 2.2, z: -40 },
+  { emblem: 'hexagon', x: -64, y: 2.2, z: -44.5 },
+  { emblem: 'rack', x: -67.5, y: 2.2, z: -53 },
 ];
 
 /** All of them at once, with the lighthouse that they go away from. */
@@ -311,14 +311,14 @@ export const buoysFromLand: Views = {
   tall: { x: -58, y: 1, z: -22, distance: 132, azimuth: -0.3, elevation: 0.62 },
 };
 
-/** Open sea, for when he has written more than six articles. No boat comes through here. */
+/** Open sea, for when he has written more than six articles, farther and farther away too. No boat comes through here. */
 export const fartherBuoys: readonly PointOnMap[] = [
-  { x: -76, y: 2.2, z: -21 },
-  { x: -83, y: 2.2, z: -34 },
-  { x: -75, y: 2.2, z: -45 },
-  { x: -90, y: 2.2, z: -17 },
-  { x: -92, y: 2.2, z: -48 },
-  { x: -80, y: 2.2, z: -59 },
+  { x: -91, y: 2.2, z: -46 },
+  { x: -102, y: 2.2, z: -41 },
+  { x: -82, y: 2.2, z: -57 },
+  { x: -72, y: 2.2, z: -63 },
+  { x: -97, y: 2.2, z: -55 },
+  { x: -88, y: 2.2, z: -65 },
 ];
 
 /** Corners of the picture of the ground, seen from above. */
