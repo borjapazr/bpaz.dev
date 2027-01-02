@@ -294,15 +294,16 @@ export type NetworkId = keyof typeof networksOnMap;
  * Where the buoys float, from the newest article to the oldest: each one is farther from the lighthouse than the one before
  * it, on the map and also in the drawing of the website, that sees them from one side. And the sign that each one has in
  * that drawing and in its picture: on the map every article brings its own. With a new article the signs move one place,
- * and the drawing is made again: see `docs/contributing/articles.md`. The last ones wait for an article.
+ * and the drawing is made again: see `docs/contributing/articles.md`. The last ones wait for an article. None of them is
+ * behind another from where the sea is looked at: `scene/life/buoys-in-sight.test.ts`.
  */
 export const buoysOnMap: readonly (PointOnMap & { readonly emblem: Emblem })[] = [
   { emblem: 'drop', x: -53.01, y: 2.2, z: -4.71 },
-  { emblem: 'lamp', x: -51.5, y: 2.2, z: -16.5 },
-  { emblem: 'windows', x: -62, y: 2.2, z: -21 },
-  { emblem: 'graph', x: -56, y: 2.2, z: -40 },
-  { emblem: 'hexagon', x: -64, y: 2.2, z: -44.5 },
-  { emblem: 'rack', x: -67.5, y: 2.2, z: -53 },
+  { emblem: 'lamp', x: -52.5, y: 2.2, z: -18.5 },
+  { emblem: 'windows', x: -53, y: 2.2, z: -30 },
+  { emblem: 'graph', x: -64, y: 2.2, z: -35 },
+  { emblem: 'hexagon', x: -75, y: 2.2, z: -36.5 },
+  { emblem: 'rack', x: -76.5, y: 2.2, z: -49 },
 ];
 
 /** All of them at once, with the lighthouse that they go away from. */
