@@ -1,4 +1,4 @@
-import { buoysOnMap, fartherBuoys } from '@bpaz/map-data';
+import { buoysOnMap, fartherBuoys, lighthouseRock } from '@bpaz/map-data';
 import { describe, expect, it } from 'vitest';
 
 import { type Afloat, launch } from './buoys.ts';
@@ -34,6 +34,16 @@ describe('one buoy for each article', () => {
     const [recent, old] = launch([article(0), { ...article(1), published: '2022-01-01' }], today);
     expect(recent?.wear).toBeLessThan(0.05);
     expect(old?.wear).toBe(1);
+  });
+
+  it('floats farther from the lighthouse than every article that is newer (WEB-09)', () => {
+    const away = [...buoysOnMap, ...fartherBuoys].map(({ x, z }) =>
+      Math.hypot(x - lighthouseRock.x, z - lighthouseRock.z),
+    );
+    const gaps = away.slice(1).map((far, index) => far - (away[index] ?? 0));
+    expect(Math.min(...gaps)).toBeGreaterThan(2);
+    // The ones of the drawing are seen from near, and there it has to be plain
+    expect(Math.min(...gaps.slice(0, buoysOnMap.length - 1))).toBeGreaterThan(4.5);
   });
 
   it('is never in the way of a boat, nor against another buoy (LIF-05)', () => {
