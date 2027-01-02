@@ -39,6 +39,8 @@ flowchart LR
 | `mise run world:home`    | Renders what the light of the lighthouse reveals on the website, from far and from near. Thirty-three pictures, with the card of the computer busy all the time: nothing else that is heavy goes next to it | 18 min |
 | `mise run world:plan`    | Draws the plan of the website from the same camera. It does not need Blender                                                                                                                                | 5 s    |
 | `mise run world:figures` | Renders the figures of the articles that are not drawings                                                                                                                                                   | 1 min  |
+| `mise run world:same`    | Says whether what has just been made is the map that is published                                                                                                                                           | 10 s   |
+| `mise run world`         | All of it, from `base` to the drawing of the website                                                                                                                                                        | 3 min  |
 
 It needs [Blender](https://www.blender.org) 5.3 or later. If it is not in `/Applications`, say where in the variable `BLENDER`: [`.env.example`](../.env.example) says how. It renders with the card of the computer, of whatever brand, and without one with its processor.
 
@@ -51,7 +53,7 @@ flowchart LR
   light -->|public/world| ground[ground<br/>with pnpm dev] -->|top.jpg| home
 ```
 
-**From nothing to the map:** `world:model`, `world:amend`, `world:light`. In a clean clone they give the map that is published, with the grain of its light a bit different. `world:model` only makes the village after a `world:light`. LP45 comes out with two triangles less than the published one: it was packed before the packer was as good.
+**From nothing to the map: `mise run world`.** It runs `world:model`, `world:amend`, `world:light` and `world:plan`, in three minutes, and at the end `world:same` says whether it is the map that is published. In a clean clone it is, with another grain in its light: `mise run world:same -- --tidy` puts those files back, so that only what has really changed is committed. `world:model` only makes the village after a `world:light`. LP45 comes out with two triangles less than the published one: it was packed before the packer was as good.
 
 ## What it begins with
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Looks at a finished film as nobody can: the flashes that WCAG 2.3.1 forbids, the frames that have nothing
 # to do with their neighbours, and how loud it is.
-# Usage: BLOODSHOT=<its folder, built> sh tools/film/check.sh [art/build/film/master.mp4]
+# Usage: mise run film:check. One of them: BLOODSHOT=<its folder, built> sh tools/film/check.sh [art/build/film/master.mp4]
 set -eu
 film=${1:-art/build/film/master.mp4}
 frames=$(mktemp -d)
