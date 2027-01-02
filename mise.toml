@@ -27,6 +27,8 @@ zizmor = "1.33.1"
 DO_NOT_TRACK = "1"
 MASTRA_TELEMETRY_DISABLED = "1"
 TURBO_TELEMETRY_DISABLED = "1"
+# As `.npmrc` does for the rest: what comes from outside comes from the place of everybody, and not from the one of a company
+UV_DEFAULT_INDEX = "https://pypi.org/simple"
 # These two can be somewhere else: say it in `mise.local.toml`, that Git does not see. See .env.example
 BLENDER = { default = "/Applications/Blender.app/Contents/MacOS/Blender" }
 WORLD_RAW = { default = "art/base" }
@@ -100,6 +102,22 @@ run = [
   "node tools/world/src/weigh.ts",
 ]
 
+[tasks."world:same"]
+description = "Says whether the map that has just been made is the one that is published. After `--`, `--tidy` puts back what has only another grain"
+run = "node tools/world/src/same.ts"
+
+[tasks.world]
+description = "Makes the whole map, from `art/base` to the drawing of the website, and says whether it is the one that is published"
+run = [
+  { task = "world:model" },
+  # Blender gives the faces in any order, and what is packed from them would be another piece
+  "node tools/world/src/same.ts --tidy art/pieces",
+  { task = "world:amend" },
+  { task = "world:light" },
+  { task = "world:plan" },
+  { task = "world:same" },
+]
+
 [tasks."world:ground"]
 description = "Takes the picture of the map from straight above, that `world:home` lays on the ground. It needs Chrome, and `pnpm dev` in another terminal"
 run = "node apps/web/build/map-from-above.ts"
@@ -127,6 +145,62 @@ run = [
   "node tools/pictures/publish-figures.ts",
 ]
 
+[tasks."sound:record"]
+description = "Asks for the sounds of the map that are missing, and leaves all of them ready. After `--`, what it is told: `--plan` only says what it would cost"
+run = "node tools/sound/record.ts"
+
+# The trailer, the wide one and the one for phones. See docs/design/trailer.md
+[tasks."film:bloodshot"]
+hide = true
+description = "Says where Bloodshot has to be, if it is not there"
+run = """
+[ -x "${BLOODSHOT:-}/scripts/bloodshot" ] && exit 0
+echo "Bloodshot is not in '${BLOODSHOT:-}'. Say in the variable BLOODSHOT where it is, built: docs/design/trailer.md" >&2
+exit 1
+"""
+
+[tasks."film:proof"]
+description = "Four small pictures of each shot, to see where the camera is. It needs `pnpm dev` in another terminal"
+run = ["node tools/film/shoot.ts --proof", "node tools/film/shoot.ts --proof --tall"]
+
+[tasks."film:shoot"]
+description = "Films every shot, frame by frame. Two hours, and it needs `pnpm dev` in another terminal"
+run = ["node tools/film/shoot.ts", "node tools/film/shoot.ts --tall"]
+
+[tasks."film:sound"]
+description = "Puts another bass under the music, and lays it on each film by whole bars"
+run = [
+  "uv run tools/film/add-bass.py art/music/fiesta.mp3 art/build/film/music/fiesta-bass.wav",
+  "node tools/film/arrange-music.ts",
+  "node tools/film/arrange-music.ts --tall",
+]
+
+[tasks."film:edit"]
+description = "Puts the shots, the words and the music together with Bloodshot. It leaves a master of each film"
+depends = ["film:bloodshot"]
+run = [
+  "node tools/film/edit.ts --music art/build/film/music/fiesta-bass-arranged.wav",
+  "node tools/film/edit.ts --tall --music art/build/film/music/fiesta-bass-tall-arranged.wav",
+]
+
+[tasks."film:check"]
+description = "Looks for forbidden flashes and for frames that are of nobody, and says how loud each master is"
+depends = ["film:bloodshot"]
+run = [
+  "sh tools/film/check.sh art/build/film/master.mp4",
+  "sh tools/film/check.sh art/build/film/tall/master.mp4",
+]
+
+[tasks."film:publish"]
+description = "From the masters to what the website plays. Each time adds 46 MB to the repository for ever: only for the one that is good"
+run = "node tools/film/publish.ts"
+
 [tasks.film]
-description = "Films and edits the trailer. It needs `pnpm dev`, ffmpeg and BLOODSHOT. Its music is asked for apart. See docs/design/trailer.md"
-run = ["node tools/film/shoot.ts", "node tools/film/edit.ts"]
+description = "The whole trailer, from the camera to the checks. It does not publish it"
+depends = ["film:bloodshot"]
+run = [
+  { task = "film:shoot" },
+  { task = "film:sound" },
+  { task = "film:edit" },
+  { task = "film:check" },
+]

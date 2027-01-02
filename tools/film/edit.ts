@@ -2,8 +2,9 @@
  * Puts the trailer together with Bloodshot: the shots one after another, the words, three phones, a
  * touch of colour and the music. What it writes is a project that anybody can open and change by hand.
  *
- * Usage: `BLOODSHOT=<its folder, built> node tools/film/edit.ts [--tall] [--music <file>]`, after
- * `shoot.ts`. With `--tall`, the one for phones. Without music it is a silent film: see `music.ts`.
+ * Usage: `mise run film:edit`, after `film:shoot` and `film:sound`. One by one: `BLOODSHOT=<its folder, built>
+ * node tools/film/edit.ts [--tall] [--music <file>] [--project]`. With `--tall`, the one for phones. Without music it is a
+ * silent film. With `--project` it only writes what Bloodshot would read, and no film is made.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -22,8 +23,26 @@ import { tallShots, timelineOf } from './timeline.ts';
 
 const run = promisify(execFile);
 const {
-  values: { tall: isTall = false, music },
-} = parseArgs({ options: { tall: { type: 'boolean' }, music: { type: 'string' } } });
+  values: { tall: isTall, project: isOnlyProject, music },
+} = parseArgs({
+  options: {
+    tall: { type: 'boolean', default: false },
+    project: { type: 'boolean', default: false },
+    music: { type: 'string' },
+  },
+});
+const home = process.env['BLOODSHOT'] ?? '';
+// Before anything is written: without it the film of the last time stayed there, and looked as if it were this one
+if (!isOnlyProject && !existsSync(path.join(home, 'scripts/bloodshot'))) {
+  console.error(
+    `Bloodshot is not in '${home}'. Say in the variable BLOODSHOT where it is, built: docs/design/trailer.md`,
+  );
+  process.exit(1);
+}
+if (music && !existsSync(music)) {
+  console.error(`${music} is not there. Run \`mise run film:sound\` first`);
+  process.exit(1);
+}
 const folder = path.resolve('art/build/film');
 const takes = isTall ? path.join(folder, 'tall') : folder;
 const framesPerSecond = 30;
@@ -421,10 +440,7 @@ console.warn(
   `${project}: ${String(clips.length)} clips, ${String(end)} seconds, ${music ?? 'silent'}`,
 );
 
-const home = process.env['BLOODSHOT'];
-if (!home) {
-  console.warn('Without BLOODSHOT there is only a project: the film is the one of before');
-} else {
+if (!isOnlyProject) {
   const bloodshot = async (...words: string[]) => {
     const { stdout } = await run('./scripts/bloodshot', words, { cwd: home, maxBuffer: 2 ** 26 });
     return stdout.trim();

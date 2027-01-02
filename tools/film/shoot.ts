@@ -12,7 +12,7 @@
  */
 import { execFile } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 
 import sharp from 'sharp';
 
@@ -22,16 +22,18 @@ import { shots, takes } from './shots.ts';
 import { wantedStills } from './stills.ts';
 
 const run = promisify(execFile);
-const [isProof, isTall, isDraft, isStill] = ['--proof', '--tall', '--draft', '--stills'].map(
-  (word) => process.argv.includes(word),
-);
-const [part = 1, parts = 1] = (process.argv[process.argv.indexOf('--part') + 1] ?? '')
-  .split('/')
-  .map((word) => Number(word) || 1);
+const off = { type: 'boolean', default: false } as const;
+const {
+  values: { proof: isProof, tall: isTall, draft: isDraft, stills: isStill, part: which },
+  positionals: names,
+} = parseArgs({
+  allowPositionals: true,
+  options: { proof: off, tall: off, draft: off, stills: off, part: { type: 'string' } },
+});
+const [part = 1, parts = 1] = (which ?? '').split('/').map((word) => Number(word) || 1);
 /** A picture may be of something that was filmed and is not in the film. */
 const all = isStill ? takes : shots;
 const known = new Set(all.map(({ name }) => name));
-const names = process.argv.slice(2).filter((word) => /^[a-z]/.test(word));
 const unknown = names.filter((name) => !known.has(name));
 // Without a name it films everything, and that is an hour
 if (unknown.length > 0) throw new Error(`Not in this film: ${unknown.join(', ')}`);

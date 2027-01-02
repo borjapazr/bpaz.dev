@@ -3,12 +3,13 @@
  * built, and its chorus falls on the first cut. It goes under the words when somebody asks, and the finale is for what
  * nobody announces and for the end.
  *
- * Usage: node tools/film/arrange-music.ts [--tall] [<file>]…     It leaves `<name>-arranged.wav` in `art/build/film/music`.
+ * Usage: `mise run film:sound`, for both films. With another piece: node tools/film/arrange-music.ts [--tall] [<file>]…
+ * It leaves `<name>-arranged.wav` in `art/build/film/music`.
  */
 import { execFile } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 
 import { partOf } from './piece.ts';
 import { shots } from './shots.ts';
@@ -69,11 +70,13 @@ function arrange(isTall: boolean): { pieces: readonly Piece[]; end: number } {
   return { pieces, end };
 }
 
-const isTall = process.argv.includes('--tall');
+const {
+  values: { tall: isTall },
+  positionals: files,
+} = parseArgs({ allowPositionals: true, options: { tall: { type: 'boolean', default: false } } });
 const { pieces, end } = arrange(isTall);
 const folder = 'art/build/film/music';
 await mkdir(folder, { recursive: true });
-const files = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 for (const file of files.length > 0 ? files : ['art/build/film/music/fiesta-bass.wav']) {
   const parts = pieces.map(({ from, seconds, way }, index) => {
     const isLast = index === pieces.length - 1;
