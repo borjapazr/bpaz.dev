@@ -93,7 +93,7 @@ Straight lines joined by constant radius curves, 23 % maximum slope, complete ro
 | The lane of Frades                 | The hairdresser's, behind the barn, with room for the cars of two customers                     |
 | 34 houses                          | Their road                                                                                      |
 
-What was in the way is taken out by a list, [`amendments.ts`](../../tools/world/src/amend/amendments.ts), and what is there now is modelled in [`ways.py`](../../art/pieces/ways.py).
+What was in the way is taken out by a list, [`amendments.ts`](../../tools/world/src/amend/amendments.ts), and what is there now is modelled in [`ways.py`](../../art/pieces/ways.py), and the crater of Mr. Mars in [`mars.py`](../../art/pieces/mars.py).
 
 ### Rivers
 
@@ -120,7 +120,7 @@ The village is laid out as it is, and as the eighteenth sketch had it: the house
 
 **Stone is old.** The cathedral, the palaces of its square and the paving of the old town have materials of their own, [`old-stone.ts`](../../apps/web/src/world/scene/materials/old-stone.ts): courses of blocks, none of them of the same colour, water that has come down from each ledge, a dark crust on what looks up, golden lichen and moss between the slabs. It is drawn by the graphics card from the one picture of granite that was already there, so it weighs nothing. At night they are lit from the ground, as in Santiago.
 
-**The ground and the houses have a grain.** [`soil.ts`](../../apps/web/src/world/scene/materials/soil.ts) gives grass its blades, sand its grains and paths their grit, and [`houses.ts`](../../apps/web/src/world/scene/materials/houses.ts) gives roofs of clay their tiles, walls their lime and flat roofs their gravel. Only from near, and with no picture of their own.
+**The ground and the houses have a grain.** [`soil.ts`](../../apps/web/src/world/scene/materials/soil.ts) gives grass its blades, sand its grains and paths their grit, and [`houses.ts`](../../apps/web/src/world/scene/materials/houses.ts) gives roofs of clay their tiles, walls their lime and flat roofs their gravel. Only from near, and with no picture of their own. It is guessed from the colour, and the ground of Mars has the one of clay: next to the antenna it is dust, and nobody puts a tile.
 
 **The Tower of Hercules** is modelled in [`tower.py`](../../art/pieces/tower.py), and `world:amend` puts it inside A Coruña: four façades with the band that climbs where the ramp of the Romans was, a cornice, two bodies of eight sides and the lantern. Next to it, the little house that covers the rock where its architect left his name, and the rose of the winds, where no car turns round.
 
@@ -141,7 +141,7 @@ It comes last, when the map is complete, and weighs some 180 KB. Without it the 
 - **In a storm** the boats pitch twice and a half as much, the sea has foam on its waves and there is lightning: see [Time and seasons](experience.md#time-and-seasons).
 - **Five wind turbines**, with the wind that there is: half a minute for a turn, and three times faster in a storm.
 - **Seagulls** over the lighthouse, Vigo and the Tower. At night they sleep, and in a storm too.
-- **Mr. Mars**, on his piece of Mars. He is the alter ego of Borja, so he has his face, inside a suit with its panel, its hoses and a helmet of glass. He looks around until somebody comes, and then he waves, with the slow arms of who lives with less gravity. He travels when somebody comes near, as who does sums.
+- **Mr. Mars**, on his piece of Mars. He is the alter ego of Borja, so he has his face, inside a suit with its panel, its hoses and a helmet of glass. He looks around until somebody comes, and then he waves, with the slow arms of who lives with less gravity. He travels when somebody comes near, as who does sums. His rover has each of its six wheels on its own piece of ground, a mast with two eyes, its panels, and a drill that has found something. Its tracks come from his flag.
 - **Who is busy**: four customers in the furancho, somebody who fishes from the jetty and a scarecrow in the orchard. The wheel of the mill turns with the river, a boat goes up and down the canyons of the Sil, three surfers wait for a wave in the Orzán and there is a match in Riazor. When it rains hard, neither match nor surf.
 - **Copita**, white and never still. A bit round, and with a lot of hair. She gallops round the square with her ears in the air and her back bending at each stride, trots next to him when they go for a walk, and when she comes back she sits by him, sweeps the ground with her tail and looks at whoever is there. Now and then she hears something, or does not understand and turns her head.
 - **Borja**, in his square. He looks at whoever comes near, says hello with his hand, and again now and then if they stay. When it rains he is in a yellow raincoat. His head is sculpted from portraits that he chose, and so are the ones of his family: they share a skull, in [`heads.py`](../../art/lib/heads.py), and [`looks.py`](../../art/lib/looks.py) says what is of each one. He dresses as he likes: a grey sweatshirt over a white tee, jeans and white sneakers.

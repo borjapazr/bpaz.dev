@@ -23,7 +23,7 @@ import { buildsItself, goldenNeon } from '../life/lp45.ts';
 import { bakedLight } from '../materials/baked-light.ts';
 import { extendMaterial } from '../materials/extend-material.ts';
 import { graniteIsHere, stonePiece, stoneWalls } from '../materials/granite.ts';
-import { houses } from '../materials/houses.ts';
+import { houses, observatory } from '../materials/houses.ts';
 import { floodlit, litFromBelow } from '../materials/letters.ts';
 import { closedNightOf, nightApart, nightMaterials, unlit } from '../materials/night-lights.ts';
 import { oldPaving, oldStone, pavedTown } from '../materials/old-stone.ts';
@@ -188,7 +188,9 @@ async function loadLayer(
         ...(object.material.name === 'rock' ? [stonePiece] : []),
         ...(object.material.name === 'old-stone' ? [oldStone] : []),
         ...(object.material.name === 'old-paving' ? [oldPaving] : []),
-        ...(object.material.name.startsWith('Palette') && file !== 'lp45' ? [houses] : []),
+        ...(object.material.name.startsWith('Palette') && file !== 'lp45'
+          ? [file === 'antenna' ? observatory : houses]
+          : []),
         ...(object.geometry.hasAttribute('_light') ? [bakedLight] : []),
         ...(isWood(object.name) || isWood(object.parent?.name ?? '') ? [autumn] : []),
         // Its walls are for its own neon, and a street lamp would wash it out
