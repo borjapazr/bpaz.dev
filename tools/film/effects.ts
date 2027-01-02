@@ -7,7 +7,7 @@ import type { InEachLanguage } from './words.ts';
 export interface Effect {
   /** The shot where it is seen. */
   readonly shot: string;
-  /** Its name in the sounds of the site, or in `art/sounds/takes` if only the film has it. */
+  /** Its name in the sounds of the site: the film sounds as the map does. */
   readonly sound: string;
   /** Which of its takes: the same blow twice sounds like a machine. */
   readonly take?: number;
@@ -29,8 +29,6 @@ export interface Effect {
 }
 
 export const effects: readonly Effect[] = [
-  // The music is far away and has no treble yet, so a pencil is heard with very little
-  { shot: 'opening', sound: 'pencil', at: 0, seconds: 3.4, skips: 0.1, fades: 0.8, under: 6 },
   // When the lamp of the lighthouse is lit
   {
     shot: 'opening',

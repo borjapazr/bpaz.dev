@@ -86,17 +86,17 @@ To ask for another one, `node tools/film/music.ts --plan` says what it would ask
 
 ## What is heard in the shots
 
-A trailer with only music is a music video. So there is a foghorn when the lamp is lit, a slab that falls with the first cut, a whale that breathes, somebody who welds, a goal, a firework and two swords: [`effects.ts`](../../tools/film/effects.ts) says which ones. **They are few, and always under the music.** They are the same recordings that the map plays, except for the pencil of the beginning, that only the film has.
+A trailer with only music is a music video. So there is a foghorn when the lamp is lit, a slab that falls with the first cut, a whale that breathes, somebody who welds, a goal, a firework and two swords: [`effects.ts`](../../tools/film/effects.ts) says which ones. **They are few, and always under the music.** They are the same recordings that the map plays. The beginning has none: only the band, far away.
 
 **Each one is tied to the name of its shot**, and not to a second of the film. If a shot moves, is shorter or is not in the film for phones, its sound goes with it.
 
 [`mix-sound.ts`](../../tools/film/mix-sound.ts) puts them in. It measures how loud the music is in that moment and leaves each one so many decibels under it, and then it leaves the whole at −15 LUFS and under −2 dBTP: compressing it puts some back, and after that there has to be one left. What comes out is **one file for each film**, and both who edits and who changes the sound of what is published put it on as it is. Before, each of them measured it on its own.
 
-Being under the music is not the same as not being heard. What counts is the part of the sound where the band has nothing: a pencil is heard with very little, and the sea, that is a bit of everything, was not there at all until it was louder.
+Being under the music is not the same as not being heard. What counts is the part of the sound where the band has nothing: a blow is heard with very little, and the sea, that is a bit of everything, was not there at all until it was louder.
 
 ## The captions
 
-The big words are in Spanish in the picture. Who reads in Galician or in English has them in the captions, and there they are on without asking. They also say what is heard, if it matters, and what the music does. [`captions.ts`](../../tools/film/captions.ts) writes them from the same lists as the film, so they cannot say something else: `mise run film:captions`.
+The big words are in Spanish in the picture. Who reads in Galician or in English has them in the captions. **They are off until somebody asks for them**, in the three languages, with the button of the player. They also say what is heard, if it matters, and what the music does. [`captions.ts`](../../tools/film/captions.ts) writes them from the same lists as the film, so they cannot say something else: `mise run film:captions`.
 
 **One thing at a time.** The words and the blows are when they are. A note about the music waits for the first gap, and if there is none it is not said. What translates the big words goes at the top of the picture: at the bottom it was on top of them.
 
@@ -105,6 +105,7 @@ The big words are in Spanish in the picture. Who reads in Galician or in English
 - [x] No flash that WCAG 2.3.1 forbids: `bloodshot qa` finds none, in the wide film and in the tall one.
 - [x] Its music.
 - [x] Borja has listened to the three, and chose this one. [B]
+- [x] And to what is heard in the shots: he likes it all, except for a pencil at the beginning, and it is out. [B]
 - [ ] He listens to the piece played whole, with headphones.
 - [x] −15 LUFS, and never above −1 dBTP.
 - [x] No fact that the site does not say.

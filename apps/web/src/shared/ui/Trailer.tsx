@@ -100,10 +100,6 @@ export function Trailer({
           ref={(video) => {
             video?.focus({ preventScroll: true });
             video?.scrollIntoView({ block: 'center' });
-            // The big words of the picture are in Spanish: who reads another language has them in the captions, without
-            // asking. Safari does not listen to `default`, it only looks at what the computer says
-            if (video && locale !== 'es')
-              for (const track of video.textTracks) track.mode = 'showing';
           }}
           aria-label={trailer.title}
         >
@@ -112,6 +108,7 @@ export function Trailer({
             type={`video/mp4; codecs="${film[playing.film].codecs}, mp4a.40.2"`}
           />
           <source src={film[playing.film].plain} type="video/mp4" />
+          {/* Nobody speaks: they say what is heard, and what the big words say in another language. Off until asked for */}
           <track kind="captions" src={`/trailer/${playing.film}.${locale}.vtt`} srcLang={locale} />
         </video>
       )}

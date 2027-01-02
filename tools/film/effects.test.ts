@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, test } from 'vitest';
@@ -12,10 +12,7 @@ const root = path.join(import.meta.dirname, '../..');
 const list = z
   .record(z.string(), z.unknown())
   .parse(JSON.parse(readFileSync(path.join(root, 'apps/web/public/sounds/list.json'), 'utf8')));
-const recorded = new Set([
-  ...Object.keys(list),
-  ...readdirSync(path.join(root, 'art/sounds/takes')).map((file) => file.replace(/-\d+\.mp3$/, '')),
-]);
+const recorded = new Set(Object.keys(list));
 const clashes = (seconds: number) => heardIn([{ name: 'duel', at: 0, seconds }]).length;
 
 describe('what is heard over the music', () => {
@@ -24,7 +21,7 @@ describe('what is heard over the music', () => {
     expect(effects.filter(({ shot }) => !names.has(shot))).toEqual([]);
   });
 
-  test('every one has been recorded', () => {
+  test('every one is a sound of the map', () => {
     expect(effects.filter(({ sound }) => !recorded.has(sound))).toEqual([]);
   });
 

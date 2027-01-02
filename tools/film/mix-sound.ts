@@ -6,7 +6,7 @@
  * [--tall] [<piece>]. It leaves `<piece>-mixed.wav` in `art/build/film/music`.
  */
 import { execFile } from 'node:child_process';
-import { readdir, readFile, rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 
@@ -24,7 +24,6 @@ const loudness = -15;
 const ceiling = -2;
 const folder = 'art/build/film/music';
 const site = 'apps/web/public/sounds';
-const ours = 'art/sounds/takes';
 
 const {
   values: { tall: isTall },
@@ -37,15 +36,13 @@ const music = path.join(folder, `${name}-arranged.wav`);
 const list = z
   .record(z.string(), z.object({ files: z.array(z.string()).nonempty() }))
   .parse(JSON.parse(await readFile(path.join(site, 'list.json'), 'utf8')));
-const takes = await readdir(ours);
 
-/** The same file that the map plays. What only the film has is as it came. */
+/** The same file that the map plays. */
 function fileOf({ sound, take = 0 }: Effect): string {
   const files = list[sound]?.files;
-  const own = takes.filter((file) => new RegExp(`^${sound}-\\d+\\.mp3$`).test(file)).toSorted();
-  const file = files ? files[take % files.length] : own[take];
+  const file = files?.[take % files.length];
   if (!file) throw new Error(`Nobody has recorded ${sound}`);
-  return path.join(files ? site : ours, file);
+  return path.join(site, file);
 }
 
 const { cuts } = timelineOf(isTall ? tallShots : shots);
